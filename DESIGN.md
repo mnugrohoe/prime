@@ -8,7 +8,7 @@ This file is the design direction for every screen: identity, mood, palette, typ
 ---
 
 ## 0. Visual reference: the Figma draft
-The owner's screen draft is the visual reference for page layouts: [Figma Make](https://www.figma.com/make/q6GJ9Rz0LcGgjsv6D2zWC4/Personal---Family-Expense-Tracker), exported to [`design/figma-draft/`](design/figma-draft/README.md) (2026-12-04). Before building a screen, open its page in the draft.
+The owner's screen draft is the visual reference for page layouts: [Figma Make](https://www.figma.com/make/q6GJ9Rz0LcGgjsv6D2zWC4/Personal---Family-Expense-Tracker), exported to [`design/figma-draft/`](design/figma-draft/README.md) (2026-12-04). It runs inside Prime at `/design/draft` (sidebar group "Experimental", signed in), with Prime's tokens and theme. Before building a screen, open its page in the draft.
 
 **What wins where.**
 1. This file and `app/globals.css`: every token, font, size, radius, motion and rule. The draft's own colors and styles are never copied.
@@ -93,7 +93,7 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 1 (DS7)
 | `background` | paper `0.985 0.004 196` | `0.165 0.015 210` | The page behind everything |
 | `card` | white | `0.205 0.018 210` | Cards, table containers and list rows on the page |
 | `popover` | = card | = card | Menus, select lists, tooltips and other floating layers |
-| `primary` | `#0b6b6e` | `#2ed4c7` (text `#062c30`) | The one main action on a screen and the active navigation item (solid, through `sidebar-primary`). Nothing else. Hover is `primary/90`; lighter would drop white text below 4.5:1 |
+| `primary` | `#0b6b6e` | `#2ed4c7` (text `#062c30`) | The one main action on a screen, and the active navigation item's left stripe (through `sidebar-primary`). Nothing else. Hover is `primary/90`; lighter would drop white text below 4.5:1 |
 | `secondary` | light teal tint | dark teal tint | Other buttons next to the main action |
 | `muted` / `muted-foreground` | | | Quiet surfaces (table header, empty state) and secondary text: hints, dates, captions, transfer amounts |
 | `accent` | | | Hover and keyboard focus on menu items and list rows |
@@ -103,6 +103,7 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 1 (DS7)
 | `highlight` | `#d9faf6` | dark teal | The row just saved, for about one second |
 | `border`, `input`, `ring` | | | Dividers, control outlines, focus ring (`#0fa3a8` family) |
 | `sidebar-*` | | | The sidebar and the phone tab bar only |
+| `sidebar-active`, `sidebar-active-foreground` | light teal fill, teal text (5.97:1) | deep teal fill, `#2ed4c7` text (7.11:1) | The active navigation item only |
 | `chart-1` to `chart-5` | teal, amber, light teal, deep teal, slate | bright teal, amber, teal, light teal, mint | Chart series only, in that order |
 
 Every text pair meets WCAG AA (4.5:1) and the ring and chart colors meet 3:1 against their surface, in both themes (checked 2026-12-04).
@@ -179,9 +180,9 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 - **shadcn guardrail:** running `shadcn add` again overwrites the local fixes. After any re-generation check:
   - button, input, select: `rounded-lg`, not `rounded-4xl`; the button base class keeps `cursor-pointer` and the default variant hovers at `bg-primary/90`.
   - dropdown-menu, select: no `cursor-default` on items.
-  - sidebar: the active item is `data-active:bg-sidebar-primary` with `text-sidebar-primary-foreground`, and `SidebarTrigger` takes a `label` from the messages.
+  - sidebar: the active item is `data-active:bg-sidebar-active` with `text-sidebar-active-foreground`, and `SidebarTrigger` takes a `label` from the messages.
 - **Navigation:** the sidebar and the phone tab bar show only pages that exist. Each item in `components/sidebar/navigation-items.tsx` has a `built` flag, set to `true` in the same change that adds its page.
-  - The active item is solid `sidebar-primary` with `aria-current="page"`; no stripe or second marker.
+  - The active item has a light `sidebar-active` fill, `sidebar-active-foreground` text, a 3 px left stripe in `sidebar-primary` (inset a quarter from top and bottom) and `aria-current="page"`. Taken from the Figma draft at the owner's request (2026-12-04). The stripe marks state, not decoration, so antislop's "colored left stripe" warning does not apply; this replaces the solid fill chosen in audit 002 #13 (owner override, R-37).
   - Group labels are small uppercase text at normal letter spacing: at the same 12 to 14 px as the items, the case change is what tells a group name from a page name. No wide tracking.
   - Rows are 44 px in the phone sheet and 36 px on desktop.
   - On a phone, a header with the menu toggle and the mark sits above every page until the tab bar (F10) arrives.

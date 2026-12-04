@@ -1,0 +1,256 @@
+/* Figma Make draft styles, adapted for Prime (DESIGN.md §0).
+   Everything is scoped to .figma-draft so nothing leaks into the app. Colors Prime already has
+   (background, foreground, card, primary, secondary, muted, border, ring) are not redefined here:
+   the draft inherits Prime's tokens from app/globals.css, light and dark. */
+
+.figma-draft {
+  /* draft-only names, mapped onto Prime tokens */
+  --surface-raised: var(--card);
+  --surface-overlay: var(--popover);
+  --primary-subtle: var(--accent);
+  --primary-muted: var(--secondary);
+  --primary-dark: var(--primary);
+  --primary-vivid: var(--primary);
+  --subtle: var(--muted);
+  --border-subtle: var(--border);
+  --red: var(--destructive);
+  --red-dk: var(--destructive);
+  --red-lt: color-mix(in oklch, var(--destructive) 12%, transparent);
+  --amber: var(--chart-2);
+  --teal: var(--chart-3);
+
+  /* draft accents Prime has no token for; kept so the draft pages still read */
+  --blue:   #3b82f6;  --blue-lt:   #eff6ff;  --blue-dk:   #1d4ed8;
+  --indigo: #6366f1;  --indigo-lt: #eef2ff;
+  --purple: #8b5cf6;  --purple-lt: #f5f3ff;  --purple-dk: #6d28d9;
+  --pink:   #ec4899;  --pink-lt:   #fdf2f8;
+  --orange: #f97316;  --orange-lt: #fff7ed;  --orange-dk: #c2410c;
+  --amber-lt:  #fffbeb;  --amber-dk:  #92400e;
+  --teal-lt:   #f0fdfa;
+  --slate:  #64748b;  --slate-lt:  #f8fafc;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-xl: 0 24px 48px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+
+  height: 100%;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-feature-settings: 'cv02','cv03','cv04','cv11';
+  background: var(--background);
+  color: var(--foreground);
+  overflow: hidden;
+}
+
+.dark .figma-draft {
+  --blue-lt: rgba(59,130,246,0.12);
+  --purple-lt: rgba(139,92,246,0.12);
+  --orange-lt: rgba(249,115,22,0.12);
+  --amber-lt: rgba(245,158,11,0.12);
+  --teal-lt: rgba(20,184,166,0.12);
+  --pink-lt: rgba(236,72,153,0.12);
+  --indigo-lt: rgba(99,102,241,0.12);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.5);
+}
+
+/* ── Base ───────────────────────────────────────────────────────────── */
+.figma-draft *, .figma-draft *::before, .figma-draft *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Scrollbars ─────────────────────────────────────────────────────── */
+.figma-draft ::-webkit-scrollbar { width: 5px; height: 5px; }
+.figma-draft ::-webkit-scrollbar-track { background: transparent; }
+.figma-draft ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+.figma-draft ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
+
+/* ── Typography utilities ───────────────────────────────────────────── */
+.figma-draft .font-mono  { font-family: var(--font-jetbrains-mono), monospace; }
+.figma-draft .tabular    { font-variant-numeric: tabular-nums; font-family: var(--font-jetbrains-mono), monospace; }
+
+/* ── Glass ──────────────────────────────────────────────────────────── */
+.figma-draft .glass {
+  background: var(--surface-overlay);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+/* ── Elevation system ───────────────────────────────────────────────── */
+.figma-draft .card-base {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.figma-draft .card-hover {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.figma-draft .card-hover:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+  border-color: color-mix(in oklch, var(--primary) 25%, transparent);
+}
+
+/* ── Status chips ───────────────────────────────────────────────────── */
+.figma-draft .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+.figma-draft .chip-teal     { background: var(--primary-muted);  color: var(--primary-dark); }
+.figma-draft .chip-emerald  { background: var(--primary-muted);  color: var(--primary-dark); }
+.figma-draft .chip-blue     { background: var(--blue-lt);   color: var(--blue-dk); }
+.figma-draft .chip-orange   { background: var(--orange-lt); color: var(--orange-dk); }
+.figma-draft .chip-red      { background: var(--red-lt);    color: var(--red-dk); }
+.figma-draft .chip-purple   { background: var(--purple-lt); color: var(--purple-dk); }
+.figma-draft .chip-amber    { background: var(--amber-lt);  color: var(--amber-dk); }
+.figma-draft .chip-slate    { background: var(--muted);     color: var(--muted-foreground); }
+
+/* ── Progress bar ───────────────────────────────────────────────────── */
+.figma-draft .pbar { height: 5px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.figma-draft .pbar-fill { height: 100%; border-radius: 99px; transition: width 0.7s cubic-bezier(.4,0,.2,1); }
+.figma-draft .pbar-lg   { height: 8px; }
+.figma-draft .pbar-xl   { height: 10px; }
+
+/* ── Animations (names prefixed so they cannot clash with the app's) ── */
+@keyframes draft-fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes draft-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes draft-slide-down {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+@keyframes draft-slide-up-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes draft-blink {
+  0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+}
+
+.figma-draft .anim-fade-up  { animation: draft-fade-up   0.3s ease both; }
+.figma-draft .anim-fade-in  { animation: draft-fade-in   0.2s ease both; }
+.figma-draft .anim-slide-dn { animation: draft-slide-down 0.18s ease both; }
+.figma-draft .anim-slide-up { animation: draft-slide-up-in 0.2s ease both; }
+.figma-draft .live-pulse    { animation: draft-blink 2s ease infinite; }
+
+.figma-draft .delay-1 { animation-delay: 0.05s; }
+.figma-draft .delay-2 { animation-delay: 0.10s; }
+.figma-draft .delay-3 { animation-delay: 0.15s; }
+.figma-draft .delay-4 { animation-delay: 0.20s; }
+.figma-draft .delay-5 { animation-delay: 0.25s; }
+.figma-draft .delay-6 { animation-delay: 0.30s; }
+
+/* ── Table row ──────────────────────────────────────────────────────── */
+.figma-draft .tr-hover { transition: background 0.1s; }
+.figma-draft .tr-hover:hover { background: color-mix(in oklch, var(--primary) 4%, transparent); }
+.dark .figma-draft .tr-hover:hover { background: color-mix(in oklch, var(--primary) 8%, transparent); }
+
+/* ── Sidebar nav ────────────────────────────────────────────────────── */
+.figma-draft .nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  transition: background 0.1s, color 0.1s;
+  position: relative;
+}
+.figma-draft .nav-item:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.figma-draft .nav-item.active {
+  background: var(--sidebar-active);
+  color: var(--sidebar-active-foreground);
+}
+.figma-draft .nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 25%;
+  bottom: 25%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--primary);
+}
+
+/* ── Number displays ────────────────────────────────────────────────── */
+.figma-draft .kpi-value {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-feature-settings: 'tnum';
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.figma-draft .sparkline-wrap { overflow: hidden; }
+
+/* ── Input base ─────────────────────────────────────────────────────── */
+.figma-draft .input-base {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.figma-draft .input-base:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 12%, transparent);
+}
+
+/* ── Button base ────────────────────────────────────────────────────── */
+.figma-draft .btn-primary {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  background: var(--primary); color: var(--primary-foreground);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: none; transition: opacity 0.15s, transform 0.1s;
+}
+.figma-draft .btn-primary:hover  { opacity: 0.9; }
+.figma-draft .btn-primary:active { transform: scale(0.98); }
+
+.figma-draft .btn-ghost {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: var(--radius-sm);
+  background: transparent; color: var(--muted-foreground);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--border); transition: all 0.15s;
+}
+.figma-draft .btn-ghost:hover { background: var(--muted); color: var(--foreground); }
+
+/* ── Recharts overrides ─────────────────────────────────────────────── */
+.figma-draft .recharts-tooltip-wrapper { outline: none !important; }
+.figma-draft .recharts-cartesian-axis-tick-value { font-size: 11px !important; }
+
+/* ── Focus ──────────────────────────────────────────────────────────── */
+.figma-draft :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

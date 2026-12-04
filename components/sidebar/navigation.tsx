@@ -44,7 +44,8 @@ export function Navigation({
                       tooltip={title}
                       isActive={active}
                       // 44 px rows in the phone sheet (DESIGN.md §5); desktop keeps the compact 36 px
-                      className="max-md:h-11"
+                      // active: tinted fill plus a 3 px left stripe, the owner's pick from the Figma draft (DESIGN.md §9)
+                      className="relative max-md:h-11 data-active:before:absolute data-active:before:inset-y-1/4 data-active:before:left-0 data-active:before:w-[3px] data-active:before:rounded-r-[3px] data-active:before:bg-sidebar-primary data-active:before:content-['']"
                       render={
                         <Link
                           href={localizePath(locale, item.url)}

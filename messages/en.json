@@ -32,7 +32,8 @@
       "finance": "Finance",
       "assets": "Assets",
       "home": "Home",
-      "reports": "Reports"
+      "reports": "Reports",
+      "experimental": "Experimental"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -46,7 +47,8 @@
       "tasks": "Tasks",
       "importantDates": "Important Dates",
       "calendar": "Calendar",
-      "reports": "Reports"
+      "reports": "Reports",
+      "designDraft": "Design draft"
     },
     "toggleSidebar": "Show or hide the menu"
   },
@@ -74,6 +76,11 @@
   "settings": {
     "title": "Settings",
     "description": "Coming soon: your profile, language and alerts. The Admin will manage members here too."
+  },
+  "designDraft": {
+    "title": "Design draft",
+    "description": "Figma draft, for reference only: made-up numbers, nothing is saved.",
+    "back": "Back to Prime"
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in again.",

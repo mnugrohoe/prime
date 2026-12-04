@@ -4,7 +4,7 @@ import {
   Package, Wrench, Users, CheckSquare, CalendarDays,
   BarChart3, FileText, Settings, ChevronLeft, ChevronRight,
 } from 'lucide-react';
-import logoImg from '@/imports/image.png';
+const logoImg = '/img/prime-logo.avif';
 
 const GROUPS = [
   {

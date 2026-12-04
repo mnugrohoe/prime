@@ -1,4 +1,10 @@
+'use client';
+
+// Adapted for Prime: runs inside Next.js at /design/draft (DESIGN.md §0). Styles are scoped to .figma-draft
+// in draft.css, colors come from Prime's tokens, and dark mode uses the app's theme (next-themes).
 import React, { useState, useEffect, type FC } from 'react';
+import { useTheme } from 'next-themes';
+import './draft.css';
 import Sidebar from './components/Sidebar';
 import TopNav from './components/TopNav';
 import Dashboard    from './pages/Dashboard';
@@ -90,16 +96,14 @@ const Toast: FC<{ msg: string; type: 'success' | 'error' }> = ({ msg, type }) =>
 export default function App() {
   const [page,      setPage]      = useState('dashboard');
   const [collapsed, setCollapsed] = useState(false);
-  const [darkMode,  setDarkMode]  = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const darkMode = resolvedTheme === 'dark';
+  const setDarkMode = (next: (d: boolean) => boolean) => setTheme(next(darkMode) ? 'dark' : 'light');
   const [cmdOpen,   setCmdOpen]   = useState(false);
   const [cmdQuery,  setCmdQuery]  = useState('');
   const [cmdIdx,    setCmdIdx]    = useState(0);
   const [addOpen,   setAddOpen]   = useState(false);
   const [toast,     setToast]     = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
-  }, [darkMode]);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -142,13 +146,13 @@ export default function App() {
   };
 
   return (
-    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: 'var(--background)' }}>
+    <div className="figma-draft" style={{ display: 'flex', overflow: 'hidden', background: 'var(--background)' }}>
       <Sidebar active={page} onNav={setPage} collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
 
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <TopNav
           darkMode={darkMode}
-          onToggleDark={() => setDarkMode(!darkMode)}
+          onToggleDark={() => setDarkMode(d => !d)}
           onOpenCmd={() => { setCmdOpen(true); setCmdQuery(''); setCmdIdx(0); }}
           onAddTx={() => setAddOpen(true)}
         />

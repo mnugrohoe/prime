@@ -11,6 +11,7 @@ import {
   CalendarDaysIcon,
   CalendarRangeIcon,
   ChartColumnIcon,
+  PaletteIcon,
 } from "lucide-react";
 import type { Messages } from "@/lib/i18n/messages";
 
@@ -76,6 +77,11 @@ const allNavigations: NavGroup[] = [
   {
     key: "reports",
     items: [{ key: "reports", url: "/reports", icon: <ChartColumnIcon />, built: false }],
+  },
+  {
+    // the owner's Figma draft, viewable while the screens are built (DESIGN.md §0)
+    key: "experimental",
+    items: [{ key: "designDraft", url: "/design/draft", icon: <PaletteIcon />, built: true }],
   },
 ];
 

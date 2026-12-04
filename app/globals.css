@@ -18,6 +18,8 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -88,6 +90,9 @@
   --sidebar-accent-foreground: oklch(0.270 0.045 205);
   --sidebar-border: oklch(0.915 0.008 205);
   --sidebar-ring: oklch(0.600 0.100 198);
+  /* active nav item: tinted fill, teal text 5.97:1, left stripe in sidebar-primary (owner choice, DESIGN.md §9) */
+  --sidebar-active: oklch(0.935 0.040 190);
+  --sidebar-active-foreground: oklch(0.450 0.080 198);
 }
 
 .dark {
@@ -125,6 +130,8 @@
   --sidebar-accent-foreground: oklch(0.965 0.010 195);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.651 0.109 198.8);
+  --sidebar-active: oklch(0.300 0.060 192);
+  --sidebar-active-foreground: oklch(0.787 0.129 186.7); /* 7.11:1 */
 }
 
 @layer base {
