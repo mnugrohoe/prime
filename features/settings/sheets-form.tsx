@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { PlusIcon, Trash2Icon } from "lucide-react";
+import { ExternalLinkIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { looksLikeSpreadsheet, spreadsheetUrl } from "@/lib/sheets-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +24,23 @@ type ProblemKind = keyof T["sheets"]["problems"];
 interface Problem {
   kind: ProblemKind;
   index?: number;
+}
+
+/** Opens the spreadsheet in a new tab, once the field holds something shaped like a spreadsheet. */
+function OpenSheet({ value, label, text }: { value: string; label: string; text: string }) {
+  if (!looksLikeSpreadsheet(value)) return null;
+  return (
+    <a
+      href={spreadsheetUrl(value)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className="inline-flex items-center gap-1 self-start text-xs font-medium text-primary underline-offset-4 hover:underline"
+    >
+      <ExternalLinkIcon className="size-3.5" aria-hidden />
+      {text}
+    </a>
+  );
 }
 
 export function SheetsForm({
@@ -81,6 +99,7 @@ export function SheetsForm({
           autoComplete="off"
           aria-describedby="mainSpreadsheet-hint"
         />
+        <OpenSheet value={spreadsheet} label={`${s.open}: ${s.main}`} text={s.open} />
       </Field>
 
       <fieldset className="flex flex-col gap-3">
@@ -152,6 +171,7 @@ export function SheetsForm({
                     aria-describedby={message ? `${base}-error` : undefined}
                     onChange={(event) => update(row.id, { spreadsheet: event.target.value })}
                   />
+                  <OpenSheet value={row.spreadsheet} label={`${s.open}: ${row.label || s.link}`} text={s.open} />
                 </div>
                 {message && (
                   <p id={`${base}-error`} className="text-xs text-destructive">

@@ -73,24 +73,3 @@ export function FormStatus({
     </p>
   );
 }
-
-/** A setting section: title and one line on the left on desktop, the form on the right. */
-export function SettingsSection({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="grid gap-4 border-b py-6 last:border-b-0 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-8">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-heading text-base font-semibold">{title}</h2>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-      <div className="min-w-0">{children}</div>
-    </section>
-  );
-}

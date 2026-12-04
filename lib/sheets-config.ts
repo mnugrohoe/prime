@@ -1,6 +1,8 @@
 import "server-only";
 import { readAppSettings, type SheetShard, type SheetsSetting } from "./app-settings";
 
+export { spreadsheetIdFrom } from "./sheets-link";
+
 // Which spreadsheets the app uses, set by the Admin in Settings and stored in Supabase (`sheets`).
 // Read at most every 30 seconds per server instance; saving in Settings clears the copy at once.
 
@@ -23,12 +25,6 @@ export async function getSheetsSetting(): Promise<SheetsSetting> {
 
 export function clearSheetsSettingCache(): void {
   cached = undefined;
-}
-
-/** Spreadsheet id from a pasted link (`.../spreadsheets/d/<id>/edit`) or the id itself. */
-export function spreadsheetIdFrom(input: string): string {
-  const value = input.trim();
-  return value.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/)?.[1] ?? value;
 }
 
 /** Spreadsheet for the tabs that are not split by year: the main one, else the open-ended year spreadsheet. */

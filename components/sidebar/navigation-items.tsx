@@ -12,8 +12,16 @@ import {
   CalendarRangeIcon,
   ChartColumnIcon,
   PaletteIcon,
+  ArrowLeftIcon,
+  UserRoundIcon,
+  BellIcon,
+  KeyRoundIcon,
+  SheetIcon,
+  MailIcon,
+  DatabaseIcon,
 } from "lucide-react";
 import type { Messages } from "@/lib/i18n/messages";
+import { settingsPath, settingsSections, type SettingsSection } from "@/lib/settings-sections";
 
 type NavMessages = Messages["nav"];
 
@@ -31,6 +39,8 @@ export interface NavItem {
 export interface NavGroup {
   key: keyof NavMessages["groups"];
   items: NavItem[];
+  /** The label is for screen readers only (the back link needs no visible heading). */
+  hiddenLabel?: boolean;
 }
 
 // Tasks and Maintenance are both kept; Performance is dropped (Q26).
@@ -89,9 +99,42 @@ const allNavigations: NavGroup[] = [
   },
 ];
 
-/** The groups and built pages this user may see; empty groups are dropped. */
-export function visibleNavigations(isAdmin: boolean): NavGroup[] {
-  return allNavigations
+const settingsIcons: Record<SettingsSection, React.ReactNode> = {
+  profile: <UserRoundIcon />,
+  alerts: <BellIcon />,
+  security: <KeyRoundIcon />,
+  spreadsheets: <SheetIcon />,
+  emailSender: <MailIcon />,
+  data: <DatabaseIcon />,
+};
+
+const settingsItem = (section: (typeof settingsSections)[number]): NavItem => ({
+  key: section.key,
+  url: settingsPath(section.key),
+  icon: settingsIcons[section.key],
+  built: true,
+  adminOnly: section.adminOnly,
+});
+
+// Inside Settings the sidebar lists its pages instead of the app's, with a way back (owner request).
+const settingsNavigations: NavGroup[] = [
+  {
+    key: "back",
+    hiddenLabel: true,
+    items: [{ key: "backToApp", url: "/dashboard", icon: <ArrowLeftIcon />, built: true }],
+  },
+  { key: "settings", items: settingsSections.filter((s) => !s.adminOnly).map(settingsItem) },
+  { key: "household", items: settingsSections.filter((s) => s.adminOnly).map(settingsItem) },
+];
+
+/** True on a Settings page, where the sidebar shows the Settings menu. */
+export function isSettingsRoute(route: string): boolean {
+  return route === "/settings" || route.startsWith("/settings/");
+}
+
+/** The groups and built pages this user may see on this route; empty groups are dropped. */
+export function visibleNavigations(isAdmin: boolean, route: string): NavGroup[] {
+  return (isSettingsRoute(route) ? settingsNavigations : allNavigations)
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => item.built && (isAdmin || !item.adminOnly)),

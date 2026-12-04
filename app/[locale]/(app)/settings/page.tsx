@@ -1,7 +1,5 @@
-import { SettingsScreen } from "@/features/settings";
-
-export { generateMetadata } from "@/features/settings";
+import { SettingsHome } from "@/features/settings";
 
 export default function Page() {
-  return <SettingsScreen />;
+  return <SettingsHome />;
 }

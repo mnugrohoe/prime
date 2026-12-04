@@ -183,7 +183,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
   - button, input, select: `rounded-lg`, not `rounded-4xl`; the button base class keeps `cursor-pointer` and the default variant hovers at `bg-primary/90`.
   - dropdown-menu, select: no `cursor-default` on items.
   - sidebar: the active item is `data-active:bg-sidebar-active` with `text-sidebar-active-foreground`, and `SidebarTrigger` takes a `label` from the messages.
-- **Navigation:** the sidebar and the phone tab bar show only pages that exist. Each item in `components/sidebar/navigation-items.tsx` has a `built` flag, set to `true` in the same change that adds its page.
+- **Navigation:** the sidebar and the phone tab bar show only pages that exist. Inside Settings the sidebar shows the Settings pages instead, with "Back to Prime" first ([2 DESIGN](docs/02-DESIGN.md) §3.4). Each item in `components/sidebar/navigation-items.tsx` has a `built` flag, set to `true` in the same change that adds its page.
   - The active item has a light `sidebar-active` fill, `sidebar-active-foreground` text, a 3 px left stripe in `sidebar-primary` (inset a quarter from top and bottom) and `aria-current="page"`. Taken from the Figma draft at the owner's request (2026-12-04). The stripe marks state, not decoration, so antislop's "colored left stripe" warning does not apply; this replaces the solid fill chosen in audit 002 #13 (owner override, R-37).
   - Group labels are small uppercase text at normal letter spacing: at the same 12 to 14 px as the items, the case change is what tells a group name from a page name. No wide tracking.
   - Rows are 44 px in the phone sheet and 36 px on desktop.

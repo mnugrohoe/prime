@@ -115,6 +115,7 @@ Locked state:
 Shown once at the first login. It can be reopened from Settings.
 
 ### 3.4 Settings (Foundation)
+One page per section (`/settings/profile`, `/settings/alerts`, `/settings/security`, and for Admin `/settings/spreadsheets`, `/settings/email-sender`, `/settings/data`); `/settings` opens Profile. While in Settings the sidebar lists these pages instead of the app's, under "Your account" and "Household", with "Back to Prime" on top (owner request, 2026-12-04). Categories and Vendors (Q96) and Members (F8) are added to that list. Each spreadsheet field has an "Open in Google Sheets" link.
 ```
 Settings
  Profile      name, language, timezone (default: phone), region format
