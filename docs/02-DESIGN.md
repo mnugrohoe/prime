@@ -67,7 +67,7 @@ Source: https://www.drivvo.com/en/ (read 2026-11-30). Positioning: "Know what yo
 ---
 
 ## 3. Navigation and screens
-Sketches show structure only. Colors and spacing come from the current theme.
+Sketches show structure only. Colors and spacing come from the current theme. The desktop layout of each screen follows the owner's Figma draft in `design/figma-draft/`; which draft page shapes which screen, and what is not taken from it, is in the root [`DESIGN.md`](../DESIGN.md) §0.
 
 ### 3.1 Navigation
 Phone: bottom tab bar with 5 tabs. Desktop: the current sidebar. There is no global quick-add button (Q I2). Adding happens inside the related screen.

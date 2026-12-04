@@ -1,11 +1,58 @@
 # Prime design direction
 
 **Status:** Agreed 2026-12-04 (answers DS1 to DS34 in [16 Q&A LOG](docs/16-QA-LOG.md) round 10).
-**Related:** [2 DESIGN](docs/02-DESIGN.md) (screens and flows) · [6 AGENTS](docs/06-AGENTS.md) · `app/globals.css` (the tokens)
+**Related:** [Figma draft](design/figma-draft/README.md) (desktop layouts, §0) · [2 DESIGN](docs/02-DESIGN.md) (screens and flows) · [6 AGENTS](docs/06-AGENTS.md) · `app/globals.css` (the tokens)
 
-This file is the design direction for every screen: identity, mood, palette, type, dials and the rules a screen is checked against. Screen layouts and flows stay in [2 DESIGN](docs/02-DESIGN.md).
+This file is the design direction for every screen: identity, mood, palette, type, dials and the rules a screen is checked against. Desktop layouts come from the owner's Figma draft (§0), screen flows and phone layouts from [2 DESIGN](docs/02-DESIGN.md).
 
 ---
+
+## 0. Visual reference: the Figma draft
+The owner's screen draft is the visual reference for page layouts: [Figma Make](https://www.figma.com/make/q6GJ9Rz0LcGgjsv6D2zWC4/Personal---Family-Expense-Tracker), exported to [`design/figma-draft/`](design/figma-draft/README.md) (2026-12-04). Before building a screen, open its page in the draft.
+
+**What wins where.**
+1. This file and `app/globals.css`: every token, font, size, radius, motion and rule. The draft's own colors and styles are never copied.
+2. The draft: desktop composition, the blocks on each screen and their order, card and table patterns, sidebar grouping.
+3. [2 DESIGN](docs/02-DESIGN.md) §3: phone layouts and flows. The draft is desktop only; on a phone every screen follows §5 below.
+4. A decision in [16 Q&A LOG](docs/16-QA-LOG.md) beats the draft. A conflict nobody decided yet is asked, not guessed.
+
+**Draft pages and the Prime screens they shape.**
+
+| Draft page (`src/pages/`) | Prime screen | Release |
+|---|---|---|
+| `Dashboard` | Dashboard ([2 DESIGN](docs/02-DESIGN.md) §3.5) | R1, Today block R2 |
+| `Transactions` ("Expenses") | Transactions list and form (§3.6, §3.7) | R1 |
+| `Accounts` | Accounts, balance, reconcile (§3.8) | R1 |
+| `Categories` | Categories (§3.9) | R1 |
+| `Recurring`, `Debt` | Bills: recurring and debts (§3.10) | R2 |
+| `HomeTasks` | To-do (§3.12b, Q81) | R2 |
+| `Assets`, `Maintenance`, `Vendors` | Assets and Tasks, vehicle detail (§3.13, §3.14) | R3 |
+| `Calendar` ("Important Dates") | Important dates and calendar (§3.15) | R4 |
+| `Budget` | Budget (§3.16) | R4 |
+| `Analytics`, `Reports` | Reports (§3.17) | R4 |
+| `Planning` (goals) | Goals as savings accounts with a target, inside Accounts (§2 benchmarks) | R1 |
+| `Settings` | Settings (§3.4) | Foundation |
+
+**Taken from the draft.**
+- A page header with the title, one line under it, and the page's actions on the right.
+- Cards with a small header (title, period) holding a list, table or chart, in two-column grids on desktop (2:1 or 1:1).
+- The dashboard's row of small stat cards (overdue maintenance, upcoming services, budget, spent) under the one large net number (§2): equal, neutral cards with a number and a label. Status color only where the number is overdue (§3 "Status").
+- Sidebar groups Overview, Finance, Assets, Home, Reports, with Settings last.
+- Lists with a leading icon, a title and a muted second line, the amount or date on the right.
+
+**Not taken from the draft, and why.**
+
+| In the draft | In Prime | Reason |
+|---|---|---|
+| Its own palette (teal `#1b9e98` plus blue, indigo, purple, pink, orange, amber, red) and a color per module | The Teal Ocean tokens; modules are not color-coded | DS9, the 60/30/10 rule, antislop R-29 |
+| Emoji as icons (💸 📦 🔧) | Lucide icons | DS32, §6 |
+| Glass panels, large shadows, fade-up and slide animations | Flat cards, the library's own transitions | MOTION 1, antislop R-10 and R-19 |
+| A global "Quick Add" button and dialog | Adding happens inside the related screen | Q I2 |
+| Command palette (Ctrl+K) | Not in v1 | Not in the PRD; ask before adding |
+| Uppercase labels with wide letter spacing on fields and table headers | Sentence case; only the sidebar group names are uppercase, at normal spacing | §9, antislop R-06 |
+| Six colored KPI cards with sparklines and trend arrows | One large net number and quiet stat cards; a trend only from real data | DS8, antislop R-14 and R-17 |
+| Amounts in USD (`$12,500`), a currency switch in the top bar | `Rp 1.250.000`; account currency per account (Q30) | §7 |
+| "Expenses", "Home Tasks", "All Assets" | "Transactions", "To-do", "Assets" | Names decided in Q81, Q82 and the PRD |
 
 ## 1. Identity
 **What Prime is:** a calm co-pilot for the family's money and home. (DS2)
