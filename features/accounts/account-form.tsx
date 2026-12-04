@@ -1,0 +1,261 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { toast } from "@/components/ui/toast";
+import { AmountInput } from "@/components/amount-input";
+import { ChoiceSelect } from "@/components/choice-select";
+import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
+import type { ActionResult } from "@/lib/action-result";
+import { currencies, persons, type Currency, type Person } from "@/lib/domain";
+import type { Messages } from "@/lib/i18n/messages";
+import type { NumberFormat } from "@/lib/money";
+import { saveAccount, setAccountActive } from "./account.actions";
+import { accountTypes, type Account, type AccountType } from "./account.rules";
+
+// The account form in a sheet (R1.4, docs/02-DESIGN.md §3.8). Card fields show for credit cards, the
+// target for savings. A new account can start with its opening balance.
+
+export interface AccountsText {
+  t: Messages["accounts"];
+  common: Messages["common"];
+  types: Messages["accountTypes"];
+  people: Messages["people"];
+  errors: Messages["errors"];
+}
+
+export function AccountSheet({
+  open,
+  onOpenChange,
+  account,
+  hasRows,
+  today,
+  format,
+  text,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  account: Account | null;
+  /** True when the account has transactions, so its currency stays. */
+  hasRows: boolean;
+  today: string;
+  format: NumberFormat;
+  text: AccountsText;
+}) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+        {open && (
+          <AccountForm
+            key={account?.appId ?? "new"}
+            account={account}
+            hasRows={hasRows}
+            today={today}
+            format={format}
+            text={text}
+            onDone={() => onOpenChange(false)}
+          />
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function numberOrNull(value: string): number | null {
+  const n = Number(value);
+  return value.trim() === "" || !Number.isFinite(n) ? null : n;
+}
+
+function AccountForm({
+  account,
+  hasRows,
+  today,
+  format,
+  text,
+  onDone,
+}: {
+  account: Account | null;
+  hasRows: boolean;
+  today: string;
+  format: NumberFormat;
+  text: AccountsText;
+  onDone: () => void;
+}) {
+  const { t, common, types, people, errors } = text;
+  const router = useRouter();
+  const [name, setName] = useState(account?.name ?? "");
+  const [currency, setCurrency] = useState<Currency>(account?.currency ?? "IDR");
+  const [type, setType] = useState<AccountType>(account?.type ?? "BANK");
+  const [person, setPerson] = useState<Person | null>(account?.person ?? null);
+  const [creditLimit, setCreditLimit] = useState<number | null>(account?.creditLimit ?? null);
+  const [statementDay, setStatementDay] = useState(account?.statementDay?.toString() ?? "");
+  const [dueDay, setDueDay] = useState(account?.dueDay?.toString() ?? "");
+  const [target, setTarget] = useState<number | null>(account?.target ?? null);
+  const [remarks, setRemarks] = useState(account?.remarks ?? "");
+  const [openingBalance, setOpeningBalance] = useState<number | null>(null);
+  const [openingDate, setOpeningDate] = useState(today);
+  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
+  const [pending, startTransition] = useTransition();
+  const fields = fieldErrorsOf(result);
+
+  const reason = (field: string) => fields[field]?.[0];
+  const nameError = reason("name") === "taken" ? t.errors.taken : reason("name") ? errors.VALIDATION : undefined;
+  const currencyError = reason("currency") === "hasRows" ? t.errors.hasRows : undefined;
+  const openingError = reason("openingBalance") === "category" ? t.errors.category : reason("openingBalance") ? errors.VALIDATION : undefined;
+  const dayError = (field: string) => (reason(field) ? t.dayHint : undefined);
+
+  function run(action: () => Promise<ActionResult<unknown>>) {
+    startTransition(async () => {
+      const saved = await action();
+      setResult(saved);
+      if (!saved.ok) return;
+      toast.add({ title: common.saved, type: "success" });
+      onDone();
+      router.refresh();
+    });
+  }
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    run(() =>
+      saveAccount(account?.appId ?? null, {
+        name,
+        currency,
+        type,
+        person,
+        creditLimit,
+        statementDay: numberOrNull(statementDay),
+        dueDay: numberOrNull(dueDay),
+        target,
+        remarks,
+        openingBalance: account ? null : openingBalance,
+        openingDate: account ? null : openingDate,
+      }),
+    );
+  }
+
+  const amountProps = {
+    format,
+    invalidText: common.calculatorInvalid,
+    resultText: common.calculatorResult,
+  };
+
+  return (
+    <form onSubmit={submit} className="flex min-h-full flex-col" noValidate>
+      <SheetHeader>
+        <SheetTitle>{account ? t.edit : t.add}</SheetTitle>
+        {account && !account.active && <SheetDescription>{t.inactiveHint}</SheetDescription>}
+      </SheetHeader>
+      <div className="flex flex-col gap-4 px-6">
+        <Field id="acc-name" label={t.name} error={nameError}>
+          <Input id="acc-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required {...describedBy("acc-name", nameError)} />
+        </Field>
+        <div className="grid grid-cols-2 gap-4">
+          <Field id="acc-type" label={t.type}>
+            <ChoiceSelect id="acc-type" value={type} onValueChange={setType} choices={accountTypes.map((v) => ({ value: v, label: types[v] }))} />
+          </Field>
+          <Field id="acc-currency" label={t.currency} hint={hasRows ? t.currencyHint : undefined} error={currencyError}>
+            <ChoiceSelect
+              id="acc-currency"
+              value={currency}
+              onValueChange={setCurrency}
+              disabled={hasRows}
+              choices={currencies.map((c) => ({ value: c, label: c }))}
+              {...describedBy("acc-currency", currencyError, hasRows ? t.currencyHint : undefined)}
+            />
+          </Field>
+        </div>
+        <Field id="acc-person" label={t.person} hint={t.personHint}>
+          <ChoiceSelect<Person | null>
+            id="acc-person"
+            value={person}
+            onValueChange={setPerson}
+            choices={[{ value: null, label: common.none }, ...persons.map((p) => ({ value: p, label: people[p] }))]}
+            aria-describedby="acc-person-hint"
+          />
+        </Field>
+
+        {type === "CREDIT_CARD" && (
+          <>
+            <Field id="acc-limit" label={t.creditLimit}>
+              <AmountInput id="acc-limit" value={creditLimit} onValueChange={setCreditLimit} currency={currency} {...amountProps} />
+            </Field>
+            <div className="grid grid-cols-2 gap-4">
+              <Field id="acc-statement" label={t.statementDay} error={dayError("statementDay")}>
+                <Input
+                  id="acc-statement"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={31}
+                  value={statementDay}
+                  onChange={(e) => setStatementDay(e.target.value)}
+                  {...describedBy("acc-statement", dayError("statementDay"))}
+                />
+              </Field>
+              <Field id="acc-due" label={t.dueDay} error={dayError("dueDay")}>
+                <Input
+                  id="acc-due"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={31}
+                  value={dueDay}
+                  onChange={(e) => setDueDay(e.target.value)}
+                  {...describedBy("acc-due", dayError("dueDay"))}
+                />
+              </Field>
+            </div>
+          </>
+        )}
+        {type === "SAVINGS" && (
+          <Field id="acc-target" label={t.target}>
+            <AmountInput id="acc-target" value={target} onValueChange={setTarget} currency={currency} {...amountProps} />
+          </Field>
+        )}
+
+        {!account && (
+          <div className="grid grid-cols-[1fr_auto] items-start gap-4">
+            <Field id="acc-opening" label={t.openingBalance} hint={t.openingBalanceHint} error={openingError}>
+              <AmountInput
+                id="acc-opening"
+                value={openingBalance}
+                onValueChange={setOpeningBalance}
+                currency={currency}
+                allowNegative
+                {...amountProps}
+                {...describedBy("acc-opening", openingError, t.openingBalanceHint)}
+              />
+            </Field>
+            <Field id="acc-opening-date" label={t.openingDate}>
+              <Input id="acc-opening-date" type="date" value={openingDate} onChange={(e) => setOpeningDate(e.target.value)} />
+            </Field>
+          </div>
+        )}
+
+        <Field id="acc-remarks" label={t.remarks}>
+          <Input id="acc-remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={200} />
+        </Field>
+
+        {result && !result.ok && !result.error.details?.fields && (
+          <p role="alert" className="text-sm text-destructive">
+            {errors[result.error.code] ?? errors.STORAGE}
+          </p>
+        )}
+      </div>
+      <SheetFooter className="flex-row flex-wrap justify-between">
+        <Button type="submit" disabled={pending}>
+          {pending ? common.saving : common.save}
+        </Button>
+        {account && (
+          <Button type="button" variant="outline" disabled={pending} onClick={() => run(() => setAccountActive(account.appId, !account.active))}>
+            {account.active ? common.deactivate : common.activate}
+          </Button>
+        )}
+      </SheetFooter>
+    </form>
+  );
+}

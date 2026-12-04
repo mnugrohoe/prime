@@ -1,6 +1,8 @@
 import "server-only";
+import { cache } from "react";
+import { listCategories } from "@/features/categories";
 import { transactionModel } from "./transaction.model";
-import { filterParts, fromRead, type Transaction, type TransactionRead } from "./transaction.rules";
+import { filterParts, fromRead, summarize, type Ledger, type Transaction, type TransactionRead } from "./transaction.rules";
 import type { TransactionFilter } from "./transaction.schema";
 
 // Read side of transactions (R1.5). Newest first. Without filters other than dates, gsheet-orm pages
@@ -70,3 +72,16 @@ export async function findGroupRows(groupId: string): Promise<TransactionRead[]>
   const model = await transactionModel();
   return (await model.findMany({ where: { group_id: groupId } })) as TransactionRead[];
 }
+
+/** Every row of every year, read once per request: balances, use counts and analytics totals need them all. */
+export const allTransactionRows = cache(async (): Promise<TransactionRead[]> => {
+  const model = await transactionModel();
+  return (await model.findMany()) as TransactionRead[];
+});
+
+/** Balances per account, use counts per category and analytics sums, from all rows. */
+export const getLedger = cache(async (): Promise<Ledger> => {
+  const [rows, categories] = await Promise.all([allTransactionRows(), listCategories()]);
+  const types = new Map(categories.map((c) => [c.appId, c.type]));
+  return summarize(rows, (id) => types.get(id));
+});

@@ -58,7 +58,9 @@
       "security": "Sign-in and security",
       "spreadsheets": "Spreadsheets",
       "emailSender": "Email sender",
-      "data": "Data and jobs"
+      "data": "Data and jobs",
+      "categories": "Categories",
+      "analyticsAccounts": "Analytics accounts"
     },
     "toggleSidebar": "Show or hide the menu"
   },
@@ -195,6 +197,14 @@
         "FAILED": "Failed"
       },
       "ranAt": "Last run"
+    },
+    "categories": {
+      "title": "Categories",
+      "description": "What each transaction is for. Keywords in a description suggest the category."
+    },
+    "analyticsAccounts": {
+      "title": "Analytics accounts",
+      "description": "Events and projects to tag transactions with, such as a trip or a renovation."
     }
   },
   "designDraft": {
@@ -227,5 +237,208 @@
     "title": "Page not found",
     "description": "The page you are looking for does not exist.",
     "home": "Go to dashboard"
+  },
+  "common": {
+    "add": "Add",
+    "edit": "Edit",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "close": "Close",
+    "none": "None",
+    "all": "All",
+    "loadMore": "Load more",
+    "loading": "Loading…",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "inactive": "Inactive",
+    "showInactive": "Show inactive",
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "optional": "Optional",
+    "retry": "Try again",
+    "calculatorHint": "You can type a sum, such as 12.500+7.500.",
+    "calculatorResult": "Equals {value}",
+    "calculatorInvalid": "This is not a number or a sum."
+  },
+  "transactionTypes": {
+    "EXPENSE": "Expense",
+    "INCOME": "Income",
+    "TRANSFER_IN": "Transfer in",
+    "TRANSFER_OUT": "Transfer out",
+    "OFFICE_INCOME": "Office income",
+    "OFFICE_EXPENSE": "Office expense"
+  },
+  "accountTypes": {
+    "CASH": "Cash",
+    "BANK": "Bank",
+    "EWALLET": "E-wallet",
+    "CREDIT_CARD": "Credit card",
+    "SAVINGS": "Savings"
+  },
+  "categories": {
+    "add": "Add category",
+    "edit": "Edit category",
+    "empty": "No categories yet. Add the first one.",
+    "name": "Name",
+    "type": "Type",
+    "typeHint": "Decides whether an entry adds to or takes from the account. It cannot change after the category is made.",
+    "inReports": "Count in reports",
+    "inReportsHint": "Off for opening balances, transfers and office money.",
+    "inWealth": "Count in wealth",
+    "inWealthHint": "Off only for office money, which is not the family's.",
+    "keywords": "Keywords",
+    "keywordsHint": "Separate with commas. A description that contains one suggests this category.",
+    "keywordsLabel": "keywords:",
+    "fixed": "Fixed",
+    "fixedHint": "Prime relies on this category, so its name and type cannot change.",
+    "inactiveHint": "Hidden from new entries. Old entries keep it.",
+    "errors": {
+      "taken": "Another category already has this name.",
+      "fixed": "This category is fixed.",
+      "keywordTaken": "“{keyword}” already points to {category}."
+    }
+  },
+  "analyticsAccounts": {
+    "add": "Add analytics account",
+    "edit": "Edit analytics account",
+    "empty": "No analytics accounts yet. Add one for an event or project you want to follow.",
+    "name": "Name",
+    "budget": "Budget (IDR)",
+    "start": "Starts",
+    "end": "Ends",
+    "remarks": "Remarks",
+    "spent": "Spent {spent}",
+    "spentOf": "Spent {spent} of {budget}",
+    "period": "{start} to {end}",
+    "openEnded": "from {start}",
+    "errors": {
+      "taken": "Another analytics account already has this name.",
+      "order": "The end comes before the start."
+    }
+  },
+  "accounts": {
+    "title": "Accounts",
+    "description": "Every account with its balance, summed from its transactions.",
+    "add": "Add account",
+    "edit": "Edit account",
+    "empty": "No accounts yet. Add the first one.",
+    "name": "Name",
+    "currency": "Currency",
+    "currencyHint": "Cannot change once the account has transactions.",
+    "type": "Type",
+    "person": "Owner",
+    "personHint": "Optional. Used by the person filter in reports.",
+    "creditLimit": "Credit limit",
+    "statementDay": "Statement day",
+    "dueDay": "Due day",
+    "dayHint": "Day of the month, 1 to 31.",
+    "target": "Target",
+    "remarks": "Remarks",
+    "openingBalance": "Opening balance",
+    "openingBalanceHint": "The money in it today. Saved as an Opening Balance entry. Negative for a card that already owes.",
+    "openingDate": "Opening date",
+    "balance": "Balance",
+    "total": "Total in IDR",
+    "totalHint": "Active accounts at today's rates.",
+    "noRate": "No rate for {currency}",
+    "limitLeft": "{amount} left of the limit",
+    "targetLeft": "{amount} to the target",
+    "targetReached": "Target reached",
+    "entries": "{count} entries",
+    "inactiveHint": "Hidden from the form. Its entries stay.",
+    "transactions": "Transactions of this account",
+    "back": "All accounts",
+    "errors": {
+      "taken": "Another account already has this name.",
+      "hasRows": "This account has transactions, so its currency stays.",
+      "category": "The Opening Balance category is missing. Add it in Settings, Categories."
+    }
+  },
+  "transactions": {
+    "title": "Transactions",
+    "description": "Description",
+    "add": "Add transaction",
+    "edit": "Edit transaction",
+    "modes": {
+      "EXPENSE": "Expense",
+      "INCOME": "Income",
+      "TRANSFER": "Transfer",
+      "OFFICE": "Office"
+    },
+    "date": "Date",
+    "account": "Account",
+    "category": "Category",
+    "amount": "Amount",
+    "person": "Person",
+    "analytics": "Analytics account",
+    "suggested": "Suggested:",
+    "mostUsed": "Often used:",
+    "addLine": "Add line",
+    "removeLine": "Remove line",
+    "split": "Split",
+    "splitHint": "One purchase paid over several categories or accounts.",
+    "line": "Line {n}",
+    "splitTotal": "Total {amount}",
+    "from": "From",
+    "to": "To",
+    "amountOut": "Amount out",
+    "amountIn": "Amount in",
+    "impliedRate": "Implied rate {rate}",
+    "currentRate": "current rate {rate}",
+    "transferOf": "Transfer",
+    "splitOf": "Split, {count} lines",
+    "legs": "Show the {count} linked entries",
+    "hideLegs": "Hide the linked entries",
+    "linkedLog": "Made by a fuel or maintenance log. Change it there.",
+    "legEdit": "This is one entry of a transfer or split. The other entries stay as they are.",
+    "confirmDelete": "Delete this entry?",
+    "confirmDeleteGroup": "Delete all {count} linked entries?",
+    "confirmDeleteHint": "This cannot be undone.",
+    "empty": "No transactions yet. Add the first one.",
+    "emptyFiltered": "No transactions match these filters.",
+    "clearFilters": "Clear filters",
+    "filters": {
+      "search": "Search descriptions",
+      "period": "Month",
+      "allTime": "All time",
+      "account": "Account",
+      "category": "Category",
+      "person": "Person",
+      "minAmount": "From amount",
+      "maxAmount": "To amount",
+      "anyAccount": "Any account",
+      "anyCategory": "Any category",
+      "anyPerson": "Anyone"
+    },
+    "density": {
+      "label": "Row density",
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "columns": {
+      "date": "Date",
+      "category": "Category",
+      "description": "Description",
+      "account": "Account",
+      "person": "Person",
+      "amount": "Amount"
+    },
+    "errors": {
+      "missing": "Pick one that is still active.",
+      "transfer": "Transfer categories are used by the Transfer tab.",
+      "notTransfer": "Pick a transfer category.",
+      "keepType": "A transfer entry keeps its transfer type.",
+      "same": "Pick two different accounts.",
+      "sameAmount": "Both accounts use the same currency, so the amounts must match.",
+      "date": "Enter a real date.",
+      "amount": "Enter an amount above zero."
+    },
+    "saved": "Transaction saved",
+    "deleted": "Transaction deleted"
   }
 }

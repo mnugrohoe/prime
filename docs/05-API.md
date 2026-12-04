@@ -43,10 +43,11 @@
 ### R1
 | Feature | Actions and queries |
 |---|---|
-| accounts | `listAccounts` (with balances), `getAccount`, `createAccount`, `updateAccount`, `deactivateAccount`, `reconcile(accountId, from, to, realBalance)` (creates an Adjustment row for the difference) |
-| categories | `listCategories`, `createCategory`, `updateCategory`, `listKeywords`, `addKeyword`, `removeKeyword`, `suggestCategory(description)`, `mostUsedCategories(person)` |
-| transactions | `listTransactions(filters, page)`, `getTransaction`, `createTransaction`, `createTransfer` (two legs, one `group_id`), `createSplit` (several lines, one `group_id`), `createOpeningBalance`, `updateTransaction`, `deleteTransaction` |
-| exchange-rates | `listRates` (the job writes them) |
+| accounts | `listAccounts`, `listAccountsWithBalances`, `getAccountWithBalance(id)`, `saveAccount(appId | null, input)` (a new account may carry `openingBalance` and `openingDate`, written as an `Opening Balance` or `Opening Balance Out` row; the currency is fixed once rows exist), `setAccountActive(appId, active)`; later `reconcile(accountId, from, to, realBalance)` (R1.8) |
+| categories | `listCategories` (keywords included), `saveCategory(appId | null, input)` (replaces the keywords; a keyword points to one category only; fixed names stay; the type never changes), `setCategoryActive` (fixed ones stay active). Pure: `suggestCategory(description, categories, types)`, `mostUsed(categories, useCount, types)` |
+| analytics-accounts | `listAnalyticsAccounts`, `saveAnalyticsAccount(appId | null, input)`, `setAnalyticsAccountActive` |
+| transactions | `listTransactions(filter, cursor)`, `fetchTransactions(filter, cursor)` (the same as an action, for the client list), `getTransaction`, `getLedger` (per account balance and row count, per category use count, per analytics account sums), `createTransaction` (no transfer category), `createTransfer` (two legs, one `group_id`; one currency needs equal amounts), `createSplit` (2 to 20 lines, one `group_id`), `updateTransaction` (a transfer leg keeps its type), `deleteTransaction`. Every write answers `VALIDATION` with `fields.categoryAppId`, `accountAppId` or `analyticsAccountAppId` (`missing`, `transfer`, `notTransfer`, `keepType`) when a link is unusable |
+| exchange-rates | `getRates` (IDR per unit; IDR is always 1; the job writes them) |
 | dashboard | `getDashboardSummary(month)` |
 
 After `createTransaction`, `createTransfer` and `createSplit` succeed, the action sends the instant notice to other members with `instant_push` on (Q71). It runs after the response and never changes the result. Push ships in R2. The notice text is generic: "A new transaction was added" (Q75).

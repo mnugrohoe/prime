@@ -16,6 +16,12 @@ import {
 } from "@/lib/settings-sections";
 import { requireAdmin, requireSession, type CurrentUser } from "@/features/auth";
 import { findUserSettings } from "@/features/users";
+import { listAccounts } from "@/features/accounts";
+import { AnalyticsAccountsPanel, listAnalyticsAccounts, spentIdr } from "@/features/analytics-accounts";
+import { CategoriesPanel, listCategories } from "@/features/categories";
+import { getRates } from "@/features/exchange-rates";
+import { getLedger } from "@/features/transactions";
+import { toIdr } from "@/lib/money";
 import { AlertsForm } from "./alerts-form";
 import { EmailSenderForm } from "./email-sender-form";
 import { jobs, latestJobRuns } from "./job-run.model";
@@ -117,6 +123,40 @@ async function SectionBody({
     }
     case "security":
       return <SecurityForm t={t} errors={errors} />;
+    case "categories":
+      return (
+        <CategoriesPanel
+          categories={await listCategories()}
+          text={{ t: messages.categories, common: messages.common, types: messages.transactionTypes, errors }}
+        />
+      );
+    case "analyticsAccounts": {
+      const [analytics, ledger, accounts, rates, own] = await Promise.all([
+        listAnalyticsAccounts(),
+        getLedger(),
+        listAccounts(),
+        getRates(),
+        findUserSettings(user.id),
+      ]);
+      const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
+      const spent: Record<string, number> = {};
+      for (const [id, byAccount] of Object.entries(ledger.analytics)) {
+        spent[id] = spentIdr(
+          Object.entries(byAccount).map(([accountId, signed]) => {
+            const currency = currencyOf.get(accountId) ?? "IDR";
+            return toIdr(signed, currency, rates[currency] ?? 0);
+          }),
+        );
+      }
+      return (
+        <AnalyticsAccountsPanel
+          accounts={analytics}
+          spentIdr={spent}
+          format={own?.numberFormat ?? "id"}
+          text={{ t: messages.analyticsAccounts, common: messages.common, errors }}
+        />
+      );
+    }
     case "spreadsheets": {
       const { sheets } = await readAppSettings(["sheets"]);
       return (
