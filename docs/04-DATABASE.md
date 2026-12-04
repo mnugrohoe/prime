@@ -35,6 +35,10 @@ The app does not read these columns for its own results. It computes balances, I
 
 Every `*_name` helper next to a `*_app_id` link is also a formula column.
 
+**Formula row.** Row 2 of each Table with formula columns holds the formulas and nothing else. Each one starts with `=IF(<app_id cell>="";"";…)`, so the row shows blanks, gsheet-orm reads it as empty, and a row someone adds in Sheets copies the formulas. Rows the app adds do not get them (F2, [3 ARCHITECTURE](03-ARCHITECTURE.md) §6). Formulas use the `in_ID` separator `;` and look up other Tables by structured reference, for example `XLOOKUP(E2;category[app_id];category[name];"")`. `readable_id` is `TEXT(date;"yymmdd")&TEXT(ROW();"0000")`. Account `remaining` is `credit_limit + balance` for `CREDIT_CARD` (spending makes the balance negative) and `target - balance` for `SAVINGS`.
+
+**Column types and formats.** In a Sheets Table the column type decides the display format, and the `DATE` type always shows `M/d/yyyy`. So text columns use `TEXT`, booleans `BOOLEAN`, fixed lists `DROPDOWN`, and date, datetime and number columns have no column type and carry a cell format: `dd/MM/yyyy`, `dd/MM/yyyy HH:mm`, `"Rp "#,##0` for IDR amounts, `#,##0.00` for amounts in the account currency.
+
 Sign rule: `INCOME`, `TRANSFER_IN` and `OFFICE_INCOME` add. `EXPENSE`, `TRANSFER_OUT` and `OFFICE_EXPENSE` subtract. Report totals only use categories with `in_reports` = TRUE. Office rows count in account balances, but not in wealth or normal reports (Q59). See the table in section 5.
 
 ## 3. Sheets tabs
