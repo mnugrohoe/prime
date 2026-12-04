@@ -42,7 +42,8 @@ Copy `.env.example` to `.env.local` and fill it in. `lib/env.ts` checks each gro
 | `SUPABASE_URL` | local, Vercel | Supabase project |
 | `SUPABASE_SERVICE_ROLE_KEY` | local, Vercel | Server-only database access |
 | `SUPABASE_DB_URL` | local only | Database connection for `pnpm db:migrate`. Never on Vercel, never used by the app |
-| `SHEET_ID` | local, Vercel | The new Prime spreadsheet |
+| `SHEET_ID` | local, Vercel | The spreadsheet for tabs that are not split by year. Optional when `GSHEET_SPREADSHEET_SHARDS` is set: the open-ended shard is used |
+| `GSHEET_SPREADSHEET_SHARDS` | local, Vercel | Optional. Spreadsheets split by year, as JSON in single quotes: `[{"spreadsheetId":"…","years":[2025,2025],"label":"2025"},{"spreadsheetId":"…","years":[2026,null],"label":"2026"}]`. `null` means open-ended. Years must not overlap. Development uses the same pattern with copies only |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | local, Vercel | Sheets access |
 | `GOOGLE_PRIVATE_KEY` | local, Vercel | Sheets access |
 | `GMAIL_APP_PASSWORD` | local, Vercel | SMTP sender password |
@@ -57,7 +58,7 @@ Never prefix a secret with `NEXT_PUBLIC_`.
 2. Add the two daily schedules: 17:00 UTC (midnight WIB) and 05:00 UTC (12:00 WIB). Check the current Hobby limits and whether Schedules replace Cron Jobs ([13 INTEGRATIONS](13-INTEGRATIONS.md)).
 
 ## 8. Development tools
-Set up the MCP servers and the `.mcp.json` template from [12 MCP CONNECTION](12-MCP-CONNECTION.md). Keep a **copy** of the spreadsheet and a separate development Supabase project for development.
+Set up the MCP servers and the `.mcp.json` template from [12 MCP CONNECTION](12-MCP-CONNECTION.md). Keep a **copy** of the spreadsheet (one copy per shard, or one open-ended shard such as `"years":[2026,null]`) and a separate development Supabase project for development.
 
 ## 9. First run
 1. Run the migration script once on a **copy** of your legacy sheets, check the result, then run it for real.

@@ -334,6 +334,7 @@ The blockers B3 and B6 to B10 from [17 V1 PLAN](17-V1-PLAN.md).
 | Q86 | Reminder schedule text format (B8) | Both formats in `remind_schedule`: `7,3,1` (days before the due date) and `every:2x3` (every 2 days, 3 times). Picked in a form, not typed | ✅ |
 | Q87 | `important_date` needed by vehicle presets in R3 (B9) | Model and rules in R3.7 (vehicle tax, STNK and insurance presets), screen in R4.1 | ✅ |
 | Q88 | Server PDF library (B10) | (b) A lightweight JavaScript PDF library such as `@react-pdf/renderer`, no headless browser, to stay inside Vercel Hobby size and time limits. Check React 19 and Next.js 16 support before R4.6 | ✅ |
+| Q89 | One spreadsheet per year | Optional `GSHEET_SPREADSHEET_SHARDS` (JSON list of `{spreadsheetId, years, label}`) next to `SHEET_ID`. Tabs split by year use `defineShardedModel(name, schema, dateField)`; the rest stay in `SHEET_ID`, else the open-ended shard. Which tabs are split is decided with each feature. Development uses the same pattern with spreadsheet copies only | ✅ |
 
 ---
 

@@ -5,6 +5,13 @@ import { z } from "zod";
 // used, so a page that never touches email does not need the Gmail password.
 // Names follow docs/09-SETUP.md section 6. Secrets never use NEXT_PUBLIC_.
 
+/** One spreadsheet of GSHEET_SPREADSHEET_SHARDS: the whole years it holds, `[2026, null]` = 2026 onwards. */
+const sheetShard = z.object({
+  spreadsheetId: z.string().min(1),
+  years: z.tuple([z.number().int(), z.number().int().nullable()]),
+  label: z.string().min(1).optional(),
+});
+
 const groups = {
   auth: z.object({
     AUTH_SECRET: z.string().min(32),
@@ -14,13 +21,30 @@ const groups = {
     SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   }),
   sheets: z.object({
-    SHEET_ID: z.string().min(1),
+    // One spreadsheet, or several split by year (GSHEET_SPREADSHEET_SHARDS), or both.
+    SHEET_ID: z.string().min(1).optional(),
+    GSHEET_SPREADSHEET_SHARDS: z
+      .string()
+      .optional()
+      .transform((value, ctx) => {
+        if (!value) return undefined;
+        try {
+          return JSON.parse(value) as unknown;
+        } catch {
+          ctx.addIssue({ code: "custom", message: "not JSON" });
+          return z.NEVER;
+        }
+      })
+      .pipe(z.array(sheetShard).min(1).optional()),
     GOOGLE_SERVICE_ACCOUNT_EMAIL: z.email(),
     // Vercel and .env files often store the key with literal "\n".
     GOOGLE_PRIVATE_KEY: z
       .string()
       .min(1)
       .transform((key) => key.replace(/\\n/g, "\n")),
+  }).refine((env) => env.SHEET_ID || env.GSHEET_SPREADSHEET_SHARDS, {
+    message: "set SHEET_ID or GSHEET_SPREADSHEET_SHARDS",
+    path: ["SHEET_ID or GSHEET_SPREADSHEET_SHARDS"],
   }),
   email: z.object({
     GMAIL_APP_PASSWORD: z.string().min(1),

@@ -1,5 +1,12 @@
 import "server-only";
-import { GSheetDB, type Model, type ModelOptions, type Schema } from "@mnugrohoe/gsheet-orm";
+import {
+  GSheetDB,
+  type Model,
+  type ModelOptions,
+  type PartitionedModelOptions,
+  type Schema,
+  type ShardedModel,
+} from "@mnugrohoe/gsheet-orm";
 import { serverEnv } from "./env";
 import { newAppId } from "./id";
 
@@ -12,8 +19,13 @@ let instance: GSheetDB | undefined;
 function db(): GSheetDB {
   if (!instance) {
     const env = serverEnv("sheets");
+    const shards = env.GSHEET_SPREADSHEET_SHARDS;
     instance = new GSheetDB({
-      spreadsheetId: env.SHEET_ID,
+      // Models that are not split by year live in SHEET_ID, else in the open-ended (current) shard.
+      spreadsheetId:
+        env.SHEET_ID ??
+        (shards?.find((shard) => shard.years[1] === null) ?? shards?.at(-1))?.spreadsheetId,
+      shards,
       credentials: { clientEmail: env.GOOGLE_SERVICE_ACCOUNT_EMAIL, privateKey: env.GOOGLE_PRIVATE_KEY },
     });
   }
@@ -48,5 +60,24 @@ export function defineModel<const S extends Schema>(
     (model ??= db().model(name, { ...schema, updated_at: updatedAt } as PrimeSchema<S>, {
       ...modelDefaults,
       ...options,
+    }));
+}
+
+/**
+ * A model split by year over GSHEET_SPREADSHEET_SHARDS, routed by the date field `partitionBy`.
+ * Same methods as `defineModel`, plus `findPage` and `findLatest`.
+ */
+export function defineShardedModel<const S extends Schema>(
+  name: string,
+  schema: S,
+  partitionBy: keyof S & string,
+  options: Omit<PartitionedModelOptions, "partitionBy"> = {},
+): () => ShardedModel<PrimeSchema<S>> {
+  let model: ShardedModel<PrimeSchema<S>> | undefined;
+  return () =>
+    (model ??= db().model(name, { ...schema, updated_at: updatedAt } as PrimeSchema<S>, {
+      ...modelDefaults,
+      ...options,
+      partitionBy,
     }));
 }
