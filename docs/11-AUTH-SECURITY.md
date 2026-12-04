@@ -19,6 +19,7 @@
 - Username and password. A signed cookie holds a 30-day session with the user id, role, person, timezone, locale and `session_version`, never a password (Q P4 a, Q78).
 - No session means a redirect to login. A session on `/login` redirects to the dashboard.
 - Passkey or fingerprint app lock comes after R2 (Q8 b).
+- Built in F5: HttpOnly, SameSite Lax cookie (Secure in production), 30-day expiry, bcrypt cost 12 (`bcryptjs`). The login answer is the same for an unknown user, a malformed username and a wrong password, and an unknown username is checked against a placeholder hash so the timing does not tell them apart. A locked account gets the locked message. After login the user returns to the page they asked for (`?next=`, local paths only).
 
 ## 4. Lockout and unlock ✅ (numbers 🟡)
 - After 5 failed logins in a row (🟡 default) the account is locked. A successful login resets the counter.

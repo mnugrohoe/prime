@@ -30,6 +30,7 @@ import { getColorByString, getInitials } from "@/lib/utils";
 import { localizePath, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import Link from "next/link";
+import { useRef } from "react";
 
 /** What the sidebar shows about the signed-in user. Filled from the session. */
 export interface SidebarUser {
@@ -43,12 +44,16 @@ export function NavUser({
   locale,
   messages,
   user,
+  logoutAction,
 }: {
   locale: Locale;
   messages: Messages["user"];
   user: SidebarUser | null;
+  logoutAction: (formData: FormData) => Promise<void>;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
+  // The form sits outside the menu: the menu content unmounts when it closes.
+  const logoutForm = useRef<HTMLFormElement>(null);
   const { isMobile } = useSidebar();
 
   if (!user) {
@@ -71,6 +76,9 @@ export function NavUser({
   const isDark = resolvedTheme === "dark";
   return (
     <SidebarMenu>
+      <form ref={logoutForm} action={logoutAction} hidden>
+        <input type="hidden" name="locale" value={locale} />
+      </form>
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -125,8 +133,11 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              {/* Wired to sign-out in the login task. */}
-              <DropdownMenuItem variant="destructive">
+              <DropdownMenuItem
+                variant="destructive"
+                className="cursor-pointer"
+                onClick={() => logoutForm.current?.requestSubmit()}
+              >
                 <LogOutIcon /> {messages.logOut}
               </DropdownMenuItem>
             </DropdownMenuGroup>

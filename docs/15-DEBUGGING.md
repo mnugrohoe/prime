@@ -19,6 +19,8 @@
 | No daily digest | Cron did not run, or the user has no subscription or email | Check `job_runs` and `notification_log`, and the Vercel schedule list |
 | The job ran about an hour late | Hobby timing precision | Expected |
 | Login fails for everyone | Supabase project paused, or the key is wrong | Resume the project, check the variables |
+| "permission denied for table ..." with the service role key | The project does not grant new tables to `service_role` (newer Supabase default) | `pnpm db:migrate` applies `0004_server_role_grants.sql`, which also covers later tables |
+| A signed-out user keeps landing on a blank page | The session was ended (Q78) but the browser has no JavaScript to follow the redirect | Open `/api/auth/signout` |
 | Push works on Android but not on iPhone | The app is not installed to the Home Screen | Install it, iOS 16.4 or newer |
 | Email is not sent | App Password wrong, or 2-Step off | Check the Gmail account and the variable |
 | The PWA will not install | Manifest icons are not PNG | Use PNG icons at 192 and 512 |

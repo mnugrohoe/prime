@@ -4,6 +4,22 @@
     "tagline": "Home Management",
     "description": "Household money, assets and reminders in one place."
   },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "description": "Sign in with your household login.",
+      "username": "Username",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "loading": "Loading sign-in form"
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "Wrong username or password.",
+      "LOCKED": "This account is locked after too many failed attempts. Ask the Admin to unlock it.",
+      "STORAGE": "Signing in is not possible right now. Please try again."
+    }
+  },
   "nav": {
     "groups": {
       "overview": "Overview",

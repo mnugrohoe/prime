@@ -22,6 +22,7 @@
    - `0001_foundation.sql`: users, reset tokens, unlock requests, push subscriptions, notification log, job runs, app settings.
    - `0002_reminders_and_app_lock.sql`: reminders, reminder reads, WebAuthn credentials for the app lock.
    - `0003_mirror.sql`: one `mirror_<tab>` table per Sheets tab (17 tabs).
+   - `0004_server_role_grants.sql`: table rights for the server role only; newer Supabase projects do not grant them by default.
 3. Create the first Admin: `pnpm create-admin` asks for a username, display name, optional email and a hidden password, and stores only a bcrypt hash. It refuses to run when an Admin already exists.
 
 ## 4. Gmail sender (Q7, Q52)

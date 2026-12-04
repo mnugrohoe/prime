@@ -88,7 +88,7 @@ Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_t
 ## 3. Route handlers
 | Route | Method | Purpose | Auth |
 |---|---|---|---|
-| `/api/auth/[...nextauth]` | GET, POST | Auth.js handler | public |
+| `/api/auth/signout` | GET | Deletes the session cookie and opens login. Used when a session is no longer valid (Q78). Signing out on purpose is the `logout` action | public |
 | `/api/push/subscribe` | POST, DELETE | Save or remove a push subscription | session |
 | `/api/export/data` | GET | Download non-secret Supabase data (Q51 d) | Admin |
 | `/api/reports/pdf` | GET | Server-generated PDF (R4) | session |

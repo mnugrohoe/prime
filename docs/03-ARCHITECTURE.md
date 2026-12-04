@@ -49,11 +49,11 @@ app/
     (app)/calendar/page.tsx           -> features/calendar
     (app)/reports/page.tsx            -> features/reports
     (app)/settings/page.tsx           -> features/settings
-  api/auth/[...nextauth]/route.ts
+  api/auth/signout/route.ts          clears a dead session cookie, then login
   api/cron/...                        thin: call job controllers
   api/push/subscribe/route.ts         thin
   manifest.ts
-proxy.ts                              project root: locale rewrite, later the auth check
+proxy.ts                              project root: locale rewrite and the optimistic auth check
 messages/en.json                      UI text, English is the source of the keys
 
 features/
@@ -141,6 +141,8 @@ Done:
 - **Cache (Q P5 c).** After a write the affected data is always fresh: the action invalidates the entity's cache tag and the library's short read cache. Plain reads may be a few seconds old. Another process or a hand edit in the sheet shows after that short delay.
 - **Client data (Q21).** The server screen prefetches data and hands it to TanStack Query on the client (hydrate). An action success invalidates the matching query.
 - **Session (Q P4).** A signed cookie holds the session for 30 days. It contains the user id, role, person, timezone, locale and `session_version`, never a password. A raised `session_version` in Supabase ends older sessions (Q78). See [11 AUTH & SECURITY](11-AUTH-SECURITY.md).
+  - Built without Auth.js (F5): its Next.js 16 release (v5) was still a beta, and the stateless session pattern of the Next.js authentication guide fits credentials only. The cookie `prime_session` is an HS256 JWT signed with `AUTH_SECRET` by `jose` (`lib/session-token.ts`).
+  - Two checks. `proxy.ts` verifies only the signature and expiry, no database, because it runs on every request and prefetch. `features/auth` (`getCurrentUser`, `requireSession`, `requireAdmin`) reads the user from Supabase once per request (React `cache`) and checks `session_version` and the lock. The app shell calls `requireSession` behind a Suspense boundary (Cache Components). A dead session is sent to `/api/auth/signout`, which deletes the cookie, because a page cannot set cookies.
 - **i18n (Q20, Q77).** English is the default and has no URL prefix. Other languages use a prefix such as `/id/...`. Every route lives under a `[locale]` segment, and the auth proxy and the i18n proxy must work together.
   - The root layout is `app/[locale]/layout.tsx`, so `locale` is a root parameter read with `next/root-params` in any server component. `generateStaticParams` lists the locales (Cache Components needs it). Unmatched URLs use `app/global-not-found.tsx`.
   - `proxy.ts` rewrites `/x` to `/en/x` internally and redirects a typed `/en/x` to `/x`. A prefixed non-default locale passes through.
@@ -183,8 +185,8 @@ public/                         Prime logos and icons, site.webmanifest (AVIF ic
 ```
 
 **Still open from the first snapshot (2026-11-23)**
-1. There is no logged-out layout yet. `/login` goes outside `(app)` in the login task.
-2. The sidebar user is `null` and shows a skeleton until the session exists (login task).
+1. ✅ `/login` sits outside `(app)` (F5).
+2. ✅ The sidebar user comes from the session; the skeleton shows while it streams in (F5).
 3. Navigation points to routes that are built release by release.
 4. The PWA manifest uses `.avif` icons. PNG icons are needed for reliable install (PWA task).
 5. `hooks/use-mobile.ts` (shadcn) fails the `react-hooks/set-state-in-effect` lint rule. Fix it with the App shell task.

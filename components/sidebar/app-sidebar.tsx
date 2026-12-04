@@ -19,14 +19,17 @@ export interface AppSidebarProps
   extends React.ComponentProps<typeof Sidebar> {
   locale: Locale;
   messages: Pick<Messages, "app" | "nav" | "user">;
-  /** The signed-in user, or null while there is no session yet. */
+  /** The signed-in user, or null while the session is loading. */
   user: SidebarUser | null;
+  /** Server action that signs out. */
+  logoutAction: (formData: FormData) => Promise<void>;
 }
 
 export function AppSidebar({
   locale,
   messages,
   user,
+  logoutAction,
   ...props
 }: AppSidebarProps) {
   return (
@@ -40,7 +43,7 @@ export function AppSidebar({
       </SidebarContent>
       <Separator />
       <SidebarFooter>
-        <NavUser locale={locale} messages={messages.user} user={user} />
+        <NavUser locale={locale} messages={messages.user} user={user} logoutAction={logoutAction} />
       </SidebarFooter>
     </Sidebar>
   );
