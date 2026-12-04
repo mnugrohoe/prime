@@ -18,7 +18,8 @@
 
 ## 3. Supabase
 1. Create a free project. Copy the project URL and the service role key. The service key is server-only.
-2. Create the tables in section 4 of [4 DATABASE](04-DATABASE.md). Turn row security on without policies, so only the server can read them.
+2. Create the tables: open **SQL Editor → New query** in the Supabase dashboard, paste each file of `supabase/migrations/` in number order (start with `0001_foundation.sql`), read it, and click **Run**. Each file turns row security on without policies, so only the server can read the tables. The owner applies migrations; assistants write them.
+3. Create the first Admin: `pnpm create-admin` asks for a username, display name, optional email and a hidden password, and stores only a bcrypt hash. It refuses to run when an Admin already exists.
 
 ## 4. Gmail sender (Q7, Q52)
 1. Create a dedicated Gmail account for notifications.
