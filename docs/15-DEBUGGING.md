@@ -7,13 +7,17 @@
 | Symptom | Likely cause | Check or fix |
 |---|---|---|
 | A formula column turned into plain numbers | An update wrote the whole row | Library partial writes missing. Restore the formula from the sheet's version history, then fix the library |
-| Rows added by the app have empty formula cells | A Sheets Table did not fill formulas for API rows | Test on a copy. Nothing in the app may depend on formula cells |
+| Rows added by the app have empty formula cells | The model does not spread its module from `lib/sheet-formulas.ts` (a Table never fills formulas for API rows) | Add `...sheetFormulas.<module>` to the schema. Nothing in the app may depend on formula cells |
+| A formula cell shows `#ERROR!` | Wrong argument separator for the sheet locale | The sheets use `in_ID`: write `;`, not `,` |
+| Every insert into a Table fails with API error 500 | The Table has only its header (its last row was deleted by hand, or by gsheet-orm before 0.5.5) | Insert once with gsheet-orm 0.5.5 or newer (it adds an empty row), or extend the Table by one row in Sheets |
+| A row with no data but formulas shows up in the app, with an id | A formula row whose formulas show a value without a blank guard, read by gsheet-orm before 0.6.1 | Clear its `app_id`, start every formula with `=IF(app_id="";"";…)` (as `lib/sheet-formulas.ts` does) |
+| Dates in a Table show as `11/23/2026` | The column has the `DATE` or `DATE_TIME` Table column type, which ignores the locale | Remove the column type and give the cells a `dd/MM/yyyy` format ([4 DATABASE](04-DATABASE.md) §2) |
 | Links point to the wrong row | A link used the readable `id` or a row number | Links must use `app_id`. Check the migration mapping |
 | A row has no `app_id` | It was added by hand | It gets one on the next read. If not, check the id healing setting and the v7 generator |
 | A link shows a blank name | The helper formula cannot find the `app_id` | The target row was deleted, or the link was typed by hand. Fix it in the app |
 | Other members get no instant notice | `instant_push` off, no push subscription, or the push failed after save | Check the user settings and `notification_log` (kind `INSTANT`) |
 | Build error: data accessed outside Suspense | `cacheComponents` is on and a page reads cookies without a Suspense boundary | Put the session read under the layout's Suspense |
-| Sheets error 429 | Too many reads | Check the cache, look for loops that load a table per row, add backoff |
+| Sheets error 429 | Too many reads: 60 a minute for the service account, about four on the first use of each Table | Check the read cache, look for loops that load a table per row. gsheet-orm retries for about a minute |
 | Dates shift by one day | A date was stored with a local time | Store calendar dates at 00:00 UTC |
 | IDR totals changed overnight | The exchange rate job updated the rate | Expected under the current-rate rule (Q30) |
 | No daily digest | Cron did not run, or the user has no subscription or email | Check `job_runs` and `notification_log`, and the Vercel schedule list |

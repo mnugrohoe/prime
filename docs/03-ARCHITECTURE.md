@@ -122,7 +122,7 @@ A one-time script in `scripts/` (not a feature of the app). It reads the legacy 
 
 ---
 
-## 6. Library changes in gsheet-orm ✅ (done in 0.5.0, branches `claude` and `main`)
+## 6. Library changes in gsheet-orm ✅ (0.5.0, then up to 0.6.1, branches `claude` and `main`)
 Formula columns stay in the sheet as visual aids (Q44 b), so the library had to stop treating every column as its own. Before 0.5.0 it:
 1. Writes the whole row on every update, using the values it read. A formula cell would be replaced by its number.
 2. Cannot mark a column as read-only or computed.
@@ -135,6 +135,9 @@ Done:
 - **Model options for Prime:** `idColumn: "app_id"`, id healing on, the v7 generator, `updated_at` as `auto: "update"`, formula and helper columns marked computed.
 - **Tested on the copy (F2, 2026-12-04):** a Sheets Table copies its formula columns only into rows that are appended **empty**. A row appended with values gets no formulas, and the formula cells stay empty. Writing the values afterwards into the non-formula columns keeps the formulas. So, as gsheet-orm writes today, a new row has empty formula columns until someone fills them, and nothing in the app may depend on them. A Table also needs one row that holds the formula before it can copy it, and gsheet-orm reads a formula-only row as data. The owner chose a formula row per Table without changing gsheet-orm: every formula returns blank while `app_id` is empty, so gsheet-orm skips the row ([4 DATABASE](04-DATABASE.md) §2). Since gsheet-orm 0.6.0 app rows get their formulas too: the models take them from `lib/sheet-formulas.ts` as `formula` fields, and the library writes them after adding the rows (Q90).
 - **gsheet-orm 0.5.3:** `appendCells` now sends `sheetId` with `tableId`. With `tableId` alone Google added the row but dropped its values, so every create on a real Table lost its data.
+- **0.5.4 (debug audit):** a create with an existing id throws `UNIQUE`; a blank header cell no longer shifts plain-tab columns; a year shard is picked from an `auto` or `default` date; new Tables fill their empty first row and show dates in the sheet locale.
+- **0.5.5:** a Table is never left with only its header (Google answers every insert into one with a 500): deleting the last row clears it and keeps its formulas. 429 quota errors wait about a minute. The service account may read 60 times a minute, and the first use of a Table costs about four reads, so keep the read cache on.
+- **0.6.0 and 0.6.1:** `formula` fields. The library adds the rows, reads back their row numbers by id and writes the formulas, parsed like typing, so app rows get the same formulas as rows typed in Sheets. Rows that hold only formula results are never read as data or given an id.
 
 ---
 
@@ -156,7 +159,7 @@ Done:
 ---
 
 ## 8. Current codebase (updated 2026-12-04, after the template cleanup)
-**Stack:** Next.js 16.5.0 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on, and `agentFeedback` makes `next dev` keep a managed block in the root `AGENTS.md` (committed). pnpm. Alias `@/*` points to the project root. TanStack Query 5, `@supabase/supabase-js`, `uuid` (v7 ids) and `server-only` are installed (F3). gsheet-orm 0.5.0 is installed from `github:mnugrohoe/gsheet-orm#claude`; `lib/db.ts` gives `defineModel` with the Prime defaults (`app_id`, UUID v7, id healing, `updated_at`, Tables only, no structure changes, 5-second read cache), and `defineShardedModel` for tabs split by year over `GSHEET_SPREADSHEET_SHARDS` (Q89). Node 22 or newer (`engines`). `sonner` and `dnd-kit` were removed with the demo files.
+**Stack:** Next.js 16.5.0 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on, and `agentFeedback` makes `next dev` keep a managed block in the root `AGENTS.md` (committed). pnpm. Alias `@/*` points to the project root. TanStack Query 5, `@supabase/supabase-js`, `uuid` (v7 ids) and `server-only` are installed (F3). gsheet-orm (0.6.1) is installed from `github:mnugrohoe/gsheet-orm#claude`; `lib/db.ts` gives `defineModel` with the Prime defaults (`app_id`, UUID v7, id healing, `updated_at`, Tables only, no structure changes, 5-second read cache) and `defineShardedModel` for tabs split by year over `GSHEET_SPREADSHEET_SHARDS` (Q89), and `lib/sheet-formulas.ts` holds the formula columns of each module (Q90). Node 22 or newer (`engines`). `sonner` and `dnd-kit` were removed with the demo files.
 
 **Current structure**
 ```

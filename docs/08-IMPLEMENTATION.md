@@ -11,9 +11,10 @@ Rule: finish a release before starting the next. The release order is fixed (Q27
 ---
 
 ## Foundation (about 12 sessions) 🟡
-- [ ] Owner: create the new spreadsheet file, tabs and Tables from [4 DATABASE](04-DATABASE.md), share it ([9 SETUP](09-SETUP.md)).
-- [x] Library changes in gsheet-orm 0.5.0: partial writes, computed columns, `generateId`, `app_id` healing with a custom id column (branch `claude`).
-- [ ] Test on a copy of the spreadsheet: do Tables fill formula columns for rows added through the API? (see [3 ARCHITECTURE](03-ARCHITECTURE.md))
+- [ ] Owner: create the new spreadsheet file, tabs and Tables from [4 DATABASE](04-DATABASE.md), share it ([9 SETUP](09-SETUP.md)). Development copy done (17 Tables, formula rows); the production spreadsheet and its yearly shards are still open.
+- [x] Library changes in gsheet-orm 0.5.0: partial writes, computed columns, `generateId`, `app_id` healing with a custom id column (branch `claude`). Then 0.5.3 to 0.6.1: Table append fix, debug audit, never-empty Tables, quota backoff, `formula` fields.
+- [x] Test on a copy of the spreadsheet: do Tables fill formula columns for rows added through the API? No, so the formulas are defined in `lib/sheet-formulas.ts` and written by gsheet-orm (Q90, [3 ARCHITECTURE](03-ARCHITECTURE.md) §6).
+- [x] Spreadsheets split by year: `GSHEET_SPREADSHEET_SHARDS` and `defineShardedModel` (Q89).
 - [x] Clean the template: remove demo pages and files, move to the `features/` layout, add the `[locale]` routing, fix the sidebar user and the toast leftovers.
 - [x] Supabase tables for users and settings (every v1 table, migrations 0001 to 0004). First Admin created by a script (`pnpm create-admin`).
 - [x] Credential login, 30-day session, route protection.

@@ -12,7 +12,7 @@
 
 ## 2. Google Sheets (owner)
 1. In Google Cloud, create a project, enable the Google Sheets API, and create a **service account** with a key. Keep the key private.
-2. Create the **new Prime spreadsheet file** (Q28). Create one tab per entity with the headers in [4 DATABASE](04-DATABASE.md). Use the formula columns as visual aids only. Make each tab a Sheets Table where the document says so.
+2. Create the **new Prime spreadsheet file** (Q28). Create one tab per entity with the headers in [4 DATABASE](04-DATABASE.md), each a Sheets Table named like the tab. Date and number columns get no Table column type, only a cell format (`dd/MM/yyyy`, `Rp`); text, boolean and list columns get `TEXT`, `BOOLEAN` and `DROPDOWN`. Row 2 of each Table with formula columns holds the formulas of `lib/sheet-formulas.ts` and nothing else ([4 DATABASE](04-DATABASE.md) §2). The development copy was set up this way on 2026-12-04, with the clashing legacy Tables renamed `legacy_*`. For yearly spreadsheets (`GSHEET_SPREADSHEET_SHARDS`) repeat this in each one.
 3. Share the file with the service account email as Editor, and with the family members who should open it.
 4. Copy the spreadsheet id.
 
