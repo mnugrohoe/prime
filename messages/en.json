@@ -75,7 +75,118 @@
   },
   "settings": {
     "title": "Settings",
-    "description": "Coming soon: your profile, language and alerts. The Admin will manage members here too."
+    "description": "Your profile, alerts and sign-in. Admins also set where the household data lives.",
+    "saved": "Saved.",
+    "save": "Save",
+    "saving": "Saving…",
+    "personal": "Your account",
+    "household": "Household (Admin only)",
+    "profile": {
+      "title": "Profile",
+      "description": "How your name, times and amounts appear.",
+      "displayName": "Name",
+      "timezone": "Time zone",
+      "useDevice": "Use this device’s time zone",
+      "language": "Language",
+      "languageHint": "More languages arrive with their translations.",
+      "numberFormat": "Amounts",
+      "numberFormats": {
+        "id": "Rp 1.250.000,50",
+        "en": "Rp 1,250,000.50"
+      },
+      "dateNote": "Dates are always shown as dd/MM/yyyy.",
+      "languages": {
+        "en": "English"
+      }
+    },
+    "alerts": {
+      "title": "Alerts",
+      "description": "What Prime may send you. Push needs the app installed on your phone.",
+      "email": "Email address",
+      "emailHint": "Used for password reset and, if on, alert emails.",
+      "receiveEmail": "Email alerts",
+      "receiveEmailHint": "The daily digest by email too. Needs an email address.",
+      "receivePush": "Daily digest",
+      "receivePushHint": "One push each morning with bills due and reminders.",
+      "instantPush": "New entries",
+      "instantPushHint": "A short notice when another member adds a transaction.",
+      "todoPush": "To-do updates",
+      "todoPushHint": "When a to-do is assigned to you or completed.",
+      "emailTaken": "Another login already uses this email.",
+      "emailNeeded": "Add an email address to get email alerts."
+    },
+    "security": {
+      "title": "Sign-in and security",
+      "description": "Changing your password signs you out on every other device.",
+      "current": "Current password",
+      "next": "New password",
+      "nextHint": "At least 8 characters.",
+      "confirm": "Repeat new password",
+      "change": "Change password",
+      "changing": "Changing…",
+      "changed": "Password changed. Other devices are signed out.",
+      "wrongCurrent": "The current password is wrong.",
+      "mismatch": "The two new passwords differ.",
+      "tooShort": "Use at least 8 characters.",
+      "otherDevices": "Signed in somewhere you do not use any more?",
+      "signOutOthers": "Sign out other devices",
+      "signingOut": "Signing out…",
+      "signedOut": "Other devices are signed out."
+    },
+    "sheets": {
+      "title": "Spreadsheets",
+      "description": "Where Prime reads and writes the household data.",
+      "share": "Share every spreadsheet with this service account as Editor:",
+      "main": "Main spreadsheet",
+      "mainHint": "Paste its link or ID. Holds the tabs that are not split by year, such as accounts and categories.",
+      "years": "Year spreadsheets",
+      "yearsHint": "Optional. Transactions and logs split by year, one spreadsheet per range. Leave “to” empty for the current one.",
+      "label": "Name",
+      "from": "From year",
+      "to": "To year",
+      "link": "Link or ID",
+      "add": "Add year spreadsheet",
+      "remove": "Remove",
+      "none": "No year spreadsheets. Everything lives in the main spreadsheet.",
+      "notSet": "No spreadsheet is set yet, so pages that read household data cannot load.",
+      "problems": {
+        "EMPTY": "Set the main spreadsheet or at least one year spreadsheet.",
+        "YEARS_REVERSED": "“To year” comes before “From year”.",
+        "YEARS_OVERLAP": "Its years overlap with another row.",
+        "OPEN_NOT_LAST": "Only the latest row may leave “to” empty.",
+        "DUPLICATE_ID": "The same spreadsheet is used twice.",
+        "INVALID": "Check the link and the years."
+      },
+      "blocked": "Cannot open:",
+      "checking": "Checking access…"
+    },
+    "email": {
+      "title": "Email sender",
+      "description": "The Gmail account Prime sends from. Its App Password stays in the server settings, never here.",
+      "enabled": "Send email",
+      "enabledHint": "Off: no email is sent, not even password resets.",
+      "address": "Sender address",
+      "name": "Sender name",
+      "addressNeeded": "Add the sender address to turn email on."
+    },
+    "data": {
+      "title": "Data and jobs",
+      "description": "Supabase has no automatic backup on the free plan. Download a copy now and then.",
+      "download": "Download data (JSON)",
+      "downloadHint": "Users without passwords, settings, reminders, unlock requests and logs. Spreadsheet data stays in Google Sheets.",
+      "jobs": "Scheduled jobs",
+      "job": {
+        "MIDNIGHT": "Midnight job",
+        "LUNCH": "Lunch job"
+      },
+      "never": "Has not run yet.",
+      "status": {
+        "RUNNING": "Running",
+        "SUCCESS": "Succeeded",
+        "FAILED": "Failed"
+      },
+      "ranAt": "Last run"
+    }
   },
   "designDraft": {
     "title": "Design draft",
@@ -91,7 +202,8 @@
     "LINKED": "This entry belongs to a log. Opening the log instead.",
     "RATE_MISSING": "No exchange rate is stored for this currency yet.",
     "LOCKED": "This account is locked.",
-    "STORAGE": "Something went wrong while saving or loading. Please try again."
+    "STORAGE": "Something went wrong while saving or loading. Please try again.",
+    "SHEETS_ACCESS": "Prime cannot open one of the spreadsheets. Share it with the service account as Editor."
   },
   "states": {
     "loading": "Loading this page",

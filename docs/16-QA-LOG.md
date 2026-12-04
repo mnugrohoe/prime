@@ -7,7 +7,7 @@
 This is where the references in the other docs point. `(Q30)`, `(Q P5 c)` or `(Q A1 to A3)` means "see that entry below".
 
 ## How to read it
-- **IDs.** `A1` to `P12` are the first round, grouped by topic. `Q1` to `Q97` are the later rounds, numbered in order. `DS1` to `DS34` are the design direction round. A letter after an ID is the option picked, for example `P5 c`.
+- **IDs.** `A1` to `P12` are the first round, grouped by topic. `Q1` to `Q98` are the later rounds, numbered in order. `DS1` to `DS34` are the design direction round. A letter after an ID is the option picked, for example `P5 c`.
 - **Status.**
   - ❓ Open, waiting for the owner.
   - ✅ The answer is current.
@@ -335,7 +335,7 @@ The blockers B3 and B6 to B10 from 17 V1 PLAN (now [8 IMPLEMENTATION](08-IMPLEME
 | Q86 | Reminder schedule text format (B8) | Both formats in `remind_schedule`: `7,3,1` (days before the due date) and `every:2x3` (every 2 days, 3 times). Picked in a form, not typed | ✅ |
 | Q87 | `important_date` needed by vehicle presets in R3 (B9) | Model and rules in R3.7 (vehicle tax, STNK and insurance presets), screen in R4.1 | ✅ |
 | Q88 | Server PDF library (B10) | (b) A lightweight JavaScript PDF library such as `@react-pdf/renderer`, no headless browser, to stay inside Vercel Hobby size and time limits. Check React 19 and Next.js 16 support before R4.6 | ✅ |
-| Q89 | One spreadsheet per year | Optional `GSHEET_SPREADSHEET_SHARDS` (JSON list of `{spreadsheetId, years, label}`) next to `SHEET_ID`. Tabs split by year use `defineShardedModel(name, schema, dateField)`; the rest stay in `SHEET_ID`, else the open-ended shard. Which tabs are split is decided with each feature. Development uses the same pattern with spreadsheet copies only | ✅ |
+| Q89 | One spreadsheet per year | ↪ Q98 for where it is stored. Optional `GSHEET_SPREADSHEET_SHARDS` (JSON list of `{spreadsheetId, years, label}`) next to `SHEET_ID`. Tabs split by year use `defineShardedModel(name, schema, dateField)`; the rest stay in `SHEET_ID`, else the open-ended shard. Which tabs are split is decided with each feature. Development uses the same pattern with spreadsheet copies only | ✅ |
 | Q90 | Formula columns in rows the app adds | Each module's formulas are defined in Table format in `lib/sheet-formulas.ts` (for example `type = XLOOKUP({category_app_id};category[app_id];category[type];"")`) and given to the models as gsheet-orm `formula` fields, which write them into every app row. Row 2 of each Table keeps the same formulas for rows typed in Sheets | ✅ |
 
 ---
@@ -409,7 +409,7 @@ Antislop rule R-37 asks for a design direction file: identity, personality, pale
 | DS33 | Feedback after a save | (a★) A toast, and the new or changed row is highlighted for about a second. (b) A toast only | (a) A toast, plus the row highlighted for about one second | ✅ |
 | DS34 | Phone vibration on save | (a★) No. (b) Yes, one short buzz | (a) No | ✅ |
 
-## Round 11 (Q91 to Q97): from the Figma draft, answered 2026-12-04
+## Round 11 (Q91 to Q98): from the Figma draft and Settings, answered 2026-12-04
 Points where the draft ([`DESIGN.md`](../DESIGN.md) §0) shows something the plan has not decided. ★ marks the recommended option.
 
 | ID | Question | Options | Answer | Status |
@@ -421,6 +421,7 @@ Points where the draft ([`DESIGN.md`](../DESIGN.md) §0) shows something the pla
 | Q95 | Month or period picker | (a★) Per screen, in its filter row ([2 DESIGN](02-DESIGN.md) §3.6). (b) One global period in the top bar that every screen follows | (a) Per screen, in its filter row | ✅ |
 | Q96 | Where Categories and Vendors sit in the sidebar | (a★) Categories under Finance, Vendors under Assets, both as their own items (as the draft). (b) Both inside Settings. (c) Categories in Settings, Vendors under Assets | (b) Both inside Settings, not in the sidebar | ✅ |
 | Q97 | The "Experimental" design draft page after the first deploy (F16) | (a★) Admin only, hidden from members. (b) Development only, never deployed. (c) Everyone | (a) Admin only: hidden from members in the sidebar, and the page sends them to the dashboard | ✅ |
+| Q98 | Where the spreadsheet ids live | Owner: not in the environment. In Supabase `app_settings.sheets`, set by the Admin in Settings → Spreadsheets (main spreadsheet plus year spreadsheets). Only the service account key stays in the environment | ✅ |
 
 ---
 

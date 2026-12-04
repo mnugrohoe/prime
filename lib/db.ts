@@ -9,27 +9,32 @@ import {
 } from "@mnugrohoe/gsheet-orm";
 import { serverEnv } from "./env";
 import { newAppId } from "./id";
+import { defaultSpreadsheetId, getSheetsSetting, SheetsNotConfiguredError } from "./sheets-config";
+import type { SheetsSetting } from "./app-settings";
 
 // Only changed cells are written, so formula columns (declared `computed: true`) are never
 // overwritten; hand-typed rows get an `app_id` when read (Q70).
+// The spreadsheets come from Settings (Supabase `sheets`); the service account from the environment.
 
-let instance: GSheetDB | undefined;
+let current: { key: string; db: GSheetDB } | undefined;
 
-/** The shared client. Created on first use, so a build without Sheets env still works. */
-function db(): GSheetDB {
-  if (!instance) {
-    const env = serverEnv("sheets");
-    const shards = env.GSHEET_SPREADSHEET_SHARDS;
-    instance = new GSheetDB({
-      // Models that are not split by year live in SHEET_ID, else in the open-ended (current) shard.
-      spreadsheetId:
-        env.SHEET_ID ??
-        (shards?.find((shard) => shard.years[1] === null) ?? shards?.at(-1))?.spreadsheetId,
-      shards,
-      credentials: { clientEmail: env.GOOGLE_SERVICE_ACCOUNT_EMAIL, privateKey: env.GOOGLE_PRIVATE_KEY },
-    });
-  }
-  return instance;
+/** A Sheets client for one sheets setting, sharing the service account. Also used to test access. */
+export function sheetsClient(setting: SheetsSetting): GSheetDB {
+  const env = serverEnv("sheets");
+  return new GSheetDB({
+    spreadsheetId: defaultSpreadsheetId(setting),
+    shards: setting.shards.length > 0 ? setting.shards : undefined,
+    credentials: { clientEmail: env.GOOGLE_SERVICE_ACCOUNT_EMAIL, privateKey: env.GOOGLE_PRIVATE_KEY },
+  });
+}
+
+/** The shared client, rebuilt when the Admin changes the spreadsheets. */
+async function db(): Promise<GSheetDB> {
+  const setting = await getSheetsSetting();
+  if (!setting.spreadsheetId && setting.shards.length === 0) throw new SheetsNotConfiguredError();
+  const key = JSON.stringify(setting);
+  if (current?.key !== key) current = { key, db: sheetsClient(setting) };
+  return current.db;
 }
 
 const modelDefaults: ModelOptions = {
@@ -49,22 +54,32 @@ const updatedAt = { type: "date", auto: "update" } as const;
 
 export type PrimeSchema<S extends Schema> = S & { updated_at: typeof updatedAt };
 
-/** Returns a getter, so the model (and the Sheets client) is built on first use, not on import. */
+/** Builds a model once per Sheets client, so a changed setting gets fresh models. */
+function memo<M>(build: (client: GSheetDB) => M): () => Promise<M> {
+  let built: { client: GSheetDB; model: M } | undefined;
+  return async () => {
+    const client = await db();
+    if (built?.client !== client) built = { client, model: build(client) };
+    return built.model;
+  };
+}
+
+/** Returns an async getter: the model is built on first use, not on import. */
 export function defineModel<const S extends Schema>(
   name: string,
   schema: S,
   options: ModelOptions = {},
-): () => Model<PrimeSchema<S>> {
-  let model: Model<PrimeSchema<S>> | undefined;
-  return () =>
-    (model ??= db().model(name, { ...schema, updated_at: updatedAt } as PrimeSchema<S>, {
+): () => Promise<Model<PrimeSchema<S>>> {
+  return memo((client) =>
+    client.model(name, { ...schema, updated_at: updatedAt } as PrimeSchema<S>, {
       ...modelDefaults,
       ...options,
-    }));
+    }),
+  );
 }
 
 /**
- * A model split by year over GSHEET_SPREADSHEET_SHARDS, routed by the date field `partitionBy`.
+ * A model split by year over the year spreadsheets in Settings, routed by the date field `partitionBy`.
  * Same methods as `defineModel`, plus `findPage` and `findLatest`.
  */
 export function defineShardedModel<const S extends Schema>(
@@ -72,12 +87,12 @@ export function defineShardedModel<const S extends Schema>(
   schema: S,
   partitionBy: keyof S & string,
   options: Omit<PartitionedModelOptions, "partitionBy"> = {},
-): () => ShardedModel<PrimeSchema<S>> {
-  let model: ShardedModel<PrimeSchema<S>> | undefined;
-  return () =>
-    (model ??= db().model(name, { ...schema, updated_at: updatedAt } as PrimeSchema<S>, {
+): () => Promise<ShardedModel<PrimeSchema<S>>> {
+  return memo((client) =>
+    client.model(name, { ...schema, updated_at: updatedAt } as PrimeSchema<S>, {
       ...modelDefaults,
       ...options,
       partitionBy,
-    }));
+    }),
+  );
 }

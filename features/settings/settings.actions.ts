@@ -1,0 +1,172 @@
+"use server";
+
+import bcrypt from "bcryptjs";
+import { revalidatePath } from "next/cache";
+import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
+import { writeAppSettings, sheetsSettingSchema, type SheetsSetting } from "@/lib/app-settings";
+import { sheetsClient } from "@/lib/db";
+import { clearSheetsSettingCache, sheetsProblems, spreadsheetIdFrom } from "@/lib/sheets-config";
+import { createSession, readSessionCookie } from "@/lib/session";
+import { requireAdmin, requireSession } from "@/features/auth";
+import {
+  EmailTakenError,
+  findPasswordHash,
+  findUserById,
+  raiseSessionVersion,
+  updateAlerts,
+  updateProfile,
+} from "@/features/users";
+import { alertsSchema, emailSenderSchema, passwordSchema, profileSchema, type SheetsDraft } from "./settings.rules";
+
+// Settings (F9, docs/02-DESIGN.md §3.4). Personal sections for every user, app sections for Admin only.
+
+export type SettingsState = ActionResult<null> | null;
+
+const BCRYPT_COST = 12;
+
+/** Re-signs the session cookie after the user changed something it carries (locale, timezone, version). */
+async function refreshSession(changes: { timezone?: string; locale?: string; sessionVersion?: number }) {
+  const session = await readSessionCookie();
+  if (session) await createSession({ ...session, ...changes });
+}
+
+export async function saveProfile(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
+  const user = await requireSession();
+  const parsed = profileSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return validationFailed(parsed.error);
+  try {
+    await updateProfile(user.id, parsed.data);
+  } catch (error) {
+    return storageFailed("settings.saveProfile", error);
+  }
+  await refreshSession({ timezone: parsed.data.timezone, locale: parsed.data.locale });
+  revalidatePath("/", "layout");
+  return ok(null);
+}
+
+export async function saveAlerts(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
+  const user = await requireSession();
+  const parsed = alertsSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return validationFailed(parsed.error);
+  try {
+    await updateAlerts(user.id, parsed.data);
+  } catch (error) {
+    if (error instanceof EmailTakenError) return fail("CONFLICT", "Email in use", { fields: { email: ["taken"] } });
+    return storageFailed("settings.saveAlerts", error);
+  }
+  return ok(null);
+}
+
+export async function changePassword(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
+  const user = await requireSession();
+  const parsed = passwordSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return validationFailed(parsed.error);
+  try {
+    const [hash, current] = await Promise.all([findPasswordHash(user.id), findUserById(user.id)]);
+    if (!hash || !current) return fail("UNAUTHENTICATED", "User gone");
+    if (!(await bcrypt.compare(parsed.data.current, hash)))
+      return fail("VALIDATION", "Wrong current password", { fields: { current: ["wrong"] } });
+    // a new password ends every other session (Q78); this one gets a fresh cookie
+    const version = await raiseSessionVersion(
+      user.id,
+      current.sessionVersion,
+      await bcrypt.hash(parsed.data.next, BCRYPT_COST),
+    );
+    if (version === null) return fail("CONFLICT", "Session changed meanwhile");
+    await refreshSession({ sessionVersion: version });
+  } catch (error) {
+    return storageFailed("settings.changePassword", error);
+  }
+  return ok(null);
+}
+
+export async function signOutOtherDevices(): Promise<SettingsState> {
+  const user = await requireSession();
+  try {
+    const current = await findUserById(user.id);
+    if (!current) return fail("UNAUTHENTICATED", "User gone");
+    const version = await raiseSessionVersion(user.id, current.sessionVersion);
+    if (version === null) return fail("CONFLICT", "Session changed meanwhile");
+    await refreshSession({ sessionVersion: version });
+  } catch (error) {
+    return storageFailed("settings.signOutOtherDevices", error);
+  }
+  return ok(null);
+}
+
+export async function saveEmailSender(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
+  const admin = await requireAdmin();
+  const parsed = emailSenderSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return validationFailed(parsed.error);
+  try {
+    await writeAppSettings(
+      {
+        email_enabled: parsed.data.enabled,
+        email_sender_address: parsed.data.address,
+        email_sender_name: parsed.data.name,
+      },
+      admin.id,
+    );
+  } catch (error) {
+    return storageFailed("settings.saveEmailSender", error);
+  }
+  return ok(null);
+}
+
+/** The draft from the form as a sheets setting: links become ids, blank years become null. */
+function toSheetsSetting(draft: SheetsDraft): unknown {
+  const year = (text: string) => (text.trim() === "" ? null : Number(text));
+  return {
+    spreadsheetId: draft.spreadsheet.trim() === "" ? null : spreadsheetIdFrom(draft.spreadsheet),
+    shards: draft.shards.map((shard) => ({
+      spreadsheetId: spreadsheetIdFrom(shard.spreadsheet),
+      years: [year(shard.from), year(shard.to)],
+      label: shard.label.trim() === "" ? undefined : shard.label.trim(),
+    })),
+  };
+}
+
+/** Spreadsheets the service account cannot open, each tested once. */
+async function unreachable(setting: SheetsSetting): Promise<string[]> {
+  const client = sheetsClient(setting);
+  const ids = [...new Set([setting.spreadsheetId, ...setting.shards.map((s) => s.spreadsheetId)])].filter(
+    (id): id is string => id !== null,
+  );
+  const results = await Promise.all(
+    ids.map(async (id) => {
+      try {
+        await client.apiFor(id).listSheets();
+        return null;
+      } catch (error) {
+        console.error(`[settings] spreadsheet check failed: ${error instanceof Error ? error.message : String(error)}`);
+        return id;
+      }
+    }),
+  );
+  return results.filter((id): id is string => id !== null);
+}
+
+export async function saveSheets(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
+  const admin = await requireAdmin();
+  let draft: SheetsDraft;
+  try {
+    draft = JSON.parse(String(formData.get("sheets") ?? "")) as SheetsDraft;
+  } catch {
+    return fail("VALIDATION", "Malformed form");
+  }
+  const parsed = sheetsSettingSchema.safeParse(toSheetsSetting(draft));
+  if (!parsed.success) return validationFailed(parsed.error);
+  const problems = sheetsProblems(parsed.data);
+  if (problems.length > 0) return fail("VALIDATION", "Sheets setting rejected", { problems });
+
+  const blocked = await unreachable(parsed.data);
+  if (blocked.length > 0) return fail("SHEETS_ACCESS", "Spreadsheet not shared", { spreadsheets: blocked });
+
+  try {
+    await writeAppSettings({ sheets: parsed.data }, admin.id);
+  } catch (error) {
+    return storageFailed("settings.saveSheets", error);
+  }
+  clearSheetsSettingCache();
+  return ok(null);
+}

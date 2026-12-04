@@ -36,9 +36,9 @@
 |---|---|---|
 | auth | `login`, `logout`, `requestPasswordReset(email)`, `resetPassword(token, newPassword)`, `requestUnlock(username)` (always answers "sent") | public (login and reset), member (logout) |
 | users | `listUsers`, `createUser`, `updateUser` (role, person, email, receive flags), `lockUser`, `unlockUser`, `sendPasswordReset(userId)`, `endSessions(userId)` (raises `session_version`, Q78) | Admin |
-| settings | `getProfile`, `updateProfile` (language, timezone, region format), `updateAlerts` (email, receive email, receive push, instant push, to-do push), `registerPushSubscription`, `removePushSubscription` | member |
-| settings (app) | `getAppSettings`, `updateAppSettings` (sender address and name, email on or off, AI provider list) | Admin |
-| settings (data) | `lastJobRuns` | member |
+| settings | `saveProfile` (name, language, timezone, number format), `saveAlerts` (email, receive email, daily digest push, instant push, to-do push), `changePassword` (current and new; raises `session_version`, so other devices sign out), `signOutOtherDevices`, `registerPushSubscription`, `removePushSubscription` (R2) | member |
+| settings (app) | `saveSheets` (main and year spreadsheets; rejects overlapping years and spreadsheets the service account cannot open, `SHEETS_ACCESS`), `saveEmailSender` (address, name, on or off), later the AI provider list | Admin |
+| settings (data) | `latestJobRuns`, `GET /api/export/data` (non-secret Supabase data as JSON) | Admin |
 
 ### R1
 | Feature | Actions and queries |

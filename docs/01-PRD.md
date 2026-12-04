@@ -157,7 +157,7 @@ Bank sync, SMS or e-statement import, WhatsApp reminders, native app, multiple h
 
 ## 6. Open questions
 
-None. Q1 to Q97 are answered and merged. New questions will be added here as they come up.
+None. Q1 to Q98 are answered and merged. New questions will be added here as they come up.
 
 Last answers merged (Q72 to Q76):
 - **Link direction (Q72).** One-to-many links sit on the transaction (`debt_app_id`, `recurring_app_id`). `debt` may also store `initial_transaction_app_id` for the row that recorded the principal. One-to-one links stay on the child: `transaction_app_id` on `fuel_log`, `maintenance_log` and `asset`.
@@ -241,3 +241,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-04: Q91: the command palette (Ctrl+K) is in v1 (owner). Round 11 opened with Q92 to Q97, points the Figma draft raises that the plan had not decided.
 - 2026-12-04: Round 11 answered (Q92 to Q97). The command palette ships in R4 (new step R4.8) and covers pages, add actions that open the form on their own screen, and record search. Desktop gets a slim top bar (title, palette button, bell) in F10; theme and account stay in the user menu; no currency switch. Period pickers are per screen. Categories and Vendors live inside Settings. The design draft page is Admin only, in the sidebar and on the page itself. Updated [`DESIGN.md`](../DESIGN.md) §0, [2 DESIGN](02-DESIGN.md) §3, [8 IMPLEMENTATION](08-IMPLEMENTATION.md).
 - 2026-12-04: Owner rule: every element made in a loop has a key, fragments included (`<Fragment key>`). Enforced by `react/jsx-key` with `checkFragmentShorthand` in `eslint.config.mjs`, written in [6 AGENTS](06-AGENTS.md) §2. The one miss was in the Figma draft (`Transactions.tsx`) and is fixed.
+- 2026-12-04: F9 Settings built (owner request). Every user: profile (name, language, timezone with "use this device", number format), alerts (email and the four toggles), password change and "sign out other devices" (both raise `session_version`). Admin: spreadsheets, email sender, data download (`/api/export/data`, no secrets, no mirror tables) and the last run of each job. Q98: the spreadsheet ids moved from `SHEET_ID` and `GSHEET_SPREADSHEET_SHARDS` to Supabase `app_settings.sheets`; saving checks overlapping years and that the service account can open each spreadsheet. `lib/db.ts` now gives async model getters and rebuilds the Sheets client when the setting changes. Migration 0006 (`number_format`, `updated_by`). Updated [4 DATABASE](04-DATABASE.md), [5 API](05-API.md), [8 IMPLEMENTATION](08-IMPLEMENTATION.md), [9 SETUP](09-SETUP.md).

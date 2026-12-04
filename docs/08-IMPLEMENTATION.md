@@ -17,7 +17,7 @@ Update this list in the same commit that finishes or adds a step.
 
 **Owner**
 1. Create the Gmail sender account and put its App Password in `GMAIL_APP_PASSWORD` ([9 SETUP](09-SETUP.md) §4). F7 needs it for the password reset and unlock emails.
-2. Decide the production layout: which spreadsheets, which years per shard (`GSHEET_SPREADSHEET_SHARDS`). The real 2025 and 2026 sheets still have the legacy layout, so production gets new Prime spreadsheets and F13 moves the data (F1).
+2. Decide the production layout: which spreadsheets, which years each year spreadsheet holds (entered in Settings → Spreadsheets). The real 2025 and 2026 sheets still have the legacy layout, so production gets new Prime spreadsheets and F13 moves the data (F1).
 3. Create the production Supabase project (the current one is development) and the Vercel project (F16).
 4. Before production, make fresh secrets: Google service account key, Supabase service key, `AUTH_SECRET`. The development ones were pasted into assistant sessions.
 
@@ -50,7 +50,7 @@ Already done outside the steps: gsheet-orm 0.5.0 to 0.6.1 (partial writes, `comp
 | F6 🟡 | C | **Done except the email** (2026-12-04): 5 wrong passwords lock the account (counted in the database, migration 0005), a correct one resets the count, "Request unlock" under the login form stores one open request per account and answers the same for every name ([11 AUTH & SECURITY](11-AUTH-SECURITY.md) §4). **Open:** the Admin email, sent in F7 | `features/auth/auth.rules.ts`, `features/auth/unlock-*` | 10: 3.1 #2, #3 |
 | F7 | C | Email sender through Gmail SMTP (sender name and toggles from app settings, every send logged). The unlock request email to every Admin with an email (F6, Q79). Forgot password: one-time link for 60 minutes, stored hashed, minimum 8 characters, same reply whether the account exists or not, `session_version` bumped on reset | `lib/email.ts`, `features/auth/reset-*` | 10: 3.1 #5 |
 | F8 | C | Members screen (Admin): list, add, lock, unlock, role, person, email flags, send reset, end sessions (Q78), handle open unlock requests | `features/users/*`, `app/[locale]/(app)/settings/members/page.tsx` | 10: 3.1 #6 |
-| F9 | C | Settings: profile (language, timezone, region format), alerts (email, receive email, receive push, instant push), last job runs, Admin data download | `features/settings/*`, `app/api/export/data/route.ts` | 10: 3.1 #10, #11, #12 |
+| F9 ✅ | C | **Done** (2026-12-04): Settings with profile (name, language, timezone, number format), alerts (email and four toggles), password change and sign out other devices, and for Admin: spreadsheets (moved from the environment to Supabase, access checked on save, Q98), email sender, data download, last job runs. Migration 0006 | `features/settings/*`, `app/api/export/data/route.ts` | 10: 3.1 #10, #11, #12 |
 | F10 🟡 | C | Phone header with the menu toggle and the mark, 44 px rows, 1200 px content width and the logo use are done (antislop audit 002). Still to do: bottom tab bar with 5 tabs on phone ([2 DESIGN](02-DESIGN.md) §3.1), sidebar on desktop (horizontal logo; the mark alone in the phone header), content at most 1200 px, offline message, 44 px tap targets (antislop 8). Desktop top bar: page title, command palette button (inactive until R4.8, so hidden until then), bell (Q94). The `use-mobile` lint error is fixed. Pointer cursor on `select.tsx` items | `components/tabbar/*`, `components/app-shell.tsx`, `hooks/use-mobile.ts`, `components/ui/select.tsx` | |
 | F11 | C | PWA: `app/manifest.ts`, PNG icons, white mark on teal `#0b6b6e`, made from `assets/brand/` (antislop 13, DS27), "Add to Home Screen" guide shown once after the first login. Remove `public/site.webmanifest` and the AVIF icons it lists | `app/manifest.ts`, `public/icons/*`, `features/settings/install-guide.tsx` | 10: 3.1 #8 |
 | F12 | C | i18n: every Foundation string in `messages/en.json`, `id` drafted with English fallback (Q84), language switch in Settings, money and date helpers (`Rp 1.250.000`, `dd/MM/yyyy`). Rewrite the generic screen descriptions (antislop 9) | `messages/*.json`, `lib/i18n/*`, `lib/format.ts` | 10: 3.1 #9 |
@@ -128,7 +128,7 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 | R4.4 | Reports: cash flow, categories against budget, accounts, analytics accounts, month comparison, person filter | 10: 3.5 #4, #7 |
 | R4.5 | Wealth with baseline and debt netting (Q65) and its history | 10: 3.5 #5 |
 | R4.6 | Server PDF of the selected report with a JavaScript PDF library; check React 19 and Next.js 16 support first (Q88) | 10: 3.5 #6 |
-| R4.7 | Yearly rollover: before 1 January, create next year's spreadsheet with `pnpm sheets:setup`, add it to `GSHEET_SPREADSHEET_SHARDS`, close the current shard's year range. Written as a runbook in [9 SETUP](09-SETUP.md) | |
+| R4.7 | Yearly rollover: before 1 January, create next year's spreadsheet with `pnpm sheets:setup`, add it in Settings → Spreadsheets, close the current shard's year range. Written as a runbook in [9 SETUP](09-SETUP.md) | |
 | R4.8 | Command palette (Ctrl+K, and the top bar button): go to every page, "add" actions that open the form on its own screen (Q I2), search transactions, assets and vendors (Q92, Q93) | |
 | R4.9 | R4 check, v1 done | |
 
