@@ -1,4 +1,4 @@
-import { type FC, useState } from 'react';
+import { Fragment, type FC, useState } from 'react';
 import { Search, Filter, Download, Plus, ChevronUp, ChevronDown, CheckSquare, Square, X, SlidersHorizontal } from 'lucide-react';
 import { Card, SectionHeader, TabBar, Avatar } from '../components/ui';
 import { TRANSACTIONS, CATEGORIES, ACCOUNTS } from '../data/mockData';
@@ -163,7 +163,7 @@ const Transactions: FC = () => {
             </thead>
             <tbody>
               {Object.entries(grouped).map(([group, txs]) => (
-                <>
+                <Fragment key={group}>
                   {groupBy !== 'none' && (
                     <tr key={`g-${group}`} style={{ background: 'var(--subtle)' }}>
                       <td colSpan={9} style={{ padding: '7px 16px', fontSize: 11, fontWeight: 700, color: 'var(--muted-foreground)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
@@ -238,7 +238,7 @@ const Transactions: FC = () => {
                       </tr>
                     );
                   })}
-                </>
+                </Fragment>
               ))}
             </tbody>
           </table>
