@@ -171,7 +171,7 @@ importers:
         version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@mnugrohoe/gsheet-orm':
         specifier: github:mnugrohoe/gsheet-orm#claude
-        version: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/3dce7430745dc261df9f6e74d1c921330d411a1a(supports-color@7.2.0)
+        version: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/3ec0c6450fa64782d67090be66e18674c4fb7b6e(supports-color@7.2.0)
       '@supabase/supabase-js':
         specifier: ^2.120.0
         version: 2.120.0
@@ -716,9 +716,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/3dce7430745dc261df9f6e74d1c921330d411a1a':
-    resolution: {gitHosted: true, integrity: sha512-eCLn83JeGSgLbtml3BHc0E4JPqrC2RuW5lKcNUH9h40gVb0bCdIzvULUHKYYsTLtob25DBJn49LGhc4a0skgmg==, tarball: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/3dce7430745dc261df9f6e74d1c921330d411a1a}
-    version: 0.5.4
+  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/3ec0c6450fa64782d67090be66e18674c4fb7b6e':
+    resolution: {gitHosted: true, integrity: sha512-aeg7vEQNjo9mqG+qYt1OondbV+89tAkYp299DiCE/iec2A/GUyC3Tx/0kwU+10Guj0/glCBkNR7fTZvJVuo3rA==, tarball: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/3ec0c6450fa64782d67090be66e18674c4fb7b6e}
+    version: 0.5.5
     engines: {node: '>=18'}
 
   '@modelcontextprotocol/core@2.4.0':
@@ -3811,7 +3811,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/3dce7430745dc261df9f6e74d1c921330d411a1a(supports-color@7.2.0)':
+  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/3ec0c6450fa64782d67090be66e18674c4fb7b6e(supports-color@7.2.0)':
     dependencies:
       '@googleapis/sheets': 18.1.3(supports-color@7.2.0)
     transitivePeerDependencies:
