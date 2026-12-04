@@ -18,7 +18,10 @@
 
 ## 3. Supabase
 1. Create a free project. Copy the project URL and the service role key. The service key is server-only.
-2. Create the tables: open **SQL Editor → New query** in the Supabase dashboard, paste each file of `supabase/migrations/` in number order (start with `0001_foundation.sql`), read it, and click **Run**. Each file turns row security on without policies, so only the server can read the tables. The owner applies migrations; assistants write them.
+2. Create the tables with `pnpm db:migrate`. It applies the files of `supabase/migrations/` in number order, each in one transaction, and records them in `schema_migrations`, so it is safe to run again (`--list` shows what is applied). It needs `SUPABASE_DB_URL` in `.env.local`: in the dashboard, **Connect → Session pooler**, copy the URI and put the database password in it. The app itself never uses this variable. Every migration turns row security on without policies, so only the server can read the tables. Without the connection string, paste each file in **SQL Editor → New query** instead, in order.
+   - `0001_foundation.sql`: users, reset tokens, unlock requests, push subscriptions, notification log, job runs, app settings.
+   - `0002_reminders_and_app_lock.sql`: reminders, reminder reads, WebAuthn credentials for the app lock.
+   - `0003_mirror.sql`: one `mirror_<tab>` table per Sheets tab (17 tabs).
 3. Create the first Admin: `pnpm create-admin` asks for a username, display name, optional email and a hidden password, and stores only a bcrypt hash. It refuses to run when an Admin already exists.
 
 ## 4. Gmail sender (Q7, Q52)
@@ -37,6 +40,7 @@ Copy `.env.example` to `.env.local` and fill it in. `lib/env.ts` checks each gro
 | `AUTH_SECRET` | local, Vercel | Signs the session cookie |
 | `SUPABASE_URL` | local, Vercel | Supabase project |
 | `SUPABASE_SERVICE_ROLE_KEY` | local, Vercel | Server-only database access |
+| `SUPABASE_DB_URL` | local only | Database connection for `pnpm db:migrate`. Never on Vercel, never used by the app |
 | `SHEET_ID` | local, Vercel | The new Prime spreadsheet |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | local, Vercel | Sheets access |
 | `GOOGLE_PRIVATE_KEY` | local, Vercel | Sheets access |

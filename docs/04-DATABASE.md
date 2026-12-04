@@ -273,6 +273,8 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 | push_subscriptions | `id`, `user_id`, `endpoint`, `p256dh`, `auth`, `user_agent`, `created_at` |
 | reminders | `id`, `source_type` (`RECURRING`, `MAINTENANCE`, `IMPORTANT_DATE`), `source_id`, `due_date`, `title`, `status` (`PENDING`, `DONE`, `SKIPPED`), `done_by`, `done_at`, `created_at`. Unique on `source_type` + `source_id` + `due_date` so a job can run twice safely |
 | reminder_reads | `reminder_id`, `user_id`, `read_at` |
+| webauthn_credentials | `id`, `user_id`, `credential_id` (unique), `public_key`, `counter`, `transports`, `device_name`, `created_at`, `last_used_at`. App lock passkeys (L1) |
+| schema_migrations | `name`, `applied_at`: written by `pnpm db:migrate` |
 | notification_log | `id`, `user_id`, `channel` (`PUSH`, `EMAIL`), `kind` (`DIGEST`, `INSTANT`, `TODO`, `RESET`, `UNLOCK`, `OVERDUE`, `DATE`), `sent_at`, `status`, `error` |
 | job_runs | `id`, `job` (`MIDNIGHT`, `LUNCH`), `started_at`, `finished_at`, `status`, `details`. Feeds the "last run" line in Settings |
 | app_settings | `key`, `value`: sender Gmail address and name, email on or off, AI provider list and on or off. Secrets (App Password, API keys) stay in environment variables (Q52) |

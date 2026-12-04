@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "create-admin": "node --env-file=.env.local scripts/create-admin.mts"
+    "create-admin": "node --env-file=.env.local scripts/create-admin.mts",
+    "db:migrate": "node --env-file=.env.local scripts/db-migrate.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -37,6 +38,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.0",
+    "postgres": "^4.2.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
