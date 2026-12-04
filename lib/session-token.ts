@@ -1,8 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 
-// The signed session cookie (Q P4 a, Q78, docs/11-AUTH-SECURITY.md section 3).
-// No "server-only" import: proxy.ts uses this file too, and it runs outside the
-// React server environment. It never touches the database, so the proxy stays fast.
+// No "server-only" import: proxy.ts uses this file outside the React server environment.
 
 export const SESSION_COOKIE = "prime_session";
 export const SESSION_DAYS = 30;

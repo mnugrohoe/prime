@@ -13,10 +13,7 @@ export function isPublicPath(path: string): boolean {
   return (PUBLIC_PATHS as readonly string[]).includes(path);
 }
 
-/**
- * A safe place to return to after login: only a local path that is not public.
- * Anything else (another site, "//evil", the login page itself) falls back to the dashboard.
- */
+/** Only a local, non-public path; another site, "//evil" or /login fall back to the dashboard. */
 export function safeNextPath(next: unknown): string {
   if (typeof next !== "string" || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) {
     return HOME_PATH;
@@ -25,10 +22,7 @@ export function safeNextPath(next: unknown): string {
   return isPublicPath(path) ? HOME_PATH : next;
 }
 
-/**
- * Whether a session made with `tokenVersion` is still valid for a user whose current
- * version is `currentVersion` (Q78). A reset, an Admin lock or "End sessions" raises it.
- */
+/** A password reset, an Admin lock or "End sessions" raises the version and ends older sessions (Q78). */
 export function sessionStillValid(tokenVersion: number, currentVersion: number, locked: boolean): boolean {
   return !locked && tokenVersion >= currentVersion;
 }

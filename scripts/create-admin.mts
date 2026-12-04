@@ -1,11 +1,4 @@
-// Creates the first Admin login in Supabase (step F4, docs/09-SETUP.md section 3).
-// Run from the project root:
-//
-//   pnpm create-admin
-//
-// It asks for a username, a display name, an optional email and a password (hidden).
-// The password is stored only as a bcrypt hash. It refuses to run when an Admin
-// already exists: add other members from the Members screen instead.
+// `pnpm create-admin`: the first Admin only (docs/09-SETUP.md section 3); refuses when one exists.
 
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
@@ -34,8 +27,7 @@ async function askHidden(question: string): Promise<string> {
 }
 
 async function main() {
-  // A plain select, not a count with head: true. A HEAD request answers 204 even
-  // when the table does not exist, so a missing migration would go unnoticed.
+  // Not a HEAD count: HEAD answers 204 even when the table is missing.
   const { data: admins, error: readError } = await supabase.from("users").select("id").eq("role", "ADMIN").limit(1);
   if (readError) throw new Error(`Cannot read users (did you run the migration?): ${readError.message}`);
   if (admins.length) {

@@ -8,8 +8,7 @@ import {
   type SessionPayload,
 } from "./session-token";
 
-// Session cookie helpers for server code. Checking the session against Supabase
-// (session_version, lock) lives in features/auth, which owns that rule.
+// Cookie only; the check against Supabase (session_version, lock) lives in features/auth.
 
 export type { SessionPayload };
 

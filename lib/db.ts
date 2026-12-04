@@ -3,11 +3,8 @@ import { GSheetDB, type Model, type ModelOptions, type Schema } from "@mnugrohoe
 import { serverEnv } from "./env";
 import { newAppId } from "./id";
 
-// Google Sheets access through gsheet-orm (docs/03-ARCHITECTURE.md section 6).
-// Every model uses the Prime defaults: the id lives in `app_id` (UUID v7, Q70),
-// hand-typed rows get one when read (id healing), every write sets `updated_at`,
-// and only the changed cells are written, so formula columns are never touched.
-// Formula and helper columns are declared `computed: true` in each model.
+// Only changed cells are written, so formula columns (declared `computed: true`) are never
+// overwritten; hand-typed rows get an `app_id` when read (Q70).
 
 let instance: GSheetDB | undefined;
 
@@ -27,8 +24,7 @@ const modelDefaults: ModelOptions = {
   idColumn: "app_id",
   healIds: true,
   generateId: newAppId,
-  // The spreadsheet structure is set up by hand (docs/09-SETUP.md): the app never
-  // creates tabs or adds columns, it fails with a SCHEMA error instead.
+  // Tabs and columns are set up by hand (docs/09-SETUP.md); a mismatch is a SCHEMA error.
   source: "table",
   create: false,
   migrate: false,
@@ -41,13 +37,7 @@ const updatedAt = { type: "date", auto: "update" } as const;
 
 export type PrimeSchema<S extends Schema> = S & { updated_at: typeof updatedAt };
 
-/**
- * Defines a Sheets model with the Prime defaults. Returns a getter so the model is
- * built on first use, not when the module is imported.
- *
- *   export const transactionModel = defineModel("transaction", { ... });
- *   const rows = await transactionModel().findMany();
- */
+/** Returns a getter, so the model (and the Sheets client) is built on first use, not on import. */
 export function defineModel<const S extends Schema>(
   name: string,
   schema: S,

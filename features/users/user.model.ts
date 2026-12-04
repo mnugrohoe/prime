@@ -2,9 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
 
-// The `users` table in Supabase (docs/04-DATABASE.md section 4). Credentials never
-// go into the spreadsheet (Q5). password_hash is read only by the login check and
-// never leaves this feature and auth.
+// Credentials stay in Supabase, never the spreadsheet (Q5); password_hash never leaves users and auth.
 
 export const roles = ["ADMIN", "MEMBER"] as const;
 export const loginPersons = ["Suami", "Istri", "Kids"] as const;

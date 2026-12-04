@@ -1,8 +1,5 @@
--- 0001 Foundation tables (docs/04-DATABASE.md section 4, step F4).
--- Credentials and app state live here, never in the spreadsheet (Q5, Q33).
--- Row security is on with no policies: only the server, with the service role
--- key, can read or write these tables. The anon and authenticated roles see nothing.
--- Reminder tables come with R2.4 and the mirror_* tables with R1.2.
+-- 0001 Foundation tables (docs/04-DATABASE.md section 4). Credentials never go to the spreadsheet (Q5).
+-- Row security on with no policies: only the service role reaches these tables.
 
 -- ---------------------------------------------------------------- users
 create table public.users (
@@ -11,8 +8,7 @@ create table public.users (
   display_name     text not null,
   password_hash    text not null,                       -- bcrypt, never logged
   role             text not null default 'MEMBER' check (role in ('ADMIN', 'MEMBER')),
-  -- The family member this login logs entries as (Q41, Q42, Q76). Bersama is
-  -- picked by hand on a form, so it is never a login's person. Admin may have none.
+  -- Default Person for entries (Q76); never Bersama, which is picked by hand. Admin may have none.
   person           text check (person in ('Suami', 'Istri', 'Kids')),
   email            text,
   receive_email    boolean not null default false,      -- opt-in (Q36)

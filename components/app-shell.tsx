@@ -4,10 +4,8 @@ import { AppSidebar, type SidebarUser } from "@/components/sidebar";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { logout, requireSession } from "@/features/auth";
 
-// Authenticated shell: sidebar on desktop. The phone tab bar joins here in F10.
-// The session is read behind a Suspense boundary (Cache Components), so the shell
-// and the page render at once and the user streams in. requireSession() also ends
-// a session whose version was raised or whose user was locked (Q78, 10: 3.1 #13).
+// The session is read behind Suspense (Cache Components) so the shell renders at once;
+// requireSession() also ends raised-version and locked sessions (Q78).
 export async function AppShell({ children }: { children: React.ReactNode }) {
   const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
   const sidebar = {

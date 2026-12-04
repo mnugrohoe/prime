@@ -1,9 +1,5 @@
--- 0004 Table privileges for the server role.
--- Newer Supabase projects do not expose new tables automatically: tables created in
--- SQL give service_role no SELECT, INSERT, UPDATE or DELETE, so the app's server
--- client (service role key) got "permission denied". The server needs them on every
--- table. The public roles (anon, authenticated) get nothing: the browser never talks
--- to these tables, and row security without policies stays as a second guard.
+-- 0004 Newer Supabase projects give service_role no rights on SQL-created tables ("permission denied").
+-- anon and authenticated get nothing: the browser never talks to these tables.
 
 grant select, insert, update, delete on all tables in schema public to service_role;
 revoke all on all tables in schema public from anon, authenticated;

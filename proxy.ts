@@ -3,14 +3,8 @@ import { defaultLocale, hasLocale, localizePath, type Locale } from "@/lib/i18n/
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
 import { HOME_PATH, isPublicPath } from "@/features/auth/auth.rules";
 
-// 1. Locale routing (Q20): every route lives under app/[locale]. The default locale
-//    has no URL prefix, so /dashboard is rewritten to /en/dashboard, and a typed
-//    /en/dashboard is redirected to /dashboard. Other locales pass through.
-// 2. Auth (F5): an optimistic check of the cookie signature only, no database, since
-//    the proxy runs on every request including prefetches. The real check (session
-//    version, lock) runs in features/auth on the server (docs/11-AUTH-SECURITY.md).
-//    No session on a private page: go to login with ?next=. A session on a public
-//    page such as /login: go to the dashboard.
+// Default locale has no URL prefix (Q20). Auth here checks the cookie signature only,
+// since it runs on every prefetch; session_version and lock are checked in features/auth.
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const segment = pathname.split("/")[1];

@@ -7,9 +7,7 @@ import { getLocale } from "@/lib/i18n/dictionaries";
 import { findUserById, type AppUser } from "@/features/users";
 import { sessionStillValid } from "./auth.rules";
 
-// The data access layer for "who is signed in". The proxy only checks the cookie
-// signature; this is the real check, close to the data, on every request that
-// needs the user. One small Supabase read, shared by everything in the request.
+// The real session check (the proxy only verifies the signature): one Supabase read per request.
 
 /** The signed-in user, narrow and safe to pass to the client. */
 export interface CurrentUser {
@@ -21,10 +19,7 @@ export interface CurrentUser {
   locale: string;
 }
 
-/**
- * The signed-in user, or null when there is no valid session: no cookie, a bad or
- * expired token, a deleted or locked user, or a raised session_version (Q78).
- */
+/** Null for a missing, bad or expired token, a deleted or locked user, or a raised session_version (Q78). */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await readSessionCookie();
   if (!session) return null;
@@ -45,10 +40,7 @@ async function signOutPath(): Promise<string> {
   return `/api/auth/signout?locale=${await getLocale()}`;
 }
 
-/**
- * For pages and layouts: the signed-in user, or a redirect. A dead session goes
- * through the sign-out route so its cookie is removed (a page cannot set cookies).
- */
+/** A dead session goes through the sign-out route, because a page cannot delete cookies. */
 export async function requireSession(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect(await signOutPath());

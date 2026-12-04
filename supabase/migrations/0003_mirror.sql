@@ -1,9 +1,5 @@
--- 0003 Nightly mirror of the Sheets tabs (docs/03-ARCHITECTURE.md section 5, Q80, step R1.2).
--- One table per tab with the same columns, formula columns included, plus synced_at.
--- The midnight job replaces each table in one transaction, so rows deleted in Sheets
--- disappear here too. The mirror is a copy: only app_id is required, values are not
--- checked, so a bad cell in the sheet never stops the backup.
--- Generated from docs/04-DATABASE.md section 3. A changed tab gets a new migration.
+-- 0003 Nightly mirror of the Sheets tabs (Q80), generated from docs/04-DATABASE.md section 3.
+-- No value checks beyond app_id, so one bad cell never stops the backup.
 
 create table public.mirror_transaction (
   app_id      text primary key,

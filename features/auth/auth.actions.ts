@@ -8,8 +8,7 @@ import { defaultLocale, hasLocale, localizePath, type Locale } from "@/lib/i18n/
 import { findCredentialsByUsername, recordLoginSuccess, usernameSchema } from "@/features/users";
 import { safeNextPath } from "./auth.rules";
 
-// Login and logout (step F5, docs/05-API.md "auth"). Lockout counting and the
-// unlock request come in F6; an account an Admin has locked is refused here already.
+// Lockout counting and unlock requests come in F6; an Admin-locked account is refused already.
 
 export type LoginError = "INVALID_CREDENTIALS" | "LOCKED" | "STORAGE";
 
@@ -21,8 +20,7 @@ const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
-// A real bcrypt hash of a random string. An unknown username is compared against it,
-// so the answer takes as long as for a real user and does not reveal which names exist.
+// Unknown usernames are compared against this hash so timing does not reveal which names exist.
 const PLACEHOLDER_HASH = "$2b$12$0AZxme1Mea109jeX62dDy..I.hsY1OrQLjXmz9w2Dvvvv/ZgjxdpW";
 
 function localeFrom(value: FormDataEntryValue | null): Locale {

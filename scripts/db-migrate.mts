@@ -1,13 +1,5 @@
-// Applies supabase/migrations/*.sql to the database in SUPABASE_DB_URL, in name order.
-// Each file runs in its own transaction and is recorded in public.schema_migrations,
-// so running the script again only applies new files.
-//
-//   pnpm db:migrate          apply new migrations
-//   pnpm db:migrate --list   show which migrations are applied
-//
-// Use the development project only (docs/12-MCP-CONNECTION.md). The connection string
-// comes from Supabase: Connect > Session pooler. It holds the database password, so it
-// lives only in .env.local and is never printed.
+// `pnpm db:migrate [--list]`: one transaction per file, recorded in schema_migrations.
+// SUPABASE_DB_URL holds the database password: never print it (docs/09-SETUP.md).
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

@@ -1,11 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Geist,
-  Geist_Mono,
-  Instrument_Sans,
-  Inter,
-  JetBrains_Mono,
-} from "next/font/google";
+import { Instrument_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import "../globals.css";
 import { cn } from "@/lib/utils";
 import { locales } from "@/lib/i18n/config";
@@ -18,16 +12,6 @@ import { ThemeProvider } from "next-themes";
 const instrumentSansHeading = Instrument_Sans({
   subsets: ["latin"],
   variable: "--font-heading",
-});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
 });
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -60,14 +44,12 @@ export default async function RootLayout({
         "h-full",
         "antialiased",
         instrumentSansHeading.variable,
-        geistSans.variable,
-        geistMono.variable,
         inter.variable,
         jetBrainsMono.variable,
       )}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col font-sans">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <QueryProvider>
             <TooltipProvider>{children}</TooltipProvider>

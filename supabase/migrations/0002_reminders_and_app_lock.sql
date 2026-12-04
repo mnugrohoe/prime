@@ -2,8 +2,7 @@
 -- Row security on without policies, like 0001.
 
 -- ---------------------------------------------------------------- reminders
--- One row per due item. The midnight job inserts with "on conflict do nothing",
--- so running it twice never makes duplicates. The done status is shared by the household.
+-- The unique key lets the midnight job insert with "on conflict do nothing" safely.
 create table public.reminders (
   id           uuid primary key default gen_random_uuid(),
   source_type  text not null check (source_type in ('RECURRING', 'MAINTENANCE', 'IMPORTANT_DATE')),
@@ -27,8 +26,7 @@ create table public.reminder_reads (
 );
 
 -- ---------------------------------------------------------------- app lock (WebAuthn, after R2)
--- Passkey or fingerprint credentials for the app lock screen (Q8 b). Public data only:
--- the private key never leaves the device.
+-- Public keys only (Q8 b); the private key never leaves the device.
 create table public.webauthn_credentials (
   id             uuid primary key default gen_random_uuid(),
   user_id        uuid not null references public.users (id) on delete cascade,
