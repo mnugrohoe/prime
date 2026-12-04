@@ -47,3 +47,9 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 - One toast system. Remove the unused `sonner` leftovers instead of mounting a second one.
 - Keep changes small and in the feature that owns them. Do not reorganize folders or rename files without asking.
 - Update the docs in the same change when a decision changes, and add a line to the change log in [1 PRD](01-PRD.md).
+
+## 7. Git and the gsheet-orm dependency (set by the owner, 2026-12-04)
+- **Prime:** work, commit and push only on the `claude` branch, without asking. **Never merge into `master`**; the owner does that.
+- **gsheet-orm** (`c:\xampp\htdocs\gsheet-orm`, its own `AGENTS.md`): commit on its `claude` branch, build and commit `dist/` with the source, then fast-forward its `main` and push both, without asking. Library changes stay general, never Prime-specific.
+- **After every gsheet-orm push**, update Prime right away: `pnpm update @mnugrohoe/gsheet-orm` (the dependency is `github:mnugrohoe/gsheet-orm#claude`), run the type check and lint, and commit the lockfile on Prime's `claude` branch.
+- This machine's Git fails on HTTPS with "unable to get local issuer certificate". Use `git -c http.sslBackend=schannel ...`; for pnpm, set `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.sslBackend GIT_CONFIG_VALUE_0=schannel` on the command.

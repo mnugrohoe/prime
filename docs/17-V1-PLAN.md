@@ -35,7 +35,7 @@ Done: library changes in gsheet-orm 0.5.0, template cleanup (Q77).
 |---|---|---|---|---|
 | F1 | O | Create the new spreadsheet, tabs and Tables, share it ([9 SETUP](09-SETUP.md) §2). Create a **copy** and a development Supabase project | | |
 | F2 | O+C | Test on the copy: do Tables fill formula columns for rows added through the API? Record the answer in [3 ARCHITECTURE](03-ARCHITECTURE.md) §6 | scratch script, not committed | 08 item 3 |
-| F3 🟡 | C | **Done except gsheet-orm** (2026-12-04): the 0.5.0 work is not on GitHub, so the install and `lib/db.ts` wait for the `claude` branch to be pushed. Base libraries. Install gsheet-orm from the `claude` branch (`github:mnugrohoe/gsheet-orm#claude`), `uuid`, TanStack Query. Node 22 engine. Server env read and checked with zod. Sheets client with the Prime model defaults (`idColumn: "app_id"`, v7 `generateId`, healing on, `updated_at` auto). Supabase server client. Action result type and error codes from [5 API](05-API.md). Query provider in the root layout | `lib/env.ts`, `lib/db.ts`, `lib/supabase.ts`, `lib/action-result.ts`, `components/query-provider.tsx` | |
+| F3 ✅ | C | **Done** (2026-12-04). gsheet-orm 0.5.0 pushed to its `claude` and `main` branches and installed; `lib/db.ts` has `defineModel` with the Prime defaults. Base libraries. Install gsheet-orm from the `claude` branch (`github:mnugrohoe/gsheet-orm#claude`), `uuid`, TanStack Query. Node 22 engine. Server env read and checked with zod. Sheets client with the Prime model defaults (`idColumn: "app_id"`, v7 `generateId`, healing on, `updated_at` auto). Supabase server client. Action result type and error codes from [5 API](05-API.md). Query provider in the root layout | `lib/env.ts`, `lib/db.ts`, `lib/supabase.ts`, `lib/action-result.ts`, `components/query-provider.tsx` | |
 | F4 | C | Supabase tables for users, settings, tokens, unlock requests, push subscriptions, job runs, notification log ([4 DATABASE](04-DATABASE.md) §4), row security on without policies. Script that creates the first Admin | `supabase/migrations/0001_*.sql`, `scripts/create-admin.ts` | |
 | F5 | C | Credential login (check the current Auth.js release and its Next.js 16 `proxy` support first), bcrypt, 30-day signed cookie with id, role, person, timezone, locale. `requireSession` and `requireAdmin`. Auth check joins `proxy.ts` with the locale rewrite. `session_version` in the token, checked against Supabase (Q78). Login screen outside `(app)`, logout, sidebar user from the session | `features/auth/*`, `lib/session.ts`, `app/[locale]/login/page.tsx`, `app/api/auth/[...nextauth]/route.ts`, `proxy.ts` | 10: 3.1 #1, #4, #7, #13 |
 | F6 | C | Lockout after 5 failures, reset on success. "Request unlock" page, Admin email only (Q79) | `features/auth/auth.rules.ts`, `features/auth/unlock-*` | 10: 3.1 #2, #3 |
@@ -116,7 +116,7 @@ Done: library changes in gsheet-orm 0.5.0, template cleanup (Q77).
 ---
 
 ## Rules that apply to every step
-- Work on `claude`, small commits, push only when the owner says so.
+- Work on `claude`, small commits, push `claude` without asking, never merge into `master` ([6 AGENTS](06-AGENTS.md) §7).
 - Read the matching Next.js guide in `node_modules/next/dist/docs/` before touching a Next.js API.
 - Never write a formula or computed column. Every link is an `app_id` (UUID v7).
 - No secrets in the repo or in `NEXT_PUBLIC_` variables.

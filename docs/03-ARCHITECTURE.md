@@ -122,14 +122,14 @@ A one-time script in `scripts/` (not a feature of the app). It reads the legacy 
 
 ---
 
-## 6. Library changes in gsheet-orm ✅ (done in 0.5.0, branch `claude`)
+## 6. Library changes in gsheet-orm ✅ (done in 0.5.0, branches `claude` and `main`)
 Formula columns stay in the sheet as visual aids (Q44 b), so the library had to stop treating every column as its own. Before 0.5.0 it:
 1. Writes the whole row on every update, using the values it read. A formula cell would be replaced by its number.
 2. Cannot mark a column as read-only or computed.
 3. Fills missing ids with a full-row update (`healIds`), which has the same problem.
 
 Done:
-- **Partial writes:** write only the managed cells on update and on id healing, and leave every other column untouched.
+- **Partial writes:** an update writes only the changed fields and `updated_at`; id healing writes only the id and empty timestamps. Every other cell is left untouched.
 - **Computed columns:** the field option `computed: true`. The model reads them but never writes them on create, update or id healing.
 - **UUID v7 ids:** a `generateId` option, used on create and when ids are filled in. Healing can be turned on with a custom `idColumn`.
 - **Model options for Prime:** `idColumn: "app_id"`, id healing on, the v7 generator, `updated_at` as `auto: "update"`, formula and helper columns marked computed.
@@ -153,7 +153,7 @@ Done:
 ---
 
 ## 8. Current codebase (updated 2026-12-04, after the template cleanup)
-**Stack:** Next.js 16.5.0 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on, and `agentFeedback` makes `next dev` keep a managed block in the root `AGENTS.md` (committed). pnpm. Alias `@/*` points to the project root. TanStack Query 5, `@supabase/supabase-js`, `uuid` (v7 ids) and `server-only` are installed (F3). gsheet-orm is not installed yet: its 0.5.0 work is not on GitHub (only `main` at 0.4.0), so `lib/db.ts` waits for the `claude` branch. Node 22 or newer (`engines`). `sonner` and `dnd-kit` were removed with the demo files.
+**Stack:** Next.js 16.5.0 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on, and `agentFeedback` makes `next dev` keep a managed block in the root `AGENTS.md` (committed). pnpm. Alias `@/*` points to the project root. TanStack Query 5, `@supabase/supabase-js`, `uuid` (v7 ids) and `server-only` are installed (F3). gsheet-orm 0.5.0 is installed from `github:mnugrohoe/gsheet-orm#claude`; `lib/db.ts` gives `defineModel` with the Prime defaults (`app_id`, UUID v7, id healing, `updated_at`, Tables only, no structure changes, 5-second read cache). Node 22 or newer (`engines`). `sonner` and `dnd-kit` were removed with the demo files.
 
 **Current structure**
 ```
