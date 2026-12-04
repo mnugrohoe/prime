@@ -1,6 +1,6 @@
 # 16. Q&A LOG: every planning question and its answer
 
-**Status:** Round 11 (Q91 to Q97) is open. New questions get the next `Q` number; design direction questions use `DS`.
+**Status:** Complete. All questions are answered. New questions get the next `Q` number; design direction questions use `DS`.
 **Last updated:** 2026-12-04
 **Related:** [1 PRD](01-PRD.md) · [4 DATABASE](04-DATABASE.md)
 
@@ -409,18 +409,18 @@ Antislop rule R-37 asks for a design direction file: identity, personality, pale
 | DS33 | Feedback after a save | (a★) A toast, and the new or changed row is highlighted for about a second. (b) A toast only | (a) A toast, plus the row highlighted for about one second | ✅ |
 | DS34 | Phone vibration on save | (a★) No. (b) Yes, one short buzz | (a) No | ✅ |
 
-## Round 11 (Q91 to Q97): from the Figma draft, opened 2026-12-04
+## Round 11 (Q91 to Q97): from the Figma draft, answered 2026-12-04
 Points where the draft ([`DESIGN.md`](../DESIGN.md) §0) shows something the plan has not decided. ★ marks the recommended option.
 
 | ID | Question | Options | Answer | Status |
 |---|---|---|---|---|
 | Q91 | Command palette (Ctrl+K) in v1 | | Yes, in v1 | ✅ |
-| Q92 | What the palette does | (a★) Go to any page, and run "add" actions that open the form on its own screen (keeps Q I2: no global Quick Add dialog). (b) Go to pages only. (c) (a) plus searching records (transactions, assets, vendors) | | ❓ |
-| Q93 | When the palette ships | (a★) R1, once there are pages to jump to (step R1.10 next to the read budget). (b) Foundation, in the F10 app shell. (c) R4, with the last pages | | ❓ |
-| Q94 | Desktop top bar (the draft has search, month picker, currency switch, Add, bell, theme, avatar) | (a★) A slim bar: page title, palette button, bell. Theme and account stay in the sidebar user menu; no currency switch (each account has its own currency, Q30). (b) No top bar; everything in the sidebar. (c) The draft's full bar | | ❓ |
-| Q95 | Month or period picker | (a★) Per screen, in its filter row ([2 DESIGN](02-DESIGN.md) §3.6). (b) One global period in the top bar that every screen follows | | ❓ |
-| Q96 | Where Categories and Vendors sit in the sidebar | (a★) Categories under Finance, Vendors under Assets, both as their own items (as the draft). (b) Both inside Settings. (c) Categories in Settings, Vendors under Assets | | ❓ |
-| Q97 | The "Experimental" design draft page after the first deploy (F16) | (a★) Admin only, hidden from members. (b) Development only, never deployed. (c) Everyone | | ❓ |
+| Q92 | What the palette does | (a★) Go to any page, and run "add" actions that open the form on its own screen (keeps Q I2: no global Quick Add dialog). (b) Go to pages only. (c) (a) plus searching records (transactions, assets, vendors) | (c) Pages, "add" actions that open the form on its own screen (Q I2 holds), and searching records: transactions, assets, vendors | ✅ |
+| Q93 | When the palette ships | (a★) R1, once there are pages to jump to (step R1.10 next to the read budget). (b) Foundation, in the F10 app shell. (c) R4, with the last pages | (c) R4, once every page and record type exists (step R4.8) | ✅ |
+| Q94 | Desktop top bar (the draft has search, month picker, currency switch, Add, bell, theme, avatar) | (a★) A slim bar: page title, palette button, bell. Theme and account stay in the sidebar user menu; no currency switch (each account has its own currency, Q30). (b) No top bar; everything in the sidebar. (c) The draft's full bar | (a) A slim bar: page title, palette button, bell. Theme and account stay in the sidebar user menu; no currency switch | ✅ |
+| Q95 | Month or period picker | (a★) Per screen, in its filter row ([2 DESIGN](02-DESIGN.md) §3.6). (b) One global period in the top bar that every screen follows | (a) Per screen, in its filter row | ✅ |
+| Q96 | Where Categories and Vendors sit in the sidebar | (a★) Categories under Finance, Vendors under Assets, both as their own items (as the draft). (b) Both inside Settings. (c) Categories in Settings, Vendors under Assets | (b) Both inside Settings, not in the sidebar | ✅ |
+| Q97 | The "Experimental" design draft page after the first deploy (F16) | (a★) Admin only, hidden from members. (b) Development only, never deployed. (c) Everyone | (a) Admin only: hidden from members in the sidebar, and the page sends them to the dashboard | ✅ |
 
 ---
 

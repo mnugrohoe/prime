@@ -24,6 +24,8 @@ export interface NavItem {
   icon: React.ReactNode;
   /** Shown only once the page exists; flip to true when its feature ships. */
   built: boolean;
+  /** Shown to Admins only; the page itself must check the role too. */
+  adminOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -79,12 +81,20 @@ const allNavigations: NavGroup[] = [
     items: [{ key: "reports", url: "/reports", icon: <ChartColumnIcon />, built: false }],
   },
   {
-    // the owner's Figma draft, viewable while the screens are built (DESIGN.md §0)
+    // the owner's Figma draft, viewable while the screens are built (DESIGN.md §0); Admins only (Q97)
     key: "experimental",
-    items: [{ key: "designDraft", url: "/design/draft", icon: <PaletteIcon />, built: true }],
+    items: [
+      { key: "designDraft", url: "/design/draft", icon: <PaletteIcon />, built: true, adminOnly: true },
+    ],
   },
 ];
 
-export const navigations: NavGroup[] = allNavigations
-  .map((group) => ({ ...group, items: group.items.filter((item) => item.built) }))
-  .filter((group) => group.items.length > 0);
+/** The groups and built pages this user may see; empty groups are dropped. */
+export function visibleNavigations(isAdmin: boolean): NavGroup[] {
+  return allNavigations
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => item.built && (isAdmin || !item.adminOnly)),
+    }))
+    .filter((group) => group.items.length > 0);
+}

@@ -157,7 +157,7 @@ Bank sync, SMS or e-statement import, WhatsApp reminders, native app, multiple h
 
 ## 6. Open questions
 
-❓ Q92 to Q97 (round 11 in [16 Q&A LOG](16-QA-LOG.md)): what the command palette does and when it ships, the desktop top bar, the month picker, where Categories and Vendors sit, and the design draft page after deploy. They block only the app shell work (F10) and the steps that add those pages.
+None. Q1 to Q97 are answered and merged. New questions will be added here as they come up.
 
 Last answers merged (Q72 to Q76):
 - **Link direction (Q72).** One-to-many links sit on the transaction (`debt_app_id`, `recurring_app_id`). `debt` may also store `initial_transaction_app_id` for the row that recorded the principal. One-to-one links stay on the child: `transaction_app_id` on `fuel_log`, `maintenance_log` and `asset`.
@@ -239,3 +239,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-04: The owner's Figma Make draft is the visual reference for desktop layouts, copied to `design/figma-draft/` (excluded from type check and lint). [`DESIGN.md`](../DESIGN.md) §0 maps each draft page to its Prime screen and lists what is not taken: its palette (Prime keeps the Teal Ocean tokens), emoji, glass and animations, the global Quick Add (Q I2), the command palette, USD amounts. Pointers in [2 DESIGN](02-DESIGN.md), [6 AGENTS](06-AGENTS.md) and [8 IMPLEMENTATION](08-IMPLEMENTATION.md).
 - 2026-12-04: The Figma draft runs inside Prime at `/design/draft` (sidebar group "Experimental"), converted from Vite to a client component with its styles scoped to `.figma-draft` and its colors and dark mode taken from Prime. The active sidebar item now follows the draft: a light `sidebar-active` fill, teal text and a 3 px left stripe (new tokens in `app/globals.css`, [`DESIGN.md`](../DESIGN.md) §3 and §9).
 - 2026-12-04: Q91: the command palette (Ctrl+K) is in v1 (owner). Round 11 opened with Q92 to Q97, points the Figma draft raises that the plan had not decided.
+- 2026-12-04: Round 11 answered (Q92 to Q97). The command palette ships in R4 (new step R4.8) and covers pages, add actions that open the form on their own screen, and record search. Desktop gets a slim top bar (title, palette button, bell) in F10; theme and account stay in the user menu; no currency switch. Period pickers are per screen. Categories and Vendors live inside Settings. The design draft page is Admin only, in the sidebar and on the page itself. Updated [`DESIGN.md`](../DESIGN.md) §0, [2 DESIGN](02-DESIGN.md) §3, [8 IMPLEMENTATION](08-IMPLEMENTATION.md).

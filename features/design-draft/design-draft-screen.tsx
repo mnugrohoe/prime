@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeftIcon } from "lucide-react";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { localizePath } from "@/lib/i18n/config";
-import { HOME_PATH, requireSession } from "@/features/auth";
+import { HOME_PATH, requireAdmin } from "@/features/auth";
 import DraftApp from "@/design/figma-draft/src/App";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,9 +13,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // The owner's Figma Make draft (DESIGN.md §0), run as a client component. It sits outside
-// the (app) shell, so the session is checked here.
+// the (app) shell, so the session is checked here: Admins only (Q97), others go to the dashboard.
 async function SignedInDraft() {
-  await requireSession();
+  await requireAdmin();
   return <DraftApp />;
 }
 

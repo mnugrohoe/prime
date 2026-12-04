@@ -51,7 +51,7 @@ Already done outside the steps: gsheet-orm 0.5.0 to 0.6.1 (partial writes, `comp
 | F7 | C | Email sender through Gmail SMTP (sender name and toggles from app settings, every send logged). The unlock request email to every Admin with an email (F6, Q79). Forgot password: one-time link for 60 minutes, stored hashed, minimum 8 characters, same reply whether the account exists or not, `session_version` bumped on reset | `lib/email.ts`, `features/auth/reset-*` | 10: 3.1 #5 |
 | F8 | C | Members screen (Admin): list, add, lock, unlock, role, person, email flags, send reset, end sessions (Q78), handle open unlock requests | `features/users/*`, `app/[locale]/(app)/settings/members/page.tsx` | 10: 3.1 #6 |
 | F9 | C | Settings: profile (language, timezone, region format), alerts (email, receive email, receive push, instant push), last job runs, Admin data download | `features/settings/*`, `app/api/export/data/route.ts` | 10: 3.1 #10, #11, #12 |
-| F10 🟡 | C | Phone header with the menu toggle and the mark, 44 px rows, 1200 px content width and the logo use are done (antislop audit 002). Still to do: bottom tab bar with 5 tabs on phone ([2 DESIGN](02-DESIGN.md) §3.1), sidebar on desktop (horizontal logo; the mark alone in the phone header), content at most 1200 px, offline message, 44 px tap targets (antislop 8). Fix the `set-state-in-effect` lint error in `hooks/use-mobile.ts` (antislop 14). Pointer cursor on `select.tsx` items | `components/tabbar/*`, `components/app-shell.tsx`, `hooks/use-mobile.ts`, `components/ui/select.tsx` | |
+| F10 🟡 | C | Phone header with the menu toggle and the mark, 44 px rows, 1200 px content width and the logo use are done (antislop audit 002). Still to do: bottom tab bar with 5 tabs on phone ([2 DESIGN](02-DESIGN.md) §3.1), sidebar on desktop (horizontal logo; the mark alone in the phone header), content at most 1200 px, offline message, 44 px tap targets (antislop 8). Desktop top bar: page title, command palette button (inactive until R4.8, so hidden until then), bell (Q94). The `use-mobile` lint error is fixed. Pointer cursor on `select.tsx` items | `components/tabbar/*`, `components/app-shell.tsx`, `hooks/use-mobile.ts`, `components/ui/select.tsx` | |
 | F11 | C | PWA: `app/manifest.ts`, PNG icons, white mark on teal `#0b6b6e`, made from `assets/brand/` (antislop 13, DS27), "Add to Home Screen" guide shown once after the first login. Remove `public/site.webmanifest` and the AVIF icons it lists | `app/manifest.ts`, `public/icons/*`, `features/settings/install-guide.tsx` | 10: 3.1 #8 |
 | F12 | C | i18n: every Foundation string in `messages/en.json`, `id` drafted with English fallback (Q84), language switch in Settings, money and date helpers (`Rp 1.250.000`, `dd/MM/yyyy`). Rewrite the generic screen descriptions (antislop 9) | `messages/*.json`, `lib/i18n/*`, `lib/format.ts` | 10: 3.1 #9 |
 | F13 | O+C | Legacy migration. First a mapping table (legacy column to new column, legacy category to new category, what to do with `#REF!` cells from `IMAGE` and `IMPORTRANGE`), agreed with the owner and written in [4 DATABASE](04-DATABASE.md). Then the script, idempotent, with a dry run that prints counts. The owner runs it on a copy first ([9 SETUP](09-SETUP.md) §9) | `scripts/migrate-legacy.mts` | |
@@ -69,7 +69,7 @@ Done when: every R1 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 |---|---|---|---|
 | R1.1 | Shared pure helpers: transaction types and sign rule, person enum, calendar dates at 00:00 UTC, "today" in the user's timezone, IDR conversion at the current rate | `lib/money.ts`, `lib/dates.ts`, `lib/domain.ts` | |
 | R1.2 | Midnight job skeleton: cron route with the secret, `job_runs`, id-healing step, Frankfurter rate step (check its current endpoint version), generic Supabase mirror step that gets each tab as its feature ships (Q80). Vercel schedules | `app/api/cron/midnight/route.ts`, `features/exchange-rates/*`, `features/backup/*`, `vercel.json` | 10: 3.2 #14 |
-| R1.3 | Categories: model with `in_reports` and `in_wealth`, list and form, keywords, `suggestCategory`, `mostUsedCategories` | `features/categories/*` | 10: 3.2 #3 |
+| R1.3 | Categories: model with `in_reports` and `in_wealth`, list and form as a section of Settings (Q96), keywords, `suggestCategory`, `mostUsedCategories` | `features/categories/*` | 10: 3.2 #3 |
 | R1.4 | Accounts: model, balance rules (sum of signed rows, IDR value), list with balances, form with the optional `person` (Q85), deactivate | `features/accounts/*` | 10: 3.2 #8, #20 |
 | R1.5 | Transactions read side: sharded model by year (Q89), rules, filtered and paged query, list with TanStack Table, filters and density toggle | `features/transactions/*` | 10: 3.2 #11, #13 |
 | R1.6 | Transaction form: calculator, category suggestions, default person, create, update, delete (re-read by `app_id`, `LINKED` guard, confirmation) | `features/transactions/transaction-form.tsx`, `transaction.actions.ts` | 10: 3.2 #1, #2, #4, #12, #16, #17, #19 |
@@ -109,7 +109,7 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 ## 7. R3: assets, maintenance, fuel (about 12 sessions)
 | Step | What | Closes |
 |---|---|---|
-| R3.1 | Vendors, assets with status and purchase link | 10: 3.4 #1 |
+| R3.1 | Vendors (a section of Settings, Q96), assets with status and purchase link | 10: 3.4 #1 |
 | R3.2 | Maintenance rules: months, KM or both, the earlier one wins, next due from the last real service | 10: 3.4 #2 |
 | R3.3 | Maintenance log with its linked expense (`source_type`, `source_app_id`), edit and delete carry over, the transaction list opens the log form | 10: 3.4 #3, #4 |
 | R3.4 | Tasks screen (due and watched items) and reminder hookup | 10: 3.4 #10 |
@@ -129,7 +129,8 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 | R4.5 | Wealth with baseline and debt netting (Q65) and its history | 10: 3.5 #5 |
 | R4.6 | Server PDF of the selected report with a JavaScript PDF library; check React 19 and Next.js 16 support first (Q88) | 10: 3.5 #6 |
 | R4.7 | Yearly rollover: before 1 January, create next year's spreadsheet with `pnpm sheets:setup`, add it to `GSHEET_SPREADSHEET_SHARDS`, close the current shard's year range. Written as a runbook in [9 SETUP](09-SETUP.md) | |
-| R4.8 | R4 check, v1 done | |
+| R4.8 | Command palette (Ctrl+K, and the top bar button): go to every page, "add" actions that open the form on its own screen (Q I2), search transactions, assets and vendors (Q92, Q93) | |
+| R4.9 | R4 check, v1 done | |
 
 ---
 

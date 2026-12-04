@@ -37,7 +37,9 @@ The owner's screen draft is the visual reference for page layouts: [Figma Make](
 - A page header with the title, one line under it, and the page's actions on the right.
 - Cards with a small header (title, period) holding a list, table or chart, in two-column grids on desktop (2:1 or 1:1).
 - The dashboard's row of small stat cards (overdue maintenance, upcoming services, budget, spent) under the one large net number (§2): equal, neutral cards with a number and a label. Status color only where the number is overdue (§3 "Status").
-- Sidebar groups Overview, Finance, Assets, Home, Reports, with Settings last.
+- Sidebar groups Overview, Finance, Assets, Home, Reports, with Settings last. Categories and Vendors are not sidebar items; they sit inside Settings (Q96).
+- A slim desktop top bar: the page title, the command palette button and the bell (Q94). Theme and account stay in the sidebar user menu.
+- The command palette (Ctrl+K), from R4: go to pages, start an "add" on its own screen, search records (Q92, Q93).
 - Lists with a leading icon, a title and a muted second line, the amount or date on the right.
 
 **Not taken from the draft, and why.**
@@ -48,10 +50,10 @@ The owner's screen draft is the visual reference for page layouts: [Figma Make](
 | Emoji as icons (💸 📦 🔧) | Lucide icons | DS32, §6 |
 | Glass panels, large shadows, fade-up and slide animations | Flat cards, the library's own transitions | MOTION 1, antislop R-10 and R-19 |
 | A global "Quick Add" button and dialog | Adding happens inside the related screen | Q I2 |
-| Command palette (Ctrl+K) | In v1 (Q91); what it does and when, Q92 and Q93 | Owner decision |
 | Uppercase labels with wide letter spacing on fields and table headers | Sentence case; only the sidebar group names are uppercase, at normal spacing | §9, antislop R-06 |
 | Six colored KPI cards with sparklines and trend arrows | One large net number and quiet stat cards; a trend only from real data | DS8, antislop R-14 and R-17 |
-| Amounts in USD (`$12,500`), a currency switch in the top bar | `Rp 1.250.000`; account currency per account (Q30) | §7 |
+| Amounts in USD (`$12,500`), a currency switch in the top bar | `Rp 1.250.000`; account currency per account (Q30) | §7, Q94 |
+| A month picker in the top bar for every screen | Each screen has its own period picker in its filter row | Q95 |
 | "Expenses", "Home Tasks", "All Assets" | "Transactions", "To-do", "Assets" | Names decided in Q81, Q82 and the PRD |
 
 ## 1. Identity

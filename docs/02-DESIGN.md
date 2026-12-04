@@ -207,6 +207,7 @@ Reconcile
 ```
 
 ### 3.9 Categories (R1)
+A section inside Settings, not a sidebar item; Vendors (R3) sit next to it the same way (Q96).
 ```
 Categories              [ + Add ]
  Groceries      EXPENSE   keywords: indomaret, alfamart

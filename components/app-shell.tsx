@@ -55,5 +55,5 @@ async function SessionSidebar({
     person: current.person ? labels.people[current.person] : "",
     role: labels.roles[current.role],
   };
-  return <AppSidebar {...props} user={user} />;
+  return <AppSidebar {...props} user={user} isAdmin={current.role === "ADMIN"} />;
 }

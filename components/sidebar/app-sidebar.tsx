@@ -23,6 +23,8 @@ export interface AppSidebarProps
   messages: Pick<Messages, "app" | "nav" | "user">;
   /** The signed-in user, or null while the session is loading. */
   user: SidebarUser | null;
+  /** Shows Admin-only items; false while the session is loading. */
+  isAdmin?: boolean;
   /** Server action that signs out. */
   logoutAction: (formData: FormData) => Promise<void>;
 }
@@ -32,6 +34,7 @@ export function AppSidebar({
   homeHref,
   messages,
   user,
+  isAdmin = false,
   logoutAction,
   ...props
 }: AppSidebarProps) {
@@ -42,7 +45,7 @@ export function AppSidebar({
       </SidebarHeader>
       <Separator />
       <SidebarContent className="group-data-[state=collapsed]:overflow-y-auto">
-        <Navigation locale={locale} messages={messages.nav} />
+        <Navigation locale={locale} messages={messages.nav} isAdmin={isAdmin} />
       </SidebarContent>
       <Separator />
       <SidebarFooter>

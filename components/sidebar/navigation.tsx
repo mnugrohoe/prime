@@ -13,17 +13,20 @@ import { Separator } from "../ui/separator";
 import { usePathname } from "next/navigation";
 import { localizePath, stripLocale, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
-import { navigations } from "./navigation-items";
+import { visibleNavigations } from "./navigation-items";
 import { Fragment } from "react";
 
 export function Navigation({
   locale,
   messages,
+  isAdmin,
 }: {
   locale: Locale;
   messages: Messages["nav"];
+  isAdmin: boolean;
 }) {
   const route = stripLocale(usePathname());
+  const navigations = visibleNavigations(isAdmin);
   return navigations.map((nav, i) => {
     return (
       <Fragment key={nav.key}>
