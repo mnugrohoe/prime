@@ -211,3 +211,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-04: Added [16 Q&A LOG](16-QA-LOG.md) with every question and answer.
 - 2026-12-04: Template cleanup done. Root layout moved to `app/[locale]`, built-in dictionaries for i18n, `sonner` and `dnd-kit` removed (Q77 🟡, proposals applied at "start"). [3 ARCHITECTURE](03-ARCHITECTURE.md) sections 2, 7 and 8 updated.
 - 2026-12-04: Added [17 V1 PLAN](17-V1-PLAN.md): session-sized steps for Foundation to R4, and ten blockers (B1 to B10) to settle before their steps.
+- 2026-12-04: Next.js upgraded from 16.4.3 to 16.5.0 for the advisories on 16.4.4 and older (two of them are cache leaks across root params, which the `[locale]` routing uses). The `agentFeedback` block in `AGENTS.md` is committed.

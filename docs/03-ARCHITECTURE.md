@@ -152,7 +152,7 @@ Done:
 ---
 
 ## 8. Current codebase (updated 2026-12-04, after the template cleanup)
-**Stack:** Next.js 16.4.3 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on. pnpm. Alias `@/*` points to the project root. TanStack Query and gsheet-orm are not installed yet. `sonner` and `dnd-kit` were removed with the demo files.
+**Stack:** Next.js 16.5.0 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on, and `agentFeedback` makes `next dev` keep a managed block in the root `AGENTS.md` (committed). pnpm. Alias `@/*` points to the project root. TanStack Query and gsheet-orm are not installed yet. `sonner` and `dnd-kit` were removed with the demo files.
 
 **Current structure**
 ```
