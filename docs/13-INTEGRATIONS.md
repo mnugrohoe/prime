@@ -56,7 +56,11 @@
 - Public Overpass servers are fair use. Cache results for a rounded location, and keep a manual field. Show the credit "© OpenStreetMap contributors". Check the current usage policy.
 - No prices are shown (Drivvo's crowd-sourced price map is out of scope).
 
-## 9. Later
+## 9. Report PDF (Q88)
+- A lightweight JavaScript PDF library, for example `@react-pdf/renderer`, run in the `/api/reports/pdf` route. No headless browser, to stay inside Vercel Hobby bundle size and function time limits.
+- Check its React 19 and Next.js 16 support before R4.6. The PDF has its own layout and does not copy the screen.
+
+## 10. Later
 - **Google Calendar sync:** decide between a service account writing into a calendar shared with it, or per-user sign-in, when the feature starts.
 - **AI providers:** Gemini, GPT, Grok, Perplexity listed in the Admin settings, keys in environment variables. A provider that returns a quota or token error is switched off for the rest of the period. Receipts use vision-capable models and the image is kept only in memory. Check which providers have a free tier and which bill per use.
 - **Sentry:** free tier plus the "last run" line in Settings.

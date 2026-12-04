@@ -20,7 +20,7 @@ const groups = {
     GOOGLE_PRIVATE_KEY: z
       .string()
       .min(1)
-      .transform((key) => key.replace(/\n/g, "\n")),
+      .transform((key) => key.replace(/\\n/g, "\n")),
   }),
   email: z.object({
     GMAIL_APP_PASSWORD: z.string().min(1),

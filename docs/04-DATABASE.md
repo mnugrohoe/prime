@@ -77,6 +77,7 @@ The two legs share one new UUID v7 in `group_id` 🟡. `readable_id` can change 
 | name | text | yes | | unique, for example `Mandiri`, `Cash Suami` |
 | curr | text | yes | | `IDR` or `USD` |
 | type | text | yes | | `CASH`, `BANK`, `EWALLET`, `CREDIT_CARD`, `SAVINGS` |
+| person | text | | | optional owner: `Suami`, `Istri`, `Bersama`, `Kids` (Q85). For filters and the report person filter |
 | balance | number | | F | in the account currency |
 | balance_idr | number | | F | at the current rate |
 | credit_limit | number | | | only `CREDIT_CARD` |
@@ -135,7 +136,7 @@ Sample: `USD | US Dollar | $ | 16200 | 27/11/2026 00:00`
 | recurring_schedule | text | | | `null` (daily), 1 to 7 (weekly), 1 to 31 (monthly), `MM-DD` (yearly) |
 | start_date | date | yes | | |
 | end_date | date | | | expires after this date |
-| remind_schedule | text | | | `7,3,1` or an interval pattern ❓ |
+| remind_schedule | text | | | `7,3,1` or `every:2x3` (Q86) |
 | debt_app_id | text | | | link to `debt`, for installments |
 | remarks | text | | | |
 | active | boolean | | F | |
@@ -232,7 +233,7 @@ KM per liter is computed in the app between two full-tank entries.
 **vendor** (R3)
 `app_id | name | type | phone | address | notes | active`. Sample: `V01 | Bengkel Maju | WORKSHOP | 0812xxxx | Jl. Mawar 5 | Brio specialist | TRUE`
 
-**important_date** (R4)
+**important_date** (model and rules in R3.7 for vehicle presets, screen in R4.1, Q87)
 | Column | Type | Rule |
 |---|---|---|
 | app_id | text | UUID v7 |
@@ -242,7 +243,7 @@ KM per liter is computed in the app between two full-tank entries.
 | repeat | text | `NONE` or `YEARLY` |
 | repeat_every_years | integer | default 1 (5 for the plate) |
 | asset_app_id | text | optional link |
-| remind_schedule | text | `7,3,1` or an interval pattern |
+| remind_schedule | text | `7,3,1` or `every:2x3` (Q86) |
 | user_ids | text | comma list of Supabase user ids to remind |
 | analytics_account_app_id | text | optional, for event spending |
 | notes | text | |
@@ -312,5 +313,6 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 ---
 
 ## 6. Open points in the dictionary
-- The reminder schedule needs one agreed text format. Proposal: `7,3,1` for days before, and `every:2x3` for every 2 days, 3 times.
-- A person or owner column on accounts (for example `Cash Suami`) is not included. Tell me if you want it.
+None. Settled on 2026-12-04:
+- Reminder schedule text (Q86): `7,3,1` means 7, 3 and 1 days before the due date. `every:2x3` means every 2 days, 3 times. Both are valid in every `remind_schedule` column and are picked in a form.
+- Account owner (Q85): optional `person` column on `account`.

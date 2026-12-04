@@ -42,5 +42,5 @@ The version is raised by a password reset (self or Admin), an Admin lock, and th
 - Family members who open the spreadsheet can read and edit domain data. That is accepted (L3). The app must still never trust sheet data blindly: values are validated when read.
 - Gmail SMTP sends from a dedicated account. Do not use a personal inbox.
 
-## 8. Not decided yet
-- Rate limiting of login requests beyond the lockout counter.
+## 8. Rate limiting (Q83)
+- No IP-wide rate limit for now. The lockout after 5 failures per account is the only limit. Revisit if logs show guessing across accounts.

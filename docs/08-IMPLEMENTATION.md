@@ -21,7 +21,7 @@ Rule: finish a release before starting the next. The release order is fixed (Q27
 - [ ] Members screen (Admin) and Settings (profile, alerts).
 - [ ] App shell: bottom tab bar on phone, sidebar on desktop.
 - [ ] PWA: manifest, PNG icons, install guide.
-- [ ] i18n skeleton with English messages.
+- [ ] i18n skeleton with English messages, and a draft `messages/id.json` with English fallback (Q84).
 - [ ] One-time migration script in `scripts/` with the agreed mapping.
 - Done when: all Foundation criteria in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) pass.
 
@@ -50,12 +50,12 @@ Rule: finish a release before starting the next. The release order is fixed (Q27
 ## R3: assets, maintenance, fuel (about 12 sessions) 🟡
 - [ ] Assets, vendors, maintenance rules and maintenance logs, Tasks.
 - [ ] Fuel types and fuel log with the automatic expense, nearest gas station from OpenStreetMap.
-- [ ] Vehicle presets as important-date rows, vehicle detail with timeline and cost per km.
+- [ ] Vehicle presets as important-date rows (`important_date` model and rules built here, screen in R4, Q87), vehicle detail with timeline and cost per km.
 
 ## R4: dates, calendar, budget, reports (about 12 sessions) 🟡
 - [ ] Important dates, calendar view.
 - [ ] Budgets with start and end dates.
-- [ ] Reports, wealth, server-side PDF.
+- [ ] Reports, wealth, server-side PDF with a JavaScript PDF library (Q88).
 
 ## Later
 - [ ] Automated tests ([14 TESTING & QA](14-TESTING-QA.md)).

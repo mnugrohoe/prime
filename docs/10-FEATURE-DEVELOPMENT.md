@@ -40,7 +40,7 @@ Numbers marked with a star are defaults I chose. Confirm or change them.
 6. Only Admin can add, lock, unlock or change the role of a user. A normal member cannot open the Users screen or call its actions.
 7. `admin` is not shown in the Person selector. Each family login has a default Person.
 8. The app installs from the home screen on Android with a proper icon (PNG). The first-login guide appears once.
-9. English is the default language with no URL prefix. Indonesian lives under `/id/...`. Timezone defaults to the phone's timezone (Jakarta if unknown) and can be changed in Settings.
+9. English is the default language with no URL prefix. Indonesian lives under `/id/...`; in Foundation its messages may be partial and missing text falls back to English (Q84). Timezone defaults to the phone's timezone (Jakarta if unknown) and can be changed in Settings.
 10. Email and push are optional per user. A user with no email or `receive_email` off never gets email.
 11. Settings shows the last run of each scheduled job (success or failure).
 12. A manual button in Settings (Admin only) downloads the non-secret Supabase data.
@@ -101,7 +101,7 @@ Numbers marked with a star are defaults I chose. Confirm or change them.
 1. **Important dates.** Birthdays, documents, vehicle dates and others, one time or repeating (yearly, or every N years). Reminders go only to the chosen members.
 2. **Calendar.** A month view shows bills, planned entries, important dates and maintenance due dates. Tapping a day lists them and shows that day's in, out and net.
 3. **Budget.** A budget line covers whole months from `start_date` to `end_date`, or open-ended. If two lines for one category overlap, the line with the later `start_date` applies (Q62). The screen shows spent, budget and percent, and marks lines over 100%.
-4. **Reports.** Cash flow, categories against budget, accounts, analytics accounts (events), month comparison and person filter. Report totals leave out Opening Balance, transfers and office funds, and include adjustments and loan rows.
+4. **Reports.** Cash flow, categories against budget, accounts, analytics accounts (events), month comparison and person filter (transactions by their person, accounts by their optional `person`, Q85). Report totals leave out Opening Balance, transfers and office funds, and include adjustments and loan rows.
 5. **Wealth.** Equals the IDR value of rows in `in_wealth` categories (initial baseline included, office funds left out) minus open borrowed debt plus open lent debt (Q65). Borrowing money does not change wealth.
 6. **PDF.** The selected report downloads as a PDF made on the server, with the period and filters printed on it.
 7. **Current rate.** USD values in reports and wealth use the current rate, and the report says so.

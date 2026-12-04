@@ -7,7 +7,7 @@
 This is where the references in the other docs point. `(Q30)`, `(Q P5 c)` or `(Q A1 to A3)` means "see that entry below".
 
 ## How to read it
-- **IDs.** `A1` to `P12` are the first round, grouped by topic. `Q1` to `Q76` are the later rounds, numbered in order. A letter after an ID is the option picked, for example `P5 c`.
+- **IDs.** `A1` to `P12` are the first round, grouped by topic. `Q1` to `Q88` are the later rounds, numbered in order. A letter after an ID is the option picked, for example `P5 c`.
 - **Status.**
   - ✅ The answer is current.
   - ↪ The answer was replaced later. The entry names the question that replaced it.
@@ -323,8 +323,19 @@ The owner also asked in this round for the Seruma and Drivvo benchmarks and for 
 | Q81 | Shared household to-do list | Yes, in R2. `todo` tab in Sheets (mirrored nightly) with `title`, `notes`, `assignee` (person enum), `due_date`, `status` (`OPEN`, `DONE`), `completed_at`. Filterable list (All, Mine, Open, Done), quick-add, one-tap complete, optional instant push to the assignee when a to-do is assigned or completed | ✅ |
 | Q82 | To-do details | Route `/todo`, feature `todos`, label "To-do" so it is not confused with the maintenance Tasks screen. "Mine" = assignee is my person or `Bersama`. Push goes to the logins of the assignee (`Bersama` = every member), never to the member who made the change, only with the per-user `todo_push` toggle on; generic lock-screen text as in Q75. Hard delete after a confirmation. To-dos do not go into the daily digest in v1 | 🟡 |
 
+## Round 9 (Q83 to Q88), answered 2026-12-04
+The blockers B3 and B6 to B10 from [17 V1 PLAN](17-V1-PLAN.md).
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q83 | Login rate limiting beyond the lockout counter (B3) | (a) No. The 5-failure lockout per account is enough for now. No IP-wide limit | ✅ |
+| Q84 | Who writes `messages/id.json`, and must it be complete for Foundation (B6) | The coding assistant drafts it and the owner reviews. For Foundation it only has to exist: the locale switch works and missing keys fall back to English. Full Indonesian text once the screens settle after R1 | ✅ |
+| Q85 | Owner column on accounts (B7) | (b) Yes. Optional `person` column on `account` (`Suami`, `Istri`, `Bersama`, `Kids`), used for filtering and the person filter in reports (R4.4) | ✅ |
+| Q86 | Reminder schedule text format (B8) | Both formats in `remind_schedule`: `7,3,1` (days before the due date) and `every:2x3` (every 2 days, 3 times). Picked in a form, not typed | ✅ |
+| Q87 | `important_date` needed by vehicle presets in R3 (B9) | Model and rules in R3.7 (vehicle tax, STNK and insurance presets), screen in R4.1 | ✅ |
+| Q88 | Server PDF library (B10) | (b) A lightweight JavaScript PDF library such as `@react-pdf/renderer`, no headless browser, to stay inside Vercel Hobby size and time limits. Check React 19 and Next.js 16 support before R4.6 | ✅ |
+
 ---
 
 ## Small points still open (not numbered yet)
-- The reminder schedule text format. Proposal: `7,3,1` and `every:2x3` ([4 DATABASE](04-DATABASE.md), section 6).
-- An owner column on accounts, for example `Cash Suami` ([4 DATABASE](04-DATABASE.md), section 6).
+None.

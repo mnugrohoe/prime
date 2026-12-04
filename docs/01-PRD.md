@@ -157,7 +157,7 @@ Bank sync, SMS or e-statement import, WhatsApp reminders, native app, multiple h
 
 ## 6. Open questions
 
-None. Q1 to Q76 are answered and merged. New questions will be added here as they come up.
+None. Q1 to Q88 are answered and merged. New questions will be added here as they come up.
 
 Last answers merged (Q72 to Q76):
 - **Link direction (Q72).** One-to-many links sit on the transaction (`debt_app_id`, `recurring_app_id`). `debt` may also store `initial_transaction_app_id` for the row that recorded the principal. One-to-one links stay on the child: `transaction_app_id` on `fuel_log`, `maintenance_log` and `asset`.
@@ -221,3 +221,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-04: Next.js upgraded from 16.4.3 to 16.5.0 for the advisories on 16.4.4 and older (two of them are cache leaks across root params, which the `[locale]` routing uses). The `agentFeedback` block in `AGENTS.md` is committed.
 - 2026-12-04: Q77 confirmed. Q78 to Q82 merged: `session_version` on users, unlock request by email only in Foundation, nightly mirror on the R1 checklist, and a shared household to-do list in R2 (`todo` tab). Updated [2 DESIGN](02-DESIGN.md), [3 ARCHITECTURE](03-ARCHITECTURE.md), [4 DATABASE](04-DATABASE.md), [5 API](05-API.md), [8 IMPLEMENTATION](08-IMPLEMENTATION.md), [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md), [11 AUTH & SECURITY](11-AUTH-SECURITY.md) and [17 V1 PLAN](17-V1-PLAN.md).
 - 2026-12-04: F3 base libraries: TanStack Query provider, checked server env (`.env.example`), Supabase server client, UUID v7 helper, action result shape, Node 22 engine. gsheet-orm and `lib/db.ts` wait for the `claude` branch of the library, which is not on GitHub yet.
+- 2026-12-04: Q83 to Q88 merged (blockers B3, B6 to B10): no IP rate limit beyond the lockout, `messages/id.json` drafted with English fallback for Foundation, optional `person` on `account`, both `remind_schedule` formats, `important_date` model in R3.7 and screen in R4.1, a JavaScript PDF library for reports. Updated [3 ARCHITECTURE](03-ARCHITECTURE.md), [4 DATABASE](04-DATABASE.md), [8 IMPLEMENTATION](08-IMPLEMENTATION.md), [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md), [11 AUTH & SECURITY](11-AUTH-SECURITY.md), [13 INTEGRATIONS](13-INTEGRATIONS.md) and [17 V1 PLAN](17-V1-PLAN.md).
