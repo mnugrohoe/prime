@@ -20,15 +20,17 @@ Update this list in the same commit that finishes or adds a step.
 2. Create the Gmail sender account and put its App Password in `GMAIL_APP_PASSWORD` ([9 SETUP](09-SETUP.md) §4). F6 sends with it, F7 needs it.
 3. Decide the production layout: which spreadsheets, which years per shard (`GSHEET_SPREADSHEET_SHARDS`). The real 2025 and 2026 sheets still have the legacy layout, so production gets new Prime spreadsheets and F13 moves the data (F1).
 4. Create the production Supabase project (the current one is development) and the Vercel project (F16).
-5. Before production, make fresh secrets: Google service account key, Supabase service key, `AUTH_SECRET`. The development ones were pasted into assistant sessions.
+5. Answer the design direction questions DS1 to DS34 in [16 Q&A LOG](16-QA-LOG.md) round 10. The answers become the root `DESIGN.md`, before F10 builds the app shell.
+6. Before production, make fresh secrets: Google service account key, Supabase service key, `AUTH_SECRET`. The development ones were pasted into assistant sessions.
 
 **Coding**
 1. F6 lockout and unlock request.
-2. F7 Gmail sender and password reset.
-3. F15 `pnpm sheets:setup` and `pnpm sheets:check` (needed for the production spreadsheets and F13).
-4. F8 Members, F9 Settings, F10 app shell, F11 PWA, F12 i18n, F17 screen states.
-5. F13 legacy migration (mapping first), F16 first deploy, F14 Foundation check.
-6. Then R1 from R1.1.
+2. Write the root `DESIGN.md` from the DS answers (identity, personality, mood, palette with income, expense, status and person tokens in `app/globals.css`, type, dials) and point [2 DESIGN](02-DESIGN.md) §0 to it.
+3. F7 Gmail sender and password reset.
+4. F15 `pnpm sheets:setup` and `pnpm sheets:check` (needed for the production spreadsheets and F13).
+5. F8 Members, F9 Settings, F10 app shell, F11 PWA, F12 i18n, F17 screen states.
+6. F13 legacy migration (mapping first), F16 first deploy, F14 Foundation check.
+7. Then R1 from R1.1.
 
 ---
 
