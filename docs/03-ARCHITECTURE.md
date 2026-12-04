@@ -1,0 +1,190 @@
+# 3. ARCHITECTURE
+
+**Status:** DRAFT.
+**Last updated:** 2026-12-04
+**Related:** [1 PRD](01-PRD.md) · [4 DATABASE](04-DATABASE.md) · [5 API](05-API.md) · [6 AGENTS](06-AGENTS.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md)
+
+---
+
+## 1. Layers and rules ✅
+Feature folders under `features/`, one feature per business entity, flat files with a layer suffix (Q A1 to A3).
+
+| MVC part | In Prime | Files (flat, suffix style) |
+|---|---|---|
+| **Model** | Data shape and pure rules | `*.model.ts` (gsheet-orm model, shared zod schema, types), `*.rules.ts` |
+| **View** | React components | `*-screen.tsx` (server component that `page.tsx` renders), client pieces such as `*-form.tsx`, `*-list.tsx` |
+| **Controller** | Reads and writes | `*.queries.ts` (reads, server only), `*.actions.ts` (writes, `"use server"`) |
+| Route file | `app/**/page.tsx` | One import and one render of the feature screen |
+
+### Dependency rules
+1. A view calls controllers and reads model types. A view never touches Sheets or Supabase directly.
+2. A controller checks the session, validates with the model's schema, calls the model, revalidates, and returns a result. It never renders UI.
+3. A model imports nothing from view or controller.
+4. A feature uses another feature only through that feature's `index.ts`.
+5. Anything used by two or more features moves to `lib/` (logic) or `components/` (UI).
+
+---
+
+## 2. Folder layout 🟡
+```
+app/
+  layout.tsx                          providers only
+  [locale]/                           default language has no prefix
+    login/page.tsx                    -> features/auth
+    (app)/layout.tsx                  -> authenticated shell
+    (app)/dashboard/page.tsx          -> features/dashboard
+    (app)/transactions/page.tsx       -> features/transactions
+    (app)/accounts/page.tsx           -> features/accounts
+    (app)/budget/page.tsx             -> features/budgets
+    (app)/recurring/page.tsx          -> features/recurring
+    (app)/debts/page.tsx              -> features/debts
+    (app)/assets/page.tsx             -> features/assets
+    (app)/maintenance/page.tsx        -> features/maintenance
+    (app)/tasks/page.tsx              -> features/tasks
+    (app)/important-dates/page.tsx    -> features/important-dates
+    (app)/calendar/page.tsx           -> features/calendar
+    (app)/reports/page.tsx            -> features/reports
+    (app)/settings/page.tsx           -> features/settings
+  api/auth/[...nextauth]/route.ts
+  api/cron/...                        thin: call job controllers
+  api/push/subscribe/route.ts         thin
+  manifest.ts, proxy.ts
+
+features/
+  auth/  users/  dashboard/  transactions/  accounts/  categories/
+  budgets/  recurring/  debts/  analytics-accounts/  reports/
+  assets/  maintenance/  tasks/  vendors/  important-dates/  calendar/
+  reminders/  exchange-rates/  backup/  settings/  fuel/
+
+lib/         db.ts (Sheets), supabase.ts, session helpers, date and currency utils, i18n setup
+components/  ui/ (shadcn), sidebar/, tabbar/, and entity folders
+scripts/     one-time migration script (not part of the app)
+```
+
+### Example feature
+```
+features/transactions/
+  index.ts                   public door
+  transaction.model.ts       gsheet-orm model + shared zod schema + types
+  transaction.rules.ts       pure rules: sign from type, IDR value, rate override
+  transaction.queries.ts     reads (server only)
+  transaction.actions.ts     writes ("use server")
+  transactions-screen.tsx    what page.tsx renders
+  transaction-form.tsx       client
+  transaction-list.tsx       client, TanStack Table
+```
+
+---
+
+## 3. Request flow
+- **Read:** `page.tsx` renders the screen. The screen prefetches through a query and hands the data to TanStack Query on the client. The query reads the model, which reads Google Sheets.
+- **Write:** the form calls an action. The action checks the session, validates, applies rules, writes through the model, revalidates, and returns `{ ok }` or `{ error }`. The client then invalidates the matching query.
+Result shape of every action: `{ ok: true, data }` or `{ ok: false, error: { code, message } }`. See [5 API](05-API.md).
+
+---
+
+## 4. Reminder engine 🟡
+`features/reminders` is the only feature that knows about notifications. Recurring, maintenance and important dates each expose "what is coming up" through their `index.ts`. The midnight job writes reminder rows in Supabase, and the lunch job builds one digest per user and sends push and the email types of Q36. Shared status means one row per reminder plus a per-user "read" state for the inbox.
+
+**Instant notice (Q71).** After a transaction is saved, the transaction action calls `reminders` through its `index.ts` to push a short generic notice ("A new transaction was added", Q75) to the other members who turned on `instant_push`. It ships in R2. It runs after the save succeeds (for example with Next.js `after()`, check the current API in the docs folder), never blocks the save, and logs to `notification_log`. It does not use the cron schedules.
+
+---
+
+## 5. Data placement, sync and mirror
+| Entity | Where | Why |
+|---|---|---|
+| Transaction, Account, Category, CategoryKeyword, ExchangeRate, Budget, Recurring, Debt, AnalyticsAccount, Asset, MaintenanceRule, MaintenanceLog, FuelType, FuelLog, Vendor, ImportantDate | Google Sheets (new file, clean schema, formulas allowed) | Domain data family members may read and edit |
+| Users, password hashes, reset tokens, unlock requests, push subscriptions | Supabase | Family members can open the spreadsheet |
+| Reminders, per-user read state, job runs, notification log, app settings | Supabase | Written by jobs and per user |
+| Nightly mirror of all Sheets data | Supabase structured tables | One-way backup |
+
+### One-time migration
+A one-time script in `scripts/` (not a feature of the app). It reads the legacy yearly sheets (2025 and 2026), drops `Opening Balance` bridge rows, keeps the true baseline, maps old columns to the new ones, and writes the new tabs. The owner runs it and handles the cutover (confirmed, Q53).
+
+### Permanent row identity (Q58)
+- Every Sheets tab has an `app_id` column holding a **UUID v7** (Q70). UUID v7 starts with a timestamp, so ids sort by creation time. The app makes it (for example with the `uuid` package's v7 function) and passes it on create. A row added by hand has none, so the app writes one when it next reads that row (id healing, library 0.5.0).
+- **Every link uses `app_id`** (Q64 b), including account and category, in a column named `<target>_app_id` with a helper formula `<target>_name` or `<target>_readable_id` next to it (Q74). One-to-many links sit on the many side, for example `transaction.debt_app_id` (Q72). The reminder rows and the mirror use `app_id` too. Only `transaction` has a `readable_id` formula, for people.
+- Every tab has `updated_at`, set by the app on every write. The library already supports this with a date field marked `auto: "update"`.
+- Every update and delete reads the sheet fresh, finds the row by `app_id` in that read, and writes right away. A separate second check was dropped, because it would only add one more read without closing the short gap (Sheets has no locks). A hand delete in that gap of about a second could still hit the wrong row. The risk is accepted for a household of four.
+
+### Nightly mirror (Q23)
+- The midnight job reads every Sheets tab and replaces the matching Supabase table inside one transaction. Rows deleted in the sheet disappear from the mirror.
+- Mirror tables have the same columns plus `synced_at`. They are compared and keyed by `app_id`.
+- Failure writes a failed run to `job_runs` and raises the Settings notification. The old mirror stays unchanged because of the transaction.
+- Supabase-only data (users, tokens, reminders, push subscriptions, settings) has no automatic export. A manual download button in Settings exports the non-secret parts (Q51 d).
+
+---
+
+## 6. Library changes in gsheet-orm ✅ (done in 0.5.0, branch `claude`)
+Formula columns stay in the sheet as visual aids (Q44 b), so the library had to stop treating every column as its own. Before 0.5.0 it:
+1. Writes the whole row on every update, using the values it read. A formula cell would be replaced by its number.
+2. Cannot mark a column as read-only or computed.
+3. Fills missing ids with a full-row update (`healIds`), which has the same problem.
+
+Done:
+- **Partial writes:** write only the managed cells on update and on id healing, and leave every other column untouched.
+- **Computed columns:** the field option `computed: true`. The model reads them but never writes them on create, update or id healing.
+- **UUID v7 ids:** a `generateId` option, used on create and when ids are filled in. Healing can be turned on with a custom `idColumn`.
+- **Model options for Prime:** `idColumn: "app_id"`, id healing on, the v7 generator, `updated_at` as `auto: "update"`, formula and helper columns marked computed.
+- **Still to test on a copy (needs the real Google file):** does a Sheets Table fill formula columns for rows added through the API? If not, new rows leave those cells empty until the sheet fills them, and nothing in the app may depend on them.
+
+---
+
+## 7. Cross-cutting decisions
+- **Cache (Q P5 c).** After a write the affected data is always fresh: the action invalidates the entity's cache tag and the library's short read cache. Plain reads may be a few seconds old. Another process or a hand edit in the sheet shows after that short delay.
+- **Client data (Q21).** The server screen prefetches data and hands it to TanStack Query on the client (hydrate). An action success invalidates the matching query.
+- **Session (Q P4).** A signed cookie holds the session for 30 days. It contains the user id, role, person, timezone and locale, never a password. See [11 AUTH & SECURITY](11-AUTH-SECURITY.md).
+- **i18n (Q20).** English is the default and has no URL prefix. Other languages use a prefix such as `/id/...`. Every route lives under a `[locale]` segment, and the auth proxy and the i18n proxy must work together.
+- **Dates.** A transaction date is a calendar date, stored as that day at 00:00 UTC. "Today" and digests use the user's timezone (default: phone timezone, else Jakarta).
+- **Jobs (Q35).** Two daily schedules on Vercel Hobby: midnight WIB (17:00 UTC) for the mirror, exchange rates and reminder rows, and 12:00 WIB (05:00 UTC) for the digest. Each job is safe to run twice, protected by a secret, and records its run in `job_runs`. See [13 INTEGRATIONS](13-INTEGRATIONS.md).
+- **Errors.** Validation errors are shown next to the field. Storage or network errors show a short message and are logged. Never show raw errors to the user.
+- **Toasts.** One toast system (see [2 DESIGN](02-DESIGN.md)).
+
+---
+
+## 8. Current codebase (read from the repo on 2026-11-23)
+**Stack:** Next.js 16.4.3 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react`, next-themes, recharts, TanStack Table v9, dnd-kit, zod 4, sonner, lucide. `cacheComponents` and `partialPrefetching` are on. pnpm. Alias `@/*` points to the project root. TanStack Query is not installed yet.
+
+**Current structure (as is)**
+```
+app/
+  layout.tsx            sidebar shell wraps every route
+  page.tsx              create-next-app demo page
+  dashboard/            shadcn dashboard sample (data.json "Documents" table)
+  finance/transactions/ stub page (prints useSidebar state)
+  settings/             stub page
+components/
+  sidebar/              app-sidebar, header, nav-user, navigation, navigation-items
+  theme/                provider, icon
+  ui/                   shadcn components
+  data-table.tsx, chart-area-interactive.tsx, section-cards.tsx, site-header.tsx   (template pieces)
+hooks/use-mobile.ts
+lib/utils/              cn re-export, color (avatar gradient), string (initials)
+module/finance/lib/index.ts    EMPTY file
+public/                 demo svg files, site.webmanifest (AVIF icons)
+```
+
+**Worth keeping:** sidebar shell, theme handling, utility helpers.
+**Template leftovers to remove or rewrite:** `app/page.tsx` demo, `public/*.svg`, `app/dashboard` sample and `data.json`, `data-table.tsx`, `chart-area-interactive.tsx`, `section-cards.tsx`, `site-header.tsx`.
+
+**Inconsistencies found (to fix during Foundation)**
+1. The sidebar appears on every route, so there is no logged-out layout yet.
+2. `AppSidebar` hardcodes the user name and role.
+3. Two toast systems: the layout mounts the base-ui `Toaster`, but `data-table.tsx` uses `sonner`, which is never mounted.
+4. Navigation points to routes that do not exist yet. "Performance" is removed. "Tasks" and "Maintenance" are both kept (Q26).
+5. The PWA manifest uses `.avif` icons. PNG icons are needed for reliable install.
+6. `module/` is empty. The decision is `features/`.
+7. The locale setup (default language without prefix, `/id/...` for Indonesian) means routes live under a `[locale]` segment, and the auth proxy and the i18n proxy must work together.
+
+### Legacy spreadsheet (the migration source, not the new schema)
+| Tab | Headers |
+|---|---|
+| Transaction | `TransId, Date, Person, Category, TransferType, Description, Curr, Amount, AmountIdr, Account, RecurringID, DebtID, AnalyticsAccount, GroupID` |
+| Account | `Name, Curr, Amount, Amount IDR, Transfer Type, Limit / Target, Sisa Limit / Kekurangan Target, Remarks, Logo, Active` |
+| Recurring | `ID, Name, Amount, Transfer Type, Category, Start_Date, End_Date, Recurring_Date, Recurring_Type, Account, Active, Paid Current Month, Remarks` |
+| Debt | `ID, Date, Type, Name, Description, Amount, Account, Payment, Sisa, Active` |
+| Analytics Account | `ID, Name, Amount` |
+| ExchangeRate | `symbol, code, name, rate` |
+| Category | `Name, Type, id` |
+
+Legacy formula columns (`TransId`, `TransferType`, `Curr`, `AmountIdr`, account `Amount`, debt `Payment` and `Sisa`, recurring `ID`, `Active`, `Paid Current Month`) are recomputed by the migration script or by the app. They are not copied as formulas.

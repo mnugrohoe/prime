@@ -1,0 +1,303 @@
+# 4. DATABASE: data dictionary
+
+**Status:** DRAFT. This is the guide for the new spreadsheet file the owner creates (Q28), plus the Supabase tables.
+**Last updated:** 2026-12-04
+**Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [5 API](05-API.md) · [9 SETUP](09-SETUP.md)
+
+Items marked 🟡 are proposals, ❓ depend on an open question in [1 PRD](01-PRD.md).
+
+---
+
+## 1. Conventions 🟡
+- One tab per entity. One header row. Headers in `snake_case` (the examples in your answers use this style). The tab name is the entity name below.
+- Types: `text`, `integer`, `number`, `boolean` (TRUE or FALSE), `date` (a real date, shown as `dd/MM/yyyy`), `datetime`.
+- Money is stored as a plain number. The `Rp 1.250.000` look is only a cell format. `curr` stores an ISO code (`IDR`, `USD`), and `Rp` is only for display (Q47).
+- An empty cell means no value.
+- **F** in the Formula column means the sheet shows the value as a visual aid. The app never writes it. The app computes the real value itself (Q44 b).
+- **Every tab starts with `app_id`** (Q58, Q70): a permanent **UUID v7** written by the app, never a formula. It is the only key. Short sample values such as `A01` or `7f3a..` stand for UUID v7 values.
+- **Every tab ends with `updated_at`** (datetime), set by the app on each create and change (Q70). It is not repeated in the tables below.
+- **Only `transaction` has a `readable_id`**: a formula of date plus row number for people, for example `2611231701`. It can change, so nothing links to it (Q70).
+- **Every link holds the target's `app_id`** (Q64 b), including account and category. Link columns are named `<target>_app_id`, with a helper formula column `<target>_name`, or `<target>_readable_id` for a transaction link, next to it (Q74). One-to-many links sit on the many side (Q72). Links are changed in the app, not by hand.
+- `person` is a fixed enum in the app (`Suami`, `Istri`, `Bersama`, `Kids`), stored as text, not a tab (Q76).
+
+## 2. Formula columns (visual aids only, Q44 b) ✅
+| Tab | Formula columns | Meaning |
+|---|---|---|
+| transaction | `readable_id`, `category_name`, `account_name`, `type`, `curr`, `amount_idr` | `readable_id` = date plus row number, names looked up by `app_id`, `type` from the category, `curr` from the account, `amount_idr` = signed amount x current rate |
+| fuel_log, maintenance_log, asset | `transaction_readable_id` | lookup of the linked transaction's `readable_id` |
+| account | `balance`, `balance_idr`, `remaining` | `balance` = sum of signed transactions of the account, `balance_idr` = balance x current rate, `remaining` = limit or target minus balance |
+| debt | `payment`, `remaining`, `active` | `payment` = sum of transactions with this debt id, `remaining` = amount minus payment, `active` = remaining above 0 |
+| analytics_account | `total` | sum of `amount_idr` of its transactions |
+| recurring | `active` | no end date, or end date not passed |
+| all others | none | |
+
+The app does not read these columns for its own results. It computes balances, IDR values and payment status from the raw rows.
+
+Every `*_name` helper next to a `*_app_id` link is also a formula column.
+
+Sign rule: `INCOME`, `TRANSFER_IN` and `OFFICE_INCOME` add. `EXPENSE`, `TRANSFER_OUT` and `OFFICE_EXPENSE` subtract. Report totals only use categories with `in_reports` = TRUE. Office rows count in account balances, but not in wealth or normal reports (Q59). See the table in section 5.
+
+## 3. Sheets tabs
+
+**transaction** (R1)
+| Column | Type | Required | Formula | Rule |
+|---|---|---|---|---|
+| app_id | text | yes | | UUID v7, written by the app |
+| readable_id | text | | F | formula date plus row number, for people only, not a key |
+| date | date | yes | | date only |
+| person | text | yes | | `Suami`, `Istri`, `Bersama`, `Kids` |
+| category_app_id | text | yes | | link to `category` |
+| category_name | text | | F | helper lookup |
+| type | text | | F | `EXPENSE`, `INCOME`, `TRANSFER_IN`, `TRANSFER_OUT`, `OFFICE_INCOME`, `OFFICE_EXPENSE` |
+| description | text | | | free text, feeds the keyword dictionary |
+| curr | text | | F | from the account |
+| amount | number | yes | | always above 0 |
+| amount_idr | number | | F | signed, at the current rate |
+| account_app_id | text | yes | | link to `account` |
+| account_name | text | | F | helper lookup |
+| recurring_app_id | text | | | link to `recurring` (many payments to one bill) |
+| debt_app_id | text | | | link to `debt` (many rows to one debt) |
+| analytics_account_app_id | text | | | link to `analytics_account` |
+| group_id | text | | | links legs of a transfer or split: a new UUID shared by the legs |
+| source_type | text | | | `FUEL_LOG` or `MAINTENANCE_LOG` when the row was created by that log (Q63) |
+| source_app_id | text | | | `app_id` of that log |
+
+Sample rows (your Q31 cash withdrawal; other formula columns left out):
+```
+app_id | readable_id | date       | person | category_app_id | category_name | amount | account_app_id | account_name | group_id
+7f3a.. | 2611231701  | 23/11/2026 | Suami  | c0a1..          | Transfer Out  | 100000 | a001..         | Mandiri      | 5c1e..
+9b2d.. | 2611231702  | 23/11/2026 | Suami  | c0a2..          | Transfer In   | 100000 | a002..         | Cash Suami   | 5c1e..
+```
+The two legs share one new UUID v7 in `group_id` 🟡. `readable_id` can change later. `app_id` and `group_id` never do.
+
+**account** (R1)
+| Column | Type | Required | Formula | Rule |
+|---|---|---|---|---|
+| app_id | text | yes | | UUID v7 |
+| name | text | yes | | unique, for example `Mandiri`, `Cash Suami` |
+| curr | text | yes | | `IDR` or `USD` |
+| type | text | yes | | `CASH`, `BANK`, `EWALLET`, `CREDIT_CARD`, `SAVINGS` |
+| balance | number | | F | in the account currency |
+| balance_idr | number | | F | at the current rate |
+| credit_limit | number | | | only `CREDIT_CARD` |
+| statement_day | integer | | | 1 to 31, only `CREDIT_CARD` |
+| due_day | integer | | | 1 to 31, only `CREDIT_CARD` |
+| target | number | | | only `SAVINGS` (goal or emergency fund) |
+| remaining | number | | F | limit or target minus balance |
+| logo | text | | | icon key or emoji |
+| remarks | text | | | |
+| active | boolean | yes | | default TRUE |
+
+Sample: `A01 | Mandiri | IDR | BANK | 4500000 | 4500000 | | | | | | landmark | | TRUE`
+
+**category** (R1)
+| Column | Type | Required | Formula | Rule |
+|---|---|---|---|---|
+| app_id | text | yes | | UUID v7 |
+| name | text | yes | | unique, flat (no parent) |
+| type | text | yes | | the six types of Q46 |
+| in_reports | boolean | yes | | FALSE for opening balance, transfers and office categories. TRUE for adjustments (Q48) and loan categories (Q61) |
+| in_wealth | boolean | yes | | FALSE only for office categories. TRUE for Opening Balance (initial baseline), transfers, adjustments and loans (Q65) |
+| active | boolean | yes | | default TRUE |
+
+Fixed categories 🟡: `Opening Balance` (INCOME, in_reports FALSE), `Transfer Out`, `Transfer In` (in_reports FALSE), `Adjustment In` (INCOME) and `Adjustment Out` (EXPENSE) (in_reports TRUE), `Loan Income` (INCOME) and `Loan Expense` (EXPENSE) (in_reports TRUE), `Office Income` (OFFICE_INCOME) and `Office Expense` (OFFICE_EXPENSE) (both flags FALSE), `Transportation/Travel` (EXPENSE, used by the fuel log).
+Sample: `C03 | Groceries | EXPENSE | TRUE | TRUE`
+
+**category_keyword** (R1) 🟡
+`app_id | keyword | category_app_id`. Sample: `K01 | indomaret | C03`. Used before any AI fallback.
+
+**exchange_rate** (R1)
+| Column | Type | Rule |
+|---|---|---|
+| app_id | text | UUID v7 |
+| code | text | `IDR`, `USD`, unique |
+| name | text | for example `US Dollar` |
+| symbol | text | for example `$`, `Rp` |
+| rate | number | 1 unit of `code` in IDR. `IDR` is 1 |
+| updated_at | datetime | set by the midnight job. On an error the old rate and date stay |
+
+Sample: `USD | US Dollar | $ | 16200 | 27/11/2026 00:00`
+
+**budget** (R4)
+`app_id | category_app_id | amount_idr | start_date | end_date`. The amount is per month, and one row covers every month from `start_date` to `end_date` (Q49). Dates align to whole calendar months, an empty `end_date` is open-ended, and overlapping rows for one category resolve to the row with the latest `start_date` (Q62). Sample: `B01 | C03 | 2500000 | 01/11/2026 | 30/04/2027`
+
+**recurring** (R2)
+| Column | Type | Required | Formula | Rule |
+|---|---|---|---|---|
+| app_id | text | yes | | UUID v7 |
+| name | text | yes | | |
+| amount | number | yes | | expected amount, above 0 |
+| is_variable | boolean | yes | | TRUE when the real amount changes (electricity) |
+| category_app_id | text | yes | | link to `category` |
+| account_app_id | text | yes | | default account for "Pay Tagihan" |
+| recurring_type | text | yes | | `DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY` |
+| recurring_interval | integer | yes | | above 0, default 1 |
+| recurring_schedule | text | | | `null` (daily), 1 to 7 (weekly), 1 to 31 (monthly), `MM-DD` (yearly) |
+| start_date | date | yes | | |
+| end_date | date | | | expires after this date |
+| remind_schedule | text | | | `7,3,1` or an interval pattern ❓ |
+| debt_app_id | text | | | link to `debt`, for installments |
+| remarks | text | | | |
+| active | boolean | | F | |
+
+No status column: `PAID`, `UNPAID`, `OVERDUE`, `SKIPPED` are computed by the app (Q54).
+Sample: `R01 | Internet | 450000 | FALSE | Internet | Mandiri | MONTHLY | 1 | 5 | 01/01/2026 | | 3,1 | | | TRUE`
+
+**debt** (R2)
+| Column | Type | Formula | Rule |
+|---|---|---|---|
+| app_id | text | | UUID v7 |
+| date | date | | start date |
+| type | text | | `BORROWED` (label Hutang) or `LENT` (label Piutang) (Q61, Q66) |
+| name | text | | |
+| description | text | | |
+| amount | number | | principal |
+| account_app_id | text | | where the money came from or went |
+| account_name | text | F | helper lookup |
+| initial_transaction_app_id | text | | optional: the transaction that recorded the money borrowed or lent (Q72) |
+| initial_transaction_readable_id | text | F | helper lookup |
+| payment | number | F | sum of linked repayment rows |
+| remaining | number | F | principal minus repayments (Q66) |
+| active | boolean | F | remaining above 0 |
+| remarks | text | | |
+
+**analytics_account** (R1)
+`app_id | name | budget_idr (optional) | total (F) | start_date | end_date | active | remarks`. A cross-category tag for a project or event. Sample: `AN01 | Family trip | 8000000 | 3200000 | 20/12/2026 | 27/12/2026 | TRUE |`
+
+**asset** (R3)
+| Column | Type | Required | Rule |
+|---|---|---|---|
+| app_id | text | yes | UUID v7 |
+| name | text | yes | |
+| type | text | yes | `PROPERTY`, `VEHICLE`, `GADGET`, `APPLIANCE` |
+| purchase_date | date | | |
+| purchase_price_idr | number | | |
+| transaction_app_id | text | | the purchase transaction (Q70) |
+| transaction_readable_id | text | | formula lookup of its `readable_id` |
+| current_value_idr | number | | manual |
+| location | text | | |
+| serial_number | text | | |
+| warranty_end | date | | |
+| owner | text | | person |
+| plate_number | text | | `VEHICLE` only |
+| status | text | yes | `ACTIVE`, `SOLD`, `DISPOSED` |
+| sold_date | date | | |
+| sold_price_idr | number | | |
+| remarks | text | | |
+
+Sample: `AS01 | Honda Brio | VEHICLE | 15/03/2022 | 190000000 | TRX... | 150000000 | Garage | | | Suami | B 1234 XYZ | ACTIVE | | | `
+
+**maintenance_rule** (R3) — separate tab
+| Column | Type | Rule |
+|---|---|---|
+| app_id | text | UUID v7 |
+| asset_app_id | text | required |
+| name | text | for example `Oil change` |
+| interval_months | integer | optional |
+| interval_km | integer | optional. If both are set, whichever comes first |
+| estimated_cost_idr | number | optional, feeds the forecast |
+| vendor_app_id | text | optional preferred provider |
+| remind_schedule | text | |
+| notes | text | parts and consumables as plain text |
+| active | boolean | |
+
+Sample: `MR01 | AS01 | Oil change | 6 | 10000 | 450000 | V01 | 14,7,1 | Oil 5W-30, filter OEM | TRUE`
+
+**maintenance_log** (R3, Q73: covers vehicles and appliances)
+`app_id | asset_app_id | rule_app_id | date | odometer_km (mandatory for vehicles only, Q56) | cost_idr | vendor_app_id | account_app_id | transaction_app_id (created expense) | transaction_readable_id (F) | notes`
+Next due is counted from this `date` and `odometer_km`. Sample: `ML01 | AS01 | MR01 | 10/10/2026 | 48200 | 450000 | V01 | e41c.. | Oil and filter`
+
+**fuel_type** (R3) `app_id | name | price_per_liter | updated_at`. Sample: `FT01 | Pertamax | 12400 | 27/11/2026`
+
+**fuel_log** (R3)
+| Column | Type | Rule |
+|---|---|---|
+| app_id | text | UUID v7 |
+| asset_app_id | text | the vehicle |
+| date | date | default today |
+| time | text | default now (HH:mm) |
+| odometer_km | integer | mandatory, helper "last odometer: ... km" |
+| fuel_type_app_id | text | |
+| price_per_liter | number | filled from the fuel type; editing updates the fuel type price |
+| total_cost | number | linked both ways with liters |
+| liters | number | linked both ways with total cost |
+| is_full_tank | boolean | for full-to-full KM per liter |
+| gas_station | text | detected from location, manual override |
+| account_app_id | text | the payment account, required (Q55) |
+| transaction_app_id | text | the expense created in `Transportation/Travel` (Q55). Editing or deleting the log updates or removes it (Q63) |
+| transaction_readable_id | text | formula lookup of its `readable_id` |
+
+KM per liter is computed in the app between two full-tank entries.
+
+**vendor** (R3)
+`app_id | name | type | phone | address | notes | active`. Sample: `V01 | Bengkel Maju | WORKSHOP | 0812xxxx | Jl. Mawar 5 | Brio specialist | TRUE`
+
+**important_date** (R4)
+| Column | Type | Rule |
+|---|---|---|
+| app_id | text | UUID v7 |
+| title | text | |
+| kind | text | `BIRTHDAY`, `DOCUMENT`, `VEHICLE_TAX`, `VEHICLE_PLATE`, `INSURANCE`, `OTHER` |
+| date | date | the first or next date |
+| repeat | text | `NONE` or `YEARLY` |
+| repeat_every_years | integer | default 1 (5 for the plate) |
+| asset_app_id | text | optional link |
+| remind_schedule | text | `7,3,1` or an interval pattern |
+| user_ids | text | comma list of Supabase user ids to remind |
+| analytics_account_app_id | text | optional, for event spending |
+| notes | text | |
+| active | boolean | |
+
+Sample: `D01 | Istri birthday | BIRTHDAY | 14/02/1990 | YEARLY | 1 | | 7,1 | u-istri,u-suami | | | TRUE`
+
+## 4. Supabase tables 🟡
+| Table | Columns |
+|---|---|
+| users | `id` (uuid), `username` (unique), `display_name`, `password_hash`, `role` (`ADMIN`, `MEMBER`), `person` (`Suami`, `Istri`, `Kids`, null for admin), `email`, `receive_email` (opt-in), `receive_push`, `instant_push` (Q71), `timezone`, `locale`, `failed_attempts`, `locked_at`, `created_at`, `last_login_at` |
+| password_reset_tokens | `id`, `user_id`, `token_hash`, `expires_at`, `used_at` |
+| unlock_requests | `id`, `user_id`, `created_at`, `handled_by`, `handled_at` |
+| push_subscriptions | `id`, `user_id`, `endpoint`, `p256dh`, `auth`, `user_agent`, `created_at` |
+| reminders | `id`, `source_type` (`RECURRING`, `MAINTENANCE`, `IMPORTANT_DATE`), `source_id`, `due_date`, `title`, `status` (`PENDING`, `DONE`, `SKIPPED`), `done_by`, `done_at`, `created_at`. Unique on `source_type` + `source_id` + `due_date` so a job can run twice safely |
+| reminder_reads | `reminder_id`, `user_id`, `read_at` |
+| notification_log | `id`, `user_id`, `channel` (`PUSH`, `EMAIL`), `kind` (`DIGEST`, `INSTANT`, `RESET`, `UNLOCK`, `OVERDUE`, `DATE`), `sent_at`, `status`, `error` |
+| job_runs | `id`, `job` (`MIDNIGHT`, `LUNCH`), `started_at`, `finished_at`, `status`, `details`. Feeds the "last run" line in Settings |
+| app_settings | `key`, `value`: sender Gmail address and name, email on or off, AI provider list and on or off. Secrets (App Password, API keys) stay in environment variables (Q52) |
+| mirror_* | one table per Sheets tab with the same columns plus `synced_at`, primary key `app_id`. The midnight job replaces each table in one transaction, so rows deleted in Sheets disappear in the mirror |
+
+---
+
+## 5. Rules in one place
+
+### Which rows count where
+| Row kind | In account balance | In wealth | In normal reports |
+|---|---|---|---|
+| Normal `EXPENSE` and `INCOME` | yes | yes | yes |
+| `Opening Balance` row (initial baseline only) | yes | yes | no |
+| `TRANSFER_IN` and `TRANSFER_OUT` | yes | yes | no |
+| `Adjustment In` and `Adjustment Out` | yes | yes | yes |
+| `OFFICE_INCOME` and `OFFICE_EXPENSE` | yes | no | no |
+| `Loan Income` and `Loan Expense` | yes | yes, with debt netting below | yes |
+
+### Money rules
+- `amount` is always above 0. The sign comes from the type: `INCOME`, `TRANSFER_IN` and `OFFICE_INCOME` add, `EXPENSE`, `TRANSFER_OUT` and `OFFICE_EXPENSE` subtract.
+- IDR value of any row = signed amount times the current rate of its currency (Q30). IDR has rate 1.
+- Account balance = sum of its signed rows, in the account's own currency.
+- Wealth = IDR value of all rows whose category has `in_wealth` TRUE, minus the open remaining of `BORROWED` debts, plus the open remaining of `LENT` debts (Q60, Q65). Example: borrowing Rp 10.000.000 adds 10.000.000 cash and 10.000.000 open debt, so wealth does not change.
+
+### Recurring status (computed by the app, never stored)
+- A payment belongs to the period that contains its date (Q54). A period is overdue when its due date has passed unpaid. A period before the latest paid period is `SKIPPED`.
+- Debt: for `BORROWED`, income rows with the debt link are money received and expense rows are repayments. For `LENT`, expense rows are money lent and income rows are repayments received. Remaining = principal minus repayments (Q66).
+
+### Maintenance and fuel
+- Next due for a rule is counted from the real completion date and odometer of the last log, whichever of months or KM comes first.
+- KM per liter is computed between two full-tank fuel entries (Q40).
+- Fuel and maintenance logs create an `EXPENSE` row linked by `source_type` and `source_app_id`. Editing or deleting the log updates or removes that row. Opening that row in the app opens the log form (Q63).
+
+### Budget
+- A row covers every month from `start_date` to `end_date`. If rows overlap for one category, the latest `start_date` wins (Q62).
+
+---
+
+## 6. Open points in the dictionary
+- The reminder schedule needs one agreed text format. Proposal: `7,3,1` for days before, and `every:2x3` for every 2 days, 3 times.
+- A person or owner column on accounts (for example `Cash Suami`) is not included. Tell me if you want it.

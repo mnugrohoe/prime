@@ -1,0 +1,106 @@
+# 5. API: server actions, route handlers and cron endpoints
+
+**Status:** DRAFT. Contracts only, no code. Names may change when the code is written.
+**Last updated:** 2026-12-04
+**Related:** [3 ARCHITECTURE](03-ARCHITECTURE.md) · [4 DATABASE](04-DATABASE.md) · [11 AUTH & SECURITY](11-AUTH-SECURITY.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md)
+
+---
+
+## 1. Conventions
+- Reads are query functions (`*.queries.ts`, server only). Writes are server actions (`*.actions.ts`). Route handlers (`route.ts`) are thin and call a controller.
+- Every action checks the session first. Admin-only actions also check the role.
+- Input is validated with the entity's shared zod schema before anything is written.
+- Every action returns `{ ok: true, data }` or `{ ok: false, error: { code, message, details? } }`.
+- A successful write invalidates the entity's cache tag, and the client invalidates the matching TanStack Query key.
+- Dates in and out are calendar dates (`yyyy-MM-dd`). Money is a number in the account currency.
+
+### Error codes
+| Code | Meaning |
+|---|---|
+| `UNAUTHENTICATED` | No valid session |
+| `FORBIDDEN` | Role is not allowed |
+| `VALIDATION` | Input rejected, `details` lists the fields |
+| `NOT_FOUND` | Row not found (for example it was deleted by someone else) |
+| `CONFLICT` | The row changed since it was read, retry with fresh data |
+| `LINKED` | The row belongs to a fuel or maintenance log, `details` holds the source so the screen opens that form (Q63) |
+| `RATE_MISSING` | No exchange rate stored for a currency |
+| `LOCKED` | Account locked after failed logins |
+| `STORAGE` | Sheets or Supabase failed, logged, no raw error shown |
+
+---
+
+## 2. Server actions by feature
+
+### Foundation
+| Feature | Actions and queries | Who |
+|---|---|---|
+| auth | `login`, `logout`, `requestPasswordReset(email)`, `resetPassword(token, newPassword)`, `requestUnlock(username)` | public (login and reset), member (logout) |
+| users | `listUsers`, `createUser`, `updateUser` (role, person, email, receive flags), `lockUser`, `unlockUser`, `sendPasswordReset(userId)` | Admin |
+| settings | `getProfile`, `updateProfile` (language, timezone, region format), `updateAlerts` (email, receive email, receive push, instant push), `registerPushSubscription`, `removePushSubscription` | member |
+| settings (app) | `getAppSettings`, `updateAppSettings` (sender address and name, email on or off, AI provider list) | Admin |
+| settings (data) | `lastJobRuns` | member |
+
+### R1
+| Feature | Actions and queries |
+|---|---|
+| accounts | `listAccounts` (with balances), `getAccount`, `createAccount`, `updateAccount`, `deactivateAccount`, `reconcile(accountId, from, to, realBalance)` (creates an Adjustment row for the difference) |
+| categories | `listCategories`, `createCategory`, `updateCategory`, `listKeywords`, `addKeyword`, `removeKeyword`, `suggestCategory(description)`, `mostUsedCategories(person)` |
+| transactions | `listTransactions(filters, page)`, `getTransaction`, `createTransaction`, `createTransfer` (two legs, one `group_id`), `createSplit` (several lines, one `group_id`), `createOpeningBalance`, `updateTransaction`, `deleteTransaction` |
+| exchange-rates | `listRates` (the job writes them) |
+| dashboard | `getDashboardSummary(month)` |
+
+After `createTransaction`, `createTransfer` and `createSplit` succeed, the action sends the instant notice to other members with `instant_push` on (Q71). It runs after the response and never changes the result. Push ships in R2. The notice text is generic: "A new transaction was added" (Q75).
+
+All ids in inputs and outputs are `app_id` values (UUID v7). Links are passed as `*_app_id`.
+
+Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_type`, return `LINKED` so the screen opens the fuel or maintenance form (Q63). Deleting is a hard delete after a confirmation in the screen.
+
+### R2
+| Feature | Actions and queries |
+|---|---|
+| recurring | `listRecurring`, `createRecurring`, `updateRecurring`, `deleteRecurring`, `listPeriods(recurringId, range)` (status computed), `prefillPayment(recurringId)` (returns a draft for the transaction form, writes nothing) |
+| debts | `listDebts`, `createDebt`, `updateDebt`, `deleteDebt` |
+| reminders | `listInbox`, `listAll`, `markDone(reminderId)`, `markRead(reminderId)` |
+
+### R3
+| Feature | Actions and queries |
+|---|---|
+| assets | `listAssets`, `getAsset` (with timeline and cost per km), `createAsset`, `updateAsset`, `setAssetStatus` |
+| maintenance | `listRules`, `createRule`, `updateRule`, `listMaintenanceLogs`, `createMaintenanceLog` (creates the expense), `updateMaintenanceLog`, `deleteMaintenanceLog` (updates or removes the expense) |
+| tasks | `listTasks` (due and monitored maintenance items) |
+| fuel | `listFuelTypes`, `saveFuelType`, `listFuelLogs`, `createFuelLog` (creates the expense, may update the fuel type price), `updateFuelLog`, `deleteFuelLog`, `nearestGasStation(lat, lng)` |
+| vendors | `listVendors`, `createVendor`, `updateVendor` |
+
+### R4
+| Feature | Actions and queries |
+|---|---|
+| important-dates | `listDates`, `createDate`, `updateDate`, `deleteDate`, `createVehiclePresets(assetId)` |
+| calendar | `getCalendar(month)` (recurring, planned entries, dates, maintenance) |
+| budgets | `listBudgets`, `createBudget`, `updateBudget`, `deleteBudget` |
+| reports | `cashFlowSummary`, `categoryVsBudget`, `accountsReport`, `analyticsReport`, `monthComparison`, `wealth` (baseline included, debt netting, Q65), `exportReportPdf(params)` |
+
+### Later
+`chatbot.send`, `chatbot.readReceipt`, `calendarSync.run`.
+
+---
+
+## 3. Route handlers
+| Route | Method | Purpose | Auth |
+|---|---|---|---|
+| `/api/auth/[...nextauth]` | GET, POST | Auth.js handler | public |
+| `/api/push/subscribe` | POST, DELETE | Save or remove a push subscription | session |
+| `/api/export/data` | GET | Download non-secret Supabase data (Q51 d) | Admin |
+| `/api/reports/pdf` | GET | Server-generated PDF (R4) | session |
+| `/api/cron/midnight` | GET | Mirror, exchange rates, reminder rows | cron secret |
+| `/api/cron/lunch` | GET | Send the daily digest | cron secret |
+
+Password reset and unlock pages are normal pages that call the actions above.
+
+---
+
+## 4. Cron endpoints
+- Both endpoints require the header `Authorization: Bearer <CRON_SECRET>`. Vercel sends it when the `CRON_SECRET` environment variable exists (verify in the Vercel docs at setup).
+- They are safe to run twice. Reminder rows are unique per source and due date.
+- Each run writes a row to `job_runs` (start, end, status, details). Settings shows the last run.
+- Midnight job order: assign missing `app_id` values (UUID v7), update exchange rates, create reminder rows, mirror to Supabase. A failed step is recorded and does not stop the later steps.
+- Lunch job: build one digest per user who has push or email on, send, and write `notification_log`.

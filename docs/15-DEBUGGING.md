@@ -1,0 +1,32 @@
+# 15. DEBUGGING: known pitfalls and recovery
+
+**Status:** DRAFT. Grows as problems are found.
+**Last updated:** 2026-12-04
+**Related:** [3 ARCHITECTURE](03-ARCHITECTURE.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md) · [14 TESTING & QA](14-TESTING-QA.md)
+
+| Symptom | Likely cause | Check or fix |
+|---|---|---|
+| A formula column turned into plain numbers | An update wrote the whole row | Library partial writes missing. Restore the formula from the sheet's version history, then fix the library |
+| Rows added by the app have empty formula cells | A Sheets Table did not fill formulas for API rows | Test on a copy. Nothing in the app may depend on formula cells |
+| Links point to the wrong row | A link used the readable `id` or a row number | Links must use `app_id`. Check the migration mapping |
+| A row has no `app_id` | It was added by hand | It gets one on the next read. If not, check the id healing setting and the v7 generator |
+| A link shows a blank name | The helper formula cannot find the `app_id` | The target row was deleted, or the link was typed by hand. Fix it in the app |
+| Other members get no instant notice | `instant_push` off, no push subscription, or the push failed after save | Check the user settings and `notification_log` (kind `INSTANT`) |
+| Build error: data accessed outside Suspense | `cacheComponents` is on and a page reads cookies without a Suspense boundary | Put the session read under the layout's Suspense |
+| Sheets error 429 | Too many reads | Check the cache, look for loops that load a table per row, add backoff |
+| Dates shift by one day | A date was stored with a local time | Store calendar dates at 00:00 UTC |
+| IDR totals changed overnight | The exchange rate job updated the rate | Expected under the current-rate rule (Q30) |
+| No daily digest | Cron did not run, or the user has no subscription or email | Check `job_runs` and `notification_log`, and the Vercel schedule list |
+| The job ran about an hour late | Hobby timing precision | Expected |
+| Login fails for everyone | Supabase project paused, or the key is wrong | Resume the project, check the variables |
+| Push works on Android but not on iPhone | The app is not installed to the Home Screen | Install it, iOS 16.4 or newer |
+| Email is not sent | App Password wrong, or 2-Step off | Check the Gmail account and the variable |
+| The PWA will not install | Manifest icons are not PNG | Use PNG icons at 192 and 512 |
+| Toasts do not appear | A second toast library is not mounted | Use the one mounted toast system |
+| Login redirects loop under `/id` | Auth proxy and i18n proxy conflict | Check the proxy order and the matcher |
+| Mirror is out of date | The midnight job failed | Read the last `job_runs` row, run the job again (safe to repeat) |
+
+## Recovery
+- **Sheet damaged:** use the sheet's version history. The nightly mirror in Supabase is the second copy.
+- **Supabase lost:** users are recreated by the setup script, members use the email reset. The mirror is rebuilt by the next midnight job.
+- **Wrong data from a bad import:** restore from version history and rerun the migration on the copy first.

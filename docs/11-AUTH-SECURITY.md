@@ -1,0 +1,45 @@
+# 11. AUTHENTICATION & SECURITY
+
+**Status:** DRAFT.
+**Last updated:** 2026-11-30
+**Related:** [1 PRD](01-PRD.md) · [4 DATABASE](04-DATABASE.md) · [5 API](05-API.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md)
+
+---
+
+## 1. Accounts and roles ✅
+- Logins: `admin` (a separate technical login, not a person, not in the Person list), plus family logins that map to `Suami`, `Istri` and `Kids` (Q41, Q42). `Bersama` is chosen by hand on a form.
+- Role is a column on the user. Only Admin adds users, locks or unlocks them, and changes roles.
+- Every member sees and edits all household data (no private entries).
+
+## 2. Where credentials live ✅
+- Supabase only (Q5, Q33): username, password hash, email, role, lock counter, reset tokens, push subscriptions. **Nothing secret is stored in the spreadsheet**, because family members can open it.
+- Passwords are hashed with a slow hash (bcrypt) and never logged.
+
+## 3. Login and session ✅
+- Username and password. A signed cookie holds a 30-day session with the user id, role, person, timezone and locale, never a password (Q P4 a).
+- No session means a redirect to login. A session on `/login` redirects to the dashboard.
+- Passkey or fingerprint app lock comes after R2 (Q8 b).
+
+## 4. Lockout and unlock ✅ (numbers 🟡)
+- After 5 failed logins in a row (🟡 default) the account is locked. A successful login resets the counter.
+- A locked user opens "Request unlock". Admin gets an email and a push, and unlocks the account in the Members screen.
+- Admin is a normal account with the same rules and the same recovery flow (Q6).
+
+## 5. Password reset ✅
+- Email-based (Q6 a). The link is single use and valid for 60 minutes (🟡 default). A new password needs at least 8 characters (🟡 default).
+- Members without an email use the Admin reset ("send reset" or set a new password).
+- The reset screen never says whether an email exists.
+
+## 6. Lost or stolen phone 🟡
+A signed cookie cannot be cancelled until it expires. Proposal: store a `session_version` on each user and compare it on each page load (one small read). A password reset or an Admin lock raises the version and ends old sessions. Without this, a lost phone stays signed in for up to 30 days. Not yet confirmed with the owner.
+
+## 7. Secrets and exposure
+- Server-only variables: Supabase service key, Gmail App Password, AI keys, VAPID private key, `CRON_SECRET`, `AUTH_SECRET`.
+- Supabase tables have row security on with no policies, so only the server can read them.
+- Cron and export routes are protected (secret header, Admin role).
+- Family members who open the spreadsheet can read and edit domain data. That is accepted (L3). The app must still never trust sheet data blindly: values are validated when read.
+- Gmail SMTP sends from a dedicated account. Do not use a personal inbox.
+
+## 8. Not decided yet
+- Whether `session_version` is wanted (section 6).
+- Rate limiting of login requests beyond the lockout counter.

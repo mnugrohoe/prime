@@ -1,0 +1,319 @@
+# 16. Q&A LOG: every planning question and its answer
+
+**Status:** Complete. All questions are answered. New questions get the next `Q` number.
+**Last updated:** 2026-12-04
+**Related:** [1 PRD](01-PRD.md) · [4 DATABASE](04-DATABASE.md)
+
+This is where the references in the other docs point. `(Q30)`, `(Q P5 c)` or `(Q A1 to A3)` means "see that entry below".
+
+## How to read it
+- **IDs.** `A1` to `P12` are the first round, grouped by topic. `Q1` to `Q76` are the later rounds, numbered in order. A letter after an ID is the option picked, for example `P5 c`.
+- **Status.**
+  - ✅ The answer is current.
+  - ↪ The answer was replaced later. The entry names the question that replaced it.
+- Answers are short English summaries of what the owner wrote, which was sometimes in Indonesian. The decision itself lives in the doc listed in each section.
+
+---
+
+## Round 1 (A to P), answered 2026-11-24
+
+### A. Architecture → [3 ARCHITECTURE](03-ARCHITECTURE.md)
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| A1 | Folder name for features | (a) `features/` | ✅ |
+| A2 | Inside a feature: layer folders or flat files | (b) Flat files with a layer suffix (`transaction.model.ts`) | ✅ |
+| A3 | What counts as one feature | One business entity (`transactions/`, `accounts/`, `recurring/`, `debts/`) | ✅ |
+| A4 | How thin is `page.tsx` | One import and one render. Logic, view, metadata and loading live in the feature | ✅ |
+| A5 | Where business rules live | Pure functions in `*.rules.ts` | ✅ |
+| A6 | Calls between features | Only through the target feature's `index.ts` | ✅ |
+| A7 | Client data fetching | TanStack Query and TanStack Table | ✅ |
+| A8 | Shared UI | `components/`, grouped in entity folders such as `components/sidebar/` | ✅ |
+| A9 | Validation | One shared zod schema per entity | ✅ |
+| A10 | Tests | Test-based development | ↪ Q22, then Q38 (tests deferred) |
+
+### B. Data → [4 DATABASE](04-DATABASE.md)
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| B1 | Where each entity is stored | Sheets main, Supabase backup | ↪ Q5, Q33, Q34 (auth and reminders in Supabase) |
+| B2 | Reminders computed or stored | (b) Stored as rows by the daily job | ✅ |
+| B3 | Transaction volume | About 1,900 rows a year. One tab per entity, no yearly split | ✅ |
+| B4 | Reuse the old ledger or a new schema | (b) New clean schema | ✅ (confirmed by Q1) |
+| B5 | Row ids | Reuse `TransId` and `ID` | ↪ Q37, Q45, Q58, Q70 (`app_id` UUID v7) |
+| B6 | Track who changed what | Not needed | ✅ |
+| B7 | What the backup copies | All data | ✅ |
+
+### C. Money → [1 PRD](01-PRD.md) "Money"
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| C1 | What the home screen shows first | (d) Summary cards on top, quick access below | ✅ |
+| C2 | Meaning of "stable cash flow" | Budget tracking, month-end projection and bill coverage | ✅ |
+| C3 | Budget style | (a) Fixed amount per category per month, no rollover | ✅ |
+| C4 | Budget month | Calendar month with a buffer for income on the 25th and 5th | ↪ Q12 (plain calendar month) |
+| C5 | Account types | Cash, Debit, E-Wallet, Credit Card, Savings. Cards have limit, statement day and due day. Installments link to Debt | ✅ (Debit became `BANK`, Q3) |
+| C6 | Opening balance and reconcile | Old yearly `Opening Balance Plus/Minus` rows must not double count. Reconcile checks one account in a date range with add and edit in place | ✅ (refined by Q4, Q32) |
+| C7 | Transfers and split payments | `GroupID` for transfers (two real amounts across currencies) and splits | ✅ |
+| C8 | Currency value over time | History at the transaction's rate, current value at today's rate | ↪ Q2, Q30 (current rate everywhere) |
+| C9 | What `Debt ID` is | Link to the `Debt` table for payments and remaining balance | ✅ |
+| C10 | What `Analytics Account` is | A cross-category tag (project or event) to track total spent | ✅ |
+| C11 | Categories | Flat. "Most used" suggestions, keyword dictionary first, AI as fallback | ✅ |
+| C12 | Person | `Suami`, `Istri`, `Bersama`, `Kids`, used in reports | ✅ (fixed enum, Q76) |
+| C13 | Fast entry | Calculator on the amount is required. Chatbot later, dictionary first | ✅ |
+
+### D. Recurring bills → [1 PRD](01-PRD.md) "Recurring and debts"
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| D1 | Fixed and variable amounts | Both. Status comes from transactions with the recurring id. Unpaid bills stay visible next month | ✅ (refined by Q11, Q43, Q54) |
+| D2 | Repeat rules, missing day | A missing day such as the 31st uses the last day of the month | ✅ |
+| D3 | Installments | `End_Date` only, no "X of Y" progress | ✅ |
+| D4 | When the transaction is created | Manual "Pay Tagihan" that fills the form | ✅ |
+| D5 | Overdue reminder timeline | A separate column for the reminder schedule | ✅ |
+| D6 | A person responsible per bill | No, bills are shared | ✅ |
+
+### E. Assets and maintenance → [1 PRD](01-PRD.md) "Assets, maintenance and fuel"
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| E1 | How detailed an asset is | Standard: current value, sale price, location, serial, warranty, owner. No depreciation | ✅ |
+| E2 | Vehicle date templates | Keep service logs, notes and asset dates | ✅ (presets added by Q25) |
+| E3 | Maintenance trigger and usage | KM required at service. Date or KM, whichever comes first | ✅ (refined by Q16, Q40) |
+| E4 | Next due counted from | The real completion date | ✅ |
+| E5 | Service cost creates an expense | Yes by default | ✅ |
+| E6 | Maintenance rules | Rules bound per asset | ↪ Q15 (separate rule tab) |
+| E7 | Documents and photos | Not stored. Receipt images only temporary for the chatbot | ✅ |
+| E8 | Asset lifecycle | Active, sold, disposed, linked to the purchase transaction | ✅ |
+
+### F. Important dates → [1 PRD](01-PRD.md) "Important dates"
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| F1 | Date types | Birthdays, document renewals, other dates | ✅ |
+| F2 | Lead times | "H-N days" and "every N days, X times" | ✅ (format in Q17) |
+| F3 | Recipients | `user_ids` per item, channels in user settings | ✅ |
+| F4 | Event budget | Through `Analytics Account` | ✅ |
+| F5 | Calendar system | Gregorian only | ✅ |
+| F6 | Calendar sync and view | Google Calendar sync later, plus a calendar view of daily in, out and net | ✅ |
+
+### G. Reminders → [1 PRD](01-PRD.md) "Reminders, email and scheduling"
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| G1 | Delivery style | (b) One daily digest | ✅ (plus instant notice, Q71) |
+| G2 | Scheduler | (a) Vercel Cron, once a day | ✅ (two schedules, Q35) |
+| G3 | Settings granularity | Keep it simple | ✅ |
+| G4 | Quiet hours, snooze, quick actions | None | ✅ |
+| G5 | Email | Minimal | ✅ (types in Q36) |
+| G6 | In-app reminder center | Inbox plus time groups, with "see all" | ✅ |
+| G7 | iOS install guide | Show "Add to Home Screen" at first login | ✅ |
+
+### H. Reports → [1 PRD](01-PRD.md) "UX and reports"
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| H1 | Reports in v1 | Cash flow, category vs budget, accounts and analytics accounts, month and person comparison, filtered table | ✅ |
+| H2 | "Analytics" and "Performance" menus | One Analytics / Reports section, no Performance | ✅ |
+| H3 | Export | PDF | ✅ (server-side, Q24) |
+
+### I. UX → [2 DESIGN](02-DESIGN.md)
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| I1 | Phone navigation | (a) Bottom tab bar on phone, sidebar on desktop | ✅ |
+| I2 | Global quick-add button | No | ✅ |
+| I3 | Dashboard blocks | Follow standard finance-app practice | ✅ |
+| I4 | "Tasks" menu | (c) Maintenance to-do list | ✅ (both menus kept, Q26) |
+| I5 | Look and density | Same theme, density toggle on tables | ✅ |
+| I6 | Language scope | UI translation. Number, currency and region formats in Settings | ✅ |
+| I7 | Offline | Online only | ✅ |
+| I8 | First-run wizard | No | ✅ |
+
+### J. Security and members → [11 AUTH & SECURITY](11-AUTH-SECURITY.md)
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| J1 | Roles | A separate Admin role | ✅ (Q41) |
+| J2 | Who adds members | Only Admin | ✅ |
+| J3 | Forgotten password | Members reset it themselves | ✅ (by email, Q6) |
+| J4 | Session and app lock | 30 days, passkey or fingerprint lock | ✅ (lock after R2, Q8) |
+| J5 | Failed logins | Lock, with a "request unlock" page that notifies Admin | ✅ |
+| J6 | Private entries | No, everything is shared | ✅ |
+
+### K. Scope → [8 IMPLEMENTATION](08-IMPLEMENTATION.md)
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| K1 | Success measures | Expense logging, expense reporting, bills paid on time | ✅ |
+| K2 | Release slices | R1 to R4, expense logging first | ✅ (confirmed by Q27) |
+| K3 | First feature to use | Finance transactions | ✅ |
+
+### L. Existing spreadsheet → [3 ARCHITECTURE](03-ARCHITECTURE.md) "Legacy spreadsheet"
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| L1 | Header rows of every tab | Transaction, Account, Recurring, Debt, Analytics Account, ExchangeRate, Category (listed in 3 ARCHITECTURE) | ✅ (migration source) |
+| L2 | Formula columns | (b) The app leaves them empty | ↪ Q1, Q44 (formulas stay as visual aids) |
+| L3 | Hand editing | (b) Sometimes | ✅ |
+| L4 | Account balance | Sum of transactions, without the opening-balance bridge rows | ✅ |
+| L5 | Old sheet reports | Rebuilt on the new schema later | ✅ |
+| L6 | Test data | A partial copy of transactions as dummy data | ✅ |
+| L7 | Transaction form details | Lists with suggestions (Person too). Type follows the category | ✅ |
+
+### M. Money gaps → [1 PRD](01-PRD.md) "Money"
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| M1 | Base currency and format | IDR, shown as `Rp 1.250.000` | ✅ |
+| M2 | Currencies and rates | IDR and USD. Daily API update. On error keep the last rate. Weekends use the last rate. Override allowed | ✅ (provider in Q67) |
+| M3 | Income | A normal transaction with an income category | ✅ |
+| M4 | Reserve funds | (c) Savings goals and an emergency fund target | ✅ (as account targets, Q13) |
+| M5 | Yearly costs | (a) Counted in the month paid | ✅ |
+| M6 | Loans | Installment rows in transactions, details in Debt | ✅ |
+| M7 | Duplicate warning | No | ✅ |
+| M8 | Delete | (a) Hard delete | ✅ |
+| M9 | Closing a month | (a) Past months stay editable | ✅ |
+| M10 | Time of day | Date only | ✅ |
+| M11 | List filters | Date range, category, account, text, amount range | ✅ |
+| M12 | Planned entries | Yes, in the forecast and the calendar | ✅ |
+
+### N. Assets and dates gaps → [1 PRD](01-PRD.md) "Assets, maintenance and fuel"
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| N1 | Usage units | KM and months | ✅ |
+| N2 | Fuel log | Late in development, with fuel prices | ↪ Q40 (full fuel log in R3) |
+| N3 | Service providers | Included | ✅ |
+| N4 | Parts and consumables | Plain notes | ✅ |
+| N5 | Asset dates that remind | Service date | ✅ |
+| N6 | Document expiry | An important date | ✅ |
+| N7 | Property extras | Later | ✅ |
+| N8 | Non-banking days | (a) Ignored | ✅ |
+
+### O. People and devices → [11 AUTH & SECURITY](11-AUTH-SECURITY.md), [13 INTEGRATIONS](13-INTEGRATIONS.md)
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| O1 | Who the members are | Me, wife, kid. No simplified screens | ✅ |
+| O2 | Devices | 3 to 4 Android phones. Standard PWA so iPhone works later | ✅ |
+| O3 | Lock-screen text | (a) Short and generic | ✅ (Q75) |
+| O4 | Digest time | Lunch time | ✅ (12:00 WIB, Q35) |
+| O5 | Reminder status | Shared: done for one is done for all | ✅ |
+
+### P. Technical → [3 ARCHITECTURE](03-ARCHITECTURE.md), [9 SETUP](09-SETUP.md)
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| P1 | Where users live | (b) A Sheets tab | ↪ Q5, Q33 (Supabase) |
+| P2 | Backup of Supabase-only data | Export at midnight | ↪ Q51 (manual download button) |
+| P3 | Free Supabase pause | A notification plus a manual backup | ✅ |
+| P4 | Lost phone and token life | (a) 30-day session | ✅ |
+| P5 | Cache freshness | (c) Fresh after a write, short cache for reads | ✅ |
+| P6 | Environments and domain | As needed, default Vercel Hobby domain | ✅ |
+| P7 | i18n URL style | A prefix such as `/id/...` | ✅ (default without prefix, Q20) |
+| P8 | Job monitoring | Consider Sentry free tier, plus "last run" in Settings | ✅ |
+| P9 | PWA extras | Standard PWA | ✅ |
+| P10 | Full CSV export | No | ✅ |
+| P11 | Start date and history | Use history from the sheet running since 2025 | ✅ (migrated, Q1) |
+| P12 | Deliverables before code | Screen sketches, data dictionary and acceptance criteria | ✅ |
+
+---
+
+## Round 2 (Q1 to Q27), answered 2026-11-25
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q1 | Which schema | Full schema overhaul. Migrate 2025 and 2026 by script | ✅ |
+| Q2 | IDR value of a USD row | Current rate, for wealth over time. Cross-currency transfers keep each account's currency, with a manual override | ✅ |
+| Q3 | Sign and type values | `amount` always positive. `type`, `account.type` (`CASH`, `BANK`, `EWALLET`, `CREDIT_CARD`, `SAVINGS`), logo as icon key or emoji | ✅ (six types, Q46) |
+| Q4 | Opening balances across yearly sheets | Drop the bridge rows, keep only the true initial baseline | ✅ |
+| Q5 | Users in a sheet | (b) Family can open the sheet, so credentials move out of it | ✅ |
+| Q6 | Password reset | (a) By email. Admin follows the same rules | ✅ |
+| Q7 | Email channel | (a) Gmail SMTP with an App Password | ✅ |
+| Q8 | Passkey and fingerprint | (b) After R2. Foundation uses a 30-day credential session | ✅ |
+| Q9 | Scheduler | Vercel Cron at midnight | ✅ (two schedules, Q35) |
+| Q10 | Chatbot and receipts | In the web app, providers Gemini, GPT, Grok, Perplexity, switched off on quota errors. After R4 | ✅ |
+| Q11 | Recurring status | `PAID` and `UNPAID` computed in app code. Types and due day defined | ✅ (structure in Q43) |
+| Q12 | Income "buffer" | Dropped. Plain calendar month | ✅ |
+| Q13 | Savings goals | Account with a target column, no Goal table | ✅ |
+| Q14 | Credit card cycle | Statement and due day set only the bill and forecast schedule | ✅ |
+| Q15 | Maintenance rules | A separate tab | ✅ |
+| Q16 | KM without a fuel log | Odometer required on service and fuel entries | ✅ |
+| Q17 | Reminder format | `7,3,1` for days before, plus an interval pattern | ✅ |
+| Q18 | People and roles | Role on the user table. Admin left out of the Person list | ✅ |
+| Q19 | Bottom tabs | Most-used actions in the tab bar (proposal in 2 DESIGN) | ✅ |
+| Q20 | i18n prefix | Default language without prefix, others with `/id/...` | ✅ |
+| Q21 | TanStack Query | Server prefetch and client hydrate | ✅ |
+| Q22 | Test style | Test-driven on all code | ↪ Q38 (deferred) |
+| Q23 | Backup format | Structured Supabase tables mirroring the schema | ✅ |
+| Q24 | PDF | Generated on the server from a template | ✅ |
+| Q25 | Vehicle presets and prediction | Yes to both | ✅ |
+| Q26 | Maintenance and Tasks menus | Keep both: Tasks for due items, Maintenance for all records | ✅ |
+| Q27 | Scope vs time | Keep the order Foundation, R1, R2, R3, R4, Later | ✅ |
+
+## Round 3 (Q28 to Q43), answered 2026-11-27
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q28 | Where the new schema lives | (a) A new spreadsheet file for Prime, made by the owner | ✅ |
+| Q29 | Cutover | Handled by the owner outside the app | ✅ |
+| Q30 | Rate for spending reports | (a) Current rate too | ✅ |
+| Q31 | Transfer direction | Categories `Transfer Out` and `Transfer In` with matching types | ✅ |
+| Q32 | Opening balance | (b) A transaction row in an opening-balance category. Adjustments are normal rows | ✅ |
+| Q33 | Auth store | Supabase for users, tokens, lock counters, push subscriptions | ✅ |
+| Q34 | Reminder rows | (a) In Supabase, with per-user read state | ✅ |
+| Q35 | Cron timing | (a) Midnight job (17:00 UTC) and lunch job (05:00 UTC) | ✅ |
+| Q36 | Email types and settings | All types. Per-user `email` and `receive_email`. Sender in Admin settings | ✅ (password in env, Q52) |
+| Q37 | Formula-free sheet and id style | Formulas stay. Readable short ids | ✅ (formulas as aids Q44, ids Q58, Q70) |
+| Q38 | Test-driven everywhere | Defer tests until the core app runs | ✅ |
+| Q39 | Chatbot providers | Keys later, provider list in settings, quota errors switch off, vision models for receipts | ✅ |
+| Q40 | Fuel log timing | Full Drivvo-style fuel log in R3 (fields listed in 1 PRD) | ✅ |
+| Q41 | Admin login | A separate technical login. Owner uses `Suami` | ✅ |
+| Q42 | Person mapping | Each login has a default Person. `Bersama` chosen by hand | ✅ |
+| Q43 | Recurring details | A missed earlier period is skipped. Columns `recurring_type`, `recurring_interval`, `recurring_schedule` | ✅ |
+
+## Round 4 (Q44 to Q57), answered 2026-11-28
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q44 | Who computes derived values | (b) The app. Sheet formulas are visual aids and are never written | ✅ |
+| Q45 | Short id rule | (c) A sheet formula of date plus row number | ✅ (display only, Q58, Q70) |
+| Q46 | Transaction types | Six: `EXPENSE`, `INCOME`, `TRANSFER_IN`, `TRANSFER_OUT`, `OFFICE_INCOME`, `OFFICE_EXPENSE` | ✅ |
+| Q47 | Currency and date values | ISO codes in data, `Rp` on screen. Dates `dd/MM/yyyy` | ✅ |
+| Q48 | Adjustments in reports | Included. Opening balance and transfers excluded | ✅ |
+| Q49 | Budget storage | Rows with `start_date` and `end_date` | ✅ |
+| Q50 | Debt types | Hutang and Piutang, settled by `Loan Expense` and `Loan Income` | ✅ |
+| Q51 | Export of Supabase-only data | (d) Manual download button in Settings | ✅ |
+| Q52 | Gmail App Password | In a server environment variable. Address and toggles in Admin settings | ✅ |
+| Q53 | Migration script | One-time script in `scripts/`, run by the owner | ✅ |
+| Q54 | Recurring period matching | A payment counts for the period that contains its date. Earlier unpaid periods are skipped | ✅ |
+| Q55 | Fuel log details | Creates an expense in `Transportation/Travel`, has an account field. Gas station from OpenStreetMap | ✅ |
+| Q56 | Mandatory KM | Only for vehicle service logs | ✅ |
+| Q57 | Vehicle presets | Important-date rows linked to the asset. Plate every 5 years | ✅ |
+
+## Round 5 (Q58 to Q63), answered 2026-11-30
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q58 | Short id stability | Add a permanent `app_id`. Hand-added rows get one when read. Sync compares by id | ✅ (UUID v7, Q70) |
+| Q59 | Office funds | Example: event treasurer money. In balances, not in wealth or normal reports, own filter | ✅ |
+| Q60 | Wealth and its history | (a) Current rate, no rate history. Leave out non-wealth categories | ✅ (baseline and debts, Q65) |
+| Q61 | Loans | Receiving is income, paying or lending is expense. Stays in reports. English identifiers | ✅ |
+| Q62 | Budget rows | Whole months, empty end is open-ended, latest start wins on overlap | ✅ |
+| Q63 | Linked entries | Editing or deleting a fuel or maintenance log updates its expense. The expense opens the log form | ✅ |
+
+The owner also asked in this round for the Seruma and Drivvo benchmarks and for the numbered docs. See [2 DESIGN](02-DESIGN.md).
+
+## Round 6 (Q64 to Q71), answered 2026-12-02
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q64 | How rows link | (b) UUID v7 `app_id` everywhere, with helper name formulas | ✅ |
+| Q65 | Wealth definition | Include the initial baseline, skip bridge rows. Count open debts. Add an `in_wealth` flag | ✅ |
+| Q66 | Debt mechanics | `BORROWED`: income = received, expense = repayment. `LENT`: expense = lent, income = repayment received | ✅ |
+| Q67 | Exchange rate API | frankfurter.dev | ✅ |
+| Q68 | Docs location and names | `docs/01-PRD.md` and onwards. Rules in `docs/06-AGENTS.md` | ✅ |
+| Q69 | MCP document | Development MCP servers, a `.mcp.json` template, read-only guardrails | ✅ |
+| Q70 | `app_id` details | UUID v7, `updated_at` everywhere, `readable_id` only on transaction, `transaction_app_id` on rows that point to one transaction | ✅ |
+| Q71 | Instant notice to others | Yes, Web Push on transaction save with a per-user toggle, not through cron | ✅ |
+
+## Round 7 (Q72 to Q76), answered 2026-12-04
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q72 | Direction of debt and recurring links | The link sits on each transaction. `debt` may store `initial_transaction_app_id`. Fuel log, maintenance log and asset hold `transaction_app_id` | ✅ |
+| Q73 | `maintenance_log` or `service_log` | `maintenance_log`, because it covers appliances too | ✅ |
+| Q74 | Link column names | `<target>_app_id`, with a helper `<target>_name` or `<target>_readable_id` | ✅ |
+| Q75 | Instant notice text and release | Generic "A new transaction was added". Ships in R2 | ✅ |
+| Q76 | Person as enum or tab | A fixed enum in the app | ✅ |
+
+---
+
+## Small points still open (not numbered yet)
+- The reminder schedule text format. Proposal: `7,3,1` and `every:2x3` ([4 DATABASE](04-DATABASE.md), section 6).
+- An owner column on accounts, for example `Cash Suami` ([4 DATABASE](04-DATABASE.md), section 6).

@@ -1,0 +1,365 @@
+# 2. DESIGN: UX rules, benchmarks and screens
+
+**Status:** DRAFT. Sketches for Foundation to R4 are ready for review.
+**Last updated:** 2026-12-04
+**Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md)
+
+---
+
+## 1. Design rules 🟡
+- **Phone first.** Bottom tab bar on phone, sidebar on desktop. Everything must work one-handed on a small Android screen.
+- **Fast entry.** A normal expense takes a date (default today), an account, a category suggestion, and an amount. The amount field has a calculator.
+- **Who and when.** Rows show the person who recorded them.
+- **Formats.** Money is shown as `Rp 1.250.000`. Foreign accounts show their own currency and the IDR value. Dates are `dd/MM/yyyy`. English is the default language, Indonesian under `/id/...`.
+- **No global quick-add button.** Adding happens inside the related screen (Transactions, Accounts, and so on).
+- **Tables.** TanStack Table with a density toggle (compact or comfortable).
+- **Theme.** Keep the current teal "mist" theme with dark mode.
+- **One toast system.** The layout mounts the base-ui toast. The leftover `sonner` toasts in template files are removed or replaced, because `sonner` is never mounted today.
+- **Touch and contrast basics.** Touch targets of at least 44 px and readable contrast in both themes.
+- **Online only.** Show a clear offline message, no offline writes.
+- **PWA.** Standard install, PNG icons, and an "Add to Home Screen" guide at first login.
+
+---
+
+## 2. Benchmarks
+The two apps below are reference points for interaction ideas only. Prime keeps its own architecture (Google Sheets plus Supabase) and its own decisions.
+
+### Seruma (shared family app): what we borrow and what we skip
+Source: https://seruma.app/hello/ (read 2026-11-30). This is a marketing page. Its claims describe what the product says, not what we tested.
+
+**Borrow**
+- **One dataset, one login per person.** Husband and wife each have their own login on one family record, on any device. Prime has the same shape with `Suami`, `Istri`, `Kids` logins.
+- **A "today" view first.** Its home screen answers "what is the state of the family today" in one list: budget still safe, a bill due tomorrow, the car service on Saturday. Prime's dashboard grows a "Today" block from the reminder rows in R2.
+- **Every entry shows who recorded it.** A row shows an initial, the name, the category, when, and a signed amount. Prime's transaction rows show the Person.
+- **Instant notice to the others.** The page says one person's entry notifies the other immediately. Prime adopts this as an optional per-user push (Q71).
+- **One notification, one task.** The page describes a single reminder for a single thing. Prime's daily digest lists items so the user can act on each.
+- **Seen tabs in its demo:** Home, Budget, Calendar, Maintenance, Couple, Goals. Prime keeps Home, Transactions, Bills, Assets, More, and puts Budget, Calendar and Goals (savings accounts with a target) behind More or inside those tabs.
+- **Calendar with maintenance in one schedule.** Family agenda, vehicle service and home maintenance appear together. Prime's calendar view shows recurring items, planned entries, important dates and maintenance due dates together.
+- **Balance sheet idea.** Its reports say "assets minus debts" and export to Google Sheets and Excel. This is the same question as our wealth definition (Q65). Prime already stores data in Sheets, so no export feature is needed beyond the PDF.
+
+**Skip (not in scope)**
+- Salary split into pots, investments with live prices (gold, stocks, mutual funds), mortgage and installment calculators (fixed, flat, stepped interest), couple conversation cards and journal, paid plans and payment flow.
+
+- Its security claims (HTTPS, hashed passwords, AES-256 for sensitive data, daily encrypted backups) are claims we did not verify. Prime's own rules are in the authentication and security doc.
+
+
+### Drivvo (vehicle costs): what we borrow and what we skip
+Source: https://www.drivvo.com/en/ (read 2026-11-30). Positioning: "Know what your vehicle costs per km". Free app for Android, iPhone and web.
+
+**Borrow**
+- **Fill-up entry with the economy shown early.** Every fill-up has price, amount and gas station. The app works out the fuel economy of each tank and shows when it gets worse. Drivvo promises the first economy figure at the second fill-up. Prime does the same with `is_full_tank`: the first KM per liter appears at the second full-tank entry.
+- **One history timeline per vehicle.** A single list mixes the month's fill-ups, expenses and services. Prime shows the same on the asset detail screen.
+- **Services with date, odometer and place.** The history proves how well the vehicle was looked after. Prime's maintenance log has date, odometer, vendor, cost and notes.
+- **Reminders by date or mileage.** Taxes, insurance, registration and services notify before they are due, and the list shows how long until each. Prime shows "due in N days" or "due in N km" on the Tasks screen.
+- **Cost per km and per month.** Reports add fuel, maintenance, insurance and taxes into cost per km and per month, with a month-by-month chart. Prime shows cost of ownership per vehicle on the asset detail screen.
+- **Expense types** (insurance, taxes, parking, tolls, fines) each under its own type. In Prime these are normal categories.
+
+**Skip (not in scope)**
+- "Where to refuel" price map: it needs crowd-sourced prices. Prime only detects the nearest station from OpenStreetMap data and does not show prices.
+- Routes and mileage log, income from rides or freight, fleet management, driver checklists with photos, Android Auto and CarPlay.
+
+
+---
+
+## 3. Navigation and screens
+Sketches show structure only. Colors and spacing come from the current theme.
+
+### 3.1 Navigation
+Phone: bottom tab bar with 5 tabs. Desktop: the current sidebar. There is no global quick-add button (Q I2). Adding happens inside the related screen.
+
+```
+ [ Home ] [ Transactions ] [ Bills ] [ Assets ] [ More ]
+```
+- Home: dashboard.
+- Transactions: list and form.
+- Bills: recurring and debts (R2).
+- Assets: assets, maintenance, tasks, fuel (R3), shown as a segmented control.
+- More: Accounts, Budget, Debts, Reports, Calendar, Important Dates, Notifications, Settings.
+
+### 3.2 Login and recovery (Foundation)
+```
++-------------------------------+
+|             Prime             |
+|  Household money, assets and  |
+|  reminders                    |
+|                               |
+|  Username  [______________]   |
+|  Password  [______________]   |
+|  [          Sign in         ] |
+|  Forgot password?             |
++-------------------------------+
+
+Locked state:
+|  This account is locked after |
+|  too many failed attempts.    |
+|  [ Request unlock ]           |
+```
+- "Forgot password?" asks for the email address and sends a reset link. The link opens a screen with a new password and a confirm field.
+- "Request unlock" notifies Admin by email and push. Admin unlocks from Settings, Users.
+
+### 3.3 First login: Add to Home Screen (Foundation)
+```
++-------------------------------+
+|  Install Prime on your phone  |
+|  Android: [ Install ]         |
+|  iPhone: Share, then          |
+|  "Add to Home Screen"         |
+|  [ Not now ]                  |
++-------------------------------+
+```
+Shown once at the first login. It can be reopened from Settings.
+
+### 3.4 Settings (Foundation)
+```
+Settings
+ Profile      name, language, timezone (default: phone), region format
+ Alerts       email address, receive email (on/off), push (on/off), instant notice (on/off)
+ Security     change password, app lock (after R2)
+ --- Admin only ---
+ Users        list, add user, role, unlock, reset
+ App          sender Gmail address and name, email on/off
+ Data         [ Download non-secret data ]   Last job run: OK / failed
+```
+
+### 3.5 Dashboard v1 (R1)
+```
+Prime                       [bell]
+------------------------------------
+November 2026
+ Income    Rp 12.500.000
+ Expense   Rp  7.320.000
+ Net       Rp  5.180.000
+------------------------------------
+Accounts
+ Mandiri       Rp  4.500.000
+ Cash Suami    Rp    350.000
+ CIMB USD   $1,200  (Rp 19.440.000)
+ [ See all ]
+------------------------------------
+Recent
+ 23/11  Groceries       -Rp 185.000
+ 23/11  Tarik tunai      Rp 100.000
+------------------------------------
+Quick access: Transactions | Accounts | Bills | Reports
+```
+R2 adds a "Today" block above the accounts (bills due, digest items, from the reminder rows). Budget, wealth and forecast blocks arrive with R4. Each transaction row also shows who recorded it (the Person).
+
+### 3.6 Transactions list (R1)
+```
+Transactions         [filters] [density]
+[ search description ...........]
+Nov 2026 v  Account v  Category v  Person v  Amount v
+------------------------------------------
+23/11  Tarik tunai        Mandiri    -100.000
+  linked rows (group) v
+23/11  Indomaret          Cash Suami  -45.000
+22/11  Salary             Mandiri  +12.500.000
+------------------------------------------
+[ + Add ]
+```
+- Rows with the same `group_id` collapse into one line that expands.
+- Tap a row to edit. A delete button asks for confirmation (hard delete).
+
+### 3.7 Transaction form (R1)
+```
+Add transaction
+ [ Expense ][ Income ][ Transfer ][ Office ]
+ Date        [23/11/2026]
+ Account     [Cash Suami v]        IDR
+ Category    [Groceries v]  suggestions: Groceries, Eating out, Fuel
+ Description [Indomaret ..........]  -> category suggestion
+ Amount      [ 45.000 ]  [calculator]
+ Person      [Suami v]   (default from login)
+ Analytics   [none v]
+ [ Add line ]   (split payment)
+ [ Save ]
+```
+Transfer mode:
+```
+ From [Mandiri v] amount out [1.620.000]  IDR
+ To   [CIMB USD v] amount in [100]        USD
+ hint: implied rate 16.200 (current rate 16.180)
+```
+- When both accounts have the same currency, one amount is enough.
+- The type comes from the category, not from the user.
+
+### 3.8 Accounts, balance and reconcile (R1)
+```
+Accounts                    [ + Add ]
+ Mandiri        BANK     Rp 4.500.000
+ Cash Suami     CASH     Rp   350.000
+ CIMB USD       BANK     $1,200
+
+Account: Mandiri
+ Balance  Rp 4.500.000      [Reconcile] [Edit]
+ Transactions of this account ...
+
+Reconcile
+ From [01/11/2026]  To [23/11/2026]
+ transactions in range (editable, can add)
+ Real balance [ 4.520.000 ]   Difference +20.000
+ [ Add adjustment (Adjustment In) ]
+```
+
+### 3.9 Categories (R1)
+```
+Categories              [ + Add ]
+ Groceries      EXPENSE   keywords: indomaret, alfamart
+ Salary         INCOME
+ Transfer Out   TRANSFER_OUT (fixed)
+```
+Keywords feed the description-to-category dictionary.
+
+### 3.10 Bills: recurring and debts (R2) 🟡
+```
+Bills                        [ + Add ]
+[ Recurring ][ Debts ]
+---- Overdue ----
+ Electricity   due 20/11   ~Rp 850.000   [Pay]
+---- This week ----
+ Internet      due 05/12    Rp 450.000   [Pay]
+---- Later this month ----
+ Insurance     due 28/12    Rp 1.200.000
+---- Paid this month ----
+ Water         paid 02/12   Rp 210.000   ✓
+```
+- `~` marks a variable amount (shows last month's amount as a guide).
+- [Pay] ("Pay Tagihan") opens the transaction form already filled: category, account, amount, `recurring_app_id`. The user can change the amount and the account, then saves.
+- A period before the latest paid one shows as "Skipped" in the bill's history (Q54).
+
+```
+Recurring bill: Internet         [Edit]
+ Rp 450.000  every 1 month on day 5   from 01/01/2026
+ Reminders: 3 and 1 days before
+ History: Dec unpaid · Nov paid 04/11 · Oct paid 05/10 · Sep skipped
+```
+
+```
+Debts                       [ + Add ]
+ Borrowed (Hutang)
+  Pak Budi       remaining Rp 6.000.000 of 10.000.000
+ Lent (Piutang)
+  Adik           remaining Rp 1.500.000 of 2.000.000
+Debt detail: [Record repayment] [Record more]
+```
+- "Record repayment" opens the transaction form with the `Loan Expense` (borrowed) or `Loan Income` (lent) category and the debt link (Q66).
+
+### 3.11 Inbox and Today block (R2) 🟡
+```
+Notifications              [See all]
+ Today
+  Internet due in 1 day          [Done]
+  Oil change Honda Brio in 3 days
+ This week
+  Ibu birthday on 08/12
+ Overdue
+  Electricity since 20/11        [Pay]
+```
+- "Done" marks the reminder done for everyone (shared status). Opening an item marks it read for you only.
+- The dashboard "Today" block shows the first three items of this list with a link to it.
+
+### 3.12 Settings: alerts (R2 change)
+```
+Alerts
+ Email address       [__________]
+ Receive email       (on/off)
+ Push on this phone  (on/off)
+ Instant notice when others add a transaction (on/off)   (Q71)
+```
+Lock screen text of the instant notice: "A new transaction was added" (Q75).
+
+### 3.13 Assets and Tasks (R3) 🟡
+```
+Assets   [ Assets ][ Tasks ][ Maintenance ][ Fuel ]
+Assets                         [ + Add ]
+ Honda Brio      VEHICLE   next: oil change in 12 days
+ AC bedroom      APPLIANCE next: cleaning in 20 days
+ Laptop          GADGET    warranty ends 03/2027
+Tasks (due and monitored)
+ Overdue    AC living room cleaning (since 15/11)     [Log maintenance]
+ Soon       Honda Brio oil change (12 days / 640 km)  [Log maintenance]
+ Watching   Honda Brio PKB tax 14/03/2027
+```
+- Tasks lists only due or soon items. Maintenance lists every rule and maintenance log with full add, edit and delete.
+
+```
+Log maintenance
+ Asset      [Honda Brio v]   Rule [Oil change v]
+ Date       [04/12/2026]
+ Odometer   [ 48.900 ]  (vehicles only, required)   last: 48.620 km
+ Vendor     [Bengkel Maju v]
+ Cost       [ 450.000 ]   Paid from [Mandiri v]
+ Notes      [Oil 5W-30, filter]
+ [ Save ]   (also creates the expense, Q63)
+```
+The vehicle detail and fuel entry are in 3.14.
+
+### 3.14 Vehicle detail and fuel entry (R3, Drivvo-inspired) 🟡
+```
+Honda Brio (VEHICLE)            [Edit]
+ Cost this month   Rp 1.250.000
+ Cost per km       Rp 1.480
+ Fuel economy      13,2 km/l   (after the 2nd full-tank entry)
+ Next due          Oil change in 12 days / 640 km
+ [ Add fuel ] [ Add maintenance ]
+ ---- Timeline ----
+ 20/11 Fuel   Pertamax 18,4 l   Rp 228.000
+ 10/10 Service Oil and filter   Rp 450.000
+```
+```
+Add fuel
+ Vehicle   [Honda Brio v]
+ Date/time [30/11/2026] [14:05]
+ Odometer  [ 48.620 ]   last odometer: 48.200 km
+ Fuel type [Pertamax v]  price per liter [12.400]
+ Total cost [ 228.000 ]  Liters [ 18,4 ]   (each one calculates the other)
+ [x] Full tank
+ Gas station [ detected from your location, edit ]
+ Paid from  [Cash Suami v]
+ [ Save ]   (also creates the expense in Transportation/Travel)
+```
+Opening the expense created by a fuel or maintenance entry opens this form instead of the plain transaction form (Q63).
+
+---
+
+### 3.15 Important dates and calendar (R4) 🟡
+```
+Important dates              [ + Add ]
+ 08/12  Ibu birthday         yearly    remind 7,1
+ 14/03  Honda Brio PKB tax   yearly    remind 30,7,1  (from asset)
+ 02/2029 Plate renewal       every 5 years
+ 20/06  Passport Suami       one time  remind 90,30
+```
+```
+Calendar   < December 2026 >
+ Mo Tu We Th Fr Sa Su
+  1  2  3  4  5  6  7
+           •  ●  
+ Tap a day: list of bills, planned entries, dates, maintenance
+ Day total: in Rp 0 · out Rp 450.000 · net -450.000
+```
+- Dots: bills and planned entries. Filled dot: important date or maintenance.
+
+### 3.16 Budget (R4) 🟡
+```
+Budget — December 2026
+ Groceries    Rp 1.850.000 of 2.500.000   ███████░░  74%
+ Eating out   Rp   920.000 of   800.000   █████████ 115%  over
+ Fuel         Rp   600.000 of   700.000   ████████░  86%
+[ + Add budget line ]   (start month, end month or open-ended)
+```
+
+### 3.17 Reports (R4) 🟡
+```
+Reports   [Cash flow][Categories][Accounts][Events][Wealth]
+Period [Dec 2026 v]  Person [All v]           [Export PDF]
+ Cash flow   Income 12.500.000  Expense 7.320.000  Net 5.180.000
+ Wealth      Rp 182.400.000   (after open debts, office funds left out)
+ Chart: month by month, last 12 months
+```
+- Wealth uses the current rate, so its history moves when the rate moves (Q30).
+
+---
+
+## 4. Open design points
+- Exact bottom tabs: proposal in 3.1. Confirm during review.

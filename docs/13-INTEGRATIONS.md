@@ -1,0 +1,62 @@
+# 13. INTEGRATIONS
+
+**Status:** DRAFT. "Verified" means I read the provider's page on 2026-11-30. "Check" means verify before relying on it.
+**Last updated:** 2026-12-04
+**Related:** [3 ARCHITECTURE](03-ARCHITECTURE.md) · [5 API](05-API.md) · [9 SETUP](09-SETUP.md)
+
+---
+
+## 1. Summary
+| Service | Used for | Release | Failure behavior |
+|---|---|---|---|
+| Google Sheets | Domain data | Foundation | Show a short error, log it, never lose a half-saved form |
+| Supabase | Users, reminders, mirror | Foundation | Login fails clearly; the midnight job records a failed run |
+| Vercel | Hosting and two daily schedules | Foundation | Failed run is shown in Settings |
+| Gmail SMTP | Password reset, unlock, alerts | Foundation | Log, and retry on the next job; push still works |
+| Web Push | Digest, alerts and instant notice | R2 | Remove expired subscriptions, email as the fallback |
+| Exchange rates API | Daily IDR and USD rate | R1 | Keep the last stored rate, show the failure |
+| OpenStreetMap | Nearest gas station | R3 | Manual text field |
+| Google Calendar | Important dates | Later | Retry next run |
+| AI providers | Chatbot, receipts | Later | Disable the provider that returns a quota error |
+| Sentry | Error tracking | Later | None |
+
+## 2. Google Sheets
+- Access through a service account and `@mnugrohoe/gsheet-orm`. Check the current read quota (about 60 reads per minute per user was the earlier figure). Use the library's short cache and batching, and retry with backoff on 429 and 5xx.
+- The library must change before formulas are safe ([3 ARCHITECTURE](03-ARCHITECTURE.md), section 6).
+- Rows added through the API into a Table: check whether formula columns fill automatically.
+
+## 3. Supabase
+- Free plan. Check the current policy for pausing idle projects. The midnight job counts as activity.
+- Service key is server-only. Row security on, no policies.
+- Mirror: one table per Sheets tab, replaced nightly in one transaction.
+
+## 4. Vercel Hobby (verified)
+- Up to 100 cron jobs per project, each at most once a day, with timing precision of about ±59 minutes, in UTC.
+- Cron Jobs are described as a legacy feature that is being moved to "Schedules". Check that Schedules work on Hobby before relying on timezones.
+- Plan: 17:00 UTC (midnight WIB) and 05:00 UTC (12:00 WIB).
+- Check function time limits for the mirror job on the free plan. If the job gets close, split it by tab.
+
+## 5. Gmail SMTP
+- Needs a dedicated account with 2-Step Verification and an App Password kept in an environment variable. Sender address, name and toggles are Admin app settings.
+- Check the daily sending limit of a normal Gmail account. Household use is a handful of emails a day.
+- Email types: password reset, unlock request, recurring overdue more than 7 days, important date day-before, digest copy. Only for users with an email and `receive_email` on.
+
+## 6. Web Push
+- VAPID keys, a service worker, and a subscription per device in Supabase. Ask for permission after login, not on the first visit.
+- Android works in the browser or the installed PWA. iPhone needs the app added to the Home Screen (iOS 16.4 or newer).
+- A rejected or expired subscription is removed. Lock-screen text is short and generic, for example "A new transaction was added" (O3, Q75).
+- Two kinds of push: the daily digest (lunch job) and the **instant notice** sent right after a transaction is saved, to other members with `instant_push` on (Q71). The instant notice does not use the cron schedules.
+
+## 7. Exchange rates (Q67 approved)
+- Provider: **Frankfurter** (verified): free, no API key, based on European Central Bank reference rates, updated once per working day, covers USD and IDR. A weekend date returns the last working day. Check the current endpoint version on its site before coding.
+- Rules: the midnight job updates `IDR` (always 1) and `USD`. On any error, keep the old rate and its `updated_at`, and record the failure. No rate history table (Q60 a).
+
+## 8. OpenStreetMap (Q55)
+- Query fuel stations (`amenity=fuel`) near the device location through the Overpass API, from the server.
+- Public Overpass servers are fair use. Cache results for a rounded location, and keep a manual field. Show the credit "© OpenStreetMap contributors". Check the current usage policy.
+- No prices are shown (Drivvo's crowd-sourced price map is out of scope).
+
+## 9. Later
+- **Google Calendar sync:** decide between a service account writing into a calendar shared with it, or per-user sign-in, when the feature starts.
+- **AI providers:** Gemini, GPT, Grok, Perplexity listed in the Admin settings, keys in environment variables. A provider that returns a quota or token error is switched off for the rest of the period. Receipts use vision-capable models and the image is kept only in memory. Check which providers have a free tier and which bill per use.
+- **Sentry:** free tier plus the "last run" line in Settings.
