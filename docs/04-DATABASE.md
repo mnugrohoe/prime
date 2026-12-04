@@ -275,7 +275,7 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 |---|---|
 | users | `id` (uuid), `username` (unique, lowercase `a-z 0-9 . _ -`, 3 to 32), `display_name`, `password_hash`, `role` (`ADMIN`, `MEMBER`), `person` (`Suami`, `Istri`, `Kids`, null for admin), `email`, `receive_email` (opt-in), `receive_push`, `instant_push` (Q71), `todo_push` (Q82, default on; `receive_push` and `instant_push` also default on, `receive_email` off), `timezone`, `locale`, `failed_attempts`, `locked_at`, `session_version` (integer, default 1, Q78), `created_at`, `last_login_at` |
 | password_reset_tokens | `id`, `user_id`, `token_hash`, `expires_at`, `used_at` |
-| unlock_requests | `id`, `user_id`, `created_at`, `handled_by`, `handled_at` |
+| unlock_requests | `id`, `user_id`, `created_at`, `handled_by`, `handled_at`. At most one open request (`handled_at` null) per user |
 | push_subscriptions | `id`, `user_id`, `endpoint`, `p256dh`, `auth`, `user_agent`, `created_at` |
 | reminders | `id`, `source_type` (`RECURRING`, `MAINTENANCE`, `IMPORTANT_DATE`), `source_id`, `due_date`, `title`, `status` (`PENDING`, `DONE`, `SKIPPED`), `done_by`, `done_at`, `created_at`. Unique on `source_type` + `source_id` + `due_date` so a job can run twice safely |
 | reminder_reads | `reminder_id`, `user_id`, `read_at` |

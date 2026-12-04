@@ -34,7 +34,7 @@
 ### Foundation
 | Feature | Actions and queries | Who |
 |---|---|---|
-| auth | `login`, `logout`, `requestPasswordReset(email)`, `resetPassword(token, newPassword)`, `requestUnlock(username)` | public (login and reset), member (logout) |
+| auth | `login`, `logout`, `requestPasswordReset(email)`, `resetPassword(token, newPassword)`, `requestUnlock(username)` (always answers "sent") | public (login and reset), member (logout) |
 | users | `listUsers`, `createUser`, `updateUser` (role, person, email, receive flags), `lockUser`, `unlockUser`, `sendPasswordReset(userId)`, `endSessions(userId)` (raises `session_version`, Q78) | Admin |
 | settings | `getProfile`, `updateProfile` (language, timezone, region format), `updateAlerts` (email, receive email, receive push, instant push, to-do push), `registerPushSubscription`, `removePushSubscription` | member |
 | settings (app) | `getAppSettings`, `updateAppSettings` (sender address and name, email on or off, AI provider list) | Admin |

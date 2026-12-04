@@ -92,3 +92,17 @@ export async function recordLoginSuccess(id: string): Promise<void> {
     .eq("id", id);
   if (error) throw error;
 }
+
+/** After a wrong password: count it in the database and lock at `max` (migration 0005). True when now locked. */
+export async function recordLoginFailure(id: string, max: number): Promise<boolean> {
+  const { data, error } = await supabase().rpc("record_login_failure", { p_user_id: id, p_max: max });
+  if (error) throw error;
+  return data === true;
+}
+
+/** Records an unlock request for a locked user. A second one while the first is open adds nothing. */
+export async function createUnlockRequest(userId: string): Promise<void> {
+  const { error } = await supabase().from("unlock_requests").insert({ user_id: userId });
+  // 23505: the open request already exists (unlock_requests_one_open_idx)
+  if (error && error.code !== "23505") throw error;
+}

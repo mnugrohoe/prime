@@ -24,6 +24,11 @@
 ## 4. Lockout and unlock ✅ (numbers 🟡)
 - After 5 failed logins in a row (🟡 default) the account is locked. A successful login resets the counter.
 - A locked user opens "Request unlock". Admin gets an email (Foundation) and, from R2, a push too (Q79), and unlocks the account in the Members screen.
+- Built in F6:
+  - The count is kept in the database: `record_login_failure` (migration 0005) adds one and sets `locked_at` at the fifth failure in a single statement, so two quick attempts cannot both read the old count. A correct password resets it to 0.
+  - A locked account answers `LOCKED` even to the right password, so the person sees why and can ask for an unlock. A lock also ends the account's open sessions (the session check refuses locked users), the same as an Admin lock.
+  - "Request unlock" appears under the login form after a `LOCKED` answer. It answers "Request sent" for every name, locked or not, so it cannot be used to probe accounts. Only a locked account gets a row in `unlock_requests`, and only one open row per account.
+  - The Admin email for the request is sent once the Gmail sender exists (F7); until then the open requests wait in `unlock_requests` for the Members screen (F8).
 - Admin is a normal account with the same rules and the same recovery flow (Q6).
 
 ## 5. Password reset ✅

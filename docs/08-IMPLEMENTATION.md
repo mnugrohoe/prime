@@ -16,19 +16,17 @@ Who: **O** = owner, **C** = coding assistant, **O+C** = together. Status: ✅ do
 Update this list in the same commit that finishes or adds a step.
 
 **Owner**
-1. Run `pnpm create-admin` (closes F4).
-2. Create the Gmail sender account and put its App Password in `GMAIL_APP_PASSWORD` ([9 SETUP](09-SETUP.md) §4). F6 sends with it, F7 needs it.
-3. Decide the production layout: which spreadsheets, which years per shard (`GSHEET_SPREADSHEET_SHARDS`). The real 2025 and 2026 sheets still have the legacy layout, so production gets new Prime spreadsheets and F13 moves the data (F1).
-4. Create the production Supabase project (the current one is development) and the Vercel project (F16).
-5. Before production, make fresh secrets: Google service account key, Supabase service key, `AUTH_SECRET`. The development ones were pasted into assistant sessions.
+1. Create the Gmail sender account and put its App Password in `GMAIL_APP_PASSWORD` ([9 SETUP](09-SETUP.md) §4). F7 needs it for the password reset and unlock emails.
+2. Decide the production layout: which spreadsheets, which years per shard (`GSHEET_SPREADSHEET_SHARDS`). The real 2025 and 2026 sheets still have the legacy layout, so production gets new Prime spreadsheets and F13 moves the data (F1).
+3. Create the production Supabase project (the current one is development) and the Vercel project (F16).
+4. Before production, make fresh secrets: Google service account key, Supabase service key, `AUTH_SECRET`. The development ones were pasted into assistant sessions.
 
 **Coding**
-1. F6 lockout and unlock request.
-2. F7 Gmail sender and password reset.
-3. F15 `pnpm sheets:setup` and `pnpm sheets:check` (needed for the production spreadsheets and F13).
-4. F8 Members, F9 Settings, F10 app shell, F11 PWA, F12 i18n, F17 screen states.
-5. F13 legacy migration (mapping first), F16 first deploy, F14 Foundation check.
-6. Then R1 from R1.1.
+1. F7 Gmail sender and password reset, plus the unlock email F6 left open.
+2. F15 `pnpm sheets:setup` and `pnpm sheets:check` (needed for the production spreadsheets and F13).
+3. F8 Members, F9 Settings, F10 app shell, F11 PWA, F12 i18n, F17 screen states.
+4. F13 legacy migration (mapping first), F16 first deploy, F14 Foundation check.
+5. Then R1 from R1.1.
 
 ---
 
@@ -47,10 +45,10 @@ Already done outside the steps: gsheet-orm 0.5.0 to 0.6.1 (partial writes, `comp
 | F1 🟡 | O | **Development copy done** (2026-12-04): 17 Tables in `Family Expense Tracker 2026-Development`, a guarded formula row in 8 of them, dropdowns, `dd/MM/yyyy` and `Rp` formats, clashing legacy Tables and tabs renamed `legacy_*` and kept as the F13 source. **Open:** the production spreadsheets, one per shard, set up the same way ([9 SETUP](09-SETUP.md) §2), shared with the service account | | |
 | F2 ✅ | O+C | Do Tables fill formula columns for rows the API adds? No, only for rows appended empty. Answer in [3 ARCHITECTURE](03-ARCHITECTURE.md) §6; fixed an append bug in gsheet-orm 0.5.3 on the way | | |
 | F3 ✅ | C | Base libraries: gsheet-orm from `github:mnugrohoe/gsheet-orm#claude` (0.6.1), `defineModel` and `defineShardedModel` with the Prime defaults (`app_id`, UUID v7, healing, `updated_at`, read cache), formula columns per module, env checked with zod, Supabase server client, action result type, query provider. Checked against all 17 Tables of the development copy | `lib/env.ts`, `lib/db.ts`, `lib/sheet-formulas.ts`, `lib/supabase.ts`, `lib/action-result.ts`, `components/query-provider.tsx` | |
-| F4 🟡 | O+C | Migrations 0001 to 0004 (every Supabase table of v1, row security on, grants for the server role) applied to the development project, `pnpm db:migrate`, `pnpm create-admin`. **Open:** the owner runs `pnpm create-admin` | `supabase/migrations/*`, `scripts/create-admin.mts`, `scripts/db-migrate.mts` | |
+| F4 ✅ | O+C | Migrations 0001 to 0004 (every Supabase table of v1, row security on, grants for the server role) applied to the development project, `pnpm db:migrate`, `pnpm create-admin`. The owner created the first Admin on 2026-12-04 | `supabase/migrations/*`, `scripts/create-admin.mts`, `scripts/db-migrate.mts` | |
 | F5 ✅ | C | Credential login without Auth.js: bcrypt, 30-day `jose` cookie (id, role, person, timezone, locale, `session_version`, Q78), `requireSession` and `requireAdmin`, auth check in `proxy.ts` with the locale rewrite, logout, sidebar user from the session | `features/auth/*`, `features/users/*`, `lib/session*.ts`, `proxy.ts`, `app/api/auth/signout/route.ts` | 10: 3.1 #1, #4, #7, #13 |
-| F6 | C | Lockout after 5 failures, reset on success, generic error text. "Request unlock" page that stores the request and emails the Admin only (Q79); the email part waits for F7 if the sender is not ready | `features/auth/auth.rules.ts`, `features/auth/unlock-*` | 10: 3.1 #2, #3 |
-| F7 | C | Email sender through Gmail SMTP (sender name and toggles from app settings, every send logged). Forgot password: one-time link for 60 minutes, stored hashed, minimum 8 characters, same reply whether the account exists or not, `session_version` bumped on reset | `lib/email.ts`, `features/auth/reset-*` | 10: 3.1 #5 |
+| F6 🟡 | C | **Done except the email** (2026-12-04): 5 wrong passwords lock the account (counted in the database, migration 0005), a correct one resets the count, "Request unlock" under the login form stores one open request per account and answers the same for every name ([11 AUTH & SECURITY](11-AUTH-SECURITY.md) §4). **Open:** the Admin email, sent in F7 | `features/auth/auth.rules.ts`, `features/auth/unlock-*` | 10: 3.1 #2, #3 |
+| F7 | C | Email sender through Gmail SMTP (sender name and toggles from app settings, every send logged). The unlock request email to every Admin with an email (F6, Q79). Forgot password: one-time link for 60 minutes, stored hashed, minimum 8 characters, same reply whether the account exists or not, `session_version` bumped on reset | `lib/email.ts`, `features/auth/reset-*` | 10: 3.1 #5 |
 | F8 | C | Members screen (Admin): list, add, lock, unlock, role, person, email flags, send reset, end sessions (Q78), handle open unlock requests | `features/users/*`, `app/[locale]/(app)/settings/members/page.tsx` | 10: 3.1 #6 |
 | F9 | C | Settings: profile (language, timezone, region format), alerts (email, receive email, receive push, instant push), last job runs, Admin data download | `features/settings/*`, `app/api/export/data/route.ts` | 10: 3.1 #10, #11, #12 |
 | F10 🟡 | C | Phone header with the menu toggle and the mark, 44 px rows, 1200 px content width and the logo use are done (antislop audit 002). Still to do: bottom tab bar with 5 tabs on phone ([2 DESIGN](02-DESIGN.md) §3.1), sidebar on desktop (horizontal logo; the mark alone in the phone header), content at most 1200 px, offline message, 44 px tap targets (antislop 8). Fix the `set-state-in-effect` lint error in `hooks/use-mobile.ts` (antislop 14). Pointer cursor on `select.tsx` items | `components/tabbar/*`, `components/app-shell.tsx`, `hooks/use-mobile.ts`, `components/ui/select.tsx` | |

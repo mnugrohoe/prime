@@ -5,10 +5,17 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSession, deleteSession } from "@/lib/session";
 import { defaultLocale, hasLocale, localizePath, type Locale } from "@/lib/i18n/config";
-import { findCredentialsByUsername, recordLoginSuccess, usernameSchema } from "@/features/users";
-import { safeNextPath } from "./auth.rules";
+import {
+  createUnlockRequest,
+  findCredentialsByUsername,
+  recordLoginFailure,
+  recordLoginSuccess,
+  usernameSchema,
+} from "@/features/users";
+import { MAX_FAILED_ATTEMPTS, safeNextPath } from "./auth.rules";
 
-// Lockout counting and unlock requests come in F6; an Admin-locked account is refused already.
+// Lockout (F6, docs/11-AUTH-SECURITY.md §4): 5 wrong passwords in a row lock the account, a correct one
+// resets the count. A locked user can ask for an unlock; the Admin email is sent from F7 on (Q79).
 
 export type LoginError = "INVALID_CREDENTIALS" | "LOCKED" | "STORAGE";
 
@@ -46,7 +53,15 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const passwordOk = await bcrypt.compare(password, user?.passwordHash ?? PLACEHOLDER_HASH);
   if (!user) return { error: "INVALID_CREDENTIALS", username };
   if (user.locked) return { error: "LOCKED", username };
-  if (!passwordOk) return { error: "INVALID_CREDENTIALS", username };
+  if (!passwordOk) {
+    try {
+      const locked = await recordLoginFailure(user.id, MAX_FAILED_ATTEMPTS);
+      return { error: locked ? "LOCKED" : "INVALID_CREDENTIALS", username };
+    } catch (error) {
+      console.error(`[auth] failed-login count failed: ${error instanceof Error ? error.message : String(error)}`);
+      return { error: "STORAGE", username };
+    }
+  }
 
   try {
     await recordLoginSuccess(user.id);
@@ -66,6 +81,23 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   const locale = hasLocale(user.locale) ? user.locale : localeFrom(formData.get("locale"));
   redirect(localizePath(locale, safeNextPath(formData.get("next"))));
+}
+
+/** State of the unlock request form: sent (always, whether or not the account exists) or a storage error. */
+export type UnlockState = "SENT" | "STORAGE" | null;
+
+export async function requestUnlock(_prev: UnlockState, formData: FormData): Promise<UnlockState> {
+  const parsed = usernameSchema.safeParse(String(formData.get("username") ?? "").slice(0, 64));
+  // the same answer for unknown, unlocked or malformed names, so the form cannot probe accounts
+  if (!parsed.success) return "SENT";
+  try {
+    const user = await findCredentialsByUsername(parsed.data);
+    if (user?.locked) await createUnlockRequest(user.id);
+  } catch (error) {
+    console.error(`[auth] unlock request failed: ${error instanceof Error ? error.message : String(error)}`);
+    return "STORAGE";
+  }
+  return "SENT";
 }
 
 export async function logout(formData: FormData): Promise<void> {

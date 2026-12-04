@@ -14,9 +14,15 @@
       "submitting": "Signing in…",
       "loading": "Loading sign-in form"
     },
+    "unlock": {
+      "request": "Request unlock",
+      "sending": "Sending request…",
+      "sent": "Request sent. The Admin will unlock the account; then sign in again.",
+      "failed": "The request could not be sent. Please try again."
+    },
     "errors": {
       "INVALID_CREDENTIALS": "Wrong username or password.",
-      "LOCKED": "This account is locked after too many failed attempts. Ask the Admin to unlock it.",
+      "LOCKED": "This account is locked after too many failed attempts.",
       "STORAGE": "Signing in is not possible right now. Please try again."
     }
   },

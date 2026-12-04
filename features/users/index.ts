@@ -3,6 +3,8 @@ export {
   findCredentialsByUsername,
   findUserById,
   loginPersons,
+  createUnlockRequest,
+  recordLoginFailure,
   recordLoginSuccess,
   roles,
   usernameSchema,
