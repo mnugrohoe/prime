@@ -29,5 +29,6 @@ export async function loadLookups(user: CurrentUser): Promise<Lookups> {
     defaultPerson: user.person ?? "Bersama",
     today: toIsoDay(todayIn(user.timezone)),
     format: settings?.numberFormat ?? "id",
+    debug: user.debugMode,
   };
 }

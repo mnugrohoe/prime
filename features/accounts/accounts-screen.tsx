@@ -39,6 +39,7 @@ async function context() {
   const [user, messages, locale] = await Promise.all([requireSession(), getMessages(), getLocale()]);
   const settings = await findUserSettings(user.id);
   return {
+    debug: user.debugMode,
     messages,
     locale,
     format: (settings?.numberFormat ?? "id") as NumberFormat,
@@ -174,7 +175,7 @@ export async function generateDetailMetadata({ params }: { params: DetailParams 
 
 export async function AccountDetailScreen({ params }: { params: DetailParams }) {
   const { id } = await params;
-  const { messages, locale, format, today } = await context();
+  const { messages, locale, format, today, debug } = await context();
   const account = await getAccountWithBalance(id);
   if (!account) notFound();
   const t = messages.accounts;
@@ -203,6 +204,7 @@ export async function AccountDetailScreen({ params }: { params: DetailParams }) 
               <span className="text-sm text-muted-foreground tabular-nums">{formatMoney(account.balanceIdr, "IDR", format)}</span>
             )}
             {remaining && <span className="text-sm text-muted-foreground tabular-nums">{remaining}</span>}
+            {debug && <code className="text-xs break-all text-muted-foreground">app_id {account.appId}</code>}
           </div>
         </div>
         <EditAccountButton account={account} hasRows={account.rowCount > 0} today={today} format={format} text={accountsText(messages)} />

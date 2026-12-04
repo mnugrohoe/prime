@@ -8,7 +8,11 @@
 
 ## 1. Accounts and roles ✅
 - Logins: `admin` (a separate technical login, not a person, not in the Person list), plus family logins that map to `Suami`, `Istri` and `Kids` (Q41, Q42). `Bersama` is chosen by hand on a form.
-- Role is a column on the user. Only Admin adds users, locks or unlocks them, and changes roles.
+- Role is a column on the user: `DEVELOPER`, `ADMIN` or `MEMBER` (`lib/roles.ts`, owner request 2026-12-05).
+  - Developer: whoever builds and runs Prime. Everything an Admin can do, plus the design draft and Settings → Developer (debug mode, the server error log, job runs).
+  - Admin: manages the household (spreadsheets, email sender, data export, members) in a clean view without developer tools.
+  - Member: records and reads the household data, including categories and analytics accounts.
+- Pages and actions check access on the server with `requireAccess`, `requireAdmin` (Admin or Developer) or `requireDeveloper`; the sidebar hides what the role cannot open. Only an Admin or Developer adds users, locks or unlocks them, and changes roles, in Settings → Members (F8); either may give any role, Developer included. Nobody changes their own role or locks themselves, and the household always keeps an unlocked Admin or Developer. A changed role, a lock and a new password end that user's sessions. `pnpm set-role <username> <ROLE>` does the same from the command line.
 - Every member sees and edits all household data (no private entries).
 
 ## 2. Where credentials live ✅

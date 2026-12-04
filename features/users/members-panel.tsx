@@ -1,0 +1,315 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { PlusIcon, UsersIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "@/components/ui/toast";
+import { ChoiceSelect } from "@/components/choice-select";
+import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
+import type { ActionResult } from "@/lib/action-result";
+import type { Messages } from "@/lib/i18n/messages";
+import { roles, type Role } from "@/lib/roles";
+import { createMember, endSessionsOf, resetMemberPassword, saveMember, setMemberLocked } from "./member.actions";
+import { loginPersonValues, PASSWORD_MIN } from "./member.rules";
+
+// Settings → Members (F8): every login with its role, person and state; a sheet to add or edit one.
+
+/** A login as the panel needs it; times already formatted for the viewer. */
+export interface MemberView {
+  id: string;
+  username: string;
+  displayName: string;
+  role: Role;
+  person: (typeof loginPersonValues)[number] | null;
+  email: string | null;
+  receiveEmail: boolean;
+  locked: boolean;
+  failedAttempts: number;
+  /** dd/MM/yyyy HH:mm, or null for never. */
+  lastLogin: string | null;
+  unlockRequested: boolean;
+}
+
+export interface MembersText {
+  t: Messages["members"];
+  common: Messages["common"];
+  roles: Messages["roles"];
+  people: Messages["people"];
+  errors: Messages["errors"];
+}
+
+export function MembersPanel({ members, selfId, text }: { members: MemberView[]; selfId: string; text: MembersText }) {
+  const { t, roles: roleNames, people } = text;
+  const [editing, setEditing] = useState<MemberView | "new" | null>(null);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Button className="self-start" onClick={() => setEditing("new")}>
+        <PlusIcon /> {t.add}
+      </Button>
+
+      {members.length === 0 ? (
+        <p className="flex items-center gap-2 rounded-xl border px-4 py-6 text-sm text-muted-foreground">
+          <UsersIcon className="size-4" /> {t.add}
+        </p>
+      ) : (
+        <ul className="flex flex-col divide-y rounded-xl border">
+          {members.map((member) => (
+            <li key={member.id}>
+              <button
+                type="button"
+                onClick={() => setEditing(member)}
+                className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2.5 text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring first:rounded-t-xl last:rounded-b-xl"
+              >
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                    {member.displayName}
+                    {member.id === selfId && <Badge variant="outline">{t.you}</Badge>}
+                    {member.locked && <Badge variant="destructive">{t.locked}</Badge>}
+                    {member.unlockRequested && <Badge variant="destructive">{t.unlockRequested}</Badge>}
+                  </span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {[`@${member.username}`, member.person ? people[member.person] : null, member.email].filter(Boolean).join(" · ")}
+                  </span>
+                </span>
+                <span className="flex flex-col items-end gap-0.5">
+                  <Badge variant="secondary">{roleNames[member.role]}</Badge>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {member.lastLogin ? t.lastLogin.replace("{time}", member.lastLogin) : t.neverSignedIn}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+          {editing !== null && (
+            <MemberForm
+              key={editing === "new" ? "new" : editing.id}
+              member={editing === "new" ? null : editing}
+              isSelf={editing !== "new" && editing.id === selfId}
+              text={text}
+              onDone={() => setEditing(null)}
+            />
+          )}
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
+function MemberForm({
+  member,
+  isSelf,
+  text,
+  onDone,
+}: {
+  member: MemberView | null;
+  isSelf: boolean;
+  text: MembersText;
+  onDone: () => void;
+}) {
+  const { t, common, roles: roleNames, people, errors } = text;
+  const [username, setUsername] = useState("");
+  const [displayName, setDisplayName] = useState(member?.displayName ?? "");
+  const [role, setRole] = useState<Role>(member?.role ?? "MEMBER");
+  const [person, setPerson] = useState<MemberView["person"]>(member?.person ?? null);
+  const [email, setEmail] = useState(member?.email ?? "");
+  const [receiveEmail, setReceiveEmail] = useState(member?.receiveEmail ?? false);
+  const [password, setPassword] = useState("");
+  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
+  const [pending, startTransition] = useTransition();
+  const fields = fieldErrorsOf(result);
+
+  const reason = (field: string) => fields[field]?.[0];
+  const usernameError = reason("username") === "taken" ? t.errors.taken : reason("username") ? t.errors.username : undefined;
+  const nameError = reason("displayName") ? errors.VALIDATION : undefined;
+  const roleError =
+    reason("role") === "self" ? t.errors.self : reason("role") === "lastManager" ? t.errors.lastManager : undefined;
+  const personError = reason("person") ? t.errors.required : undefined;
+  const emailError = reason("email") === "taken" ? t.errors.emailTaken : reason("email") ? errors.VALIDATION : undefined;
+  const passwordError = reason("password") ? t.errors.short : undefined;
+  const otherError =
+    result && !result.ok && !result.error.details?.fields
+      ? (result.error.details?.reason === "self"
+          ? t.errors.self
+          : result.error.details?.reason === "lastManager"
+            ? t.errors.lastManager
+            : (errors[result.error.code] ?? errors.STORAGE))
+      : undefined;
+
+  function run(action: () => Promise<ActionResult<unknown>>, done: string, close = true) {
+    startTransition(async () => {
+      const saved = await action();
+      setResult(saved);
+      if (!saved.ok) return;
+      toast.add({ title: done, type: "success" });
+      if (close) onDone();
+    });
+  }
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const details = { displayName, role, person, email };
+    run(
+      () =>
+        member
+          ? saveMember(member.id, { ...details, receiveEmail })
+          : createMember({ ...details, username, password }),
+      common.saved,
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="flex min-h-full flex-col" noValidate>
+      <SheetHeader>
+        <SheetTitle>{member ? t.edit : t.add}</SheetTitle>
+        {member && <SheetDescription>@{member.username}</SheetDescription>}
+      </SheetHeader>
+      <div className="flex flex-col gap-4 px-6">
+        {!member && (
+          <Field id="m-username" label={t.username} hint={t.usernameHint} error={usernameError}>
+            <Input
+              id="m-username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="off"
+              autoCapitalize="none"
+              maxLength={32}
+              required
+              {...describedBy("m-username", usernameError, t.usernameHint)}
+            />
+          </Field>
+        )}
+        <Field id="m-name" label={t.displayName} error={nameError}>
+          <Input id="m-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} required {...describedBy("m-name", nameError)} />
+        </Field>
+        <Field id="m-role" label={t.role} hint={t.roleHints[role]} error={roleError}>
+          <ChoiceSelect
+            id="m-role"
+            value={role}
+            onValueChange={setRole}
+            disabled={isSelf}
+            choices={roles.map((r) => ({ value: r, label: roleNames[r] }))}
+            {...describedBy("m-role", roleError, t.roleHints[role])}
+          />
+        </Field>
+        <Field id="m-person" label={t.person} hint={t.personHint} error={personError}>
+          <ChoiceSelect<MemberView["person"]>
+            id="m-person"
+            value={person}
+            onValueChange={setPerson}
+            choices={[{ value: null, label: common.none }, ...loginPersonValues.map((p) => ({ value: p, label: people[p] }))]}
+            {...describedBy("m-person", personError, t.personHint)}
+          />
+        </Field>
+        <Field id="m-email" label={t.email} hint={t.emailHint} error={emailError}>
+          <Input
+            id="m-email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="off"
+            maxLength={200}
+            {...describedBy("m-email", emailError, t.emailHint)}
+          />
+        </Field>
+        {member && (
+          <label className="flex items-center justify-between gap-4 text-sm">
+            {t.receiveEmail}
+            <Switch checked={receiveEmail && email.trim() !== ""} disabled={email.trim() === ""} onCheckedChange={setReceiveEmail} />
+          </label>
+        )}
+        {!member && (
+          <Field id="m-password" label={t.password} hint={t.passwordHint} error={passwordError}>
+            <Input
+              id="m-password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              minLength={PASSWORD_MIN}
+              required
+              {...describedBy("m-password", passwordError, t.passwordHint)}
+            />
+          </Field>
+        )}
+        {otherError && (
+          <p role="alert" className="text-sm text-destructive">
+            {otherError}
+          </p>
+        )}
+        <Button type="submit" className="self-start" disabled={pending}>
+          {pending ? common.saving : common.save}
+        </Button>
+      </div>
+
+      {member && (
+        <SheetFooter className="gap-4">
+          <Separator />
+          <h3 className="text-sm font-medium">{t.security}</h3>
+          {member.failedAttempts > 0 && (
+            <p className="text-xs text-muted-foreground">{t.failedAttempts.replace("{count}", String(member.failedAttempts))}</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {member.locked ? (
+              <Button type="button" variant="outline" disabled={pending} onClick={() => run(() => setMemberLocked(member.id, false), common.saved)}>
+                {t.unlock}
+              </Button>
+            ) : (
+              !isSelf && (
+                <Button type="button" variant="outline" disabled={pending} onClick={() => run(() => setMemberLocked(member.id, true), common.saved)}>
+                  {t.lock}
+                </Button>
+              )
+            )}
+            {!isSelf && (
+              <Button type="button" variant="outline" disabled={pending} onClick={() => run(() => endSessionsOf(member.id), t.endSessionsDone, false)}>
+                {t.endSessions}
+              </Button>
+            )}
+          </div>
+          {!isSelf && (
+            <div className="flex flex-col gap-2">
+              <Field id="m-new-password" label={t.newPassword} hint={t.passwordHint} error={passwordError}>
+                <div className="flex gap-2">
+                  <Input
+                    id="m-new-password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="new-password"
+                    minLength={PASSWORD_MIN}
+                    {...describedBy("m-new-password", passwordError, t.passwordHint)}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={pending || password.length === 0}
+                    onClick={() =>
+                      run(async () => {
+                        const done = await resetMemberPassword(member.id, password);
+                        if (done.ok) setPassword("");
+                        return done;
+                      }, t.passwordSet, false)
+                    }
+                  >
+                    {t.setPassword}
+                  </Button>
+                </div>
+              </Field>
+            </div>
+          )}
+        </SheetFooter>
+      )}
+    </form>
+  );
+}

@@ -285,6 +285,24 @@ function TransactionForm({
         {editing && !linked && target.kind === "edit" && target.legCount > 1 && (
           <SheetDescription>{t.legEdit}</SheetDescription>
         )}
+        {editing && lookups.debug && (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-xs text-muted-foreground">
+            <dt>app_id</dt>
+            <dd className="break-all">{editing.appId}</dd>
+            {editing.groupId && (
+              <>
+                <dt>group_id</dt>
+                <dd className="break-all">{editing.groupId}</dd>
+              </>
+            )}
+            {editing.sourceType && (
+              <>
+                <dt>{editing.sourceType}</dt>
+                <dd className="break-all">{editing.sourceAppId}</dd>
+              </>
+            )}
+          </dl>
+        )}
       </SheetHeader>
 
       <div className="flex flex-col gap-4 px-6">

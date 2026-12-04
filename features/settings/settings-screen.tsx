@@ -14,8 +14,9 @@ import {
   settingsSections,
   type SettingsSection,
 } from "@/lib/settings-sections";
-import { requireAdmin, requireSession, type CurrentUser } from "@/features/auth";
-import { findUserSettings } from "@/features/users";
+import { requireAccess, type CurrentUser } from "@/features/auth";
+import { findUserById, findUserSettings, listMembers, MembersPanel } from "@/features/users";
+import { latestLogs } from "@/lib/app-log";
 import { listAccounts } from "@/features/accounts";
 import { AnalyticsAccountsPanel, listAnalyticsAccounts, spentIdr } from "@/features/analytics-accounts";
 import { CategoriesPanel, listCategories } from "@/features/categories";
@@ -23,6 +24,7 @@ import { getRates } from "@/features/exchange-rates";
 import { getLedger } from "@/features/transactions";
 import { toIdr } from "@/lib/money";
 import { AlertsForm } from "./alerts-form";
+import { DeveloperPanel } from "./developer-panel";
 import { EmailSenderForm } from "./email-sender-form";
 import { jobs, latestJobRuns } from "./job-run.model";
 import { ProfileForm } from "./profile-form";
@@ -30,7 +32,8 @@ import { SecurityForm } from "./security-form";
 import { SheetsForm } from "./sheets-form";
 
 // Settings (F9, docs/02-DESIGN.md §3.4): one page per section, listed in the sidebar while in
-// Settings. Your account for everyone; household sections for Admin only.
+// Settings. Your account for everyone; household data for members, its management for Admins;
+// Developer tools for Developers only (lib/roles.ts).
 
 type SectionParams = Promise<{ section: string }>;
 
@@ -82,8 +85,8 @@ function serviceAccountEmail(): string {
 export async function SettingsScreen({ params }: { params: SectionParams }) {
   const section = sectionFromSlug((await params).section);
   if (!section) notFound();
-  const adminOnly = settingsSections.find((s) => s.key === section)?.adminOnly;
-  const [messages, user] = await Promise.all([getMessages(), adminOnly ? requireAdmin() : requireSession()]);
+  const access = settingsSections.find((s) => s.key === section)?.access ?? "developer";
+  const [messages, user] = await Promise.all([getMessages(), requireAccess(access)]);
   const t = messages.settings;
   const { title, description } = heading(t, section);
 
@@ -180,23 +183,58 @@ async function SectionBody({
         />
       );
     }
-    case "data": {
-      const runs = await latestJobRuns();
+    case "members": {
+      const members = await listMembers();
+      return (
+        <MembersPanel
+          selfId={user.id}
+          members={members.map((m) => ({
+            id: m.id,
+            username: m.username,
+            displayName: m.displayName,
+            role: m.role,
+            person: m.person,
+            email: m.email,
+            receiveEmail: m.receiveEmail,
+            locked: m.locked,
+            failedAttempts: m.failedAttempts,
+            lastLogin: m.lastLoginAt ? formatDateTime(m.lastLoginAt, user.timezone) : null,
+            unlockRequested: m.unlockRequested,
+          }))}
+          text={{ t: messages.members, common: messages.common, roles: messages.roles, people: messages.people, errors }}
+        />
+      );
+    }
+    case "data":
+      return (
+        <div className="flex flex-col gap-2">
+          <a href="/api/export/data" download className={buttonVariants({ variant: "outline", className: "self-start" })}>
+            <DownloadIcon /> {t.data.download}
+          </a>
+          <p className="text-xs text-muted-foreground">{t.data.downloadHint}</p>
+        </div>
+      );
+    case "developer": {
+      const [runs, logs, own] = await Promise.all([latestJobRuns(), latestLogs(), findUserById(user.id)]);
       return (
         <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <a
-              href="/api/export/data"
-              download
-              className={buttonVariants({ variant: "outline", className: "self-start" })}
-            >
-              <DownloadIcon /> {t.data.download}
-            </a>
-            <p className="text-xs text-muted-foreground">{t.data.downloadHint}</p>
-          </div>
-          <div className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium">{t.data.jobs}</h2>
-            <ul className="flex flex-col divide-y rounded-lg border">
+          <DeveloperPanel
+            debugMode={own?.debugMode ?? false}
+            logs={logs.map((log) => ({
+              id: log.id,
+              time: formatDateTime(log.createdAt, user.timezone),
+              context: log.context,
+              message: log.message,
+            }))}
+            t={t.developer}
+            common={messages.common}
+            errors={errors}
+          />
+          <section aria-labelledby="job-runs" className="flex flex-col gap-2">
+            <h2 id="job-runs" className="text-sm font-medium">
+              {t.data.jobs}
+            </h2>
+            <ul className="flex flex-col divide-y rounded-xl border">
               {jobs.map((job) => {
                 const run = runs[job];
                 return (
@@ -214,7 +252,7 @@ async function SectionBody({
                 );
               })}
             </ul>
-          </div>
+          </section>
         </div>
       );
     }

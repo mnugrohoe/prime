@@ -14,9 +14,10 @@ import { usePathname } from "next/navigation";
 import { localizePath, stripLocale, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { visibleNavigations } from "./navigation-items";
+import type { Role } from "@/lib/roles";
 import { Fragment, Suspense } from "react";
 
-type NavigationProps = { locale: Locale; messages: Messages["nav"]; isAdmin: boolean };
+type NavigationProps = { locale: Locale; messages: Messages["nav"]; role: Role };
 
 /**
  * The menu with the current page marked. The path is read behind Suspense, so routes whose params are
@@ -34,8 +35,8 @@ function RoutedNavigation(props: NavigationProps) {
   return <NavigationGroups {...props} route={stripLocale(usePathname())} />;
 }
 
-function NavigationGroups({ locale, messages, isAdmin, route }: NavigationProps & { route: string }) {
-  const navigations = visibleNavigations(isAdmin, route);
+function NavigationGroups({ locale, messages, role, route }: NavigationProps & { route: string }) {
+  const navigations = visibleNavigations(role, route);
   return navigations.map((nav, i) => {
     return (
       <Fragment key={nav.key}>

@@ -14,6 +14,7 @@ import AppSidebarHeader from "./app-sidebar-header";
 import { Separator } from "../ui/separator";
 import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
+import type { Role } from "@/lib/roles";
 
 export interface AppSidebarProps
   extends React.ComponentProps<typeof Sidebar> {
@@ -23,8 +24,8 @@ export interface AppSidebarProps
   messages: Pick<Messages, "app" | "nav" | "user">;
   /** The signed-in user, or null while the session is loading. */
   user: SidebarUser | null;
-  /** Shows Admin-only items; false while the session is loading. */
-  isAdmin?: boolean;
+  /** Decides which items show; MEMBER while the session is loading. */
+  role?: Role;
   /** Server action that signs out. */
   logoutAction: (formData: FormData) => Promise<void>;
 }
@@ -34,7 +35,7 @@ export function AppSidebar({
   homeHref,
   messages,
   user,
-  isAdmin = false,
+  role = "MEMBER",
   logoutAction,
   ...props
 }: AppSidebarProps) {
@@ -45,7 +46,7 @@ export function AppSidebar({
       </SidebarHeader>
       <Separator />
       <SidebarContent className="group-data-[state=collapsed]:overflow-y-auto">
-        <Navigation locale={locale} messages={messages.nav} isAdmin={isAdmin} />
+        <Navigation locale={locale} messages={messages.nav} role={role} />
       </SidebarContent>
       <Separator />
       <SidebarFooter>
