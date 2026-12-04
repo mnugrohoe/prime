@@ -106,3 +106,127 @@ export async function createUnlockRequest(userId: string): Promise<void> {
   // 23505: the open request already exists (unlock_requests_one_open_idx)
   if (error && error.code !== "23505") throw error;
 }
+
+// ---------------------------------------------------------------- own settings (F9)
+
+export const numberFormats = ["id", "en"] as const;
+export type NumberFormat = (typeof numberFormats)[number];
+
+/** What a user can change about themselves in Settings. */
+export interface UserSettings {
+  displayName: string;
+  timezone: string;
+  locale: string;
+  numberFormat: NumberFormat;
+  email: string | null;
+  receiveEmail: boolean;
+  receivePush: boolean;
+  instantPush: boolean;
+  todoPush: boolean;
+}
+
+interface UserSettingsRow {
+  display_name: string;
+  timezone: string;
+  locale: string;
+  number_format: NumberFormat;
+  email: string | null;
+  receive_email: boolean;
+  receive_push: boolean;
+  instant_push: boolean;
+  todo_push: boolean;
+}
+
+export async function findUserSettings(id: string): Promise<UserSettings | null> {
+  const { data, error } = await supabase()
+    .from("users")
+    .select("display_name, timezone, locale, number_format, email, receive_email, receive_push, instant_push, todo_push")
+    .eq("id", id)
+    .maybeSingle<UserSettingsRow>();
+  if (error) throw error;
+  if (!data) return null;
+  return {
+    displayName: data.display_name,
+    timezone: data.timezone,
+    locale: data.locale,
+    numberFormat: data.number_format,
+    email: data.email,
+    receiveEmail: data.receive_email,
+    receivePush: data.receive_push,
+    instantPush: data.instant_push,
+    todoPush: data.todo_push,
+  };
+}
+
+export async function updateProfile(
+  id: string,
+  profile: Pick<UserSettings, "displayName" | "timezone" | "locale" | "numberFormat">,
+): Promise<void> {
+  const { error } = await supabase()
+    .from("users")
+    .update({
+      display_name: profile.displayName,
+      timezone: profile.timezone,
+      locale: profile.locale,
+      number_format: profile.numberFormat,
+    })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Thrown when the email is already used by another login (users_email_key). */
+export class EmailTakenError extends Error {
+  constructor() {
+    super("email already in use");
+    this.name = "EmailTakenError";
+  }
+}
+
+export async function updateAlerts(
+  id: string,
+  alerts: Pick<UserSettings, "email" | "receiveEmail" | "receivePush" | "instantPush" | "todoPush">,
+): Promise<void> {
+  const { error } = await supabase()
+    .from("users")
+    .update({
+      email: alerts.email,
+      receive_email: alerts.receiveEmail,
+      receive_push: alerts.receivePush,
+      instant_push: alerts.instantPush,
+      todo_push: alerts.todoPush,
+    })
+    .eq("id", id);
+  if (error?.code === "23505") throw new EmailTakenError();
+  if (error) throw error;
+}
+
+export async function findPasswordHash(id: string): Promise<string | null> {
+  const { data, error } = await supabase()
+    .from("users")
+    .select("password_hash")
+    .eq("id", id)
+    .maybeSingle<{ password_hash: string }>();
+  if (error) throw error;
+  return data?.password_hash ?? null;
+}
+
+/**
+ * Raises session_version, which ends every session made before (Q78), and sets a new password hash
+ * when given. Only applies if the version is still `fromVersion`. Returns the new version, or null
+ * when another change won the race.
+ */
+export async function raiseSessionVersion(
+  id: string,
+  fromVersion: number,
+  passwordHash?: string,
+): Promise<number | null> {
+  const next = fromVersion + 1;
+  const { data, error } = await supabase()
+    .from("users")
+    .update({ session_version: next, ...(passwordHash ? { password_hash: passwordHash } : {}) })
+    .eq("id", id)
+    .eq("session_version", fromVersion)
+    .select("id");
+  if (error) throw error;
+  return data && data.length > 0 ? next : null;
+}

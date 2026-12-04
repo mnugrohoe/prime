@@ -1,5 +1,14 @@
-// Public door of the users feature. The Members screen (F8) adds its exports here.
+// Public door of the users feature. Settings (F9) uses the own-settings functions; Members (F8) adds its exports here.
 export {
+  EmailTakenError,
+  findPasswordHash,
+  findUserSettings,
+  numberFormats,
+  raiseSessionVersion,
+  updateAlerts,
+  updateProfile,
+  type NumberFormat,
+  type UserSettings,
   findCredentialsByUsername,
   findUserById,
   loginPersons,

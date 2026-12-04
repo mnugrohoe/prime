@@ -12,9 +12,9 @@
 
 ## 2. Google Sheets (owner)
 1. In Google Cloud, create a project, enable the Google Sheets API, and create a **service account** with a key. Keep the key private.
-2. Create the **new Prime spreadsheet file** (Q28). Create one tab per entity with the headers in [4 DATABASE](04-DATABASE.md), each a Sheets Table named like the tab. Date and number columns get no Table column type, only a cell format (`dd/MM/yyyy`, `Rp`); text, boolean and list columns get `TEXT`, `BOOLEAN` and `DROPDOWN`. Row 2 of each Table with formula columns holds the formulas of `lib/sheet-formulas.ts` and nothing else ([4 DATABASE](04-DATABASE.md) §2). The development copy was set up this way on 2026-12-04, with the clashing legacy Tables renamed `legacy_*`. For yearly spreadsheets (`GSHEET_SPREADSHEET_SHARDS`) repeat this in each one.
+2. Create the **new Prime spreadsheet file** (Q28). Create one tab per entity with the headers in [4 DATABASE](04-DATABASE.md), each a Sheets Table named like the tab. Date and number columns get no Table column type, only a cell format (`dd/MM/yyyy`, `Rp`); text, boolean and list columns get `TEXT`, `BOOLEAN` and `DROPDOWN`. Row 2 of each Table with formula columns holds the formulas of `lib/sheet-formulas.ts` and nothing else ([4 DATABASE](04-DATABASE.md) §2). The development copy was set up this way on 2026-12-04, with the clashing legacy Tables renamed `legacy_*`. For year spreadsheets repeat this in each one.
 3. Share the file with the service account email as Editor, and with the family members who should open it.
-4. Copy the spreadsheet id.
+4. After the first Admin signs in, open **Settings → Spreadsheets**, paste each spreadsheet link (the main one, and any year spreadsheets with their years) and save. Saving checks that the service account can open every one. The setting lives in Supabase (`app_settings.sheets`), not in the environment.
 
 ## 3. Supabase
 1. Create a free project. Copy the project URL and the service role key. The service key is server-only.
@@ -24,6 +24,7 @@
    - `0003_mirror.sql`: one `mirror_<tab>` table per Sheets tab (17 tabs).
    - `0004_server_role_grants.sql`: table rights for the server role only; newer Supabase projects do not grant them by default.
    - `0005_login_lockout.sql`: `record_login_failure` (the lockout counter, callable by the server role only) and one open unlock request per user.
+   - `0006_settings.sql`: the `sheets` app setting (which spreadsheets the app uses, set in Settings), `number_format` per user, `updated_by` on app settings.
 3. Create the first Admin: `pnpm create-admin` asks for a username, display name, optional email and a hidden password, and stores only a bcrypt hash. It refuses to run when an Admin already exists.
 
 ## 4. Gmail sender (Q7, Q52)
@@ -43,8 +44,6 @@ Copy `.env.example` to `.env.local` and fill it in. `lib/env.ts` checks each gro
 | `SUPABASE_URL` | local, Vercel | Supabase project |
 | `SUPABASE_SERVICE_ROLE_KEY` | local, Vercel | Server-only database access |
 | `SUPABASE_DB_URL` | local only | Database connection for `pnpm db:migrate`. Never on Vercel, never used by the app |
-| `SHEET_ID` | local, Vercel | The spreadsheet for tabs that are not split by year. Optional when `GSHEET_SPREADSHEET_SHARDS` is set: the open-ended shard is used |
-| `GSHEET_SPREADSHEET_SHARDS` | local, Vercel | Optional. Spreadsheets split by year, as JSON in single quotes: `[{"spreadsheetId":"…","years":[2025,2025],"label":"2025"},{"spreadsheetId":"…","years":[2026,null],"label":"2026"}]`. `null` means open-ended. Years must not overlap. Development uses the same pattern with copies only |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | local, Vercel | Sheets access |
 | `GOOGLE_PRIVATE_KEY` | local, Vercel | Sheets access |
 | `GMAIL_APP_PASSWORD` | local, Vercel | SMTP sender password |
