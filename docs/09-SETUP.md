@@ -18,7 +18,7 @@
 
 ## 3. Supabase
 1. Create a free project. Copy the project URL and the service role key. The service key is server-only.
-2. Create the tables with `pnpm db:migrate`. It applies the files of `supabase/migrations/` in number order, each in one transaction, and records them in `schema_migrations`, so it is safe to run again (`--list` shows what is applied). It needs `SUPABASE_DB_URL` in `.env.local`: in the dashboard, **Connect → Session pooler**, copy the URI and put the database password in it. The app itself never uses this variable. Every migration turns row security on without policies, so only the server can read the tables. Without the connection string, paste each file in **SQL Editor → New query** instead, in order.
+2. Create the tables with `pnpm db:migrate`. It applies the files of `supabase/migrations/` in number order, each in one transaction, and records them in `schema_migrations`, so it is safe to run again (`--list` shows what is applied). It needs `SUPABASE_DB_URL` in `.env.local`: in the dashboard, **Connect → Session pooler**, copy the URI and put the database password in place of `[YOUR-PASSWORD]`, brackets removed. Do not use "Direct connection": it needs IPv6, which many home networks lack. The app itself never uses this variable. Every migration turns row security on without policies, so only the server can read the tables. Without the connection string, paste each file in **SQL Editor → New query** instead, in order.
    - `0001_foundation.sql`: users, reset tokens, unlock requests, push subscriptions, notification log, job runs, app settings.
    - `0002_reminders_and_app_lock.sql`: reminders, reminder reads, WebAuthn credentials for the app lock.
    - `0003_mirror.sql`: one `mirror_<tab>` table per Sheets tab (17 tabs).
