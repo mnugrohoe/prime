@@ -194,7 +194,8 @@ Last answers merged (Q72 to Q76):
 | 13 | [INTEGRATIONS](13-INTEGRATIONS.md) | External services, limits, failure behavior |
 | 14 | [TESTING & QA](14-TESTING-QA.md) | Deferred test plan and manual checks |
 | 15 | [DEBUGGING](15-DEBUGGING.md) | Known pitfalls and recovery |
-| 16 | [Q&A LOG](16-QA-LOG.md) | Every question (A1 to P12, Q1 to Q76) with its answer and status |
+| 16 | [Q&A LOG](16-QA-LOG.md) | Every question (A1 to P12, Q1 to Q77) with its answer and status |
+| 17 | [V1 PLAN](17-V1-PLAN.md) | Ordered build steps from Foundation to R4, blockers to settle first |
 
 ---
 
@@ -209,3 +210,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-04: Q72 to Q76 merged (link direction, `maintenance_log` name, `<target>_app_id` naming, generic instant notice in R2, person as a fixed enum). No open questions left.
 - 2026-12-04: Added [16 Q&A LOG](16-QA-LOG.md) with every question and answer.
 - 2026-12-04: Template cleanup done. Root layout moved to `app/[locale]`, built-in dictionaries for i18n, `sonner` and `dnd-kit` removed (Q77 🟡, proposals applied at "start"). [3 ARCHITECTURE](03-ARCHITECTURE.md) sections 2, 7 and 8 updated.
+- 2026-12-04: Added [17 V1 PLAN](17-V1-PLAN.md): session-sized steps for Foundation to R4, and ten blockers (B1 to B10) to settle before their steps.

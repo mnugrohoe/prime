@@ -2,7 +2,9 @@
 
 **Status:** DRAFT. Estimates are rough and count 2-hour sessions. Revise after the first release.
 **Last updated:** 2026-12-04
-**Related:** [1 PRD](01-PRD.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) · [9 SETUP](09-SETUP.md)
+**Related:** [1 PRD](01-PRD.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) · [9 SETUP](09-SETUP.md) · [17 V1 PLAN](17-V1-PLAN.md)
+
+The order of steps inside each release, and the blockers to settle first, are in [17 V1 PLAN](17-V1-PLAN.md).
 
 Rule: finish a release before starting the next. The release order is fixed (Q27). Open questions in [1 PRD](01-PRD.md) must be answered before the tasks that depend on them.
 
