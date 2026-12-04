@@ -25,11 +25,14 @@ Feature folders under `features/`, one feature per business entity, flat files w
 
 ---
 
-## 2. Folder layout 🟡
+## 2. Folder layout 🟡 (base in place since 2026-12-04, Q77)
 ```
 app/
-  layout.tsx                          providers only
+  globals.css, favicon.ico
+  global-not-found.tsx                404 for URLs that match no route
   [locale]/                           default language has no prefix
+    layout.tsx                        root layout: <html lang>, providers only
+    page.tsx                          "/" redirects (to login or dashboard)
     login/page.tsx                    -> features/auth
     (app)/layout.tsx                  -> authenticated shell
     (app)/dashboard/page.tsx          -> features/dashboard
@@ -48,7 +51,9 @@ app/
   api/auth/[...nextauth]/route.ts
   api/cron/...                        thin: call job controllers
   api/push/subscribe/route.ts         thin
-  manifest.ts, proxy.ts
+  manifest.ts
+proxy.ts                              project root: locale rewrite, later the auth check
+messages/en.json                      UI text, English is the source of the keys
 
 features/
   auth/  users/  dashboard/  transactions/  accounts/  categories/
@@ -56,8 +61,9 @@ features/
   assets/  maintenance/  tasks/  vendors/  important-dates/  calendar/
   reminders/  exchange-rates/  backup/  settings/  fuel/
 
-lib/         db.ts (Sheets), supabase.ts, session helpers, date and currency utils, i18n setup
-components/  ui/ (shadcn), sidebar/, tabbar/, and entity folders
+lib/         db.ts (Sheets), supabase.ts, session helpers, date and currency utils,
+             i18n/ (config.ts: locales and path helpers, dictionaries.ts: server getters, messages.ts: type)
+components/  ui/ (shadcn), app-shell.tsx, sidebar/, tabbar/, and entity folders
 scripts/     one-time migration script (not part of the app)
 ```
 
@@ -134,7 +140,10 @@ Done:
 - **Cache (Q P5 c).** After a write the affected data is always fresh: the action invalidates the entity's cache tag and the library's short read cache. Plain reads may be a few seconds old. Another process or a hand edit in the sheet shows after that short delay.
 - **Client data (Q21).** The server screen prefetches data and hands it to TanStack Query on the client (hydrate). An action success invalidates the matching query.
 - **Session (Q P4).** A signed cookie holds the session for 30 days. It contains the user id, role, person, timezone and locale, never a password. See [11 AUTH & SECURITY](11-AUTH-SECURITY.md).
-- **i18n (Q20).** English is the default and has no URL prefix. Other languages use a prefix such as `/id/...`. Every route lives under a `[locale]` segment, and the auth proxy and the i18n proxy must work together.
+- **i18n (Q20, Q77).** English is the default and has no URL prefix. Other languages use a prefix such as `/id/...`. Every route lives under a `[locale]` segment, and the auth proxy and the i18n proxy must work together.
+  - The root layout is `app/[locale]/layout.tsx`, so `locale` is a root parameter read with `next/root-params` in any server component. `generateStaticParams` lists the locales (Cache Components needs it). Unmatched URLs use `app/global-not-found.tsx`.
+  - `proxy.ts` rewrites `/x` to `/en/x` internally and redirects a typed `/en/x` to `/x`. A prefixed non-default locale passes through.
+  - Text uses the built-in dictionary pattern from the Next.js guide, with no i18n library: `messages/<locale>.json`, loaded on the server by `getMessages()`. Client components receive the slice of messages they need as props. Adding Indonesian means adding `id` to `lib/i18n/config.ts` and `messages/id.json`.
 - **Dates.** A transaction date is a calendar date, stored as that day at 00:00 UTC. "Today" and digests use the user's timezone (default: phone timezone, else Jakarta).
 - **Jobs (Q35).** Two daily schedules on Vercel Hobby: midnight WIB (17:00 UTC) for the mirror, exchange rates and reminder rows, and 12:00 WIB (05:00 UTC) for the digest. Each job is safe to run twice, protected by a secret, and records its run in `job_runs`. See [13 INTEGRATIONS](13-INTEGRATIONS.md).
 - **Errors.** Validation errors are shown next to the field. Storage or network errors show a short message and are logged. Never show raw errors to the user.
@@ -142,39 +151,38 @@ Done:
 
 ---
 
-## 8. Current codebase (read from the repo on 2026-11-23)
-**Stack:** Next.js 16.4.3 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react`, next-themes, recharts, TanStack Table v9, dnd-kit, zod 4, sonner, lucide. `cacheComponents` and `partialPrefetching` are on. pnpm. Alias `@/*` points to the project root. TanStack Query is not installed yet.
+## 8. Current codebase (updated 2026-12-04, after the template cleanup)
+**Stack:** Next.js 16.4.3 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on. pnpm. Alias `@/*` points to the project root. TanStack Query and gsheet-orm are not installed yet. `sonner` and `dnd-kit` were removed with the demo files.
 
-**Current structure (as is)**
+**Current structure**
 ```
 app/
-  layout.tsx            sidebar shell wraps every route
-  page.tsx              create-next-app demo page
-  dashboard/            shadcn dashboard sample (data.json "Documents" table)
-  finance/transactions/ stub page (prints useSidebar state)
-  settings/             stub page
+  [locale]/layout.tsx           root layout, providers only
+  [locale]/page.tsx             redirects to /dashboard
+  [locale]/(app)/layout.tsx     authenticated shell (components/app-shell.tsx)
+  [locale]/(app)/dashboard/     -> features/dashboard (placeholder)
+  [locale]/(app)/settings/      -> features/settings (placeholder)
+  global-not-found.tsx
 components/
-  sidebar/              app-sidebar, header, nav-user, navigation, navigation-items
-  theme/                provider, icon
-  ui/                   shadcn components
-  data-table.tsx, chart-area-interactive.tsx, section-cards.tsx, site-header.tsx   (template pieces)
+  app-shell.tsx                 sidebar shell; the tab bar joins in the App shell task
+  sidebar/                      takes locale, messages and a user prop (null until login)
+  theme/, ui/
+features/dashboard/, features/settings/
 hooks/use-mobile.ts
-lib/utils/              cn re-export, color (avatar gradient), string (initials)
-module/finance/lib/index.ts    EMPTY file
-public/                 demo svg files, site.webmanifest (AVIF icons)
+lib/i18n/, lib/utils/
+messages/en.json
+proxy.ts
+public/                         Prime logos and icons, site.webmanifest (AVIF icons)
 ```
 
-**Worth keeping:** sidebar shell, theme handling, utility helpers.
-**Template leftovers to remove or rewrite:** `app/page.tsx` demo, `public/*.svg`, `app/dashboard` sample and `data.json`, `data-table.tsx`, `chart-area-interactive.tsx`, `section-cards.tsx`, `site-header.tsx`.
+**Still open from the first snapshot (2026-11-23)**
+1. There is no logged-out layout yet. `/login` goes outside `(app)` in the login task.
+2. The sidebar user is `null` and shows a skeleton until the session exists (login task).
+3. Navigation points to routes that are built release by release.
+4. The PWA manifest uses `.avif` icons. PNG icons are needed for reliable install (PWA task).
+5. `hooks/use-mobile.ts` (shadcn) fails the `react-hooks/set-state-in-effect` lint rule. Fix it with the App shell task.
 
-**Inconsistencies found (to fix during Foundation)**
-1. The sidebar appears on every route, so there is no logged-out layout yet.
-2. `AppSidebar` hardcodes the user name and role.
-3. Two toast systems: the layout mounts the base-ui `Toaster`, but `data-table.tsx` uses `sonner`, which is never mounted.
-4. Navigation points to routes that do not exist yet. "Performance" is removed. "Tasks" and "Maintenance" are both kept (Q26).
-5. The PWA manifest uses `.avif` icons. PNG icons are needed for reliable install.
-6. `module/` is empty. The decision is `features/`.
-7. The locale setup (default language without prefix, `/id/...` for Indonesian) means routes live under a `[locale]` segment, and the auth proxy and the i18n proxy must work together.
+Fixed in the cleanup: demo pages and template components removed, one toast system, `module/` replaced by `features/`, `[locale]` routing, sidebar user no longer hardcoded, "Performance" removed from the navigation.
 
 ### Legacy spreadsheet (the migration source, not the new schema)
 | Tab | Headers |

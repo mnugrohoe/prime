@@ -3,105 +3,74 @@ import {
   WalletIcon,
   TargetIcon,
   RefreshCwIcon,
+  HandCoinsIcon,
   LayoutDashboardIcon,
   PackageIcon,
   WrenchIcon,
   SquareCheckBigIcon,
   CalendarDaysIcon,
+  CalendarRangeIcon,
   ChartColumnIcon,
-  FileTextIcon,
 } from "lucide-react";
+import type { Messages } from "@/lib/i18n/messages";
 
-interface NavSubItem {
-  title: string;
+type NavMessages = Messages["nav"];
+
+export interface NavItem {
+  key: keyof NavMessages["items"];
+  /** Route path without a locale prefix, as in docs/03-ARCHITECTURE.md §2. */
   url: string;
-  icon?: React.ReactNode;
+  icon: React.ReactNode;
 }
 
-interface NavigationItems {
-  title: string;
-  items: NavSubItem[];
+export interface NavGroup {
+  key: keyof NavMessages["groups"];
+  items: NavItem[];
 }
 
-const financeNav: NavigationItems = {
-  title: "finance",
-  items: [
-    {
-      title: "Transactions",
-      url: "/finance/transactions",
-      icon: <ArrowLeftRightIcon />,
-    },
-    { title: "Accounts", url: "/finance/accounts", icon: <WalletIcon /> },
-    {
-      title: "Budget",
-      url: "/finance/budget",
-      icon: <TargetIcon />,
-    },
-    { title: "Recurring", url: "/finance/recurring", icon: <RefreshCwIcon /> },
-  ],
-};
-
-const assetsNav: NavigationItems = {
-  title: "assets",
-  items: [
-    {
-      title: "Assets",
-      url: "/assets",
-      icon: <PackageIcon />,
-    },
-    {
-      title: "Maintenance",
-      url: "/assets/maintenance",
-      icon: <WrenchIcon />,
-    },
-  ],
-};
-
-const homeNav: NavigationItems = {
-  title: "home",
-  items: [
-    {
-      title: "Tasks",
-      url: "/home/tasks",
-      icon: <SquareCheckBigIcon />,
-    },
-    {
-      title: "Important Dates",
-      url: "/home/important-dates",
-      icon: <CalendarDaysIcon />,
-    },
-  ],
-};
-
-const reportNav: NavigationItems = {
-  title: "reports",
-  items: [
-    {
-      title: "Analytics",
-      url: "/reports/analytics",
-      icon: <ChartColumnIcon />,
-    },
-    {
-      title: "Performance",
-      url: "/reports/performance",
-      icon: <FileTextIcon />,
-    },
-  ],
-};
-
-export const navigations: NavigationItems[] = [
+// Tasks and Maintenance are both kept; Performance is dropped (Q26).
+export const navigations: NavGroup[] = [
   {
-    title: "overview",
+    key: "overview",
     items: [
-      {
-        title: "Dashboard",
-        url: "/dashboard",
-        icon: <LayoutDashboardIcon />,
-      },
+      { key: "dashboard", url: "/dashboard", icon: <LayoutDashboardIcon /> },
     ],
   },
-  financeNav,
-  assetsNav,
-  homeNav,
-  reportNav,
+  {
+    key: "finance",
+    items: [
+      {
+        key: "transactions",
+        url: "/transactions",
+        icon: <ArrowLeftRightIcon />,
+      },
+      { key: "accounts", url: "/accounts", icon: <WalletIcon /> },
+      { key: "budget", url: "/budget", icon: <TargetIcon /> },
+      { key: "recurring", url: "/recurring", icon: <RefreshCwIcon /> },
+      { key: "debts", url: "/debts", icon: <HandCoinsIcon /> },
+    ],
+  },
+  {
+    key: "assets",
+    items: [
+      { key: "assets", url: "/assets", icon: <PackageIcon /> },
+      { key: "maintenance", url: "/maintenance", icon: <WrenchIcon /> },
+      { key: "tasks", url: "/tasks", icon: <SquareCheckBigIcon /> },
+    ],
+  },
+  {
+    key: "home",
+    items: [
+      {
+        key: "importantDates",
+        url: "/important-dates",
+        icon: <CalendarDaysIcon />,
+      },
+      { key: "calendar", url: "/calendar", icon: <CalendarRangeIcon /> },
+    ],
+  },
+  {
+    key: "reports",
+    items: [{ key: "reports", url: "/reports", icon: <ChartColumnIcon /> }],
+  },
 ];

@@ -8,8 +8,9 @@ import {
   useSidebar,
   SidebarTrigger,
 } from "../ui/sidebar";
+import type { Messages } from "@/lib/i18n/messages";
 
-export default function AppSidebarHeader() {
+export default function AppSidebarHeader({ app }: { app: Messages["app"] }) {
   const { toggleSidebar } = useSidebar();
   return (
     <SidebarMenu>
@@ -18,19 +19,17 @@ export default function AppSidebarHeader() {
           className="data-[slot=sidebar-menu-button]:p-1.5!"
           onClick={toggleSidebar}
         >
-          {/* <CommandIcon className="size-5!" />
-          <span className="text-base font-semibold">Acme Inc.</span> */}
           <Image
             src="/img/prime-logo.avif"
-            alt="Prime Logo"
+            alt={app.name}
             width={32}
             height={32}
           />
 
           <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-medium">Prime</span>
+            <span className="truncate font-medium">{app.name}</span>
             <span className="truncate text-xs text-muted-foreground">
-              Home Management
+              {app.tagline}
             </span>
           </div>
           <SidebarTrigger />

@@ -12,7 +12,7 @@ Rule: finish a release before starting the next. The release order is fixed (Q27
 - [ ] Owner: create the new spreadsheet file, tabs and Tables from [4 DATABASE](04-DATABASE.md), share it ([9 SETUP](09-SETUP.md)).
 - [x] Library changes in gsheet-orm 0.5.0: partial writes, computed columns, `generateId`, `app_id` healing with a custom id column (branch `claude`).
 - [ ] Test on a copy of the spreadsheet: do Tables fill formula columns for rows added through the API? (see [3 ARCHITECTURE](03-ARCHITECTURE.md))
-- [ ] Clean the template: remove demo pages and files, move to the `features/` layout, add the `[locale]` routing, fix the sidebar user and the toast leftovers.
+- [x] Clean the template: remove demo pages and files, move to the `features/` layout, add the `[locale]` routing, fix the sidebar user and the toast leftovers.
 - [ ] Supabase tables for users and settings. First Admin created by a script.
 - [ ] Credential login, 30-day session, route protection.
 - [ ] Lockout, unlock request, email password reset through Gmail SMTP.

@@ -311,6 +311,7 @@ The owner also asked in this round for the Seruma and Drivvo benchmarks and for 
 | Q74 | Link column names | `<target>_app_id`, with a helper `<target>_name` or `<target>_readable_id` | ✅ |
 | Q75 | Instant notice text and release | Generic "A new transaction was added". Ships in R2 | ✅ |
 | Q76 | Person as enum or tab | A fixed enum in the app | ✅ |
+| Q77 | i18n setup and root layout | Root layout moves to `app/[locale]/layout.tsx` and the locale is read with `next/root-params`. Built-in dictionaries from the Next.js guide, no i18n library. Nav labels go through `messages/en.json` now. gsheet-orm (branch `claude`) is installed with the first model. Applied as proposals when "start" came without answers; the owner can still change them | 🟡 |
 
 ---
 

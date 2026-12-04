@@ -46,7 +46,7 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
 - Supabase also holds a nightly **structured-table mirror** of the clean schema (Q23). Supabase-only data has no automatic export. A **manual download button in Settings** exports the non-secret data (Q51 d).
 - Cache: always fresh after a write, short cache for plain reading. Server prefetch and hydrate with TanStack Query (Q21). TanStack Table for lists.
 - **Automated tests are deferred** until the core app is built and running (Q38, changes Q22). Rules stay pure so tests are cheap to add later.
-- i18n: the default language has no URL prefix, other languages use a prefix such as `/id/...` (Q20).
+- i18n: the default language has no URL prefix, other languages use a prefix such as `/id/...` (Q20). Built-in Next.js dictionaries with the root layout under `[locale]`, no i18n library (Q77 🟡).
 - Environments follow need. Domain is the default Vercel Hobby domain. Monitoring may use Sentry free tier plus a "last run" status in Settings. PWA is standard. No full CSV export. PDF is generated on the server from a dedicated template.
 
 ### Architecture
@@ -208,3 +208,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-04: Q64 to Q71 merged (UUID v7 for every link, `readable_id` only on transaction, `updated_at` everywhere, wealth with baseline and debt netting, debt mechanics, Frankfurter, docs naming, MCP document, instant push). New questions Q72 to Q76. R2 to R4 sketches and acceptance criteria added.
 - 2026-12-04: Q72 to Q76 merged (link direction, `maintenance_log` name, `<target>_app_id` naming, generic instant notice in R2, person as a fixed enum). No open questions left.
 - 2026-12-04: Added [16 Q&A LOG](16-QA-LOG.md) with every question and answer.
+- 2026-12-04: Template cleanup done. Root layout moved to `app/[locale]`, built-in dictionaries for i18n, `sonner` and `dnd-kit` removed (Q77 🟡, proposals applied at "start"). [3 ARCHITECTURE](03-ARCHITECTURE.md) sections 2, 7 and 8 updated.

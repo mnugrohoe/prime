@@ -1,0 +1,50 @@
+{
+  "app": {
+    "name": "Prime",
+    "tagline": "Home Management",
+    "description": "Household money, assets and reminders in one place."
+  },
+  "nav": {
+    "groups": {
+      "overview": "Overview",
+      "finance": "Finance",
+      "assets": "Assets",
+      "home": "Home",
+      "reports": "Reports"
+    },
+    "items": {
+      "dashboard": "Dashboard",
+      "transactions": "Transactions",
+      "accounts": "Accounts",
+      "budget": "Budget",
+      "recurring": "Recurring",
+      "debts": "Debts",
+      "assets": "Assets",
+      "maintenance": "Maintenance",
+      "tasks": "Tasks",
+      "importantDates": "Important Dates",
+      "calendar": "Calendar",
+      "reports": "Reports"
+    }
+  },
+  "user": {
+    "settings": "Settings",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode",
+    "logOut": "Log out",
+    "loading": "Loading user"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "Your household at a glance."
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage your profile and preferences."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist.",
+    "home": "Go to dashboard"
+  }
+}

@@ -6,10 +6,10 @@ import {
   Inter,
   JetBrains_Mono,
 } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 import { cn } from "@/lib/utils";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/sidebar";
+import { locales } from "@/lib/i18n/config";
+import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toast";
 import { ThemeProvider } from "next-themes";
@@ -35,15 +35,26 @@ const jetBrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Prime - Home Management",
-  description: "A home management app for tracking finances, tasks, and more.",
-};
+// Cache Components needs at least one value for each root parameter.
+export async function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export async function generateMetadata(): Promise<Metadata> {
+  const { app } = await getMessages();
+  return {
+    title: { default: app.name, template: `%s · ${app.name}` },
+    description: app.description,
+  };
+}
+
+// Root layout: providers only. The authenticated shell is (app)/layout.tsx.
+export default async function RootLayout({
+  children,
+}: LayoutProps<"/[locale]">) {
   return (
     <html
-      lang="en"
+      lang={await getLocale()}
       className={cn(
         "h-full",
         "antialiased",
@@ -57,12 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <TooltipProvider>
-            <SidebarProvider>
-              <AppSidebar />
-              <main>{children}</main>
-            </SidebarProvider>
-          </TooltipProvider>
+          <TooltipProvider>{children}</TooltipProvider>
         </ThemeProvider>
         <Toaster />
       </body>

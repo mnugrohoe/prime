@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { Navigation } from "./navigation";
-import { NavUser } from "@/components/sidebar/nav-user";
+import { NavUser, type SidebarUser } from "./nav-user";
 import {
   Sidebar,
   SidebarContent,
@@ -12,28 +12,35 @@ import {
 } from "@/components/ui/sidebar";
 import AppSidebarHeader from "./app-sidebar-header";
 import { Separator } from "../ui/separator";
+import type { Locale } from "@/lib/i18n/config";
+import type { Messages } from "@/lib/i18n/messages";
 
-const data = {
-  user: {
-    name: "Eko Saputro",
-    role: "Suami",
-    avatar: "/avatars/shadcn.jpg",
-  },
-};
+export interface AppSidebarProps
+  extends React.ComponentProps<typeof Sidebar> {
+  locale: Locale;
+  messages: Pick<Messages, "app" | "nav" | "user">;
+  /** The signed-in user, or null while there is no session yet. */
+  user: SidebarUser | null;
+}
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+  locale,
+  messages,
+  user,
+  ...props
+}: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <AppSidebarHeader />
+        <AppSidebarHeader app={messages.app} />
       </SidebarHeader>
       <Separator />
       <SidebarContent className="group-data-[state=collapsed]:overflow-y-auto">
-        <Navigation />
+        <Navigation locale={locale} messages={messages.nav} />
       </SidebarContent>
       <Separator />
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser locale={locale} messages={messages.user} user={user} />
       </SidebarFooter>
     </Sidebar>
   );

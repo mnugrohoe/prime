@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -19,31 +19,56 @@ import {
 } from "@/components/ui/sidebar";
 import {
   EllipsisVerticalIcon,
-  CircleUserRoundIcon,
-  BellIcon,
   LogOutIcon,
   MoonIcon,
   SunIcon,
   Settings2Icon,
 } from "lucide-react";
-import { toast } from "../ui/toast";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTheme } from "next-themes";
 import { getColorByString, getInitials } from "@/lib/utils";
+import { localizePath, type Locale } from "@/lib/i18n/config";
+import type { Messages } from "@/lib/i18n/messages";
 import Link from "next/link";
 
+/** What the sidebar shows about the signed-in user. Filled from the session. */
+export interface SidebarUser {
+  name: string;
+  /** Default Person of the login, such as Suami (Q42). Empty for admin. */
+  person: string;
+  role: string;
+}
+
 export function NavUser({
+  locale,
+  messages,
   user,
 }: {
-  user: {
-    name: string;
-    role: string;
-    avatar: string;
-  };
+  locale: Locale;
+  messages: Messages["user"];
+  user: SidebarUser | null;
 }) {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const { isMobile } = useSidebar();
 
-  const isDark = theme === "dark";
+  if (!user) {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem
+          aria-label={messages.loading}
+          className="flex items-center gap-2 px-1 py-2.5"
+        >
+          <Skeleton className="size-8 shrink-0 rounded-full group-data-[state=collapsed]:size-6" />
+          <div className="grid flex-1 gap-1.5 group-data-[state=collapsed]:hidden">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-2.5 w-14" />
+          </div>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  }
+
+  const isDark = resolvedTheme === "dark";
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -71,47 +96,38 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <CircleUserRoundIcon /> Account
-              </DropdownMenuItem>
               <DropdownMenuItem
-                render={<Link href="/settings" />}
+                render={<Link href={localizePath(locale, "/settings")} />}
                 className="cursor-pointer"
               >
-                <Settings2Icon /> Settings
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <BellIcon /> Notifications
+                <Settings2Icon /> {messages.settings}
               </DropdownMenuItem>
               <DropdownMenuCheckboxItem
                 checked={isDark}
-                onCheckedChange={(checked) => {
-                  setTheme(checked ? "dark" : "light");
-                  toast.add({
-                    title: "Dark mode",
-                    description: checked ? "Enabled" : "Disabled",
-                  });
-                }}
+                onCheckedChange={(checked) =>
+                  setTheme(checked ? "dark" : "light")
+                }
                 className="cursor-pointer"
                 hideIndicator
               >
-                {!isDark ? (
+                {isDark ? (
                   <>
-                    <MoonIcon />
-                    Dark mode
+                    <SunIcon />
+                    {messages.lightMode}
                   </>
                 ) : (
                   <>
-                    <SunIcon />
-                    Light mode
+                    <MoonIcon />
+                    {messages.darkMode}
                   </>
                 )}
               </DropdownMenuCheckboxItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
+              {/* Wired to sign-out in the login task. */}
               <DropdownMenuItem variant="destructive">
-                <LogOutIcon /> Log out
+                <LogOutIcon /> {messages.logOut}
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>
@@ -125,14 +141,14 @@ const User = ({
   user,
   right,
 }: {
-  user: { name: string; role: string; avatar: string };
+  user: SidebarUser;
   right?: React.ReactNode;
 }) => {
+  const subtitle = user.person || user.role;
   return (
     <>
       <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
         <Avatar className="size-8 group-data-[state=collapsed]:size-6">
-          <AvatarImage src={user.avatar} alt={user.name} />
           <AvatarFallback
             style={{ ...getColorByString(user.name).style }}
             className="group-data-[state=collapsed]:text-xs"
@@ -142,9 +158,11 @@ const User = ({
         </Avatar>
         <div className="grid flex-1 text-left text-sm leading-tight">
           <span className="truncate font-medium">{user.name}</span>
-          <span className="truncate text-xs text-muted-foreground">
-            @{user.role}
-          </span>
+          {subtitle && (
+            <span className="truncate text-xs text-muted-foreground">
+              {subtitle}
+            </span>
+          )}
         </div>
       </div>
       {right}
