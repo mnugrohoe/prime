@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude Code: skill links into .agents/skills (recreated by `pnpm dlx skills add`) and worktrees
+/.claude/skills/
+/.claude/worktrees/
