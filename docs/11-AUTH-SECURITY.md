@@ -12,7 +12,7 @@
   - Developer: whoever builds and runs Prime. Everything an Admin can do, plus the design draft and Settings → Developer (debug mode, the server error log, job runs).
   - Admin: manages the household (spreadsheets, email sender, data export, members) in a clean view without developer tools.
   - Member: records and reads the household data, including categories and analytics accounts.
-- Pages and actions check access on the server with `requireAccess`, `requireAdmin` (Admin or Developer) or `requireDeveloper`; the sidebar hides what the role cannot open. Only an Admin or Developer adds users, locks or unlocks them, and changes roles; until the Members screen (F8), `pnpm set-role <username> <ROLE>` changes a role and ends that user's sessions.
+- Pages and actions check access on the server with `requireAccess`, `requireAdmin` (Admin or Developer) or `requireDeveloper`; the sidebar hides what the role cannot open. Only an Admin or Developer adds users, locks or unlocks them, and changes roles, in Settings → Members (F8); either may give any role, Developer included. Nobody changes their own role or locks themselves, and the household always keeps an unlocked Admin or Developer. A changed role, a lock and a new password end that user's sessions. `pnpm set-role <username> <ROLE>` does the same from the command line.
 - Every member sees and edits all household data (no private entries).
 
 ## 2. Where credentials live ✅

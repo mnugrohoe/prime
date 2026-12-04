@@ -15,7 +15,7 @@ import {
   type SettingsSection,
 } from "@/lib/settings-sections";
 import { requireAccess, type CurrentUser } from "@/features/auth";
-import { findUserById, findUserSettings } from "@/features/users";
+import { findUserById, findUserSettings, listMembers, MembersPanel } from "@/features/users";
 import { latestLogs } from "@/lib/app-log";
 import { listAccounts } from "@/features/accounts";
 import { AnalyticsAccountsPanel, listAnalyticsAccounts, spentIdr } from "@/features/analytics-accounts";
@@ -180,6 +180,28 @@ async function SectionBody({
           values={{ enabled: app.email_enabled, address: app.email_sender_address, name: app.email_sender_name }}
           t={t}
           errors={errors}
+        />
+      );
+    }
+    case "members": {
+      const members = await listMembers();
+      return (
+        <MembersPanel
+          selfId={user.id}
+          members={members.map((m) => ({
+            id: m.id,
+            username: m.username,
+            displayName: m.displayName,
+            role: m.role,
+            person: m.person,
+            email: m.email,
+            receiveEmail: m.receiveEmail,
+            locked: m.locked,
+            failedAttempts: m.failedAttempts,
+            lastLogin: m.lastLoginAt ? formatDateTime(m.lastLoginAt, user.timezone) : null,
+            unlockRequested: m.unlockRequested,
+          }))}
+          text={{ t: messages.members, common: messages.common, roles: messages.roles, people: messages.people, errors }}
         />
       );
     }

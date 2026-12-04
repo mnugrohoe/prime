@@ -35,7 +35,7 @@
 | Feature | Actions and queries | Who |
 |---|---|---|
 | auth | `login`, `logout`, `requestPasswordReset(email)`, `resetPassword(token, newPassword)`, `requestUnlock(username)` (always answers "sent") | public (login and reset), member (logout) |
-| users | `listUsers`, `createUser`, `updateUser` (role, person, email, receive flags), `lockUser`, `unlockUser`, `sendPasswordReset(userId)`, `endSessions(userId)` (raises `session_version`, Q78) | Admin |
+| users (members) | `listMembers`, `createMember` (username, name, role, person, email, starting password), `saveMember` (name, role, person, email, email alerts; a role change ends sessions), `setMemberLocked(id, locked)` (unlock closes open unlock requests), `resetMemberPassword(id, password)`, `endSessionsOf(id)` (raises `session_version`, Q78); later `sendPasswordReset` (F7). Refuses a change of your own role, locking yourself, and leaving no unlocked Admin or Developer | Admin, Developer |
 | settings | `saveProfile` (name, language, timezone, number format), `saveAlerts` (email, receive email, daily digest push, instant push, to-do push), `changePassword` (current and new; raises `session_version`, so other devices sign out), `signOutOtherDevices`, `registerPushSubscription`, `removePushSubscription` (R2) | member |
 | settings (app) | `saveSheets` (main and year spreadsheets; rejects overlapping years and spreadsheets the service account cannot open, `SHEETS_ACCESS`), `saveEmailSender` (address, name, on or off), later the AI provider list | Admin |
 | settings (data) | `latestJobRuns`, `GET /api/export/data` (non-secret Supabase data as JSON) | Admin |

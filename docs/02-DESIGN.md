@@ -115,14 +115,14 @@ Locked state:
 Shown once at the first login. It can be reopened from Settings.
 
 ### 3.4 Settings (Foundation)
-One page per section (`/settings/profile`, `/settings/alerts`, `/settings/security`, `/settings/categories`, `/settings/analytics-accounts`, for Admin `/settings/spreadsheets`, `/settings/email-sender`, `/settings/data`, and for Developer `/settings/developer`); `/settings` opens Profile. While in Settings the sidebar lists these pages instead of the app's, under "Your account", "Household" and "Developer", with "Back to Prime" on top (owner request, 2026-12-04). Admins get a clean management view: the design draft, job runs, the error log and debug mode belong to the Developer role (2026-12-05). In debug mode a Developer sees a collapsible debug bar (user, role, time zone, spreadsheets, render time) and row ids in forms. Categories and Vendors (Q96) and Members (F8) are added to that list. Each spreadsheet field has an "Open in Google Sheets" link.
+One page per section (`/settings/profile`, `/settings/alerts`, `/settings/security`, `/settings/categories`, `/settings/analytics-accounts`, for Admin `/settings/members`, `/settings/spreadsheets`, `/settings/email-sender`, `/settings/data`, and for Developer `/settings/developer`); `/settings` opens Profile. While in Settings the sidebar lists these pages instead of the app's, under "Your account", "Household" and "Developer", with "Back to Prime" on top (owner request, 2026-12-04). Admins get a clean management view: the design draft, job runs, the error log and debug mode belong to the Developer role (2026-12-05). In debug mode a Developer sees a collapsible debug bar (user, role, time zone, spreadsheets, render time) and row ids in forms. Categories and Vendors (Q96) and Members (F8) are added to that list. Each spreadsheet field has an "Open in Google Sheets" link.
 ```
 Settings
  Profile      name, language, timezone (default: phone), region format
  Alerts       email address, receive email (on/off), push (on/off), instant notice (on/off)
  Security     change password, app lock (after R2)
  --- Admin only ---
- Users        list, add user, role, unlock, reset
+ Members      list, add member, role, person, lock/unlock, new password, sign out everywhere
  App          sender Gmail address and name, email on/off
  Data         [ Download non-secret data ]
  --- Developer only ---

@@ -240,3 +240,159 @@ export async function setDebugMode(id: string, on: boolean): Promise<void> {
   const { error } = await supabase().from("users").update({ debug_mode: on }).eq("id", id);
   if (error) throw error;
 }
+
+// ---------------------------------------------------------------- members (F8, Admin)
+
+/** A login as the Members screen shows it. */
+export interface Member {
+  id: string;
+  username: string;
+  displayName: string;
+  role: Role;
+  person: LoginPerson | null;
+  email: string | null;
+  receiveEmail: boolean;
+  locked: boolean;
+  failedAttempts: number;
+  lastLoginAt: string | null;
+  createdAt: string;
+  /** An open "Request unlock" from the login page. */
+  unlockRequested: boolean;
+}
+
+interface MemberRow {
+  id: string;
+  username: string;
+  display_name: string;
+  role: Role;
+  person: LoginPerson | null;
+  email: string | null;
+  receive_email: boolean;
+  locked_at: string | null;
+  failed_attempts: number;
+  last_login_at: string | null;
+  created_at: string;
+}
+
+export async function listMembers(): Promise<Member[]> {
+  const [users, requests] = await Promise.all([
+    supabase()
+      .from("users")
+      .select("id, username, display_name, role, person, email, receive_email, locked_at, failed_attempts, last_login_at, created_at")
+      .order("created_at", { ascending: true })
+      .returns<MemberRow[]>(),
+    supabase().from("unlock_requests").select("user_id").is("handled_at", null).returns<{ user_id: string }[]>(),
+  ]);
+  if (users.error) throw users.error;
+  if (requests.error) throw requests.error;
+  const open = new Set((requests.data ?? []).map((r) => r.user_id));
+  return (users.data ?? []).map((row) => ({
+    id: row.id,
+    username: row.username,
+    displayName: row.display_name,
+    role: row.role,
+    person: row.person,
+    email: row.email,
+    receiveEmail: row.receive_email,
+    locked: row.locked_at !== null,
+    failedAttempts: row.failed_attempts,
+    lastLoginAt: row.last_login_at,
+    createdAt: row.created_at,
+    unlockRequested: open.has(row.id),
+  }));
+}
+
+/** Thrown when the username is already taken (users_username_key). */
+export class UsernameTakenError extends Error {
+  constructor() {
+    super("username already in use");
+    this.name = "UsernameTakenError";
+  }
+}
+
+function uniqueViolation(error: { code?: string; message?: string }): Error {
+  if (error.code === "23505") return error.message?.includes("email") ? new EmailTakenError() : new UsernameTakenError();
+  return error as Error;
+}
+
+export async function insertMember(member: {
+  username: string;
+  displayName: string;
+  role: Role;
+  person: LoginPerson | null;
+  email: string | null;
+  passwordHash: string;
+}): Promise<string> {
+  const { data, error } = await supabase()
+    .from("users")
+    .insert({
+      username: member.username,
+      display_name: member.displayName,
+      role: member.role,
+      person: member.person,
+      email: member.email,
+      receive_email: Boolean(member.email),
+      password_hash: member.passwordHash,
+    })
+    .select("id")
+    .single<{ id: string }>();
+  if (error) throw uniqueViolation(error);
+  return data.id;
+}
+
+/** Changes a login's details. A changed role also raises session_version, so the new role applies at once. */
+export async function updateMember(
+  id: string,
+  changes: { displayName: string; role: Role; person: LoginPerson | null; email: string | null; receiveEmail: boolean },
+  roleChanged: boolean,
+): Promise<void> {
+  const update: Record<string, unknown> = {
+    display_name: changes.displayName,
+    role: changes.role,
+    person: changes.person,
+    email: changes.email,
+    receive_email: changes.receiveEmail && changes.email !== null,
+  };
+  if (roleChanged) {
+    const { data, error } = await supabase().from("users").select("session_version").eq("id", id).single<{ session_version: number }>();
+    if (error) throw error;
+    update.session_version = data.session_version + 1;
+  }
+  const { error } = await supabase().from("users").update(update).eq("id", id);
+  if (error) throw uniqueViolation(error);
+}
+
+/** Locks a login now and ends its sessions. */
+export async function lockMember(id: string): Promise<void> {
+  const { error } = await supabase().from("users").update({ locked_at: new Date().toISOString() }).eq("id", id);
+  if (error) throw error;
+  await endMemberSessions(id);
+}
+
+/** Unlocks a login, resets its failure count and closes its open unlock requests. */
+export async function unlockMember(id: string, handledBy: string): Promise<void> {
+  const { error } = await supabase().from("users").update({ locked_at: null, failed_attempts: 0 }).eq("id", id);
+  if (error) throw error;
+  const { error: requestError } = await supabase()
+    .from("unlock_requests")
+    .update({ handled_by: handledBy, handled_at: new Date().toISOString() })
+    .eq("user_id", id)
+    .is("handled_at", null);
+  if (requestError) throw requestError;
+}
+
+/** A new password set by an Admin: ends the login's sessions and clears a lock from failed attempts. */
+export async function setMemberPassword(id: string, passwordHash: string): Promise<void> {
+  const { error } = await supabase().from("users").update({ password_hash: passwordHash, failed_attempts: 0 }).eq("id", id);
+  if (error) throw error;
+  await endMemberSessions(id);
+}
+
+/** Ends every session of a login (Q78): raises session_version, retrying once if another change won. */
+export async function endMemberSessions(id: string): Promise<void> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data, error } = await supabase().from("users").select("session_version").eq("id", id).single<{ session_version: number }>();
+    if (error) throw error;
+    if ((await raiseSessionVersion(id, data.session_version)) !== null) return;
+  }
+}

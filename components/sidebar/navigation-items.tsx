@@ -22,6 +22,7 @@ import {
   TagsIcon,
   FolderKanbanIcon,
   BugIcon,
+  UsersIcon,
 } from "lucide-react";
 import { canAccess, type Access, type Role } from "@/lib/roles";
 import type { Messages } from "@/lib/i18n/messages";
@@ -110,6 +111,7 @@ const settingsIcons: Record<SettingsSection, React.ReactNode> = {
   categories: <TagsIcon />,
   analyticsAccounts: <FolderKanbanIcon />,
   developer: <BugIcon />,
+  members: <UsersIcon />,
   spreadsheets: <SheetIcon />,
   emailSender: <MailIcon />,
   data: <DatabaseIcon />,

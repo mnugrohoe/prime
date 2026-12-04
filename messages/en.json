@@ -62,7 +62,8 @@
       "data": "Data",
       "categories": "Categories",
       "analyticsAccounts": "Analytics accounts",
-      "developer": "Developer tools"
+      "developer": "Developer tools",
+      "members": "Members"
     },
     "toggleSidebar": "Show or hide the menu"
   },
@@ -234,6 +235,10 @@
         "sheets": "Spreadsheets",
         "rendered": "Rendered"
       }
+    },
+    "members": {
+      "title": "Members",
+      "description": "Who can sign in to Prime, with their role and default person."
     }
   },
   "designDraft": {
@@ -469,5 +474,48 @@
     },
     "saved": "Transaction saved",
     "deleted": "Transaction deleted"
+  },
+  "members": {
+    "add": "Add member",
+    "edit": "Edit member",
+    "you": "You",
+    "username": "Username",
+    "usernameHint": "3 to 32 characters: a to z, 0 to 9, dot, dash or underscore. Cannot change later.",
+    "displayName": "Name",
+    "role": "Role",
+    "person": "Default person",
+    "personHint": "Pre-selected on their entries. Required for a Member.",
+    "email": "Email",
+    "emailHint": "Optional. For password reset and alerts.",
+    "receiveEmail": "Send email alerts",
+    "password": "Starting password",
+    "passwordHint": "At least 8 characters. Hand it over in person; they can change it in Settings.",
+    "roleHints": {
+      "DEVELOPER": "Everything an Admin can do, plus developer tools.",
+      "ADMIN": "Manages members, spreadsheets and email.",
+      "MEMBER": "Records and reads the household data."
+    },
+    "locked": "Locked",
+    "unlockRequested": "Asked to be unlocked",
+    "lastLogin": "Last sign-in {time}",
+    "neverSignedIn": "Never signed in",
+    "failedAttempts": "{count} failed sign-ins",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "endSessions": "Sign out everywhere",
+    "endSessionsDone": "Signed out on every device",
+    "newPassword": "New password",
+    "setPassword": "Set password",
+    "passwordSet": "Password changed. They are signed out everywhere.",
+    "security": "Access",
+    "errors": {
+      "taken": "This username is taken.",
+      "emailTaken": "Another login uses this email.",
+      "self": "You cannot change your own role or lock yourself.",
+      "lastManager": "Keep at least one unlocked Admin or Developer.",
+      "required": "Pick a person for a Member.",
+      "short": "Use at least 8 characters.",
+      "username": "Use 3 to 32 characters: a to z, 0 to 9, dot, dash or underscore."
+    }
   }
 }

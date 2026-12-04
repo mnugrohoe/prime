@@ -6,6 +6,15 @@ export {
   numberFormats,
   raiseSessionVersion,
   setDebugMode,
+  endMemberSessions,
+  insertMember,
+  listMembers,
+  lockMember,
+  setMemberPassword,
+  unlockMember,
+  updateMember,
+  UsernameTakenError,
+  type Member,
   updateAlerts,
   updateProfile,
   type NumberFormat,
@@ -23,3 +32,4 @@ export {
   type Role,
   type UserCredentials,
 } from "./user.model";
+export { MembersPanel, type MemberView, type MembersText } from "./members-panel";
