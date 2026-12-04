@@ -171,10 +171,7 @@ importers:
         version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@mnugrohoe/gsheet-orm':
         specifier: github:mnugrohoe/gsheet-orm#claude
-        version: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/92f0f75a2b07547c57036a75116fe293b7e362a7(supports-color@7.2.0)
-      '@supabase/ssr':
-        specifier: ^0.12.7
-        version: 0.12.7(@supabase/supabase-js@2.120.0)
+        version: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/06270a690e041cf6b5f2f0dd00b3438e73c6964b(supports-color@7.2.0)
       '@supabase/supabase-js':
         specifier: ^2.120.0
         version: 2.120.0
@@ -719,9 +716,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/92f0f75a2b07547c57036a75116fe293b7e362a7':
-    resolution: {gitHosted: true, integrity: sha512-s3WgdEZvNKMep4uDN1DGyEO11eevI4N+rYsO6lLPXOSUQ/5cJrV1CuXwP/3HEal8Nb0a6j0PEvsnn2RcJNehlQ==, tarball: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/92f0f75a2b07547c57036a75116fe293b7e362a7}
-    version: 0.5.0
+  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/06270a690e041cf6b5f2f0dd00b3438e73c6964b':
+    resolution: {gitHosted: true, integrity: sha512-jKDZhi8juS00XSPZXyU1WGZlWkBU+TKFRNQgSaO6MZld4aysIvpqWevZZdJ6rMfuk3IZuimZnRaPngwiV7PJjQ==, tarball: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/06270a690e041cf6b5f2f0dd00b3438e73c6964b}
+    version: 0.5.1
     engines: {node: '>=18'}
 
   '@modelcontextprotocol/core@2.4.0':
@@ -929,11 +926,6 @@ packages:
   '@supabase/realtime-js@2.120.0':
     resolution: {integrity: sha512-7cR0pLGlc4hVNROTNeF0WidA+s/UgHKDqADY0fYdCif2rhQxkPmLYIwFnStkI+l9F4tbK+8LX0lsI671a/97Mw==}
     engines: {node: '>=22.0.0'}
-
-  '@supabase/ssr@0.12.7':
-    resolution: {integrity: sha512-wiBtEie1KkRJi9RrZWY3R2imRhX1JY7qMyUCH2z9AUk15gQebNEplM+urbCKamdxaTJLXUU6LlpkJsaxhojCEg==}
-    peerDependencies:
-      '@supabase/supabase-js': ^2.114.0
 
   '@supabase/storage-js@2.120.0':
     resolution: {integrity: sha512-NzjmKCVs8WLrvxCoNM1ubIdxT1rOv3X9CtBp3u6/FhhFxJfbGEd56Z92LyfurBcGRv5avVgrnO4O8hS1tL7UNw==}
@@ -1554,10 +1546,6 @@ packages:
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
-
-  cookie@1.1.1:
-    resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
-    engines: {node: '>=18'}
 
   cross-spawn@7.0.6:
     resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
@@ -3823,7 +3811,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/92f0f75a2b07547c57036a75116fe293b7e362a7(supports-color@7.2.0)':
+  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/06270a690e041cf6b5f2f0dd00b3438e73c6964b(supports-color@7.2.0)':
     dependencies:
       '@googleapis/sheets': 18.1.3(supports-color@7.2.0)
     transitivePeerDependencies:
@@ -4007,11 +3995,6 @@ snapshots:
     dependencies:
       '@supabase/phoenix': 0.4.5
       tslib: 2.8.1
-
-  '@supabase/ssr@0.12.7(@supabase/supabase-js@2.120.0)':
-    dependencies:
-      '@supabase/supabase-js': 2.120.0
-      cookie: 1.1.1
 
   '@supabase/storage-js@2.120.0':
     dependencies:
@@ -4584,8 +4567,6 @@ snapshots:
       semver: 7.8.5
 
   convert-source-map@2.0.0: {}
-
-  cookie@1.1.1: {}
 
   cross-spawn@7.0.6:
     dependencies:
