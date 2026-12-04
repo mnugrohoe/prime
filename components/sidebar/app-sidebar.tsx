@@ -18,6 +18,8 @@ import type { Messages } from "@/lib/i18n/messages";
 export interface AppSidebarProps
   extends React.ComponentProps<typeof Sidebar> {
   locale: Locale;
+  /** Localized home path, where the logo leads. */
+  homeHref: string;
   messages: Pick<Messages, "app" | "nav" | "user">;
   /** The signed-in user, or null while the session is loading. */
   user: SidebarUser | null;
@@ -27,6 +29,7 @@ export interface AppSidebarProps
 
 export function AppSidebar({
   locale,
+  homeHref,
   messages,
   user,
   logoutAction,
@@ -35,7 +38,7 @@ export function AppSidebar({
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <AppSidebarHeader app={messages.app} />
+        <AppSidebarHeader homeHref={homeHref} app={messages.app} toggleLabel={messages.nav.toggleSidebar} />
       </SidebarHeader>
       <Separator />
       <SidebarContent className="group-data-[state=collapsed]:overflow-y-auto">

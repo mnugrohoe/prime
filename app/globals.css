@@ -67,9 +67,9 @@
   --muted-foreground: oklch(0.500 0.020 210);
   --accent: oklch(0.945 0.020 192);
   --accent-foreground: oklch(0.270 0.045 205);
-  --destructive: oklch(0.550 0.200 20);
+  --destructive: oklch(0.550 0.190 30);
   --income: oklch(0.510 0.120 155);
-  --expense: oklch(0.550 0.190 15);
+  --expense: oklch(0.540 0.190 355);
   --highlight: oklch(0.960 0.035 187.7);
   --border: oklch(0.915 0.008 205);
   --input: oklch(0.915 0.008 205);
@@ -105,9 +105,9 @@
   --muted-foreground: oklch(0.720 0.020 205);
   --accent: oklch(0.290 0.035 200);
   --accent-foreground: oklch(0.965 0.010 195);
-  --destructive: oklch(0.700 0.170 20);
+  --destructive: oklch(0.710 0.170 30);
   --income: oklch(0.780 0.140 155);
-  --expense: oklch(0.720 0.150 15);
+  --expense: oklch(0.740 0.150 355);
   --highlight: oklch(0.330 0.060 195);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 10%);
@@ -133,5 +133,44 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+
+  /* Pointer on every enabled control, set once here (DESIGN.md §9, antislop R-39). */
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="option"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"] {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
+}
+
+/* "Reduce motion" stops transitions and animations everywhere: sidebar, sheets, menus,
+   tooltips, toasts and the save highlight (DESIGN.md §8). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

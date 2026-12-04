@@ -46,13 +46,13 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 1 (DS7)
 | `background` | paper `0.985 0.004 196` | `0.165 0.015 210` | The page behind everything |
 | `card` | white | `0.205 0.018 210` | Cards, table containers and list rows on the page |
 | `popover` | = card | = card | Menus, select lists, tooltips and other floating layers |
-| `primary` | `#0b6b6e` | `#2ed4c7` (text `#062c30`) | The one main action on a screen and the active navigation item. Nothing else |
+| `primary` | `#0b6b6e` | `#2ed4c7` (text `#062c30`) | The one main action on a screen and the active navigation item (solid, through `sidebar-primary`). Nothing else. Hover is `primary/90`; lighter would drop white text below 4.5:1 |
 | `secondary` | light teal tint | dark teal tint | Other buttons next to the main action |
 | `muted` / `muted-foreground` | | | Quiet surfaces (table header, empty state) and secondary text: hints, dates, captions, transfer amounts |
 | `accent` | | | Hover and keyboard focus on menu items and list rows |
-| `destructive` | red | red | Deleting, errors and overdue items only |
+| `destructive` | red, hue 30 | red, hue 30 | Deleting, errors and overdue items only |
 | `income` | green | green | Income amounts only |
-| `expense` | rose | rose | Expense amounts only; never for errors |
+| `expense` | rose, hue 355 | rose, hue 355 | Expense amounts only; never for errors. Kept 35° of hue away from `destructive` so an overdue expense row shows two different colors |
 | `highlight` | `#d9faf6` | dark teal | The row just saved, for about one second |
 | `border`, `input`, `ring` | | | Dividers, control outlines, focus ring (`#0fa3a8` family) |
 | `sidebar-*` | | | The sidebar and the phone tab bar only |
@@ -68,17 +68,17 @@ Every text pair meets WCAG AA (4.5:1) and the ring and chart colors meet 3:1 aga
 
 **Status.** Only overdue is colored: `destructive` text or badge. Due soon, paid and done use neutral badges (`secondary` or `outline`). (DS13)
 
-**People.** Avatars keep the color made from the name (`getColorByString` in `lib/utils/color.ts`); it is used on avatars only. (DS14)
+**People.** Avatars keep the color made from the name (DS14), drawn as a soft three-stop gradient (`getColorByString` in `lib/utils/color.ts`). Kept on purpose (audit 002 #11): it is the one place where each family member gets a color of their own, and the gradient makes the small circle read as a person rather than a status dot. Rules: avatars only; oklch stops at lightness 0.52 to 0.44 with white initials, at least 5:1 for every hue.
 
 **Charts.** Teal series with amber as the one contrasting hue, which stays apart under the common color blindness types. A chart with four or five series labels its values or legend directly, because the teal shades differ only in lightness. (DS15)
 
 **Themes.** The theme follows the device (`defaultTheme="system"`). Dark is not an afterthought: every screen is checked in both themes. (DS16, DS17)
 
 ## 4. Typography
-Three fonts, each with one job. Nothing else is loaded. (DS18)
-- Instrument Sans (`font-heading`): page titles, card titles and the big numbers.
-- Inter (`font-sans`): all body text, labels, buttons and tables. Every amount uses `tabular-nums` so columns line up. (DS19)
-- JetBrains Mono (`font-mono`): chart value labels only (`components/ui/chart.tsx`). Never for body text or amounts.
+Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
+- Instrument Sans (`font-heading`): page titles, card titles and the big numbers. Its slightly narrow, rounded shapes give titles a friendly but grown-up voice (calm, not childish), and it stays compact at 28 to 32 px on a phone.
+- Inter (`font-sans`): all body text, labels, buttons and tables. Chosen for plain reading, not character: it was drawn for screens at small sizes (14 px body), has tabular figures for amounts and covers Indonesian. Every amount uses `tabular-nums` so columns line up. (DS19)
+- JetBrains Mono (`font-mono`): chart value labels only (`components/ui/chart.tsx`). Its even digit widths keep axis labels aligned. Never for body text or amounts.
 
 **Sizes on a phone.** (DS20, DS21)
 - Body: 14 px (`text-sm`).
@@ -102,10 +102,11 @@ Three fonts, each with one job. Nothing else is loaded. (DS18)
 
 ## 6. Brand assets, icons and images
 - **Logo:**
-  - The horizontal logo (`assets/brand/prime-logo-horizontal.avif`, moved into `public/` when F10 uses it) goes in the desktop sidebar and on the login page. Today both use `public/img/prime-logo.avif`.
-  - The mark alone goes in the phone header. (DS26)
+  - The horizontal logo (`public/img/prime-logo-horizontal.avif`, mark and wordmark) goes in the open sidebar and on the login page. It is a link to the dashboard, and its `alt` is the only "Prime" a screen reader hears there.
+  - The mark alone (`public/img/prime-logo.avif`) goes in the phone header and in the sidebar collapsed to icons. (DS26)
+  - The slate wordmark is a raster logo and stays as it is in dark mode (about 3:1 on the dark sidebar); logotypes are outside the WCAG text rule.
 - **App icon:** the white mark on a teal (`#0b6b6e`) background, as PNG (F11). (DS27)
-- **Icons:** Lucide only, `size-4` inside controls.
+- **Icons:** Lucide only, `size-4` inside controls. Why Lucide: its even 2 px line matches the plain, calm voice and sits quietly next to Inter at 14 px; one set means one visual weight across the app; it has the household and money glyphs Prime needs (wallet, receipt, car, wrench, calendar); and it ships with shadcn. Each icon must still name the thing it sits next to, never decorate.
   - An icon sits next to a text label. An icon-only button needs an accessible name and a tooltip.
   - Each category has one Lucide icon, picked from a fixed set in the category form. (DS29)
 - **Empty states:** one Lucide icon and one sentence, plus the action that fills the list. No illustrations or photos. (DS28)
@@ -124,15 +125,19 @@ Three fonts, each with one job. Nothing else is loaded. (DS18)
 ## 8. Motion and feedback
 - **After a save:** a toast, and the new or changed row gets the `highlight` background for about one second, then fades. (DS33)
 - **No vibration.** (DS34)
-- **Reduced motion:** all motion stops under `prefers-reduced-motion: reduce`, and the highlight then shows without the fade.
+- **Reduced motion:** one rule in `app/globals.css` cuts every animation and transition to near zero under `prefers-reduced-motion: reduce` (sidebar, sheets, menus, tooltips, toasts); the highlight then shows without the fade.
 
 ## 9. Components
-- **Cursor:** every interactive control has `cursor: pointer` (Tailwind 4 buttons default to `cursor: default`).
-  - `components/ui/button.tsx` has `cursor-pointer` in its base class.
-  - A clickable element that is not a `Button` adds it too.
-  - Disabled controls show `cursor-not-allowed` or no pointer events.
-- **shadcn guardrail:** running `shadcn add` again on button, input or select overwrites the local fixes. It brings back `rounded-4xl` and drops `cursor-pointer`. After any re-generation, check that controls use `rounded-lg` and that the button base class still has `cursor-pointer`.
+- **Cursor:** one rule in the base layer of `app/globals.css` gives every enabled control `cursor: pointer` (links, buttons, menu items, options, tabs, switches, checkboxes, radios) and every disabled one `cursor: not-allowed`. Components never set `cursor-default`; a utility class beats the base layer. `components/ui/button.tsx` also keeps `cursor-pointer` in its base class.
+- **shadcn guardrail:** running `shadcn add` again overwrites the local fixes. After any re-generation check:
+  - button, input, select: `rounded-lg`, not `rounded-4xl`; the button base class keeps `cursor-pointer` and the default variant hovers at `bg-primary/90`.
+  - dropdown-menu, select: no `cursor-default` on items.
+  - sidebar: the active item is `data-active:bg-sidebar-primary` with `text-sidebar-primary-foreground`, and `SidebarTrigger` takes a `label` from the messages.
 - **Navigation:** the sidebar and the phone tab bar show only pages that exist. Each item in `components/sidebar/navigation-items.tsx` has a `built` flag, set to `true` in the same change that adds its page.
+  - The active item is solid `sidebar-primary` with `aria-current="page"`; no stripe or second marker.
+  - Group labels are small uppercase text at normal letter spacing: at the same 12 to 14 px as the items, the case change is what tells a group name from a page name. No wide tracking.
+  - Rows are 44 px in the phone sheet and 36 px on desktop.
+  - On a phone, a header with the menu toggle and the mark sits above every page until the tab bar (F10) arrives.
 
 ## 10. Check before a screen is done
 1. One `h1` per page, and landmarks (`main`, `nav`).

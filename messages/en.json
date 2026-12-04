@@ -41,7 +41,8 @@
       "importantDates": "Important Dates",
       "calendar": "Calendar",
       "reports": "Reports"
-    }
+    },
+    "toggleSidebar": "Show or hide the menu"
   },
   "user": {
     "settings": "Settings",
@@ -62,11 +63,11 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "description": "Your household at a glance."
+    "description": "Coming soon: this month's net, your account balances and your latest spending, once expense logging is added."
   },
   "settings": {
     "title": "Settings",
-    "description": "Manage your profile and preferences."
+    "description": "Coming soon: your profile, language and alerts. The Admin will manage members here too."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in again.",
@@ -78,6 +79,15 @@
     "RATE_MISSING": "No exchange rate is stored for this currency yet.",
     "LOCKED": "This account is locked.",
     "STORAGE": "Something went wrong while saving or loading. Please try again."
+  },
+  "states": {
+    "loading": "Loading this page",
+    "errorTitle": "This page could not load",
+    "errorBody": "Check your connection and try again. If it keeps happening, tell the Admin.",
+    "retry": "Try again",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This page does not exist or was removed.",
+    "home": "Go to the dashboard"
   },
   "notFound": {
     "title": "Page not found",

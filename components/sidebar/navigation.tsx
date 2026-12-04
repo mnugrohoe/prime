@@ -11,7 +11,6 @@ import {
 import Link from "next/link";
 import { Separator } from "../ui/separator";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { localizePath, stripLocale, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { navigations } from "./navigation-items";
@@ -29,6 +28,7 @@ export function Navigation({
     return (
       <Fragment key={nav.key}>
         <SidebarGroup>
+          {/* uppercase sets group names apart from the items below at the same size (DESIGN.md §9) */}
           <SidebarGroupLabel className="uppercase">
             {messages.groups[nav.key]}
           </SidebarGroupLabel>
@@ -42,12 +42,15 @@ export function Navigation({
                   <SidebarMenuItem key={item.key}>
                     <SidebarMenuButton
                       tooltip={title}
-                      className={cn(
-                        "data-[active=true]:bg-sidebar-active data-[active=true]:text-sidebar-active-foreground relative overflow-hidden",
-                        active &&
-                          "bg-sidebar-primary/20 text-sidebar-primary before:absolute before:inset-0 before:rounded-lg before:bg-sidebar-primary before:content-[''] before:h-[50%] before:w-1 before:left-0 before:my-auto hover:bg-sidebar-primary/20 hover:text-sidebar-primary",
-                      )}
-                      render={<Link href={localizePath(locale, item.url)} />}
+                      isActive={active}
+                      // 44 px rows in the phone sheet (DESIGN.md §5); desktop keeps the compact 36 px
+                      className="max-md:h-11"
+                      render={
+                        <Link
+                          href={localizePath(locale, item.url)}
+                          aria-current={active ? "page" : undefined}
+                        />
+                      }
                     >
                       {item.icon}
                       <span>{title}</span>

@@ -59,14 +59,17 @@ export function NavUser({
   if (!user) {
     return (
       <SidebarMenu>
-        <SidebarMenuItem
-          aria-label={messages.loading}
-          className="flex items-center gap-2 px-1 py-2.5"
-        >
-          <Skeleton className="size-8 shrink-0 rounded-full group-data-[state=collapsed]:size-6" />
-          <div className="grid flex-1 gap-1.5 group-data-[state=collapsed]:hidden">
-            <Skeleton className="h-3 w-24" />
-            <Skeleton className="h-2.5 w-14" />
+        <SidebarMenuItem>
+          <div
+            role="status"
+            aria-label={messages.loading}
+            className="flex items-center gap-2 px-1 py-2.5"
+          >
+            <Skeleton className="size-8 shrink-0 rounded-full group-data-[state=collapsed]:size-6" />
+            <div className="grid flex-1 gap-1.5 group-data-[state=collapsed]:hidden">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-2.5 w-14" />
+            </div>
           </div>
         </SidebarMenuItem>
       </SidebarMenu>
@@ -106,7 +109,7 @@ export function NavUser({
             <DropdownMenuGroup>
               <DropdownMenuItem
                 render={<Link href={localizePath(locale, "/settings")} />}
-                className="cursor-pointer"
+                className="max-md:min-h-11"
               >
                 <Settings2Icon /> {messages.settings}
               </DropdownMenuItem>
@@ -115,7 +118,7 @@ export function NavUser({
                 onCheckedChange={(checked) =>
                   setTheme(checked ? "dark" : "light")
                 }
-                className="cursor-pointer"
+                className="max-md:min-h-11"
                 hideIndicator
               >
                 {isDark ? (
@@ -135,7 +138,7 @@ export function NavUser({
             <DropdownMenuGroup>
               <DropdownMenuItem
                 variant="destructive"
-                className="cursor-pointer"
+                className="max-md:min-h-11"
                 onClick={() => logoutForm.current?.requestSubmit()}
               >
                 <LogOutIcon /> {messages.logOut}
