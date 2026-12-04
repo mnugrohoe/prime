@@ -46,7 +46,7 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
 - Supabase also holds a nightly **structured-table mirror** of the clean schema (Q23). Supabase-only data has no automatic export. A **manual download button in Settings** exports the non-secret data (Q51 d).
 - Cache: always fresh after a write, short cache for plain reading. Server prefetch and hydrate with TanStack Query (Q21). TanStack Table for lists.
 - **Automated tests are deferred** until the core app is built and running (Q38, changes Q22). Rules stay pure so tests are cheap to add later.
-- i18n: the default language has no URL prefix, other languages use a prefix such as `/id/...` (Q20). Built-in Next.js dictionaries with the root layout under `[locale]`, no i18n library (Q77 🟡).
+- i18n: the default language has no URL prefix, other languages use a prefix such as `/id/...` (Q20). Built-in Next.js dictionaries with the root layout under `[locale]`, no i18n library (Q77).
 - Environments follow need. Domain is the default Vercel Hobby domain. Monitoring may use Sentry free tier plus a "last run" status in Settings. PWA is standard. No full CSV export. PDF is generated on the server from a dedicated template.
 
 ### Architecture
@@ -116,8 +116,15 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
   - Receivers: per user in Supabase user settings with `email` and `receive_email` (opt-in). Members without an email, or who opt out, are skipped.
   - Sender: a dedicated Gmail account. The **App Password stays in a server environment variable**. The sender address, display name and notification toggles are configurable in Admin App Settings (Q52).
 
+### Shared to-do list (R2, Q81, Q82)
+- A shared household to-do list in its own `todo` tab, mirrored nightly like the other tabs. Fields: `title`, optional `notes`, `assignee` (the person enum), optional `due_date`, `status` (`OPEN`, `DONE`), `completed_at`, plus `app_id` and `updated_at`.
+- A simple list with filters All, Mine, Open and Done, a quick-add line and one-tap completion. Named "To-do" in the app, separate from the maintenance Tasks screen.
+- Optional instant Web Push to the assignee when a to-do is assigned or completed, with a per-user toggle and generic lock-screen text. To-dos are not in the daily digest in v1.
+
 ### Authentication
 - Standard credential login, 30-day session. Passkey and fingerprint app lock come **after R2**.
+- A `session_version` on each user is carried in the session. Raising it (password reset, Admin lock, Admin "End sessions") signs that user out everywhere, for example after a lost phone (Q78).
+- In Foundation an unlock request reaches Admin by email only. The push is added in R2 (Q79).
 - Password reset is email-based through Gmail SMTP with an App Password (Q6, Q7). Lock after repeated failed logins, with a "request unlock" page that notifies Admin.
 - `admin` is a separate technical login, excluded from the Person list. The owner uses a normal family login (`Suami`) (Q41).
 
@@ -135,7 +142,7 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
 |---|---|
 | Foundation | Login, Admin and members, 30-day session, Gmail SMTP password reset, lockout and unlock request, shell with bottom tab bar, PWA, i18n skeleton, new spreadsheet file (owner) and one-time migration script |
 | R1 | Expense logging first: accounts, categories, transactions (list, filters, form with calculator, `GroupID` transfers and splits, opening balance and adjustment rows), exchange rate job |
-| R2 | Recurring and debts, "Pay Tagihan", reminder rows, midnight and lunch jobs, daily digest, inbox, email types, instant notice |
+| R2 | Recurring and debts, "Pay Tagihan", reminder rows, midnight and lunch jobs, daily digest, inbox, email types, instant notice, **shared to-do list** |
 | After R2 | Passkey and fingerprint app lock |
 | R3 | Assets, maintenance rules and log, vendors, Tasks, service cost to expense, **fuel log with fuel types** |
 | R4 | Important dates, calendar view, budget and reports (including wealth history, Q60), PDF export |
@@ -194,7 +201,7 @@ Last answers merged (Q72 to Q76):
 | 13 | [INTEGRATIONS](13-INTEGRATIONS.md) | External services, limits, failure behavior |
 | 14 | [TESTING & QA](14-TESTING-QA.md) | Deferred test plan and manual checks |
 | 15 | [DEBUGGING](15-DEBUGGING.md) | Known pitfalls and recovery |
-| 16 | [Q&A LOG](16-QA-LOG.md) | Every question (A1 to P12, Q1 to Q77) with its answer and status |
+| 16 | [Q&A LOG](16-QA-LOG.md) | Every question (A1 to P12, Q1 to Q82) with its answer and status |
 | 17 | [V1 PLAN](17-V1-PLAN.md) | Ordered build steps from Foundation to R4, blockers to settle first |
 
 ---
@@ -212,3 +219,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-04: Template cleanup done. Root layout moved to `app/[locale]`, built-in dictionaries for i18n, `sonner` and `dnd-kit` removed (Q77 🟡, proposals applied at "start"). [3 ARCHITECTURE](03-ARCHITECTURE.md) sections 2, 7 and 8 updated.
 - 2026-12-04: Added [17 V1 PLAN](17-V1-PLAN.md): session-sized steps for Foundation to R4, and ten blockers (B1 to B10) to settle before their steps.
 - 2026-12-04: Next.js upgraded from 16.4.3 to 16.5.0 for the advisories on 16.4.4 and older (two of them are cache leaks across root params, which the `[locale]` routing uses). The `agentFeedback` block in `AGENTS.md` is committed.
+- 2026-12-04: Q77 confirmed. Q78 to Q82 merged: `session_version` on users, unlock request by email only in Foundation, nightly mirror on the R1 checklist, and a shared household to-do list in R2 (`todo` tab). Updated [2 DESIGN](02-DESIGN.md), [3 ARCHITECTURE](03-ARCHITECTURE.md), [4 DATABASE](04-DATABASE.md), [5 API](05-API.md), [8 IMPLEMENTATION](08-IMPLEMENTATION.md), [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md), [11 AUTH & SECURITY](11-AUTH-SECURITY.md) and [17 V1 PLAN](17-V1-PLAN.md).

@@ -311,7 +311,17 @@ The owner also asked in this round for the Seruma and Drivvo benchmarks and for 
 | Q74 | Link column names | `<target>_app_id`, with a helper `<target>_name` or `<target>_readable_id` | ✅ |
 | Q75 | Instant notice text and release | Generic "A new transaction was added". Ships in R2 | ✅ |
 | Q76 | Person as enum or tab | A fixed enum in the app | ✅ |
-| Q77 | i18n setup and root layout | Root layout moves to `app/[locale]/layout.tsx` and the locale is read with `next/root-params`. Built-in dictionaries from the Next.js guide, no i18n library. Nav labels go through `messages/en.json` now. gsheet-orm (branch `claude`) is installed with the first model. Applied as proposals when "start" came without answers; the owner can still change them | 🟡 |
+| Q77 | i18n setup and root layout | Root layout moves to `app/[locale]/layout.tsx` and the locale is read with `next/root-params`. Built-in dictionaries from the Next.js guide, no i18n library. Nav labels go through `messages/en.json` now. gsheet-orm (branch `claude`) is installed with the first model. Applied as proposals at "start", confirmed by the owner on 2026-12-04 | ✅ |
+
+## Round 8 (Q78 to Q82), answered 2026-12-04
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q78 | `session_version` to end sessions on a lost phone (B2) | Yes. Integer column on the Supabase user, default 1, copied into the session token. Raising it ends every older session: password reset, Admin lock, Admin "end sessions" | ✅ |
+| Q79 | Unlock request push in Foundation (B4) | Foundation sends the unlock request to Admin by email only. Web Push for it is added in R2 | ✅ |
+| Q80 | Nightly mirror on the checklist (B5) | Yes. Generic mirror step in R1 (step R1.2), each tab added as its feature ships | ✅ |
+| Q81 | Shared household to-do list | Yes, in R2. `todo` tab in Sheets (mirrored nightly) with `title`, `notes`, `assignee` (person enum), `due_date`, `status` (`OPEN`, `DONE`), `completed_at`. Filterable list (All, Mine, Open, Done), quick-add, one-tap complete, optional instant push to the assignee when a to-do is assigned or completed | ✅ |
+| Q82 | To-do details | Route `/todo`, feature `todos`, label "To-do" so it is not confused with the maintenance Tasks screen. "Mine" = assignee is my person or `Bersama`. Push goes to the logins of the assignee (`Bersama` = every member), never to the member who made the change, only with the per-user `todo_push` toggle on; generic lock-screen text as in Q75. Hard delete after a confirmation. To-dos do not go into the daily digest in v1 | 🟡 |
 
 ---
 

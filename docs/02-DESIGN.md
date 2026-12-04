@@ -74,7 +74,7 @@ Phone: bottom tab bar with 5 tabs. Desktop: the current sidebar. There is no glo
 - Transactions: list and form.
 - Bills: recurring and debts (R2).
 - Assets: assets, maintenance, tasks, fuel (R3), shown as a segmented control.
-- More: Accounts, Budget, Debts, Reports, Calendar, Important Dates, Notifications, Settings.
+- More: Accounts, Budget, Debts, To-do, Reports, Calendar, Important Dates, Notifications, Settings.
 
 ### 3.2 Login and recovery (Foundation)
 ```
@@ -265,8 +265,21 @@ Alerts
  Receive email       (on/off)
  Push on this phone  (on/off)
  Instant notice when others add a transaction (on/off)   (Q71)
+ To-do assigned to me or completed (on/off)              (Q82)
 ```
 Lock screen text of the instant notice: "A new transaction was added" (Q75).
+
+### 3.12b To-do (R2, Q81) 🟡
+```
+To-do                      [All] [Mine] [Open] [Done]
+ [ + Add a to-do...                    ] [Suami v] [Add]
+ ( ) Buy gas refill          Suami   06/12
+ ( ) Pay school trip         Bersama
+ (x) Fix bathroom tap        Istri   done 03/12
+```
+- Quick-add: type a title, pick the assignee (default: my person), press Add. Notes and due date are in the edit sheet.
+- One tap on the circle completes or reopens a to-do. Overdue due dates are shown in red.
+- Named "To-do" so it is not confused with the maintenance **Tasks** screen (Q26).
 
 ### 3.13 Assets and Tasks (R3) 🟡
 ```

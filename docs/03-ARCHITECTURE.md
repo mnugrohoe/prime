@@ -45,6 +45,7 @@ app/
     (app)/maintenance/page.tsx        -> features/maintenance
     (app)/tasks/page.tsx              -> features/tasks
     (app)/important-dates/page.tsx    -> features/important-dates
+    (app)/todo/page.tsx               -> features/todos
     (app)/calendar/page.tsx           -> features/calendar
     (app)/reports/page.tsx            -> features/reports
     (app)/settings/page.tsx           -> features/settings
@@ -59,7 +60,7 @@ features/
   auth/  users/  dashboard/  transactions/  accounts/  categories/
   budgets/  recurring/  debts/  analytics-accounts/  reports/
   assets/  maintenance/  tasks/  vendors/  important-dates/  calendar/
-  reminders/  exchange-rates/  backup/  settings/  fuel/
+  reminders/  exchange-rates/  backup/  settings/  fuel/  todos/
 
 lib/         db.ts (Sheets), supabase.ts, session helpers, date and currency utils,
              i18n/ (config.ts: locales and path helpers, dictionaries.ts: server getters, messages.ts: type)
@@ -99,7 +100,7 @@ Result shape of every action: `{ ok: true, data }` or `{ ok: false, error: { cod
 ## 5. Data placement, sync and mirror
 | Entity | Where | Why |
 |---|---|---|
-| Transaction, Account, Category, CategoryKeyword, ExchangeRate, Budget, Recurring, Debt, AnalyticsAccount, Asset, MaintenanceRule, MaintenanceLog, FuelType, FuelLog, Vendor, ImportantDate | Google Sheets (new file, clean schema, formulas allowed) | Domain data family members may read and edit |
+| Transaction, Account, Category, CategoryKeyword, ExchangeRate, Budget, Recurring, Debt, AnalyticsAccount, Asset, MaintenanceRule, MaintenanceLog, FuelType, FuelLog, Vendor, ImportantDate, Todo | Google Sheets (new file, clean schema, formulas allowed) | Domain data family members may read and edit |
 | Users, password hashes, reset tokens, unlock requests, push subscriptions | Supabase | Family members can open the spreadsheet |
 | Reminders, per-user read state, job runs, notification log, app settings | Supabase | Written by jobs and per user |
 | Nightly mirror of all Sheets data | Supabase structured tables | One-way backup |
@@ -139,7 +140,7 @@ Done:
 ## 7. Cross-cutting decisions
 - **Cache (Q P5 c).** After a write the affected data is always fresh: the action invalidates the entity's cache tag and the library's short read cache. Plain reads may be a few seconds old. Another process or a hand edit in the sheet shows after that short delay.
 - **Client data (Q21).** The server screen prefetches data and hands it to TanStack Query on the client (hydrate). An action success invalidates the matching query.
-- **Session (Q P4).** A signed cookie holds the session for 30 days. It contains the user id, role, person, timezone and locale, never a password. See [11 AUTH & SECURITY](11-AUTH-SECURITY.md).
+- **Session (Q P4).** A signed cookie holds the session for 30 days. It contains the user id, role, person, timezone, locale and `session_version`, never a password. A raised `session_version` in Supabase ends older sessions (Q78). See [11 AUTH & SECURITY](11-AUTH-SECURITY.md).
 - **i18n (Q20, Q77).** English is the default and has no URL prefix. Other languages use a prefix such as `/id/...`. Every route lives under a `[locale]` segment, and the auth proxy and the i18n proxy must work together.
   - The root layout is `app/[locale]/layout.tsx`, so `locale` is a root parameter read with `next/root-params` in any server component. `generateStaticParams` lists the locales (Cache Components needs it). Unmatched URLs use `app/global-not-found.tsx`.
   - `proxy.ts` rewrites `/x` to `/en/x` internally and redirects a typed `/en/x` to `/x`. A prefixed non-default locale passes through.

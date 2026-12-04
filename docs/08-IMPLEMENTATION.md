@@ -17,7 +17,7 @@ Rule: finish a release before starting the next. The release order is fixed (Q27
 - [x] Clean the template: remove demo pages and files, move to the `features/` layout, add the `[locale]` routing, fix the sidebar user and the toast leftovers.
 - [ ] Supabase tables for users and settings. First Admin created by a script.
 - [ ] Credential login, 30-day session, route protection.
-- [ ] Lockout, unlock request, email password reset through Gmail SMTP.
+- [ ] Lockout, unlock request (email to Admin only, push in R2, Q79), email password reset through Gmail SMTP, `session_version` (Q78).
 - [ ] Members screen (Admin) and Settings (profile, alerts).
 - [ ] App shell: bottom tab bar on phone, sidebar on desktop.
 - [ ] PWA: manifest, PNG icons, install guide.
@@ -27,6 +27,7 @@ Rule: finish a release before starting the next. The release order is fixed (Q27
 
 ## R1: expense logging (about 12 sessions) 🟡
 - [ ] Exchange rate job (midnight) and the rate tab.
+- [ ] Nightly Supabase mirror job (R1.2, Q80): a generic step in the midnight job, each tab added as its feature ships.
 - [ ] Accounts: list, balances, form, reconcile, opening balance.
 - [ ] Categories, keywords, most-used suggestions.
 - [ ] Transactions: list with filters and density toggle, form with calculator, transfers (same and two currencies), splits.
@@ -39,6 +40,8 @@ Rule: finish a release before starting the next. The release order is fixed (Q27
 - [ ] Reminder rows, midnight job steps, lunch digest, push, the email types, inbox and "see all".
 - [ ] Instant notice on transaction save (Q71).
 - [ ] Dashboard "Today" block.
+- [ ] Shared household to-do list (Q81): `todo` tab, list with All, Mine, Open, Done, quick-add, one-tap complete, to-do push to the assignee.
+- [ ] Unlock request push to Admin (Q79).
 - Done when: all R2 criteria in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) pass.
 
 ## After R2: app lock (about 3 sessions) 🟡

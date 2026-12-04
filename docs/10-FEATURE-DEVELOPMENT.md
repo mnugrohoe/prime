@@ -34,7 +34,7 @@ Numbers marked with a star are defaults I chose. Confirm or change them.
 ### 3.1 Foundation
 1. A user logs in with username and password. A wrong password shows a generic error (not which part was wrong).
 2. After 5 failed attempts in a row (★) the account is locked. The counter resets on a successful login.
-3. A locked user can tap "Request unlock". Admin receives an email and a push, and unlocks from Settings, Users.
+3. A locked user can tap "Request unlock". Admin receives an email (the push is added in R2, Q79), and unlocks from Settings, Users.
 4. A signed-in session lasts 30 days. Without a session, any page redirects to login. With a session, `/login` redirects to the dashboard.
 5. "Forgot password?" sends a one-time link by email, valid for 60 minutes (★). A new password needs at least 8 characters (★). A used or expired link is refused.
 6. Only Admin can add, lock, unlock or change the role of a user. A normal member cannot open the Users screen or call its actions.
@@ -44,6 +44,7 @@ Numbers marked with a star are defaults I chose. Confirm or change them.
 10. Email and push are optional per user. A user with no email or `receive_email` off never gets email.
 11. Settings shows the last run of each scheduled job (success or failure).
 12. A manual button in Settings (Admin only) downloads the non-secret Supabase data.
+13. A password reset, an Admin lock or the Admin "End sessions" action signs the user out on every device at their next page load or action (Q78).
 
 ### 3.2 R1: accounts, categories, transactions
 1. **Add an expense.** Required: date, account, category, amount above 0. The currency follows the account. The type follows the category. The amount is stored positive.
@@ -79,6 +80,9 @@ Numbers marked with a star are defaults I chose. Confirm or change them.
 9. **Instant notice (Q71).** After a member saves a transaction, other members with "instant notice" on get a push within a minute that says only "A new transaction was added" (Q75). The member who saved gets none. A failed push never stops or slows the save and is logged.
 10. **Inbox.** Grouped as Overdue, Today, This week, with a "see all" page. The dashboard shows a Today block.
 11. **Expired push.** A subscription the push service rejects is removed and logged.
+12. **Unlock push.** An unlock request also sends Admin a push (Q79).
+13. **To-do list (Q81).** Any member adds a to-do with a title and an assignee in one line, and can add notes and a due date. The list filters All, Mine (my person or `Bersama`), Open and Done. One tap completes a to-do and sets `completed_at`. Reopening clears it. Delete asks for a confirmation.
+14. **To-do push (Q82).** Creating a to-do, changing its assignee, or completing it sends a push to the assignee's logins (`Bersama`: every member) who have `todo_push` on, never to the member who made the change. The lock screen text is generic. A failed push never blocks the save.
 
 ### 3.4 R3: assets, maintenance, fuel 🟡
 1. **Assets.** Add, edit, change status (`ACTIVE`, `SOLD`, `DISPOSED`). A purchase can link to its transaction by `transaction_app_id`, and the sheet shows its `readable_id`.

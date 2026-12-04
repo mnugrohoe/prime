@@ -1,7 +1,7 @@
 # 11. AUTHENTICATION & SECURITY
 
 **Status:** DRAFT.
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-04
 **Related:** [1 PRD](01-PRD.md) · [4 DATABASE](04-DATABASE.md) · [5 API](05-API.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md)
 
 ---
@@ -16,13 +16,13 @@
 - Passwords are hashed with a slow hash (bcrypt) and never logged.
 
 ## 3. Login and session ✅
-- Username and password. A signed cookie holds a 30-day session with the user id, role, person, timezone and locale, never a password (Q P4 a).
+- Username and password. A signed cookie holds a 30-day session with the user id, role, person, timezone, locale and `session_version`, never a password (Q P4 a, Q78).
 - No session means a redirect to login. A session on `/login` redirects to the dashboard.
 - Passkey or fingerprint app lock comes after R2 (Q8 b).
 
 ## 4. Lockout and unlock ✅ (numbers 🟡)
 - After 5 failed logins in a row (🟡 default) the account is locked. A successful login resets the counter.
-- A locked user opens "Request unlock". Admin gets an email and a push, and unlocks the account in the Members screen.
+- A locked user opens "Request unlock". Admin gets an email (Foundation) and, from R2, a push too (Q79), and unlocks the account in the Members screen.
 - Admin is a normal account with the same rules and the same recovery flow (Q6).
 
 ## 5. Password reset ✅
@@ -30,8 +30,10 @@
 - Members without an email use the Admin reset ("send reset" or set a new password).
 - The reset screen never says whether an email exists.
 
-## 6. Lost or stolen phone 🟡
-A signed cookie cannot be cancelled until it expires. Proposal: store a `session_version` on each user and compare it on each page load (one small read). A password reset or an Admin lock raises the version and ends old sessions. Without this, a lost phone stays signed in for up to 30 days. Not yet confirmed with the owner.
+## 6. Lost or stolen phone ✅ (Q78)
+A signed cookie cannot be cancelled until it expires, so each user has a `session_version` (integer, default 1) in Supabase, and the session token carries the value it was issued with. Every session check compares the two (one small read, cached for the request). If the user's value is higher, the session is ended and the user goes to login.
+
+The version is raised by a password reset (self or Admin), an Admin lock, and the Admin action "End sessions" on a member (for a lost phone).
 
 ## 7. Secrets and exposure
 - Server-only variables: Supabase service key, Gmail App Password, AI keys, VAPID private key, `CRON_SECRET`, `AUTH_SECRET`.
@@ -41,5 +43,4 @@ A signed cookie cannot be cancelled until it expires. Proposal: store a `session
 - Gmail SMTP sends from a dedicated account. Do not use a personal inbox.
 
 ## 8. Not decided yet
-- Whether `session_version` is wanted (section 6).
 - Rate limiting of login requests beyond the lockout counter.

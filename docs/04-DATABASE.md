@@ -250,16 +250,29 @@ KM per liter is computed in the app between two full-tank entries.
 
 Sample: `D01 | Istri birthday | BIRTHDAY | 14/02/1990 | YEARLY | 1 | | 7,1 | u-istri,u-suami | | | TRUE`
 
+**todo** (R2, Q81, Q82)
+| Column | Type | Required | Formula | Rule |
+|---|---|---|---|---|
+| app_id | text | yes | | UUID v7 |
+| title | text | yes | | short task text |
+| notes | text | | | optional |
+| assignee | text | yes | | `Suami`, `Istri`, `Bersama`, `Kids` (the person enum, Q76). Default: the person of the login that adds it, `Bersama` for admin |
+| due_date | date | | | optional calendar date |
+| status | text | yes | | `OPEN` or `DONE` |
+| completed_at | datetime | | | set by the app when the status becomes `DONE`, cleared when it is reopened |
+
+Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/12/2026 09:12`
+
 ## 4. Supabase tables 🟡
 | Table | Columns |
 |---|---|
-| users | `id` (uuid), `username` (unique), `display_name`, `password_hash`, `role` (`ADMIN`, `MEMBER`), `person` (`Suami`, `Istri`, `Kids`, null for admin), `email`, `receive_email` (opt-in), `receive_push`, `instant_push` (Q71), `timezone`, `locale`, `failed_attempts`, `locked_at`, `created_at`, `last_login_at` |
+| users | `id` (uuid), `username` (unique), `display_name`, `password_hash`, `role` (`ADMIN`, `MEMBER`), `person` (`Suami`, `Istri`, `Kids`, null for admin), `email`, `receive_email` (opt-in), `receive_push`, `instant_push` (Q71), `todo_push` (Q82, default on), `timezone`, `locale`, `failed_attempts`, `locked_at`, `session_version` (integer, default 1, Q78), `created_at`, `last_login_at` |
 | password_reset_tokens | `id`, `user_id`, `token_hash`, `expires_at`, `used_at` |
 | unlock_requests | `id`, `user_id`, `created_at`, `handled_by`, `handled_at` |
 | push_subscriptions | `id`, `user_id`, `endpoint`, `p256dh`, `auth`, `user_agent`, `created_at` |
 | reminders | `id`, `source_type` (`RECURRING`, `MAINTENANCE`, `IMPORTANT_DATE`), `source_id`, `due_date`, `title`, `status` (`PENDING`, `DONE`, `SKIPPED`), `done_by`, `done_at`, `created_at`. Unique on `source_type` + `source_id` + `due_date` so a job can run twice safely |
 | reminder_reads | `reminder_id`, `user_id`, `read_at` |
-| notification_log | `id`, `user_id`, `channel` (`PUSH`, `EMAIL`), `kind` (`DIGEST`, `INSTANT`, `RESET`, `UNLOCK`, `OVERDUE`, `DATE`), `sent_at`, `status`, `error` |
+| notification_log | `id`, `user_id`, `channel` (`PUSH`, `EMAIL`), `kind` (`DIGEST`, `INSTANT`, `TODO`, `RESET`, `UNLOCK`, `OVERDUE`, `DATE`), `sent_at`, `status`, `error` |
 | job_runs | `id`, `job` (`MIDNIGHT`, `LUNCH`), `started_at`, `finished_at`, `status`, `details`. Feeds the "last run" line in Settings |
 | app_settings | `key`, `value`: sender Gmail address and name, email on or off, AI provider list and on or off. Secrets (App Password, API keys) stay in environment variables (Q52) |
 | mirror_* | one table per Sheets tab with the same columns plus `synced_at`, primary key `app_id`. The midnight job replaces each table in one transaction, so rows deleted in Sheets disappear in the mirror |

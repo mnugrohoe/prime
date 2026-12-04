@@ -35,8 +35,8 @@
 | Feature | Actions and queries | Who |
 |---|---|---|
 | auth | `login`, `logout`, `requestPasswordReset(email)`, `resetPassword(token, newPassword)`, `requestUnlock(username)` | public (login and reset), member (logout) |
-| users | `listUsers`, `createUser`, `updateUser` (role, person, email, receive flags), `lockUser`, `unlockUser`, `sendPasswordReset(userId)` | Admin |
-| settings | `getProfile`, `updateProfile` (language, timezone, region format), `updateAlerts` (email, receive email, receive push, instant push), `registerPushSubscription`, `removePushSubscription` | member |
+| users | `listUsers`, `createUser`, `updateUser` (role, person, email, receive flags), `lockUser`, `unlockUser`, `sendPasswordReset(userId)`, `endSessions(userId)` (raises `session_version`, Q78) | Admin |
+| settings | `getProfile`, `updateProfile` (language, timezone, region format), `updateAlerts` (email, receive email, receive push, instant push, to-do push), `registerPushSubscription`, `removePushSubscription` | member |
 | settings (app) | `getAppSettings`, `updateAppSettings` (sender address and name, email on or off, AI provider list) | Admin |
 | settings (data) | `lastJobRuns` | member |
 
@@ -61,6 +61,7 @@ Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_t
 | recurring | `listRecurring`, `createRecurring`, `updateRecurring`, `deleteRecurring`, `listPeriods(recurringId, range)` (status computed), `prefillPayment(recurringId)` (returns a draft for the transaction form, writes nothing) |
 | debts | `listDebts`, `createDebt`, `updateDebt`, `deleteDebt` |
 | reminders | `listInbox`, `listAll`, `markDone(reminderId)`, `markRead(reminderId)` |
+| todos | `listTodos(filter)` (`ALL`, `MINE`, `OPEN`, `DONE`), `createTodo`, `updateTodo`, `setTodoStatus(todoId, status)` (sets or clears `completed_at`), `deleteTodo`. Create, a changed assignee, and completion send the to-do push after the response (Q81, Q82) |
 
 ### R3
 | Feature | Actions and queries |
