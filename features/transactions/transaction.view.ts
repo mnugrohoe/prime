@@ -23,6 +23,8 @@ export interface Lookups {
   /** Today in the user's time zone, `yyyy-MM-dd`. */
   today: string;
   format: NumberFormat;
+  /** Developer debug mode: forms show row ids. */
+  debug: boolean;
 }
 
 /** The list filters as the controls hold them. `month` is `yyyy-MM`, or "" for all time. */

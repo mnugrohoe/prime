@@ -4,10 +4,10 @@ import { supabase } from "@/lib/supabase";
 
 // Credentials stay in Supabase, never the spreadsheet (Q5); password_hash never leaves users and auth.
 
-export const roles = ["ADMIN", "MEMBER"] as const;
+export { roles, type Role } from "@/lib/roles";
+import type { Role } from "@/lib/roles";
 export const loginPersons = ["Suami", "Istri", "Kids"] as const;
 
-export type Role = (typeof roles)[number];
 export type LoginPerson = (typeof loginPersons)[number];
 
 /** The user as the app sees it. No password hash, no counters. */
@@ -22,6 +22,8 @@ export interface AppUser {
   locale: string;
   sessionVersion: number;
   locked: boolean;
+  /** Developer debug mode (migration 0007); stored for anyone, used for Developers only. */
+  debugMode: boolean;
 }
 
 /** Only for the login check. */
@@ -37,7 +39,7 @@ export const usernameSchema = z
   .regex(/^[a-z0-9._-]{3,32}$/);
 
 const columns =
-  "id, username, display_name, role, person, email, timezone, locale, session_version, locked_at";
+  "id, username, display_name, role, person, email, timezone, locale, session_version, locked_at, debug_mode";
 
 interface UserRow {
   id: string;
@@ -50,6 +52,7 @@ interface UserRow {
   locale: string;
   session_version: number;
   locked_at: string | null;
+  debug_mode: boolean;
 }
 
 function toAppUser(row: UserRow): AppUser {
@@ -64,6 +67,7 @@ function toAppUser(row: UserRow): AppUser {
     locale: row.locale,
     sessionVersion: row.session_version,
     locked: row.locked_at !== null,
+    debugMode: row.debug_mode,
   };
 }
 
@@ -229,4 +233,10 @@ export async function raiseSessionVersion(
     .select("id");
   if (error) throw error;
   return data && data.length > 0 ? next : null;
+}
+
+/** Turns a Developer's debug mode on or off. */
+export async function setDebugMode(id: string, on: boolean): Promise<void> {
+  const { error } = await supabase().from("users").update({ debug_mode: on }).eq("id", id);
+  if (error) throw error;
 }

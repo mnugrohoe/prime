@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar, type SidebarUser } from "@/components/sidebar";
 import { StatesProvider } from "@/components/states";
+import { DebugBar } from "@/components/debug-bar";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { localizePath } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
@@ -40,6 +41,9 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
           </StatesProvider>
         </main>
       </div>
+      <Suspense fallback={null}>
+        <DebugBar t={messages.settings.developer.bar} />
+      </Suspense>
     </SidebarProvider>
   );
 }
@@ -55,5 +59,5 @@ async function SessionSidebar({
     person: current.person ? labels.people[current.person] : "",
     role: labels.roles[current.role],
   };
-  return <AppSidebar {...props} user={user} isAdmin={current.role === "ADMIN"} />;
+  return <AppSidebar {...props} user={user} role={current.role} />;
 }

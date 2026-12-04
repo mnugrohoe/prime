@@ -5,6 +5,7 @@ export {
   findUserSettings,
   numberFormats,
   raiseSessionVersion,
+  setDebugMode,
   updateAlerts,
   updateProfile,
   type NumberFormat,

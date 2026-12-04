@@ -6,6 +6,7 @@ import { localizePath } from "@/lib/i18n/config";
 import { getLocale } from "@/lib/i18n/dictionaries";
 import { findUserById, type AppUser } from "@/features/users";
 import { sessionStillValid } from "./auth.rules";
+import { canAccess, type Access } from "@/lib/roles";
 
 // The real session check (the proxy only verifies the signature): one Supabase read per request.
 
@@ -17,6 +18,8 @@ export interface CurrentUser {
   person: AppUser["person"];
   timezone: string;
   locale: string;
+  /** True only for a Developer who turned debug mode on. */
+  debugMode: boolean;
 }
 
 /** Null for a missing, bad or expired token, a deleted or locked user, or a raised session_version (Q78). */
@@ -32,6 +35,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     person: user.person,
     timezone: user.timezone,
     locale: user.locale,
+    debugMode: user.role === "DEVELOPER" && user.debugMode,
   };
 });
 
@@ -47,9 +51,19 @@ export async function requireSession(): Promise<CurrentUser> {
   return user;
 }
 
-/** For Admin-only pages: members are sent to the dashboard. */
-export async function requireAdmin(): Promise<CurrentUser> {
+/** For pages and actions of a given access; anyone below it is sent to the dashboard. */
+export async function requireAccess(access: Access): Promise<CurrentUser> {
   const user = await requireSession();
-  if (user.role !== "ADMIN") redirect(localizePath(await getLocale(), "/dashboard"));
+  if (!canAccess(user.role, access)) redirect(localizePath(await getLocale(), "/dashboard"));
   return user;
+}
+
+/** For Admin pages: Admins and Developers. */
+export function requireAdmin(): Promise<CurrentUser> {
+  return requireAccess("admin");
+}
+
+/** For Developer pages: the design draft, Settings → Developer. */
+export function requireDeveloper(): Promise<CurrentUser> {
+  return requireAccess("developer");
 }

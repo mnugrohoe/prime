@@ -273,7 +273,7 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 ## 4. Supabase tables 🟡
 | Table | Columns |
 |---|---|
-| users | `id` (uuid), `username` (unique, lowercase `a-z 0-9 . _ -`, 3 to 32), `display_name`, `password_hash`, `role` (`ADMIN`, `MEMBER`), `person` (`Suami`, `Istri`, `Kids`, null for admin), `email`, `receive_email` (opt-in), `receive_push`, `instant_push` (Q71), `todo_push` (Q82, default on; `receive_push` and `instant_push` also default on, `receive_email` off), `timezone`, `locale`, `number_format` (`id` = 1.250.000,50 or `en` = 1,250,000.50, default `id`), `failed_attempts`, `locked_at`, `session_version` (integer, default 1, Q78), `created_at`, `last_login_at` |
+| users | `id` (uuid), `username` (unique, lowercase `a-z 0-9 . _ -`, 3 to 32), `display_name`, `password_hash`, `role` (`DEVELOPER`, `ADMIN`, `MEMBER`, migration 0007), `person` (`Suami`, `Istri`, `Kids`, null for an Admin or Developer), `debug_mode` (Developer only), `email`, `receive_email` (opt-in), `receive_push`, `instant_push` (Q71), `todo_push` (Q82, default on; `receive_push` and `instant_push` also default on, `receive_email` off), `timezone`, `locale`, `number_format` (`id` = 1.250.000,50 or `en` = 1,250,000.50, default `id`), `failed_attempts`, `locked_at`, `session_version` (integer, default 1, Q78), `created_at`, `last_login_at` |
 | password_reset_tokens | `id`, `user_id`, `token_hash`, `expires_at`, `used_at` |
 | unlock_requests | `id`, `user_id`, `created_at`, `handled_by`, `handled_at`. At most one open request (`handled_at` null) per user |
 | push_subscriptions | `id`, `user_id`, `endpoint`, `p256dh`, `auth`, `user_agent`, `created_at` |
@@ -282,7 +282,8 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 | webauthn_credentials | `id`, `user_id`, `credential_id` (unique), `public_key`, `counter`, `transports`, `device_name`, `created_at`, `last_used_at`. App lock passkeys (L1) |
 | schema_migrations | `name`, `applied_at`: written by `pnpm db:migrate` |
 | notification_log | `id`, `user_id`, `channel` (`PUSH`, `EMAIL`), `kind` (`DIGEST`, `INSTANT`, `TODO`, `RESET`, `UNLOCK`, `OVERDUE`, `DATE`), `sent_at`, `status`, `error` |
-| job_runs | `id`, `job` (`MIDNIGHT`, `LUNCH`), `started_at`, `finished_at`, `status`, `details`. Feeds the "last run" line in Settings |
+| job_runs | `id`, `job` (`MIDNIGHT`, `LUNCH`), `started_at`, `finished_at`, `status`, `details`. Feeds the "last run" line in Settings → Developer |
+| app_logs | `id`, `created_at`, `level` (`error`, `warn`, `info`), `context`, `message`. Server errors behind a `STORAGE` answer (`storageFailed`), shown in Settings → Developer. Context and error message only, never input values or personal data |
 | app_settings | `key`, `value`, `updated_at`, `updated_by`. Keys: `sheets` (the main spreadsheet id and the year spreadsheets `{spreadsheetId, years, label}`, Q98), `email_enabled`, `email_sender_address`, `email_sender_name`; later the AI provider list. Each key has a zod schema in `lib/app-settings.ts`. Secrets (App Password, service account key, API keys) stay in environment variables (Q52) |
 | mirror_* | one table per Sheets tab with the same columns plus `synced_at`, primary key `app_id`. The midnight job replaces each table in one transaction, so rows deleted in Sheets disappear in the mirror |
 

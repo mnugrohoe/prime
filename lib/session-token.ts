@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import { toRole, type Role } from "./roles";
 
 // No "server-only" import: proxy.ts uses this file outside the React server environment.
 
@@ -10,7 +11,7 @@ export const SESSION_MAX_AGE = SESSION_DAYS * 24 * 60 * 60; // seconds
 export interface SessionPayload {
   /** users.id */
   userId: string;
-  role: "ADMIN" | "MEMBER";
+  role: Role;
   /** Default Person of the login; null for an admin without one. */
   person: "Suami" | "Istri" | "Kids" | null;
   timezone: string;
@@ -49,7 +50,7 @@ export async function verifySessionToken(token: string | undefined): Promise<Ses
     if (typeof p.userId !== "string" || typeof p.sessionVersion !== "number") return null;
     return {
       userId: p.userId,
-      role: p.role === "ADMIN" ? "ADMIN" : "MEMBER",
+      role: toRole(p.role),
       person: p.person ?? null,
       timezone: p.timezone ?? "Asia/Jakarta",
       locale: p.locale ?? "en",

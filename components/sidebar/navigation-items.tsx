@@ -21,7 +21,9 @@ import {
   DatabaseIcon,
   TagsIcon,
   FolderKanbanIcon,
+  BugIcon,
 } from "lucide-react";
+import { canAccess, type Access, type Role } from "@/lib/roles";
 import type { Messages } from "@/lib/i18n/messages";
 import { settingsPath, settingsSections, type SettingsSection } from "@/lib/settings-sections";
 
@@ -34,8 +36,8 @@ export interface NavItem {
   icon: React.ReactNode;
   /** Shown only once the page exists; flip to true when its feature ships. */
   built: boolean;
-  /** Shown to Admins only; the page itself must check the role too. */
-  adminOnly?: boolean;
+  /** Who sees it (lib/roles.ts); member when absent. The page itself must check the role too. */
+  access?: Access;
 }
 
 export interface NavGroup {
@@ -93,10 +95,10 @@ const allNavigations: NavGroup[] = [
     items: [{ key: "reports", url: "/reports", icon: <ChartColumnIcon />, built: false }],
   },
   {
-    // the owner's Figma draft, viewable while the screens are built (DESIGN.md §0); Admins only (Q97)
+    // the owner's Figma draft, viewable while the screens are built (DESIGN.md §0); Developers only
     key: "experimental",
     items: [
-      { key: "designDraft", url: "/design/draft", icon: <PaletteIcon />, built: true, adminOnly: true },
+      { key: "designDraft", url: "/design/draft", icon: <PaletteIcon />, built: true, access: "developer" },
     ],
   },
 ];
@@ -107,6 +109,7 @@ const settingsIcons: Record<SettingsSection, React.ReactNode> = {
   security: <KeyRoundIcon />,
   categories: <TagsIcon />,
   analyticsAccounts: <FolderKanbanIcon />,
+  developer: <BugIcon />,
   spreadsheets: <SheetIcon />,
   emailSender: <MailIcon />,
   data: <DatabaseIcon />,
@@ -117,7 +120,7 @@ const settingsItem = (section: (typeof settingsSections)[number]): NavItem => ({
   url: settingsPath(section.key),
   icon: settingsIcons[section.key],
   built: true,
-  adminOnly: section.adminOnly,
+  access: section.access,
 });
 
 // Inside Settings the sidebar lists its pages instead of the app's, with a way back (owner request).
@@ -129,6 +132,7 @@ const settingsNavigations: NavGroup[] = [
   },
   { key: "settings", items: settingsSections.filter((s) => s.group === "account").map(settingsItem) },
   { key: "household", items: settingsSections.filter((s) => s.group === "household").map(settingsItem) },
+  { key: "developer", items: settingsSections.filter((s) => s.group === "developer").map(settingsItem) },
 ];
 
 /** True on a Settings page, where the sidebar shows the Settings menu. */
@@ -137,11 +141,11 @@ export function isSettingsRoute(route: string): boolean {
 }
 
 /** The groups and built pages this user may see on this route; empty groups are dropped. */
-export function visibleNavigations(isAdmin: boolean, route: string): NavGroup[] {
+export function visibleNavigations(role: Role, route: string): NavGroup[] {
   return (isSettingsRoute(route) ? settingsNavigations : allNavigations)
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => item.built && (isAdmin || !item.adminOnly)),
+      items: group.items.filter((item) => item.built && canAccess(role, item.access ?? "member")),
     }))
     .filter((group) => group.items.length > 0);
 }

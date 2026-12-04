@@ -7,12 +7,14 @@ import { writeAppSettings, sheetsSettingSchema, type SheetsSetting } from "@/lib
 import { sheetsClient } from "@/lib/db";
 import { clearSheetsSettingCache, sheetsProblems, spreadsheetIdFrom } from "@/lib/sheets-config";
 import { createSession, readSessionCookie } from "@/lib/session";
-import { requireAdmin, requireSession } from "@/features/auth";
+import { requireAdmin, requireDeveloper, requireSession } from "@/features/auth";
+import { clearLogs } from "@/lib/app-log";
 import {
   EmailTakenError,
   findPasswordHash,
   findUserById,
   raiseSessionVersion,
+  setDebugMode,
   updateAlerts,
   updateProfile,
 } from "@/features/users";
@@ -169,4 +171,28 @@ export async function saveSheets(_prev: SettingsState, formData: FormData): Prom
   }
   clearSheetsSettingCache();
   return ok(null);
+}
+
+/** Developer: debug mode on or off, for this Developer only. */
+export async function saveDebugMode(on: boolean): Promise<SettingsState> {
+  const developer = await requireDeveloper();
+  try {
+    await setDebugMode(developer.id, on);
+    revalidatePath("/", "layout");
+    return ok(null);
+  } catch (error) {
+    return storageFailed("settings.saveDebugMode", error);
+  }
+}
+
+/** Developer: empties the server error log. */
+export async function clearServerLogs(): Promise<SettingsState> {
+  await requireDeveloper();
+  try {
+    await clearLogs();
+    revalidatePath("/", "layout");
+    return ok(null);
+  } catch (error) {
+    return storageFailed("settings.clearServerLogs", error);
+  }
 }

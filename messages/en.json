@@ -36,7 +36,8 @@
       "experimental": "Experimental",
       "back": "Back",
       "settings": "Your account",
-      "household": "Household"
+      "household": "Household",
+      "developer": "Developer"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -58,9 +59,10 @@
       "security": "Sign-in and security",
       "spreadsheets": "Spreadsheets",
       "emailSender": "Email sender",
-      "data": "Data and jobs",
+      "data": "Data",
       "categories": "Categories",
-      "analyticsAccounts": "Analytics accounts"
+      "analyticsAccounts": "Analytics accounts",
+      "developer": "Developer tools"
     },
     "toggleSidebar": "Show or hide the menu"
   },
@@ -78,6 +80,7 @@
     "Kids": "Kids"
   },
   "roles": {
+    "DEVELOPER": "Developer",
     "ADMIN": "Admin",
     "MEMBER": "Member"
   },
@@ -181,7 +184,7 @@
       "addressNeeded": "Add the sender address to turn email on."
     },
     "data": {
-      "title": "Data and jobs",
+      "title": "Data",
       "description": "Supabase has no automatic backup on the free plan. Download a copy now and then.",
       "download": "Download data (JSON)",
       "downloadHint": "Users without passwords, settings, reminders, unlock requests and logs. Spreadsheet data stays in Google Sheets.",
@@ -205,6 +208,32 @@
     "analyticsAccounts": {
       "title": "Analytics accounts",
       "description": "Events and projects to tag transactions with, such as a trip or a renovation."
+    },
+    "developer": {
+      "title": "Developer tools",
+      "description": "For running Prime: debug mode, server errors and scheduled jobs. Only Developers see this page.",
+      "debug": "Debug mode",
+      "debugHint": "Shows a debug bar on every page and the ids of rows in forms. Only for you.",
+      "debugOn": "Debug mode is on",
+      "debugOff": "Debug mode is off",
+      "logs": "Server errors",
+      "logsHint": "The latest 100. Users only saw “Something went wrong”.",
+      "logsEmpty": "No server errors logged.",
+      "clearLogs": "Clear the log",
+      "logColumns": {
+        "time": "Time",
+        "context": "Where",
+        "message": "Error"
+      },
+      "bar": {
+        "label": "Debug",
+        "user": "User",
+        "role": "Role",
+        "session": "Session version",
+        "timezone": "Time zone",
+        "sheets": "Spreadsheets",
+        "rendered": "Rendered"
+      }
     }
   },
   "designDraft": {

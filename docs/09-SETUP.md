@@ -25,7 +25,7 @@
    - `0004_server_role_grants.sql`: table rights for the server role only; newer Supabase projects do not grant them by default.
    - `0005_login_lockout.sql`: `record_login_failure` (the lockout counter, callable by the server role only) and one open unlock request per user.
    - `0006_settings.sql`: the `sheets` app setting (which spreadsheets the app uses, set in Settings), `number_format` per user, `updated_by` on app settings.
-3. Create the first Admin: `pnpm create-admin` asks for a username, display name, optional email and a hidden password, and stores only a bcrypt hash. It refuses to run when an Admin already exists.
+3. Create the first Admin: `pnpm create-admin` asks for a username, display name, optional email and a hidden password, and stores only a bcrypt hash. It refuses to run when an Admin already exists. To give yourself the developer tools, run `pnpm set-role <username> DEVELOPER` and sign in again (`DEVELOPER` is above Admin, docs/11-AUTH-SECURITY.md §1).
 
 ## 4. Gmail sender (Q7, Q52)
 1. Create a dedicated Gmail account for notifications.
