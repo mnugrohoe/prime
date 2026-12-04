@@ -48,7 +48,7 @@ The owner's screen draft is the visual reference for page layouts: [Figma Make](
 | Emoji as icons (💸 📦 🔧) | Lucide icons | DS32, §6 |
 | Glass panels, large shadows, fade-up and slide animations | Flat cards, the library's own transitions | MOTION 1, antislop R-10 and R-19 |
 | A global "Quick Add" button and dialog | Adding happens inside the related screen | Q I2 |
-| Command palette (Ctrl+K) | Not in v1 | Not in the PRD; ask before adding |
+| Command palette (Ctrl+K) | In v1 (Q91); what it does and when, Q92 and Q93 | Owner decision |
 | Uppercase labels with wide letter spacing on fields and table headers | Sentence case; only the sidebar group names are uppercase, at normal spacing | §9, antislop R-06 |
 | Six colored KPI cards with sparklines and trend arrows | One large net number and quiet stat cards; a trend only from real data | DS8, antislop R-14 and R-17 |
 | Amounts in USD (`$12,500`), a currency switch in the top bar | `Rp 1.250.000`; account currency per account (Q30) | §7 |

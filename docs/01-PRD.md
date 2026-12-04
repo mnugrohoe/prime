@@ -157,7 +157,7 @@ Bank sync, SMS or e-statement import, WhatsApp reminders, native app, multiple h
 
 ## 6. Open questions
 
-None. Q1 to Q88 are answered and merged. New questions will be added here as they come up.
+❓ Q92 to Q97 (round 11 in [16 Q&A LOG](16-QA-LOG.md)): what the command palette does and when it ships, the desktop top bar, the month picker, where Categories and Vendors sit, and the design draft page after deploy. They block only the app shell work (F10) and the steps that add those pages.
 
 Last answers merged (Q72 to Q76):
 - **Link direction (Q72).** One-to-many links sit on the transaction (`debt_app_id`, `recurring_app_id`). `debt` may also store `initial_transaction_app_id` for the row that recorded the principal. One-to-one links stay on the child: `transaction_app_id` on `fuel_log`, `maintenance_log` and `asset`.
@@ -238,3 +238,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-04: F4 done (first Admin created by the owner). F6 lockout: 5 wrong passwords lock the account through `record_login_failure` (migration 0005, one statement, so parallel attempts count correctly), a correct password resets the count, and "Request unlock" under the login form stores one open request per account with the same answer for every name. The Admin email follows with the Gmail sender in F7. Updated [4 DATABASE](04-DATABASE.md), [5 API](05-API.md), [8 IMPLEMENTATION](08-IMPLEMENTATION.md), [9 SETUP](09-SETUP.md) and [11 AUTH & SECURITY](11-AUTH-SECURITY.md).
 - 2026-12-04: The owner's Figma Make draft is the visual reference for desktop layouts, copied to `design/figma-draft/` (excluded from type check and lint). [`DESIGN.md`](../DESIGN.md) §0 maps each draft page to its Prime screen and lists what is not taken: its palette (Prime keeps the Teal Ocean tokens), emoji, glass and animations, the global Quick Add (Q I2), the command palette, USD amounts. Pointers in [2 DESIGN](02-DESIGN.md), [6 AGENTS](06-AGENTS.md) and [8 IMPLEMENTATION](08-IMPLEMENTATION.md).
 - 2026-12-04: The Figma draft runs inside Prime at `/design/draft` (sidebar group "Experimental"), converted from Vite to a client component with its styles scoped to `.figma-draft` and its colors and dark mode taken from Prime. The active sidebar item now follows the draft: a light `sidebar-active` fill, teal text and a 3 px left stripe (new tokens in `app/globals.css`, [`DESIGN.md`](../DESIGN.md) §3 and §9).
+- 2026-12-04: Q91: the command palette (Ctrl+K) is in v1 (owner). Round 11 opened with Q92 to Q97, points the Figma draft raises that the plan had not decided.
