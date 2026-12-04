@@ -9,6 +9,7 @@ import {
   CarIcon,
   ChevronRightIcon,
   CopyIcon,
+  ListFilterIcon,
   MoreHorizontalIcon,
   PencilIcon,
   PlusIcon,
@@ -68,9 +69,10 @@ import { getColorByString } from "@/lib/utils/color";
 import { AreaChartSpecimen, BudgetMeter, CategoryChartSpecimen, IncomeExpenseChart, KpiTiles } from "./design-system-charts";
 import { designGroups, type DesignSection } from "./design-system.sections";
 
-// Every component Prime uses, grouped like the sidebar of this page (design-system.sections.ts).
-// Sample values only; no reads or writes. Text of the page is in messages "designSystem"; the
-// specimen labels reuse the app's own messages where a screen already has them.
+// Every component Prime uses, grouped like the contents list of this page (design-system.sections.ts).
+// Sample values only; no reads or writes. Every word shown is in messages "designSystem" or reuses the
+// app's own messages; component and file names stay as code. Controls that would act in a real
+// screen show the "Sample" toast instead (R-26).
 
 export interface ShowcaseText {
   t: Messages["designSystem"];
@@ -79,7 +81,10 @@ export interface ShowcaseText {
   types: Messages["transactionTypes"];
   tx: Messages["transactions"];
   states: Messages["states"];
+  nav: Messages["nav"]["items"];
 }
+
+type Demo = Messages["designSystem"]["demo"];
 
 export function DesignSystemShowcase({ text }: { text: ShowcaseText }) {
   const { t } = text;
@@ -97,6 +102,11 @@ export function DesignSystemShowcase({ text }: { text: ShowcaseText }) {
       ))}
     </div>
   );
+}
+
+/** What a specimen control does instead of its real action. */
+function sampleAction(text: ShowcaseText) {
+  return () => toast.add({ title: text.t.sampleAction, type: "info" });
 }
 
 function Section({ id, t, children }: { id: DesignSection; t: ShowcaseText["t"]; children: ReactNode }) {
@@ -138,7 +148,6 @@ const colorTokens = [
   ["expense", "background"],
   ["highlight", "foreground"],
   ["sidebar-active", "sidebar-active-foreground"],
-  ["border", "foreground"],
 ] as const;
 
 const chartTokens = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] as const;
@@ -156,14 +165,17 @@ const icons = [
   ["Trash2Icon", Trash2Icon],
 ] as const;
 
+const badgeVariants = ["default", "secondary", "outline", "destructive", "ghost", "link"] as const;
+
 function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
+  const d = text.t.demo;
   switch (id) {
     case "colors":
-      return <Colors />;
+      return <Colors text={text} />;
     case "typography":
-      return <Typography />;
+      return <Typography text={text} />;
     case "radius":
-      return <RadiusSpacing />;
+      return <RadiusSpacing d={d} />;
     case "icons":
       return (
         <Specimen name="lucide-react" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -175,28 +187,27 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
         </Specimen>
       );
     case "buttons":
-      return <Buttons common={text.common} />;
+      return <Buttons text={text} />;
     case "toggles":
-      return <Toggles tx={text.tx} />;
+      return <Toggles text={text} />;
     case "menus":
-      return <Menus common={text.common} />;
+      return <Menus text={text} />;
     case "inputs":
       return <Inputs text={text} />;
     case "selects":
       return <Selects text={text} />;
     case "amount":
-      return <Amounts common={text.common} />;
+      return <Amounts text={text} />;
     case "choices":
-      return <Choices />;
+      return <Choices d={d} />;
     case "badges":
       return (
         <Specimen name="Badge" file="components/ui/badge.tsx">
-          <Badge>Default</Badge>
-          <Badge variant="secondary">Secondary</Badge>
-          <Badge variant="outline">Outline</Badge>
-          <Badge variant="destructive">Destructive</Badge>
-          <Badge variant="ghost">Ghost</Badge>
-          <Badge variant="link">Link</Badge>
+          {badgeVariants.map((variant) => (
+            <Badge key={variant} variant={variant}>
+              {variant}
+            </Badge>
+          ))}
         </Specimen>
       );
     case "cards":
@@ -210,14 +221,14 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
     case "states":
       return <States text={text} />;
     case "tabs":
-      return <TabsSpecimen tx={text.tx} />;
+      return <TabsSpecimen text={text} />;
     case "breadcrumb":
       return (
-        <Specimen name="Breadcrumb / back link" file="components/ui/breadcrumb.tsx" className="flex-col items-start">
+        <Specimen name={d.specimens.breadcrumb} file="components/ui/breadcrumb.tsx" className="flex-col items-start">
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#breadcrumb">Accounts</BreadcrumbLink>
+                <BreadcrumbLink href="#breadcrumb">{text.nav.accounts}</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -226,7 +237,7 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
             </BreadcrumbList>
           </Breadcrumb>
           <a href="#breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeftIcon className="size-4" /> All accounts
+            <ArrowLeftIcon className="size-4" aria-hidden /> {d.allAccounts}
           </a>
         </Specimen>
       );
@@ -238,23 +249,23 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
       return (
         <Specimen name="toast.add" file="components/ui/toast.tsx">
           <Button variant="outline" onClick={() => toast.add({ title: text.tx.saved, type: "success" })}>
-            Success
+            {d.toastSuccess}
           </Button>
           <Button variant="outline" onClick={() => toast.add({ title: text.common.deleted, type: "info" })}>
-            Info
+            {d.toastInfo}
           </Button>
-          <Button variant="outline" onClick={() => toast.add({ title: "No exchange rate is stored for USD yet.", type: "warning" })}>
-            Warning
+          <Button variant="outline" onClick={() => toast.add({ title: d.warningMessage, type: "warning" })}>
+            {d.toastWarning}
           </Button>
-          <Button variant="outline" onClick={() => toast.add({ title: "Something went wrong while saving.", type: "error" })}>
-            Error
+          <Button variant="outline" onClick={() => toast.add({ title: d.errorMessage, type: "error" })}>
+            {d.toastError}
           </Button>
         </Specimen>
       );
     case "kpi":
       return (
-        <Specimen name="KPI tile" file="features/design-system/design-system-charts.tsx" className="block">
-          <KpiTiles sample={text.t.sample} />
+        <Specimen name={d.specimens.kpi} file="features/design-system/design-system-charts.tsx" className="block">
+          <KpiTiles t={text.t} />
         </Specimen>
       );
     case "barChart":
@@ -271,23 +282,26 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
       );
     case "categoryChart":
       return (
-        <Specimen name="ChartContainer + BarChart (horizontal)" file="components/ui/chart.tsx" className="block">
+        <Specimen name={d.specimens.horizontalBar} file="components/ui/chart.tsx" className="block">
           <CategoryChartSpecimen t={text.t} />
         </Specimen>
       );
     case "meter":
       return (
-        <Specimen name="Budget meter" className="block">
-          <BudgetMeter sample={text.t.sample} />
+        <Specimen name={d.specimens.meter} className="block">
+          <BudgetMeter t={text.t} />
         </Specimen>
       );
   }
 }
 
-function Colors() {
+function Colors({ text }: { text: ShowcaseText }) {
+  const { t } = text;
+  const d = t.demo;
   return (
     <>
-      <Specimen name="Semantic tokens" file="app/globals.css" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+      <p className="text-sm text-muted-foreground">{t.themeNote}</p>
+      <Specimen name={d.specimens.semanticTokens} file="app/globals.css" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {colorTokens.map(([bg, fg]) => (
           <div key={bg} className="flex flex-col overflow-hidden rounded-lg border">
             <div className="flex h-14 items-end px-2 pb-1 text-xs font-medium" style={{ background: `var(--${bg})`, color: `var(--${fg})` }}>
@@ -297,7 +311,21 @@ function Colors() {
           </div>
         ))}
       </Specimen>
-      <Specimen name="Chart series, in order" file="app/globals.css" className="grid grid-cols-5 gap-2">
+      <Specimen name={d.specimens.linesFocus} file="app/globals.css" className="grid grid-cols-3 gap-4">
+        <div className="flex flex-col gap-1">
+          <div className="h-10 rounded-lg border border-border" />
+          <code className="text-xs text-muted-foreground">border</code>
+        </div>
+        <div className="flex flex-col gap-1">
+          <div className="h-10 rounded-lg border border-input dark:bg-input/30" />
+          <code className="text-xs text-muted-foreground">input</code>
+        </div>
+        <div className="flex flex-col gap-1">
+          <div className="h-10 rounded-lg border border-ring ring-3 ring-ring/50" />
+          <code className="text-xs text-muted-foreground">ring · {d.focusRing}</code>
+        </div>
+      </Specimen>
+      <Specimen name={d.specimens.chartSeries} file="app/globals.css" className="grid grid-cols-5 gap-2">
         {chartTokens.map((token) => (
           <div key={token} className="flex flex-col gap-1">
             <div className="h-10 rounded-md" style={{ background: `var(--${token})` }} />
@@ -309,54 +337,36 @@ function Colors() {
   );
 }
 
-function Typography() {
+function Typography({ text }: { text: ShowcaseText }) {
+  const d = text.t.demo;
+  const rows = [
+    ["font-heading text-[28px] font-semibold tabular-nums md:text-[32px]", "Rp 5.180.000", `font-heading text-[28px] md:text-[32px] semibold · ${d.type.bigNumbers}`],
+    ["font-heading text-xl font-semibold", text.nav.transactions, `font-heading text-xl semibold · ${d.type.pageTitle}`],
+    ["font-heading text-lg font-semibold", text.t.groups.foundations, `font-heading text-lg semibold · ${d.type.groupTitle}`],
+    ["text-base font-semibold", text.nav.accounts, `text-base semibold · ${d.type.sectionTitle}`],
+    ["text-sm", d.type.bodySample, `text-sm · ${d.type.body}`],
+    ["text-xs text-muted-foreground", d.type.hintSample, `text-xs muted-foreground · ${d.type.hint}`],
+    ["font-mono text-xs", "0 · 5 jt · 10 jt", `font-mono text-xs · ${d.type.axis}`],
+  ] as const;
   return (
-    <Specimen name="Type scale" className="flex-col items-start gap-4">
-      <div className="flex flex-col gap-0.5">
-        <span className="font-heading text-[28px] font-semibold tabular-nums md:text-[32px]">Rp 5.180.000</span>
-        <code className="text-xs text-muted-foreground">font-heading text-[28px] md:text-[32px] semibold · big numbers</code>
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <span className="font-heading text-xl font-semibold">Transactions</span>
-        <code className="text-xs text-muted-foreground">font-heading text-xl semibold · page title (h1)</code>
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <span className="font-heading text-lg font-semibold">Foundations</span>
-        <code className="text-xs text-muted-foreground">font-heading text-lg semibold · group title</code>
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <span className="text-base font-semibold">Accounts</span>
-        <code className="text-xs text-muted-foreground">text-base semibold · section title</code>
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <span className="text-sm">You spent Rp 1.250.000 this week.</span>
-        <code className="text-xs text-muted-foreground">text-sm · body (14 px)</code>
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <span className="text-xs text-muted-foreground">Cannot change once the account has transactions.</span>
-        <code className="text-xs text-muted-foreground">text-xs muted-foreground · hints and captions</code>
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <span className="font-mono text-xs">0 · 5 jt · 10 jt</span>
-        <code className="text-xs text-muted-foreground">font-mono text-xs · chart axis labels only</code>
-      </div>
+    <Specimen name={d.specimens.typeScale} className="flex-col items-start gap-4">
+      {rows.map(([cls, sample, caption]) => (
+        <div key={caption} className="flex flex-col gap-0.5">
+          <span className={cls}>{sample}</span>
+          <code className="text-xs text-muted-foreground">{caption}</code>
+        </div>
+      ))}
     </Specimen>
   );
 }
 
-function RadiusSpacing() {
+function RadiusSpacing({ d }: { d: Demo }) {
   return (
-    <Specimen name="Radius and gaps" className="items-end gap-6">
-      {[
-        ["rounded-md", "rounded-md"],
-        ["rounded-lg", "rounded-lg"],
-        ["rounded-xl", "rounded-xl"],
-        ["rounded-2xl", "rounded-2xl"],
-        ["rounded-full", "rounded-full"],
-      ].map(([name, cls]) => (
-        <div key={name} className="flex flex-col items-center gap-1">
+    <Specimen name={d.specimens.radiusGaps} className="items-end gap-6">
+      {["rounded-md", "rounded-lg", "rounded-xl", "rounded-2xl", "rounded-full"].map((cls) => (
+        <div key={cls} className="flex flex-col items-center gap-1">
           <div className={`size-14 border-2 border-primary bg-secondary ${cls}`} />
-          <code className="text-xs text-muted-foreground">{name}</code>
+          <code className="text-xs text-muted-foreground">{cls}</code>
         </div>
       ))}
       <Separator orientation="vertical" className="h-16" />
@@ -374,29 +384,32 @@ function RadiusSpacing() {
   );
 }
 
-function Buttons({ common }: { common: Messages["common"] }) {
+function Buttons({ text }: { text: ShowcaseText }) {
+  const { common } = text;
+  const d = text.t.demo;
+  const sample = sampleAction(text);
   const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const;
   const sizes = ["xs", "sm", "default", "lg"] as const;
   return (
     <>
-      <Specimen name="Button variants" file="components/ui/button.tsx">
+      <Specimen name={d.specimens.buttonVariants} file="components/ui/button.tsx">
         {variants.map((variant) => (
-          <Button key={variant} variant={variant}>
+          <Button key={variant} variant={variant} onClick={sample}>
             {variant === "destructive" ? <Trash2Icon /> : null}
             {variant}
           </Button>
         ))}
       </Specimen>
-      <Specimen name="Button sizes, icon, disabled" file="components/ui/button.tsx">
+      <Specimen name={d.specimens.buttonSizes} file="components/ui/button.tsx">
         {sizes.map((size) => (
-          <Button key={size} size={size}>
+          <Button key={size} size={size} onClick={sample}>
             <PlusIcon /> {size}
           </Button>
         ))}
-        <Button size="icon" aria-label={common.add}>
+        <Button size="icon" aria-label={common.add} onClick={sample}>
           <PlusIcon />
         </Button>
-        <Button size="icon-sm" variant="outline" aria-label={common.edit}>
+        <Button size="icon-sm" variant="outline" aria-label={common.edit} onClick={sample}>
           <PencilIcon />
         </Button>
         <Button disabled>{common.saving}</Button>
@@ -405,13 +418,18 @@ function Buttons({ common }: { common: Messages["common"] }) {
   );
 }
 
-function Toggles({ tx }: { tx: Messages["transactions"] }) {
+function Toggles({ text }: { text: ShowcaseText }) {
+  const { tx } = text;
+  const d = text.t.demo;
   const [density, setDensity] = useState("comfortable");
   return (
     <Specimen name="Toggle, ToggleGroup" file="components/ui/toggle-group.tsx">
-      <Toggle aria-label="Bold">B</Toggle>
-      <Toggle variant="outline" defaultPressed aria-label="Pressed">
-        Pressed
+      {/* The name says what the toggle does; aria-pressed says whether it is on. */}
+      <Toggle aria-label={d.clearedOnly}>
+        <ListFilterIcon />
+      </Toggle>
+      <Toggle variant="outline" defaultPressed>
+        {d.showFuture}
       </Toggle>
       <ToggleGroup
         value={[density]}
@@ -426,28 +444,31 @@ function Toggles({ tx }: { tx: Messages["transactions"] }) {
   );
 }
 
-function Menus({ common }: { common: Messages["common"] }) {
+function Menus({ text }: { text: ShowcaseText }) {
+  const { common } = text;
+  const d = text.t.demo;
+  const sample = sampleAction(text);
   return (
     <Specimen name="DropdownMenu, Tooltip" file="components/ui/dropdown-menu.tsx">
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="outline" size="icon" aria-label="More actions" />}>
+        <DropdownMenuTrigger render={<Button variant="outline" size="icon" aria-label={d.moreActions} />}>
           <MoreHorizontalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuItem>
+          <DropdownMenuItem onClick={sample}>
             <PencilIcon /> {common.edit}
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            <CopyIcon /> Duplicate
+          <DropdownMenuItem onClick={sample}>
+            <CopyIcon /> {d.duplicate}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive">
+          <DropdownMenuItem variant="destructive" onClick={sample}>
             <Trash2Icon /> {common.delete}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <Tooltip>
-        <TooltipTrigger render={<Button variant="ghost" size="icon" aria-label={common.edit} />}>
+        <TooltipTrigger render={<Button variant="ghost" size="icon" aria-label={common.edit} onClick={sample} />}>
           <PencilIcon />
         </TooltipTrigger>
         <TooltipContent>{common.edit}</TooltipContent>
@@ -457,21 +478,22 @@ function Menus({ common }: { common: Messages["common"] }) {
 }
 
 function Inputs({ text }: { text: ShowcaseText }) {
+  const d = text.t.demo;
   return (
-    <Specimen name="Input in Field" file="components/form-field.tsx" className="grid items-start gap-4 sm:grid-cols-3">
-      <Field id="ds-desc" label={text.tx.description} hint="Feeds the keyword suggestion.">
-        <Input id="ds-desc" placeholder="Indomaret" {...describedBy("ds-desc", undefined, "x")} />
+    <Specimen name={d.specimens.inputInField} file="components/form-field.tsx" className="grid items-start gap-4 sm:grid-cols-3">
+      <Field id="ds-desc" label={text.tx.description} hint={d.descriptionHint}>
+        <Input id="ds-desc" placeholder="Indomaret" {...describedBy("ds-desc", undefined, d.descriptionHint)} />
       </Field>
       <Field id="ds-date" label={text.tx.date}>
         <Input id="ds-date" type="date" defaultValue="2026-11-23" />
       </Field>
-      <Field id="ds-err" label="Username" error="This username is taken.">
-        <Input id="ds-err" defaultValue="admin" {...describedBy("ds-err", "taken")} />
+      <Field id="ds-err" label={d.username} error={d.usernameTaken}>
+        <Input id="ds-err" defaultValue="admin" {...describedBy("ds-err", d.usernameTaken)} />
       </Field>
-      <Field id="ds-disabled" label="Disabled">
+      <Field id="ds-disabled" label={d.disabled}>
         <Input id="ds-disabled" disabled defaultValue="Opening Balance" />
       </Field>
-      <Field id="ds-search" label="Search">
+      <Field id="ds-search" label={d.search}>
         <Input id="ds-search" type="search" placeholder={text.tx.filters.search} />
       </Field>
     </Specimen>
@@ -479,6 +501,7 @@ function Inputs({ text }: { text: ShowcaseText }) {
 }
 
 function Selects({ text }: { text: ShowcaseText }) {
+  const d = text.t.demo;
   const [account, setAccount] = useState<string | null>("mandiri");
   const [person, setPerson] = useState<string | null>(null);
   return (
@@ -506,19 +529,21 @@ function Selects({ text }: { text: ShowcaseText }) {
           ]}
         />
       </Field>
-      <Field id="ds-select-off" label="Disabled">
+      <Field id="ds-select-off" label={d.disabled}>
         <ChoiceSelect id="ds-select-off" value="IDR" onValueChange={() => {}} disabled choices={[{ value: "IDR", label: "IDR" }]} />
       </Field>
     </Specimen>
   );
 }
 
-function Amounts({ common }: { common: Messages["common"] }) {
+function Amounts({ text }: { text: ShowcaseText }) {
+  const { common } = text;
+  const d = text.t.demo;
   const [idr, setIdr] = useState<number | null>(45000);
   const [usd, setUsd] = useState<number | null>(null);
   return (
     <Specimen name="AmountInput" file="components/amount-input.tsx" className="grid items-start gap-4 sm:grid-cols-2">
-      <Field id="ds-amount" label="Amount (IDR)" hint={common.calculatorHint}>
+      <Field id="ds-amount" label={d.amountIdr} hint={common.calculatorHint}>
         <AmountInput
           id="ds-amount"
           value={idr}
@@ -530,7 +555,7 @@ function Amounts({ common }: { common: Messages["common"] }) {
           aria-describedby="ds-amount-hint"
         />
       </Field>
-      <Field id="ds-usd" label="Amount (USD, en format)">
+      <Field id="ds-usd" label={d.amountUsd}>
         <AmountInput
           id="ds-usd"
           value={usd}
@@ -546,39 +571,48 @@ function Amounts({ common }: { common: Messages["common"] }) {
   );
 }
 
-function Choices() {
+function Choices({ d }: { d: Demo }) {
   const [on, setOn] = useState(true);
   return (
     <Specimen name="Switch, Checkbox" file="components/ui/switch.tsx">
       <label className="flex items-center gap-2 text-sm">
-        <Switch checked={on} onCheckedChange={setOn} /> Count in reports
+        <Switch checked={on} onCheckedChange={setOn} /> {d.countInReports}
       </label>
       <label className="flex items-center gap-2 text-sm">
-        <Switch size="sm" defaultChecked /> Small
+        <Switch size="sm" defaultChecked /> {d.small}
       </label>
       <label className="flex items-center gap-2 text-sm">
-        <Switch disabled /> Disabled
+        <Switch disabled /> {d.disabled}
       </label>
       <label className="flex items-center gap-2 text-sm">
-        <Checkbox defaultChecked /> Groceries
+        <Checkbox defaultChecked /> {d.categories.groceries}
       </label>
       <label className="flex items-center gap-2 text-sm">
-        <Checkbox /> Fuel
+        <Checkbox /> {d.categories.fuel}
       </label>
     </Specimen>
   );
 }
 
 function Cards({ text }: { text: ShowcaseText }) {
+  const { people } = text;
+  const d = text.t.demo;
+  const rows = [
+    { name: "Mandiri", person: people.Suami, amount: 4500000, currency: "IDR" },
+    { name: "Cash Suami", person: people.Suami, amount: 350000, currency: "IDR" },
+    { name: "CIMB USD", person: people.Bersama, amount: 1200, currency: "USD" },
+  ] as const;
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <Specimen name="Card" file="components/ui/card.tsx" className="block">
         <Card>
           <CardHeader>
             <CardTitle>Mandiri</CardTitle>
-            <CardDescription>Bank · Husband</CardDescription>
+            <CardDescription>
+              {d.bank} · {people.Suami}
+            </CardDescription>
             <CardAction>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" onClick={sampleAction(text)}>
                 <PencilIcon /> {text.common.edit}
               </Button>
             </CardAction>
@@ -586,25 +620,21 @@ function Cards({ text }: { text: ShowcaseText }) {
           <CardContent>
             <Money amount={4500000} currency="IDR" format="id" className="font-heading text-2xl font-semibold" />
           </CardContent>
-          <CardFooter className="text-xs text-muted-foreground">174 entries</CardFooter>
+          <CardFooter className="text-xs text-muted-foreground">{d.entries.replace("{count}", "174")}</CardFooter>
         </Card>
       </Specimen>
-      <Specimen name="List rows in one container" className="block">
+      <Specimen name={d.specimens.listRows} className="block">
         <ul className="flex flex-col divide-y rounded-xl border">
-          {[
-            ["Mandiri", "Husband", 4500000, "IDR"],
-            ["Cash Suami", "Husband", 350000, "IDR"],
-            ["CIMB USD", "Shared", 1200, "USD"],
-          ].map(([name, person, amount, currency]) => (
-            <li key={name as string}>
+          {rows.map((row) => (
+            <li key={row.name}>
               <a href="#cards" className="flex min-h-11 items-center justify-between gap-4 px-3 py-2.5 hover:bg-accent first:rounded-t-xl last:rounded-b-xl">
                 <span className="flex flex-col gap-0.5">
-                  <span className="text-sm font-medium">{name}</span>
-                  <span className="text-xs text-muted-foreground">{person}</span>
+                  <span className="text-sm font-medium">{row.name}</span>
+                  <span className="text-xs text-muted-foreground">{row.person}</span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <Money amount={amount as number} currency={currency as "IDR" | "USD"} format="id" className="text-sm" />
-                  <ChevronRightIcon className="size-4 text-muted-foreground" />
+                  <Money amount={row.amount} currency={row.currency} format="id" className="text-sm" />
+                  <ChevronRightIcon className="size-4 text-muted-foreground" aria-hidden />
                 </span>
               </a>
             </li>
@@ -617,9 +647,16 @@ function Cards({ text }: { text: ShowcaseText }) {
 
 function TransactionsTable({ text }: { text: ShowcaseText }) {
   const c = text.tx.columns;
+  const d = text.t.demo;
   const rows = [
-    { day: text.tx.today, items: [["Groceries", "Indomaret", "Cash Suami", "Suami", -45000, "expense"], [text.tx.transferOf, "Tarik tunai", "Mandiri → Cash Suami", "Suami", -100000, "transfer"]] },
-    { day: "Sat 22 Nov", items: [["Salary", "", "Mandiri", "Suami", 12500000, "income"]] },
+    {
+      day: text.tx.today,
+      items: [
+        [d.categories.groceries, "Indomaret", "Cash Suami", "Suami", -45000, "expense"],
+        [text.tx.transferOf, "Tarik tunai", "Mandiri → Cash Suami", "Suami", -100000, "transfer"],
+      ],
+    },
+    { day: d.sampleDay, items: [[d.categories.salary, "", "Mandiri", "Suami", 12500000, "income"]] },
   ] as const;
   return (
     <Specimen name="Table" file="components/ui/table.tsx" className="block p-0">
@@ -683,9 +720,7 @@ function People({ people }: { people: Messages["people"] }) {
       {names.map((p) => (
         <span key={p} className="flex items-center gap-2 text-sm">
           <Avatar>
-            <AvatarFallback style={getColorByString(people[p]).style}>
-              {people[p].slice(0, 2).toUpperCase()}
-            </AvatarFallback>
+            <AvatarFallback style={getColorByString(people[p]).style}>{people[p].slice(0, 2).toUpperCase()}</AvatarFallback>
           </Avatar>
           {people[p]}
         </span>
@@ -693,9 +728,7 @@ function People({ people }: { people: Messages["people"] }) {
       <AvatarGroup>
         {names.map((p) => (
           <Avatar key={p} size="sm">
-            <AvatarFallback style={getColorByString(people[p]).style}>
-              {people[p].slice(0, 1)}
-            </AvatarFallback>
+            <AvatarFallback style={getColorByString(people[p]).style}>{people[p].slice(0, 1)}</AvatarFallback>
           </Avatar>
         ))}
       </AvatarGroup>
@@ -704,56 +737,61 @@ function People({ people }: { people: Messages["people"] }) {
 }
 
 function States({ text }: { text: ShowcaseText }) {
+  const d = text.t.demo;
+  const sample = sampleAction(text);
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <Specimen name="Empty" className="block">
+      <Specimen name={d.specimens.empty} className="block">
         <div className="flex flex-col items-start gap-3 text-sm text-muted-foreground">
-          <ReceiptTextIcon className="size-4" />
+          <ReceiptTextIcon className="size-4" aria-hidden />
           {text.tx.empty}
-          <Button size="sm">
+          <Button size="sm" onClick={sample}>
             <PlusIcon /> {text.tx.add}
           </Button>
         </div>
       </Specimen>
-      <Specimen name="Loading (Skeleton)" file="components/ui/skeleton.tsx" className="block">
+      <Specimen name={d.specimens.loading} file="components/ui/skeleton.tsx" className="block">
         <div role="status" aria-label={text.states.loading} className="flex flex-col gap-2">
           <Skeleton className="h-5 w-32" />
           <Skeleton className="h-11 w-full" />
           <Skeleton className="h-11 w-full" />
         </div>
       </Specimen>
-      <Specimen name="Error" className="block">
-        <div role="alert" className="flex flex-col items-start gap-3 text-sm">
-          <TriangleAlertIcon className="size-4 text-destructive" />
+      <Specimen name={d.specimens.error} className="block">
+        <div className="flex flex-col items-start gap-3 text-sm">
+          <TriangleAlertIcon className="size-4 text-destructive" aria-hidden />
           <span>{text.states.errorTitle}</span>
-          <Button size="sm" variant="outline">
+          <Button size="sm" variant="outline" onClick={sample}>
             {text.states.retry}
           </Button>
         </div>
       </Specimen>
-      <Specimen name="Not found" className="block md:col-span-3">
+      <Specimen name={d.specimens.notFound} className="block md:col-span-3">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <SearchXIcon className="size-4" /> {text.states.notFoundBody}
+          <SearchXIcon className="size-4" aria-hidden /> {text.states.notFoundBody}
         </div>
       </Specimen>
     </div>
   );
 }
 
-function TabsSpecimen({ tx }: { tx: Messages["transactions"] }) {
+const modes = ["EXPENSE", "INCOME", "TRANSFER", "OFFICE"] as const;
+
+function TabsSpecimen({ text }: { text: ShowcaseText }) {
+  const { tx } = text;
   return (
     <Specimen name="Tabs" file="components/ui/tabs.tsx" className="block">
       <Tabs defaultValue="EXPENSE">
         <TabsList>
-          {(["EXPENSE", "INCOME", "TRANSFER", "OFFICE"] as const).map((m) => (
+          {modes.map((m) => (
             <TabsTrigger key={m} value={m}>
               {tx.modes[m]}
             </TabsTrigger>
           ))}
         </TabsList>
-        {(["EXPENSE", "INCOME", "TRANSFER", "OFFICE"] as const).map((m) => (
+        {modes.map((m) => (
           <TabsContent key={m} value={m} className="pt-3 text-sm text-muted-foreground">
-            {tx.modes[m]}: the categories of this mode are offered.
+            {text.t.demo.tabNote.replace("{mode}", tx.modes[m])}
           </TabsContent>
         ))}
       </Tabs>
@@ -762,6 +800,7 @@ function TabsSpecimen({ tx }: { tx: Messages["transactions"] }) {
 }
 
 function CollapsibleSpecimen({ text }: { text: ShowcaseText }) {
+  const { types } = text;
   const [open, setOpen] = useState(false);
   return (
     <Specimen name="Collapsible" file="components/ui/collapsible.tsx" className="block">
@@ -773,10 +812,10 @@ function CollapsibleSpecimen({ text }: { text: ShowcaseText }) {
         <CollapsibleContent>
           <ul className="mt-2 flex flex-col divide-y rounded-xl border text-sm">
             <li className="flex justify-between px-3 py-2">
-              Transfer Out · Mandiri <Money amount={-100000} currency="IDR" format="id" tone="transfer" signed />
+              {types.TRANSFER_OUT} · Mandiri <Money amount={-100000} currency="IDR" format="id" tone="transfer" signed />
             </li>
             <li className="flex justify-between px-3 py-2">
-              Transfer In · Cash Suami <Money amount={100000} currency="IDR" format="id" tone="transfer" signed />
+              {types.TRANSFER_IN} · Cash Suami <Money amount={100000} currency="IDR" format="id" tone="transfer" signed />
             </li>
           </ul>
         </CollapsibleContent>
@@ -786,23 +825,24 @@ function CollapsibleSpecimen({ text }: { text: ShowcaseText }) {
 }
 
 function Overlays({ text }: { text: ShowcaseText }) {
+  const d = text.t.demo;
   return (
     <Specimen name="Sheet, Drawer" file="components/ui/sheet.tsx">
       <Sheet>
-        <SheetTrigger render={<Button variant="outline" />}>Open sheet</SheetTrigger>
+        <SheetTrigger render={<Button variant="outline" />}>{d.openSheet}</SheetTrigger>
         <SheetContent className="w-full sm:max-w-md">
           <SheetHeader>
             <SheetTitle>{text.tx.add}</SheetTitle>
-            <SheetDescription>Forms open here, from the right; full width on a phone.</SheetDescription>
+            <SheetDescription>{d.sheetNote}</SheetDescription>
           </SheetHeader>
         </SheetContent>
       </Sheet>
       <Drawer>
-        <DrawerTrigger render={<Button variant="outline" />}>Open drawer</DrawerTrigger>
+        <DrawerTrigger render={<Button variant="outline" />}>{d.openDrawer}</DrawerTrigger>
         <DrawerContent>
           <DrawerHeader>
             <DrawerTitle>{text.tx.account}</DrawerTitle>
-            <DrawerDescription>A bottom drawer for quick picks on a phone.</DrawerDescription>
+            <DrawerDescription>{d.drawerNote}</DrawerDescription>
           </DrawerHeader>
         </DrawerContent>
       </Drawer>

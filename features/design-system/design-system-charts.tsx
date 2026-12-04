@@ -17,9 +17,9 @@ import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney } from "@/lib/money";
 
 // Chart and dashboard specimens (dataviz method): the form fits the job, color is assigned by job
-// (chart-1 teal and chart-2 amber are the one series pair that stays apart for color-blind readers),
-// thin marks with 4 px rounded data ends, a recessive grid, a hover tooltip, a legend for two
-// series, and a table view for every chart. All values are sample data and say so.
+// (chart-1 teal and chart-2 amber are the one series pair that stays apart for color-blind readers,
+// DESIGN.md §9), thin marks with 4 px rounded data ends, a recessive grid, a hover tooltip, a legend
+// and value labels for two series, and a table view for every chart. All values are sample data.
 
 type T = Messages["designSystem"];
 
@@ -31,7 +31,11 @@ function shortIdr(value: number): string {
   return String(value);
 }
 
+const idr = (value: number) => formatMoney(value, "IDR", "id");
+
 const axisTick = { fontFamily: "var(--font-mono)", fontSize: 11, fill: "var(--muted-foreground)" } as const;
+/** Value labels on bars: text ink, never the series color. */
+const valueLabel = { ...axisTick, fill: "var(--foreground)" } as const;
 
 function SampleTag({ text }: { text: string }) {
   return (
@@ -59,7 +63,7 @@ function TableView({ label, columns, rows }: { label: string; columns: string[];
             <TableRow key={String(row[0])}>
               {row.map((cell, i) => (
                 <TableCell key={i} className={i > 0 ? "tabular-nums" : ""}>
-                  {typeof cell === "number" ? formatMoney(cell, "IDR", "id") : cell}
+                  {typeof cell === "number" ? idr(cell) : cell}
                 </TableCell>
               ))}
             </TableRow>
@@ -73,22 +77,23 @@ function TableView({ label, columns, rows }: { label: string; columns: string[];
 // ---------------------------------------------------------------- KPI tiles
 
 const kpis = [
-  { label: "Income", value: 12_500_000, change: 4.2, tone: "income" as const, compare: "vs October" },
-  { label: "Expense", value: -7_320_000, change: -6.1, tone: "expense" as const, compare: "vs October" },
-  { label: "Net", value: 5_180_000, change: 21.0, tone: "plain" as const, compare: "vs October" },
-];
+  { key: "income", value: 12_500_000, change: 4.2, tone: "income" },
+  { key: "expense", value: -7_320_000, change: -6.1, tone: "expense" },
+  { key: "net", value: 5_180_000, change: 21.0, tone: "plain" },
+] as const;
 
-export function KpiTiles({ sample }: { sample: string }) {
+export function KpiTiles({ t }: { t: T }) {
+  const d = t.demo;
   return (
     <div className="flex flex-col gap-3">
-      <SampleTag text={sample} />
+      <SampleTag text={t.sample} />
       <div className="grid gap-3 sm:grid-cols-3">
         {kpis.map((kpi) => {
           const up = kpi.change >= 0;
           const Arrow = up ? ArrowUpRightIcon : ArrowDownRightIcon;
           return (
-            <div key={kpi.label} className="flex flex-col gap-1 rounded-xl border p-4">
-              <span className="text-sm text-muted-foreground">{kpi.label} · November 2026</span>
+            <div key={kpi.key} className="flex flex-col gap-1 rounded-xl border p-4">
+              <span className="text-sm text-muted-foreground">{d.kpiLabel.replace("{label}", d[kpi.key])}</span>
               <Money
                 amount={kpi.value}
                 currency="IDR"
@@ -99,7 +104,7 @@ export function KpiTiles({ sample }: { sample: string }) {
               />
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Arrow className="size-3.5" aria-hidden />
-                {up ? "Up" : "Down"} {Math.abs(kpi.change).toLocaleString("id-ID")}% {kpi.compare}
+                {(up ? d.up : d.down).replace("{value}", Math.abs(kpi.change).toLocaleString("id-ID"))}
               </span>
             </div>
           );
@@ -111,42 +116,49 @@ export function KpiTiles({ sample }: { sample: string }) {
 
 // ---------------------------------------------------------------- income and expense by month
 
+/** `m` is the month index, 0 = January. */
 const months = [
-  { month: "Jun", income: 11_800_000, expense: 8_100_000 },
-  { month: "Jul", income: 12_500_000, expense: 9_450_000 },
-  { month: "Aug", income: 12_500_000, expense: 7_900_000 },
-  { month: "Sep", income: 13_100_000, expense: 10_200_000 },
-  { month: "Oct", income: 12_000_000, expense: 7_800_000 },
-  { month: "Nov", income: 12_500_000, expense: 7_320_000 },
+  { m: 5, income: 11_800_000, expense: 8_100_000 },
+  { m: 6, income: 12_500_000, expense: 9_450_000 },
+  { m: 7, income: 12_500_000, expense: 7_900_000 },
+  { m: 8, income: 13_100_000, expense: 10_200_000 },
+  { m: 9, income: 12_000_000, expense: 7_800_000 },
+  { m: 10, income: 12_500_000, expense: 7_320_000 },
 ];
 
-const flowConfig = {
-  income: { label: "Income", color: "var(--chart-1)" },
-  expense: { label: "Expense", color: "var(--chart-2)" },
-} satisfies ChartConfig;
+const flowSeries = ["income", "expense"] as const;
 
 export function IncomeExpenseChart({ t }: { t: T }) {
+  const d = t.demo;
+  const config = {
+    income: { label: d.income, color: "var(--chart-1)" },
+    expense: { label: d.expense, color: "var(--chart-2)" },
+  } satisfies ChartConfig;
+  const data = months.map((row) => ({ ...row, month: d.months[row.m] }));
   return (
     <div className="flex flex-col gap-3">
       <SampleTag text={t.sample} />
-      <ChartContainer config={flowConfig} className="aspect-auto h-64 w-full">
-        <BarChart data={months} barGap={2} margin={{ left: 4, right: 4 }}>
+      <ChartContainer config={config} className="aspect-auto h-64 w-full">
+        <BarChart data={data} barGap={2} margin={{ top: 20, left: 4, right: 4 }}>
           <CartesianGrid vertical={false} strokeOpacity={0.5} />
           <XAxis dataKey="month" tickLine={false} axisLine={false} tick={axisTick} />
           <YAxis tickLine={false} axisLine={false} tick={axisTick} tickFormatter={shortIdr} width={48} />
           <ChartTooltip
             cursor={{ fill: "var(--muted)", opacity: 0.6 }}
-            content={<ChartTooltipContent formatter={(value, name) => `${flowConfig[name as keyof typeof flowConfig].label} ${formatMoney(Number(value), "IDR", "id")}`} />}
+            content={<ChartTooltipContent formatter={(value, name) => `${config[name as keyof typeof config].label} ${idr(Number(value))}`} />}
           />
           <ChartLegend content={<ChartLegendContent />} />
-          <Bar dataKey="income" fill="var(--color-income)" radius={[4, 4, 0, 0]} maxBarSize={28} />
-          <Bar dataKey="expense" fill="var(--color-expense)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+          {flowSeries.map((key) => (
+            <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={[4, 4, 0, 0]} maxBarSize={28}>
+              <LabelList dataKey={key} position="top" formatter={(v: unknown) => shortIdr(Number(v))} style={valueLabel} />
+            </Bar>
+          ))}
         </BarChart>
       </ChartContainer>
       <TableView
         label={t.showTable}
-        columns={["Month", "Income", "Expense"]}
-        rows={months.map((m) => [m.month, m.income, m.expense])}
+        columns={[d.month, d.income, d.expense]}
+        rows={data.map((row) => [row.month, row.income, row.expense])}
       />
     </div>
   );
@@ -154,53 +166,41 @@ export function IncomeExpenseChart({ t }: { t: T }) {
 
 // ---------------------------------------------------------------- balance over time
 
+/** December last year to November. */
 const balance = [
-  { month: "Dec", value: 41_200_000 },
-  { month: "Jan", value: 43_900_000 },
-  { month: "Feb", value: 42_100_000 },
-  { month: "Mar", value: 45_600_000 },
-  { month: "Apr", value: 47_300_000 },
-  { month: "May", value: 46_800_000 },
-  { month: "Jun", value: 50_500_000 },
-  { month: "Jul", value: 53_550_000 },
-  { month: "Aug", value: 58_150_000 },
-  { month: "Sep", value: 61_050_000 },
-  { month: "Oct", value: 65_250_000 },
-  { month: "Nov", value: 70_430_000 },
+  41_200_000, 43_900_000, 42_100_000, 45_600_000, 47_300_000, 46_800_000, 50_500_000, 53_550_000, 58_150_000,
+  61_050_000, 65_250_000, 70_430_000,
 ];
 
-const balanceConfig = { value: { label: "Balance", color: "var(--chart-1)" } } satisfies ChartConfig;
-
 export function AreaChartSpecimen({ t }: { t: T }) {
+  const d = t.demo;
+  const config = { value: { label: d.balance, color: "var(--chart-1)" } } satisfies ChartConfig;
+  const data = balance.map((value, i) => ({ month: d.months[(i + 11) % 12], value }));
   return (
     <div className="flex flex-col gap-3">
       <SampleTag text={t.sample} />
-      <ChartContainer config={balanceConfig} className="aspect-auto h-56 w-full">
-        <AreaChart data={balance} margin={{ left: 4, right: 12 }}>
-          <defs>
-            <linearGradient id="ds-balance" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-value)" stopOpacity={0.25} />
-              <stop offset="100%" stopColor="var(--color-value)" stopOpacity={0} />
-            </linearGradient>
-          </defs>
+      <ChartContainer config={config} className="aspect-auto h-56 w-full">
+        <AreaChart data={data} margin={{ left: 4, right: 12 }}>
           <CartesianGrid vertical={false} strokeOpacity={0.5} />
           <XAxis dataKey="month" tickLine={false} axisLine={false} tick={axisTick} />
           <YAxis tickLine={false} axisLine={false} tick={axisTick} tickFormatter={shortIdr} width={48} domain={["dataMin - 5000000", "auto"]} />
           <ChartTooltip
             cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "3 3" }}
-            content={<ChartTooltipContent hideIndicator formatter={(value) => formatMoney(Number(value), "IDR", "id")} />}
+            content={<ChartTooltipContent hideIndicator formatter={(value) => idr(Number(value))} />}
           />
+          {/* Flat fill (DESIGN.md §9): the line carries the reading, the fill only ties it to the axis. */}
           <Area
             dataKey="value"
             type="monotone"
             stroke="var(--color-value)"
             strokeWidth={2}
-            fill="url(#ds-balance)"
+            fill="var(--color-value)"
+            fillOpacity={0.12}
             activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--background)" }}
           />
         </AreaChart>
       </ChartContainer>
-      <TableView label={t.showTable} columns={["Month", "Balance"]} rows={balance.map((b) => [b.month, b.value])} />
+      <TableView label={t.showTable} columns={[d.month, d.balance]} rows={data.map((b) => [b.month, b.value])} />
     </div>
   );
 }
@@ -208,34 +208,42 @@ export function AreaChartSpecimen({ t }: { t: T }) {
 // ---------------------------------------------------------------- spending by category
 
 const categories = [
-  { name: "Groceries", value: 2_480_000 },
-  { name: "Food & Beverage", value: 1_350_000 },
-  { name: "Transportation", value: 980_000 },
-  { name: "Electricity", value: 720_000 },
-  { name: "Mobile & Internet", value: 450_000 },
-  { name: "Other", value: 1_340_000 },
-];
-
-const categoryConfig = { value: { label: "Spent", color: "var(--chart-1)" } } satisfies ChartConfig;
+  { key: "groceries", value: 2_480_000 },
+  { key: "foodBeverage", value: 1_350_000 },
+  { key: "transportation", value: 980_000 },
+  { key: "electricity", value: 720_000 },
+  { key: "mobileInternet", value: 450_000 },
+  { key: "other", value: 1_340_000 },
+] as const;
 
 export function CategoryChartSpecimen({ t }: { t: T }) {
+  const d = t.demo;
+  const config = { value: { label: d.spent, color: "var(--chart-1)" } } satisfies ChartConfig;
+  const data = categories.map((c) => ({ name: d.categories[c.key], value: c.value }));
   return (
     <div className="flex flex-col gap-3">
       <SampleTag text={t.sample} />
-      <ChartContainer config={categoryConfig} className="aspect-auto h-64 w-full">
-        <BarChart data={categories} layout="vertical" margin={{ left: 4, right: 64 }} barCategoryGap={6}>
+      <ChartContainer config={config} className="aspect-auto h-64 w-full">
+        <BarChart data={data} layout="vertical" margin={{ left: 4, right: 64 }} barCategoryGap={6}>
           <XAxis type="number" hide />
-          <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} width={120} tick={{ ...axisTick, fontFamily: "var(--font-sans)", fontSize: 12, fill: "var(--foreground)" }} />
+          <YAxis
+            type="category"
+            dataKey="name"
+            tickLine={false}
+            axisLine={false}
+            width={120}
+            tick={{ ...axisTick, fontFamily: "var(--font-sans)", fontSize: 12, fill: "var(--foreground)" }}
+          />
           <ChartTooltip
             cursor={{ fill: "var(--muted)", opacity: 0.6 }}
-            content={<ChartTooltipContent hideIndicator formatter={(value) => formatMoney(Number(value), "IDR", "id")} />}
+            content={<ChartTooltipContent hideIndicator formatter={(value) => idr(Number(value))} />}
           />
           <Bar dataKey="value" fill="var(--color-value)" radius={[0, 4, 4, 0]} maxBarSize={22}>
-            <LabelList dataKey="value" position="right" formatter={(v: unknown) => shortIdr(Number(v))} style={axisTick} />
+            <LabelList dataKey="value" position="right" formatter={(v: unknown) => shortIdr(Number(v))} style={valueLabel} />
           </Bar>
         </BarChart>
       </ChartContainer>
-      <TableView label={t.showTable} columns={["Category", "Spent"]} rows={categories.map((c) => [c.name, c.value])} />
+      <TableView label={t.showTable} columns={[d.category, d.spent]} rows={data.map((c) => [c.name, c.value])} />
     </div>
   );
 }
@@ -243,34 +251,38 @@ export function CategoryChartSpecimen({ t }: { t: T }) {
 // ---------------------------------------------------------------- budget meter
 
 const budgets = [
-  { name: "Groceries", used: 2_480_000, budget: 3_000_000 },
-  { name: "Food & Beverage", used: 1_350_000, budget: 1_200_000 },
-  { name: "Transportation", used: 980_000, budget: 1_500_000 },
-];
+  { key: "groceries", used: 2_480_000, budget: 3_000_000 },
+  { key: "foodBeverage", used: 1_350_000, budget: 1_200_000 },
+  { key: "transportation", used: 980_000, budget: 1_500_000 },
+] as const;
 
-export function BudgetMeter({ sample }: { sample: string }) {
+export function BudgetMeter({ t }: { t: T }) {
+  const d = t.demo;
   return (
     <div className="flex flex-col gap-3">
-      <SampleTag text={sample} />
+      <SampleTag text={t.sample} />
       <ul className="flex flex-col gap-4">
         {budgets.map((b) => {
           const share = b.used / b.budget;
           const over = share > 1;
+          const percent = Math.round(share * 100);
+          const name = d.categories[b.key];
+          const usedOf = d.usedOf.replace("{used}", idr(b.used)).replace("{budget}", idr(b.budget));
           return (
-            <li key={b.name} className="flex flex-col gap-1.5">
+            <li key={b.key} className="flex flex-col gap-1.5">
               <span className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                <span className="font-medium">{b.name}</span>
+                <span className="font-medium">{name}</span>
                 <span className={`text-xs tabular-nums ${over ? "text-destructive" : "text-muted-foreground"}`}>
-                  {formatMoney(b.used, "IDR", "id")} of {formatMoney(b.budget, "IDR", "id")}
-                  {over ? ` · over by ${formatMoney(b.used - b.budget, "IDR", "id")}` : ` · ${Math.round(share * 100)}%`}
+                  {usedOf} · {over ? d.overBy.replace("{amount}", idr(b.used - b.budget)) : `${percent}%`}
                 </span>
               </span>
               <div
                 role="meter"
-                aria-label={b.name}
+                aria-label={name}
                 aria-valuemin={0}
                 aria-valuemax={b.budget}
                 aria-valuenow={b.used}
+                aria-valuetext={d.meterText.replace("{used}", idr(b.used)).replace("{budget}", idr(b.budget)).replace("{percent}", String(percent))}
                 className="h-2 overflow-hidden rounded-full bg-muted"
               >
                 <div className={`h-full rounded-full ${over ? "bg-destructive" : "bg-primary"}`} style={{ width: `${Math.min(share, 1) * 100}%` }} />

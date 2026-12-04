@@ -31,6 +31,7 @@ export async function DesignSystemScreen() {
             types: messages.transactionTypes,
             tx: messages.transactions,
             states: messages.states,
+            nav: messages.nav.items,
           }}
         />
       </div>

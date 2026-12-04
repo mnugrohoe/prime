@@ -34,7 +34,7 @@ export function DesignSystemNav({ t }: { t: T }) {
       aria-current={current === id ? "location" : undefined}
       className={
         chip
-          ? "shrink-0 rounded-full border px-3 py-1.5 text-xs whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:border-primary aria-[current]:bg-sidebar-active aria-[current]:text-sidebar-active-foreground"
+          ? "flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:border-primary aria-[current]:bg-sidebar-active aria-[current]:text-sidebar-active-foreground"
           : "block rounded-md px-2 py-1 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-sidebar-active aria-[current]:font-medium aria-[current]:text-sidebar-active-foreground"
       }
     >
@@ -48,7 +48,7 @@ export function DesignSystemNav({ t }: { t: T }) {
         {designGroups.flatMap((group) => group.sections.map((id) => link(id, true)))}
       </nav>
       <nav aria-label={t.contents} className="sticky top-6 hidden max-h-[calc(100svh-3rem)] flex-col gap-4 overflow-y-auto lg:flex">
-        <p className="text-xs font-medium text-muted-foreground uppercase">{t.contents}</p>
+        <p className="text-xs font-medium text-muted-foreground">{t.contents}</p>
         {designGroups.map((group) => (
           <div key={group.key} className="flex flex-col gap-1">
             <p className="px-2 text-xs font-medium">{t.groups[group.key]}</p>

@@ -120,7 +120,11 @@ Every text pair meets WCAG AA (4.5:1) and the ring and chart colors meet 3:1 aga
 
 **People.** Avatars keep the color made from the name (DS14), drawn as a soft three-stop gradient (`getColorByString` in `lib/utils/color.ts`). Kept on purpose (audit 002 #11): it is the one place where each family member gets a color of their own, and the gradient makes the small circle read as a person rather than a status dot. Rules: avatars only; oklch stops at lightness 0.52 to 0.44 with white initials, at least 5:1 for every hue.
 
-**Charts.** Teal series with amber as the one contrasting hue, which stays apart under the common color blindness types. A chart with four or five series labels its values or legend directly, because the teal shades differ only in lightness. (DS15)
+**Charts.** Teal series with amber as the one contrasting hue, which stays apart under the common color blindness types. (DS15) Rules from antislop audit 003 (owner decision 2026-12-05):
+- **At most two colored series per chart: `chart-1` teal and `chart-2` amber.** The palette validator fails `chart-3` to `chart-5` in both themes: they are teal shades that differ only in lightness, too close to tell apart. The tokens stay for now; a chart that needs a third series folds it into "Other", uses small multiples, or comes back to the owner.
+- **Income against expense in a chart uses `chart-1` and `chart-2`, never `income` green beside `expense` rose.** The two money colors are only 5.8 apart for deuteranopia (the floor is 6). They stay for amounts, where the + or − sign carries the meaning too.
+- Two-series charts have a legend and value labels on the marks; every chart has a table view.
+- Area charts use a flat fill (`fillOpacity` about 0.12), not a gradient: the line carries the reading, the fill only ties it to the axis.
 
 **Themes.** The theme follows the device (`defaultTheme="system"`). Dark is not an afterthought: every screen is checked in both themes. (DS16, DS17)
 
@@ -178,6 +182,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 - **Reduced motion:** one rule in `app/globals.css` cuts every animation and transition to near zero under `prefers-reduced-motion: reduce` (sidebar, sheets, menus, tooltips, toasts); the highlight then shows without the fade.
 
 ## 9. Components
+- **Design system page:** `/design/system` (Developers only, `features/design-system/*`) shows every component with its variants on the real tokens, grouped like this section, with sample data marked as such. Change a component there first, then in the screens; a new shared component gets a specimen in the same change.
 - **Cursor:** one rule in the base layer of `app/globals.css` gives every enabled control `cursor: pointer` (links, buttons, menu items, options, tabs, switches, checkboxes, radios) and every disabled one `cursor: not-allowed`. Components never set `cursor-default`; a utility class beats the base layer. `components/ui/button.tsx` also keeps `cursor-pointer` in its base class.
 - **shadcn guardrail:** running `shadcn add` again overwrites the local fixes. After any re-generation check:
   - button, input, select: `rounded-lg`, not `rounded-4xl`; the button base class keeps `cursor-pointer` and the default variant hovers at `bg-primary/90`.
