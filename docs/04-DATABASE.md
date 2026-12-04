@@ -324,3 +324,31 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 None. Settled on 2026-12-04:
 - Reminder schedule text (Q86): `7,3,1` means 7, 3 and 1 days before the due date. `every:2x3` means every 2 days, 3 times. Both are valid in every `remind_schedule` column and are picked in a form.
 - Account owner (Q85): optional `person` column on `account`.
+
+## 7. Legacy migration mapping (F13)
+`pnpm migrate-legacy` (`scripts/migrate-legacy.mts`) reads the legacy tabs and writes the Prime Tables of the spreadsheets in Settings. Dry run by default; `--apply` writes into empty Tables only and then compares every account balance with the legacy `Amount`; `--delete-legacy` also deletes the migrated legacy tabs, only when they sit in the target spreadsheet. Every row gets a new UUID v7 `app_id`, and links by name become links by `app_id`. Run on the development copy on 2026-12-05: 1,721 transactions, 36 categories, 15 accounts, 14 bills, 4 debts, 3 analytics accounts, 5 budgets, 2 rates; all 15 balances matched.
+
+| Legacy | Prime | Rule |
+|---|---|---|
+| Category `Name`, `Type` | `category` | `Expense` → `EXPENSE`, `Income` → `INCOME`, `Transfer In/Out` → `TRANSFER_IN/OUT`, `Office Income/Expense` → `OFFICE_*`. `in_reports` FALSE for transfer, office and opening balance; `in_wealth` FALSE for office. The old `id` (UUID v4) is dropped |
+| `Opening Ballance Plus` / `Min` | `Opening Balance` (INCOME) / `Opening Balance Out` (EXPENSE) | Same sign as before. The second one is new: a negative opening balance (credit card) needs a subtracting category |
+| `Income Adjustment` / `Expense Adjustment` | `Adjustment In` / `Adjustment Out` | The fixed names; in reports (Q48) |
+| `Transportation / Travel` | `Transportation/Travel` | The fixed name the fuel log uses |
+| Account `Curr` | `curr` | `Rp` → `IDR`, `$` → `USD` |
+| Account `Transfer Type` | `type` | `Debit` → `BANK`, `Cash` → `CASH`, `Tabungan` → `SAVINGS`, `Kredit` → `CREDIT_CARD` |
+| Account `Limit / Target` | `credit_limit` or `target` | By type |
+| Account name | `person` | `Suami` or `Istri` when the name holds it (Cash Suami, Pluang Istri); otherwise empty |
+| Account `Logo` (an `IMAGE` formula, `#REF!` outside the browser), `Amount`, `Amount IDR`, `Sisa …` | dropped | Logos are picked again in the app; balances are formulas now |
+| ExchangeRate | `exchange_rate` | Copied |
+| Analytics Account `ID`, `Name` | `analytics_account` | `start_date` = the first linked transaction; `Amount` (a total) dropped |
+| Debt `Hutang` / `Piutang` | `type` `BORROWED` / `LENT` | `initial_transaction_app_id` = the linked row on the debt date that moves money in the principal's direction, so it is not counted as a repayment |
+| Recurring | `recurring` | `Monthly` → `MONTHLY`, interval 1, `Recurring_Date` → `recurring_schedule`. `debt_app_id` when every payment of the bill is linked to one debt (installments). `Active` and `Paid Current Month` dropped (computed) |
+| Budgeting (one row per month) | `budget` | Consecutive months with the same amount become one row, from the first day of the first month to the last day of the last |
+| Transaction `TransId` | dropped | `readable_id` is a formula now (date plus row) |
+| Transaction `Date` (serial), `Person`, `Description`, `Amount` | `date`, `person`, `description`, `amount` | Calendar date at 00:00 UTC; amount rounded to cents |
+| Transaction `Category`, `Account`, `RecurringID`, `DebtID`, `AnalyticsAccount` | the `*_app_id` links | By name or legacy id |
+| Transaction `GroupID` | `group_id` | One new UUID v7 per legacy group. Loose transfers are paired too when certain: on one date, exactly one transfer out and one transfer in of the same amount on two accounts (126 pairs on the development copy) |
+| `TransferType`, `Curr`, `CalcAmount` / `AmountIdr` | dropped | Formulas from the category and account |
+| Person tab | none | A fixed list in the app (Q76) |
+
+Open for production: the legacy 2025 and 2026 files are separate spreadsheets, and the 2026 file opens with `Opening Ballance` bridge rows that repeat the 2025 closing balance. Running both into one set of Tables needs those bridge rows dropped ([3 ARCHITECTURE](03-ARCHITECTURE.md) "One-time migration"); the script handles one legacy file today.

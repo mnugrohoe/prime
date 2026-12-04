@@ -61,6 +61,6 @@ Never prefix a secret with `NEXT_PUBLIC_`.
 Set up the MCP servers and the `.mcp.json` template from [12 MCP CONNECTION](12-MCP-CONNECTION.md). Keep a **copy** of the spreadsheet (one copy per shard, or one open-ended shard such as `"years":[2026,null]`) and a separate development Supabase project for development.
 
 ## 9. First run
-1. Run the migration script once on a **copy** of your legacy sheets, check the result, then run it for real.
+1. Run the migration script once on a **copy** of your legacy sheets, check the result, then run it for real: `pnpm migrate-legacy` (dry run), then `pnpm migrate-legacy --apply`. Use `--source <spreadsheetId>` when the legacy file is not the target spreadsheet. The mapping is in [4 DATABASE](04-DATABASE.md) §7.
 2. Create the first Admin user with the setup script, then add family members from the Members screen.
 3. Open the app on a phone, install it, and allow notifications.

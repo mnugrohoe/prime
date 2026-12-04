@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "create-admin": "node --env-file=.env.local scripts/create-admin.mts",
-    "db:migrate": "node --env-file=.env.local scripts/db-migrate.mts"
+    "db:migrate": "node --env-file=.env.local scripts/db-migrate.mts",
+    "migrate-legacy": "node --conditions=react-server --env-file=.env.local scripts/migrate-legacy.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
