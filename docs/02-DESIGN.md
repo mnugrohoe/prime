@@ -24,7 +24,27 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 1
 - Inter (`font-sans`): all body text, labels, buttons and tables. Money uses `tabular-nums` so columns line up.
 - JetBrains Mono (`font-mono`): chart value labels only (`components/ui/chart.tsx`). Never for body text.
 
-**Color.** Only the tokens in `app/globals.css`, in both themes; no raw hex or oklch in components. `primary` marks the one main action on a screen and the active navigation item. `destructive` is for deleting and errors only. Income and expense colors come with the Transactions screen and are added as tokens, not inline.
+**Color.** Only the tokens in `app/globals.css`, in both themes; no raw hex or oklch in components. Each token has one use, and text on it uses its `-foreground` pair:
+
+| Token | Use |
+|---|---|
+| `background` | The page behind everything |
+| `card` | Cards, table containers and list rows that sit on the page |
+| `popover` | Menus, select lists, tooltips and other floating layers |
+| `primary` | The one main action on a screen and the active navigation item. Nothing else |
+| `secondary` | Other buttons that sit next to the main action |
+| `muted` / `muted-foreground` | Quiet surfaces (table header, empty state) and secondary text: hints, dates, captions |
+| `accent` | Hover and keyboard focus on menu items and list rows |
+| `destructive` | Deleting and errors only |
+| `border`, `input`, `ring` | Dividers, control outlines, focus ring |
+| `sidebar-*` | The sidebar and the phone tab bar only; never outside them |
+| `chart-1` to `chart-5` | Chart series only, in that order; never for buttons or text |
+
+Income and expense colors come with the Transactions screen and are added as tokens, not inline.
+
+**Cursor.** Every interactive control has `cursor: pointer` (Tailwind 4 buttons default to `cursor: default`). `components/ui/button.tsx` has `cursor-pointer` in its base class; a clickable element that is not a `Button` adds it too. Disabled controls show `cursor-not-allowed` or no pointer events.
+
+**shadcn guardrail.** Running `shadcn add` again on button, input or select overwrites the local fixes: it brings back `rounded-4xl` and drops `cursor-pointer`. After any re-generation, check that controls use `rounded-lg` and that the button base class still has `cursor-pointer`.
 
 **Radius.** One scale from `--radius` (0.45rem).
 - Controls (button, input, select trigger, sidebar items): `rounded-lg`.

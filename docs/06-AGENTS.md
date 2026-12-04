@@ -40,6 +40,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 ## 5. Tools
 - Use the MCP servers and guardrails in [12 MCP CONNECTION](12-MCP-CONNECTION.md). Look up current library and framework docs (for example through Context7) before using an API you are not sure about.
 - Never point a tool at the real household spreadsheet or the production Supabase project.
+- Running `shadcn add` again on button, input or select brings back `rounded-4xl` and drops `cursor-pointer`. After any re-generation, check radius (`rounded-lg`) and cursor against [2 DESIGN](02-DESIGN.md) §0.
 
 ## 6. Working rules
 - Automated tests are deferred (Q38). Keep rules pure so tests are easy to add later. Do not add test infrastructure unless asked.
