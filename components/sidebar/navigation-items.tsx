@@ -23,6 +23,7 @@ import {
   FolderKanbanIcon,
   BugIcon,
   UsersIcon,
+  ShapesIcon,
 } from "lucide-react";
 import { canAccess, type Access, type Role } from "@/lib/roles";
 import type { Messages } from "@/lib/i18n/messages";
@@ -99,6 +100,7 @@ const allNavigations: NavGroup[] = [
     // the owner's Figma draft, viewable while the screens are built (DESIGN.md §0); Developers only
     key: "experimental",
     items: [
+      { key: "designSystem", url: "/design/system", icon: <ShapesIcon />, built: true, access: "developer" },
       { key: "designDraft", url: "/design/draft", icon: <PaletteIcon />, built: true, access: "developer" },
     ],
   },

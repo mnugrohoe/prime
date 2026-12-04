@@ -63,7 +63,8 @@
       "categories": "Categories",
       "analyticsAccounts": "Analytics accounts",
       "developer": "Developer tools",
-      "members": "Members"
+      "members": "Members",
+      "designSystem": "Design system"
     },
     "toggleSidebar": "Show or hide the menu"
   },
@@ -516,6 +517,233 @@
       "required": "Pick a person for a Member.",
       "short": "Use at least 8 characters.",
       "username": "Use 3 to 32 characters: a to z, 0 to 9, dot, dash or underscore."
+    }
+  },
+  "designSystem": {
+    "title": "Design system",
+    "description": "Every component Prime uses, with its variants, on the real tokens. Change a component here first, then in the screens. Developers only. All amounts, names and figures on this page are sample data.",
+    "contents": "On this page",
+    "sample": "Sample data",
+    "showTable": "Show as table",
+    "file": "File",
+    "groups": {
+      "foundations": "Foundations",
+      "actions": "Actions",
+      "forms": "Forms",
+      "display": "Data display",
+      "navigation": "Navigation",
+      "overlays": "Overlays and feedback",
+      "charts": "Charts and dashboard"
+    },
+    "sections": {
+      "colors": {
+        "title": "Colors",
+        "note": "Semantic tokens from app/globals.css. Teal stays near one tenth of a screen; income and expense colors only on amounts."
+      },
+      "typography": {
+        "title": "Typography",
+        "note": "Instrument Sans for titles and big numbers, Inter for everything else, JetBrains Mono for chart labels only."
+      },
+      "radius": {
+        "title": "Radius and spacing",
+        "note": "Controls rounded-lg, containers rounded-xl. Spacing on the 4 px scale: gap-2 in a group, gap-4 between fields, gap-6 between sections."
+      },
+      "icons": {
+        "title": "Icons",
+        "note": "Lucide only, size-4 inside controls, always next to a label or with an accessible name."
+      },
+      "buttons": {
+        "title": "Buttons",
+        "note": "One default button per view. Destructive only for deleting."
+      },
+      "toggles": {
+        "title": "Toggles",
+        "note": "Toggle and ToggleGroup switch a view, such as the list density."
+      },
+      "menus": {
+        "title": "Menus and tooltips",
+        "note": "An icon-only button gets a tooltip and an aria-label."
+      },
+      "inputs": {
+        "title": "Inputs and fields",
+        "note": "Field gives every control a visible label, a hint and an error read aloud."
+      },
+      "selects": {
+        "title": "Selects",
+        "note": "ChoiceSelect wraps Select for a fixed list; null is a real choice when listed."
+      },
+      "amount": {
+        "title": "Amount and calculator",
+        "note": "AmountInput works out sums such as 12.500+7.500 and shows the result while typing."
+      },
+      "choices": {
+        "title": "Switches and checkboxes",
+        "note": "A switch saves a setting; a checkbox picks items."
+      },
+      "badges": {
+        "title": "Badges",
+        "note": "Neutral badges for state. Destructive only for overdue, locked or failed."
+      },
+      "cards": {
+        "title": "Cards and lists",
+        "note": "Flat rows with dividers inside one container per section, never one card per item."
+      },
+      "table": {
+        "title": "Table",
+        "note": "Transaction rows: date headers, two lines on a phone, signed amounts."
+      },
+      "money": {
+        "title": "Money",
+        "note": "The sign is always written. Income green, expense rose, transfers muted, balances plain."
+      },
+      "people": {
+        "title": "Avatars",
+        "note": "The one place each person has a color of their own."
+      },
+      "states": {
+        "title": "Empty, loading and error",
+        "note": "One icon, one sentence and the action that helps."
+      },
+      "tabs": {
+        "title": "Tabs",
+        "note": "Tabs narrow a form or a view; the transaction form's modes use them."
+      },
+      "breadcrumb": {
+        "title": "Breadcrumb and back link",
+        "note": "A back link on detail pages; breadcrumbs only for deeper paths."
+      },
+      "collapsible": {
+        "title": "Collapsible",
+        "note": "Hides detail until asked, such as the linked rows of a transfer."
+      },
+      "sheets": {
+        "title": "Sheet and drawer",
+        "note": "Forms open in a sheet from the right; the drawer is for phone-first pickers."
+      },
+      "toasts": {
+        "title": "Toasts",
+        "note": "After a save: a toast and the highlighted row (DESIGN.md §8)."
+      },
+      "kpi": {
+        "title": "KPI tiles",
+        "note": "A headline number is a tile, not a chart: the value, its change and what it compares to."
+      },
+      "barChart": {
+        "title": "Income and expense by month",
+        "note": "Two series: teal and amber, the one pair of chart colors that stays apart for color-blind readers. Legend, tooltip and a table view."
+      },
+      "areaChart": {
+        "title": "Balance over time",
+        "note": "One series, so no legend: the title names it. Crosshair tooltip on hover."
+      },
+      "categoryChart": {
+        "title": "Spending by category",
+        "note": "Ranked bars, one hue, values at the bar ends. Never a pie."
+      },
+      "meter": {
+        "title": "Budget meter",
+        "note": "Used against the monthly budget. Over budget turns destructive and says so in words."
+      }
+    },
+    "themeNote": "The swatches show the theme that is on now. Switch the theme to see the dark values.",
+    "sampleAction": "Sample: this does nothing here",
+    "demo": {
+      "specimens": {
+        "semanticTokens": "Semantic tokens",
+        "chartSeries": "Chart series, in order",
+        "typeScale": "Type scale",
+        "radiusGaps": "Radius and gaps",
+        "buttonVariants": "Button variants",
+        "buttonSizes": "Button sizes, icon, disabled",
+        "inputInField": "Input in Field",
+        "listRows": "List rows in one container",
+        "empty": "Empty",
+        "loading": "Loading (Skeleton)",
+        "error": "Error",
+        "notFound": "Not found",
+        "breadcrumb": "Breadcrumb and back link",
+        "kpi": "KPI tile",
+        "horizontalBar": "ChartContainer + BarChart (horizontal)",
+        "meter": "Budget meter",
+        "linesFocus": "Lines and focus"
+      },
+      "type": {
+        "bigNumbers": "big numbers",
+        "pageTitle": "page title (h1)",
+        "groupTitle": "group title",
+        "sectionTitle": "section title",
+        "body": "body (14 px)",
+        "hint": "hints and captions",
+        "axis": "chart axis labels only",
+        "bodySample": "You spent Rp 1.250.000 this week.",
+        "hintSample": "Cannot change once the account has transactions."
+      },
+      "clearedOnly": "Show cleared only",
+      "showFuture": "Show future",
+      "moreActions": "More actions",
+      "duplicate": "Duplicate",
+      "descriptionHint": "Feeds the keyword suggestion.",
+      "username": "Username",
+      "usernameTaken": "This username is taken.",
+      "disabled": "Disabled",
+      "search": "Search",
+      "amountIdr": "Amount (IDR)",
+      "amountUsd": "Amount (USD, en format)",
+      "countInReports": "Count in reports",
+      "small": "Small",
+      "bank": "Bank",
+      "entries": "{count} entries",
+      "sampleDay": "Sat 22 Nov",
+      "allAccounts": "All accounts",
+      "tabNote": "{mode}: the categories of this mode are offered.",
+      "toastSuccess": "Success",
+      "toastInfo": "Info",
+      "toastWarning": "Warning",
+      "toastError": "Error",
+      "warningMessage": "No exchange rate is stored for USD yet.",
+      "errorMessage": "Something went wrong while saving.",
+      "openSheet": "Open sheet",
+      "sheetNote": "Forms open here, from the right; full width on a phone.",
+      "openDrawer": "Open drawer",
+      "drawerNote": "A bottom drawer for quick picks on a phone.",
+      "categories": {
+        "groceries": "Groceries",
+        "foodBeverage": "Food & Beverage",
+        "transportation": "Transportation",
+        "electricity": "Electricity",
+        "mobileInternet": "Mobile & Internet",
+        "other": "Other",
+        "salary": "Salary",
+        "fuel": "Fuel"
+      },
+      "months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "income": "Income",
+      "expense": "Expense",
+      "net": "Net",
+      "balance": "Balance",
+      "spent": "Spent",
+      "month": "Month",
+      "category": "Category",
+      "kpiLabel": "{label} · November 2026",
+      "up": "Up {value}% vs October",
+      "down": "Down {value}% vs October",
+      "usedOf": "{used} of {budget}",
+      "overBy": "over by {amount}",
+      "meterText": "{used} of {budget}, {percent}%",
+      "focusRing": "focus ring"
     }
   }
 }
