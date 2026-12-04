@@ -29,6 +29,8 @@
 Generate a VAPID key pair once. The private key stays in an environment variable. The public key is used by the browser.
 
 ## 6. Environment variables
+Copy `.env.example` to `.env.local` and fill it in. `lib/env.ts` checks each group of variables the first time it is used and names the missing ones (never their values).
+
 | Name | Where | Purpose |
 |---|---|---|
 | `AUTH_SECRET` | local, Vercel | Signs the session cookie |

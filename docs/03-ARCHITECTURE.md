@@ -153,7 +153,7 @@ Done:
 ---
 
 ## 8. Current codebase (updated 2026-12-04, after the template cleanup)
-**Stack:** Next.js 16.5.0 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on, and `agentFeedback` makes `next dev` keep a managed block in the root `AGENTS.md` (committed). pnpm. Alias `@/*` points to the project root. TanStack Query and gsheet-orm are not installed yet. `sonner` and `dnd-kit` were removed with the demo files.
+**Stack:** Next.js 16.5.0 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on, and `agentFeedback` makes `next dev` keep a managed block in the root `AGENTS.md` (committed). pnpm. Alias `@/*` points to the project root. TanStack Query 5, `@supabase/supabase-js`, `uuid` (v7 ids) and `server-only` are installed (F3). gsheet-orm is not installed yet: its 0.5.0 work is not on GitHub (only `main` at 0.4.0), so `lib/db.ts` waits for the `claude` branch. Node 22 or newer (`engines`). `sonner` and `dnd-kit` were removed with the demo files.
 
 **Current structure**
 ```
@@ -166,10 +166,16 @@ app/
   global-not-found.tsx
 components/
   app-shell.tsx                 sidebar shell; the tab bar joins in the App shell task
+  query-provider.tsx            TanStack Query provider, mounted in the root layout
   sidebar/                      takes locale, messages and a user prop (null until login)
   theme/, ui/
 features/dashboard/, features/settings/
 hooks/use-mobile.ts
+lib/env.ts                      checked server env, per group
+lib/supabase.ts                 server-only service client
+lib/id.ts                       newAppId() (UUID v7), appIdSchema
+lib/action-result.ts            { ok, data } / { ok, error } and error codes
+lib/query/                      TanStack Query client (browser) and per-request server client
 lib/i18n/, lib/utils/
 messages/en.json
 proxy.ts

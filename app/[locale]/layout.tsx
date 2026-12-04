@@ -12,6 +12,7 @@ import { locales } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toast";
+import { QueryProvider } from "@/components/query-provider";
 import { ThemeProvider } from "next-themes";
 
 const instrumentSansHeading = Instrument_Sans({
@@ -68,7 +69,9 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <TooltipProvider>{children}</TooltipProvider>
+          <QueryProvider>
+            <TooltipProvider>{children}</TooltipProvider>
+          </QueryProvider>
         </ThemeProvider>
         <Toaster />
       </body>

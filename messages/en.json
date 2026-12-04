@@ -42,6 +42,17 @@
     "title": "Settings",
     "description": "Manage your profile and preferences."
   },
+  "errors": {
+    "UNAUTHENTICATED": "Please sign in again.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "VALIDATION": "Please check the highlighted fields.",
+    "NOT_FOUND": "This item no longer exists.",
+    "CONFLICT": "This item was changed by someone else. Please try again.",
+    "LINKED": "This entry belongs to a log. Opening the log instead.",
+    "RATE_MISSING": "No exchange rate is stored for this currency yet.",
+    "LOCKED": "This account is locked.",
+    "STORAGE": "Something went wrong while saving or loading. Please try again."
+  },
   "notFound": {
     "title": "Page not found",
     "description": "The page you are looking for does not exist.",
