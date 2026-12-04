@@ -67,13 +67,13 @@ Done when: every R1 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 
 | Step | What | Main files | Closes |
 |---|---|---|---|
-| R1.1 | Shared pure helpers: transaction types and sign rule, person enum, calendar dates at 00:00 UTC, "today" in the user's timezone, IDR conversion at the current rate | `lib/money.ts`, `lib/dates.ts`, `lib/domain.ts` | |
+| R1.1 ✅ | Shared pure helpers (done 2026-12-04; `evaluateAmount` is the form calculator): transaction types and sign rule, person enum, calendar dates at 00:00 UTC, "today" in the user's timezone, IDR conversion at the current rate | `lib/money.ts`, `lib/dates.ts`, `lib/domain.ts` | |
 | R1.2 | Midnight job skeleton: cron route with the secret, `job_runs`, id-healing step, Frankfurter rate step (check its current endpoint version), generic Supabase mirror step that gets each tab as its feature ships (Q80). Vercel schedules | `app/api/cron/midnight/route.ts`, `features/exchange-rates/*`, `features/backup/*`, `vercel.json` | 10: 3.2 #14 |
 | R1.3 | Categories: model with `in_reports` and `in_wealth`, list and form as a section of Settings (Q96), keywords, `suggestCategory`, `mostUsedCategories` | `features/categories/*` | 10: 3.2 #3 |
 | R1.4 | Accounts: model, balance rules (sum of signed rows, IDR value), list with balances, form with the optional `person` (Q85), deactivate | `features/accounts/*` | 10: 3.2 #8, #20 |
-| R1.5 | Transactions read side: sharded model by year (Q89), rules, filtered and paged query, list with TanStack Table, filters and density toggle | `features/transactions/*` | 10: 3.2 #11, #13 |
-| R1.6 | Transaction form: calculator, category suggestions, default person, create, update, delete (re-read by `app_id`, `LINKED` guard, confirmation) | `features/transactions/transaction-form.tsx`, `transaction.actions.ts` | 10: 3.2 #1, #2, #4, #12, #16, #17, #19 |
-| R1.7 | Transfers (same and two currencies) and splits with one `group_id` | `features/transactions/*` | 10: 3.2 #5, #6, #7 |
+| R1.5 🟡 | Transactions read side. **Done:** sharded model by year (Q89), rules, filtered and paged query (`findPage` without row filters, else one read of the date range), round trip checked on the development spreadsheet. **Open:** list with TanStack Table, filters and density toggle | `features/transactions/*` | 10: 3.2 #11, #13 |
+| R1.6 🟡 | Transaction form: calculator, category suggestions, default person, create, update, delete (re-read by `app_id`, `LINKED` guard, confirmation). **Done:** the server actions; a transfer or split is deleted as a whole. **Open:** the form, and checking that the account and category exist (with R1.3, R1.4) | `features/transactions/transaction-form.tsx`, `transaction.actions.ts` | 10: 3.2 #1, #2, #4, #12, #16, #17, #19 |
+| R1.7 🟡 | Transfers (same and two currencies) and splits with one `group_id`. **Done:** `createTransfer`, `createSplit`. **Open:** their screens | `features/transactions/*` | 10: 3.2 #5, #6, #7 |
 | R1.8 | Opening balance row and reconcile with Adjustment rows | `features/accounts/reconcile-*`, `features/transactions/*` | 10: 3.2 #9, #10 |
 | R1.9 | Dashboard v1: this month's income, expense and net, balances, recent transactions | `features/dashboard/*` | 10: 3.2 #15 |
 | R1.10 | Read budget: count the Sheets reads of the dashboard and the transaction list (60 a minute for the service account, about four on the first use of each Table), one load per Table per request, model cache on. A 429 must never reach a user | `lib/db.ts`, `features/*/*.queries.ts` | |
