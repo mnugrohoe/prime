@@ -20,7 +20,7 @@ Feature folders under `features/`, one feature per business entity, flat files w
 1. A view calls controllers and reads model types. A view never touches Sheets or Supabase directly.
 2. A controller checks the session, validates with the model's schema, calls the model, revalidates, and returns a result. It never renders UI.
 3. A model imports nothing from view or controller.
-4. A feature uses another feature only through that feature's `index.ts`.
+4. A feature uses another feature only through that feature's `index.ts`. A client component imports the feature's `client.ts` instead: the same door limited to pure rules and types, because `index.ts` also exports server-only queries.
 5. Anything used by two or more features moves to `lib/` (logic) or `components/` (UI).
 
 ---

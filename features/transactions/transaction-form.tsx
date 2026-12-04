@@ -1,0 +1,648 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import { PlusIcon, Trash2Icon, XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "@/components/ui/toast";
+import { AmountInput } from "@/components/amount-input";
+import { ChoiceSelect } from "@/components/choice-select";
+import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
+import type { ActionResult } from "@/lib/action-result";
+import { toIsoDay } from "@/lib/dates";
+import { isTransfer, persons, type Currency, type Person, type TransactionType } from "@/lib/domain";
+import { formatMoney } from "@/lib/money";
+import { entryModes, modeOf, mostUsed, suggestCategory, type Category, type EntryMode } from "@/features/categories/client";
+import {
+  createSplit,
+  createTransaction,
+  createTransfer,
+  deleteTransaction,
+  updateTransaction,
+  type Saved,
+} from "./transaction.actions";
+import type { Transaction } from "./transaction.rules";
+import type { Lookups } from "./transaction.view";
+import type { TransactionsText } from "./transaction-list";
+
+// The transaction form in a sheet (R1.6, R1.7, docs/02-DESIGN.md §3.7). The type comes from the category;
+// the tabs only narrow which categories are offered. Transfer writes two legs, Split several lines,
+// each sharing one group_id. Editing changes one row; deleting removes its whole group.
+
+export type FormTarget =
+  | { kind: "new"; accountAppId: string | null }
+  | { kind: "edit"; entry: Transaction; /** Rows in its transfer or split; 1 for a plain row. */ legCount: number };
+
+const modes = Object.keys(entryModes) as EntryMode[];
+
+export function TransactionSheet({
+  target,
+  onClose,
+  onSaved,
+  lookups,
+  text,
+}: {
+  target: FormTarget | null;
+  onClose: () => void;
+  onSaved: (appIds: string[]) => void;
+  lookups: Lookups;
+  text: TransactionsText;
+}) {
+  return (
+    <Sheet open={target !== null} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+        {target && (
+          <TransactionForm
+            key={target.kind === "edit" ? target.entry.appId : "new"}
+            target={target}
+            lookups={lookups}
+            text={text}
+            onDone={(ids) => {
+              onSaved(ids);
+              onClose();
+            }}
+          />
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+interface Line {
+  key: number;
+  categoryAppId: string | null;
+  accountAppId: string | null;
+  amount: number | null;
+  description: string;
+}
+
+function TransactionForm({
+  target,
+  lookups,
+  text,
+  onDone,
+}: {
+  target: FormTarget;
+  lookups: Lookups;
+  text: TransactionsText;
+  onDone: (appIds: string[]) => void;
+}) {
+  const { t, common, people, types, errors } = text;
+  const editing = target.kind === "edit" ? target.entry : null;
+  const categoryById = useMemo(() => new Map(lookups.categories.map((c) => [c.appId, c])), [lookups.categories]);
+  const accountById = useMemo(() => new Map(lookups.accounts.map((a) => [a.appId, a])), [lookups.accounts]);
+  const editingType = editing ? categoryById.get(editing.categoryAppId)?.type : undefined;
+  const linked = editing?.sourceType != null;
+
+  const activeAccounts = lookups.accounts.filter((a) => a.active || a.appId === editing?.accountAppId);
+  const firstAccount =
+    (target.kind === "new" && target.accountAppId) ||
+    activeAccounts.find((a) => a.person === lookups.defaultPerson)?.appId ||
+    activeAccounts[0]?.appId ||
+    null;
+
+  const [mode, setMode] = useState<EntryMode>(editingType ? modeOf(editingType) : "EXPENSE");
+  const [date, setDate] = useState(editing ? toIsoDay(editing.date) : lookups.today);
+  const [person, setPerson] = useState<Person>(editing?.person ?? lookups.defaultPerson);
+  const [description, setDescription] = useState(editing?.description ?? "");
+  const [analyticsAppId, setAnalyticsAppId] = useState<string | null>(editing?.analyticsAccountAppId ?? null);
+  const [accountAppId, setAccountAppId] = useState<string | null>(editing?.accountAppId ?? firstAccount);
+  const [categoryAppId, setCategoryAppId] = useState<string | null>(editing?.categoryAppId ?? null);
+  const [categoryTouched, setCategoryTouched] = useState(editing !== null);
+  const [amount, setAmount] = useState<number | null>(editing?.amount ?? null);
+  const [split, setSplit] = useState(false);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [toAccountAppId, setToAccountAppId] = useState<string | null>(null);
+  const [amountIn, setAmountIn] = useState<number | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
+  const [pending, startTransition] = useTransition();
+  const fields = fieldErrorsOf(result);
+
+  // a transfer leg keeps its type; a plain row picks from its mode's types
+  const modeTypes: readonly TransactionType[] =
+    editingType && isTransfer(editingType) ? [editingType] : entryModes[mode];
+  const categoryChoices = lookups.categories.filter(
+    (c) => modeTypes.includes(c.type) && (c.active || c.appId === editing?.categoryAppId),
+  );
+  const suggestion = suggestCategory(description, lookups.categories, modeTypes);
+  const often = mostUsed(lookups.categories, lookups.useCount, modeTypes);
+  const currency: Currency = (accountAppId && accountById.get(accountAppId)?.currency) || "IDR";
+  const toCurrency: Currency = (toAccountAppId && accountById.get(toAccountAppId)?.currency) || currency;
+  const twoCurrencies = mode === "TRANSFER" && !editing && toAccountAppId !== null && toCurrency !== currency;
+
+  function pickCategory(id: string | null) {
+    setCategoryAppId(id);
+    setCategoryTouched(true);
+  }
+
+  function changeDescription(value: string) {
+    setDescription(value);
+    if (categoryTouched) return;
+    const next = suggestCategory(value, lookups.categories, modeTypes);
+    if (next) setCategoryAppId(next.appId);
+  }
+
+  function changeMode(next: EntryMode) {
+    setMode(next);
+    setResult(null);
+    if (!entryModes[next].some((type) => type === categoryById.get(categoryAppId ?? "")?.type)) {
+      setCategoryAppId(null);
+      setCategoryTouched(false);
+    }
+    if (next === "TRANSFER") setSplit(false);
+  }
+
+  function startSplit() {
+    setSplit(true);
+    setLines([
+      { key: 1, categoryAppId, accountAppId, amount, description: "" },
+      { key: 2, categoryAppId: null, accountAppId, amount: null, description: "" },
+    ]);
+  }
+
+  function updateLine(key: number, patch: Partial<Line>) {
+    setLines((all) => all.map((line) => (line.key === key ? { ...line, ...patch } : line)));
+  }
+
+  /** The text for a field's error: Prime's own reason when known, the generic one otherwise. */
+  function errorFor(field: string): string | undefined {
+    const reasons = fields[field];
+    if (!reasons?.length) return undefined;
+    if (field === "amountIn" && reasons.includes("same")) return t.errors.sameAmount;
+    if (field === "toAccountAppId" && reasons.includes("same")) return t.errors.same;
+    const known = reasons.find((r): r is keyof typeof t.errors => r in t.errors);
+    if (known) return t.errors[known];
+    if (field === "date") return t.errors.date;
+    if (field.startsWith("amount")) return t.errors.amount;
+    return errors.VALIDATION;
+  }
+
+  function finish(saved: ActionResult<Saved>, message: string) {
+    setResult(saved);
+    if (!saved.ok) return;
+    toast.add({ title: message, type: "success" });
+    onDone(saved.data.appIds);
+  }
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const base = { date, person, description };
+    startTransition(async () => {
+      if (editing) {
+        return finish(
+          await updateTransaction(
+            editing.appId,
+            {
+              ...base,
+              categoryAppId: categoryAppId ?? "",
+              accountAppId: accountAppId ?? "",
+              amount: amount ?? 0,
+              recurringAppId: editing.recurringAppId,
+              debtAppId: editing.debtAppId,
+              analyticsAccountAppId: analyticsAppId,
+            },
+            editing.date,
+          ),
+          t.saved,
+        );
+      }
+      if (mode === "TRANSFER") {
+        const outCategory = transferCategory(lookups.categories, "TRANSFER_OUT");
+        const inCategory = transferCategory(lookups.categories, "TRANSFER_IN");
+        return finish(
+          await createTransfer({
+            ...base,
+            fromAccountAppId: accountAppId ?? "",
+            toAccountAppId: toAccountAppId ?? "",
+            outCategoryAppId: outCategory ?? "",
+            inCategoryAppId: inCategory ?? "",
+            amountOut: amount ?? 0,
+            amountIn: twoCurrencies ? (amountIn ?? 0) : (amount ?? 0),
+          }),
+          t.saved,
+        );
+      }
+      if (split) {
+        return finish(
+          await createSplit({
+            ...base,
+            lines: lines.map((line) => ({
+              categoryAppId: line.categoryAppId ?? "",
+              accountAppId: line.accountAppId ?? "",
+              amount: line.amount ?? 0,
+              description: line.description,
+            })),
+          }),
+          t.saved,
+        );
+      }
+      return finish(
+        await createTransaction({
+          ...base,
+          categoryAppId: categoryAppId ?? "",
+          accountAppId: accountAppId ?? "",
+          amount: amount ?? 0,
+          recurringAppId: null,
+          debtAppId: null,
+          analyticsAccountAppId: analyticsAppId,
+        }),
+        t.saved,
+      );
+    });
+  }
+
+  function remove() {
+    if (!editing) return;
+    startTransition(async () => finish(await deleteTransaction(editing.appId, editing.date), t.deleted));
+  }
+
+  const accountChoices = activeAccounts.map((a) => ({ value: a.appId, label: a.name, detail: a.currency }));
+  const categorySelect = (id: string, value: string | null, onChange: (v: string | null) => void, error?: string) => (
+    <ChoiceSelect<string | null>
+      id={id}
+      value={value}
+      onValueChange={onChange}
+      disabled={linked}
+      placeholder={t.category}
+      choices={categoryChoices.map((c) => ({
+        value: c.appId,
+        label: c.name,
+        detail: modeTypes.length > 1 ? types[c.type] : undefined,
+      }))}
+      {...describedBy(id, error)}
+    />
+  );
+  const splitTotal = lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
+
+  return (
+    <form onSubmit={submit} className="flex min-h-full flex-col" noValidate>
+      <SheetHeader>
+        <SheetTitle>{editing ? t.edit : t.add}</SheetTitle>
+        {linked && <SheetDescription>{t.linkedLog}</SheetDescription>}
+        {editing && !linked && target.kind === "edit" && target.legCount > 1 && (
+          <SheetDescription>{t.legEdit}</SheetDescription>
+        )}
+      </SheetHeader>
+
+      <div className="flex flex-col gap-4 px-6">
+        {!editing && (
+          <Tabs value={mode} onValueChange={(value) => changeMode(value as EntryMode)}>
+            <TabsList className="w-full">
+              {modes.map((m) => (
+                <TabsTrigger key={m} value={m}>
+                  {t.modes[m]}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        )}
+
+        <div className="grid grid-cols-2 gap-4">
+          <Field id="tx-date" label={t.date} error={errorFor("date")}>
+            <Input
+              id="tx-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              disabled={linked}
+              required
+              {...describedBy("tx-date", errorFor("date"))}
+            />
+          </Field>
+          <Field id="tx-person" label={t.person}>
+            <ChoiceSelect
+              id="tx-person"
+              value={person}
+              onValueChange={setPerson}
+              disabled={linked}
+              choices={persons.map((p) => ({ value: p, label: people[p] }))}
+            />
+          </Field>
+        </div>
+
+        {mode === "TRANSFER" && !editing ? (
+          <>
+            <div className="grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-4">
+              <Field id="tx-from" label={t.from} error={errorFor("fromAccountAppId") ?? errorFor("accountAppId")}>
+                <ChoiceSelect<string | null>
+                  id="tx-from"
+                  value={accountAppId}
+                  onValueChange={setAccountAppId}
+                  placeholder={t.account}
+                  choices={accountChoices}
+                />
+              </Field>
+              <Field id="tx-amount" label={twoCurrencies ? t.amountOut : t.amount} error={errorFor("amountOut")}>
+                <AmountInput
+                  id="tx-amount"
+                  value={amount}
+                  onValueChange={setAmount}
+                  currency={currency}
+                  format={lookups.format}
+                  invalidText={common.calculatorInvalid}
+                  resultText={common.calculatorResult}
+                  className="w-36"
+                  {...describedBy("tx-amount", errorFor("amountOut"))}
+                />
+              </Field>
+              <Field id="tx-to" label={t.to} error={errorFor("toAccountAppId")}>
+                <ChoiceSelect<string | null>
+                  id="tx-to"
+                  value={toAccountAppId}
+                  onValueChange={setToAccountAppId}
+                  placeholder={t.account}
+                  choices={accountChoices.filter((a) => a.value !== accountAppId)}
+                  {...describedBy("tx-to", errorFor("toAccountAppId"))}
+                />
+              </Field>
+              {twoCurrencies && (
+                <Field id="tx-amount-in" label={t.amountIn} error={errorFor("amountIn")}>
+                  <AmountInput
+                    id="tx-amount-in"
+                    value={amountIn}
+                    onValueChange={setAmountIn}
+                    currency={toCurrency}
+                    format={lookups.format}
+                    invalidText={common.calculatorInvalid}
+                    resultText={common.calculatorResult}
+                    className="w-36"
+                    {...describedBy("tx-amount-in", errorFor("amountIn"))}
+                  />
+                </Field>
+              )}
+            </div>
+            {twoCurrencies && <RateHint from={currency} to={toCurrency} out={amount} into={amountIn} lookups={lookups} t={t} />}
+          </>
+        ) : split ? (
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-2 text-sm font-medium">{t.split}</legend>
+            <p className="text-xs text-muted-foreground">{t.splitHint}</p>
+            <ol className="flex flex-col divide-y rounded-xl border">
+              {lines.map((line, index) => (
+                <li key={line.key} className="flex flex-col gap-3 p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-muted-foreground">{t.line.replace("{n}", String(index + 1))}</span>
+                    {lines.length > 2 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`${t.removeLine} ${index + 1}`}
+                        onClick={() => setLines((all) => all.filter((l) => l.key !== line.key))}
+                      >
+                        <XIcon />
+                      </Button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    {categorySelect(`line-${line.key}-category`, line.categoryAppId, (v) => updateLine(line.key, { categoryAppId: v }))}
+                    <ChoiceSelect<string | null>
+                      id={`line-${line.key}-account`}
+                      aria-label={t.account}
+                      value={line.accountAppId}
+                      onValueChange={(v) => updateLine(line.key, { accountAppId: v })}
+                      placeholder={t.account}
+                      choices={accountChoices}
+                    />
+                    <Input
+                      aria-label={t.description}
+                      placeholder={t.description}
+                      value={line.description}
+                      onChange={(e) => updateLine(line.key, { description: e.target.value })}
+                      maxLength={200}
+                    />
+                    <AmountInput
+                      id={`line-${line.key}-amount`}
+                      aria-label={t.amount}
+                      placeholder={t.amount}
+                      value={line.amount}
+                      onValueChange={(v) => updateLine(line.key, { amount: v })}
+                      currency={(line.accountAppId && accountById.get(line.accountAppId)?.currency) || "IDR"}
+                      format={lookups.format}
+                      invalidText={common.calculatorInvalid}
+                      resultText={common.calculatorResult}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={lines.length >= 20}
+                onClick={() =>
+                  setLines((all) => [
+                    ...all,
+                    { key: Math.max(...all.map((l) => l.key)) + 1, categoryAppId: null, accountAppId, amount: null, description: "" },
+                  ])
+                }
+              >
+                <PlusIcon /> {t.addLine}
+              </Button>
+              <span className="text-sm tabular-nums text-muted-foreground">
+                {t.splitTotal.replace("{amount}", formatMoney(splitTotal, currency, lookups.format))}
+              </span>
+            </div>
+            {fields.lines && (
+              <p role="alert" className="text-xs text-destructive">
+                {errors.VALIDATION}
+              </p>
+            )}
+          </fieldset>
+        ) : (
+          <>
+            <Field id="tx-account" label={t.account} error={errorFor("accountAppId")}>
+              <ChoiceSelect<string | null>
+                id="tx-account"
+                value={accountAppId}
+                onValueChange={setAccountAppId}
+                disabled={linked}
+                placeholder={t.account}
+                choices={accountChoices}
+                {...describedBy("tx-account", errorFor("accountAppId"))}
+              />
+            </Field>
+            <Field id="tx-category" label={t.category} error={errorFor("categoryAppId")}>
+              {categorySelect("tx-category", categoryAppId, pickCategory, errorFor("categoryAppId"))}
+              {!linked && (
+                <CategoryChips
+                  suggestion={suggestion && suggestion.appId !== categoryAppId ? suggestion : null}
+                  often={often.filter((c) => c.appId !== categoryAppId && c.appId !== suggestion?.appId)}
+                  onPick={pickCategory}
+                  t={t}
+                />
+              )}
+            </Field>
+          </>
+        )}
+
+        <Field id="tx-description" label={t.description}>
+          <Input
+            id="tx-description"
+            value={description}
+            onChange={(e) => changeDescription(e.target.value)}
+            disabled={linked}
+            maxLength={200}
+            autoComplete="off"
+          />
+        </Field>
+
+        {!split && !(mode === "TRANSFER" && !editing) && (
+          <Field id="tx-amount" label={t.amount} hint={common.calculatorHint} error={errorFor("amount")}>
+            <AmountInput
+              id="tx-amount"
+              value={amount}
+              onValueChange={setAmount}
+              currency={currency}
+              format={lookups.format}
+              invalidText={common.calculatorInvalid}
+              resultText={common.calculatorResult}
+              {...describedBy("tx-amount", errorFor("amount"), common.calculatorHint)}
+            />
+          </Field>
+        )}
+
+        {mode !== "TRANSFER" && !(editingType && isTransfer(editingType)) && (
+          <Field id="tx-analytics" label={t.analytics} error={errorFor("analyticsAccountAppId")}>
+            <ChoiceSelect<string | null>
+              id="tx-analytics"
+              value={analyticsAppId}
+              onValueChange={setAnalyticsAppId}
+              disabled={linked}
+              choices={[
+                { value: null, label: common.none },
+                ...lookups.analytics
+                  .filter((a) => a.active || a.appId === analyticsAppId)
+                  .map((a) => ({ value: a.appId, label: a.name })),
+              ]}
+            />
+          </Field>
+        )}
+
+        {!editing && mode !== "TRANSFER" && !split && (
+          <Button type="button" variant="outline" className="self-start" onClick={startSplit}>
+            <PlusIcon /> {t.addLine}
+          </Button>
+        )}
+
+        {result && !result.ok && !result.error.details?.fields && (
+          <p role="alert" className="text-sm text-destructive">
+            {errors[result.error.code] ?? errors.STORAGE}
+          </p>
+        )}
+      </div>
+
+      {!linked && (
+        <SheetFooter className="flex-row flex-wrap items-center justify-between">
+          {confirming && editing ? (
+            <div role="alertdialog" aria-labelledby="tx-confirm" className="flex w-full flex-col gap-3 rounded-xl border p-3">
+              <p id="tx-confirm" className="text-sm">
+                {target.kind === "edit" && target.legCount > 1
+                  ? t.confirmDeleteGroup.replace("{count}", String(target.legCount))
+                  : t.confirmDelete}{" "}
+                <span className="text-muted-foreground">{t.confirmDeleteHint}</span>
+              </p>
+              <div className="flex gap-2">
+                <Button type="button" variant="destructive" disabled={pending} onClick={remove}>
+                  {pending ? common.deleting : common.delete}
+                </Button>
+                <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirming(false)}>
+                  {common.cancel}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <Button type="submit" disabled={pending}>
+                {pending ? common.saving : common.save}
+              </Button>
+              {editing && (
+                <Button type="button" variant="ghost" className="text-destructive" onClick={() => setConfirming(true)}>
+                  <Trash2Icon /> {common.delete}
+                </Button>
+              )}
+            </>
+          )}
+        </SheetFooter>
+      )}
+    </form>
+  );
+}
+
+/** The fixed transfer category of this type, or else the first active one. */
+function transferCategory(categories: Category[], type: "TRANSFER_OUT" | "TRANSFER_IN"): string | null {
+  const fixedName = type === "TRANSFER_OUT" ? "Transfer Out" : "Transfer In";
+  return (
+    categories.find((c) => c.name === fixedName && c.active)?.appId ??
+    categories.find((c) => c.type === type && c.active)?.appId ??
+    null
+  );
+}
+
+function CategoryChips({
+  suggestion,
+  often,
+  onPick,
+  t,
+}: {
+  suggestion: Category | null;
+  often: Category[];
+  onPick: (id: string) => void;
+  t: TransactionsText["t"];
+}) {
+  if (!suggestion && often.length === 0) return null;
+  const chip = (category: Category) => (
+    <Button key={category.appId} type="button" variant="outline" size="sm" onClick={() => onPick(category.appId)}>
+      {category.name}
+    </Button>
+  );
+  return (
+    <div className="flex flex-col gap-2 text-xs text-muted-foreground">
+      {suggestion && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span>{t.suggested}</span>
+          {chip(suggestion)}
+        </div>
+      )}
+      {often.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span>{t.mostUsed}</span>
+          {often.map(chip)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** "Implied rate 16.200 (current rate 16.180)" for a transfer between IDR and another currency. */
+function RateHint({
+  from,
+  to,
+  out,
+  into,
+  lookups,
+  t,
+}: {
+  from: Currency;
+  to: Currency;
+  out: number | null;
+  into: number | null;
+  lookups: Lookups;
+  t: TransactionsText["t"];
+}) {
+  if (!out || !into || (from !== "IDR" && to !== "IDR")) return null;
+  const foreign = from === "IDR" ? to : from;
+  const implied = from === "IDR" ? out / into : into / out;
+  const current = lookups.rates[foreign];
+  return (
+    <p className="text-xs text-muted-foreground tabular-nums">
+      {t.impliedRate.replace("{rate}", formatMoney(implied, "IDR", lookups.format))}
+      {current ? ` (${t.currentRate.replace("{rate}", formatMoney(current, "IDR", lookups.format))})` : ""}
+    </p>
+  );
+}
+

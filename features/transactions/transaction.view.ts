@@ -1,0 +1,189 @@
+import { calendarDate, parseDay } from "@/lib/dates";
+import { isTransfer, signOf, type Currency, type Person, type TransactionType } from "@/lib/domain";
+import type { NumberFormat } from "@/lib/money";
+import type { MoneyTone } from "@/components/money";
+import type { Account } from "@/features/accounts/client";
+import type { Category } from "@/features/categories/client";
+import type { TransactionPage } from "./transaction.queries";
+import type { Transaction } from "./transaction.rules";
+import type { TransactionFilter } from "./transaction.schema";
+
+// What the list and the form need on the client, and the pure helpers that shape it. No server code.
+
+/** Everything the list and form look up by id, loaded once by the screen. */
+export interface Lookups {
+  categories: Category[];
+  accounts: Account[];
+  analytics: { appId: string; name: string; active: boolean }[];
+  /** Rows per category, for the "often used" chips. */
+  useCount: Record<string, number>;
+  /** IDR per unit, for the transfer's rate hint. */
+  rates: Record<string, number>;
+  defaultPerson: Person;
+  /** Today in the user's time zone, `yyyy-MM-dd`. */
+  today: string;
+  format: NumberFormat;
+}
+
+/** The list filters as the controls hold them. `month` is `yyyy-MM`, or "" for all time. */
+export interface ListFilter {
+  month: string;
+  accountAppId: string | null;
+  categoryAppId: string | null;
+  person: Person | null;
+  text: string;
+  minAmount: number | null;
+  maxAmount: number | null;
+}
+
+/** TanStack Query key of one filtered list. Saves invalidate every "transactions" key. */
+export const transactionsKey = (filter: ListFilter) => ["transactions", filter] as const;
+
+/** The paging options, shared by the screen's prefetch and the list. */
+export function pageParams() {
+  return { initialPageParam: null as string | null, getNextPageParam: (last: TransactionPage) => last.cursor };
+}
+
+export function emptyFilter(month: string): ListFilter {
+  return { month, accountAppId: null, categoryAppId: null, person: null, text: "", minAmount: null, maxAmount: null };
+}
+
+/** The query filter for the server. The month becomes its first and last day. */
+export function toQueryFilter(list: ListFilter): TransactionFilter {
+  const filter: TransactionFilter = {};
+  const month = list.month.match(/^(\d{4})-(\d{2})$/);
+  if (month) {
+    const [year, m] = [Number(month[1]), Number(month[2])];
+    filter.from = calendarDate(year, m, 1);
+    filter.to = calendarDate(year, m + 1, 0);
+  }
+  if (list.accountAppId) filter.accountAppIds = [list.accountAppId];
+  if (list.categoryAppId) filter.categoryAppIds = [list.categoryAppId];
+  if (list.person) filter.person = list.person;
+  if (list.text.trim()) filter.text = list.text.trim();
+  if (list.minAmount !== null) filter.minAmount = list.minAmount;
+  if (list.maxAmount !== null) filter.maxAmount = list.maxAmount;
+  return filter;
+}
+
+/** `yyyy-MM` of a `yyyy-MM-dd` day. */
+export function monthOf(day: string): string {
+  return day.slice(0, 7);
+}
+
+/** The last `count` months up to the given one, newest first, as `yyyy-MM`. */
+export function recentMonths(today: string, count = 36): string[] {
+  const date = parseDay(today) ?? new Date();
+  return Array.from({ length: count }, (_, i) => {
+    const d = calendarDate(date.getUTCFullYear(), date.getUTCMonth() + 1 - i, 1);
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  });
+}
+
+/** "November 2026" for `2026-11`. */
+export function monthLabel(month: string): string {
+  const [year, m] = month.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(calendarDate(year, m, 1));
+}
+
+/** Date header of the list (DESIGN.md §5): Today, Yesterday, or `Mon, 1 Dec` (with the year when not this year). */
+export function dayLabel(date: Date, today: string, words: { today: string; yesterday: string }): string {
+  const now = parseDay(today);
+  if (now) {
+    const days = Math.round((now.getTime() - date.getTime()) / 86_400_000);
+    if (days === 0) return words.today;
+    if (days === 1) return words.yesterday;
+  }
+  const sameYear = now?.getUTCFullYear() === date.getUTCFullYear();
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" }),
+    timeZone: "UTC",
+  }).format(date);
+}
+
+/** Income green, expense rose, transfers muted (DESIGN.md §3 Money). */
+export function toneOf(type: TransactionType | undefined): MoneyTone {
+  if (!type) return "plain";
+  if (isTransfer(type)) return "transfer";
+  return signOf(type) > 0 ? "income" : "expense";
+}
+
+/** One line of the list: a single entry, a collapsed transfer or split, or one of its legs. */
+export interface ListRow {
+  id: string;
+  kind: "single" | "group" | "leg";
+  date: Date;
+  /** The entry itself; for a group, its first leg. */
+  entry: Transaction;
+  legs: Transaction[];
+  /** Signed amount and its currency; null for a split over several currencies. */
+  amount: { value: number; currency: Currency } | null;
+  tone: MoneyTone;
+  subRows?: ListRow[];
+}
+
+/**
+ * Collapses rows that share a `group_id` into one line that expands (docs/02-DESIGN.md §3.6). A
+ * group sits where its newest leg is. A transfer shows the amount that left; a split its signed total.
+ * A group with a single leg in view (a filter hid the rest) is shown as a plain row.
+ */
+export function toListRows(
+  rows: Transaction[],
+  typeOf: (categoryAppId: string) => TransactionType | undefined,
+  currencyOf: (accountAppId: string) => Currency | undefined,
+): ListRow[] {
+  const byGroup = new Map<string, Transaction[]>();
+  for (const row of rows) if (row.groupId) byGroup.set(row.groupId, [...(byGroup.get(row.groupId) ?? []), row]);
+
+  const single = (entry: Transaction, kind: ListRow["kind"]): ListRow => {
+    const type = typeOf(entry.categoryAppId);
+    return {
+      id: entry.appId,
+      kind,
+      date: entry.date,
+      entry,
+      legs: [entry],
+      amount: { value: (type ? signOf(type) : -1) * entry.amount, currency: currencyOf(entry.accountAppId) ?? "IDR" },
+      tone: toneOf(type),
+    };
+  };
+
+  const seen = new Set<string>();
+  const list: ListRow[] = [];
+  for (const row of rows) {
+    const legs = row.groupId ? byGroup.get(row.groupId)! : [row];
+    if (legs.length < 2) {
+      list.push(single(row, "single"));
+      continue;
+    }
+    if (seen.has(row.groupId!)) continue;
+    seen.add(row.groupId!);
+    const transfer = legs.every((leg) => isTransfer(typeOf(leg.categoryAppId) ?? "EXPENSE"));
+    const subRows = legs.map((leg) => single(leg, "leg"));
+    let amount: ListRow["amount"];
+    if (transfer) {
+      const out = subRows.find((leg) => typeOf(leg.entry.categoryAppId) === "TRANSFER_OUT") ?? subRows[0];
+      amount = out.amount;
+    } else {
+      const currencies = new Set(subRows.map((leg) => leg.amount!.currency));
+      amount =
+        currencies.size === 1
+          ? { value: subRows.reduce((sum, leg) => sum + leg.amount!.value, 0), currency: [...currencies][0] }
+          : null;
+    }
+    list.push({
+      id: `group:${row.groupId}`,
+      kind: "group",
+      date: row.date,
+      entry: row,
+      legs,
+      amount,
+      tone: transfer ? "transfer" : amount && amount.value > 0 ? "income" : "expense",
+      subRows,
+    });
+  }
+  return list;
+}

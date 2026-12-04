@@ -34,6 +34,8 @@ export const transactionInputSchema = z.object({
 });
 
 export type TransactionInput = z.infer<typeof transactionInputSchema>;
+/** What a form sends: the date may still be text (`yyyy-MM-dd`). */
+export type TransactionValues = z.input<typeof transactionInputSchema>;
 
 /** A transfer between two accounts (10: 3.2 #5, #6). Two currencies: both real amounts are entered. */
 export const transferInputSchema = z
@@ -51,6 +53,7 @@ export const transferInputSchema = z
   .refine((t) => t.fromAccountAppId !== t.toAccountAppId, { path: ["toAccountAppId"], message: "same" });
 
 export type TransferInput = z.infer<typeof transferInputSchema>;
+export type TransferValues = z.input<typeof transferInputSchema>;
 
 /** One purchase split over several lines sharing a group_id (10: 3.2 #7). */
 export const splitInputSchema = z.object({
@@ -71,6 +74,7 @@ export const splitInputSchema = z.object({
 });
 
 export type SplitInput = z.infer<typeof splitInputSchema>;
+export type SplitValues = z.input<typeof splitInputSchema>;
 
 /** List filters (10: 3.2 #11). Dates are calendar dates, `to` inclusive. */
 export const transactionFilterSchema = z.object({

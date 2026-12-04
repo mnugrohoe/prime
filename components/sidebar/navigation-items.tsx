@@ -19,6 +19,8 @@ import {
   SheetIcon,
   MailIcon,
   DatabaseIcon,
+  TagsIcon,
+  FolderKanbanIcon,
 } from "lucide-react";
 import type { Messages } from "@/lib/i18n/messages";
 import { settingsPath, settingsSections, type SettingsSection } from "@/lib/settings-sections";
@@ -58,9 +60,9 @@ const allNavigations: NavGroup[] = [
         key: "transactions",
         url: "/transactions",
         icon: <ArrowLeftRightIcon />,
-        built: false,
+        built: true,
       },
-      { key: "accounts", url: "/accounts", icon: <WalletIcon />, built: false },
+      { key: "accounts", url: "/accounts", icon: <WalletIcon />, built: true },
       { key: "budget", url: "/budget", icon: <TargetIcon />, built: false },
       { key: "recurring", url: "/recurring", icon: <RefreshCwIcon />, built: false },
       { key: "debts", url: "/debts", icon: <HandCoinsIcon />, built: false },
@@ -103,6 +105,8 @@ const settingsIcons: Record<SettingsSection, React.ReactNode> = {
   profile: <UserRoundIcon />,
   alerts: <BellIcon />,
   security: <KeyRoundIcon />,
+  categories: <TagsIcon />,
+  analyticsAccounts: <FolderKanbanIcon />,
   spreadsheets: <SheetIcon />,
   emailSender: <MailIcon />,
   data: <DatabaseIcon />,
@@ -123,8 +127,8 @@ const settingsNavigations: NavGroup[] = [
     hiddenLabel: true,
     items: [{ key: "backToApp", url: "/dashboard", icon: <ArrowLeftIcon />, built: true }],
   },
-  { key: "settings", items: settingsSections.filter((s) => !s.adminOnly).map(settingsItem) },
-  { key: "household", items: settingsSections.filter((s) => s.adminOnly).map(settingsItem) },
+  { key: "settings", items: settingsSections.filter((s) => s.group === "account").map(settingsItem) },
+  { key: "household", items: settingsSections.filter((s) => s.group === "household").map(settingsItem) },
 ];
 
 /** True on a Settings page, where the sidebar shows the Settings menu. */

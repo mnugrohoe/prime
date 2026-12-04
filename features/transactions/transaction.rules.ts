@@ -1,5 +1,5 @@
 import { toCalendarDate } from "@/lib/dates";
-import type { Person } from "@/lib/domain";
+import { signOf, type Person, type TransactionType } from "@/lib/domain";
 import type { SplitInput, TransactionFilter, TransactionInput, TransferInput } from "./transaction.schema";
 
 // Pure rules of the transaction entity. No Sheets or Supabase calls, so they can be tested alone.
@@ -152,4 +152,36 @@ export function filterParts(filter: TransactionFilter): {
     (filter.maxAmount === undefined || row.amount <= filter.maxAmount) &&
     (!text || (row.description ?? "").toLowerCase().includes(text));
   return { dateWhere, matches };
+}
+
+/** What all rows together say: per account its balance and row count, per category its use count. */
+export interface Ledger {
+  accounts: Record<string, { balance: number; rowCount: number }>;
+  categoryUse: Record<string, number>;
+  /** Signed amounts in the account currency, per analytics account and account. */
+  analytics: Record<string, Record<string, number>>;
+}
+
+/**
+ * Sums the rows by the sign of their category's type (docs/04-DATABASE.md §5). A row whose category
+ * is unknown is counted with the expense sign, as the sheet formula does, so balances match the sheet.
+ */
+export function summarize(
+  rows: Pick<TransactionRead, "account_app_id" | "category_app_id" | "amount" | "analytics_account_app_id">[],
+  typeOf: (categoryAppId: string) => TransactionType | undefined,
+): Ledger {
+  const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {} };
+  for (const row of rows) {
+    const type = typeOf(row.category_app_id);
+    const signed = (type ? signOf(type) : -1) * row.amount;
+    const account = (ledger.accounts[row.account_app_id] ??= { balance: 0, rowCount: 0 });
+    account.balance += signed;
+    account.rowCount += 1;
+    ledger.categoryUse[row.category_app_id] = (ledger.categoryUse[row.category_app_id] ?? 0) + 1;
+    if (row.analytics_account_app_id) {
+      const byAccount = (ledger.analytics[row.analytics_account_app_id] ??= {});
+      byAccount[row.account_app_id] = (byAccount[row.account_app_id] ?? 0) + signed;
+    }
+  }
+  return ledger;
 }

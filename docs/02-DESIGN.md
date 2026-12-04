@@ -215,7 +215,9 @@ Categories              [ + Add ]
  Salary         INCOME
  Transfer Out   TRANSFER_OUT (fixed)
 ```
-Keywords feed the description-to-category dictionary.
+Keywords feed the description-to-category dictionary. A keyword belongs to one category. The type is set when the category is made and never changes, because it gives every old row its sign.
+
+**Analytics accounts** sit next to Categories in Settings: name, optional IDR budget, start and end, and the amount spent so far (expenses minus refunds, in IDR).
 
 ### 3.10 Bills: recurring and debts (R2) 🟡
 ```

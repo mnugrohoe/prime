@@ -14,18 +14,27 @@ import { usePathname } from "next/navigation";
 import { localizePath, stripLocale, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { visibleNavigations } from "./navigation-items";
-import { Fragment } from "react";
+import { Fragment, Suspense } from "react";
 
-export function Navigation({
-  locale,
-  messages,
-  isAdmin,
-}: {
-  locale: Locale;
-  messages: Messages["nav"];
-  isAdmin: boolean;
-}) {
-  const route = stripLocale(usePathname());
+type NavigationProps = { locale: Locale; messages: Messages["nav"]; isAdmin: boolean };
+
+/**
+ * The menu with the current page marked. The path is read behind Suspense, so routes whose params are
+ * only known at request time (an account's page) still prerender; until then no item is marked.
+ */
+export function Navigation(props: NavigationProps) {
+  return (
+    <Suspense fallback={<NavigationGroups {...props} route="" />}>
+      <RoutedNavigation {...props} />
+    </Suspense>
+  );
+}
+
+function RoutedNavigation(props: NavigationProps) {
+  return <NavigationGroups {...props} route={stripLocale(usePathname())} />;
+}
+
+function NavigationGroups({ locale, messages, isAdmin, route }: NavigationProps & { route: string }) {
   const navigations = visibleNavigations(isAdmin, route);
   return navigations.map((nav, i) => {
     return (
