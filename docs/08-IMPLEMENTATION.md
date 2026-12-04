@@ -1,63 +1,148 @@
-# 8. IMPLEMENTATION: release-by-release plan
+# 8. IMPLEMENTATION: plan, build steps and to-do list
 
-**Status:** DRAFT. Estimates are rough and count 2-hour sessions. Revise after the first release.
+**Status:** DRAFT. Estimates are rough and count 2-hour sessions. Revise after each release.
 **Last updated:** 2026-12-04
-**Related:** [1 PRD](01-PRD.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) · [9 SETUP](09-SETUP.md) · [17 V1 PLAN](17-V1-PLAN.md)
+**Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [5 API](05-API.md) · [9 SETUP](09-SETUP.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md)
 
-The order of steps inside each release, and the blockers to settle first, are in [17 V1 PLAN](17-V1-PLAN.md).
+This is the single plan of record (the former 17 V1 PLAN is merged in here). Section 1 is the short list of what to do next. The sections after it cut every release into steps of about one session, each ending in one or a few small commits on `claude`. "Closes" names the acceptance criteria a step meets: "10: 3.1 #4" is criterion 4 of section 3.1 in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md). Every feature step follows the build steps in section 1 of that document.
 
-Rule: finish a release before starting the next. The release order is fixed (Q27). Open questions in [1 PRD](01-PRD.md) must be answered before the tasks that depend on them.
+v1 is everything up to R4 (the PRD's "Out of scope for v1" list sets the boundary). The release order is fixed (Q27): finish a release before starting the next. An open question blocks only the steps that depend on it.
+
+Who: **O** = owner, **C** = coding assistant, **O+C** = together. Status: ✅ done, 🟡 started, no mark = not started.
 
 ---
 
-## Foundation (about 12 sessions) 🟡
-- [ ] Owner: create the new spreadsheet file, tabs and Tables from [4 DATABASE](04-DATABASE.md), share it ([9 SETUP](09-SETUP.md)). Development copy done (17 Tables, formula rows); the production spreadsheet and its yearly shards are still open.
-- [x] Library changes in gsheet-orm 0.5.0: partial writes, computed columns, `generateId`, `app_id` healing with a custom id column (branch `claude`). Then 0.5.3 to 0.6.1: Table append fix, debug audit, never-empty Tables, quota backoff, `formula` fields.
-- [x] Test on a copy of the spreadsheet: do Tables fill formula columns for rows added through the API? No, so the formulas are defined in `lib/sheet-formulas.ts` and written by gsheet-orm (Q90, [3 ARCHITECTURE](03-ARCHITECTURE.md) §6).
-- [x] Spreadsheets split by year: `GSHEET_SPREADSHEET_SHARDS` and `defineShardedModel` (Q89).
-- [x] Clean the template: remove demo pages and files, move to the `features/` layout, add the `[locale]` routing, fix the sidebar user and the toast leftovers.
-- [x] Supabase tables for users and settings (every v1 table, migrations 0001 to 0004). First Admin created by a script (`pnpm create-admin`).
-- [x] Credential login, 30-day session, route protection.
-- [ ] Lockout, unlock request (email to Admin only, push in R2, Q79), email password reset through Gmail SMTP, `session_version` (Q78).
-- [ ] Members screen (Admin) and Settings (profile, alerts).
-- [ ] App shell: bottom tab bar on phone, sidebar on desktop.
-- [ ] PWA: manifest, PNG icons, install guide.
-- [ ] i18n skeleton with English messages, and a draft `messages/id.json` with English fallback (Q84).
-- [ ] One-time migration script in `scripts/` with the agreed mapping.
-- Done when: all Foundation criteria in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) pass.
+## 1. Next up (to-do list, in order)
+Update this list in the same commit that finishes or adds a step.
 
-## R1: expense logging (about 12 sessions) 🟡
-- [ ] Exchange rate job (midnight) and the rate tab.
-- [ ] Nightly Supabase mirror job (R1.2, Q80): a generic step in the midnight job, each tab added as its feature ships.
-- [ ] Accounts: list, balances, form, reconcile, opening balance.
-- [ ] Categories, keywords, most-used suggestions.
-- [ ] Transactions: list with filters and density toggle, form with calculator, transfers (same and two currencies), splits.
-- [ ] Dashboard v1.
-- Done when: all R1 criteria pass and the owner logs real expenses for a week.
+**Owner**
+1. Run `pnpm create-admin` (closes F4).
+2. Create the Gmail sender account and put its App Password in `GMAIL_APP_PASSWORD` ([9 SETUP](09-SETUP.md) §4). F6 sends with it, F7 needs it.
+3. Decide the production layout: which spreadsheets, which years per shard (`GSHEET_SPREADSHEET_SHARDS`). The real 2025 and 2026 sheets still have the legacy layout, so production gets new Prime spreadsheets and F13 moves the data (F1).
+4. Create the production Supabase project (the current one is development) and the Vercel project (F16).
+5. Before production, make fresh secrets: Google service account key, Supabase service key, `AUTH_SECRET`. The development ones were pasted into assistant sessions.
 
-## R2: recurring, debts, reminders (about 12 sessions) 🟡
-- [ ] Recurring: schema, period and status rules, list, form, "Pay Tagihan".
-- [ ] Debts and loan flows.
-- [ ] Reminder rows, midnight job steps, lunch digest, push, the email types, inbox and "see all".
-- [ ] Instant notice on transaction save (Q71).
-- [ ] Dashboard "Today" block.
-- [ ] Shared household to-do list (Q81): `todo` tab, list with All, Mine, Open, Done, quick-add, one-tap complete, to-do push to the assignee.
-- [ ] Unlock request push to Admin (Q79).
-- Done when: all R2 criteria in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) pass.
+**Coding**
+1. F6 lockout and unlock request.
+2. F7 Gmail sender and password reset.
+3. F15 `pnpm sheets:setup` and `pnpm sheets:check` (needed for the production spreadsheets and F13).
+4. F8 Members, F9 Settings, F10 app shell, F11 PWA, F12 i18n, F17 screen states.
+5. F13 legacy migration (mapping first), F16 first deploy, F14 Foundation check.
+6. Then R1 from R1.1.
 
-## After R2: app lock (about 3 sessions) 🟡
-- [ ] Passkey or fingerprint lock, with credentials stored in Supabase.
+---
 
-## R3: assets, maintenance, fuel (about 12 sessions) 🟡
-- [ ] Assets, vendors, maintenance rules and maintenance logs, Tasks.
-- [ ] Fuel types and fuel log with the automatic expense, nearest gas station from OpenStreetMap.
-- [ ] Vehicle presets as important-date rows (`important_date` model and rules built here, screen in R4, Q87), vehicle detail with timeline and cost per km.
+## 2. Blockers (all settled)
+The ten blockers were settled on 2026-12-04: B1 template cleanup (Q77), B2 `session_version` (Q78), B3 no IP rate limit, only the per-account lockout (Q83), B4 unlock request by email in Foundation and push in R2.5 (Q79), B5 mirror as R1.2 (Q80), B6 `messages/id.json` drafted by the assistant with English fallback (Q84), B7 optional `person` on `account` (Q85), B8 both `7,3,1` and `every:2x3` (Q86), B9 `important_date` model in R3.7 and screen in R4.1 (Q87), B10 a JavaScript PDF library, no headless browser (Q88). A new blocker gets a B number here and a Q number in [16 Q&A LOG](16-QA-LOG.md).
 
-## R4: dates, calendar, budget, reports (about 12 sessions) 🟡
-- [ ] Important dates, calendar view.
-- [ ] Budgets with start and end dates.
-- [ ] Reports, wealth, server-side PDF with a JavaScript PDF library (Q88).
+---
 
-## Later
-- [ ] Automated tests ([14 TESTING & QA](14-TESTING-QA.md)).
-- [ ] Google Calendar sync, chatbot with receipt reading, property extras, Sentry.
+## 3. Foundation (about 16 sessions) 🟡
+Done when: every Foundation criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) 3.1 passes on an installed Android PWA and on desktop.
+
+Already done outside the steps: gsheet-orm 0.5.0 to 0.6.1 (partial writes, `computed` and `formula` fields, `generateId`, `app_id` healing, Table append fix, debug audit, never-empty Tables, quota backoff, see [3 ARCHITECTURE](03-ARCHITECTURE.md) §6), template cleanup (Q77), year shards (Q89), formula definitions per module (Q90), antislop audit 001 items 1 to 5, 7 and 15.
+
+| Step | Who | What | Main files | Closes |
+|---|---|---|---|---|
+| F1 🟡 | O | **Development copy done** (2026-12-04): 17 Tables in `Family Expense Tracker 2026-Development`, a guarded formula row in 8 of them, dropdowns, `dd/MM/yyyy` and `Rp` formats, clashing legacy Tables and tabs renamed `legacy_*` and kept as the F13 source. **Open:** the production spreadsheets, one per shard, set up the same way ([9 SETUP](09-SETUP.md) §2), shared with the service account | | |
+| F2 ✅ | O+C | Do Tables fill formula columns for rows the API adds? No, only for rows appended empty. Answer in [3 ARCHITECTURE](03-ARCHITECTURE.md) §6; fixed an append bug in gsheet-orm 0.5.3 on the way | | |
+| F3 ✅ | C | Base libraries: gsheet-orm from `github:mnugrohoe/gsheet-orm#claude` (0.6.1), `defineModel` and `defineShardedModel` with the Prime defaults (`app_id`, UUID v7, healing, `updated_at`, read cache), formula columns per module, env checked with zod, Supabase server client, action result type, query provider. Checked against all 17 Tables of the development copy | `lib/env.ts`, `lib/db.ts`, `lib/sheet-formulas.ts`, `lib/supabase.ts`, `lib/action-result.ts`, `components/query-provider.tsx` | |
+| F4 🟡 | O+C | Migrations 0001 to 0004 (every Supabase table of v1, row security on, grants for the server role) applied to the development project, `pnpm db:migrate`, `pnpm create-admin`. **Open:** the owner runs `pnpm create-admin` | `supabase/migrations/*`, `scripts/create-admin.mts`, `scripts/db-migrate.mts` | |
+| F5 ✅ | C | Credential login without Auth.js: bcrypt, 30-day `jose` cookie (id, role, person, timezone, locale, `session_version`, Q78), `requireSession` and `requireAdmin`, auth check in `proxy.ts` with the locale rewrite, logout, sidebar user from the session | `features/auth/*`, `features/users/*`, `lib/session*.ts`, `proxy.ts`, `app/api/auth/signout/route.ts` | 10: 3.1 #1, #4, #7, #13 |
+| F6 | C | Lockout after 5 failures, reset on success, generic error text. "Request unlock" page that stores the request and emails the Admin only (Q79); the email part waits for F7 if the sender is not ready | `features/auth/auth.rules.ts`, `features/auth/unlock-*` | 10: 3.1 #2, #3 |
+| F7 | C | Email sender through Gmail SMTP (sender name and toggles from app settings, every send logged). Forgot password: one-time link for 60 minutes, stored hashed, minimum 8 characters, same reply whether the account exists or not, `session_version` bumped on reset | `lib/email.ts`, `features/auth/reset-*` | 10: 3.1 #5 |
+| F8 | C | Members screen (Admin): list, add, lock, unlock, role, person, email flags, send reset, end sessions (Q78), handle open unlock requests | `features/users/*`, `app/[locale]/(app)/settings/members/page.tsx` | 10: 3.1 #6 |
+| F9 | C | Settings: profile (language, timezone, region format), alerts (email, receive email, receive push, instant push), last job runs, Admin data download | `features/settings/*`, `app/api/export/data/route.ts` | 10: 3.1 #10, #11, #12 |
+| F10 | C | App shell: bottom tab bar with 5 tabs on phone ([2 DESIGN](02-DESIGN.md) §3.1), sidebar on desktop, offline message, 44 px tap targets (antislop 8). Fix the `set-state-in-effect` lint error in `hooks/use-mobile.ts` (antislop 14). Pointer cursor on `select.tsx` items | `components/tabbar/*`, `components/app-shell.tsx`, `hooks/use-mobile.ts`, `components/ui/select.tsx` | |
+| F11 | C | PWA: `app/manifest.ts`, PNG icons made from `assets/brand/` (antislop 13), "Add to Home Screen" guide shown once after the first login. Remove `public/site.webmanifest` and the AVIF icons it lists | `app/manifest.ts`, `public/icons/*`, `features/settings/install-guide.tsx` | 10: 3.1 #8 |
+| F12 | C | i18n: every Foundation string in `messages/en.json`, `id` drafted with English fallback (Q84), language switch in Settings, money and date helpers (`Rp 1.250.000`, `dd/MM/yyyy`). Rewrite the generic screen descriptions (antislop 9) | `messages/*.json`, `lib/i18n/*`, `lib/format.ts` | 10: 3.1 #9 |
+| F13 | O+C | Legacy migration. First a mapping table (legacy column to new column, legacy category to new category, what to do with `#REF!` cells from `IMAGE` and `IMPORTRANGE`), agreed with the owner and written in [4 DATABASE](04-DATABASE.md). Then the script, idempotent, with a dry run that prints counts. The owner runs it on a copy first ([9 SETUP](09-SETUP.md) §9) | `scripts/migrate-legacy.mts` | |
+| F14 | O+C | Foundation check on an installed Android PWA and on desktop against 10: 3.1 and [14 TESTING & QA](14-TESTING-QA.md). Includes the dark-theme contrast check (antislop 10) and a written click-through log (antislop 11) | | Done when |
+| F15 | C | Sheet scripts: `pnpm sheets:setup` creates the Tables, column types, dropdowns, formats and the guarded formula row of a spreadsheet from the model schemas and `lib/sheet-formulas.ts`; `pnpm sheets:check` reports the differences without writing. Both take the spreadsheet from the env and refuse any id not in it. Replaces the scratch scripts used for the development copy | `scripts/sheets-setup.mts`, `scripts/sheets-check.mts` | |
+| F16 | O+C | First deploy: Vercel project with the Node version and env variables, production Supabase project with `pnpm db:migrate`, production spreadsheets checked with `pnpm sheets:check`, fresh secrets. Pin gsheet-orm to a release commit or tag instead of the moving `#claude` branch | `vercel.json`, `package.json` | |
+| F17 | C | Screen states for the `(app)` group: `loading.tsx`, `error.tsx` (no raw storage errors) and a not-found page inside the shell (antislop 6) | `app/[locale]/(app)/*`, `features/*` | |
+
+---
+
+## 4. R1: expense logging (about 13 sessions)
+Done when: every R1 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) 3.2 passes and the owner logs real expenses for a week.
+
+| Step | What | Main files | Closes |
+|---|---|---|---|
+| R1.1 | Shared pure helpers: transaction types and sign rule, person enum, calendar dates at 00:00 UTC, "today" in the user's timezone, IDR conversion at the current rate | `lib/money.ts`, `lib/dates.ts`, `lib/domain.ts` | |
+| R1.2 | Midnight job skeleton: cron route with the secret, `job_runs`, id-healing step, Frankfurter rate step (check its current endpoint version), generic Supabase mirror step that gets each tab as its feature ships (Q80). Vercel schedules | `app/api/cron/midnight/route.ts`, `features/exchange-rates/*`, `features/backup/*`, `vercel.json` | 10: 3.2 #14 |
+| R1.3 | Categories: model with `in_reports` and `in_wealth`, list and form, keywords, `suggestCategory`, `mostUsedCategories` | `features/categories/*` | 10: 3.2 #3 |
+| R1.4 | Accounts: model, balance rules (sum of signed rows, IDR value), list with balances, form with the optional `person` (Q85), deactivate | `features/accounts/*` | 10: 3.2 #8, #20 |
+| R1.5 | Transactions read side: sharded model by year (Q89), rules, filtered and paged query, list with TanStack Table, filters and density toggle | `features/transactions/*` | 10: 3.2 #11, #13 |
+| R1.6 | Transaction form: calculator, category suggestions, default person, create, update, delete (re-read by `app_id`, `LINKED` guard, confirmation) | `features/transactions/transaction-form.tsx`, `transaction.actions.ts` | 10: 3.2 #1, #2, #4, #12, #16, #17, #19 |
+| R1.7 | Transfers (same and two currencies) and splits with one `group_id` | `features/transactions/*` | 10: 3.2 #5, #6, #7 |
+| R1.8 | Opening balance row and reconcile with Adjustment rows | `features/accounts/reconcile-*`, `features/transactions/*` | 10: 3.2 #9, #10 |
+| R1.9 | Dashboard v1: this month's income, expense and net, balances, recent transactions | `features/dashboard/*` | 10: 3.2 #15 |
+| R1.10 | Read budget: count the Sheets reads of the dashboard and the transaction list (60 a minute for the service account, about four on the first use of each Table), one load per Table per request, model cache on. A 429 must never reach a user | `lib/db.ts`, `features/*/*.queries.ts` | |
+| R1.11 | R1 check, then the owner logs real expenses for a week | | 10: 3.2 #18 |
+
+---
+
+## 5. R2: recurring, debts, reminders, to-do (about 14 sessions)
+Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) 3.3 passes.
+
+| Step | What | Main files | Closes |
+|---|---|---|---|
+| R2.1 | Recurring model and period rules: types, interval, last day of month, `end_date`, payment-to-period matching, `SKIPPED` (pure, the most bug-prone rules) | `features/recurring/recurring.rules.ts` | 10: 3.3 #1, #2 |
+| R2.2 | Recurring list and form, "Pay Tagihan" prefill | `features/recurring/*` | 10: 3.3 #3 |
+| R2.3 | Debts: model, Q66 mechanics, Hutang and Piutang screens | `features/debts/*` | 10: 3.3 #4 |
+| R2.4 | Reminder rows in Supabase, schedule rules for `7,3,1` and `every:2x3` (Q86), midnight job step that is safe to run twice, shared done status and per-user read | `features/reminders/*` | 10: 3.3 #5, #6 |
+| R2.5 | Web Push: VAPID, service worker, subscribe route, send helper, expired subscriptions removed. Unlock request push to the Admin (Q79) | `lib/push.ts`, `public/sw.js`, `app/api/push/subscribe/route.ts` | 10: 3.3 #11, #12 |
+| R2.6 | Lunch job: digest per user, push and email copy, the other email types | `app/api/cron/lunch/route.ts`, `features/reminders/*` | 10: 3.3 #7, #8 |
+| R2.7 | Inbox (Overdue, Today, This week), "see all", dashboard Today block | `features/reminders/*`, `features/dashboard/*` | 10: 3.3 #10 |
+| R2.8 | Instant notice after a transaction save with `after()` (check the current API), generic text, logged (Q71) | `features/transactions/transaction.actions.ts`, `features/reminders/index.ts` | 10: 3.3 #9 |
+| R2.9 | To-do (Q81): `todo` model, rules (Mine filter, `completed_at`), list with All, Mine, Open, Done, quick-add, one-tap complete, edit sheet, delete, mirror entry | `features/todos/*`, `app/[locale]/(app)/todo/page.tsx` | 10: 3.3 #13 |
+| R2.10 | To-do push to the assignee's logins with `todo_push` on (Q82), after the response | `features/todos/todo.actions.ts`, `features/reminders/index.ts` | 10: 3.3 #14 |
+| R2.11 | R2 check | | Done when |
+
+## 6. After R2: app lock (about 3 sessions)
+| Step | What |
+|---|---|
+| L1 | Passkey or fingerprint registration and check (WebAuthn), credentials in Supabase (`0002` already has the table) |
+| L2 | Lock screen on app open, fallback to password, Settings toggle |
+
+---
+
+## 7. R3: assets, maintenance, fuel (about 12 sessions)
+| Step | What | Closes |
+|---|---|---|
+| R3.1 | Vendors, assets with status and purchase link | 10: 3.4 #1 |
+| R3.2 | Maintenance rules: months, KM or both, the earlier one wins, next due from the last real service | 10: 3.4 #2 |
+| R3.3 | Maintenance log with its linked expense (`source_type`, `source_app_id`), edit and delete carry over, the transaction list opens the log form | 10: 3.4 #3, #4 |
+| R3.4 | Tasks screen (due and watched items) and reminder hookup | 10: 3.4 #10 |
+| R3.5 | Fuel types and fuel log: odometer check, cost and liters linked both ways, price update, automatic expense, full-to-full KM per liter | 10: 3.4 #5, #6, #7 |
+| R3.6 | Nearest gas station from OpenStreetMap with a cache and a manual field | 10: 3.4 #8 |
+| R3.7 | `important_date` model and rules (Q87), vehicle presets as important-date rows | 10: 3.4 #9 |
+| R3.8 | Vehicle detail: timeline, cost this month, cost per km | 10: 3.4 #11 |
+| R3.9 | R3 check | |
+
+## 8. R4: dates, calendar, budget, reports (about 12 sessions)
+| Step | What | Closes |
+|---|---|---|
+| R4.1 | Important dates screen, recipients, reminder hookup | 10: 3.5 #1 |
+| R4.2 | Calendar month view with day details (in, out, net) | 10: 3.5 #2 |
+| R4.3 | Budgets with `start_date` and `end_date`, overlap rule (Q62), spent against budget | 10: 3.5 #3 |
+| R4.4 | Reports: cash flow, categories against budget, accounts, analytics accounts, month comparison, person filter | 10: 3.5 #4, #7 |
+| R4.5 | Wealth with baseline and debt netting (Q65) and its history | 10: 3.5 #5 |
+| R4.6 | Server PDF of the selected report with a JavaScript PDF library; check React 19 and Next.js 16 support first (Q88) | 10: 3.5 #6 |
+| R4.7 | Yearly rollover: before 1 January, create next year's spreadsheet with `pnpm sheets:setup`, add it to `GSHEET_SPREADSHEET_SHARDS`, close the current shard's year range. Written as a runbook in [9 SETUP](09-SETUP.md) | |
+| R4.8 | R4 check, v1 done | |
+
+---
+
+## 9. Later (after v1)
+- Automated tests ([14 TESTING & QA](14-TESTING-QA.md), Q38): the pure `*.rules.ts` first.
+- Google Calendar sync, chatbot with receipt reading, property extras, Sentry.
+
+## 10. Rules that apply to every step
+- Work on `claude`, small commits, push `claude` without asking, never merge into `master` ([6 AGENTS](06-AGENTS.md) §7).
+- Read the matching Next.js guide in `node_modules/next/dist/docs/` before touching a Next.js API.
+- Never write a formula or computed column from app code; formula columns come only from `lib/sheet-formulas.ts`. Every link is an `app_id` (UUID v7).
+- No secrets in the repo or in `NEXT_PUBLIC_` variables.
+- No test infrastructure (Q38). Keep rules pure.
+- A changed decision updates its document in the same commit, with a line in the [1 PRD](01-PRD.md) change log, and a finished step updates sections 1 and 3 to 8 here.

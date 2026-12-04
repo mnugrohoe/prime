@@ -324,7 +324,7 @@ The owner also asked in this round for the Seruma and Drivvo benchmarks and for 
 | Q82 | To-do details | Route `/todo`, feature `todos`, label "To-do" so it is not confused with the maintenance Tasks screen. "Mine" = assignee is my person or `Bersama`. Push goes to the logins of the assignee (`Bersama` = every member), never to the member who made the change, only with the per-user `todo_push` toggle on; generic lock-screen text as in Q75. Hard delete after a confirmation. To-dos do not go into the daily digest in v1 | 🟡 |
 
 ## Round 9 (Q83 to Q88), answered 2026-12-04
-The blockers B3 and B6 to B10 from [17 V1 PLAN](17-V1-PLAN.md).
+The blockers B3 and B6 to B10 from 17 V1 PLAN (now [8 IMPLEMENTATION](08-IMPLEMENTATION.md) §2).
 
 | ID | Question | Answer | Status |
 |---|---|---|---|
