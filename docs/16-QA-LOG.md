@@ -335,6 +335,7 @@ The blockers B3 and B6 to B10 from [17 V1 PLAN](17-V1-PLAN.md).
 | Q87 | `important_date` needed by vehicle presets in R3 (B9) | Model and rules in R3.7 (vehicle tax, STNK and insurance presets), screen in R4.1 | ✅ |
 | Q88 | Server PDF library (B10) | (b) A lightweight JavaScript PDF library such as `@react-pdf/renderer`, no headless browser, to stay inside Vercel Hobby size and time limits. Check React 19 and Next.js 16 support before R4.6 | ✅ |
 | Q89 | One spreadsheet per year | Optional `GSHEET_SPREADSHEET_SHARDS` (JSON list of `{spreadsheetId, years, label}`) next to `SHEET_ID`. Tabs split by year use `defineShardedModel(name, schema, dateField)`; the rest stay in `SHEET_ID`, else the open-ended shard. Which tabs are split is decided with each feature. Development uses the same pattern with spreadsheet copies only | ✅ |
+| Q90 | Formula columns in rows the app adds | Each module's formulas are defined in Table format in `lib/sheet-formulas.ts` (for example `type = XLOOKUP({category_app_id};category[app_id];category[type];"")`) and given to the models as gsheet-orm `formula` fields, which write them into every app row. Row 2 of each Table keeps the same formulas for rows typed in Sheets | ✅ |
 
 ---
 
