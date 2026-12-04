@@ -26,13 +26,13 @@ export function Navigation({
   isAdmin: boolean;
 }) {
   const route = stripLocale(usePathname());
-  const navigations = visibleNavigations(isAdmin);
+  const navigations = visibleNavigations(isAdmin, route);
   return navigations.map((nav, i) => {
     return (
       <Fragment key={nav.key}>
         <SidebarGroup>
           {/* uppercase sets group names apart from the items below at the same size (DESIGN.md §9) */}
-          <SidebarGroupLabel className="uppercase">
+          <SidebarGroupLabel className={nav.hiddenLabel ? "sr-only" : "uppercase"}>
             {messages.groups[nav.key]}
           </SidebarGroupLabel>
           <SidebarGroupContent className="flex flex-col gap-2">

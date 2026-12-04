@@ -33,7 +33,10 @@
       "assets": "Assets",
       "home": "Home",
       "reports": "Reports",
-      "experimental": "Experimental"
+      "experimental": "Experimental",
+      "back": "Back",
+      "settings": "Your account",
+      "household": "Household"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -48,7 +51,14 @@
       "importantDates": "Important Dates",
       "calendar": "Calendar",
       "reports": "Reports",
-      "designDraft": "Design draft"
+      "designDraft": "Design draft",
+      "backToApp": "Back to Prime",
+      "profile": "Profile",
+      "alerts": "Alerts",
+      "security": "Sign-in and security",
+      "spreadsheets": "Spreadsheets",
+      "emailSender": "Email sender",
+      "data": "Data and jobs"
     },
     "toggleSidebar": "Show or hide the menu"
   },
@@ -79,8 +89,6 @@
     "saved": "Saved.",
     "save": "Save",
     "saving": "Saving…",
-    "personal": "Your account",
-    "household": "Household (Admin only)",
     "profile": {
       "title": "Profile",
       "description": "How your name, times and amounts appear.",
@@ -158,7 +166,8 @@
         "INVALID": "Check the link and the years."
       },
       "blocked": "Cannot open:",
-      "checking": "Checking access…"
+      "checking": "Checking access…",
+      "open": "Open in Google Sheets"
     },
     "email": {
       "title": "Email sender",

@@ -1,22 +1,52 @@
 import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
 import { DownloadIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { readAppSettings } from "@/lib/app-settings";
 import { serverEnv } from "@/lib/env";
-import { getMessages } from "@/lib/i18n/dictionaries";
-import { requireSession } from "@/features/auth";
+import { localizePath } from "@/lib/i18n/config";
+import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
+import type { Messages } from "@/lib/i18n/messages";
+import {
+  SETTINGS_HOME,
+  sectionFromSlug,
+  settingsPath,
+  settingsSections,
+  type SettingsSection,
+} from "@/lib/settings-sections";
+import { requireAdmin, requireSession, type CurrentUser } from "@/features/auth";
 import { findUserSettings } from "@/features/users";
 import { AlertsForm } from "./alerts-form";
 import { EmailSenderForm } from "./email-sender-form";
-import { SettingsSection } from "./form-parts";
 import { jobs, latestJobRuns } from "./job-run.model";
 import { ProfileForm } from "./profile-form";
 import { SecurityForm } from "./security-form";
 import { SheetsForm } from "./sheets-form";
 
-export async function generateMetadata(): Promise<Metadata> {
+// Settings (F9, docs/02-DESIGN.md §3.4): one page per section, listed in the sidebar while in
+// Settings. Your account for everyone; household sections for Admin only.
+
+type SectionParams = Promise<{ section: string }>;
+
+export function generateStaticParams() {
+  return settingsSections.map((s) => ({ section: settingsPath(s.key).slice("/settings/".length) }));
+}
+
+/** Title and line under it, per section. */
+function heading(t: Messages["settings"], section: SettingsSection): { title: string; description: string } {
+  const key = section === "emailSender" ? "email" : section === "spreadsheets" ? "sheets" : section;
+  return t[key];
+}
+
+export async function generateMetadata({ params }: { params: SectionParams }): Promise<Metadata> {
+  const section = sectionFromSlug((await params).section);
   const { settings } = await getMessages();
-  return { title: settings.title };
+  return { title: section ? `${heading(settings, section).title} · ${settings.title}` : settings.title };
+}
+
+/** `/settings` opens the first section. */
+export async function SettingsHome(): Promise<never> {
+  redirect(localizePath(await getLocale(), settingsPath(SETTINGS_HOME)));
 }
 
 /** dd/MM/yyyy HH:mm in the user's time zone (Q47). */
@@ -43,106 +73,110 @@ function serviceAccountEmail(): string {
   }
 }
 
-// Settings (F9, docs/02-DESIGN.md §3.4): your account for everyone, household sections for Admin.
-export async function SettingsScreen() {
-  const [messages, user] = await Promise.all([getMessages(), requireSession()]);
+export async function SettingsScreen({ params }: { params: SectionParams }) {
+  const section = sectionFromSlug((await params).section);
+  if (!section) notFound();
+  const adminOnly = settingsSections.find((s) => s.key === section)?.adminOnly;
+  const [messages, user] = await Promise.all([getMessages(), adminOnly ? requireAdmin() : requireSession()]);
   const t = messages.settings;
-  const isAdmin = user.role === "ADMIN";
-
-  const [own, app, runs] = await Promise.all([
-    findUserSettings(user.id),
-    isAdmin
-      ? readAppSettings(["sheets", "email_enabled", "email_sender_address", "email_sender_name"])
-      : null,
-    isAdmin ? latestJobRuns() : null,
-  ]);
-  if (!own) throw new Error("signed-in user has no row");
+  const { title, description } = heading(t, section);
 
   return (
-    <div className="flex flex-col p-4 md:p-6">
-      <header className="flex flex-col gap-1 pb-2">
-        <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.description}</p>
+    <div className="flex max-w-2xl flex-col gap-6 p-4 md:p-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="font-heading text-xl font-semibold">{title}</h1>
+        <p className="text-sm text-muted-foreground">{description}</p>
       </header>
-
-      <h2 className="sr-only">{t.personal}</h2>
-      <SettingsSection title={t.profile.title} description={t.profile.description}>
-        <ProfileForm
-          values={own}
-          timeZones={Intl.supportedValuesOf("timeZone")}
-          t={t}
-          errors={messages.errors}
-        />
-      </SettingsSection>
-      <SettingsSection title={t.alerts.title} description={t.alerts.description}>
-        <AlertsForm values={own} t={t} errors={messages.errors} />
-      </SettingsSection>
-      <SettingsSection title={t.security.title} description={t.security.description}>
-        <SecurityForm t={t} errors={messages.errors} />
-      </SettingsSection>
-
-      {app && runs && (
-        <>
-          <h2 className="pt-6 pb-2 text-xs font-medium tracking-normal text-muted-foreground uppercase">
-            {t.household}
-          </h2>
-          <SettingsSection title={t.sheets.title} description={t.sheets.description}>
-            {!app.sheets.spreadsheetId && app.sheets.shards.length === 0 && (
-              <p role="status" className="mb-4 rounded-lg border border-destructive/40 px-3 py-2 text-sm">
-                {t.sheets.notSet}
-              </p>
-            )}
-            <SheetsForm
-              values={app.sheets}
-              serviceAccount={serviceAccountEmail()}
-              t={t}
-              errors={messages.errors}
-            />
-          </SettingsSection>
-          <SettingsSection title={t.email.title} description={t.email.description}>
-            <EmailSenderForm
-              values={{
-                enabled: app.email_enabled,
-                address: app.email_sender_address,
-                name: app.email_sender_name,
-              }}
-              t={t}
-              errors={messages.errors}
-            />
-          </SettingsSection>
-          <SettingsSection title={t.data.title} description={t.data.description}>
-            <div className="flex flex-col gap-5">
-              <div className="flex flex-col gap-2">
-                <a href="/api/export/data" download className={buttonVariants({ variant: "outline", className: "self-start" })}>
-                  <DownloadIcon /> {t.data.download}
-                </a>
-                <p className="text-xs text-muted-foreground">{t.data.downloadHint}</p>
-              </div>
-              <div className="flex flex-col gap-2">
-                <h3 className="text-sm font-medium">{t.data.jobs}</h3>
-                <ul className="flex flex-col divide-y rounded-lg border">
-                  {jobs.map((job) => {
-                    const run = runs[job];
-                    return (
-                      <li key={job} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
-                        <span>{t.data.job[job]}</span>
-                        {run ? (
-                          <span className={run.status === "FAILED" ? "text-destructive" : "text-muted-foreground"}>
-                            {t.data.status[run.status]} · {t.data.ranAt}{" "}
-                            <span className="tabular-nums">{formatDateTime(run.startedAt, user.timezone)}</span>
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground">{t.data.never}</span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </div>
-          </SettingsSection>
-        </>
-      )}
+      <SectionBody section={section} user={user} messages={messages} />
     </div>
   );
+}
+
+async function SectionBody({
+  section,
+  user,
+  messages,
+}: {
+  section: SettingsSection;
+  user: CurrentUser;
+  messages: Messages;
+}) {
+  const t = messages.settings;
+  const errors = messages.errors;
+
+  switch (section) {
+    case "profile":
+    case "alerts": {
+      const own = await findUserSettings(user.id);
+      if (!own) throw new Error("signed-in user has no row");
+      return section === "profile" ? (
+        <ProfileForm values={own} timeZones={Intl.supportedValuesOf("timeZone")} t={t} errors={errors} />
+      ) : (
+        <AlertsForm values={own} t={t} errors={errors} />
+      );
+    }
+    case "security":
+      return <SecurityForm t={t} errors={errors} />;
+    case "spreadsheets": {
+      const { sheets } = await readAppSettings(["sheets"]);
+      return (
+        <div className="flex flex-col gap-4">
+          {!sheets.spreadsheetId && sheets.shards.length === 0 && (
+            <p role="status" className="rounded-lg border border-destructive/40 px-3 py-2 text-sm">
+              {t.sheets.notSet}
+            </p>
+          )}
+          <SheetsForm values={sheets} serviceAccount={serviceAccountEmail()} t={t} errors={errors} />
+        </div>
+      );
+    }
+    case "emailSender": {
+      const app = await readAppSettings(["email_enabled", "email_sender_address", "email_sender_name"]);
+      return (
+        <EmailSenderForm
+          values={{ enabled: app.email_enabled, address: app.email_sender_address, name: app.email_sender_name }}
+          t={t}
+          errors={errors}
+        />
+      );
+    }
+    case "data": {
+      const runs = await latestJobRuns();
+      return (
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <a
+              href="/api/export/data"
+              download
+              className={buttonVariants({ variant: "outline", className: "self-start" })}
+            >
+              <DownloadIcon /> {t.data.download}
+            </a>
+            <p className="text-xs text-muted-foreground">{t.data.downloadHint}</p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <h2 className="text-sm font-medium">{t.data.jobs}</h2>
+            <ul className="flex flex-col divide-y rounded-lg border">
+              {jobs.map((job) => {
+                const run = runs[job];
+                return (
+                  <li key={job} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+                    <span>{t.data.job[job]}</span>
+                    {run ? (
+                      <span className={run.status === "FAILED" ? "text-destructive" : "text-muted-foreground"}>
+                        {t.data.status[run.status]} · {t.data.ranAt}{" "}
+                        <span className="tabular-nums">{formatDateTime(run.startedAt, user.timezone)}</span>
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">{t.data.never}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      );
+    }
+  }
 }
