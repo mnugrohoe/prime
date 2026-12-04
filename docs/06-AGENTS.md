@@ -10,7 +10,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 
 ## 1. Before you write anything
 1. This repo uses a Next.js version that differs from older knowledge. Read the relevant guide in `node_modules/next/dist/docs/` first and follow its deprecation notices.
-2. Read [8 IMPLEMENTATION](08-IMPLEMENTATION.md) §1 for what is next, then [1 PRD](01-PRD.md), [3 ARCHITECTURE](03-ARCHITECTURE.md), [4 DATABASE](04-DATABASE.md) and [2 DESIGN](02-DESIGN.md) §0. A reference such as (Q30) is explained in [16 Q&A LOG](16-QA-LOG.md). If a decision is missing or an open question (❓) blocks the work, **ask the owner. Do not guess.**
+2. Read [8 IMPLEMENTATION](08-IMPLEMENTATION.md) §1 for what is next, then [1 PRD](01-PRD.md), [3 ARCHITECTURE](03-ARCHITECTURE.md), [4 DATABASE](04-DATABASE.md) and the root [`DESIGN.md`](../DESIGN.md) before any UI work. A reference such as (Q30) is explained in [16 Q&A LOG](16-QA-LOG.md). If a decision is missing or an open question (❓) blocks the work, **ask the owner. Do not guess.**
 3. Do not start coding until the owner says "start".
 
 ## 2. Architecture rules
@@ -40,7 +40,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 ## 5. Tools
 - Use the MCP servers and guardrails in [12 MCP CONNECTION](12-MCP-CONNECTION.md). Look up current library and framework docs (for example through Context7) before using an API you are not sure about.
 - Never point a tool at the real household spreadsheet or the production Supabase project.
-- Running `shadcn add` again on button, input or select brings back `rounded-4xl` and drops `cursor-pointer`. After any re-generation, check radius (`rounded-lg`) and cursor against [2 DESIGN](02-DESIGN.md) §0.
+- Running `shadcn add` again on button, input or select brings back `rounded-4xl` and drops `cursor-pointer`. After any re-generation, check radius (`rounded-lg`) and cursor against [`DESIGN.md`](../DESIGN.md) §9.
 
 ## 6. Working rules
 - Automated tests are deferred (Q38). Keep rules pure so tests are easy to add later. Do not add test infrastructure unless asked.

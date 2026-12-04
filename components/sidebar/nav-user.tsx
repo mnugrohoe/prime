@@ -35,7 +35,7 @@ import { useRef } from "react";
 /** What the sidebar shows about the signed-in user. Filled from the session. */
 export interface SidebarUser {
   name: string;
-  /** Default Person of the login, such as Suami (Q42). Empty for admin. */
+  /** Label of the login's default Person, such as "Husband" (Q42). Empty for admin. */
   person: string;
   role: string;
 }

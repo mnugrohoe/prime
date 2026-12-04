@@ -20,17 +20,15 @@ Update this list in the same commit that finishes or adds a step.
 2. Create the Gmail sender account and put its App Password in `GMAIL_APP_PASSWORD` ([9 SETUP](09-SETUP.md) §4). F6 sends with it, F7 needs it.
 3. Decide the production layout: which spreadsheets, which years per shard (`GSHEET_SPREADSHEET_SHARDS`). The real 2025 and 2026 sheets still have the legacy layout, so production gets new Prime spreadsheets and F13 moves the data (F1).
 4. Create the production Supabase project (the current one is development) and the Vercel project (F16).
-5. Answer the design direction questions DS1 to DS34 in [16 Q&A LOG](16-QA-LOG.md) round 10. The answers become the root `DESIGN.md`, before F10 builds the app shell.
-6. Before production, make fresh secrets: Google service account key, Supabase service key, `AUTH_SECRET`. The development ones were pasted into assistant sessions.
+5. Before production, make fresh secrets: Google service account key, Supabase service key, `AUTH_SECRET`. The development ones were pasted into assistant sessions.
 
 **Coding**
 1. F6 lockout and unlock request.
-2. Write the root `DESIGN.md` from the DS answers (identity, personality, mood, palette with income, expense, status and person tokens in `app/globals.css`, type, dials) and point [2 DESIGN](02-DESIGN.md) §0 to it.
-3. F7 Gmail sender and password reset.
-4. F15 `pnpm sheets:setup` and `pnpm sheets:check` (needed for the production spreadsheets and F13).
-5. F8 Members, F9 Settings, F10 app shell, F11 PWA, F12 i18n, F17 screen states.
-6. F13 legacy migration (mapping first), F16 first deploy, F14 Foundation check.
-7. Then R1 from R1.1.
+2. F7 Gmail sender and password reset.
+3. F15 `pnpm sheets:setup` and `pnpm sheets:check` (needed for the production spreadsheets and F13).
+4. F8 Members, F9 Settings, F10 app shell, F11 PWA, F12 i18n, F17 screen states.
+5. F13 legacy migration (mapping first), F16 first deploy, F14 Foundation check.
+6. Then R1 from R1.1.
 
 ---
 
@@ -42,7 +40,7 @@ The ten blockers were settled on 2026-12-04: B1 template cleanup (Q77), B2 `sess
 ## 3. Foundation (about 16 sessions) 🟡
 Done when: every Foundation criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) 3.1 passes on an installed Android PWA and on desktop.
 
-Already done outside the steps: gsheet-orm 0.5.0 to 0.6.1 (partial writes, `computed` and `formula` fields, `generateId`, `app_id` healing, Table append fix, debug audit, never-empty Tables, quota backoff, see [3 ARCHITECTURE](03-ARCHITECTURE.md) §6), template cleanup (Q77), year shards (Q89), formula definitions per module (Q90), antislop audit 001 items 1 to 5, 7 and 15.
+Already done outside the steps: gsheet-orm 0.5.0 to 0.6.1 (partial writes, `computed` and `formula` fields, `generateId`, `app_id` healing, Table append fix, debug audit, never-empty Tables, quota backoff, see [3 ARCHITECTURE](03-ARCHITECTURE.md) §6), template cleanup (Q77), year shards (Q89), formula definitions per module (Q90), antislop audit 001 items 1 to 5, 7 and 15, design direction in the root `DESIGN.md` (DS1 to DS34, Teal Ocean tokens in `app/globals.css`).
 
 | Step | Who | What | Main files | Closes |
 |---|---|---|---|---|
@@ -55,8 +53,8 @@ Already done outside the steps: gsheet-orm 0.5.0 to 0.6.1 (partial writes, `comp
 | F7 | C | Email sender through Gmail SMTP (sender name and toggles from app settings, every send logged). Forgot password: one-time link for 60 minutes, stored hashed, minimum 8 characters, same reply whether the account exists or not, `session_version` bumped on reset | `lib/email.ts`, `features/auth/reset-*` | 10: 3.1 #5 |
 | F8 | C | Members screen (Admin): list, add, lock, unlock, role, person, email flags, send reset, end sessions (Q78), handle open unlock requests | `features/users/*`, `app/[locale]/(app)/settings/members/page.tsx` | 10: 3.1 #6 |
 | F9 | C | Settings: profile (language, timezone, region format), alerts (email, receive email, receive push, instant push), last job runs, Admin data download | `features/settings/*`, `app/api/export/data/route.ts` | 10: 3.1 #10, #11, #12 |
-| F10 | C | App shell: bottom tab bar with 5 tabs on phone ([2 DESIGN](02-DESIGN.md) §3.1), sidebar on desktop, offline message, 44 px tap targets (antislop 8). Fix the `set-state-in-effect` lint error in `hooks/use-mobile.ts` (antislop 14). Pointer cursor on `select.tsx` items | `components/tabbar/*`, `components/app-shell.tsx`, `hooks/use-mobile.ts`, `components/ui/select.tsx` | |
-| F11 | C | PWA: `app/manifest.ts`, PNG icons made from `assets/brand/` (antislop 13), "Add to Home Screen" guide shown once after the first login. Remove `public/site.webmanifest` and the AVIF icons it lists | `app/manifest.ts`, `public/icons/*`, `features/settings/install-guide.tsx` | 10: 3.1 #8 |
+| F10 | C | App shell: bottom tab bar with 5 tabs on phone ([2 DESIGN](02-DESIGN.md) §3.1), sidebar on desktop (horizontal logo; the mark alone in the phone header), content at most 1200 px, offline message, 44 px tap targets (antislop 8). Fix the `set-state-in-effect` lint error in `hooks/use-mobile.ts` (antislop 14). Pointer cursor on `select.tsx` items | `components/tabbar/*`, `components/app-shell.tsx`, `hooks/use-mobile.ts`, `components/ui/select.tsx` | |
+| F11 | C | PWA: `app/manifest.ts`, PNG icons, white mark on teal `#0b6b6e`, made from `assets/brand/` (antislop 13, DS27), "Add to Home Screen" guide shown once after the first login. Remove `public/site.webmanifest` and the AVIF icons it lists | `app/manifest.ts`, `public/icons/*`, `features/settings/install-guide.tsx` | 10: 3.1 #8 |
 | F12 | C | i18n: every Foundation string in `messages/en.json`, `id` drafted with English fallback (Q84), language switch in Settings, money and date helpers (`Rp 1.250.000`, `dd/MM/yyyy`). Rewrite the generic screen descriptions (antislop 9) | `messages/*.json`, `lib/i18n/*`, `lib/format.ts` | 10: 3.1 #9 |
 | F13 | O+C | Legacy migration. First a mapping table (legacy column to new column, legacy category to new category, what to do with `#REF!` cells from `IMAGE` and `IMPORTRANGE`), agreed with the owner and written in [4 DATABASE](04-DATABASE.md). Then the script, idempotent, with a dry run that prints counts. The owner runs it on a copy first ([9 SETUP](09-SETUP.md) §9) | `scripts/migrate-legacy.mts` | |
 | F14 | O+C | Foundation check on an installed Android PWA and on desktop against 10: 3.1 and [14 TESTING & QA](14-TESTING-QA.md). Includes the dark-theme contrast check (antislop 10) and a written click-through log (antislop 11) | | Done when |
@@ -91,8 +89,8 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 | Step | What | Main files | Closes |
 |---|---|---|---|
 | R2.1 | Recurring model and period rules: types, interval, last day of month, `end_date`, payment-to-period matching, `SKIPPED` (pure, the most bug-prone rules) | `features/recurring/recurring.rules.ts` | 10: 3.3 #1, #2 |
-| R2.2 | Recurring list and form, "Pay Tagihan" prefill | `features/recurring/*` | 10: 3.3 #3 |
-| R2.3 | Debts: model, Q66 mechanics, Hutang and Piutang screens | `features/debts/*` | 10: 3.3 #4 |
+| R2.2 | Recurring list and form, "Pay bill" prefill | `features/recurring/*` | 10: 3.3 #3 |
+| R2.3 | Debts: model, Q66 mechanics, Borrowed and Lent screens | `features/debts/*` | 10: 3.3 #4 |
 | R2.4 | Reminder rows in Supabase, schedule rules for `7,3,1` and `every:2x3` (Q86), midnight job step that is safe to run twice, shared done status and per-user read | `features/reminders/*` | 10: 3.3 #5, #6 |
 | R2.5 | Web Push: VAPID, service worker, subscribe route, send helper, expired subscriptions removed. Unlock request push to the Admin (Q79) | `lib/push.ts`, `public/sw.js`, `app/api/push/subscribe/route.ts` | 10: 3.3 #11, #12 |
 | R2.6 | Lunch job: digest per user, push and email copy, the other email types | `app/api/cron/lunch/route.ts`, `features/reminders/*` | 10: 3.3 #7, #8 |
@@ -146,5 +144,6 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 - Read the matching Next.js guide in `node_modules/next/dist/docs/` before touching a Next.js API.
 - Never write a formula or computed column from app code; formula columns come only from `lib/sheet-formulas.ts`. Every link is an `app_id` (UUID v7).
 - No secrets in the repo or in `NEXT_PUBLIC_` variables.
+- UI work follows the root [`DESIGN.md`](../DESIGN.md) and passes its §10 check.
 - No test infrastructure (Q38). Keep rules pure.
 - A changed decision updates its document in the same commit, with a line in the [1 PRD](01-PRD.md) change log, and a finished step updates sections 1 and 3 to 8 here.

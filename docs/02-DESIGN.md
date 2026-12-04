@@ -7,65 +7,7 @@
 ---
 
 ## 0. Visual direction ✅
-Agreed in antislop audit 001 (`anti-slop/audit-001-2026-12-04.md`, item 1). Every screen is checked against this section.
-
-**Design Read.** Reading this as: a household money and home app for two adults and their kids, used mostly on a phone for quick daily entries, in a calm utility style on the teal "mist" theme, dial ENERGY 1 / RHYTHM 1 / MOTION 1.
-
-Dial: ENERGY 1 / RHYTHM 1 / MOTION 1
-
-| Dial | Setting | Why |
-|---|---|---|
-| ENERGY 1 | Quiet. Color comes from data and status, not decoration | The app is opened several times a day to record or check money; it must not compete with the numbers |
-| RHYTHM 1 | Uniform. Every list screen has the same header, filter row and table or card list | Family members learn one layout and use it everywhere; uniform is a choice, not a leftover |
-| MOTION 1 | Hover, press and focus feedback, plus the library's own sheet, dialog and toast transitions | Motion only confirms an action. No scroll reveal, parallax or entrance animation |
-
-**Type.** Three fonts, each with one job. Nothing else is loaded.
-- Instrument Sans (`font-heading`): page titles and card titles.
-- Inter (`font-sans`): all body text, labels, buttons and tables. Money uses `tabular-nums` so columns line up.
-- JetBrains Mono (`font-mono`): chart value labels only (`components/ui/chart.tsx`). Never for body text.
-
-**Color.** Only the tokens in `app/globals.css`, in both themes; no raw hex or oklch in components. Each token has one use, and text on it uses its `-foreground` pair:
-
-| Token | Use |
-|---|---|
-| `background` | The page behind everything |
-| `card` | Cards, table containers and list rows that sit on the page |
-| `popover` | Menus, select lists, tooltips and other floating layers |
-| `primary` | The one main action on a screen and the active navigation item. Nothing else |
-| `secondary` | Other buttons that sit next to the main action |
-| `muted` / `muted-foreground` | Quiet surfaces (table header, empty state) and secondary text: hints, dates, captions |
-| `accent` | Hover and keyboard focus on menu items and list rows |
-| `destructive` | Deleting and errors only |
-| `border`, `input`, `ring` | Dividers, control outlines, focus ring |
-| `sidebar-*` | The sidebar and the phone tab bar only; never outside them |
-| `chart-1` to `chart-5` | Chart series only, in that order; never for buttons or text |
-
-Income and expense colors come with the Transactions screen and are added as tokens, not inline.
-
-**Cursor.** Every interactive control has `cursor: pointer` (Tailwind 4 buttons default to `cursor: default`). `components/ui/button.tsx` has `cursor-pointer` in its base class; a clickable element that is not a `Button` adds it too. Disabled controls show `cursor-not-allowed` or no pointer events.
-
-**shadcn guardrail.** Running `shadcn add` again on button, input or select overwrites the local fixes: it brings back `rounded-4xl` and drops `cursor-pointer`. After any re-generation, check that controls use `rounded-lg` and that the button base class still has `cursor-pointer`.
-
-**Radius.** One scale from `--radius` (0.45rem).
-- Controls (button, input, select trigger, sidebar items): `rounded-lg`.
-- Containers (card, popover, dialog, sheet): `rounded-xl` or `rounded-2xl`, as the components ship.
-- Fully round only for things that are round by nature: avatars, badges, switches, toggles.
-
-**Spacing.** The Tailwind 4 px scale only. Page padding `p-4`, `md:p-6`. `gap-2` inside a group, `gap-4` between form fields, `gap-6` between sections. Touch targets at least 44 px on a phone.
-
-**Icons.** Lucide only, `size-4` inside controls. An icon sits next to a text label; an icon-only button needs an accessible name and a tooltip.
-
-**Navigation.** The sidebar and the phone tab bar show only pages that exist. Each item in `components/sidebar/navigation-items.tsx` has a `built` flag that is set to `true` in the same change that adds its page.
-
-### Design Read criteria (check before a screen is done)
-1. One `h1` per page, and landmarks (`main`, `nav`).
-2. Colors, radius and spacing come from the rules above; no one-off values.
-3. Empty, loading and error states exist for every list and form.
-4. At 360 px wide there is no horizontal scroll, and tap targets are at least 44 px.
-5. Light and dark themes are both checked for readable contrast.
-6. Every control has a pointer cursor, hover, focus and disabled states, and a visible label.
-7. Copy is specific to Prime and has no em dashes; money is `Rp 1.250.000`, dates `dd/MM/yyyy`.
-8. Motion stays within MOTION 1 and stops under `prefers-reduced-motion`.
+Moved to the root [`DESIGN.md`](../DESIGN.md) on 2026-12-04 (DS1): identity, dials, palette and tokens, type, layout, voice, motion, component rules and the check before a screen is done. Every screen is checked against it.
 
 ---
 
@@ -287,7 +229,7 @@ Bills                        [ + Add ]
  Water         paid 02/12   Rp 210.000   ✓
 ```
 - `~` marks a variable amount (shows last month's amount as a guide).
-- [Pay] ("Pay Tagihan") opens the transaction form already filled: category, account, amount, `recurring_app_id`. The user can change the amount and the account, then saves.
+- [Pay] ("Pay bill"; `id`: "Bayar Tagihan") opens the transaction form already filled: category, account, amount, `recurring_app_id`. The user can change the amount and the account, then saves.
 - A period before the latest paid one shows as "Skipped" in the bill's history (Q54).
 
 ```
@@ -299,9 +241,9 @@ Recurring bill: Internet         [Edit]
 
 ```
 Debts                       [ + Add ]
- Borrowed (Hutang)
+ Borrowed
   Pak Budi       remaining Rp 6.000.000 of 10.000.000
- Lent (Piutang)
+ Lent
   Adik           remaining Rp 1.500.000 of 2.000.000
 Debt detail: [Record repayment] [Record more]
 ```

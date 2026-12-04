@@ -136,7 +136,7 @@ Sample: `USD | US Dollar | $ | 16200 | 27/11/2026 00:00`
 | amount | number | yes | | expected amount, above 0 |
 | is_variable | boolean | yes | | TRUE when the real amount changes (electricity) |
 | category_app_id | text | yes | | link to `category` |
-| account_app_id | text | yes | | default account for "Pay Tagihan" |
+| account_app_id | text | yes | | default account for "Pay bill" |
 | recurring_type | text | yes | | `DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY` |
 | recurring_interval | integer | yes | | above 0, default 1 |
 | recurring_schedule | text | | | `null` (daily), 1 to 7 (weekly), 1 to 31 (monthly), `MM-DD` (yearly) |
@@ -155,7 +155,7 @@ Sample: `R01 | Internet | 450000 | FALSE | Internet | Mandiri | MONTHLY | 1 | 5 
 |---|---|---|---|
 | app_id | text | | UUID v7 |
 | date | date | | start date |
-| type | text | | `BORROWED` (label Hutang) or `LENT` (label Piutang) (Q61, Q66) |
+| type | text | | `BORROWED` (label Borrowed, `id`: Hutang) or `LENT` (label Lent, `id`: Piutang) (Q61, Q66) |
 | name | text | | |
 | description | text | | |
 | amount | number | | principal |

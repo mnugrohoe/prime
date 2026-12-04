@@ -71,7 +71,7 @@ Numbers marked with a star are defaults I chose. Confirm or change them.
 ### 3.3 R2: recurring, debts, reminders 🟡
 1. **Recurring schedule.** `DAILY`, `WEEKLY`, `MONTHLY` and `YEARLY` with an interval work. A monthly day that does not exist (31st) falls on the last day of the month. Nothing is due after `end_date`.
 2. **Status is computed, never stored.** A payment (a transaction with the bill's `recurring_app_id`) counts for the period that contains its date. A period past its due date without payment is overdue. A period before the latest paid period shows as skipped (Q54).
-3. **Pay Tagihan.** The button opens the transaction form filled with category, account, amount and the bill link. Saving it marks the current period paid. For a variable bill the last paid amount is shown as a guide.
+3. **Pay bill.** The button opens the transaction form filled with category, account, amount and the bill link. Saving it marks the current period paid. For a variable bill the last paid amount is shown as a guide.
 4. **Debts.** For `BORROWED`, income rows linked to the debt add to the principal and expense rows are repayments. For `LENT`, expense rows add to the principal and income rows are repayments. Remaining equals principal minus repayments (Q66). Screens show Hutang and Piutang labels.
 5. **Reminder rows.** The midnight job creates one reminder per source and due date in Supabase, following each item's reminder schedule (for example `7,3,1`). Running the job twice creates no duplicates.
 6. **Shared status.** When one member marks a reminder done, it disappears for everyone. Read state is per member.

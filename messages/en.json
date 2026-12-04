@@ -50,6 +50,16 @@
     "logOut": "Log out",
     "loading": "Loading user"
   },
+  "people": {
+    "Suami": "Husband",
+    "Istri": "Wife",
+    "Bersama": "Shared",
+    "Kids": "Kids"
+  },
+  "roles": {
+    "ADMIN": "Admin",
+    "MEMBER": "Member"
+  },
   "dashboard": {
     "title": "Dashboard",
     "description": "Your household at a glance."

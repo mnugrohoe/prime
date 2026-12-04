@@ -1,6 +1,6 @@
 # 16. Q&A LOG: every planning question and its answer
 
-**Status:** Round 10 (DS1 to DS34, design direction) is open. New questions get the next `Q` number; design direction questions use `DS`.
+**Status:** Complete. All questions are answered. New questions get the next `Q` number; design direction questions use `DS`.
 **Last updated:** 2026-12-04
 **Related:** [1 PRD](01-PRD.md) · [4 DATABASE](04-DATABASE.md)
 
@@ -340,74 +340,74 @@ The blockers B3 and B6 to B10 from 17 V1 PLAN (now [8 IMPLEMENTATION](08-IMPLEME
 
 ---
 
-## Round 10 (DS1 to DS34): design direction, open
-Antislop rule R-37 asks for a design direction file: identity, personality, palette, typography, mood and the three dials. [2 DESIGN](02-DESIGN.md) §0 already sets the dials and the app rules; these questions fill the rest. Answer by ID and letter (for example `DS3 a, DS11 b`), or "all ★" to take every recommendation. ★ marks the recommendation, which keeps what exists today where something exists. The answers become the root `DESIGN.md`.
+## Round 10 (DS1 to DS34): design direction, answered 2026-12-04 → [`DESIGN.md`](../DESIGN.md)
+Antislop rule R-37 asks for a design direction file: identity, personality, palette, typography, mood and the three dials. [2 DESIGN](02-DESIGN.md) §0 already sets the dials and the app rules; these questions fill the rest. ★ marks the option that was recommended.
 
 ### Identity
-| ID | Question | Options (★ recommended) | Status |
-|---|---|---|---|
-| DS1 | Where the design direction lives | (a★) Root `DESIGN.md` holds the direction (identity, mood, palette, type, dials); [2 DESIGN](02-DESIGN.md) §0 keeps the app rules (tokens per use, cursor, radius, criteria) and links to it. (b) Everything stays in 02 §0, `DESIGN.md` stays a pointer. (c) Everything moves to `DESIGN.md`, 02 §0 is removed | ❓ |
-| DS2 | One sentence: what Prime is to the family | (a★) "The household's quiet ledger: what we spent, what is due, what comes next." (b) "A calm co-pilot for the family's money and home." (c) Your own sentence | ❓ |
-| DS3 | Personality in three words | (a★) calm, trustworthy, plain. (b) warm, friendly, homely. (c) sharp, efficient, precise. (d) Your own three | ❓ |
-| DS4 | What it must never feel like | (a★) a corporate bank, a game, a flashy startup. (b) childish, cluttered, salesy. (c) Your own | ❓ |
-| DS5 | Look-and-feel references (the Seruma and Drivvo benchmarks cover interaction only) | (a★) Linear and GOV.UK: calm utility. (b) Monzo and Jenius: friendly consumer banking. (c) Notion and Things: simple and personal. (d) Your own apps | ❓ |
-| DS6 | Mood of the surfaces | (a★) Clean paper, soft teal mist, plenty of air. (b) Warm home: cream and stone tones. (c) Dark first, for evening use | ❓ |
+| ID | Question | Options (★ recommended) | Answer | Status |
+|---|---|---|---|---|
+| DS1 | Where the design direction lives | (a★) Root `DESIGN.md` holds the direction (identity, mood, palette, type, dials); [2 DESIGN](02-DESIGN.md) §0 keeps the app rules (tokens per use, cursor, radius, criteria) and links to it. (b) Everything stays in 02 §0, `DESIGN.md` stays a pointer. (c) Everything moves to `DESIGN.md`, 02 §0 is removed | (c) Everything moves to the root `DESIGN.md`; 02 §0 becomes a pointer | ✅ |
+| DS2 | One sentence: what Prime is to the family | (a★) "The household's quiet ledger: what we spent, what is due, what comes next." (b) "A calm co-pilot for the family's money and home." (c) Your own sentence | (b) "A calm co-pilot for the family's money and home." | ✅ |
+| DS3 | Personality in three words | (a★) calm, trustworthy, plain. (b) warm, friendly, homely. (c) sharp, efficient, precise. (d) Your own three | (a) Calm, trustworthy, plain | ✅ |
+| DS4 | What it must never feel like | (a★) a corporate bank, a game, a flashy startup. (b) childish, cluttered, salesy. (c) Your own | (b) Childish, cluttered, salesy | ✅ |
+| DS5 | Look-and-feel references (the Seruma and Drivvo benchmarks cover interaction only) | (a★) Linear and GOV.UK: calm utility. (b) Monzo and Jenius: friendly consumer banking. (c) Notion and Things: simple and personal. (d) Your own apps | (b) Monzo and Jenius | ✅ |
+| DS6 | Mood of the surfaces | (a★) Clean paper, soft teal mist, plenty of air. (b) Warm home: cream and stone tones. (c) Dark first, for evening use | (a) Clean paper, soft teal mist, plenty of space, with the 60/30/10 color proportion | ✅ |
 
 ### Dials
-| ID | Question | Options (★ recommended) | Status |
-|---|---|---|---|
-| DS7 | Dials | (a★) Keep ENERGY 1 / RHYTHM 1 / MOTION 1 everywhere. (b) Same, but the Dashboard gets ENERGY 2. (c) Other values | ❓ |
-| DS8 | One bold element on the Dashboard | (a★) Yes: this month's net as one large number, everything else quiet. (b) No, the Dashboard follows the same rules as every list | ❓ |
+| ID | Question | Options (★ recommended) | Answer | Status |
+|---|---|---|---|---|
+| DS7 | Dials | (a★) Keep ENERGY 1 / RHYTHM 1 / MOTION 1 everywhere. (b) Same, but the Dashboard gets ENERGY 2. (c) Other values | (a) Keep ENERGY 1 / RHYTHM 1 / MOTION 1 | ✅ |
+| DS8 | One bold element on the Dashboard | (a★) Yes: this month's net as one large number, everything else quiet. (b) No, the Dashboard follows the same rules as every list | (a) This month's net as one large number | ✅ |
 
 ### Palette
-| ID | Question | Options (★ recommended) | Status |
-|---|---|---|---|
-| DS9 | Brand hue | (a★) Keep the teal "mist" primary (`oklch(0.52 0.105 223)`). (b) Take it from the Prime logo colors (the assistant samples `assets/brand/`). (c) Another hue | ❓ |
-| DS10 | Neutral base (backgrounds, borders, muted text) | (a★) Cool gray with a slight teal tint. (b) Pure neutral gray. (c) Warm gray (stone) | ❓ |
-| DS11 | Income and expense colors | (a★) Income green, expense rose red, transfers neutral. (b) Income in the brand teal, expense in normal text with a minus sign, no red. (c) Income green, expense in normal text | ❓ |
-| DS12 | How an amount shows its direction | (a★) Sign and color: `+Rp 500.000` green, `-Rp 120.000` red. (b) Color only. (c) Sign only, no color | ❓ |
-| DS13 | Status colors for bills and tasks | (a★) Due soon amber, overdue red (`destructive`), paid or done green. (b) Only overdue gets red, the rest are neutral badges | ❓ |
-| DS14 | Person colors (Suami, Istri, Bersama, Kids) | (a★) One fixed token color per person, used only on avatars and person chips. (b) None: initials on a neutral circle. (c) Keep the current color picked from the name | ❓ |
-| DS15 | Chart colors | (a★) `chart-1` to `chart-5` built from the teal with one contrasting hue, checked for color blindness. (b) A multi-hue categorical palette. (c) Teal shades only | ❓ |
-| DS16 | Default theme | (a★) Follow the phone or computer setting. (b) Light by default. (c) Dark by default | ❓ |
-| DS17 | Dark theme priority | (a★) Equal to light: every screen is checked in both. (b) Supported, but light is the reference | ❓ |
+| ID | Question | Options (★ recommended) | Answer | Status |
+|---|---|---|---|---|
+| DS9 | Brand hue | (a★) Keep the teal "mist" primary (`oklch(0.52 0.105 223)`). (b) Take it from the Prime logo colors (the assistant samples `assets/brand/`). (c) Another hue | (c) The Teal Ocean palette: `#062c30` `#0b6b6e` `#0fa3a8` `#2ed4c7` `#82ece4` `#d9faf6` | ✅ |
+| DS10 | Neutral base (backgrounds, borders, muted text) | (a★) Cool gray with a slight teal tint. (b) Pure neutral gray. (c) Warm gray (stone) | (a) Cool gray with a slight teal tint | ✅ |
+| DS11 | Income and expense colors | (a★) Income green, expense rose red, transfers neutral. (b) Income in the brand teal, expense in normal text with a minus sign, no red. (c) Income green, expense in normal text | (a) Income green, expense rose red, transfers neutral | ✅ |
+| DS12 | How an amount shows its direction | (a★) Sign and color: `+Rp 500.000` green, `-Rp 120.000` red. (b) Color only. (c) Sign only, no color | (a) Sign and color | ✅ |
+| DS13 | Status colors for bills and tasks | (a★) Due soon amber, overdue red (`destructive`), paid or done green. (b) Only overdue gets red, the rest are neutral badges | (b) Only overdue is colored | ✅ |
+| DS14 | Person colors (Suami, Istri, Bersama, Kids) | (a★) One fixed token color per person, used only on avatars and person chips. (b) None: initials on a neutral circle. (c) Keep the current color picked from the name | (c) Keep the color made from the name | ✅ |
+| DS15 | Chart colors | (a★) `chart-1` to `chart-5` built from the teal with one contrasting hue, checked for color blindness. (b) A multi-hue categorical palette. (c) Teal shades only | (a) Teal-based plus one contrasting hue (amber), checked for color blindness | ✅ |
+| DS16 | Default theme | (a★) Follow the phone or computer setting. (b) Light by default. (c) Dark by default | (a) Follow the device | ✅ |
+| DS17 | Dark theme priority | (a★) Equal to light: every screen is checked in both. (b) Supported, but light is the reference | (a) Checked on every screen, same standard as light | ✅ |
 
 ### Typography
-| ID | Question | Options (★ recommended) | Status |
-|---|---|---|---|
-| DS18 | Fonts | (a★) Keep Instrument Sans (headings), Inter (body), JetBrains Mono (chart labels). (b) Inter only, fewer downloads. (c) Other fonts | ❓ |
-| DS19 | Money digits | (a★) Inter with tabular numbers everywhere. (b) A mono font for amounts | ❓ |
-| DS20 | Text size on a phone | (a★) Compact: body 14 px, page title 20 px. (b) Comfortable: body 16 px, page title 24 px | ❓ |
-| DS21 | Size of the big numbers (Dashboard totals, balances) | (a★) 28 to 32 px, semibold. (b) Same size as page titles | ❓ |
+| ID | Question | Options (★ recommended) | Answer | Status |
+|---|---|---|---|---|
+| DS18 | Fonts | (a★) Keep Instrument Sans (headings), Inter (body), JetBrains Mono (chart labels). (b) Inter only, fewer downloads. (c) Other fonts | (a) Keep Instrument Sans, Inter and JetBrains Mono | ✅ |
+| DS19 | Money digits | (a★) Inter with tabular numbers everywhere. (b) A mono font for amounts | (a) Inter with tabular digits | ✅ |
+| DS20 | Text size on a phone | (a★) Compact: body 14 px, page title 20 px. (b) Comfortable: body 16 px, page title 24 px | (a) 14 px body, 20 px page title | ✅ |
+| DS21 | Size of the big numbers (Dashboard totals, balances) | (a★) 28 to 32 px, semibold. (b) Same size as page titles | (a) 28 to 32 px semibold | ✅ |
 
 ### Layout
-| ID | Question | Options (★ recommended) | Status |
-|---|---|---|---|
-| DS22 | List density | (a★) Comfortable on phone, compact on desktop, with the user toggle. (b) Compact everywhere | ❓ |
-| DS23 | Transaction row on a phone | (a★) Two lines: category and note on the left, amount on the right, grouped under date headers. (b) One line, like a table | ❓ |
-| DS24 | Content width on desktop | (a★) Centered, at most 1200 px. (b) Full width | ❓ |
-| DS25 | Cards or flat lists | (a★) Flat rows inside one card per section. (b) Every item in its own card | ❓ |
+| ID | Question | Options (★ recommended) | Answer | Status |
+|---|---|---|---|---|
+| DS22 | List density | (a★) Comfortable on phone, compact on desktop, with the user toggle. (b) Compact everywhere | (a) Comfortable on phone, compact on desktop, plus the toggle | ✅ |
+| DS23 | Transaction row on a phone | (a★) Two lines: category and note on the left, amount on the right, grouped under date headers. (b) One line, like a table | (a) Two lines, grouped under date headers | ✅ |
+| DS24 | Content width on desktop | (a★) Centered, at most 1200 px. (b) Full width | (a) Centered, at most 1200 px | ✅ |
+| DS25 | Cards or flat lists | (a★) Flat rows inside one card per section. (b) Every item in its own card | (a) Flat rows inside one card per section | ✅ |
 
 ### Brand assets and imagery
-| ID | Question | Options (★ recommended) | Status |
-|---|---|---|---|
-| DS26 | Logo use | (a★) Horizontal logo in the desktop sidebar and on the login page, the mark alone in the phone header and the app icon. (b) The mark alone everywhere inside the app | ❓ |
-| DS27 | App icon | (a★) White mark on a teal background. (b) Teal mark on white | ❓ |
-| DS28 | Images in empty states and onboarding | (a★) None: one Lucide icon and one sentence. (b) Simple line illustrations | ❓ |
-| DS29 | Category look | (a★) One Lucide icon per category, picked from a fixed set. (b) A color dot. (c) An emoji. (d) Name only | ❓ |
+| ID | Question | Options (★ recommended) | Answer | Status |
+|---|---|---|---|---|
+| DS26 | Logo use | (a★) Horizontal logo in the desktop sidebar and on the login page, the mark alone in the phone header and the app icon. (b) The mark alone everywhere inside the app | (a) Horizontal logo in the sidebar and on login, the mark alone on phone | ✅ |
+| DS27 | App icon | (a★) White mark on a teal background. (b) Teal mark on white | (a) White mark on teal | ✅ |
+| DS28 | Images in empty states and onboarding | (a★) None: one Lucide icon and one sentence. (b) Simple line illustrations | (a) One icon and one sentence | ✅ |
+| DS29 | Category look | (a★) One Lucide icon per category, picked from a fixed set. (b) A color dot. (c) An emoji. (d) Name only | (a) One icon per category | ✅ |
 
 ### Voice
-| ID | Question | Options (★ recommended) | Status |
-|---|---|---|---|
-| DS30 | Writing voice | (a★) Plain and short, speaking to the user: "You spent Rp 1.250.000 this week." (b) Warm family "we": "We spent ...". (c) Labels only, no sentences | ❓ |
-| DS31 | Indonesian words in the English UI | (a★) Keep the words the family uses: Tagihan, Hutang, Piutang, STNK, Bersama. (b) Pure English. (c) Indonesian first | ❓ |
-| DS32 | Emoji in the app | (a★) Never. (b) In notifications only | ❓ |
+| ID | Question | Options (★ recommended) | Answer | Status |
+|---|---|---|---|---|
+| DS30 | Writing voice | (a★) Plain and short, speaking to the user: "You spent Rp 1.250.000 this week." (b) Warm family "we": "We spent ...". (c) Labels only, no sentences | (a) Plain and short: "You spent Rp 1.250.000 this week." | ✅ |
+| DS31 | Indonesian words in the English UI | (a★) Keep the words the family uses: Tagihan, Hutang, Piutang, STNK, Bersama. (b) Pure English. (c) Indonesian first | (b) Pure English in the English UI ("Pay bill", "Borrowed", "Lent"); Indonesian words only in `messages/id.json` | ✅ |
+| DS32 | Emoji in the app | (a★) Never. (b) In notifications only | (a) Never | ✅ |
 
 ### Motion and feedback
-| ID | Question | Options (★ recommended) | Status |
-|---|---|---|---|
-| DS33 | Feedback after a save | (a★) A toast, and the new or changed row is highlighted for about a second. (b) A toast only | ❓ |
-| DS34 | Phone vibration on save | (a★) No. (b) Yes, one short buzz | ❓ |
+| ID | Question | Options (★ recommended) | Answer | Status |
+|---|---|---|---|---|
+| DS33 | Feedback after a save | (a★) A toast, and the new or changed row is highlighted for about a second. (b) A toast only | (a) A toast, plus the row highlighted for about one second | ✅ |
+| DS34 | Phone vibration on save | (a★) No. (b) Yes, one short buzz | (a) No | ✅ |
 
 ---
 
