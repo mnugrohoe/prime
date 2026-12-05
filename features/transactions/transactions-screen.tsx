@@ -6,7 +6,7 @@ import { getServerQueryClient } from "@/lib/query/server";
 import { requireSession } from "@/features/auth";
 import { loadLookups } from "./transaction.lookups";
 import { listTransactions } from "./transaction.queries";
-import { emptyFilter, monthOf, pageParams, toQueryFilter, transactionsKey, type ListFilter } from "./transaction.view";
+import { emptyFilter, pageParams, toQueryFilter, transactionsKey, type ListFilter } from "./transaction.view";
 import { TransactionList, type TransactionsText } from "./transaction-list";
 
 // Transactions (R1.5 to R1.7, docs/02-DESIGN.md §3.6): the first page is read here and handed to
@@ -31,7 +31,8 @@ export function transactionsText(messages: Messages): TransactionsText {
 export async function TransactionsBoard({ filter, lockedAccountAppId }: { filter?: Partial<ListFilter>; lockedAccountAppId?: string }) {
   const [user, messages] = await Promise.all([requireSession(), getMessages()]);
   const lookups = await loadLookups(user);
-  const initialFilter: ListFilter = { ...emptyFilter(monthOf(lookups.today)), ...filter };
+  // all time by default (owner, 2026-12-05): newest first, 50 rows a page with "Load more"
+  const initialFilter: ListFilter = { ...emptyFilter(""), ...filter };
   const queryClient = getServerQueryClient();
   await queryClient.prefetchInfiniteQuery({
     queryKey: transactionsKey(initialFilter),
