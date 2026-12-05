@@ -487,6 +487,7 @@ function Toggles({ text }: { text: ShowcaseText }) {
   const { tx } = text;
   const d = text.t.demo;
   const [density, setDensity] = useState("comfortable");
+  const [groupBy, setGroupBy] = useState("date");
   return (
     <Specimen name="Toggle, ToggleGroup" file="components/ui/toggle-group.tsx">
       {/* The name says what the toggle does; aria-pressed says whether it is on. */}
@@ -496,6 +497,18 @@ function Toggles({ text }: { text: ShowcaseText }) {
       <Toggle variant="outline" defaultPressed>
         {d.showFuture}
       </Toggle>
+      <ToggleGroup
+        value={[groupBy]}
+        onValueChange={(value: string[]) => value[0] && setGroupBy(value[0])}
+        aria-label={tx.groupBy.label}
+        variant="outline"
+      >
+        {(["date", "person", "account"] as const).map((value) => (
+          <ToggleGroupItem key={value} value={value}>
+            {tx.groupBy[value]}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
       <ToggleGroup
         value={[density]}
         onValueChange={(value: string[]) => value[0] && setDensity(value[0])}

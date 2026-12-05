@@ -508,6 +508,12 @@
       "delete": "Delete",
       "showLegs": "Show linked entries",
       "hideLegs": "Hide linked entries"
+    },
+    "groupBy": {
+      "label": "Group by",
+      "date": "Date",
+      "person": "Person",
+      "account": "Account"
     }
   },
   "members": {
@@ -592,7 +598,7 @@
       },
       "toggles": {
         "title": "Toggles",
-        "note": "Toggle and ToggleGroup switch a view, such as the list density."
+        "note": "Toggle and ToggleGroup switch a view. A toggle group is one joined control: text items for choices such as Group by, icon items with a tooltip for density."
       },
       "menus": {
         "title": "Menus and tooltips",
@@ -624,7 +630,7 @@
       },
       "table": {
         "title": "Table",
-        "note": "Transaction rows: a checkbox to pick rows for a bulk action, the person as an avatar, category and description, the signed amount, and a ⋯ menu (details, duplicate, delete). Below desktop width the description and account sit under the category in the same cell."
+        "note": "Transaction rows: a checkbox to pick rows for a bulk action, the person as an avatar, category and description, the signed amount, and a ⋯ menu (details, duplicate, delete). Below desktop width the description and account sit under the category in the same cell. Header rows group by date, person or account; the grouped field leaves the columns and Date comes first when it is not the grouping."
       },
       "money": {
         "title": "Money",

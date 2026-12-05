@@ -54,6 +54,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { Money } from "@/components/money";
+import { formatDate } from "@/lib/dates";
 import { persons, type Person } from "@/lib/domain";
 import { getColorByString } from "@/lib/utils/color";
 import type { Messages } from "@/lib/i18n/messages";
@@ -89,6 +90,10 @@ export interface TransactionsText {
 
 type Density = "comfortable" | "compact";
 const DENSITY_KEY = "prime.transactions.density";
+/** What the header rows group by; the grouped field leaves the columns (owner, 2026-12-05). */
+type GroupBy = "date" | "person" | "account";
+const groupByValues = ["date", "person", "account"] as const;
+const GROUP_KEY = "prime.transactions.groupBy";
 
 const features = tableFeatures({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() });
 const column = createColumnHelper<typeof features, ListRow>();
@@ -111,6 +116,7 @@ export function TransactionList({
   const [filter, setFilter] = useState(initialFilter);
   const [search, setSearch] = useState(initialFilter.text);
   const [density, setDensity] = useState<Density>("comfortable");
+  const [groupBy, setGroupBy] = useState<GroupBy>("date");
   const [target, setTarget] = useState<FormTarget | null>(null);
   const [highlight, setHighlight] = useState<string[]>([]);
   /** Ids of the top-level rows picked with the checkboxes. */
@@ -122,6 +128,8 @@ export function TransactionList({
     const saved = localStorage.getItem(DENSITY_KEY);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
     if (saved === "compact" || saved === "comfortable") setDensity(saved);
+    const group = localStorage.getItem(GROUP_KEY);
+    if (group === "date" || group === "person" || group === "account") setGroupBy(group);
   }, []);
 
   // the search waits for a pause in typing
@@ -163,8 +171,43 @@ export function TransactionList({
     [query.data, typeOf, accountById],
   );
 
+  /** The account a row is filed under: a transfer goes under the account the money left. */
+  function accountOfRow(row: ListRow): string {
+    if (row.kind === "group" && row.tone === "transfer") {
+      const out = row.legs.find((leg) => typeOf(leg.categoryAppId) === "TRANSFER_OUT") ?? row.legs[0];
+      return out.accountAppId;
+    }
+    return row.entry.accountAppId;
+  }
+
+  function groupKeyOf(row: ListRow): string {
+    if (groupBy === "person") return row.entry.person;
+    if (groupBy === "account") return accountOfRow(row);
+    return String(row.date.getTime());
+  }
+
+  function groupLabelOf(row: ListRow): string {
+    if (groupBy === "person") return people[row.entry.person];
+    if (groupBy === "account") {
+      const account = accountById.get(accountOfRow(row));
+      return account ? `${account.name} · ${account.currency}` : "?";
+    }
+    return dayLabel(row.date, lookups.today, t);
+  }
+
+  // rows stay newest first inside each group; the sort is stable
+  const groupedRows = useMemo(() => {
+    if (groupBy === "date") return rows;
+    const rank = (row: ListRow): string =>
+      groupBy === "person"
+        ? String(persons.indexOf(row.entry.person)).padStart(2, "0")
+        : (accountById.get(accountOfRow(row))?.name ?? "~").toLowerCase();
+    return [...rows].sort((a, b) => rank(a).localeCompare(rank(b)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- accountOfRow reads typeOf and accountById, listed here
+  }, [rows, groupBy, accountById, typeOf]);
+
   // only rows in view count as selected, so a changed filter never deletes rows the user cannot see
-  const topRows = rows;
+  const topRows = groupedRows;
   const selectedRows = topRows.filter((r) => selected.has(r.id));
   const allSelected = topRows.length > 0 && selectedRows.length === topRows.length;
   const someSelected = selectedRows.length > 0;
@@ -208,6 +251,11 @@ export function TransactionList({
             />
           </span>
         ) : null,
+    }),
+    column.display({
+      id: "date",
+      header: t.columns.date,
+      cell: ({ row }) => (row.depth === 0 ? <span className="tabular-nums">{formatDate(row.original.date)}</span> : null),
     }),
     column.display({
       id: "person",
@@ -263,11 +311,14 @@ export function TransactionList({
       cell: ({ row }) => rowMenu(row),
     }),
   ]);
+  /** The grouped field is in the header rows, so its column goes. */
+  const hiddenColumn = groupBy;
+  const visibleColumns = columns.filter((c) => c.id !== hiddenColumn);
 
   const table = useTable({
     features,
-    columns,
-    data: rows,
+    columns: visibleColumns,
+    data: groupedRows,
     getRowId: (row) => row.id,
     getSubRows: (row) => row.subRows,
   });
@@ -290,7 +341,7 @@ export function TransactionList({
         ? t.transferOf
         : t.splitOf.replace("{count}", String(row.legs.length))
       : (categoryName.get(row.entry.categoryAppId) ?? "?");
-    const second = [row.entry.description, accountLine(row)].filter(Boolean).join(" · ");
+    const second = [row.entry.description, groupBy === "account" ? null : accountLine(row)].filter(Boolean).join(" · ");
     return (
       <div className={`flex items-center gap-2 ${row.kind === "leg" ? "pl-6" : ""}`}>
         {isGroup && (
@@ -413,6 +464,17 @@ export function TransactionList({
 
   const cellPadding = density === "compact" ? "py-1.5" : "py-3";
   const tableRows = table.getRowModel().rows;
+  /** The group header to draw before a top-level row, when its group starts there. */
+  const headerBefore = new Map<string, string>();
+  {
+    let last: string | null = null;
+    for (const row of tableRows) {
+      if (row.depth > 0) continue;
+      const key = groupKeyOf(row.original);
+      if (key !== last) headerBefore.set(row.id, groupLabelOf(row.original));
+      last = key;
+    }
+  }
   const months = useMemo(() => recentMonths(lookups.today), [lookups.today]);
   const activeAccounts = lookups.accounts.filter((a) => a.active || a.appId === filter.accountAppId);
 
@@ -430,7 +492,24 @@ export function TransactionList({
             className="pl-9"
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <ToggleGroup
+            value={[groupBy]}
+            onValueChange={(value: string[]) => {
+              const next = value[0] as GroupBy | undefined;
+              if (!next) return;
+              setGroupBy(next);
+              localStorage.setItem(GROUP_KEY, next);
+            }}
+            aria-label={t.groupBy.label}
+            variant="outline"
+          >
+            {groupByValues.map((value) => (
+              <ToggleGroupItem key={value} value={value}>
+                {t.groupBy[value]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
           <ToggleGroup
             value={[density]}
             onValueChange={(value: string[]) => {
@@ -590,17 +669,15 @@ export function TransactionList({
               ))}
             </TableHeader>
             <TableBody>
-              {tableRows.map((row, index) => {
-                const previous = tableRows[index - 1];
-                const newDay =
-                  row.depth === 0 && (!previous || previous.original.date.getTime() !== row.original.date.getTime());
+              {tableRows.map((row) => {
+                const header = headerBefore.get(row.id);
                 const lit = row.original.legs.some((leg) => highlight.includes(leg.appId));
                 return (
                   <Fragment key={row.id}>
-                    {newDay && (
+                    {header && (
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
-                        <TableHead colSpan={7} scope="colgroup" className="h-8 text-xs font-medium text-muted-foreground">
-                          {dayLabel(row.original.date, lookups.today, t)}
+                        <TableHead colSpan={visibleColumns.length} scope="colgroup" className="h-8 text-xs font-medium text-muted-foreground">
+                          {header}
                         </TableHead>
                       </TableRow>
                     )}
@@ -664,6 +741,8 @@ function columnClass(columnId: string): string {
   switch (columnId) {
     case "select":
       return "w-10 pr-0";
+    case "date":
+      return "w-28 whitespace-nowrap";
     case "person":
       return "w-12 lg:w-36";
     case "description":
