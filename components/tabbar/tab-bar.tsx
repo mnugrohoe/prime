@@ -32,28 +32,42 @@ const pillClass =
 
 export function TabBar(props: { locale: Locale; text: TabBarText }) {
   return (
-    <Suspense fallback={<Tabs {...props} route="" />}>
+    <Suspense fallback={<Tabs {...props} route="" fixed />}>
       <RoutedTabs {...props} />
     </Suspense>
   );
 }
 
 function RoutedTabs(props: { locale: Locale; text: TabBarText }) {
-  return <Tabs {...props} route={stripLocale(usePathname())} />;
+  return <Tabs {...props} route={stripLocale(usePathname())} fixed />;
 }
 
-/** The bar in place, for the design system page: not fixed, shown at every width, Home active. */
+/** The bar in place, for the design system page: not fixed, Home active. */
 export function TabBarPreview({ locale, text }: { locale: Locale; text: TabBarText }) {
-  return <Tabs locale={locale} text={text} route="/dashboard" className="static w-full rounded-xl border md:block" />;
+  return <Tabs locale={locale} text={text} route="/dashboard" className="static w-full rounded-xl border" />;
 }
 
-function Tabs({ locale, text, route, className }: { locale: Locale; text: TabBarText; route: string; className?: string }) {
+function Tabs({
+  locale,
+  text,
+  route,
+  fixed,
+  className,
+}: {
+  locale: Locale;
+  text: TabBarText;
+  route: string;
+  /** The real bar: marked so globals.css can lift toasts above it. */
+  fixed?: boolean;
+  className?: string;
+}) {
   const { openMobile, setOpenMobile } = useSidebar();
   return (
     <nav
       aria-label={text.label}
+      data-tab-bar={fixed ? "" : undefined}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-20 border-t bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground md:hidden",
+        "fixed inset-x-0 bottom-0 z-20 border-t bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground",
         className,
       )}
     >

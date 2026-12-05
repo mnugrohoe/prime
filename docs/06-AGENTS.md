@@ -18,6 +18,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 - `app/**/page.tsx` is one import and one render of the feature screen. Metadata, loading state and logic live in the feature. Files Next.js requires in `app/` (`loading.tsx`, `error.tsx`, `layout.tsx`, `route.ts`) are thin wrappers.
 - A view calls controllers. A controller calls models and `lib/`. A model never imports view or controller. A feature uses another feature only through its `index.ts`.
 - Business rules are pure functions in `*.rules.ts`.
+- Phone and desktop are separate layouts picked on the server by device (`getDevice()` in `lib/device.ts`, DESIGN.md §5), never by window width. A new screen whose UX differs gets `<page>.phone.tsx` and `<page>.desktop.tsx` sharing one loader (`<page>.data.ts`) or one client hook, and the screen renders only the one for the device. Tablets get the phone layout. In client code use `useDevice()` from `components/device`, not `useIsMobile` or a `md:hidden` switch; forms use `FormSheetContent`.
 - One shared zod schema per entity for types, form and action.
 - Reads use TanStack Query with server prefetch and hydrate. Lists use TanStack Table.
 - Every element returned from a loop (`map`, `flatMap`, `Array.from`) has a stable `key`, with no exception for fragments: write `<Fragment key={...}>`, never `<>` inside a loop (owner rule, 2026-12-04). Lint enforces it (`react/jsx-key` with `checkFragmentShorthand` in `eslint.config.mjs`). Use an id, not the index, when the list can change order.

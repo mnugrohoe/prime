@@ -94,7 +94,8 @@ function GuideDrawer({ open, onOpenChange, t }: { open: boolean; onOpenChange: (
 export function InstallGuideOnce({ t }: { t: InstallText }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    if (localStorage.getItem(SEEN_KEY) || isInstalled() || !window.matchMedia("(max-width: 767px)").matches) return;
+    // rendered on phones only (components/app-shell.tsx)
+    if (localStorage.getItem(SEEN_KEY) || isInstalled()) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- decided once after hydration
     setOpen(true);
   }, []);

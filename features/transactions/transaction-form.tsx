@@ -4,7 +4,8 @@ import { useMemo, useState, useTransition } from "react";
 import { PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { FormSheetContent } from "@/components/device";
+import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
@@ -25,7 +26,7 @@ import {
 } from "./transaction.actions";
 import type { Transaction } from "./transaction.rules";
 import type { Lookups } from "./transaction.view";
-import type { TransactionsText } from "./transaction-list";
+import type { TransactionsText } from "./transaction-list-parts";
 
 // The transaction form in a sheet (R1.6, R1.7, docs/02-DESIGN.md §3.7). The type comes from the category;
 // the tabs only narrow which categories are offered. Transfer writes two legs, Split several lines,
@@ -54,7 +55,7 @@ export function TransactionSheet({
 }) {
   return (
     <Sheet open={target !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+      <FormSheetContent className="sm:max-w-lg">
         {target && (
           <TransactionForm
             key={target.kind === "new" ? "new" : `${target.kind}-${target.entry.appId}`}
@@ -67,7 +68,7 @@ export function TransactionSheet({
             }}
           />
         )}
-      </SheetContent>
+      </FormSheetContent>
     </Sheet>
   );
 }

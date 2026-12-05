@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { ArrowLeftIcon, WalletIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Money } from "@/components/money";
+import { EmptyState } from "@/components/states";
+import { localizePath } from "@/lib/i18n/config";
+import { formatMoney } from "@/lib/money";
+import { TransactionsBoard } from "@/features/transactions";
+import { AddAccountButton, EditAccountButton } from "./account-buttons";
+import { accountsText, remainingLine } from "./accounts-parts";
+import { AccountsBody } from "./accounts-body";
+import type { AccountData, AccountsData } from "./accounts.data";
+
+// Accounts on a computer (DESIGN.md §5): the title with Add beside it, the total as a large number,
+// the cards in a grid or the list; an account's page has its balance in the header.
+
+export function AccountsDesktop({ data }: { data: AccountsData }) {
+  const { messages, format, today } = data;
+  const t = messages.accounts;
+  return (
+    <div data-ux="desktop" className="flex flex-col gap-6 p-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
+          <p className="text-sm text-muted-foreground">{t.description}</p>
+        </div>
+        <AddAccountButton today={today} format={format} text={accountsText(messages)} />
+      </header>
+      {data.accounts.length === 0 ? (
+        <EmptyState icon={<WalletIcon />} caption={t.empty} />
+      ) : (
+        <>
+          <section aria-labelledby="accounts-total" className="flex flex-col gap-1">
+            <h2 id="accounts-total" className="text-sm text-muted-foreground">
+              {t.total}
+            </h2>
+            <Money amount={data.total} currency="IDR" format={format} className="font-heading text-[32px] font-semibold" />
+            <p className="text-xs text-muted-foreground">{t.totalHint}</p>
+          </section>
+          <AccountsBody data={data} />
+        </>
+      )}
+    </div>
+  );
+}
+
+export function AccountDetailDesktop({ data }: { data: AccountData }) {
+  const { messages, locale, format, today, debug, account } = data;
+  const t = messages.accounts;
+  const remaining = remainingLine(account, t, format);
+  return (
+    <div data-ux="desktop" className="flex flex-col gap-6 p-6">
+      <Link
+        href={localizePath(locale, "/accounts")}
+        className="flex items-center gap-1.5 self-start rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <ArrowLeftIcon className="size-4" /> {t.back}
+      </Link>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-heading text-xl font-semibold">{account.name}</h1>
+            <Badge variant="outline">{messages.accountTypes[account.type]}</Badge>
+            {account.person && <Badge variant="secondary">{messages.people[account.person]}</Badge>}
+            {!account.active && <Badge variant="secondary">{messages.common.inactive}</Badge>}
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-sm text-muted-foreground">{t.balance}</span>
+            <Money amount={account.balance} currency={account.currency} format={format} className="font-heading text-[32px] font-semibold" />
+            {account.currency !== "IDR" && account.balanceIdr !== null && (
+              <span className="text-sm text-muted-foreground tabular-nums">{formatMoney(account.balanceIdr, "IDR", format)}</span>
+            )}
+            {remaining && <span className="text-sm text-muted-foreground tabular-nums">{remaining}</span>}
+            {debug && <code className="text-xs break-all text-muted-foreground">app_id {account.appId}</code>}
+          </div>
+        </div>
+        <EditAccountButton account={account} hasRows={account.rowCount > 0} today={today} format={format} text={accountsText(messages)} />
+      </header>
+      <section aria-labelledby="account-transactions" className="flex flex-col gap-3">
+        <h2 id="account-transactions" className="text-sm font-medium">
+          {t.transactions}
+        </h2>
+        <TransactionsBoard filter={{ month: "", accountAppId: account.appId }} lockedAccountAppId={account.appId} />
+      </section>
+    </div>
+  );
+}

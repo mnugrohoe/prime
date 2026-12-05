@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
 import { TabBarPreview } from "@/components/tabbar";
+import { FormSheetContent } from "@/components/device";
 import { AccountCard } from "@/components/account-card";
 import type { Locale } from "@/lib/i18n/config";
 import { Badge } from "@/components/ui/badge";
@@ -68,7 +69,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -1060,15 +1061,15 @@ function CollapsibleSpecimen({ text }: { text: ShowcaseText }) {
 function Overlays({ text }: { text: ShowcaseText }) {
   const d = text.t.demo;
   return (
-    <Specimen name="Sheet, Drawer" file="components/ui/sheet.tsx">
+    <Specimen name="FormSheetContent, Drawer" file="components/device/form-sheet.tsx">
       <Sheet>
         <SheetTrigger render={<Button variant="outline" />}>{d.openSheet}</SheetTrigger>
-        <SheetContent className="w-full sm:max-w-md">
+        <FormSheetContent className="sm:max-w-md">
           <SheetHeader>
             <SheetTitle>{text.tx.add}</SheetTitle>
             <SheetDescription>{d.sheetNote}</SheetDescription>
           </SheetHeader>
-        </SheetContent>
+        </FormSheetContent>
       </Sheet>
       <Drawer>
         <DrawerTrigger render={<Button variant="outline" />}>{d.openDrawer}</DrawerTrigger>

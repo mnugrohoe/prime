@@ -5,7 +5,8 @@ import { PlusIcon, TagsIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { FormSheetContent } from "@/components/device";
+import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import { ChoiceSelect } from "@/components/choice-select";
@@ -88,7 +89,7 @@ export function CategoriesPanel({ categories, text }: { categories: Category[]; 
       )}
 
       <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+        <FormSheetContent className="sm:max-w-md">
           {editing !== null && (
             <CategoryForm
               key={editing === "new" ? "new" : editing.appId}
@@ -97,7 +98,7 @@ export function CategoriesPanel({ categories, text }: { categories: Category[]; 
               onDone={() => setEditing(null)}
             />
           )}
-        </SheetContent>
+        </FormSheetContent>
       </Sheet>
     </div>
   );
