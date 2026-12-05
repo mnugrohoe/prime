@@ -194,7 +194,7 @@ export function TransactionList({
       : (categoryName.get(row.entry.categoryAppId) ?? "?");
     const second = [row.entry.description, accountLine(row)].filter(Boolean).join(" · ");
     return (
-      <div className={`flex items-start gap-2 ${row.kind === "leg" ? "pl-6" : ""}`}>
+      <div className={`flex items-center gap-2 ${row.kind === "leg" ? "pl-6" : ""}`}>
         {isGroup && (
           <Button
             variant="ghost"
@@ -205,6 +205,8 @@ export function TransactionList({
             }}
             aria-expanded={expanded}
             aria-label={(expanded ? t.hideLegs : t.legs).replace("{count}", String(row.legs.length))}
+            // centered on the label; the negative margin keeps a group row as tall as a plain row
+            className="-my-1.5"
           >
             <ChevronRightIcon className={`transition-transform ${expanded ? "rotate-90" : ""}`} />
           </Button>
