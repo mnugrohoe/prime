@@ -384,7 +384,9 @@
       "decimal": "小數點",
       "thousand": "三個零",
       "use": "使用結果"
-    }
+    },
+    "showPassword": "顯示密碼",
+    "hidePassword": "隱藏密碼"
   },
   "transactionTypes": {
     "EXPENSE": "支出",
@@ -549,6 +551,8 @@
     "hideLegs": "隱藏相關紀錄",
     "linkedLog": "由加油或保養日誌產生，請在那裡修改。",
     "legEdit": "這是轉帳或拆分中的一筆紀錄，其他紀錄保持不變。",
+    "groupEditTransfer": "修改整筆轉帳：兩個帳戶和兩個金額。",
+    "groupEditSplit": "修改這次拆分的每一行。移除的行會被刪除。",
     "confirmDelete": "刪除這筆紀錄？",
     "confirmDeleteGroup": "刪除全部 {count} 筆相關紀錄？",
     "confirmDeleteHint": "此動作無法復原。",
@@ -612,7 +616,7 @@
     "skippedMany": "由加油或保養日誌產生的 {count} 筆保持不變。",
     "actions": {
       "menu": "此紀錄的動作",
-      "details": "開啟詳細資料",
+      "details": "詳細資料",
       "duplicate": "複製",
       "delete": "刪除",
       "showLegs": "顯示相關紀錄",

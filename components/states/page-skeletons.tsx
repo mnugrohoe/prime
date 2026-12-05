@@ -12,7 +12,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   const { messages } = useStates();
   const phone = useDevice() === "phone";
   return (
-    <div role="status" aria-label={messages.loading} className={`flex flex-col ${phone ? "gap-4 p-4" : "gap-6 p-6"}`}>
+    <div role="status" aria-label={messages.loading} className={`flex flex-col ${phone ? "gap-4 p-4" : "gap-6 px-6 pt-4 pb-8"}`}>
       {children}
     </div>
   );
@@ -99,7 +99,7 @@ export function DashboardSkeleton() {
           <ListRows count={4} />
         </>
       ) : (
-        <div className="grid grid-cols-12 gap-6">
+        <div className="grid grid-cols-12 gap-4">
           <NetPanel className="col-span-12 lg:col-span-4" />
           <Tile rows={4} className="col-span-12 lg:col-span-4 lg:row-start-2" />
           <Tile rows={7} className="col-span-12 lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1" />

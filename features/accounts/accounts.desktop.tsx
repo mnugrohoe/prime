@@ -17,7 +17,7 @@ export function AccountsDesktop({ data }: { data: AccountsData }) {
   const { messages, format, today } = data;
   const t = messages.accounts;
   return (
-    <div data-ux="desktop" className="flex flex-col gap-6 p-6">
+    <div data-ux="desktop" className="flex flex-col gap-6 px-6 pt-4 pb-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
@@ -48,7 +48,7 @@ export function AccountDetailDesktop({ data }: { data: AccountData }) {
   const t = messages.accounts;
   const remaining = remainingLine(account, t, format);
   return (
-    <div data-ux="desktop" className="flex flex-col gap-6 p-6">
+    <div data-ux="desktop" className="flex flex-col gap-6 px-6 pt-4 pb-8">
       {/* the top bar shows Accounts › this account and links back */}
       <TopBarTitle title={account.name} />
       <header className="flex flex-wrap items-start justify-between gap-4">

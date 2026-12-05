@@ -16,7 +16,7 @@ export async function DesignSystemScreen() {
   const [messages, locale] = await Promise.all([getMessages(), getLocale(), requireDeveloper()]);
   const t = messages.designSystem;
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-6">
+    <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
         <p className="max-w-prose text-sm text-muted-foreground">{t.description}</p>

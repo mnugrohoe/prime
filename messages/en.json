@@ -397,7 +397,9 @@
       "decimal": "Decimal comma or point",
       "thousand": "Three zeros",
       "use": "Use result"
-    }
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "transactionTypes": {
     "EXPENSE": "Expense",
@@ -562,6 +564,8 @@
     "hideLegs": "Hide the linked entries",
     "linkedLog": "Made by a fuel or maintenance log. Change it there.",
     "legEdit": "This is one entry of a transfer or split. The other entries stay as they are.",
+    "groupEditTransfer": "Changes the whole transfer: both accounts and both amounts.",
+    "groupEditSplit": "Changes every line of this split. A line you remove is deleted.",
     "confirmDelete": "Delete this entry?",
     "confirmDeleteGroup": "Delete all {count} linked entries?",
     "confirmDeleteHint": "This cannot be undone.",
@@ -625,7 +629,7 @@
     "skippedMany": "{count} made by a fuel or maintenance log were left as they are.",
     "actions": {
       "menu": "Actions for this entry",
-      "details": "Open details",
+      "details": "Details",
       "duplicate": "Duplicate",
       "delete": "Delete",
       "showLegs": "Show linked entries",
@@ -872,6 +876,7 @@
       "descriptionHint": "Feeds the keyword suggestion.",
       "username": "Username",
       "usernameTaken": "This username is taken.",
+      "password": "Password",
       "disabled": "Disabled",
       "search": "Search",
       "amountIdr": "Amount (IDR)",

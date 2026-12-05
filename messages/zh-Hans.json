@@ -384,7 +384,9 @@
       "decimal": "小数点",
       "thousand": "三个零",
       "use": "使用结果"
-    }
+    },
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码"
   },
   "transactionTypes": {
     "EXPENSE": "支出",
@@ -549,6 +551,8 @@
     "hideLegs": "隐藏关联记录",
     "linkedLog": "由加油或保养日志生成，请在那里修改。",
     "legEdit": "这是转账或拆分中的一条记录，其他记录保持不变。",
+    "groupEditTransfer": "修改整笔转账：两个账户和两个金额。",
+    "groupEditSplit": "修改这次拆分的每一行。移除的行会被删除。",
     "confirmDelete": "删除这条记录？",
     "confirmDeleteGroup": "删除全部 {count} 条关联记录？",
     "confirmDeleteHint": "此操作无法撤销。",
@@ -612,7 +616,7 @@
     "skippedMany": "由加油或保养日志生成的 {count} 条保持不变。",
     "actions": {
       "menu": "此记录的操作",
-      "details": "打开详情",
+      "details": "详情",
       "duplicate": "复制",
       "delete": "删除",
       "showLegs": "显示关联记录",

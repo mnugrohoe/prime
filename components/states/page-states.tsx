@@ -13,7 +13,7 @@ import { useStates } from "./states-provider";
 export function PageLoading() {
   const { messages } = useStates();
   return (
-    <div role="status" aria-label={messages.loading} className="flex flex-col gap-6 p-4 md:p-6">
+    <div role="status" aria-label={messages.loading} className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
       <Skeleton className="h-6 w-40" />
       <div className="flex flex-col gap-2">
         <Skeleton className="h-14 w-full" />

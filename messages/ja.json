@@ -384,7 +384,9 @@
       "decimal": "小数点",
       "thousand": "ゼロ3つ",
       "use": "結果を使う"
-    }
+    },
+    "showPassword": "パスワードを表示",
+    "hidePassword": "パスワードを隠す"
   },
   "transactionTypes": {
     "EXPENSE": "支出",
@@ -549,6 +551,8 @@
     "hideLegs": "関連する記録を隠す",
     "linkedLog": "給油またはメンテナンスのログから作られた記録です。そちらで変更してください。",
     "legEdit": "振替または分割の記録の1件です。ほかの記録はそのままです。",
+    "groupEditTransfer": "振替全体を変更します: 両方の口座と両方の金額。",
+    "groupEditSplit": "この分割のすべての行を変更します。削除した行は消えます。",
     "confirmDelete": "この記録を削除しますか?",
     "confirmDeleteGroup": "関連する {count} 件の記録をすべて削除しますか?",
     "confirmDeleteHint": "元に戻せません。",
@@ -612,7 +616,7 @@
     "skippedMany": "給油またはメンテナンスのログから作られた {count} 件はそのままにしました。",
     "actions": {
       "menu": "この記録の操作",
-      "details": "詳細を開く",
+      "details": "詳細",
       "duplicate": "複製",
       "delete": "削除",
       "showLegs": "関連する記録を表示",

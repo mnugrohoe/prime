@@ -65,11 +65,9 @@ export async function TransactionsScreen() {
       <TransactionsBoard />
     </div>
   ) : (
-    <div className="flex flex-col gap-6 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.description}</p>
-      </header>
+    // the toolbar belongs to the list, so the title sits close to it (gap-4, not the section gap)
+    <div className="flex flex-col gap-4 px-6 pt-4 pb-8">
+      <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
       <TransactionsBoard />
     </div>
   );

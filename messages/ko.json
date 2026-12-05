@@ -384,7 +384,9 @@
       "decimal": "소수점",
       "thousand": "0 세 개",
       "use": "결과 사용"
-    }
+    },
+    "showPassword": "비밀번호 보기",
+    "hidePassword": "비밀번호 숨기기"
   },
   "transactionTypes": {
     "EXPENSE": "지출",
@@ -549,6 +551,8 @@
     "hideLegs": "연결된 기록 숨기기",
     "linkedLog": "주유 또는 유지보수 일지에서 만든 기록입니다. 그곳에서 바꾸세요.",
     "legEdit": "이체나 나누기의 한 기록입니다. 나머지 기록은 그대로 유지됩니다.",
+    "groupEditTransfer": "이체 전체를 바꿉니다: 두 계좌와 두 금액.",
+    "groupEditSplit": "이 나누기의 모든 줄을 바꿉니다. 지운 줄은 삭제됩니다.",
     "confirmDelete": "이 기록을 삭제할까요?",
     "confirmDeleteGroup": "연결된 기록 {count}개를 모두 삭제할까요?",
     "confirmDeleteHint": "되돌릴 수 없습니다.",
@@ -612,7 +616,7 @@
     "skippedMany": "주유 또는 유지보수 일지에서 만든 {count}개는 그대로 두었습니다.",
     "actions": {
       "menu": "이 기록의 작업",
-      "details": "자세히 열기",
+      "details": "자세히",
       "duplicate": "복제",
       "delete": "삭제",
       "showLegs": "연결된 기록 보기",

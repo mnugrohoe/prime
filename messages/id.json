@@ -392,7 +392,9 @@
       "decimal": "Koma atau titik desimal",
       "thousand": "Tiga nol",
       "use": "Pakai hasil"
-    }
+    },
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi"
   },
   "transactionTypes": {
     "EXPENSE": "Pengeluaran",
@@ -557,6 +559,8 @@
     "hideLegs": "Sembunyikan catatan terkait",
     "linkedLog": "Dibuat oleh log BBM atau perawatan. Ubah di sana.",
     "legEdit": "Ini satu catatan dari transfer atau pecahan. Catatan lainnya tidak berubah.",
+    "groupEditTransfer": "Mengubah seluruh transfer: kedua akun dan kedua jumlah.",
+    "groupEditSplit": "Mengubah semua baris pecahan ini. Baris yang kamu hapus ikut terhapus.",
     "confirmDelete": "Hapus catatan ini?",
     "confirmDeleteGroup": "Hapus semua {count} catatan terkait?",
     "confirmDeleteHint": "Tindakan ini tidak bisa dibatalkan.",
@@ -620,7 +624,7 @@
     "skippedMany": "{count} catatan dari log BBM atau perawatan dibiarkan.",
     "actions": {
       "menu": "Aksi untuk catatan ini",
-      "details": "Buka detail",
+      "details": "Detail",
       "duplicate": "Duplikat",
       "delete": "Hapus",
       "showLegs": "Tampilkan catatan terkait",
