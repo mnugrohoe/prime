@@ -87,7 +87,7 @@ import { getColorByString } from "@/lib/utils/color";
 import { cn } from "cn";
 import { AreaChartSpecimen, BudgetMeter, CategoryChartSpecimen, IncomeExpenseChart, KpiTiles } from "./design-system-charts";
 import { designGroups, type DesignSection } from "./design-system.sections";
-import { EmptyState } from "@/components/states";
+import { EmptyState, TransactionsSkeleton } from "@/components/states";
 
 // Every component Prime uses, grouped like the contents list of this page (design-system.sections.ts).
 // Sample values only; no reads or writes. Every word shown is in messages "designSystem" or reuses the
@@ -980,6 +980,11 @@ function States({ text }: { text: ShowcaseText }) {
           <Skeleton className="h-5 w-32" />
           <Skeleton className="h-11 w-full" />
           <Skeleton className="h-11 w-full" />
+        </div>
+      </Specimen>
+      <Specimen name={d.specimens.pageLoading} file="components/states/page-skeletons.tsx" className="block">
+        <div className="max-h-96 overflow-hidden rounded-xl border">
+          <TransactionsSkeleton />
         </div>
       </Specimen>
       <Specimen name={d.specimens.error} file="components/states/page-states.tsx" className="block">

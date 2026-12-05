@@ -220,7 +220,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 ## 10. Check before a screen is done
 1. One `h1` per page, and landmarks (`main`, `nav`).
 2. Colors, type, radius and spacing come from this file; no one-off values. The teal stays near one tenth of the screen.
-3. Empty, loading and error states exist for every list and form.
+3. Empty, loading and error states exist for every list and form. A page loads with a skeleton in its own layout, per device (owner preference 2026-12-05, `components/states/page-skeletons.tsx`): the same header and blocks, a few skeleton rows in a list and in the transaction table. Each `page.tsx` in `app/[locale]/(app)/` wraps its screen in `<Suspense>` with its skeleton, so a client navigation shows it at once.
 4. At 360 px wide there is no horizontal scroll, and tap targets are at least 44 px.
 5. Light and dark themes are both checked for readable contrast.
 6. Every control has a pointer cursor, hover, focus and disabled states, and a visible label.

@@ -801,6 +801,7 @@
         "listRows": "List rows in one container",
         "empty": "Empty",
         "loading": "Loading (Skeleton)",
+        "pageLoading": "Page loading: the page's own layout (TransactionsSkeleton)",
         "error": "Error",
         "notFound": "Not found",
         "breadcrumb": "Breadcrumb and back link",
