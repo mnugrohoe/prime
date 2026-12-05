@@ -30,7 +30,7 @@ import {
 import { groupShape, type Transaction } from "./transaction.rules";
 import type { Lookups } from "./transaction.view";
 import type { TransactionsText } from "./transaction-list-parts";
-import { effectiveTransfer, TransferFields, type FeeLine, type MoneyLine } from "./transfer-fields";
+import { effectiveTransfer, transferCheck, TransferFields, type FeeLine, type MoneyLine } from "./transfer-fields";
 
 // The transaction form in a sheet (R1.6, R1.7, docs/02-DESIGN.md §3.7). The type comes from the category;
 // the tabs only narrow which categories are offered. Transfer writes one row per source, destination
@@ -195,6 +195,8 @@ function TransactionForm({
   const [result, setResult] = useState<ActionResult<unknown> | null>(null);
   const [pending, startTransition] = useTransition();
   const fields = fieldErrorsOf(result);
+  /** Save was pressed once: empty fields show their message from then on, and update as they are filled. */
+  const [tried, setTried] = useState(false);
 
   // a transfer leg keeps its type; a plain row picks from its mode's types
   const modeTypes: readonly TransactionType[] =
@@ -250,8 +252,33 @@ function TransactionForm({
     setLines((all) => all.map((line) => (line.key === key ? { ...line, ...patch } : line)));
   }
 
-  /** The text for a field's error: Prime's own reason when known, the generic one otherwise. */
+  // Checked on the device before anything is sent (owner 2026-12-05): what would fail on the server
+  // shows next to its field at once. The server checks the same again.
+  const isTransferForm = mode === "TRANSFER" && !editing;
+  const transfer = transferCheck(fromLines, toLines, fees, currencyOf);
+  const localIssues: Record<string, keyof typeof t.errors> = {};
+  if (!linked) {
+    if (!date) localIssues.date = "date";
+    if (isTransferForm) {
+      for (const [key, reason] of Object.entries(transfer.issues)) localIssues[key] = reason;
+    } else if (split) {
+      for (const line of lines) {
+        if (!line.categoryAppId) localIssues[`line.${line.key}.category`] = "pickCategory";
+        if (!line.accountAppId) localIssues[`line.${line.key}.account`] = "pickAccount";
+        if (!line.amount || line.amount <= 0) localIssues[`line.${line.key}.amount`] = "amount";
+      }
+    } else {
+      if (!accountAppId) localIssues.accountAppId = "pickAccount";
+      if (!categoryAppId) localIssues.categoryAppId = "pickCategory";
+      if (!amount || amount <= 0) localIssues.amount = "amount";
+    }
+  }
+  const blocked = Object.keys(localIssues).length > 0;
+
+  /** The text for a field's error: the device's check once Save was pressed, else the server's reason. */
   function errorFor(field: string): string | undefined {
+    const local = tried ? localIssues[field] : undefined;
+    if (local) return t.errors[local];
     const reasons = fields[field];
     if (!reasons?.length) return undefined;
     if (field === "amountIn" && reasons.includes("same")) return t.errors.sameAmount;
@@ -291,6 +318,13 @@ function TransactionForm({
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
+    setTried(true);
+    if (blocked) {
+      // nothing goes to the server; the first field to fix gets the focus once its message shows
+      const form = event.currentTarget as HTMLFormElement;
+      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"], [data-problem="true"]')?.focus());
+      return;
+    }
     const base = { date, person, description };
     startTransition(async () => {
       if (group && groupKind === "transfer" && outLeg && inLeg) {
@@ -486,7 +520,9 @@ function TransactionForm({
             accountChoices={accountChoices}
             feeCategories={feeCategories}
             currencyOf={currencyOf}
-            errorFor={errorFor}
+            check={transfer}
+            showAll={tried}
+            serverError={errorFor}
             lookups={lookups}
             text={text}
           />
@@ -512,12 +548,19 @@ function TransactionForm({
                     )}
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    {categorySelect(`line-${line.key}-category`, line.categoryAppId, (v) => updateLine(line.key, { categoryAppId: v }))}
+                    {categorySelect(
+                      `line-${line.key}-category`,
+                      line.categoryAppId,
+                      (v) => updateLine(line.key, { categoryAppId: v }),
+                      errorFor(`line.${line.key}.category`),
+                    )}
                     <ChoiceSelect<string | null>
                       id={`line-${line.key}-account`}
                       aria-label={t.account}
                       value={line.accountAppId}
                       onValueChange={(v) => updateLine(line.key, { accountAppId: v })}
+                      aria-invalid={errorFor(`line.${line.key}.account`) ? true : undefined}
+                      aria-describedby={errorFor(`line.${line.key}.account`) ? `line-${line.key}-error` : undefined}
                       placeholder={t.account}
                       choices={accountChoices}
                     />
@@ -534,6 +577,8 @@ function TransactionForm({
                       placeholder={t.amount}
                       value={line.amount}
                       onValueChange={(v) => updateLine(line.key, { amount: v })}
+                      aria-invalid={errorFor(`line.${line.key}.amount`) ? true : undefined}
+                      aria-describedby={errorFor(`line.${line.key}.amount`) ? `line-${line.key}-error` : undefined}
                       currency={(line.accountAppId && accountById.get(line.accountAppId)?.currency) || "IDR"}
                       format={lookups.format}
                       invalidText={common.calculatorInvalid}
@@ -541,6 +586,14 @@ function TransactionForm({
                       calculator={common.calculator}
                     />
                   </div>
+                  {[`line.${line.key}.category`, `line.${line.key}.account`, `line.${line.key}.amount`].some((k) => errorFor(k)) && (
+                    <p id={`line-${line.key}-error`} className="text-xs text-destructive">
+                      {[`line.${line.key}.category`, `line.${line.key}.account`, `line.${line.key}.amount`]
+                        .map((k) => errorFor(k))
+                        .filter(Boolean)
+                        .join(" ")}
+                    </p>
+                  )}
                 </li>
               ))}
             </ol>
@@ -641,7 +694,7 @@ function TransactionForm({
 
         {!editing && mode !== "TRANSFER" && !split && (
           <Button type="button" variant="outline" className="self-start" onClick={startSplit}>
-            <PlusIcon /> {t.addLine}
+            <PlusIcon /> {t.startSplit}
           </Button>
         )}
 

@@ -602,7 +602,11 @@
       "amount": "0より大きい金額を入力してください。",
       "unbalanced": "出金と入金の合計を同じにしてください。",
       "currencies": "通貨が異なる場合、振替は1つの口座から1つの口座へのみです。",
-      "tooMany": "1件の振替は最大20項目までです。"
+      "tooMany": "1件の振替は最大20項目までです。",
+      "pickAccount": "口座を選んでください。",
+      "pickCategory": "カテゴリを選んでください。",
+      "inFrom": "この口座はすでに振替元にあります。出ていった口座には入金できません。",
+      "twice": "この口座はすでにこちら側にあります。金額を1行にまとめてください。"
     },
     "saved": "取引を保存しました",
     "deleted": "取引を削除しました",
@@ -632,13 +636,12 @@
       "person": "人物",
       "account": "口座"
     },
-    "addSource": "振替元を追加",
-    "addDestination": "振替先を追加",
+    "addSource": "振替元の口座を追加",
+    "addDestination": "振替先の口座を追加",
     "fees": "手数料",
     "feesHint": "振替額とは別に支払った費用で、同じグループの支出として記録します。",
     "fee": "手数料 {n}",
     "addFee": "手数料を追加",
-    "transferTotals": "出金 {out} · 入金 {in}",
     "linkSelected": "1件にまとめる",
     "linkedTransfer": "1件の振替にまとめました",
     "linkedSplit": "1件の分割にまとめました",
@@ -649,7 +652,21 @@
       "shape": "これらの項目では1件の振替や分割になりません。",
       "unbalanced": "出金と入金の金額が一致しません。",
       "currencies": "通貨が異なる場合、1つの口座と1つの口座だけをまとめられます。"
-    }
+    },
+    "fromHint": "お金が出ていく口座です。",
+    "toHint": "お金が入る口座です。",
+    "sameAmount": "同じ金額",
+    "totalsLabel": "合計",
+    "totalOut": "出金（振替元）",
+    "totalIn": "入金（振替先）",
+    "totalsMatch": "出金と入金が一致しています。",
+    "totalsMore": "入金が出金より {amount} 多いです。金額を直して一致させてください。",
+    "totalsLess": "入金が出金より {amount} 少ないです。金額を直して一致させてください。",
+    "totalsIncomplete": "すべての金額を入れると出金と入金を比べます。",
+    "totalsRate": "通貨が異なります：実際の両方の金額を使い、レートはそこから決まります。",
+    "feesTotal": "手数料 {amount}（出金とは別に支払い）。",
+    "feeAccount": "支払った口座",
+    "startSplit": "複数の行に分ける"
   },
   "members": {
     "add": "メンバーを追加",

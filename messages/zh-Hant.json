@@ -602,7 +602,11 @@
       "amount": "請輸入大於零的金額。",
       "unbalanced": "轉出與轉入的合計金額必須相同。",
       "currencies": "兩種貨幣之間，轉帳只能從一個帳戶到一個帳戶。",
-      "tooMany": "一筆轉帳最多 20 筆記錄。"
+      "tooMany": "一筆轉帳最多 20 筆記錄。",
+      "pickAccount": "請選擇帳戶。",
+      "pickCategory": "請選擇分類。",
+      "inFrom": "這個帳戶已在轉出方。錢不能轉回轉出的帳戶。",
+      "twice": "這個帳戶已在這一方。請把金額合併為一行。"
     },
     "saved": "交易已儲存",
     "deleted": "交易已刪除",
@@ -632,13 +636,12 @@
       "person": "人員",
       "account": "帳戶"
     },
-    "addSource": "新增轉出帳戶",
-    "addDestination": "新增轉入帳戶",
+    "addSource": "再新增一個轉出帳戶",
+    "addDestination": "再新增一個轉入帳戶",
     "fees": "手續費",
     "feesHint": "在轉帳金額之外支付，記為同一組中的支出。",
     "fee": "手續費 {n}",
     "addFee": "新增手續費",
-    "transferTotals": "轉出 {out} · 轉入 {in}",
     "linkSelected": "合併為一筆",
     "linkedTransfer": "已合併為一筆轉帳",
     "linkedSplit": "已合併為一筆拆分",
@@ -649,7 +652,21 @@
       "shape": "這些記錄無法組成一筆轉帳或拆分。",
       "unbalanced": "轉出與轉入金額不相等。",
       "currencies": "兩種貨幣之間，只能合併一個帳戶和一個帳戶。"
-    }
+    },
+    "fromHint": "錢轉出的帳戶。",
+    "toHint": "錢轉入的帳戶。",
+    "sameAmount": "金額相同",
+    "totalsLabel": "合計",
+    "totalOut": "轉出（來源）",
+    "totalIn": "轉入（去向）",
+    "totalsMatch": "轉出與轉入一致。",
+    "totalsMore": "轉入比轉出多 {amount}。請修改金額使兩者一致。",
+    "totalsLess": "轉入比轉出少 {amount}。請修改金額使兩者一致。",
+    "totalsIncomplete": "填寫所有金額後即可比較轉出與轉入。",
+    "totalsRate": "兩種貨幣：按兩個實際金額記錄，匯率由此得出。",
+    "feesTotal": "手續費 {amount}，在轉出金額之外支付。",
+    "feeAccount": "支付帳戶",
+    "startSplit": "拆分為多行"
   },
   "members": {
     "add": "新增成員",

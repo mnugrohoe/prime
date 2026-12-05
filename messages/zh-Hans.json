@@ -602,7 +602,11 @@
       "amount": "请输入大于零的金额。",
       "unbalanced": "转出与转入的合计金额必须相同。",
       "currencies": "两种货币之间，转账只能从一个账户到一个账户。",
-      "tooMany": "一笔转账最多 20 条记录。"
+      "tooMany": "一笔转账最多 20 条记录。",
+      "pickAccount": "请选择账户。",
+      "pickCategory": "请选择分类。",
+      "inFrom": "这个账户已在转出方。钱不能转回转出的账户。",
+      "twice": "这个账户已在这一方。请把金额合并为一行。"
     },
     "saved": "交易已保存",
     "deleted": "交易已删除",
@@ -632,13 +636,12 @@
       "person": "人员",
       "account": "账户"
     },
-    "addSource": "添加转出账户",
-    "addDestination": "添加转入账户",
+    "addSource": "再添加一个转出账户",
+    "addDestination": "再添加一个转入账户",
     "fees": "手续费",
     "feesHint": "在转账金额之外支付，记为同一组中的支出。",
     "fee": "手续费 {n}",
     "addFee": "添加手续费",
-    "transferTotals": "转出 {out} · 转入 {in}",
     "linkSelected": "合并为一笔",
     "linkedTransfer": "已合并为一笔转账",
     "linkedSplit": "已合并为一笔拆分",
@@ -649,7 +652,21 @@
       "shape": "这些记录无法组成一笔转账或拆分。",
       "unbalanced": "转出与转入金额不相等。",
       "currencies": "两种货币之间，只能合并一个账户和一个账户。"
-    }
+    },
+    "fromHint": "钱转出的账户。",
+    "toHint": "钱转入的账户。",
+    "sameAmount": "金额相同",
+    "totalsLabel": "合计",
+    "totalOut": "转出（来源）",
+    "totalIn": "转入（去向）",
+    "totalsMatch": "转出与转入一致。",
+    "totalsMore": "转入比转出多 {amount}。请修改金额使两者一致。",
+    "totalsLess": "转入比转出少 {amount}。请修改金额使两者一致。",
+    "totalsIncomplete": "填写所有金额后即可比较转出与转入。",
+    "totalsRate": "两种货币：按两个实际金额记录，汇率由此得出。",
+    "feesTotal": "手续费 {amount}，在转出金额之外支付。",
+    "feeAccount": "支付账户",
+    "startSplit": "拆分为多行"
   },
   "members": {
     "add": "添加成员",

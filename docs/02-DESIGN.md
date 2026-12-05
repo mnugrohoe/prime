@@ -224,15 +224,17 @@ Transfer mode:
 - When both accounts have the same currency, one amount is enough.
 - One transfer may leave from several accounts or arrive in several (owner 2026-12-05, `transfer-fields.tsx`):
   ```
-   From [Mandiri v]                 Rp 6.750.276   (worked out)
-        [ + Add source ]
+   From [Mandiri v]      [6.750.276]
+        [ + Add another From account ]
    To   [CIMB v]        [3.500.000]  ×
         [Mandiri CC v]  [3.250.276]  ×
-        [ + Add destination ]
+        [ + Add another To account ]
+   Totals  Out (From) Rp 6.750.276 · In (To) Rp 6.750.276 · Out and In match.
    Fees [ + Add fee ]   (an expense in the same group: category, account, text, amount)
   ```
-  When one side has a single line and the other several, the single line's amount is the other side's total, shown and not typed. With several lines on both sides every amount is typed and the totals show under them. In one currency what leaves must equal what arrives (fees are paid on top); two currencies stay one account to one account. Up to 10 lines a side, 5 fees, 20 rows in all.
+  Every line takes its own amount (no total is filled in for you), and the totals under the lines say whether they match. In one currency what leaves must equal what arrives (fees are paid on top); two currencies stay one account to one account. Up to 10 lines a side, 5 fees, 20 rows in all.
 - Editing a transfer keeps each row's own text when it differs from the transfer's (the CIMB leg's "Tf Cimb" stays when the transfer reads "Pembayaran CC").
+- Totals (owner 2026-12-05): with more than one line on a side, every line takes its own amount and a box under the lines shows Out (From) and In (To), then "Out and In match" or "In is Rp 250.276 less than Out" while typing. One to one in one currency keeps one amount and To says "Same amount". Problems show in the form before saving (DESIGN.md §10 #11).
 - **Link and unlink** (owner 2026-12-05): rows entered one by one (older data, or a transfer entered as separate rows) are picked in the computer table and joined with **Link as one entry** in the selection bar. It is offered when the rows are of one date and make a transfer or split by their types; one of them may be an existing transfer or split, and the others join it (a fee found later joins its transfer). The server also checks a transfer balances. **Unlink entries** in a group's ⋯ menu (computer and phone) makes its rows stand alone again. Only `group_id` changes.
 - The type comes from the category, not from the user.
 

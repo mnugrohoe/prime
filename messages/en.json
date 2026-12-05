@@ -615,7 +615,11 @@
       "amount": "Enter an amount above zero.",
       "unbalanced": "What leaves and what arrives must add up to the same amount.",
       "currencies": "Across two currencies, a transfer goes from one account to one account.",
-      "tooMany": "A transfer holds at most 20 entries."
+      "tooMany": "A transfer holds at most 20 entries.",
+      "pickAccount": "Choose an account.",
+      "pickCategory": "Choose a category.",
+      "inFrom": "This account is already in From. Money cannot arrive where it leaves.",
+      "twice": "This account is already on this side. Put its amounts on one line."
     },
     "saved": "Transaction saved",
     "deleted": "Transaction deleted",
@@ -645,13 +649,12 @@
       "person": "Person",
       "account": "Account"
     },
-    "addSource": "Add source",
-    "addDestination": "Add destination",
+    "addSource": "Add another From account",
+    "addDestination": "Add another To account",
     "fees": "Fees",
     "feesHint": "Paid on top of the transfer, as an expense in the same group.",
     "fee": "Fee {n}",
     "addFee": "Add fee",
-    "transferTotals": "Out {out} · In {in}",
     "linkSelected": "Link as one entry",
     "linkedTransfer": "Linked as one transfer",
     "linkedSplit": "Linked as one split",
@@ -662,7 +665,21 @@
       "shape": "These entries do not make one transfer or split.",
       "unbalanced": "The amounts out and in are not equal.",
       "currencies": "Across two currencies, link one account to one account."
-    }
+    },
+    "fromHint": "The accounts the money leaves.",
+    "toHint": "The accounts the money arrives in.",
+    "sameAmount": "Same amount",
+    "totalsLabel": "Totals",
+    "totalOut": "Out (From)",
+    "totalIn": "In (To)",
+    "totalsMatch": "Out and In match.",
+    "totalsMore": "In is {amount} more than Out. Change an amount so both match.",
+    "totalsLess": "In is {amount} less than Out. Change an amount so both match.",
+    "totalsIncomplete": "Enter every amount to compare Out and In.",
+    "totalsRate": "Two currencies: both real amounts stand, the rate follows from them.",
+    "feesTotal": "Fees {amount}, paid on top of Out.",
+    "feeAccount": "Paid from",
+    "startSplit": "Split into several lines"
   },
   "members": {
     "add": "Add member",

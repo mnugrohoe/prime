@@ -1,11 +1,11 @@
 "use client";
 
-import { PlusIcon, XIcon } from "lucide-react";
+import { CircleAlertIcon, CircleCheckIcon, PlusIcon, XIcon } from "lucide-react";
+import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
-import { describedBy } from "@/components/form-field";
 import type { Currency } from "@/lib/domain";
 import { formatMoney } from "@/lib/money";
 import type { Category } from "@/features/categories/client";
@@ -14,9 +14,11 @@ import type { TransactionsText } from "./transaction-list-parts";
 
 // The transfer part of the transaction form (owner 2026-12-05): money leaves one or more accounts
 // (From) and arrives in one or more (To), with optional fees paid for it. One source to one destination
-// in one currency looks as it always did: one amount. When one side has a single line and the other
-// several, the single line's amount is the other side's total and is shown, not typed. Two currencies
-// go one to one with both real amounts and the implied rate.
+// in one currency looks as it always did: one amount, and To says "Same amount". Every other line takes
+// its own amount, and the totals under the lines say whether Out and In match or by how much they
+// differ, while typing. Two currencies go one to one with both real amounts and the implied rate.
+// Mistakes show in the form, not after a trip to the server (transferCheck): a conflict as soon as it
+// happens, an empty field once Save was pressed. The server checks the same again.
 
 /**
  * An account and amount on one side of the transfer. `appId`: the row it already is, when editing;
@@ -38,28 +40,87 @@ export interface FeeLine extends MoneyLine {
 
 type CurrencyOf = (accountAppId: string | null) => Currency | undefined;
 
-/**
- * Which side's single amount is worked out from the other side: "to" when one source goes to one
- * destination in one currency, or many sources to one destination; "from" for one source to many;
- * null when both sides have several lines, or one to one across two currencies (both are typed).
- */
-export function transferPlan(from: MoneyLine[], to: MoneyLine[], currencyOf: CurrencyOf) {
-  const known = [...from, ...to].filter((line) => line.accountAppId).map((line) => currencyOf(line.accountAppId));
-  const oneCurrency = new Set(known).size <= 1;
-  const computed: "from" | "to" | null =
-    from.length === 1 && to.length === 1 ? (oneCurrency ? "to" : null) : from.length === 1 ? "from" : to.length === 1 ? "to" : null;
-  return { computed, oneCurrency };
-}
+/** Why a line or the transfer cannot be saved; each has a message in `transactions.errors`. */
+export type TransferReason = "pickAccount" | "pickCategory" | "amount" | "inFrom" | "twice" | "currencies" | "unbalanced";
 
+const cents = (n: number) => Math.round(n * 100);
 const total = (lines: MoneyLine[]) => lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
 
-/** The lines with the worked-out side filled in, as they are sent. */
-export function effectiveTransfer(from: MoneyLine[], to: MoneyLine[], currencyOf: CurrencyOf) {
-  const { computed } = transferPlan(from, to, currencyOf);
-  if (computed === "from") return { from: [{ ...from[0]!, amount: total(to) }], to };
-  if (computed === "to") return { from, to: [{ ...to[0]!, amount: total(from) }] };
-  return { from, to };
+/** One source to one destination in one currency: one amount, the To line takes the same. */
+export function isMirrored(from: MoneyLine[], to: MoneyLine[], currencyOf: CurrencyOf): boolean {
+  if (from.length !== 1 || to.length !== 1) return false;
+  const a = currencyOf(from[0]!.accountAppId);
+  const b = currencyOf(to[0]!.accountAppId);
+  return !a || !b || a === b;
 }
+
+/** The lines as they are sent: a mirrored To line takes the From amount. */
+export function effectiveTransfer(from: MoneyLine[], to: MoneyLine[], currencyOf: CurrencyOf) {
+  return isMirrored(from, to, currencyOf) ? { from, to: [{ ...to[0]!, amount: from[0]!.amount }] } : { from, to };
+}
+
+/**
+ * Everything the transfer section shows and checks, worked out on the device: the totals, whether
+ * they match, and a reason per field key (`from.<key>.account`, `to.<key>.amount`,
+ * `fee.<key>.category`, `transfer`). `live` reasons show at once (a conflict); the others (an empty
+ * field) once Save was pressed. Any reason stops the save.
+ */
+export function transferCheck(from: MoneyLine[], to: MoneyLine[], fees: FeeLine[], currencyOf: CurrencyOf) {
+  const mirrored = isMirrored(from, to, currencyOf);
+  const sent = effectiveTransfer(from, to, currencyOf);
+  const issues: Record<string, TransferReason> = {};
+  const live = new Set<string>();
+  const flag = (key: string, reason: TransferReason, now = false) => {
+    if (issues[key]) return;
+    issues[key] = reason;
+    if (now) live.add(key);
+  };
+
+  const fromAccounts = new Set(from.map((line) => line.accountAppId).filter(Boolean));
+  for (const [which, lines] of [["from", sent.from], ["to", sent.to]] as const) {
+    const seen = new Set<string>();
+    for (const line of lines) {
+      const base = `${which}.${line.key}`;
+      if (!line.accountAppId) flag(`${base}.account`, "pickAccount");
+      else if (which === "to" && fromAccounts.has(line.accountAppId)) flag(`${base}.account`, "inFrom", true);
+      else if (seen.has(line.accountAppId)) flag(`${base}.account`, "twice", true);
+      if (line.accountAppId) seen.add(line.accountAppId);
+      if (!line.amount || line.amount <= 0) flag(`${base}.amount`, "amount");
+    }
+  }
+  for (const fee of fees) {
+    if (!fee.categoryAppId) flag(`fee.${fee.key}.category`, "pickCategory");
+    if (!fee.accountAppId) flag(`fee.${fee.key}.account`, "pickAccount");
+    if (!fee.amount || fee.amount <= 0) flag(`fee.${fee.key}.amount`, "amount");
+  }
+
+  const sides = [...sent.from, ...sent.to].filter((line) => line.accountAppId);
+  const currencies = new Set(sides.map((line) => currencyOf(line.accountAppId)));
+  const oneCurrency = currencies.size <= 1;
+  const outTotal = total(sent.from);
+  const inTotal = total(sent.to);
+  const complete = [...sent.from, ...sent.to].every((line) => line.amount && line.amount > 0);
+  let balance: "match" | "more" | "less" | "incomplete" | "rate";
+  if (!oneCurrency) balance = "rate";
+  else if (!complete) balance = "incomplete";
+  else balance = cents(inTotal) === cents(outTotal) ? "match" : cents(inTotal) > cents(outTotal) ? "more" : "less";
+  if (!oneCurrency && (from.length > 1 || to.length > 1)) flag("transfer", "currencies", true);
+  else if (balance === "more" || balance === "less") flag("transfer", "unbalanced", true);
+
+  return {
+    mirrored,
+    oneCurrency,
+    currency: (sides[0] && currencyOf(sides[0].accountAppId)) || "IDR",
+    outTotal,
+    inTotal,
+    feeTotal: total(fees),
+    balance,
+    issues,
+    live,
+  };
+}
+
+export type TransferCheck = ReturnType<typeof transferCheck>;
 
 let nextKey = 1000;
 /** A fresh key for a line added on screen. */
@@ -72,10 +133,12 @@ export function TransferFields({
   setFrom,
   setTo,
   setFees,
+  check,
+  showAll,
   accountChoices,
   feeCategories,
   currencyOf,
-  errorFor,
+  serverError,
   lookups,
   text,
 }: {
@@ -85,85 +148,107 @@ export function TransferFields({
   setFrom: (lines: MoneyLine[]) => void;
   setTo: (lines: MoneyLine[]) => void;
   setFees: (lines: FeeLine[]) => void;
+  check: TransferCheck;
+  /** Save was pressed: empty fields show their message too. */
+  showAll: boolean;
   accountChoices: { value: string; label: string; detail?: string }[];
   /** Expense categories a fee may take. */
   feeCategories: Category[];
   currencyOf: CurrencyOf;
-  errorFor: (field: string) => string | undefined;
+  /** The server's message for a field, when it answered with one. */
+  serverError: (field: string) => string | undefined;
   lookups: Lookups;
   text: TransactionsText;
 }) {
   const { t, common } = text;
-  const { computed, oneCurrency } = transferPlan(from, to, currencyOf);
   const rows = from.length + to.length + fees.length;
-  const balanceError = errorFor("to");
-  const sameError = errorFor("toAccountAppId");
-  const usedFrom = new Set(from.map((line) => line.accountAppId));
+  const money = (amount: number, currency: Currency = check.currency) => formatMoney(amount, currency, lookups.format);
 
-  function side(
-    which: "from" | "to",
-    lines: MoneyLine[],
-    set: (lines: MoneyLine[]) => void,
-    label: string,
-    addLabel: string,
-  ) {
-    const showsAmount = computed !== which;
+  /** The message for a field key, if it should show now. */
+  function problem(key: string): string | undefined {
+    const reason = check.issues[key];
+    if (!reason || !(showAll || check.live.has(key))) return undefined;
+    return t.errors[reason];
+  }
+
+  /** A line's messages under it, read with its controls (aria-describedby). */
+  function lineErrors(id: string, messages: (string | undefined)[]) {
+    const shown = messages.filter(Boolean);
+    if (shown.length === 0) return null;
+    return (
+      <p id={id} className="text-xs text-destructive">
+        {shown.join(" ")}
+      </p>
+    );
+  }
+
+  function side(which: "from" | "to", lines: MoneyLine[], set: (lines: MoneyLine[]) => void) {
+    const label = which === "from" ? t.from : t.to;
     const update = (key: number, patch: Partial<MoneyLine>) =>
       set(lines.map((line) => (line.key === key ? { ...line, ...patch } : line)));
     return (
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">{label}</legend>
+      <fieldset className="flex flex-col gap-2" aria-describedby={`tx-${which}-hint`}>
+        <legend className="text-sm font-medium">{label}</legend>
+        <p id={`tx-${which}-hint`} className="text-xs text-muted-foreground">
+          {which === "from" ? t.fromHint : t.toHint}
+        </p>
         {lines.map((line, index) => {
           // the first line keeps the ids the single-line form always had
           const accountId = index === 0 ? (which === "from" ? "tx-from" : "tx-to") : `tx-${which}-${line.key}`;
           const amountId = index === 0 ? (which === "from" ? "tx-amount" : "tx-amount-in") : `tx-${which}-${line.key}-amount`;
-          const lineCurrency = currencyOf(line.accountAppId) ?? "IDR";
+          const errorId = `tx-${which}-${line.key}-error`;
+          const accountProblem = problem(`${which}.${line.key}.account`);
+          const amountProblem = which === "to" && check.mirrored ? undefined : problem(`${which}.${line.key}.amount`);
+          const lineName = lines.length > 1 ? `${label} ${index + 1}` : label;
           return (
-            <div key={line.key} className="flex items-start gap-2">
-              <ChoiceSelect<string | null>
-                id={accountId}
-                aria-label={`${label} ${index + 1}`}
-                className="min-w-0 flex-1"
-                value={line.accountAppId}
-                onValueChange={(v) => update(line.key, { accountAppId: v })}
-                placeholder={t.account}
-                choices={which === "to" ? accountChoices.filter((a) => !usedFrom.has(a.value)) : accountChoices}
-                {...(which === "to" && index === 0 ? describedBy(accountId, sameError) : {})}
-              />
-              {showsAmount ? (
-                <AmountInput
-                  id={amountId}
-                  aria-label={`${t.amount} ${label} ${index + 1}`}
-                  value={line.amount}
-                  onValueChange={(v) => update(line.key, { amount: v })}
-                  currency={lineCurrency}
-                  format={lookups.format}
-                  invalidText={common.calculatorInvalid}
-                  resultText={common.calculatorResult}
-                  calculator={common.calculator}
-                  className="w-36"
+            <div key={line.key} className="flex flex-col gap-1">
+              <div className="flex items-start gap-2">
+                <ChoiceSelect<string | null>
+                  id={accountId}
+                  aria-label={`${lineName}: ${t.account}`}
+                  aria-invalid={accountProblem ? true : undefined}
+                  aria-describedby={accountProblem ? errorId : undefined}
+                  className="min-w-0 flex-1"
+                  value={line.accountAppId}
+                  onValueChange={(v) => update(line.key, { accountAppId: v })}
+                  placeholder={t.account}
+                  choices={accountChoices}
                 />
-              ) : (
-                // worked out from the other side: shown, not typed
-                <output
-                  aria-label={`${t.amount} ${label}`}
-                  className="flex h-9 w-36 items-center justify-end px-3 text-sm text-muted-foreground tabular-nums"
-                >
-                  {formatMoney(total(which === "from" ? to : from), lineCurrency, lookups.format)}
-                </output>
-              )}
-              {lines.length > 1 && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="mt-0.5"
-                  aria-label={`${t.removeLine} ${label} ${index + 1}`}
-                  onClick={() => set(lines.filter((l) => l.key !== line.key))}
-                >
-                  <XIcon />
-                </Button>
-              )}
+                {which === "to" && check.mirrored ? (
+                  // one source, one destination, one currency: the amount above arrives whole
+                  <span className="flex h-9 w-36 items-center px-3 text-sm text-muted-foreground">{t.sameAmount}</span>
+                ) : (
+                  <AmountInput
+                    id={amountId}
+                    aria-label={`${lineName}: ${t.amount}`}
+                    aria-invalid={amountProblem ? true : undefined}
+                    aria-describedby={amountProblem ? errorId : undefined}
+                    placeholder={t.amount}
+                    value={line.amount}
+                    onValueChange={(v) => update(line.key, { amount: v })}
+                    currency={currencyOf(line.accountAppId) ?? "IDR"}
+                    format={lookups.format}
+                    invalidText={common.calculatorInvalid}
+                    resultText={common.calculatorResult}
+                    calculator={common.calculator}
+                    className="w-36"
+                  />
+                )}
+                {lines.length > 1 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    className="mt-0.5"
+                    aria-label={`${t.removeLine}: ${lineName}`}
+                    title={`${t.removeLine}: ${lineName}`}
+                    onClick={() => set(lines.filter((l) => l.key !== line.key))}
+                  >
+                    <XIcon />
+                  </Button>
+                )}
+              </div>
+              {lineErrors(errorId, [accountProblem, amountProblem])}
             </div>
           );
         })}
@@ -175,7 +260,7 @@ export function TransferFields({
           disabled={rows >= 20 || lines.length >= 10}
           onClick={() => set([...lines, { key: lineKey(), accountAppId: null, amount: null }])}
         >
-          <PlusIcon /> {addLabel}
+          <PlusIcon /> {which === "from" ? t.addSource : t.addDestination}
         </Button>
       </fieldset>
     );
@@ -183,96 +268,157 @@ export function TransferFields({
 
   const updateFee = (key: number, patch: Partial<FeeLine>) =>
     setFees(fees.map((fee) => (fee.key === key ? { ...fee, ...patch } : fee)));
+  // the totals box already says "In is ... less than Out"; only what it does not say shows below it
+  const balanceProblem = (check.issues.transfer === "currencies" ? problem("transfer") : undefined) ?? serverError("to");
+  const sameProblem = serverError("toAccountAppId");
 
   return (
     <div className="flex flex-col gap-4">
-      {side("from", from, setFrom, t.from, t.addSource)}
-      {side("to", to, setTo, t.to, t.addDestination)}
-      {sameError && (
-        <p id="tx-to-error" role="alert" className="text-xs text-destructive">
-          {sameError}
-        </p>
-      )}
+      {side("from", from, setFrom)}
+      {side("to", to, setTo)}
 
-      {computed === null && from.length > 1 && to.length > 1 && (
-        <p className="text-xs text-muted-foreground tabular-nums">
-          {t.transferTotals
-            .replace("{out}", formatMoney(total(from), currencyOf(from[0]!.accountAppId) ?? "IDR", lookups.format))
-            .replace("{in}", formatMoney(total(to), currencyOf(to[0]!.accountAppId) ?? "IDR", lookups.format))}
-        </p>
+      {/* the two totals and whether they match, while typing (owner 2026-12-05) */}
+      {!check.mirrored && (
+        <section
+          aria-label={t.totalsLabel}
+          // Save moves the focus here when the totals are what is wrong (no single field is)
+          tabIndex={-1}
+          data-problem={check.issues.transfer ? true : undefined}
+          className={cn(
+            "flex flex-col gap-1.5 rounded-lg border bg-muted/40 p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            check.issues.transfer && "border-destructive",
+          )}
+        >
+          {check.oneCurrency && (
+            <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+              <dt className="text-muted-foreground">{t.totalOut}</dt>
+              <dd className="text-right">{money(check.outTotal)}</dd>
+              <dt className="text-muted-foreground">{t.totalIn}</dt>
+              <dd className="text-right">{money(check.inTotal)}</dd>
+            </dl>
+          )}
+          <p
+            role="status"
+            className={cn(
+              "flex items-center gap-1.5 text-xs [&_svg]:size-4 [&_svg]:shrink-0",
+              check.balance === "match" && "text-primary",
+              (check.balance === "more" || check.balance === "less") && "text-destructive",
+              (check.balance === "incomplete" || check.balance === "rate") && "text-muted-foreground",
+            )}
+          >
+            {check.balance === "match" && (
+              <>
+                <CircleCheckIcon aria-hidden /> {t.totalsMatch}
+              </>
+            )}
+            {check.balance === "more" && (
+              <>
+                <CircleAlertIcon aria-hidden /> {t.totalsMore.replace("{amount}", money(check.inTotal - check.outTotal))}
+              </>
+            )}
+            {check.balance === "less" && (
+              <>
+                <CircleAlertIcon aria-hidden /> {t.totalsLess.replace("{amount}", money(check.outTotal - check.inTotal))}
+              </>
+            )}
+            {check.balance === "incomplete" && t.totalsIncomplete}
+            {check.balance === "rate" && t.totalsRate}
+          </p>
+          {check.balance === "rate" && from.length === 1 && to.length === 1 && (
+            <RateHint
+              from={currencyOf(from[0]!.accountAppId) ?? "IDR"}
+              to={currencyOf(to[0]!.accountAppId) ?? "IDR"}
+              out={from[0]!.amount}
+              into={to[0]!.amount}
+              lookups={lookups}
+              t={t}
+            />
+          )}
+          {fees.length > 0 && (
+            <p className="text-xs text-muted-foreground tabular-nums">{t.feesTotal.replace("{amount}", money(check.feeTotal))}</p>
+          )}
+        </section>
       )}
-      {!oneCurrency && from.length === 1 && to.length === 1 && (
-        <RateHint
-          from={currencyOf(from[0]!.accountAppId) ?? "IDR"}
-          to={currencyOf(to[0]!.accountAppId) ?? "IDR"}
-          out={from[0]!.amount}
-          into={to[0]!.amount}
-          lookups={lookups}
-          t={t}
-        />
-      )}
-      {balanceError && (
+      {(balanceProblem || sameProblem) && (
         <p role="alert" className="text-xs text-destructive">
-          {balanceError}
+          {[balanceProblem, sameProblem].filter(Boolean).join(" ")}
         </p>
       )}
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{t.fees}</legend>
-        <p className="mb-1 text-xs text-muted-foreground">{t.feesHint}</p>
-        {fees.map((fee, index) => (
-          <div key={fee.key} className="flex flex-col gap-2 rounded-xl border p-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">{t.fee.replace("{n}", String(index + 1))}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`${t.removeLine} ${t.fee.replace("{n}", String(index + 1))}`}
-                onClick={() => setFees(fees.filter((f) => f.key !== fee.key))}
-              >
-                <XIcon />
-              </Button>
+      <fieldset className="flex flex-col gap-2" aria-describedby="tx-fees-hint">
+        <legend className="text-sm font-medium">{t.fees}</legend>
+        <p id="tx-fees-hint" className="text-xs text-muted-foreground">
+          {t.feesHint}
+        </p>
+        {fees.map((fee, index) => {
+          const name = t.fee.replace("{n}", String(index + 1));
+          const errorId = `tx-fee-${fee.key}-error`;
+          const categoryProblem = problem(`fee.${fee.key}.category`);
+          const accountProblem = problem(`fee.${fee.key}.account`);
+          const amountProblem = problem(`fee.${fee.key}.amount`);
+          const invalid = (p: string | undefined) => ({
+            "aria-invalid": p ? true : undefined,
+            "aria-describedby": p ? errorId : undefined,
+          });
+          return (
+            <div key={fee.key} className="flex flex-col gap-2 rounded-xl border p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted-foreground">{name}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`${t.removeLine}: ${name}`}
+                  title={`${t.removeLine}: ${name}`}
+                  onClick={() => setFees(fees.filter((f) => f.key !== fee.key))}
+                >
+                  <XIcon />
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <ChoiceSelect<string | null>
+                  id={`tx-fee-${fee.key}-category`}
+                  aria-label={`${name}: ${t.category}`}
+                  {...invalid(categoryProblem)}
+                  value={fee.categoryAppId}
+                  onValueChange={(v) => updateFee(fee.key, { categoryAppId: v })}
+                  placeholder={t.category}
+                  choices={feeCategories.map((c) => ({ value: c.appId, label: c.name }))}
+                />
+                <ChoiceSelect<string | null>
+                  id={`tx-fee-${fee.key}-account`}
+                  aria-label={`${name}: ${t.feeAccount}`}
+                  {...invalid(accountProblem)}
+                  value={fee.accountAppId}
+                  onValueChange={(v) => updateFee(fee.key, { accountAppId: v })}
+                  placeholder={t.feeAccount}
+                  choices={accountChoices}
+                />
+                <Input
+                  aria-label={`${name}: ${t.description}`}
+                  placeholder={t.description}
+                  value={fee.description}
+                  onChange={(e) => updateFee(fee.key, { description: e.target.value })}
+                  maxLength={200}
+                />
+                <AmountInput
+                  id={`tx-fee-${fee.key}-amount`}
+                  aria-label={`${name}: ${t.amount}`}
+                  {...invalid(amountProblem)}
+                  placeholder={t.amount}
+                  value={fee.amount}
+                  onValueChange={(v) => updateFee(fee.key, { amount: v })}
+                  currency={currencyOf(fee.accountAppId) ?? "IDR"}
+                  format={lookups.format}
+                  invalidText={common.calculatorInvalid}
+                  resultText={common.calculatorResult}
+                  calculator={common.calculator}
+                />
+              </div>
+              {lineErrors(errorId, [categoryProblem, accountProblem, amountProblem])}
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <ChoiceSelect<string | null>
-                id={`tx-fee-${fee.key}-category`}
-                aria-label={t.category}
-                value={fee.categoryAppId}
-                onValueChange={(v) => updateFee(fee.key, { categoryAppId: v })}
-                placeholder={t.category}
-                choices={feeCategories.map((c) => ({ value: c.appId, label: c.name }))}
-              />
-              <ChoiceSelect<string | null>
-                id={`tx-fee-${fee.key}-account`}
-                aria-label={t.account}
-                value={fee.accountAppId}
-                onValueChange={(v) => updateFee(fee.key, { accountAppId: v })}
-                placeholder={t.account}
-                choices={accountChoices}
-              />
-              <Input
-                aria-label={t.description}
-                placeholder={t.description}
-                value={fee.description}
-                onChange={(e) => updateFee(fee.key, { description: e.target.value })}
-                maxLength={200}
-              />
-              <AmountInput
-                id={`tx-fee-${fee.key}-amount`}
-                aria-label={t.amount}
-                placeholder={t.amount}
-                value={fee.amount}
-                onValueChange={(v) => updateFee(fee.key, { amount: v })}
-                currency={currencyOf(fee.accountAppId) ?? "IDR"}
-                format={lookups.format}
-                invalidText={common.calculatorInvalid}
-                resultText={common.calculatorResult}
-                calculator={common.calculator}
-              />
-            </div>
-          </div>
-        ))}
+          );
+        })}
         <Button
           type="button"
           variant="ghost"

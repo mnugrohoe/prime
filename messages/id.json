@@ -610,7 +610,11 @@
       "amount": "Isi nominal di atas nol.",
       "unbalanced": "Jumlah yang keluar dan yang masuk harus sama.",
       "currencies": "Untuk dua mata uang, transfer hanya dari satu rekening ke satu rekening.",
-      "tooMany": "Satu transfer paling banyak 20 entri."
+      "tooMany": "Satu transfer paling banyak 20 entri.",
+      "pickAccount": "Pilih rekening.",
+      "pickCategory": "Pilih kategori.",
+      "inFrom": "Rekening ini sudah ada di Dari. Uang tidak bisa masuk ke tempat asalnya.",
+      "twice": "Rekening ini sudah ada di sisi ini. Gabungkan jumlahnya dalam satu baris."
     },
     "saved": "Transaksi tersimpan",
     "deleted": "Transaksi terhapus",
@@ -640,13 +644,12 @@
       "person": "Orang",
       "account": "Rekening"
     },
-    "addSource": "Tambah sumber",
-    "addDestination": "Tambah tujuan",
+    "addSource": "Tambah rekening Dari",
+    "addDestination": "Tambah rekening Ke",
     "fees": "Biaya",
     "feesHint": "Dibayar di luar jumlah transfer, sebagai pengeluaran dalam grup yang sama.",
     "fee": "Biaya {n}",
     "addFee": "Tambah biaya",
-    "transferTotals": "Keluar {out} · Masuk {in}",
     "linkSelected": "Gabungkan jadi satu",
     "linkedTransfer": "Digabung jadi satu transfer",
     "linkedSplit": "Digabung jadi satu split",
@@ -657,7 +660,21 @@
       "shape": "Entri ini tidak membentuk satu transfer atau split.",
       "unbalanced": "Jumlah keluar dan masuk tidak sama.",
       "currencies": "Untuk dua mata uang, gabungkan satu rekening ke satu rekening."
-    }
+    },
+    "fromHint": "Rekening tempat uang keluar.",
+    "toHint": "Rekening tempat uang masuk.",
+    "sameAmount": "Jumlah sama",
+    "totalsLabel": "Total",
+    "totalOut": "Keluar (Dari)",
+    "totalIn": "Masuk (Ke)",
+    "totalsMatch": "Keluar dan Masuk sama.",
+    "totalsMore": "Masuk {amount} lebih banyak dari Keluar. Ubah jumlahnya agar sama.",
+    "totalsLess": "Masuk {amount} lebih sedikit dari Keluar. Ubah jumlahnya agar sama.",
+    "totalsIncomplete": "Isi semua jumlah untuk membandingkan Keluar dan Masuk.",
+    "totalsRate": "Dua mata uang: kedua jumlah asli dipakai, kursnya mengikuti.",
+    "feesTotal": "Biaya {amount}, dibayar di luar jumlah Keluar.",
+    "feeAccount": "Dibayar dari",
+    "startSplit": "Pecah jadi beberapa baris"
   },
   "members": {
     "add": "Tambah anggota",
