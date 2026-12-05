@@ -10,7 +10,8 @@
     "create-admin": "node --env-file=.env.local scripts/create-admin.mts",
     "set-role": "node --env-file=.env.local scripts/set-role.mts",
     "db:migrate": "node --env-file=.env.local scripts/db-migrate.mts",
-    "migrate-legacy": "node --conditions=react-server --env-file=.env.local scripts/migrate-legacy.mts"
+    "migrate-legacy": "node --conditions=react-server --env-file=.env.local scripts/migrate-legacy.mts",
+    "make-icons": "node scripts/make-icons.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -43,6 +44,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.0",
     "postgres": "^4.2.0",
+    "sharp": "0.35.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
