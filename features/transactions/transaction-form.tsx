@@ -33,7 +33,7 @@ import type { TransactionsText } from "./transaction-list-parts";
 // each sharing one group_id. Editing changes one row; deleting removes its whole group.
 
 export type FormTarget =
-  | { kind: "new"; accountAppId: string | null }
+  | { kind: "new"; accountAppId: string | null; /** The tab to open on; Expense when left out. */ mode?: EntryMode }
   | { kind: "edit"; entry: Transaction; /** Rows in its transfer or split; 1 for a plain row. */ legCount: number }
   /** A new entry prefilled from a plain row (the list's Duplicate), dated today. */
   | { kind: "copy"; entry: Transaction };
@@ -109,7 +109,9 @@ function TransactionForm({
     activeAccounts[0]?.appId ||
     null;
 
-  const [mode, setMode] = useState<EntryMode>(sourceType ? modeOf(sourceType) : "EXPENSE");
+  const [mode, setMode] = useState<EntryMode>(
+    sourceType ? modeOf(sourceType) : (target.kind === "new" && target.mode) || "EXPENSE",
+  );
   const [date, setDate] = useState(editing ? toIsoDay(editing.date) : lookups.today);
   const [person, setPerson] = useState<Person>(source?.person ?? lookups.defaultPerson);
   const [description, setDescription] = useState(source?.description ?? "");

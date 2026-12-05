@@ -17,6 +17,7 @@ import {
   type ListRow,
   type Lookups,
 } from "./transaction.view";
+import { entryModes, type EntryMode } from "@/features/categories/client";
 import type { FormTarget } from "./transaction-form";
 import type { TransactionsText } from "./transaction-list-parts";
 
@@ -108,6 +109,45 @@ export function useTransactionList({
       ),
     [query.data, typeOf, accountById],
   );
+
+  // A link from Home (antislop audit 004 #6, #8): ?add=EXPENSE or ?add=TRANSFER opens a new entry on that
+  // tab, ?open=<app_id> opens that entry once the first page has it. The parameters are then removed, so
+  // a reload or Back does not open the form again.
+  const [link, setLink] = useState<{ add?: EntryMode; open?: string } | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const add = params.get("add");
+    const open = params.get("open");
+    if (!add && !open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the link once after hydration
+    setLink({ add: add && add in entryModes ? (add as EntryMode) : undefined, open: open ?? undefined });
+    params.delete("add");
+    params.delete("open");
+    const rest = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+  }, []);
+  useEffect(() => {
+    if (!link) return;
+    if (link.add) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the link opens the form once
+      setTarget({ kind: "new", accountAppId: lockedAccountAppId ?? null, mode: link.add });
+      setLink(null);
+      return;
+    }
+    if (query.isPending) return;
+    for (const row of rows) {
+      if (row.kind !== "group" && row.entry.appId === link.open) {
+        setTarget({ kind: "edit", entry: row.entry, legCount: 1 });
+        break;
+      }
+      const leg = row.subRows?.find((sub) => sub.entry.appId === link.open);
+      if (leg) {
+        setTarget({ kind: "edit", entry: leg.entry, legCount: row.legs.length });
+        break;
+      }
+    }
+    setLink(null);
+  }, [link, rows, query.isPending, lockedAccountAppId]);
 
   /** The account a row is filed under: a transfer goes under the account the money left. */
   function accountOfRow(row: ListRow): string {

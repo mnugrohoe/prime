@@ -131,6 +131,8 @@
     "income": "收入",
     "expense": "支出",
     "shortcuts": "快捷入口",
+    "addExpense": "记一笔支出",
+    "transfer": "转账",
     "accounts": "账户",
     "recent": "最新记录",
     "seeAll": "查看全部",

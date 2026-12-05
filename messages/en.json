@@ -131,6 +131,8 @@
     "income": "Money in",
     "expense": "Money out",
     "shortcuts": "Shortcuts",
+    "addExpense": "Add expense",
+    "transfer": "Transfer",
     "accounts": "Accounts",
     "recent": "Latest entries",
     "seeAll": "See all",
