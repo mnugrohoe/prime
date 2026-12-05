@@ -144,6 +144,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 - **Density:** comfortable on a phone, compact on desktop. The density toggle on lists overrides it per user. (DS22)
 - **Transaction row on a phone:** two lines. Left: category name, with the note or account below in `muted-foreground`. Right: the signed amount, with the person below. Rows are grouped under date headers (`Today`, `Yesterday`, `Mon, 1 Dec`). (DS23)
 - **Desktop width:** content centered, at most 1200 px (`max-w-300 mx-auto`). (DS24)
+- **Scrollbars:** thin and near invisible everywhere (owner preference 2026-12-05): a 6 px thumb in `foreground` at 12 %, 28 % on hover, no track. Set once in the base layer of `app/globals.css`; components never style their own scrollbar.
 - **Lists:** flat rows with dividers inside one card per section, never one card per item. (DS25)
 - **Spacing:** the Tailwind 4 px scale only.
   - Page padding: `p-4`, `md:p-6`.

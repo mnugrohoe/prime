@@ -558,8 +558,8 @@
         "note": "Instrument Sans for titles and big numbers, Inter for everything else, JetBrains Mono for chart labels only."
       },
       "radius": {
-        "title": "Radius and spacing",
-        "note": "Controls rounded-lg, containers rounded-xl. Spacing on the 4 px scale: gap-2 in a group, gap-4 between fields, gap-6 between sections."
+        "title": "Radius, spacing and scrollbar",
+        "note": "Controls rounded-lg, containers rounded-xl. Spacing on the 4 px scale: gap-2 in a group, gap-4 between fields, gap-6 between sections. Scrollbars are thin and near invisible, set once in app/globals.css."
       },
       "icons": {
         "title": "Icons",
@@ -762,7 +762,9 @@
       "meterText": "{used} of {budget}, {percent}%",
       "focusRing": "focus ring",
       "openPopover": "Open popover",
-      "popoverNote": "Anchored to the button that opened it."
+      "popoverNote": "Anchored to the button that opened it.",
+      "scrollbar": "scrollbar",
+      "scrollLine": "Line {n}"
     }
   }
 }

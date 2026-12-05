@@ -386,6 +386,15 @@ function RadiusSpacing({ d }: { d: Demo }) {
         </div>
       ))}
       <Separator orientation="vertical" className="h-16" />
+      <div className="flex flex-col items-center gap-1">
+        <div className="h-14 w-24 overflow-y-auto rounded-lg border px-2 py-1 text-xs text-muted-foreground">
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <p key={n}>{d.scrollLine.replace("{n}", String(n))}</p>
+          ))}
+        </div>
+        <code className="text-xs text-muted-foreground">{d.scrollbar}</code>
+      </div>
+      <Separator orientation="vertical" className="h-16" />
       {[
         ["gap-2", "w-2"],
         ["gap-4", "w-4"],
