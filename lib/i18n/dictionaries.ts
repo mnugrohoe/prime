@@ -8,8 +8,26 @@ export type { Messages };
 // Server-only: next/root-params fails the build if imported by a Client Component.
 // Client components receive the slice of messages they need as props.
 
+type Partial<T> = { [K in keyof T]?: T[K] extends string ? string : Partial<T[K]> };
+
+/** English under the locale's own strings: a key the translation lacks shows in English (Q84). */
+function withFallback<T extends object>(base: T, own: Partial<T>): T {
+  const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+  for (const [key, value] of Object.entries(own)) {
+    const fallback = (base as Record<string, unknown>)[key];
+    out[key] =
+      value && typeof value === "object" && fallback && typeof fallback === "object"
+        ? withFallback(fallback as object, value as object)
+        : value;
+  }
+  return out as T;
+}
+
+const english = () => import("@/messages/en.json").then((module) => module.default);
+
 const dictionaries = {
-  en: () => import("@/messages/en.json").then((module) => module.default),
+  en: english,
+  id: async () => withFallback(await english(), (await import("@/messages/id.json")).default as Partial<Messages>),
 } satisfies Record<Locale, () => Promise<Messages>>;
 
 /** The current request's locale, read from the [locale] root segment. */

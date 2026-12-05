@@ -1,0 +1,558 @@
+{
+  "app": {
+    "name": "Prime",
+    "tagline": "Manajemen Rumah",
+    "description": "Keuangan, aset, dan pengingat rumah tangga di satu tempat."
+  },
+  "auth": {
+    "login": {
+      "title": "Masuk",
+      "description": "Masuk dengan akun rumah tangga Anda.",
+      "username": "Nama pengguna",
+      "password": "Kata sandi",
+      "submit": "Masuk",
+      "submitting": "Sedang masuk…",
+      "loading": "Memuat formulir masuk"
+    },
+    "unlock": {
+      "request": "Minta buka kunci",
+      "sending": "Mengirim permintaan…",
+      "sent": "Permintaan terkirim. Admin akan membuka kunci akun; setelah itu masuk lagi.",
+      "failed": "Permintaan gagal dikirim. Coba lagi."
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "Nama pengguna atau kata sandi salah.",
+      "LOCKED": "Akun ini terkunci karena terlalu banyak percobaan gagal.",
+      "STORAGE": "Saat ini belum bisa masuk. Coba lagi."
+    }
+  },
+  "nav": {
+    "groups": {
+      "overview": "Ringkasan",
+      "finance": "Keuangan",
+      "assets": "Aset",
+      "home": "Rumah",
+      "reports": "Laporan",
+      "experimental": "Eksperimen",
+      "back": "Kembali",
+      "settings": "Akun Anda",
+      "household": "Rumah tangga",
+      "developer": "Developer"
+    },
+    "items": {
+      "dashboard": "Beranda",
+      "transactions": "Transaksi",
+      "accounts": "Rekening",
+      "budget": "Anggaran",
+      "recurring": "Rutin",
+      "debts": "Utang",
+      "assets": "Aset",
+      "maintenance": "Perawatan",
+      "tasks": "Tugas",
+      "importantDates": "Tanggal Penting",
+      "calendar": "Kalender",
+      "reports": "Laporan",
+      "designDraft": "Draf desain",
+      "backToApp": "Kembali ke Prime",
+      "profile": "Profil",
+      "alerts": "Notifikasi",
+      "security": "Masuk dan keamanan",
+      "spreadsheets": "Spreadsheet",
+      "emailSender": "Pengirim email",
+      "data": "Data",
+      "categories": "Kategori",
+      "analyticsAccounts": "Akun analitik",
+      "developer": "Alat developer",
+      "members": "Anggota",
+      "designSystem": "Sistem desain"
+    },
+    "toggleSidebar": "Tampilkan atau sembunyikan menu",
+    "tabs": {
+      "label": "Utama",
+      "home": "Beranda",
+      "more": "Lainnya"
+    }
+  },
+  "user": {
+    "settings": "Pengaturan",
+    "darkMode": "Mode gelap",
+    "lightMode": "Mode terang",
+    "logOut": "Keluar",
+    "loading": "Memuat pengguna"
+  },
+  "people": {
+    "Suami": "Suami",
+    "Istri": "Istri",
+    "Bersama": "Bersama",
+    "Kids": "Anak"
+  },
+  "roles": {
+    "DEVELOPER": "Developer",
+    "ADMIN": "Admin",
+    "MEMBER": "Anggota"
+  },
+  "dashboard": {
+    "title": "Beranda",
+    "greeting": "Halo, {name}",
+    "netOf": "Selisih {month}",
+    "income": "Uang masuk",
+    "expense": "Uang keluar",
+    "shortcuts": "Pintasan",
+    "accounts": "Rekening",
+    "recent": "Catatan terbaru",
+    "seeAll": "Lihat semua",
+    "noAccounts": "Belum ada rekening. Tambahkan di halaman Rekening.",
+    "noRecent": "Belum ada catatan. Tambahkan yang pertama di halaman Transaksi.",
+    "monthEmpty": "Belum ada catatan bulan ini."
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "description": "Profil, notifikasi, dan cara masuk Anda. Admin juga menentukan tempat data rumah tangga disimpan.",
+    "saved": "Tersimpan.",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "profile": {
+      "title": "Profil",
+      "description": "Cara nama, waktu, dan nominal Anda ditampilkan.",
+      "displayName": "Nama",
+      "timezone": "Zona waktu",
+      "useDevice": "Pakai zona waktu perangkat ini",
+      "language": "Bahasa",
+      "languageHint": "Teks yang belum diterjemahkan tampil dalam bahasa Inggris.",
+      "numberFormat": "Nominal",
+      "dateNote": "Tanggal selalu ditampilkan sebagai dd/MM/yyyy.",
+      "languages": {
+        "en": "English",
+        "id": "Bahasa Indonesia"
+      }
+    },
+    "alerts": {
+      "title": "Notifikasi",
+      "description": "Apa saja yang boleh dikirim Prime. Push perlu aplikasi terpasang di ponsel.",
+      "email": "Alamat email",
+      "emailHint": "Untuk reset kata sandi dan, jika aktif, email notifikasi.",
+      "receiveEmail": "Notifikasi email",
+      "receiveEmailHint": "Ringkasan harian juga lewat email. Perlu alamat email.",
+      "receivePush": "Ringkasan harian",
+      "receivePushHint": "Satu push setiap pagi berisi tagihan jatuh tempo dan pengingat.",
+      "instantPush": "Catatan baru",
+      "instantPushHint": "Pemberitahuan singkat saat anggota lain menambah transaksi.",
+      "todoPush": "Pembaruan to-do",
+      "todoPushHint": "Saat to-do diberikan kepada Anda atau selesai.",
+      "emailTaken": "Email ini sudah dipakai akun lain.",
+      "emailNeeded": "Isi alamat email untuk menerima notifikasi email."
+    },
+    "security": {
+      "title": "Masuk dan keamanan",
+      "description": "Mengganti kata sandi akan mengeluarkan Anda dari semua perangkat lain.",
+      "current": "Kata sandi saat ini",
+      "next": "Kata sandi baru",
+      "nextHint": "Minimal 8 karakter.",
+      "confirm": "Ulangi kata sandi baru",
+      "change": "Ganti kata sandi",
+      "changing": "Mengganti…",
+      "changed": "Kata sandi diganti. Perangkat lain sudah dikeluarkan.",
+      "wrongCurrent": "Kata sandi saat ini salah.",
+      "mismatch": "Kedua kata sandi baru berbeda.",
+      "tooShort": "Gunakan minimal 8 karakter.",
+      "otherDevices": "Masih masuk di perangkat yang tidak dipakai lagi?",
+      "signOutOthers": "Keluarkan perangkat lain",
+      "signingOut": "Mengeluarkan…",
+      "signedOut": "Perangkat lain sudah dikeluarkan."
+    },
+    "sheets": {
+      "title": "Spreadsheet",
+      "description": "Tempat Prime membaca dan menulis data rumah tangga.",
+      "share": "Bagikan setiap spreadsheet ke service account ini sebagai Editor:",
+      "main": "Spreadsheet utama",
+      "mainHint": "Tempel tautan atau ID-nya. Berisi tab yang tidak dibagi per tahun, seperti rekening dan kategori.",
+      "years": "Spreadsheet per tahun",
+      "yearsHint": "Opsional. Transaksi dan log dibagi per tahun, satu spreadsheet per rentang. Kosongkan “sampai” untuk yang sedang berjalan.",
+      "label": "Nama",
+      "from": "Dari tahun",
+      "to": "Sampai tahun",
+      "link": "Tautan atau ID",
+      "add": "Tambah spreadsheet tahun",
+      "remove": "Hapus",
+      "none": "Belum ada spreadsheet tahun. Semua data ada di spreadsheet utama.",
+      "notSet": "Spreadsheet belum diatur, jadi halaman yang membaca data rumah tangga tidak bisa dimuat.",
+      "problems": {
+        "EMPTY": "Atur spreadsheet utama atau minimal satu spreadsheet tahun.",
+        "YEARS_REVERSED": "“Sampai tahun” lebih awal dari “Dari tahun”.",
+        "YEARS_OVERLAP": "Tahunnya bertumpuk dengan baris lain.",
+        "OPEN_NOT_LAST": "Hanya baris terakhir yang boleh mengosongkan “sampai”.",
+        "DUPLICATE_ID": "Spreadsheet yang sama dipakai dua kali.",
+        "INVALID": "Periksa tautan dan tahunnya."
+      },
+      "blocked": "Tidak bisa dibuka:",
+      "checking": "Memeriksa akses…",
+      "open": "Buka di Google Sheets"
+    },
+    "email": {
+      "title": "Pengirim email",
+      "description": "Akun Gmail yang dipakai Prime untuk mengirim. App Password-nya disimpan di pengaturan server, tidak di sini.",
+      "enabled": "Kirim email",
+      "enabledHint": "Mati: tidak ada email terkirim, termasuk reset kata sandi.",
+      "address": "Alamat pengirim",
+      "name": "Nama pengirim",
+      "addressNeeded": "Isi alamat pengirim untuk menyalakan email."
+    },
+    "data": {
+      "title": "Data",
+      "description": "Supabase gratis tidak punya backup otomatis. Unduh salinan sesekali.",
+      "download": "Unduh data (JSON)",
+      "downloadHint": "Pengguna tanpa kata sandi, pengaturan, pengingat, permintaan buka kunci, dan log. Data spreadsheet tetap di Google Sheets.",
+      "jobs": "Tugas terjadwal",
+      "job": {
+        "MIDNIGHT": "Tugas tengah malam",
+        "LUNCH": "Tugas siang"
+      },
+      "never": "Belum pernah berjalan.",
+      "status": {
+        "RUNNING": "Berjalan",
+        "SUCCESS": "Berhasil",
+        "FAILED": "Gagal"
+      },
+      "ranAt": "Terakhir berjalan"
+    },
+    "categories": {
+      "title": "Kategori",
+      "description": "Untuk apa setiap transaksi. Kata kunci di keterangan menyarankan kategorinya."
+    },
+    "analyticsAccounts": {
+      "title": "Akun analitik",
+      "description": "Acara dan proyek untuk menandai transaksi, seperti liburan atau renovasi."
+    },
+    "members": {
+      "title": "Anggota",
+      "description": "Siapa yang bisa masuk ke Prime, dengan peran dan orang bawaannya."
+    },
+    "install": {
+      "title": "Pasang Prime di ponsel",
+      "description": "Prime terbuka dari layar utama seperti aplikasi, layar penuh tanpa bilah browser.",
+      "install": "Pasang",
+      "notNow": "Nanti saja",
+      "open": "Pasang Prime",
+      "iosStep1": "Ketuk Bagikan di bagian bawah Safari.",
+      "iosStep2": "Ketuk Tambah ke Layar Utama, lalu Tambah.",
+      "androidMenu": "Buka menu browser lalu ketuk Instal aplikasi atau Tambahkan ke layar utama."
+    }
+  },
+  "designDraft": {
+    "title": "Draf desain",
+    "description": "Draf Figma, hanya sebagai acuan: angka karangan, tidak ada yang disimpan.",
+    "back": "Kembali ke Prime"
+  },
+  "errors": {
+    "UNAUTHENTICATED": "Silakan masuk lagi.",
+    "FORBIDDEN": "Anda tidak diizinkan melakukan ini.",
+    "VALIDATION": "Periksa kolom yang ditandai.",
+    "NOT_FOUND": "Data ini sudah tidak ada.",
+    "CONFLICT": "Data ini baru diubah orang lain. Coba lagi.",
+    "LINKED": "Catatan ini bagian dari sebuah log. Membuka log-nya.",
+    "RATE_MISSING": "Belum ada kurs untuk mata uang ini.",
+    "LOCKED": "Akun ini terkunci.",
+    "STORAGE": "Terjadi kesalahan saat menyimpan atau memuat. Coba lagi.",
+    "SHEETS_ACCESS": "Prime tidak bisa membuka salah satu spreadsheet. Bagikan ke service account sebagai Editor."
+  },
+  "states": {
+    "loading": "Memuat halaman ini",
+    "errorTitle": "Halaman ini gagal dimuat",
+    "errorBody": "Periksa koneksi lalu coba lagi. Jika terus terjadi, beri tahu Admin.",
+    "retry": "Coba lagi",
+    "notFoundTitle": "Halaman tidak ditemukan",
+    "notFoundBody": "Halaman ini tidak ada atau sudah dihapus.",
+    "home": "Ke beranda",
+    "offline": "Anda sedang offline. Halaman yang sudah dibuka tetap tampil; menyimpan bisa lagi setelah kembali online."
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "description": "Halaman yang Anda cari tidak ada.",
+    "home": "Ke beranda"
+  },
+  "common": {
+    "add": "Tambah",
+    "edit": "Ubah",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "deleting": "Menghapus…",
+    "close": "Tutup",
+    "none": "Tidak ada",
+    "all": "Semua",
+    "loadMore": "Muat lagi",
+    "loading": "Memuat…",
+    "deactivate": "Nonaktifkan",
+    "activate": "Aktifkan",
+    "inactive": "Nonaktif",
+    "showInactive": "Tampilkan yang nonaktif",
+    "saved": "Tersimpan",
+    "deleted": "Terhapus",
+    "optional": "Opsional",
+    "retry": "Coba lagi",
+    "calculatorHint": "Anda bisa mengetik penjumlahan, seperti 12.500+7.500.",
+    "calculatorInvalid": "Ini bukan angka atau penjumlahan.",
+    "calculator": {
+      "open": "Buka kalkulator",
+      "title": "Kalkulator",
+      "clear": "Hapus semua",
+      "backspace": "Hapus karakter terakhir",
+      "divide": "Bagi",
+      "times": "Kali",
+      "minus": "Kurang",
+      "plus": "Tambah",
+      "decimal": "Koma atau titik desimal",
+      "thousand": "Tiga nol",
+      "use": "Pakai hasil"
+    }
+  },
+  "transactionTypes": {
+    "EXPENSE": "Pengeluaran",
+    "INCOME": "Pemasukan",
+    "TRANSFER_IN": "Transfer masuk",
+    "TRANSFER_OUT": "Transfer keluar",
+    "OFFICE_INCOME": "Pemasukan kantor",
+    "OFFICE_EXPENSE": "Pengeluaran kantor"
+  },
+  "accountTypes": {
+    "CASH": "Tunai",
+    "BANK": "Bank",
+    "EWALLET": "Dompet digital",
+    "CREDIT_CARD": "Kartu kredit",
+    "SAVINGS": "Tabungan"
+  },
+  "categories": {
+    "add": "Tambah kategori",
+    "edit": "Ubah kategori",
+    "empty": "Belum ada kategori. Tambahkan yang pertama.",
+    "name": "Nama",
+    "type": "Jenis",
+    "typeHint": "Menentukan catatan menambah atau mengurangi saldo rekening. Tidak bisa diubah setelah kategori dibuat.",
+    "inReports": "Masuk laporan",
+    "inReportsHint": "Mati untuk saldo awal, transfer, dan uang kantor.",
+    "inWealth": "Masuk kekayaan",
+    "inWealthHint": "Mati hanya untuk uang kantor, yang bukan milik keluarga.",
+    "keywords": "Kata kunci",
+    "keywordsHint": "Pisahkan dengan koma. Keterangan yang memuat salah satunya menyarankan kategori ini.",
+    "keywordsLabel": "kata kunci:",
+    "fixed": "Tetap",
+    "fixedHint": "Prime bergantung pada kategori ini, jadi nama dan jenisnya tidak bisa diubah.",
+    "inactiveHint": "Disembunyikan dari catatan baru. Catatan lama tetap memakainya.",
+    "errors": {
+      "taken": "Nama ini sudah dipakai kategori lain.",
+      "fixed": "Kategori ini tetap.",
+      "keywordTaken": "“{keyword}” sudah mengarah ke {category}."
+    }
+  },
+  "analyticsAccounts": {
+    "add": "Tambah akun analitik",
+    "edit": "Ubah akun analitik",
+    "empty": "Belum ada akun analitik. Tambahkan untuk acara atau proyek yang ingin dipantau.",
+    "name": "Nama",
+    "budget": "Anggaran (IDR)",
+    "start": "Mulai",
+    "end": "Selesai",
+    "remarks": "Catatan",
+    "spent": "Terpakai {spent}",
+    "spentOf": "Terpakai {spent} dari {budget}",
+    "period": "{start} sampai {end}",
+    "openEnded": "sejak {start}",
+    "errors": {
+      "taken": "Nama ini sudah dipakai akun analitik lain.",
+      "order": "Tanggal selesai sebelum tanggal mulai."
+    }
+  },
+  "accounts": {
+    "title": "Rekening",
+    "description": "Semua rekening beserta saldonya, dijumlah dari transaksinya.",
+    "add": "Tambah rekening",
+    "edit": "Ubah rekening",
+    "empty": "Belum ada rekening. Tambahkan yang pertama.",
+    "name": "Nama",
+    "currency": "Mata uang",
+    "currencyHint": "Tidak bisa diubah setelah rekening punya transaksi.",
+    "type": "Jenis",
+    "person": "Pemilik",
+    "personHint": "Opsional. Dipakai filter orang di laporan.",
+    "creditLimit": "Limit kredit",
+    "statementDay": "Tanggal cetak tagihan",
+    "dueDay": "Tanggal jatuh tempo",
+    "dayHint": "Tanggal dalam bulan, 1 sampai 31.",
+    "target": "Target",
+    "remarks": "Catatan",
+    "openingBalance": "Saldo awal",
+    "openingBalanceHint": "Uang di dalamnya hari ini. Disimpan sebagai catatan Saldo Awal. Negatif untuk kartu yang sudah berutang.",
+    "openingDate": "Tanggal saldo awal",
+    "balance": "Saldo",
+    "total": "Total dalam IDR",
+    "totalHint": "Rekening aktif dengan kurs hari ini.",
+    "noRate": "Belum ada kurs {currency}",
+    "limitLeft": "Sisa limit {amount}",
+    "targetLeft": "{amount} lagi menuju target",
+    "targetReached": "Target tercapai",
+    "entries": "{count} catatan",
+    "inactiveHint": "Disembunyikan dari formulir. Catatannya tetap ada.",
+    "transactions": "Transaksi rekening ini",
+    "back": "Semua rekening",
+    "errors": {
+      "taken": "Nama ini sudah dipakai rekening lain.",
+      "hasRows": "Rekening ini punya transaksi, jadi mata uangnya tetap.",
+      "category": "Kategori Saldo Awal tidak ada. Tambahkan di Pengaturan, Kategori."
+    }
+  },
+  "transactions": {
+    "title": "Transaksi",
+    "description": "Keterangan",
+    "add": "Tambah transaksi",
+    "edit": "Ubah transaksi",
+    "modes": {
+      "EXPENSE": "Pengeluaran",
+      "INCOME": "Pemasukan",
+      "TRANSFER": "Transfer",
+      "OFFICE": "Kantor"
+    },
+    "date": "Tanggal",
+    "account": "Rekening",
+    "category": "Kategori",
+    "amount": "Nominal",
+    "person": "Orang",
+    "analytics": "Akun analitik",
+    "suggested": "Saran:",
+    "mostUsed": "Sering dipakai:",
+    "addLine": "Tambah baris",
+    "removeLine": "Hapus baris",
+    "split": "Pecah",
+    "splitHint": "Satu pembelian yang dibayar lewat beberapa kategori atau rekening.",
+    "line": "Baris {n}",
+    "splitTotal": "Total {amount}",
+    "from": "Dari",
+    "to": "Ke",
+    "amountOut": "Nominal keluar",
+    "amountIn": "Nominal masuk",
+    "impliedRate": "Kurs tersirat {rate}",
+    "currentRate": "kurs saat ini {rate}",
+    "transferOf": "Transfer",
+    "splitOf": "Pecahan, {count} baris",
+    "legs": "Tampilkan {count} catatan terkait",
+    "hideLegs": "Sembunyikan catatan terkait",
+    "linkedLog": "Dibuat oleh log BBM atau perawatan. Ubah di sana.",
+    "legEdit": "Ini satu catatan dari transfer atau pecahan. Catatan lainnya tidak berubah.",
+    "confirmDelete": "Hapus catatan ini?",
+    "confirmDeleteGroup": "Hapus semua {count} catatan terkait?",
+    "confirmDeleteHint": "Tindakan ini tidak bisa dibatalkan.",
+    "empty": "Belum ada transaksi. Tambahkan yang pertama.",
+    "emptyFiltered": "Tidak ada transaksi yang cocok dengan filter ini.",
+    "clearFilters": "Hapus filter",
+    "filters": {
+      "search": "Cari keterangan",
+      "period": "Bulan",
+      "allTime": "Semua waktu",
+      "account": "Rekening",
+      "category": "Kategori",
+      "person": "Orang",
+      "minAmount": "Dari nominal",
+      "maxAmount": "Sampai nominal",
+      "anyAccount": "Semua rekening",
+      "anyCategory": "Semua kategori",
+      "anyPerson": "Siapa saja"
+    },
+    "density": {
+      "label": "Kerapatan baris",
+      "comfortable": "Lega",
+      "compact": "Rapat"
+    },
+    "today": "Hari ini",
+    "yesterday": "Kemarin",
+    "columns": {
+      "date": "Tanggal",
+      "category": "Kategori",
+      "description": "Keterangan",
+      "account": "Rekening",
+      "person": "Orang",
+      "amount": "Nominal",
+      "select": "Pilih",
+      "actions": "Aksi"
+    },
+    "errors": {
+      "missing": "Pilih yang masih aktif.",
+      "transfer": "Kategori transfer dipakai di tab Transfer.",
+      "notTransfer": "Pilih kategori transfer.",
+      "keepType": "Catatan transfer tetap berjenis transfer.",
+      "same": "Pilih dua rekening yang berbeda.",
+      "sameAmount": "Kedua rekening memakai mata uang yang sama, jadi nominalnya harus sama.",
+      "date": "Isi tanggal yang benar.",
+      "amount": "Isi nominal di atas nol."
+    },
+    "saved": "Transaksi tersimpan",
+    "deleted": "Transaksi terhapus",
+    "select": {
+      "row": "Pilih catatan ini",
+      "all": "Pilih semua catatan yang tampil"
+    },
+    "selected": "{count} dipilih",
+    "deleteSelected": "Hapus yang dipilih",
+    "clearSelection": "Batalkan pilihan",
+    "confirmDeleteMany": "Hapus {count} catatan yang dipilih?",
+    "confirmDeleteManyHint": "Transfer dan pecahan ikut terhapus bersama semua catatan terkaitnya. Tindakan ini tidak bisa dibatalkan.",
+    "deletedMany": "{count} catatan terhapus",
+    "skippedMany": "{count} catatan dari log BBM atau perawatan dibiarkan.",
+    "actions": {
+      "menu": "Aksi untuk catatan ini",
+      "details": "Buka detail",
+      "duplicate": "Duplikat",
+      "delete": "Hapus",
+      "showLegs": "Tampilkan catatan terkait",
+      "hideLegs": "Sembunyikan catatan terkait"
+    },
+    "groupBy": {
+      "label": "Kelompokkan",
+      "date": "Tanggal",
+      "person": "Orang",
+      "account": "Rekening"
+    }
+  },
+  "members": {
+    "add": "Tambah anggota",
+    "edit": "Ubah anggota",
+    "you": "Anda",
+    "username": "Nama pengguna",
+    "usernameHint": "3 sampai 32 karakter: a sampai z, 0 sampai 9, titik, strip, atau garis bawah. Tidak bisa diubah nanti.",
+    "displayName": "Nama",
+    "role": "Peran",
+    "person": "Orang bawaan",
+    "personHint": "Terpilih otomatis di catatannya. Wajib untuk Anggota.",
+    "email": "Email",
+    "emailHint": "Opsional. Untuk reset kata sandi dan notifikasi.",
+    "receiveEmail": "Kirim notifikasi email",
+    "password": "Kata sandi awal",
+    "passwordHint": "Minimal 8 karakter. Berikan langsung; mereka bisa menggantinya di Pengaturan.",
+    "roleHints": {
+      "DEVELOPER": "Semua yang bisa dilakukan Admin, ditambah alat developer.",
+      "ADMIN": "Mengelola anggota, spreadsheet, dan email.",
+      "MEMBER": "Mencatat dan membaca data rumah tangga."
+    },
+    "locked": "Terkunci",
+    "unlockRequested": "Minta dibuka kuncinya",
+    "lastLogin": "Terakhir masuk {time}",
+    "neverSignedIn": "Belum pernah masuk",
+    "failedAttempts": "{count} kali gagal masuk",
+    "lock": "Kunci",
+    "unlock": "Buka kunci",
+    "endSessions": "Keluarkan dari semua perangkat",
+    "endSessionsDone": "Sudah dikeluarkan dari semua perangkat",
+    "newPassword": "Kata sandi baru",
+    "setPassword": "Atur kata sandi",
+    "passwordSet": "Kata sandi diganti. Mereka dikeluarkan dari semua perangkat.",
+    "security": "Akses",
+    "errors": {
+      "taken": "Nama pengguna ini sudah dipakai.",
+      "emailTaken": "Email ini sudah dipakai akun lain.",
+      "self": "Anda tidak bisa mengubah peran sendiri atau mengunci diri sendiri.",
+      "lastManager": "Sisakan minimal satu Admin atau Developer yang tidak terkunci.",
+      "required": "Pilih orang untuk Anggota.",
+      "short": "Gunakan minimal 8 karakter.",
+      "username": "Gunakan 3 sampai 32 karakter: a sampai z, 0 sampai 9, titik, strip, atau garis bawah."
+    }
+  }
+}

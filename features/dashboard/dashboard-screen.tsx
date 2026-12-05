@@ -61,7 +61,7 @@ export async function DashboardScreen() {
     else expense += idr;
   }
   const net = income - expense;
-  const month = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" }).format(today);
+  const month = new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-GB", { month: "long", timeZone: "UTC" }).format(today);
 
   const active = accounts.filter((a) => a.active).sort((a, b) => (b.balanceIdr ?? 0) - (a.balanceIdr ?? 0));
   const total = active.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0);
