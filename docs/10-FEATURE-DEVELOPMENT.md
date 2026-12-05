@@ -40,7 +40,7 @@ Numbers marked with a star are defaults I chose. Confirm or change them.
 6. Only Admin can add, lock, unlock or change the role of a user. A normal member cannot open the Users screen or call its actions.
 7. `admin` is not shown in the Person selector. Each family login has a default Person.
 8. The app installs from the home screen on Android with a proper icon (PNG). The first-login guide appears once.
-9. English is the default language with no URL prefix. Indonesian lives under `/id/...`; in Foundation its messages may be partial and missing text falls back to English (Q84). Timezone defaults to the phone's timezone (Jakarta if unknown) and can be changed in Settings.
+9. English is the default language with no URL prefix. Indonesian, Korean, Japanese, Simplified and Traditional Chinese live under `/id`, `/ko`, `/ja`, `/zh-Hans` and `/zh-Hant`; a missing key falls back to English (Q84). Timezone defaults to the phone's timezone (Jakarta if unknown) and can be changed in Settings.
 10. Email and push are optional per user. A user with no email or `receive_email` off never gets email.
 11. Settings shows the last run of each scheduled job (success or failure).
 12. A manual button in Settings (Admin only) downloads the non-secret Supabase data.
@@ -64,7 +64,7 @@ Numbers marked with a star are defaults I chose. Confirm or change them.
 15. **Dashboard v1.** Shows this month's income, expense and net, the account balances and recent transactions. It reads current data after any save.
 16. **Never overwrite formulas.** Saving or editing a row never changes a formula column, and a row added by hand is not damaged.
 17. **Two members at once.** If two members save at the same moment, both transactions are saved and neither overwrites the other.
-18. **Language.** Every screen text exists in English. The Indonesian version can be added without changing the code structure.
+18. **Language.** Every screen text exists in English first, then in `id`, `ko`, `ja`, `zh-Hans` and `zh-Hant` in the same change (the assistant drafts them; the owner reviews).
 19. **Permanent ids.** Every new row gets a UUID v7 `app_id` and an `updated_at`. A row added by hand gets an `app_id` the next time the app reads it, without changing any other cell. Deleting a row above it never changes its links.
 20. **Links by id.** Transactions store `account_app_id` and `category_app_id`. Renaming an account or category changes nothing in the transaction rows, and the helper name columns show the new name.
 

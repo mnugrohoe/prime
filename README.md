@@ -3,7 +3,7 @@
 **Status:** DRAFT. Foundation in progress: login, Supabase tables and the Sheets data layer work; next steps in [8 IMPLEMENTATION](docs/08-IMPLEMENTATION.md) §1.
 **Last updated:** 2026-12-04
 
-Prime is a shared household PWA that keeps monthly cash flow stable. It tracks spending against a budget and reminds the family of bills, maintenance and important dates before they become expensive surprises. One household, one login per member, English first with Indonesian.
+Prime is a shared household PWA that keeps monthly cash flow stable. It tracks spending against a budget and reminds the family of bills, maintenance and important dates before they become expensive surprises. One household, one login per member, English first, with Indonesian, Korean, Japanese and Chinese (Simplified and Traditional).
 
 ## Stack
 Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, shadcn on base-ui, TanStack Query and Table, zod, credential login with a signed `jose` cookie, Google Sheets through `@mnugrohoe/gsheet-orm`, Supabase (users, reminders, mirror), Gmail SMTP, Web Push, Vercel Hobby with two daily cron schedules.

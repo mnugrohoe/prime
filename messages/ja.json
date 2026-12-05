@@ -1,0 +1,642 @@
+{
+  "app": {
+    "name": "Prime",
+    "tagline": "家庭の管理",
+    "description": "家計のお金、資産、リマインダーをひとつの場所で。"
+  },
+  "auth": {
+    "login": {
+      "title": "ログイン",
+      "description": "家族のアカウントでログインしてください。",
+      "username": "ユーザー名",
+      "password": "パスワード",
+      "submit": "ログイン",
+      "submitting": "ログイン中…",
+      "loading": "ログインフォームを読み込み中"
+    },
+    "unlock": {
+      "request": "ロック解除を依頼",
+      "sending": "依頼を送信中…",
+      "sent": "依頼を送信しました。管理者がロックを解除したら、もう一度ログインしてください。",
+      "failed": "依頼を送信できませんでした。もう一度お試しください。",
+      "email": {
+        "subject": "Prime: {username} さんがロック解除を依頼しています",
+        "body": "{username} のアカウントはパスワードを何度も間違えたためロックされ、ロック解除を依頼しています。\n\n設定 > メンバーで解除してください:\n{link}"
+      }
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "ユーザー名またはパスワードが違います。",
+      "LOCKED": "ログインの失敗が多すぎたため、このアカウントはロックされています。",
+      "STORAGE": "現在ログインできません。もう一度お試しください。"
+    },
+    "reset": {
+      "address": "メールアドレス",
+      "forgotLink": "パスワードをお忘れですか?",
+      "forgotTitle": "パスワードの再設定",
+      "forgotDescription": "アカウントのメールアドレスを入力してください。新しいパスワードを設定するリンクを送ります。",
+      "email": {
+        "subject": "Prime の新しいパスワードを設定",
+        "body": "{name} さん、こんにちは。\n\nこのリンクを開いて Prime の新しいパスワードを設定してください:\n{link}\n\nリンクは1回だけ、{minutes}分間有効です。心当たりがない場合はこのメールを無視してください。パスワードは変わりません。"
+      },
+      "send": "リンクを送信",
+      "sending": "送信中…",
+      "sent": "このアドレスがアカウントに登録されていれば、リンクを送信しました。1回だけ、60分間有効です。メールが届かない場合は、管理者に新しいパスワードを依頼してください。",
+      "backToLogin": "ログインに戻る",
+      "resetTitle": "新しいパスワードを設定",
+      "resetDescription": "すべての端末からログアウトします。その後、新しいパスワードでログインしてください。",
+      "password": "新しいパスワード",
+      "passwordHint": "8文字以上。",
+      "confirm": "新しいパスワード(確認)",
+      "save": "パスワードを保存",
+      "saving": "保存中…",
+      "askAgain": "新しいリンクを依頼",
+      "done": "パスワードを変更しました。新しいパスワードでログインしてください。",
+      "errors": {
+        "short": "8文字以上にしてください。",
+        "mismatch": "2つのパスワードが一致しません。",
+        "invalid": "このリンクは使用済みか、60分以上経過しています。",
+        "storage": "パスワードを保存できませんでした。もう一度お試しください。"
+      }
+    }
+  },
+  "nav": {
+    "groups": {
+      "overview": "概要",
+      "finance": "家計",
+      "assets": "資産",
+      "home": "住まい",
+      "reports": "レポート",
+      "experimental": "試験中",
+      "back": "戻る",
+      "settings": "あなたのアカウント",
+      "household": "家庭",
+      "developer": "開発者"
+    },
+    "items": {
+      "dashboard": "ホーム",
+      "transactions": "取引",
+      "accounts": "口座",
+      "budget": "予算",
+      "recurring": "定期項目",
+      "debts": "負債",
+      "assets": "資産",
+      "maintenance": "メンテナンス",
+      "tasks": "タスク",
+      "importantDates": "大切な日",
+      "calendar": "カレンダー",
+      "reports": "レポート",
+      "designDraft": "デザイン案",
+      "backToApp": "Prime に戻る",
+      "profile": "プロフィール",
+      "alerts": "通知",
+      "security": "ログインとセキュリティ",
+      "spreadsheets": "スプレッドシート",
+      "emailSender": "メール送信元",
+      "data": "データ",
+      "categories": "カテゴリ",
+      "analyticsAccounts": "分析アカウント",
+      "developer": "開発者ツール",
+      "members": "メンバー",
+      "designSystem": "デザインシステム"
+    },
+    "toggleSidebar": "メニューの表示/非表示",
+    "tabs": {
+      "label": "メイン",
+      "home": "ホーム",
+      "more": "その他"
+    }
+  },
+  "user": {
+    "settings": "設定",
+    "darkMode": "ダークモード",
+    "lightMode": "ライトモード",
+    "logOut": "ログアウト",
+    "loading": "ユーザーを読み込み中"
+  },
+  "people": {
+    "Suami": "夫",
+    "Istri": "妻",
+    "Bersama": "共有",
+    "Kids": "子ども"
+  },
+  "roles": {
+    "DEVELOPER": "開発者",
+    "ADMIN": "管理者",
+    "MEMBER": "メンバー"
+  },
+  "dashboard": {
+    "title": "ホーム",
+    "greeting": "こんにちは、{name} さん",
+    "netOf": "{month}の収支",
+    "income": "入ったお金",
+    "expense": "出たお金",
+    "shortcuts": "ショートカット",
+    "accounts": "口座",
+    "recent": "最近の記録",
+    "seeAll": "すべて表示",
+    "noAccounts": "まだ口座がありません。口座ページで追加してください。",
+    "noRecent": "まだ記録がありません。取引ページで最初の記録を追加してください。",
+    "monthEmpty": "今月はまだ記録がありません。"
+  },
+  "settings": {
+    "title": "設定",
+    "description": "プロフィール、通知、ログイン。管理者は家庭のデータの保存先も設定します。",
+    "saved": "保存しました。",
+    "save": "保存",
+    "saving": "保存中…",
+    "profile": {
+      "title": "プロフィール",
+      "description": "名前、時刻、金額の表示方法。",
+      "displayName": "名前",
+      "timezone": "タイムゾーン",
+      "useDevice": "この端末のタイムゾーンを使う",
+      "language": "言語",
+      "languageHint": "まだ翻訳されていない文は英語で表示されます。",
+      "numberFormat": "金額",
+      "dateNote": "日付は常に dd/MM/yyyy で表示されます。"
+    },
+    "alerts": {
+      "title": "通知",
+      "description": "Prime から送られる通知。プッシュ通知にはスマートフォンへのアプリのインストールが必要です。",
+      "email": "メールアドレス",
+      "emailHint": "パスワードの再設定と、オンにしていれば通知メールに使います。",
+      "receiveEmail": "メール通知",
+      "receiveEmailHint": "毎日のまとめをメールでも受け取ります。メールアドレスが必要です。",
+      "receivePush": "毎日のまとめ",
+      "receivePushHint": "毎朝1回、支払期日の請求とリマインダーをプッシュで。",
+      "instantPush": "新しい記録",
+      "instantPushHint": "ほかのメンバーが取引を追加したときに短く知らせます。",
+      "todoPush": "ToDo の更新",
+      "todoPushHint": "ToDo が自分に割り当てられたときや完了したとき。",
+      "emailTaken": "ほかのアカウントがすでにこのメールを使っています。",
+      "emailNeeded": "メール通知を受け取るには、メールアドレスを追加してください。"
+    },
+    "security": {
+      "title": "ログインとセキュリティ",
+      "description": "パスワードを変更すると、ほかのすべての端末からログアウトします。",
+      "current": "現在のパスワード",
+      "next": "新しいパスワード",
+      "nextHint": "8文字以上。",
+      "confirm": "新しいパスワード(確認)",
+      "change": "パスワードを変更",
+      "changing": "変更中…",
+      "changed": "パスワードを変更しました。ほかの端末はログアウトしました。",
+      "wrongCurrent": "現在のパスワードが違います。",
+      "mismatch": "2つの新しいパスワードが一致しません。",
+      "tooShort": "8文字以上にしてください。",
+      "otherDevices": "もう使っていない場所でログインしたままですか?",
+      "signOutOthers": "ほかの端末からログアウト",
+      "signingOut": "ログアウト中…",
+      "signedOut": "ほかの端末からログアウトしました。"
+    },
+    "sheets": {
+      "title": "スプレッドシート",
+      "description": "Prime が家庭のデータを読み書きする場所。",
+      "share": "すべてのスプレッドシートを、このサービスアカウントに編集者として共有してください:",
+      "main": "メインのスプレッドシート",
+      "mainHint": "リンクまたは ID を貼り付けます。口座やカテゴリなど、年で分けないタブを保存します。",
+      "years": "年別スプレッドシート",
+      "yearsHint": "任意。年で分けた取引と記録を、期間ごとに1つのスプレッドシートに。現在のものは「終了年」を空欄に。",
+      "label": "名前",
+      "from": "開始年",
+      "to": "終了年",
+      "link": "リンクまたは ID",
+      "add": "年別スプレッドシートを追加",
+      "remove": "削除",
+      "none": "年別スプレッドシートはありません。すべてメインのスプレッドシートにあります。",
+      "notSet": "スプレッドシートがまだ設定されていないため、家庭のデータを読むページを開けません。",
+      "problems": {
+        "EMPTY": "メインのスプレッドシートか、年別スプレッドシートを1つ以上設定してください。",
+        "YEARS_REVERSED": "「終了年」が「開始年」より前です。",
+        "YEARS_OVERLAP": "年がほかの行と重なっています。",
+        "OPEN_NOT_LAST": "「終了年」を空欄にできるのは最後の行だけです。",
+        "DUPLICATE_ID": "同じスプレッドシートが2回使われています。",
+        "INVALID": "リンクと年を確認してください。"
+      },
+      "blocked": "開けません:",
+      "checking": "アクセスを確認中…",
+      "open": "Google スプレッドシートで開く"
+    },
+    "email": {
+      "title": "メール送信元",
+      "description": "Prime がメールを送る Gmail アカウント。アプリパスワードはここではなく、サーバーの設定にだけあります。",
+      "enabled": "メールを送信",
+      "enabledHint": "オフにすると、パスワードの再設定も含めてメールを送りません。",
+      "address": "送信元アドレス",
+      "name": "送信者名",
+      "addressNeeded": "メールをオンにするには送信元アドレスを追加してください。"
+    },
+    "data": {
+      "title": "データ",
+      "description": "Supabase の無料プランには自動バックアップがありません。ときどきコピーをダウンロードしてください。",
+      "download": "データをダウンロード (JSON)",
+      "downloadHint": "パスワードを除いたユーザー、設定、リマインダー、ロック解除の依頼、ログ。スプレッドシートのデータは Google スプレッドシートに残ります。",
+      "jobs": "予定ジョブ",
+      "job": {
+        "MIDNIGHT": "深夜のジョブ",
+        "LUNCH": "昼のジョブ"
+      },
+      "never": "まだ実行されていません。",
+      "status": {
+        "RUNNING": "実行中",
+        "SUCCESS": "成功",
+        "FAILED": "失敗"
+      },
+      "ranAt": "最終実行"
+    },
+    "categories": {
+      "title": "カテゴリ",
+      "description": "取引ごとの用途。説明文のキーワードからカテゴリを提案します。"
+    },
+    "analyticsAccounts": {
+      "title": "分析アカウント",
+      "description": "旅行やリフォームなど、取引に付けるイベントやプロジェクト。"
+    },
+    "developer": {
+      "title": "開発者ツール",
+      "description": "Prime の運用向け: デバッグモード、サーバーエラー、予定ジョブ。このページは開発者だけに表示されます。",
+      "debug": "デバッグモード",
+      "debugHint": "すべてのページにデバッグバーを、フォームに行の ID を表示します。自分にだけ表示されます。",
+      "debugOn": "デバッグモードはオンです",
+      "debugOff": "デバッグモードはオフです",
+      "logs": "サーバーエラー",
+      "logsHint": "最新100件。ユーザーには「問題が発生しました」とだけ表示されました。",
+      "logsEmpty": "記録されたサーバーエラーはありません。",
+      "clearLogs": "ログを消去",
+      "logColumns": {
+        "time": "時刻",
+        "context": "場所",
+        "message": "エラー"
+      },
+      "bar": {
+        "label": "デバッグ",
+        "user": "ユーザー",
+        "role": "役割",
+        "session": "セッションのバージョン",
+        "timezone": "タイムゾーン",
+        "sheets": "スプレッドシート",
+        "rendered": "描画"
+      }
+    },
+    "members": {
+      "title": "メンバー",
+      "description": "Prime にログインできる人と、その役割と既定の人物。"
+    },
+    "install": {
+      "title": "Prime をスマートフォンにインストール",
+      "description": "Prime をホーム画面からアプリのように、ブラウザのバーなしの全画面で開けます。",
+      "install": "インストール",
+      "notNow": "あとで",
+      "open": "Prime をインストール",
+      "iosStep1": "Safari の下にある共有をタップします。",
+      "iosStep2": "ホーム画面に追加をタップし、追加をタップします。",
+      "androidMenu": "ブラウザのメニューを開き、アプリをインストール または ホーム画面に追加 をタップします。"
+    },
+    "device": {
+      "title": "この端末のレイアウト",
+      "description": "自動では、スマートフォンとタブレットはタブバーと下から出るシートのあるスマートフォン用レイアウト、パソコンはデスクトップ用レイアウトになります。1つを選ぶと、この端末ではそのまま固定されます。",
+      "auto": "自動",
+      "phone": "スマートフォン",
+      "desktop": "パソコン",
+      "saved": "レイアウトを変更しました"
+    }
+  },
+  "designDraft": {
+    "title": "デザイン案",
+    "description": "参考用の Figma 案: 数字は仮のもので、何も保存されません。",
+    "back": "Prime に戻る"
+  },
+  "errors": {
+    "UNAUTHENTICATED": "もう一度ログインしてください。",
+    "FORBIDDEN": "この操作は許可されていません。",
+    "VALIDATION": "強調表示された項目を確認してください。",
+    "NOT_FOUND": "この項目はもう存在しません。",
+    "CONFLICT": "ほかの人がこの項目を変更しました。もう一度お試しください。",
+    "LINKED": "この記録はログに属しています。代わりにログを開きます。",
+    "RATE_MISSING": "この通貨の為替レートはまだ保存されていません。",
+    "LOCKED": "このアカウントはロックされています。",
+    "STORAGE": "保存または読み込み中に問題が発生しました。もう一度お試しください。",
+    "SHEETS_ACCESS": "Prime がスプレッドシートの1つを開けません。サービスアカウントに編集者として共有してください。"
+  },
+  "states": {
+    "loading": "このページを読み込み中",
+    "errorTitle": "このページを読み込めませんでした",
+    "errorBody": "接続を確認して、もう一度お試しください。続く場合は管理者に伝えてください。",
+    "retry": "もう一度試す",
+    "notFoundTitle": "ページが見つかりません",
+    "notFoundBody": "このページは存在しないか、削除されました。",
+    "home": "ダッシュボードへ",
+    "offline": "オフラインです。開いたページはそのまま表示されます。オンラインに戻ると保存できます。"
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "description": "お探しのページは存在しません。",
+    "home": "ダッシュボードへ"
+  },
+  "common": {
+    "add": "追加",
+    "edit": "編集",
+    "save": "保存",
+    "saving": "保存中…",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "deleting": "削除中…",
+    "close": "閉じる",
+    "none": "なし",
+    "all": "すべて",
+    "loadMore": "さらに読み込む",
+    "loading": "読み込み中…",
+    "deactivate": "無効にする",
+    "activate": "有効にする",
+    "inactive": "無効",
+    "showInactive": "無効なものも表示",
+    "saved": "保存しました",
+    "deleted": "削除しました",
+    "optional": "任意",
+    "retry": "もう一度試す",
+    "calculatorHint": "12.500+7.500 のように合計を入力できます。",
+    "calculatorInvalid": "数値または合計ではありません。",
+    "calculator": {
+      "open": "電卓を開く",
+      "title": "電卓",
+      "clear": "クリア",
+      "backspace": "最後の文字を削除",
+      "divide": "割る",
+      "times": "掛ける",
+      "minus": "引く",
+      "plus": "足す",
+      "decimal": "小数点",
+      "thousand": "ゼロ3つ",
+      "use": "結果を使う"
+    }
+  },
+  "transactionTypes": {
+    "EXPENSE": "支出",
+    "INCOME": "収入",
+    "TRANSFER_IN": "振替(入金)",
+    "TRANSFER_OUT": "振替(出金)",
+    "OFFICE_INCOME": "会社の収入",
+    "OFFICE_EXPENSE": "会社の支出"
+  },
+  "accountTypes": {
+    "CASH": "現金",
+    "BANK": "銀行",
+    "EWALLET": "電子マネー",
+    "CREDIT_CARD": "クレジットカード",
+    "SAVINGS": "貯蓄"
+  },
+  "categories": {
+    "add": "カテゴリを追加",
+    "edit": "カテゴリを編集",
+    "empty": "まだカテゴリがありません。最初のカテゴリを追加してください。",
+    "name": "名前",
+    "type": "種類",
+    "typeHint": "記録が口座に加わるか、口座から引かれるかを決めます。作成後は変更できません。",
+    "inReports": "レポートに含める",
+    "inReportsHint": "期首残高、振替、会社のお金はオフに。",
+    "inWealth": "資産に含める",
+    "inWealthHint": "家族のお金ではない会社のお金だけオフに。",
+    "keywords": "キーワード",
+    "keywordsHint": "カンマで区切ります。説明文にキーワードがあると、このカテゴリを提案します。",
+    "keywordsLabel": "キーワード:",
+    "fixed": "固定",
+    "fixedHint": "Prime がこのカテゴリを使うため、名前と種類は変更できません。",
+    "inactiveHint": "新しい記録では非表示になります。過去の記録はそのままです。",
+    "errors": {
+      "taken": "同じ名前のカテゴリがすでにあります。",
+      "fixed": "このカテゴリは固定です。",
+      "keywordTaken": "「{keyword}」はすでに {category} に結び付いています。"
+    }
+  },
+  "analyticsAccounts": {
+    "add": "分析アカウントを追加",
+    "edit": "分析アカウントを編集",
+    "empty": "まだ分析アカウントがありません。追いかけたいイベントやプロジェクトを追加してください。",
+    "name": "名前",
+    "budget": "予算 (IDR)",
+    "start": "開始",
+    "end": "終了",
+    "remarks": "メモ",
+    "spent": "{spent} 使用",
+    "spentOf": "{budget} のうち {spent} 使用",
+    "period": "{start} 〜 {end}",
+    "openEnded": "{start} から",
+    "errors": {
+      "taken": "同じ名前の分析アカウントがすでにあります。",
+      "order": "終了が開始より前です。"
+    }
+  },
+  "accounts": {
+    "title": "口座",
+    "description": "すべての口座と、取引を合計した残高。",
+    "add": "口座を追加",
+    "edit": "口座を編集",
+    "empty": "まだ口座がありません。最初の口座を追加してください。",
+    "name": "名前",
+    "currency": "通貨",
+    "currencyHint": "口座に取引ができると変更できません。",
+    "type": "種類",
+    "person": "所有者",
+    "personHint": "任意。レポートの人物フィルターに使います。",
+    "creditLimit": "利用限度額",
+    "statementDay": "締め日",
+    "dueDay": "支払日",
+    "dayHint": "毎月の日付、1〜31。",
+    "target": "目標",
+    "remarks": "メモ",
+    "openingBalance": "期首残高",
+    "openingBalanceHint": "今日入っているお金。期首残高の記録として保存します。すでに借りがあるカードはマイナスに。",
+    "openingDate": "期首日",
+    "balance": "残高",
+    "total": "IDR 合計",
+    "totalHint": "今日のレートでの有効な口座。",
+    "noRate": "{currency} のレートなし",
+    "limitLeft": "残りの限度額 {amount}",
+    "targetLeft": "目標まであと {amount}",
+    "targetReached": "目標達成",
+    "goal": "目標",
+    "limitUsed": "利用済みの限度額",
+    "typeTotal": "{type}の合計",
+    "entries": "{count} 件の記録",
+    "inactiveHint": "フォームでは非表示になります。記録は残ります。",
+    "transactions": "この口座の取引",
+    "back": "すべての口座",
+    "errors": {
+      "taken": "同じ名前の口座がすでにあります。",
+      "hasRows": "この口座には取引があるため、通貨は変更できません。",
+      "category": "期首残高のカテゴリがありません。設定 > カテゴリで追加してください。"
+    },
+    "view": {
+      "label": "口座の表示方法",
+      "cards": "カード",
+      "list": "リスト"
+    },
+    "brand": "カードの色",
+    "brandHint": "銀行またはウォレット。「名前に合わせる」は BCA や Mandiri などの語から選びます。",
+    "brandAuto": "名前に合わせる",
+    "network": "カードブランド",
+    "color": "独自の色",
+    "colorHint": "任意。文字が読みやすいように、Prime がライトとダークモードに合わせて調整します。",
+    "colorAuto": "ブランドの色を使う",
+    "preview": "カードのプレビュー"
+  },
+  "transactions": {
+    "title": "取引",
+    "description": "説明",
+    "add": "取引を追加",
+    "edit": "取引を編集",
+    "modes": {
+      "EXPENSE": "支出",
+      "INCOME": "収入",
+      "TRANSFER": "振替",
+      "OFFICE": "会社"
+    },
+    "date": "日付",
+    "account": "口座",
+    "category": "カテゴリ",
+    "amount": "金額",
+    "person": "人物",
+    "analytics": "分析アカウント",
+    "suggested": "提案:",
+    "mostUsed": "よく使う:",
+    "addLine": "行を追加",
+    "removeLine": "行を削除",
+    "split": "分割",
+    "splitHint": "1回の買い物を複数のカテゴリや口座に分けて支払う。",
+    "line": "{n} 行目",
+    "splitTotal": "合計 {amount}",
+    "from": "振替元",
+    "to": "振替先",
+    "amountOut": "出金額",
+    "amountIn": "入金額",
+    "impliedRate": "適用レート {rate}",
+    "currentRate": "現在のレート {rate}",
+    "transferOf": "振替",
+    "splitOf": "分割、{count} 行",
+    "legs": "関連する {count} 件の記録を表示",
+    "hideLegs": "関連する記録を隠す",
+    "linkedLog": "給油またはメンテナンスのログから作られた記録です。そちらで変更してください。",
+    "legEdit": "振替または分割の記録の1件です。ほかの記録はそのままです。",
+    "confirmDelete": "この記録を削除しますか?",
+    "confirmDeleteGroup": "関連する {count} 件の記録をすべて削除しますか?",
+    "confirmDeleteHint": "元に戻せません。",
+    "empty": "まだ取引がありません。最初の取引を追加してください。",
+    "emptyFiltered": "このフィルターに合う取引はありません。",
+    "clearFilters": "フィルターを解除",
+    "filters": {
+      "search": "説明を検索",
+      "period": "月",
+      "allTime": "全期間",
+      "account": "口座",
+      "category": "カテゴリ",
+      "person": "人物",
+      "minAmount": "最小金額",
+      "maxAmount": "最大金額",
+      "anyAccount": "すべての口座",
+      "anyCategory": "すべてのカテゴリ",
+      "anyPerson": "全員",
+      "open": "フィルター",
+      "done": "記録を表示"
+    },
+    "density": {
+      "label": "行の間隔",
+      "comfortable": "ゆったり",
+      "compact": "詰める"
+    },
+    "today": "今日",
+    "yesterday": "昨日",
+    "columns": {
+      "date": "日付",
+      "category": "カテゴリ",
+      "description": "説明",
+      "account": "口座",
+      "person": "人物",
+      "amount": "金額",
+      "select": "選択",
+      "actions": "操作"
+    },
+    "errors": {
+      "missing": "まだ有効なものを選んでください。",
+      "transfer": "振替カテゴリは振替タブで使います。",
+      "notTransfer": "振替カテゴリを選んでください。",
+      "keepType": "振替の記録は振替の種類のままです。",
+      "same": "異なる2つの口座を選んでください。",
+      "sameAmount": "2つの口座は同じ通貨なので、金額を一致させてください。",
+      "date": "正しい日付を入力してください。",
+      "amount": "0より大きい金額を入力してください。"
+    },
+    "saved": "取引を保存しました",
+    "deleted": "取引を削除しました",
+    "select": {
+      "row": "この記録を選択",
+      "all": "表示中のすべての記録を選択"
+    },
+    "selected": "{count} 件を選択中",
+    "deleteSelected": "選択した記録を削除",
+    "clearSelection": "選択を解除",
+    "confirmDeleteMany": "選択した {count} 件の記録を削除しますか?",
+    "confirmDeleteManyHint": "振替と分割は関連する記録もすべて削除されます。元に戻せません。",
+    "deletedMany": "{count} 件の記録を削除しました",
+    "skippedMany": "給油またはメンテナンスのログから作られた {count} 件はそのままにしました。",
+    "actions": {
+      "menu": "この記録の操作",
+      "details": "詳細を開く",
+      "duplicate": "複製",
+      "delete": "削除",
+      "showLegs": "関連する記録を表示",
+      "hideLegs": "関連する記録を隠す"
+    },
+    "groupBy": {
+      "label": "グループ化",
+      "date": "日付",
+      "person": "人物",
+      "account": "口座"
+    }
+  },
+  "members": {
+    "add": "メンバーを追加",
+    "edit": "メンバーを編集",
+    "you": "あなた",
+    "username": "ユーザー名",
+    "usernameHint": "3〜32文字: a〜z、0〜9、ピリオド、ハイフン、アンダースコア。あとから変更できません。",
+    "displayName": "名前",
+    "role": "役割",
+    "person": "既定の人物",
+    "personHint": "この人の記録にあらかじめ選ばれます。メンバーには必須です。",
+    "email": "メール",
+    "emailHint": "任意。パスワードの再設定と通知に使います。",
+    "receiveEmail": "メール通知を送る",
+    "password": "初期パスワード",
+    "passwordHint": "8文字以上。直接手渡してください。設定から変更できます。",
+    "roleHints": {
+      "DEVELOPER": "管理者ができることすべてと、開発者ツール。",
+      "ADMIN": "メンバー、スプレッドシート、メールを管理します。",
+      "MEMBER": "家庭のデータを記録し、閲覧します。"
+    },
+    "locked": "ロック中",
+    "unlockRequested": "ロック解除を依頼中",
+    "lastLogin": "最終ログイン {time}",
+    "neverSignedIn": "ログインしたことがありません",
+    "failedAttempts": "ログイン失敗 {count} 回",
+    "lock": "ロック",
+    "unlock": "ロック解除",
+    "endSessions": "すべての端末からログアウト",
+    "endSessionsDone": "すべての端末からログアウトしました",
+    "newPassword": "新しいパスワード",
+    "setPassword": "パスワードを設定",
+    "passwordSet": "パスワードを変更しました。すべての端末からログアウトしました。",
+    "security": "アクセス",
+    "errors": {
+      "taken": "このユーザー名は使われています。",
+      "emailTaken": "ほかのアカウントがこのメールを使っています。",
+      "self": "自分の役割を変えたり、自分をロックしたりはできません。",
+      "lastManager": "ロックされていない管理者か開発者を1人以上残してください。",
+      "required": "メンバーには人物を選んでください。",
+      "short": "8文字以上にしてください。",
+      "username": "3〜32文字の a〜z、0〜9、ピリオド、ハイフン、アンダースコアを使ってください。",
+      "noEmail": "このメンバーにはメールアドレスがありません。"
+    },
+    "sendReset": "再設定メールを送る",
+    "resetSent": "再設定リンクを送りました。1回だけ、60分間有効です。"
+  }
+}

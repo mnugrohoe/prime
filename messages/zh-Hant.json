@@ -1,0 +1,642 @@
+{
+  "app": {
+    "name": "Prime",
+    "tagline": "家庭管理",
+    "description": "家庭的錢、資產和提醒，集中在一處。"
+  },
+  "auth": {
+    "login": {
+      "title": "登入",
+      "description": "使用家庭帳號登入。",
+      "username": "使用者名稱",
+      "password": "密碼",
+      "submit": "登入",
+      "submitting": "正在登入…",
+      "loading": "正在載入登入表單"
+    },
+    "unlock": {
+      "request": "申請解鎖",
+      "sending": "正在送出申請…",
+      "sent": "申請已送出。管理員解鎖帳號後，請重新登入。",
+      "failed": "申請無法送出，請再試一次。",
+      "email": {
+        "subject": "Prime：{username} 申請解鎖",
+        "body": "帳號 {username} 因多次輸錯密碼而被鎖定，現在申請解鎖。\n\n請在 設定 > 成員 中解鎖：\n{link}"
+      }
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "使用者名稱或密碼錯誤。",
+      "LOCKED": "登入失敗次數過多，此帳號已被鎖定。",
+      "STORAGE": "現在無法登入，請再試一次。"
+    },
+    "reset": {
+      "address": "電子郵件地址",
+      "forgotLink": "忘記密碼？",
+      "forgotTitle": "忘記密碼",
+      "forgotDescription": "輸入帳號的電子郵件地址，我們會寄送設定新密碼的連結。",
+      "email": {
+        "subject": "設定新的 Prime 密碼",
+        "body": "{name}，你好：\n\n開啟此連結為 Prime 設定新密碼：\n{link}\n\n連結只能使用一次，{minutes} 分鐘內有效。如果不是你申請的，請忽略此郵件，密碼不會改變。"
+      },
+      "send": "寄送連結",
+      "sending": "正在寄送…",
+      "sent": "如果這個地址屬於某個帳號，連結已經寄出。只能使用一次，60 分鐘內有效。沒收到郵件？請管理員設定新密碼。",
+      "backToLogin": "返回登入",
+      "resetTitle": "設定新密碼",
+      "resetDescription": "這會讓你在所有裝置上登出，之後請用新密碼登入。",
+      "password": "新密碼",
+      "passwordHint": "至少 8 個字元。",
+      "confirm": "再次輸入新密碼",
+      "save": "儲存密碼",
+      "saving": "正在儲存…",
+      "askAgain": "申請新連結",
+      "done": "密碼已變更，請用新密碼登入。",
+      "errors": {
+        "short": "請至少使用 8 個字元。",
+        "mismatch": "兩次輸入的密碼不一致。",
+        "invalid": "此連結已使用或已超過 60 分鐘。",
+        "storage": "密碼無法儲存，請再試一次。"
+      }
+    }
+  },
+  "nav": {
+    "groups": {
+      "overview": "總覽",
+      "finance": "財務",
+      "assets": "資產",
+      "home": "居家",
+      "reports": "報表",
+      "experimental": "實驗",
+      "back": "返回",
+      "settings": "你的帳號",
+      "household": "家庭",
+      "developer": "開發者"
+    },
+    "items": {
+      "dashboard": "首頁",
+      "transactions": "交易",
+      "accounts": "帳戶",
+      "budget": "預算",
+      "recurring": "定期項目",
+      "debts": "債務",
+      "assets": "資產",
+      "maintenance": "保養",
+      "tasks": "任務",
+      "importantDates": "重要日期",
+      "calendar": "日曆",
+      "reports": "報表",
+      "designDraft": "設計草稿",
+      "backToApp": "返回 Prime",
+      "profile": "個人資料",
+      "alerts": "通知",
+      "security": "登入與安全性",
+      "spreadsheets": "試算表",
+      "emailSender": "郵件寄件者",
+      "data": "資料",
+      "categories": "分類",
+      "analyticsAccounts": "分析帳戶",
+      "developer": "開發者工具",
+      "members": "成員",
+      "designSystem": "設計系統"
+    },
+    "toggleSidebar": "顯示或隱藏選單",
+    "tabs": {
+      "label": "主選單",
+      "home": "首頁",
+      "more": "更多"
+    }
+  },
+  "user": {
+    "settings": "設定",
+    "darkMode": "深色模式",
+    "lightMode": "淺色模式",
+    "logOut": "登出",
+    "loading": "正在載入使用者"
+  },
+  "people": {
+    "Suami": "丈夫",
+    "Istri": "妻子",
+    "Bersama": "共同",
+    "Kids": "孩子"
+  },
+  "roles": {
+    "DEVELOPER": "開發者",
+    "ADMIN": "管理員",
+    "MEMBER": "成員"
+  },
+  "dashboard": {
+    "title": "首頁",
+    "greeting": "你好，{name}",
+    "netOf": "{month}淨額",
+    "income": "收入",
+    "expense": "支出",
+    "shortcuts": "捷徑",
+    "accounts": "帳戶",
+    "recent": "最新紀錄",
+    "seeAll": "查看全部",
+    "noAccounts": "還沒有帳戶。請在帳戶頁面新增。",
+    "noRecent": "還沒有任何紀錄。請在交易頁面新增第一筆。",
+    "monthEmpty": "本月還沒有紀錄。"
+  },
+  "settings": {
+    "title": "設定",
+    "description": "你的個人資料、通知和登入。管理員還可設定家庭資料的存放位置。",
+    "saved": "已儲存。",
+    "save": "儲存",
+    "saving": "正在儲存…",
+    "profile": {
+      "title": "個人資料",
+      "description": "你的名字、時間和金額的顯示方式。",
+      "displayName": "名字",
+      "timezone": "時區",
+      "useDevice": "使用此裝置的時區",
+      "language": "語言",
+      "languageHint": "尚未翻譯的文字會以英文顯示。",
+      "numberFormat": "金額",
+      "dateNote": "日期一律顯示為 dd/MM/yyyy。"
+    },
+    "alerts": {
+      "title": "通知",
+      "description": "Prime 可以傳給你的內容。推播通知需要在手機上安裝應用程式。",
+      "email": "電子郵件地址",
+      "emailHint": "用於重設密碼，開啟後也用於通知郵件。",
+      "receiveEmail": "郵件通知",
+      "receiveEmailHint": "每日摘要也以電子郵件寄送。需要電子郵件地址。",
+      "receivePush": "每日摘要",
+      "receivePushHint": "每天早上一則推播，列出到期帳單和提醒。",
+      "instantPush": "新紀錄",
+      "instantPushHint": "其他成員新增交易時傳送簡短通知。",
+      "todoPush": "待辦更新",
+      "todoPushHint": "待辦指派給你或完成時。",
+      "emailTaken": "另一個帳號已經使用這個電子郵件。",
+      "emailNeeded": "新增電子郵件地址才能收到郵件通知。"
+    },
+    "security": {
+      "title": "登入與安全性",
+      "description": "變更密碼會讓你在其他所有裝置上登出。",
+      "current": "目前密碼",
+      "next": "新密碼",
+      "nextHint": "至少 8 個字元。",
+      "confirm": "再次輸入新密碼",
+      "change": "變更密碼",
+      "changing": "正在變更…",
+      "changed": "密碼已變更，其他裝置已登出。",
+      "wrongCurrent": "目前密碼錯誤。",
+      "mismatch": "兩次輸入的新密碼不一致。",
+      "tooShort": "請至少使用 8 個字元。",
+      "otherDevices": "在不再使用的地方仍處於登入狀態？",
+      "signOutOthers": "登出其他裝置",
+      "signingOut": "正在登出…",
+      "signedOut": "其他裝置已登出。"
+    },
+    "sheets": {
+      "title": "試算表",
+      "description": "Prime 讀寫家庭資料的位置。",
+      "share": "將每個試算表以編輯者身分共用給此服務帳戶：",
+      "main": "主要試算表",
+      "mainHint": "貼上連結或 ID。存放不按年份拆分的分頁，例如帳戶和分類。",
+      "years": "年度試算表",
+      "yearsHint": "選填。按年份拆分的交易和日誌，每個區間一個試算表。目前這一個請將「結束年份」留空。",
+      "label": "名稱",
+      "from": "起始年份",
+      "to": "結束年份",
+      "link": "連結或 ID",
+      "add": "新增年度試算表",
+      "remove": "移除",
+      "none": "沒有年度試算表，所有資料都在主要試算表中。",
+      "notSet": "尚未設定試算表，因此讀取家庭資料的頁面無法載入。",
+      "problems": {
+        "EMPTY": "請設定主要試算表或至少一個年度試算表。",
+        "YEARS_REVERSED": "「結束年份」早於「起始年份」。",
+        "YEARS_OVERLAP": "年份與另一列重疊。",
+        "OPEN_NOT_LAST": "只有最後一列可以將「結束年份」留空。",
+        "DUPLICATE_ID": "同一個試算表用了兩次。",
+        "INVALID": "請檢查連結和年份。"
+      },
+      "blocked": "無法開啟：",
+      "checking": "正在檢查存取權…",
+      "open": "在 Google 試算表中開啟"
+    },
+    "email": {
+      "title": "郵件寄件者",
+      "description": "Prime 寄送郵件所用的 Gmail 帳號。它的應用程式密碼只存在伺服器設定中，不在這裡。",
+      "enabled": "寄送郵件",
+      "enabledHint": "關閉後不寄送任何郵件，包括重設密碼郵件。",
+      "address": "寄件地址",
+      "name": "寄件者名稱",
+      "addressNeeded": "新增寄件地址才能開啟郵件。"
+    },
+    "data": {
+      "title": "資料",
+      "description": "Supabase 免費方案沒有自動備份。請不時下載一份副本。",
+      "download": "下載資料（JSON）",
+      "downloadHint": "不含密碼的使用者、設定、提醒、解鎖申請和日誌。試算表資料保留在 Google 試算表中。",
+      "jobs": "排程工作",
+      "job": {
+        "MIDNIGHT": "午夜工作",
+        "LUNCH": "午間工作"
+      },
+      "never": "尚未執行。",
+      "status": {
+        "RUNNING": "執行中",
+        "SUCCESS": "成功",
+        "FAILED": "失敗"
+      },
+      "ranAt": "上次執行"
+    },
+    "categories": {
+      "title": "分類",
+      "description": "每筆交易的用途。描述中的關鍵字會建議分類。"
+    },
+    "analyticsAccounts": {
+      "title": "分析帳戶",
+      "description": "為交易加上標籤的活動和專案，例如一趟旅行或一次裝修。"
+    },
+    "developer": {
+      "title": "開發者工具",
+      "description": "用於執行 Prime：除錯模式、伺服器錯誤和排程工作。只有開發者能看到此頁面。",
+      "debug": "除錯模式",
+      "debugHint": "在每個頁面顯示除錯列，在表單中顯示列 ID。只有你看得到。",
+      "debugOn": "除錯模式已開啟",
+      "debugOff": "除錯模式已關閉",
+      "logs": "伺服器錯誤",
+      "logsHint": "最新 100 筆。使用者只看到「發生了一些問題」。",
+      "logsEmpty": "沒有記錄的伺服器錯誤。",
+      "clearLogs": "清除日誌",
+      "logColumns": {
+        "time": "時間",
+        "context": "位置",
+        "message": "錯誤"
+      },
+      "bar": {
+        "label": "除錯",
+        "user": "使用者",
+        "role": "角色",
+        "session": "工作階段版本",
+        "timezone": "時區",
+        "sheets": "試算表",
+        "rendered": "轉譯時間"
+      }
+    },
+    "members": {
+      "title": "成員",
+      "description": "可以登入 Prime 的人，以及他們的角色和預設人員。"
+    },
+    "install": {
+      "title": "在手機上安裝 Prime",
+      "description": "Prime 可以像應用程式一樣從主畫面開啟，全螢幕顯示，沒有瀏覽器列。",
+      "install": "安裝",
+      "notNow": "以後再說",
+      "open": "安裝 Prime",
+      "iosStep1": "點一下 Safari 底部的分享。",
+      "iosStep2": "點一下加入主畫面，然後點一下新增。",
+      "androidMenu": "開啟瀏覽器選單，點一下安裝應用程式或新增至主畫面。"
+    },
+    "device": {
+      "title": "此裝置上的版面",
+      "description": "自動：手機和平板使用有分頁列和底部面板的手機版面，電腦使用桌面版面。選擇其中一個，可在此裝置上固定使用。",
+      "auto": "自動",
+      "phone": "手機",
+      "desktop": "電腦",
+      "saved": "版面已變更"
+    }
+  },
+  "designDraft": {
+    "title": "設計草稿",
+    "description": "Figma 草稿，僅供參考：數字為虛構，不會儲存任何內容。",
+    "back": "返回 Prime"
+  },
+  "errors": {
+    "UNAUTHENTICATED": "請重新登入。",
+    "FORBIDDEN": "你沒有權限執行此動作。",
+    "VALIDATION": "請檢查標示的欄位。",
+    "NOT_FOUND": "此項目已不存在。",
+    "CONFLICT": "此項目已被其他人變更，請再試一次。",
+    "LINKED": "這筆紀錄屬於一份日誌，將改為開啟該日誌。",
+    "RATE_MISSING": "這種貨幣還沒有儲存匯率。",
+    "LOCKED": "此帳號已被鎖定。",
+    "STORAGE": "儲存或載入時發生了一些問題，請再試一次。",
+    "SHEETS_ACCESS": "Prime 無法開啟其中一個試算表。請以編輯者身分共用給服務帳戶。"
+  },
+  "states": {
+    "loading": "正在載入此頁面",
+    "errorTitle": "此頁面無法載入",
+    "errorBody": "請檢查網路連線後再試一次。如果一直發生，請告訴管理員。",
+    "retry": "再試一次",
+    "notFoundTitle": "找不到頁面",
+    "notFoundBody": "此頁面不存在或已被移除。",
+    "home": "前往儀表板",
+    "offline": "你目前離線。開啟過的頁面仍會顯示，恢復連線後即可儲存。"
+  },
+  "notFound": {
+    "title": "找不到頁面",
+    "description": "你要找的頁面不存在。",
+    "home": "前往儀表板"
+  },
+  "common": {
+    "add": "新增",
+    "edit": "編輯",
+    "save": "儲存",
+    "saving": "正在儲存…",
+    "cancel": "取消",
+    "delete": "刪除",
+    "deleting": "正在刪除…",
+    "close": "關閉",
+    "none": "無",
+    "all": "全部",
+    "loadMore": "載入更多",
+    "loading": "正在載入…",
+    "deactivate": "停用",
+    "activate": "啟用",
+    "inactive": "已停用",
+    "showInactive": "顯示已停用",
+    "saved": "已儲存",
+    "deleted": "已刪除",
+    "optional": "選填",
+    "retry": "再試一次",
+    "calculatorHint": "可以輸入算式，例如 12.500+7.500。",
+    "calculatorInvalid": "這不是數字或算式。",
+    "calculator": {
+      "open": "開啟計算機",
+      "title": "計算機",
+      "clear": "清除",
+      "backspace": "刪除最後一個字元",
+      "divide": "除",
+      "times": "乘",
+      "minus": "減",
+      "plus": "加",
+      "decimal": "小數點",
+      "thousand": "三個零",
+      "use": "使用結果"
+    }
+  },
+  "transactionTypes": {
+    "EXPENSE": "支出",
+    "INCOME": "收入",
+    "TRANSFER_IN": "轉入",
+    "TRANSFER_OUT": "轉出",
+    "OFFICE_INCOME": "公司收入",
+    "OFFICE_EXPENSE": "公司支出"
+  },
+  "accountTypes": {
+    "CASH": "現金",
+    "BANK": "銀行",
+    "EWALLET": "電子錢包",
+    "CREDIT_CARD": "信用卡",
+    "SAVINGS": "儲蓄"
+  },
+  "categories": {
+    "add": "新增分類",
+    "edit": "編輯分類",
+    "empty": "還沒有分類。請新增第一個。",
+    "name": "名稱",
+    "type": "類型",
+    "typeHint": "決定紀錄是增加還是減少帳戶餘額。分類建立後不能變更。",
+    "inReports": "計入報表",
+    "inReportsHint": "期初餘額、轉帳和公司款項請關閉。",
+    "inWealth": "計入財富",
+    "inWealthHint": "只有不屬於家庭的公司款項才關閉。",
+    "keywords": "關鍵字",
+    "keywordsHint": "以逗號分隔。描述中包含某個關鍵字時，會建議此分類。",
+    "keywordsLabel": "關鍵字：",
+    "fixed": "固定",
+    "fixedHint": "Prime 依賴此分類，因此名稱和類型不能變更。",
+    "inactiveHint": "新紀錄中不再顯示，舊紀錄保持不變。",
+    "errors": {
+      "taken": "已有同名分類。",
+      "fixed": "此分類是固定的。",
+      "keywordTaken": "「{keyword}」已指向 {category}。"
+    }
+  },
+  "analyticsAccounts": {
+    "add": "新增分析帳戶",
+    "edit": "編輯分析帳戶",
+    "empty": "還沒有分析帳戶。為想追蹤的活動或專案新增一個。",
+    "name": "名稱",
+    "budget": "預算（IDR）",
+    "start": "開始",
+    "end": "結束",
+    "remarks": "備註",
+    "spent": "已花費 {spent}",
+    "spentOf": "已花費 {spent}，預算 {budget}",
+    "period": "{start} 至 {end}",
+    "openEnded": "自 {start} 起",
+    "errors": {
+      "taken": "已有同名分析帳戶。",
+      "order": "結束日期早於開始日期。"
+    }
+  },
+  "accounts": {
+    "title": "帳戶",
+    "description": "每個帳戶及其餘額，由交易加總而來。",
+    "add": "新增帳戶",
+    "edit": "編輯帳戶",
+    "empty": "還沒有帳戶。請新增第一個。",
+    "name": "名稱",
+    "currency": "貨幣",
+    "currencyHint": "帳戶有交易後不能變更。",
+    "type": "類型",
+    "person": "擁有人",
+    "personHint": "選填。用於報表的人員篩選。",
+    "creditLimit": "信用額度",
+    "statementDay": "結帳日",
+    "dueDay": "繳款日",
+    "dayHint": "每月的第幾天，1 到 31。",
+    "target": "目標",
+    "remarks": "備註",
+    "openingBalance": "期初餘額",
+    "openingBalanceHint": "今天帳戶裡的錢。儲存為一筆期初餘額紀錄。已有欠款的信用卡請填負數。",
+    "openingDate": "期初日期",
+    "balance": "餘額",
+    "total": "IDR 合計",
+    "totalHint": "以今日匯率計算的啟用帳戶。",
+    "noRate": "沒有 {currency} 匯率",
+    "limitLeft": "剩餘額度 {amount}",
+    "targetLeft": "距目標還差 {amount}",
+    "targetReached": "已達成目標",
+    "goal": "目標",
+    "limitUsed": "已用額度",
+    "typeTotal": "{type}合計",
+    "entries": "{count} 筆紀錄",
+    "inactiveHint": "表單中不再顯示，紀錄保留。",
+    "transactions": "此帳戶的交易",
+    "back": "所有帳戶",
+    "errors": {
+      "taken": "已有同名帳戶。",
+      "hasRows": "此帳戶已有交易，貨幣不能變更。",
+      "category": "缺少期初餘額分類。請在 設定 > 分類 中新增。"
+    },
+    "view": {
+      "label": "帳戶顯示方式",
+      "cards": "卡片",
+      "list": "清單"
+    },
+    "brand": "卡片顏色",
+    "brandHint": "銀行或錢包。「依名稱比對」會根據 BCA、Mandiri 等字樣選擇。",
+    "brandAuto": "依名稱比對",
+    "network": "發卡組織",
+    "color": "自訂顏色",
+    "colorHint": "選填。Prime 會為淺色和深色模式調整顏色，讓文字清楚易讀。",
+    "colorAuto": "使用品牌顏色",
+    "preview": "卡片預覽"
+  },
+  "transactions": {
+    "title": "交易",
+    "description": "描述",
+    "add": "新增交易",
+    "edit": "編輯交易",
+    "modes": {
+      "EXPENSE": "支出",
+      "INCOME": "收入",
+      "TRANSFER": "轉帳",
+      "OFFICE": "公司"
+    },
+    "date": "日期",
+    "account": "帳戶",
+    "category": "分類",
+    "amount": "金額",
+    "person": "人員",
+    "analytics": "分析帳戶",
+    "suggested": "建議：",
+    "mostUsed": "常用：",
+    "addLine": "新增一列",
+    "removeLine": "移除此列",
+    "split": "拆分",
+    "splitHint": "一次購買分攤到多個分類或帳戶支付。",
+    "line": "第 {n} 列",
+    "splitTotal": "合計 {amount}",
+    "from": "轉出帳戶",
+    "to": "轉入帳戶",
+    "amountOut": "轉出金額",
+    "amountIn": "轉入金額",
+    "impliedRate": "換算匯率 {rate}",
+    "currentRate": "目前匯率 {rate}",
+    "transferOf": "轉帳",
+    "splitOf": "拆分，{count} 列",
+    "legs": "顯示 {count} 筆相關紀錄",
+    "hideLegs": "隱藏相關紀錄",
+    "linkedLog": "由加油或保養日誌產生，請在那裡修改。",
+    "legEdit": "這是轉帳或拆分中的一筆紀錄，其他紀錄保持不變。",
+    "confirmDelete": "刪除這筆紀錄？",
+    "confirmDeleteGroup": "刪除全部 {count} 筆相關紀錄？",
+    "confirmDeleteHint": "此動作無法復原。",
+    "empty": "還沒有交易。請新增第一筆。",
+    "emptyFiltered": "沒有符合這些篩選條件的交易。",
+    "clearFilters": "清除篩選",
+    "filters": {
+      "search": "搜尋描述",
+      "period": "月份",
+      "allTime": "全部時間",
+      "account": "帳戶",
+      "category": "分類",
+      "person": "人員",
+      "minAmount": "最低金額",
+      "maxAmount": "最高金額",
+      "anyAccount": "任何帳戶",
+      "anyCategory": "任何分類",
+      "anyPerson": "任何人",
+      "open": "篩選",
+      "done": "顯示紀錄"
+    },
+    "density": {
+      "label": "列距",
+      "comfortable": "寬鬆",
+      "compact": "緊密"
+    },
+    "today": "今天",
+    "yesterday": "昨天",
+    "columns": {
+      "date": "日期",
+      "category": "分類",
+      "description": "描述",
+      "account": "帳戶",
+      "person": "人員",
+      "amount": "金額",
+      "select": "選取",
+      "actions": "動作"
+    },
+    "errors": {
+      "missing": "請選擇仍在啟用的項目。",
+      "transfer": "轉帳分類在轉帳分頁中使用。",
+      "notTransfer": "請選擇轉帳分類。",
+      "keepType": "轉帳紀錄保持轉帳類型。",
+      "same": "請選擇兩個不同的帳戶。",
+      "sameAmount": "兩個帳戶貨幣相同，金額必須一致。",
+      "date": "請輸入有效日期。",
+      "amount": "請輸入大於零的金額。"
+    },
+    "saved": "交易已儲存",
+    "deleted": "交易已刪除",
+    "select": {
+      "row": "選取這筆紀錄",
+      "all": "選取顯示的所有紀錄"
+    },
+    "selected": "已選取 {count} 筆",
+    "deleteSelected": "刪除所選",
+    "clearSelection": "取消選取",
+    "confirmDeleteMany": "刪除所選的 {count} 筆紀錄？",
+    "confirmDeleteManyHint": "轉帳和拆分會連同所有相關紀錄一起刪除。此動作無法復原。",
+    "deletedMany": "已刪除 {count} 筆紀錄",
+    "skippedMany": "由加油或保養日誌產生的 {count} 筆保持不變。",
+    "actions": {
+      "menu": "此紀錄的動作",
+      "details": "開啟詳細資料",
+      "duplicate": "複製",
+      "delete": "刪除",
+      "showLegs": "顯示相關紀錄",
+      "hideLegs": "隱藏相關紀錄"
+    },
+    "groupBy": {
+      "label": "分組方式",
+      "date": "日期",
+      "person": "人員",
+      "account": "帳戶"
+    }
+  },
+  "members": {
+    "add": "新增成員",
+    "edit": "編輯成員",
+    "you": "你",
+    "username": "使用者名稱",
+    "usernameHint": "3 到 32 個字元：a 到 z、0 到 9、句點、連字號或底線。之後不能變更。",
+    "displayName": "名字",
+    "role": "角色",
+    "person": "預設人員",
+    "personHint": "在其紀錄中預先選取。成員必須填寫。",
+    "email": "電子郵件",
+    "emailHint": "選填。用於重設密碼和通知。",
+    "receiveEmail": "寄送郵件通知",
+    "password": "初始密碼",
+    "passwordHint": "至少 8 個字元。請當面交給對方；對方可以在設定中變更。",
+    "roleHints": {
+      "DEVELOPER": "管理員能做的一切，再加上開發者工具。",
+      "ADMIN": "管理成員、試算表和郵件。",
+      "MEMBER": "記錄和查看家庭資料。"
+    },
+    "locked": "已鎖定",
+    "unlockRequested": "已申請解鎖",
+    "lastLogin": "上次登入 {time}",
+    "neverSignedIn": "從未登入",
+    "failedAttempts": "登入失敗 {count} 次",
+    "lock": "鎖定",
+    "unlock": "解鎖",
+    "endSessions": "在所有裝置上登出",
+    "endSessionsDone": "已在所有裝置上登出",
+    "newPassword": "新密碼",
+    "setPassword": "設定密碼",
+    "passwordSet": "密碼已變更，對方已在所有裝置上登出。",
+    "security": "存取",
+    "errors": {
+      "taken": "此使用者名稱已被使用。",
+      "emailTaken": "另一個帳號使用了這個電子郵件。",
+      "self": "你不能變更自己的角色或鎖定自己。",
+      "lastManager": "至少保留一位未鎖定的管理員或開發者。",
+      "required": "請為成員選擇一位人員。",
+      "short": "請至少使用 8 個字元。",
+      "username": "請使用 3 到 32 個字元：a 到 z、0 到 9、句點、連字號或底線。",
+      "noEmail": "此成員沒有電子郵件地址。"
+    },
+    "sendReset": "寄送重設郵件",
+    "resetSent": "重設連結已寄出。只能使用一次，60 分鐘內有效。"
+  }
+}
