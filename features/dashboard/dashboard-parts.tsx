@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { signOf } from "@/lib/domain";
 import { localizePath } from "@/lib/i18n/config";
 import { getColorByString } from "@/lib/utils/color";
-import type { AccountWithBalance } from "@/features/accounts";
+import { cardLines, type AccountWithBalance } from "@/features/accounts";
 import { dayLabel, toneOf } from "@/features/transactions";
 import type { DashboardData, RecentEntry } from "./dashboard.data";
 
@@ -149,7 +149,7 @@ export function AccountStrip({ data }: { data: DashboardData }) {
               format={data.format}
               label={messages.accounts.balance}
               typeLabel={messages.accountTypes[account.type]}
-              detail={account.person ? messages.people[account.person] : null}
+              {...cardLines(account, messages, data.format, null)}
             />
           </Link>
         </li>

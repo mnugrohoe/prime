@@ -258,6 +258,7 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
               { appId: "s4", name: "Cash Istri", type: "CASH", logo: "", currency: "IDR", balance: 249000 },
               { appId: "s5", name: "Tabungan Rumah", type: "SAVINGS", logo: "", color: "#8b5cf6", currency: "IDR", balance: 14147389 },
               { appId: "s6", name: "Dompet Liburan", type: "EWALLET", logo: "", color: "#f59e0b", currency: "IDR", balance: 750000 },
+              { appId: "s7", name: "CIMB USD", type: "BANK", logo: "cimb", currency: "USD", balance: 152 },
             ] as const
           ).map((account) => (
             <AccountCard
@@ -266,6 +267,15 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
               format="id"
               label={text.accounts.balance}
               typeLabel={text.accountTypes[account.type]}
+              // the extras the accounts feature adds (features/accounts/account-card-lines.ts)
+              converted={account.appId === "s7" ? "Rp 2.791.982" : null}
+              progress={
+                account.appId === "s2"
+                  ? { label: text.accounts.limitUsed, ratio: 0.023, percent: "2,3%" }
+                  : account.appId === "s5"
+                    ? { label: "Renov Rumah", ratio: 0.447, percent: "44,7%" }
+                    : null
+              }
             />
           ))}
         </Specimen>
