@@ -19,6 +19,8 @@ export interface Account {
   remarks: string;
   /** Card brand and network: "", "<brand>" or "<brand>/<network>" (lib/account-brands.ts). */
   logo: string;
+  /** The owner's card color, `#rrggbb`, or "" for the brand's. */
+  color: string;
   active: boolean;
 }
 

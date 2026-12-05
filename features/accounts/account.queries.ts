@@ -22,6 +22,7 @@ export const listAccounts = cache(async (): Promise<Account[]> => {
     target: row.target ?? null,
     remarks: row.remarks ?? "",
     logo: row.logo ?? "",
+    color: row.color ?? "",
     active: row.active,
   }));
 });

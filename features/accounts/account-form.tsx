@@ -8,7 +8,8 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
-import { accountBrandIds, accountBrands, formatLogo, parseLogo, type AccountBrandId } from "@/lib/account-brands";
+import { accountBrandIds, accountBrands, cardLook, formatLogo, parseLogo, type AccountBrandId } from "@/lib/account-brands";
+import { AccountCard } from "@/components/account-card";
 import { cardNetworkIds, cardNetworks, type CardNetwork } from "@/lib/card-networks";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import type { ActionResult } from "@/lib/action-result";
@@ -99,6 +100,7 @@ function AccountForm({
   const [remarks, setRemarks] = useState(account?.remarks ?? "");
   const [brand, setBrand] = useState<AccountBrandId | null>(parseLogo(account?.logo).brand);
   const [network, setNetwork] = useState<CardNetwork | null>(parseLogo(account?.logo).network);
+  const [color, setColor] = useState(account?.color ?? "");
   const [openingBalance, setOpeningBalance] = useState<number | null>(null);
   const [openingDate, setOpeningDate] = useState(today);
   const [result, setResult] = useState<ActionResult<unknown> | null>(null);
@@ -136,6 +138,7 @@ function AccountForm({
         target,
         remarks,
         logo: formatLogo(brand, network),
+        color,
         openingBalance: account ? null : openingBalance,
         openingDate: account ? null : openingDate,
       }),
@@ -265,6 +268,43 @@ function AccountForm({
               />
             </Field>
           )}
+        </div>
+
+        <Field id="acc-color" label={t.color} hint={t.colorHint}>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* the native picker; the card never shows this color raw, it is tuned per theme */}
+            <input
+              id="acc-color"
+              type="color"
+              value={color || cardLook({ name, type, logo: formatLogo(brand, null) }).source}
+              onChange={(e) => setColor(e.target.value)}
+              aria-describedby="acc-color-hint"
+              className="h-11 w-16 cursor-pointer rounded-lg border bg-background p-1 md:h-9"
+            />
+            <Button type="button" variant="outline" disabled={!color} onClick={() => setColor("")}>
+              {t.colorAuto}
+            </Button>
+          </div>
+        </Field>
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium">{t.preview}</span>
+          <AccountCard
+            className="max-w-80"
+            account={{
+              appId: account?.appId ?? "new",
+              name: name || t.name,
+              type,
+              logo: formatLogo(brand, network),
+              color,
+              currency,
+              // the edit page passes the account with its balance; a new one shows its opening balance
+              balance: account ? ((account as Account & { balance?: number }).balance ?? 0) : (openingBalance ?? 0),
+            }}
+            format={format}
+            label={t.balance}
+            typeLabel={types[type]}
+            detail={person ? people[person] : null}
+          />
         </div>
 
         <Field id="acc-remarks" label={t.remarks}>

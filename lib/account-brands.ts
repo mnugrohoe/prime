@@ -1,3 +1,4 @@
+import { tuneCardColor, isHexColor, type TunedCard } from "./card-color";
 import { cardNetworkIds, type CardNetwork } from "./card-networks";
 
 // Account card brands (owner request 2026-12-05, DESIGN.md §9 "Account cards"): each card takes its
@@ -46,15 +47,13 @@ export const accountBrandIds = Object.keys(accountBrands) as AccountBrandId[];
 /** Cards without a brand: cash in Prime's teal, anything else in slate. */
 export const plainCardColors = { cash: "#0B6B6E", other: "#475569" } as const;
 
-/** Brands whose color is light enough to need dark text. */
-const darkInk: ReadonlySet<AccountBrandId> = new Set(["jago"]);
-
 export interface CardLook {
   brand: AccountBrandId | null;
   network: CardNetwork | null;
-  color: string;
-  /** "light" text (white) or "dark" text (deep teal). */
-  ink: "light" | "dark";
+  /** The color the card starts from: the owner's pick, the brand's, or teal or slate. */
+  source: string;
+  /** What is drawn, per theme: never the source as it is (lib/card-color.ts). */
+  tuned: { light: TunedCard; dark: TunedCard };
 }
 
 /** Reads the `logo` column: "", "<brand>" or "<brand>/<network>". Unknown parts are ignored. */
@@ -78,10 +77,20 @@ export function brandFromName(name: string): AccountBrandId | null {
   return accountBrandIds.find((id) => accountBrands[id].match.some((w) => words.has(w))) ?? null;
 }
 
-/** What a card looks like: the chosen brand, else the one in the name, else cash teal or slate. */
-export function cardLook(account: { name: string; type: string; logo: string }): CardLook {
+/**
+ * What a card looks like. The color starts from the owner's pick, else the chosen brand, else the
+ * brand in the name, else cash teal or slate, and is then tuned for each theme.
+ */
+export function cardLook(account: { name: string; type: string; logo: string; color?: string }): CardLook {
   const picked = parseLogo(account.logo);
   const brand = picked.brand ?? brandFromName(account.name);
-  const color = brand ? accountBrands[brand].color : account.type === "CASH" ? plainCardColors.cash : plainCardColors.other;
-  return { brand, network: picked.network, color, ink: brand && darkInk.has(brand) ? "dark" : "light" };
+  const source =
+    account.color && isHexColor(account.color)
+      ? account.color
+      : brand
+        ? accountBrands[brand].color
+        : account.type === "CASH"
+          ? plainCardColors.cash
+          : plainCardColors.other;
+  return { brand, network: picked.network, source, tuned: tuneCardColor(source) };
 }

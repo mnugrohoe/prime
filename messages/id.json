@@ -441,7 +441,11 @@
     "brand": "Warna kartu",
     "brandHint": "Bank atau dompet digital. Ikuti nama memilihnya dari kata seperti BCA atau Mandiri.",
     "brandAuto": "Ikuti nama",
-    "network": "Jaringan kartu"
+    "network": "Jaringan kartu",
+    "color": "Warna sendiri",
+    "colorHint": "Opsional. Prime menyesuaikannya untuk mode terang dan gelap agar teks tetap terbaca.",
+    "colorAuto": "Pakai warna brand",
+    "preview": "Pratinjau kartu"
   },
   "transactions": {
     "title": "Transaksi",

@@ -255,6 +255,8 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
               { appId: "s2", name: "Mandiri CC", type: "CREDIT_CARD", logo: "/mastercard", currency: "IDR", balance: -348936 },
               { appId: "s3", name: "Jago", type: "BANK", logo: "", currency: "IDR", balance: 2681773 },
               { appId: "s4", name: "Cash Istri", type: "CASH", logo: "", currency: "IDR", balance: 249000 },
+              { appId: "s5", name: "Tabungan Rumah", type: "SAVINGS", logo: "", color: "#8b5cf6", currency: "IDR", balance: 14147389 },
+              { appId: "s6", name: "Dompet Liburan", type: "EWALLET", logo: "", color: "#f59e0b", currency: "IDR", balance: 750000 },
             ] as const
           ).map((account) => (
             <AccountCard

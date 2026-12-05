@@ -91,7 +91,8 @@ The two legs share one new UUID v7 in `group_id` 🟡. `readable_id` can change 
 | due_day | integer | | | 1 to 31, only `CREDIT_CARD` |
 | target | number | | | only `SAVINGS` (goal or emergency fund) |
 | remaining | number | | F | limit or target minus balance |
-| logo | text | | | icon key or emoji |
+| logo | text | | | card brand and network: empty (match the name), `<brand>` or `<brand>/<network>`, ids in `lib/account-brands.ts` and `lib/card-networks.ts` (2026-12-05) |
+| color | text | | | the owner's card color `#rrggbb`, empty for the brand's; tuned per theme before use, never drawn raw (2026-12-05). Added with `pnpm sheets:setup --yes` |
 | remarks | text | | | |
 | active | boolean | yes | | default TRUE |
 

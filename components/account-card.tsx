@@ -15,6 +15,8 @@ export interface AccountCardData {
   name: string;
   type: string;
   logo: string;
+  /** The owner's color, or "" (lib/account-brands.ts picks). */
+  color?: string;
   currency: Currency;
   balance: number;
 }
@@ -70,10 +72,18 @@ export function AccountCard({
     <div
       className={cn(
         "relative isolate flex aspect-[1.586] w-full flex-col justify-between overflow-hidden rounded-2xl p-4 sm:p-5",
-        look.ink === "dark" ? "text-[#062c30]" : "text-white",
+        // tuned per theme, never the raw color (lib/card-color.ts)
+        "bg-(--card-bg) text-(--card-ink) dark:bg-(--card-bg-dark) dark:text-(--card-ink-dark)",
         className,
       )}
-      style={{ backgroundColor: look.color }}
+      style={
+        {
+          "--card-bg": look.tuned.light.bg,
+          "--card-ink": look.tuned.light.ink,
+          "--card-bg-dark": look.tuned.dark.bg,
+          "--card-ink-dark": look.tuned.dark.ink,
+        } as React.CSSProperties
+      }
     >
       <svg aria-hidden viewBox="0 0 340 214" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 -z-10 size-full">
         {shapes[pick(account.appId)]}
