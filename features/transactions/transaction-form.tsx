@@ -30,12 +30,13 @@ import {
 import { groupShape, type Transaction } from "./transaction.rules";
 import type { Lookups } from "./transaction.view";
 import type { TransactionsText } from "./transaction-list-parts";
+import { effectiveTransfer, TransferFields, type FeeLine, type MoneyLine } from "./transfer-fields";
 
 // The transaction form in a sheet (R1.6, R1.7, docs/02-DESIGN.md §3.7). The type comes from the category;
-// the tabs only narrow which categories are offered. Transfer writes two legs, Split several lines,
-// each sharing one group_id. A transfer or split is edited as a whole (editGroup, owner 2026-12-05):
-// the transfer form with both accounts and amounts, or the split with every line. A group of another
-// shape (groupShape) is edited one row at a time. Deleting removes the whole group.
+// the tabs only narrow which categories are offered. Transfer writes one row per source, destination
+// and fee (transfer-fields.tsx), Split several lines, each sharing one group_id. A transfer or split is
+// edited as a whole (editGroup, owner 2026-12-05). A group of another shape (groupShape) is edited one
+// row at a time. Deleting removes the whole group.
 
 export type FormTarget =
   | { kind: "new"; accountAppId: string | null; /** The tab to open on; Expense when left out. */ mode?: EntryMode }
@@ -116,6 +117,14 @@ function TransactionForm({
   const groupKind = group ? groupShape(group.map(typeOfLeg), false) : null;
   const outLeg = group?.find((leg) => typeOfLeg(leg) === "TRANSFER_OUT") ?? null;
   const inLeg = group?.find((leg) => typeOfLeg(leg) === "TRANSFER_IN") ?? null;
+  // a leg whose text differs from the transfer's (the out row's) keeps it; the same text follows the transfer's
+  const asLine = (leg: Transaction, key: number): MoneyLine => ({
+    key,
+    appId: leg.appId,
+    accountAppId: leg.accountAppId,
+    amount: leg.amount,
+    description: leg.description === outLeg?.description ? "" : leg.description,
+  });
   /** A split whose lines all carry one text shows it once, above the lines. */
   const sharedText = group && group.every((leg) => leg.description === group[0]!.description) ? group[0]!.description : null;
   /** Where the fields start from: the row edited, the row duplicated, or the group's first (out) row. */
@@ -160,8 +169,28 @@ function TransactionForm({
         }))
       : [],
   );
-  const [toAccountAppId, setToAccountAppId] = useState<string | null>(inLeg?.accountAppId ?? null);
-  const [amountIn, setAmountIn] = useState<number | null>(inLeg?.amount ?? null);
+  const isTransferGroup = groupKind === "transfer" && group !== null;
+  const [fromLines, setFromLines] = useState<MoneyLine[]>(
+    isTransferGroup
+      ? group.filter((leg) => typeOfLeg(leg) === "TRANSFER_OUT").map((leg, i) => asLine(leg, i + 1))
+      : [{ key: 1, accountAppId: source?.accountAppId ?? firstAccount, amount: source?.amount ?? null }],
+  );
+  const [toLines, setToLines] = useState<MoneyLine[]>(
+    isTransferGroup
+      ? group.filter((leg) => typeOfLeg(leg) === "TRANSFER_IN").map((leg, i) => asLine(leg, i + 101))
+      : [{ key: 101, accountAppId: null, amount: null }],
+  );
+  const [fees, setFees] = useState<FeeLine[]>(
+    isTransferGroup
+      ? group
+          .filter((leg) => !isTransfer(typeOfLeg(leg) ?? "EXPENSE"))
+          .map((leg, i) => ({
+            ...asLine(leg, i + 201),
+            categoryAppId: leg.categoryAppId,
+            description: leg.description === outLeg?.description ? "" : leg.description,
+          }))
+      : [],
+  );
   const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState<ActionResult<unknown> | null>(null);
   const [pending, startTransition] = useTransition();
@@ -176,8 +205,11 @@ function TransactionForm({
   const suggestion = suggestCategory(description, lookups.categories, modeTypes);
   const often = mostUsed(lookups.categories, lookups.useCount, modeTypes);
   const currency: Currency = (accountAppId && accountById.get(accountAppId)?.currency) || "IDR";
-  const toCurrency: Currency = (toAccountAppId && accountById.get(toAccountAppId)?.currency) || currency;
-  const twoCurrencies = mode === "TRANSFER" && !editing && toAccountAppId !== null && toCurrency !== currency;
+  const currencyOf = (id: string | null) => (id ? accountById.get(id)?.currency : undefined);
+  /** Categories a transfer fee may take: active expenses, and the ones its fees already have. */
+  const feeCategories = lookups.categories.filter(
+    (c) => c.type === "EXPENSE" && (c.active || groupCategories.has(c.appId)),
+  );
 
   function pickCategory(id: string | null) {
     setCategoryAppId(id);
@@ -198,7 +230,12 @@ function TransactionForm({
       setCategoryAppId(null);
       setCategoryTouched(false);
     }
-    if (next === "TRANSFER") setSplit(false);
+    if (next === "TRANSFER") {
+      setSplit(false);
+      setFromLines((lines) =>
+        lines.length === 1 && lines[0]!.appId === undefined ? [{ ...lines[0]!, accountAppId, amount: amount ?? lines[0]!.amount }] : lines,
+      );
+    }
   }
 
   function startSplit() {
@@ -218,6 +255,9 @@ function TransactionForm({
     const reasons = fields[field];
     if (!reasons?.length) return undefined;
     if (field === "amountIn" && reasons.includes("same")) return t.errors.sameAmount;
+    if (field === "to" && reasons.includes("unbalanced")) return t.errors.unbalanced;
+    if (field === "to" && reasons.includes("currencies")) return t.errors.currencies;
+    if (field === "to" && reasons.includes("tooMany")) return t.errors.tooMany;
     if (field === "toAccountAppId" && reasons.includes("same")) return t.errors.same;
     const known = reasons.find((r): r is keyof typeof t.errors => r in t.errors);
     if (known) return t.errors[known];
@@ -233,6 +273,22 @@ function TransactionForm({
     onDone(saved.data.appIds);
   }
 
+  /** The transfer's lines as sent: the worked-out side filled in, blanks as "" and 0 for the schema to name. */
+  function transferPayload() {
+    const { from, to } = effectiveTransfer(fromLines, toLines, currencyOf);
+    const send = (line: MoneyLine) => ({
+      appId: line.appId,
+      accountAppId: line.accountAppId ?? "",
+      amount: line.amount ?? 0,
+      description: line.description ?? "",
+    });
+    return {
+      from: from.map(send),
+      to: to.map(send),
+      fees: fees.map((fee) => ({ ...send(fee), categoryAppId: fee.categoryAppId ?? "" })),
+    };
+  }
+
   function submit(event: React.FormEvent) {
     event.preventDefault();
     const base = { date, person, description };
@@ -241,12 +297,9 @@ function TransactionForm({
         return finish(
           await updateTransfer(outLeg.groupId ?? "", {
             ...base,
-            fromAccountAppId: accountAppId ?? "",
-            toAccountAppId: toAccountAppId ?? "",
+            ...transferPayload(),
             outCategoryAppId: outLeg.categoryAppId,
             inCategoryAppId: inLeg.categoryAppId,
-            amountOut: amount ?? 0,
-            amountIn: twoCurrencies ? (amountIn ?? 0) : (amount ?? 0),
           }),
           t.saved,
         );
@@ -290,12 +343,9 @@ function TransactionForm({
         return finish(
           await createTransfer({
             ...base,
-            fromAccountAppId: accountAppId ?? "",
-            toAccountAppId: toAccountAppId ?? "",
+            ...transferPayload(),
             outCategoryAppId: outCategory ?? "",
             inCategoryAppId: inCategory ?? "",
-            amountOut: amount ?? 0,
-            amountIn: twoCurrencies ? (amountIn ?? 0) : (amount ?? 0),
           }),
           t.saved,
         );
@@ -426,60 +476,20 @@ function TransactionForm({
         </div>
 
         {mode === "TRANSFER" && !editing ? (
-          <>
-            <div className="grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-4">
-              <Field id="tx-from" label={t.from} error={errorFor("fromAccountAppId") ?? errorFor("accountAppId")}>
-                <ChoiceSelect<string | null>
-                  id="tx-from"
-                  value={accountAppId}
-                  onValueChange={setAccountAppId}
-                  placeholder={t.account}
-                  choices={accountChoices}
-                />
-              </Field>
-              <Field id="tx-amount" label={twoCurrencies ? t.amountOut : t.amount} error={errorFor("amountOut")}>
-                <AmountInput
-                  id="tx-amount"
-                  value={amount}
-                  onValueChange={setAmount}
-                  currency={currency}
-                  format={lookups.format}
-                  invalidText={common.calculatorInvalid}
-                  resultText={common.calculatorResult}
-                  calculator={common.calculator}
-                  className="w-36"
-                  {...describedBy("tx-amount", errorFor("amountOut"))}
-                />
-              </Field>
-              <Field id="tx-to" label={t.to} error={errorFor("toAccountAppId")}>
-                <ChoiceSelect<string | null>
-                  id="tx-to"
-                  value={toAccountAppId}
-                  onValueChange={setToAccountAppId}
-                  placeholder={t.account}
-                  choices={accountChoices.filter((a) => a.value !== accountAppId)}
-                  {...describedBy("tx-to", errorFor("toAccountAppId"))}
-                />
-              </Field>
-              {twoCurrencies && (
-                <Field id="tx-amount-in" label={t.amountIn} error={errorFor("amountIn")}>
-                  <AmountInput
-                    id="tx-amount-in"
-                    value={amountIn}
-                    onValueChange={setAmountIn}
-                    currency={toCurrency}
-                    format={lookups.format}
-                    invalidText={common.calculatorInvalid}
-                    resultText={common.calculatorResult}
-                    calculator={common.calculator}
-                    className="w-36"
-                    {...describedBy("tx-amount-in", errorFor("amountIn"))}
-                  />
-                </Field>
-              )}
-            </div>
-            {twoCurrencies && <RateHint from={currency} to={toCurrency} out={amount} into={amountIn} lookups={lookups} t={t} />}
-          </>
+          <TransferFields
+            from={fromLines}
+            to={toLines}
+            fees={fees}
+            setFrom={setFromLines}
+            setTo={setToLines}
+            setFees={setFees}
+            accountChoices={accountChoices}
+            feeCategories={feeCategories}
+            currencyOf={currencyOf}
+            errorFor={errorFor}
+            lookups={lookups}
+            text={text}
+          />
         ) : split ? (
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-2 text-sm font-medium">{t.split}</legend>
@@ -728,32 +738,3 @@ function CategoryChips({
     </div>
   );
 }
-
-/** "Implied rate 16.200 (current rate 16.180)" for a transfer between IDR and another currency. */
-function RateHint({
-  from,
-  to,
-  out,
-  into,
-  lookups,
-  t,
-}: {
-  from: Currency;
-  to: Currency;
-  out: number | null;
-  into: number | null;
-  lookups: Lookups;
-  t: TransactionsText["t"];
-}) {
-  if (!out || !into || (from !== "IDR" && to !== "IDR")) return null;
-  const foreign = from === "IDR" ? to : from;
-  const implied = from === "IDR" ? out / into : into / out;
-  const current = lookups.rates[foreign];
-  return (
-    <p className="text-xs text-muted-foreground tabular-nums">
-      {t.impliedRate.replace("{rate}", formatMoney(implied, "IDR", lookups.format))}
-      {current ? ` (${t.currentRate.replace("{rate}", formatMoney(current, "IDR", lookups.format))})` : ""}
-    </p>
-  );
-}
-

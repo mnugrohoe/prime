@@ -5,7 +5,7 @@ import type { MoneyTone } from "@/components/money";
 import type { Account } from "@/features/accounts/client";
 import type { Category } from "@/features/categories/client";
 import type { TransactionPage } from "./transaction.queries";
-import type { Transaction } from "./transaction.rules";
+import { transferRoleOf, type Transaction } from "./transaction.rules";
 import type { TransactionFilter } from "./transaction.schema";
 
 // What the list and the form need on the client, and the pure helpers that shape it. No server code.
@@ -163,12 +163,19 @@ export function toListRows(
     }
     if (seen.has(row.groupId!)) continue;
     seen.add(row.groupId!);
-    const transfer = legs.every((leg) => isTransfer(typeOf(leg.categoryAppId) ?? "EXPENSE"));
+    // a transfer: at least one out and one in row, any others its fees (groupShape, owner 2026-12-05)
+    const roles = legs.map((leg) => transferRoleOf(typeOf(leg.categoryAppId)));
+    const transfer = roles.includes("out") && roles.includes("in") && !roles.includes(null);
     const subRows = legs.map((leg) => single(leg, "leg"));
     let amount: ListRow["amount"];
     if (transfer) {
-      const out = subRows.find((leg) => typeOf(leg.entry.categoryAppId) === "TRANSFER_OUT") ?? subRows[0];
-      amount = out.amount;
+      // the money that left: the sum of the out rows when they share a currency, else the first one's
+      const outs = subRows.filter((leg) => typeOf(leg.entry.categoryAppId) === "TRANSFER_OUT");
+      const currencies = new Set(outs.map((leg) => leg.amount!.currency));
+      amount =
+        currencies.size === 1
+          ? { value: outs.reduce((sum, leg) => sum + leg.amount!.value, 0), currency: outs[0]!.amount!.currency }
+          : outs[0]!.amount;
     } else {
       const currencies = new Set(subRows.map((leg) => leg.amount!.currency));
       amount =

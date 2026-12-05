@@ -1,5 +1,5 @@
 import { toCalendarDate } from "@/lib/dates";
-import { isTransfer, signOf, type Person, type TransactionType } from "@/lib/domain";
+import { isTransfer, signOf, type Currency, type Person, type TransactionType } from "@/lib/domain";
 import { modeOf } from "@/features/categories/category.rules";
 import type { SplitInput, TransactionFilter, TransactionInput, TransferInput } from "./transaction.schema";
 
@@ -81,21 +81,84 @@ export function fromRead(row: TransactionRead): Transaction {
   };
 }
 
-/** The two legs of a transfer, sharing one group_id: out of one account, into the other (10: 3.2 #5, #6). */
-export function transferLegs(input: TransferInput, groupId: string): [TransactionWrite, TransactionWrite] {
+/** What a row does in a transfer: money leaving, money arriving, or a fee paid for it (an expense). */
+export type TransferRole = "out" | "in" | "fee";
+
+/** One row of a transfer to write, with its role and, when the transfer is edited, the row it already is. */
+export interface TransferLeg {
+  role: TransferRole;
+  appId?: string;
+  write: TransactionWrite;
+}
+
+/**
+ * The rows of a transfer, sharing one group_id (10: 3.2 #5, #6; owner 2026-12-05): one Transfer Out row
+ * per source, one Transfer In row per destination, one expense row per fee. A line without text of its
+ * own takes the transfer's.
+ */
+export function transferLegs(input: TransferInput, groupId: string): TransferLeg[] {
   const common = {
     date: toCalendarDate(input.date),
     person: input.person,
-    description: blank(input.description),
     recurring_app_id: null,
     debt_app_id: null,
     analytics_account_app_id: null,
     group_id: groupId,
   };
+  const text = blank(input.description);
+  const side = (role: "out" | "in", category: string) => (line: TransferInput["from"][number]): TransferLeg => ({
+    role,
+    appId: line.appId,
+    write: {
+      ...common,
+      description: blank(line.description) ?? text,
+      account_app_id: line.accountAppId,
+      category_app_id: category,
+      amount: line.amount,
+    },
+  });
   return [
-    { ...common, account_app_id: input.fromAccountAppId, category_app_id: input.outCategoryAppId, amount: input.amountOut },
-    { ...common, account_app_id: input.toAccountAppId, category_app_id: input.inCategoryAppId, amount: input.amountIn },
+    ...input.from.map(side("out", input.outCategoryAppId)),
+    ...input.to.map(side("in", input.inCategoryAppId)),
+    ...input.fees.map((fee): TransferLeg => ({
+      role: "fee",
+      appId: fee.appId,
+      write: {
+        ...common,
+        description: blank(fee.description) ?? text,
+        account_app_id: fee.accountAppId,
+        category_app_id: fee.categoryAppId,
+        amount: fee.amount,
+      },
+    })),
   ];
+}
+
+const cents = (n: number) => Math.round(n * 100);
+
+/**
+ * Whether the money that leaves equals the money that arrives (owner 2026-12-05). In one currency the
+ * sums of the out and in rows must match; fees are paid on top and never count. Two currencies are
+ * only allowed one source to one destination, where both real amounts stand (the rate is implied).
+ * Null when fine, else the reason.
+ */
+export function transferBalance(
+  legs: { role: TransferRole; amount: number; currency: Currency | undefined }[],
+): "unbalanced" | "currencies" | null {
+  const outs = legs.filter((leg) => leg.role === "out");
+  const ins = legs.filter((leg) => leg.role === "in");
+  const currencies = new Set([...outs, ...ins].map((leg) => leg.currency));
+  if (currencies.size > 1) return outs.length === 1 && ins.length === 1 ? null : "currencies";
+  const total = (list: typeof legs) => list.reduce((sum, leg) => sum + cents(leg.amount), 0);
+  return total(outs) === total(ins) ? null : "unbalanced";
+}
+
+/** The role of a row in a transfer group by its category type; null when it cannot be part of one. */
+export function transferRoleOf(type: TransactionType | undefined): TransferRole | null {
+  if (type === "TRANSFER_OUT") return "out";
+  if (type === "TRANSFER_IN") return "in";
+  if (type === "EXPENSE") return "fee";
+  return null;
 }
 
 /** The lines of a split purchase, sharing one group_id (10: 3.2 #7). A line without text takes the purchase's. */
@@ -115,16 +178,20 @@ export function splitLines(input: SplitInput, groupId: string): TransactionWrite
 }
 
 /**
- * How a group (rows sharing a group_id) is edited as one (owner, 2026-12-05): a "transfer" is
- * exactly one Transfer Out and one Transfer In row, a "split" is 2 to 20 rows of one entry mode
- * (all expenses, all income or all office). Anything else, or a group made by a log, is null and
- * its rows are edited one by one. `types` are the rows' category types (undefined when unknown).
+ * How a group (rows sharing a group_id) is edited as one (owner, 2026-12-05): a "transfer" has at least
+ * one Transfer Out and one Transfer In row, and any other rows are expenses (fees paid for it); one
+ * source may go to several destinations, or several to one. A "split" is 2 to 20 rows of one entry mode
+ * (all expenses, all income or all office). Anything else, or a group made by a log, is null and its
+ * rows are edited one by one. `types` are the rows' category types (undefined when unknown).
+ * Whether a transfer's amounts balance is checked on save (transferBalance), not here.
  */
 export function groupShape(types: (TransactionType | undefined)[], linkedToLog: boolean): "transfer" | "split" | null {
   if (linkedToLog || types.length < 2 || types.length > 20 || types.some((t) => t === undefined)) return null;
   const known = types as TransactionType[];
-  if (known.length === 2 && known.includes("TRANSFER_OUT") && known.includes("TRANSFER_IN")) return "transfer";
-  if (known.some(isTransfer)) return null;
+  if (known.some(isTransfer)) {
+    const roles = known.map(transferRoleOf);
+    return roles.includes("out") && roles.includes("in") && !roles.includes(null) ? "transfer" : null;
+  }
   const mode = modeOf(known[0]!);
   return known.every((t) => modeOf(t) === mode) ? "split" : null;
 }

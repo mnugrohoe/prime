@@ -257,3 +257,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-05: The suggested and often-used category chips in the transaction form become small badges (owner).
 - 2026-12-05: Transactions on a computer: the title and toolbar stay put and only the table scrolls, its headings fixed (owner).
 - 2026-12-05: The transaction lists scroll without end: the next 50 rows load by themselves and only the rows on screen are drawn, on the phone and the computer (owner). New dependency: @tanstack/react-virtual.
+- 2026-12-05: Transfers can go from one account to several (or several to one), with fees in the same group; rows entered apart can be linked into one transfer or split from the list, and unlinked (owner).

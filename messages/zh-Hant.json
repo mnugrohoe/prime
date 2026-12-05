@@ -551,7 +551,7 @@
     "hideLegs": "隱藏相關紀錄",
     "linkedLog": "由加油或保養日誌產生，請在那裡修改。",
     "legEdit": "這是轉帳或拆分中的一筆紀錄，其他紀錄保持不變。",
-    "groupEditTransfer": "修改整筆轉帳：兩個帳戶和兩個金額。",
+    "groupEditTransfer": "修改整筆轉帳：每個帳戶、金額和手續費。",
     "groupEditSplit": "修改這次拆分的每一行。移除的行會被刪除。",
     "confirmDelete": "刪除這筆紀錄？",
     "confirmDeleteGroup": "刪除全部 {count} 筆相關紀錄？",
@@ -599,7 +599,10 @@
       "same": "請選擇兩個不同的帳戶。",
       "sameAmount": "兩個帳戶貨幣相同，金額必須一致。",
       "date": "請輸入有效日期。",
-      "amount": "請輸入大於零的金額。"
+      "amount": "請輸入大於零的金額。",
+      "unbalanced": "轉出與轉入的合計金額必須相同。",
+      "currencies": "兩種貨幣之間，轉帳只能從一個帳戶到一個帳戶。",
+      "tooMany": "一筆轉帳最多 20 筆記錄。"
     },
     "saved": "交易已儲存",
     "deleted": "交易已刪除",
@@ -620,13 +623,32 @@
       "duplicate": "複製",
       "delete": "刪除",
       "showLegs": "顯示相關紀錄",
-      "hideLegs": "隱藏相關紀錄"
+      "hideLegs": "隱藏相關紀錄",
+      "unlink": "取消合併"
     },
     "groupBy": {
       "label": "分組方式",
       "date": "日期",
       "person": "人員",
       "account": "帳戶"
+    },
+    "addSource": "新增轉出帳戶",
+    "addDestination": "新增轉入帳戶",
+    "fees": "手續費",
+    "feesHint": "在轉帳金額之外支付，記為同一組中的支出。",
+    "fee": "手續費 {n}",
+    "addFee": "新增手續費",
+    "transferTotals": "轉出 {out} · 轉入 {in}",
+    "linkSelected": "合併為一筆",
+    "linkedTransfer": "已合併為一筆轉帳",
+    "linkedSplit": "已合併為一筆拆分",
+    "unlinked": "已取消合併",
+    "linkErrors": {
+      "grouped": "其中有記錄已經合併過。",
+      "dates": "要合併的記錄必須是同一天。",
+      "shape": "這些記錄無法組成一筆轉帳或拆分。",
+      "unbalanced": "轉出與轉入金額不相等。",
+      "currencies": "兩種貨幣之間，只能合併一個帳戶和一個帳戶。"
     }
   },
   "members": {

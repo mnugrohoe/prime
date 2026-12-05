@@ -551,7 +551,7 @@
     "hideLegs": "隐藏关联记录",
     "linkedLog": "由加油或保养日志生成，请在那里修改。",
     "legEdit": "这是转账或拆分中的一条记录，其他记录保持不变。",
-    "groupEditTransfer": "修改整笔转账：两个账户和两个金额。",
+    "groupEditTransfer": "修改整笔转账：每个账户、金额和手续费。",
     "groupEditSplit": "修改这次拆分的每一行。移除的行会被删除。",
     "confirmDelete": "删除这条记录？",
     "confirmDeleteGroup": "删除全部 {count} 条关联记录？",
@@ -599,7 +599,10 @@
       "same": "请选择两个不同的账户。",
       "sameAmount": "两个账户货币相同，金额必须一致。",
       "date": "请输入有效日期。",
-      "amount": "请输入大于零的金额。"
+      "amount": "请输入大于零的金额。",
+      "unbalanced": "转出与转入的合计金额必须相同。",
+      "currencies": "两种货币之间，转账只能从一个账户到一个账户。",
+      "tooMany": "一笔转账最多 20 条记录。"
     },
     "saved": "交易已保存",
     "deleted": "交易已删除",
@@ -620,13 +623,32 @@
       "duplicate": "复制",
       "delete": "删除",
       "showLegs": "显示关联记录",
-      "hideLegs": "隐藏关联记录"
+      "hideLegs": "隐藏关联记录",
+      "unlink": "取消合并"
     },
     "groupBy": {
       "label": "分组方式",
       "date": "日期",
       "person": "人员",
       "account": "账户"
+    },
+    "addSource": "添加转出账户",
+    "addDestination": "添加转入账户",
+    "fees": "手续费",
+    "feesHint": "在转账金额之外支付，记为同一组中的支出。",
+    "fee": "手续费 {n}",
+    "addFee": "添加手续费",
+    "transferTotals": "转出 {out} · 转入 {in}",
+    "linkSelected": "合并为一笔",
+    "linkedTransfer": "已合并为一笔转账",
+    "linkedSplit": "已合并为一笔拆分",
+    "unlinked": "已取消合并",
+    "linkErrors": {
+      "grouped": "其中有记录已经合并过。",
+      "dates": "要合并的记录必须是同一天。",
+      "shape": "这些记录无法组成一笔转账或拆分。",
+      "unbalanced": "转出与转入金额不相等。",
+      "currencies": "两种货币之间，只能合并一个账户和一个账户。"
     }
   },
   "members": {

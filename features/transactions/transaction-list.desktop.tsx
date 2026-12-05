@@ -15,7 +15,9 @@ import {
   ArrowLeftRightIcon,
   ChevronRightIcon,
   CopyIcon,
+  Link2Icon,
   ListTreeIcon,
+  Unlink2Icon,
   MoreHorizontalIcon,
   PencilIcon,
   PlusIcon,
@@ -258,6 +260,11 @@ export function TransactionListDesktop({
                 <DropdownMenuItem onClick={() => tableRow.toggleExpanded()}>
                   <ListTreeIcon /> {tableRow.getIsExpanded() ? t.actions.hideLegs : t.actions.showLegs}
                 </DropdownMenuItem>
+                {!row.legs.some((leg) => leg.sourceType != null) && (
+                  <DropdownMenuItem disabled={list.linking} onClick={() => list.unlinkLegs(row.legs)}>
+                    <Unlink2Icon /> {t.actions.unlink}
+                  </DropdownMenuItem>
+                )}
               </>
             ) : (
               <DropdownMenuItem onClick={() => openRow(tableRow)}>
@@ -379,6 +386,12 @@ export function TransactionListDesktop({
           <span role="status" className="font-medium">
             {t.selected.replace("{count}", String(selectedRows.length))}
           </span>
+          {/* rows entered one by one that make one transfer or split (owner 2026-12-05) */}
+          {list.canLink(selectedRows) && (
+            <Button variant="outline" size="sm" disabled={list.linking} onClick={() => list.linkAsOne(selectedRows)}>
+              <Link2Icon /> {t.linkSelected}
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"

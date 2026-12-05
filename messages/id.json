@@ -559,7 +559,7 @@
     "hideLegs": "Sembunyikan catatan terkait",
     "linkedLog": "Dibuat oleh log BBM atau perawatan. Ubah di sana.",
     "legEdit": "Ini satu catatan dari transfer atau pecahan. Catatan lainnya tidak berubah.",
-    "groupEditTransfer": "Mengubah seluruh transfer: kedua akun dan kedua jumlah.",
+    "groupEditTransfer": "Mengubah seluruh transfer: setiap rekening, jumlah, dan biaya.",
     "groupEditSplit": "Mengubah semua baris pecahan ini. Baris yang kamu hapus ikut terhapus.",
     "confirmDelete": "Hapus catatan ini?",
     "confirmDeleteGroup": "Hapus semua {count} catatan terkait?",
@@ -607,7 +607,10 @@
       "same": "Pilih dua rekening yang berbeda.",
       "sameAmount": "Kedua rekening memakai mata uang yang sama, jadi nominalnya harus sama.",
       "date": "Isi tanggal yang benar.",
-      "amount": "Isi nominal di atas nol."
+      "amount": "Isi nominal di atas nol.",
+      "unbalanced": "Jumlah yang keluar dan yang masuk harus sama.",
+      "currencies": "Untuk dua mata uang, transfer hanya dari satu rekening ke satu rekening.",
+      "tooMany": "Satu transfer paling banyak 20 entri."
     },
     "saved": "Transaksi tersimpan",
     "deleted": "Transaksi terhapus",
@@ -628,13 +631,32 @@
       "duplicate": "Duplikat",
       "delete": "Hapus",
       "showLegs": "Tampilkan catatan terkait",
-      "hideLegs": "Sembunyikan catatan terkait"
+      "hideLegs": "Sembunyikan catatan terkait",
+      "unlink": "Pisahkan entri"
     },
     "groupBy": {
       "label": "Kelompokkan",
       "date": "Tanggal",
       "person": "Orang",
       "account": "Rekening"
+    },
+    "addSource": "Tambah sumber",
+    "addDestination": "Tambah tujuan",
+    "fees": "Biaya",
+    "feesHint": "Dibayar di luar jumlah transfer, sebagai pengeluaran dalam grup yang sama.",
+    "fee": "Biaya {n}",
+    "addFee": "Tambah biaya",
+    "transferTotals": "Keluar {out} · Masuk {in}",
+    "linkSelected": "Gabungkan jadi satu",
+    "linkedTransfer": "Digabung jadi satu transfer",
+    "linkedSplit": "Digabung jadi satu split",
+    "unlinked": "Entri dipisahkan",
+    "linkErrors": {
+      "grouped": "Salah satu entri ini sudah tergabung.",
+      "dates": "Entri yang digabung harus bertanggal sama.",
+      "shape": "Entri ini tidak membentuk satu transfer atau split.",
+      "unbalanced": "Jumlah keluar dan masuk tidak sama.",
+      "currencies": "Untuk dua mata uang, gabungkan satu rekening ke satu rekening."
     }
   },
   "members": {

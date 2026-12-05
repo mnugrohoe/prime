@@ -37,20 +37,42 @@ export type TransactionInput = z.infer<typeof transactionInputSchema>;
 /** What a form sends: the date may still be text (`yyyy-MM-dd`). */
 export type TransactionValues = z.input<typeof transactionInputSchema>;
 
-/** A transfer between two accounts (10: 3.2 #5, #6). Two currencies: both real amounts are entered. */
+/**
+ * One account and amount on a side of a transfer. `appId`: the row it already is, when editing.
+ * `description`: the row's own text, kept when it differs from the transfer's (empty: the transfer's).
+ */
+const transferLine = z.object({
+  appId: appIdSchema.optional(),
+  accountAppId: appIdSchema,
+  amount: amountSchema,
+  description: z.string().trim().max(200).default(""),
+});
+
+/**
+ * A transfer (10: 3.2 #5, #6; owner 2026-12-05): money leaves one or more accounts (`from`) and arrives
+ * in one or more (`to`), with optional fees paid for it (expense rows). In one currency the two sides
+ * add up to the same amount; two currencies go one to one with both real amounts (checked on save,
+ * against the accounts' currencies). At most 20 rows in all, like a split.
+ */
 export const transferInputSchema = z
   .object({
     date: day,
     person: z.enum(persons),
-    fromAccountAppId: appIdSchema,
-    toAccountAppId: appIdSchema,
     outCategoryAppId: appIdSchema,
     inCategoryAppId: appIdSchema,
-    amountOut: amountSchema,
-    amountIn: amountSchema,
+    from: z.array(transferLine).min(1).max(10),
+    to: z.array(transferLine).min(1).max(10),
+    fees: z
+      .array(transferLine.extend({ categoryAppId: appIdSchema }))
+      .max(5)
+      .default([]),
     description: z.string().trim().max(200).default(""),
   })
-  .refine((t) => t.fromAccountAppId !== t.toAccountAppId, { path: ["toAccountAppId"], message: "same" });
+  .refine((t) => t.from.length + t.to.length + t.fees.length <= 20, { path: ["to"], message: "tooMany" })
+  .refine((t) => !t.to.some((into) => t.from.some((out) => out.accountAppId === into.accountAppId)), {
+    path: ["toAccountAppId"],
+    message: "same",
+  });
 
 export type TransferInput = z.infer<typeof transferInputSchema>;
 export type TransferValues = z.input<typeof transferInputSchema>;

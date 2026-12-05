@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
-import { persons } from "@/lib/domain";
-import { deleteTransactions, fetchTransactions } from "./transaction.actions";
+import { persons, type TransactionType } from "@/lib/domain";
+import { deleteTransactions, fetchTransactions, linkRows, unlinkGroup } from "./transaction.actions";
 import { groupShape, type Transaction } from "./transaction.rules";
 import {
   dayLabel,
@@ -60,6 +60,7 @@ export function useTransactionList({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [toDelete, setToDelete] = useState<{ items: { appId: string; date: Date }[]; message: string } | null>(null);
   const [deleting, startDeleting] = useTransition();
+  const [linking, startLinking] = useTransition();
 
   useEffect(() => {
     const group = localStorage.getItem(GROUP_KEY);
@@ -199,9 +200,12 @@ export function useTransactionList({
   /** "From → To" for a transfer, else the account's name. */
   function accountLine(row: ListRow): string {
     if (row.kind === "group" && row.tone === "transfer") {
-      const out = row.legs.find((leg) => typeOf(leg.categoryAppId) === "TRANSFER_OUT") ?? row.legs[0];
-      const into = row.legs.find((leg) => leg !== out) ?? row.legs[1];
-      return `${accountById.get(out.accountAppId)?.name ?? "?"} → ${accountById.get(into.accountAppId)?.name ?? "?"}`;
+      // "Mandiri → CIMB, Mandiri CC": every source, then every destination (each account once)
+      const names = (type: TransactionType) =>
+        [...new Set(row.legs.filter((leg) => typeOf(leg.categoryAppId) === type).map((leg) => leg.accountAppId))]
+          .map((id) => accountById.get(id)?.name ?? "?")
+          .join(", ");
+      return `${names("TRANSFER_OUT")} → ${names("TRANSFER_IN")}`;
     }
     return accountById.get(row.entry.accountAppId)?.name ?? "?";
   }
@@ -284,6 +288,55 @@ export function useTransactionList({
     });
   }
 
+  /**
+   * Whether the picked rows can become one transfer or split (owner 2026-12-05): plain rows, and at
+   * most one transfer or split they join (a fee found later), 2 to 20 rows in all, of one date, none
+   * made by a log, whose types make a group (groupShape). The server also checks a transfer balances.
+   */
+  function canLink(rows: ListRow[]): boolean {
+    if (rows.length < 2) return false;
+    if (rows.filter((row) => row.kind === "group").length > 1) return false;
+    if (rows.some((row) => row.kind === "single" && row.entry.groupId)) return false;
+    const legs = rows.flatMap((row) => row.legs);
+    if (legs.length > 20 || legs.some((leg) => leg.sourceType != null)) return false;
+    if (new Set(legs.map((leg) => leg.date.toISOString().slice(0, 10))).size > 1) return false;
+    return groupShape(legs.map((leg) => typeOf(leg.categoryAppId)), false) !== null;
+  }
+
+  /** The reason a link or unlink failed, in the list's words. */
+  function linkError(result: { error: { code: string; details?: { fields?: Record<string, string[]> } } }): string {
+    const reason = result.error.details?.fields?.group?.[0] ?? result.error.details?.fields?.to?.[0];
+    const known = reason && reason in t.linkErrors ? t.linkErrors[reason as keyof typeof t.linkErrors] : null;
+    return known ?? text.errors[result.error.code as keyof typeof text.errors] ?? text.errors.STORAGE;
+  }
+
+  function linkAsOne(rows: ListRow[]) {
+    startLinking(async () => {
+      const result = await linkRows(rows.map((row) => ({ appId: row.entry.appId, date: row.entry.date })));
+      if (!result.ok) {
+        toast.add({ title: linkError(result), type: "error" });
+        return;
+      }
+      toast.add({ title: result.data.shape === "transfer" ? t.linkedTransfer : t.linkedSplit, type: "success" });
+      setSelected(new Set());
+      saved(result.data.appIds);
+    });
+  }
+
+  function unlinkLegs(legs: Transaction[]) {
+    const groupId = legs[0]?.groupId;
+    if (!groupId) return;
+    startLinking(async () => {
+      const result = await unlinkGroup(groupId);
+      if (!result.ok) {
+        toast.add({ title: linkError(result), type: "error" });
+        return;
+      }
+      toast.add({ title: t.unlinked, type: "success" });
+      saved(result.data.appIds);
+    });
+  }
+
   // the period is not a narrowing filter: clearing keeps it, and an empty list under it is plain empty
   const narrowing = [
     filter.accountAppId !== (lockedAccountAppId ?? null),
@@ -332,6 +385,10 @@ export function useTransactionList({
     accountLine,
     titleOf,
     secondLineOf,
+    canLink,
+    linkAsOne,
+    unlinkLegs,
+    linking,
     filterCount,
     isFiltered,
     clearFilters,

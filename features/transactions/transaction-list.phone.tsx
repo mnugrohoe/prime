@@ -11,6 +11,7 @@ import {
   SlidersHorizontalIcon,
   PencilIcon,
   SplitIcon,
+  Unlink2Icon,
   Trash2Icon,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -173,6 +174,9 @@ export function TransactionListPhone({
                 onOpen={() => (row.kind === "group" ? toggle(row.id) : list.openEntry(row, 1))}
                 onCopy={() => list.setTarget({ kind: "copy", entry: row.entry })}
                 onDetails={row.kind === "group" && list.canEditGroup(row.legs) ? () => list.openGroup(row.legs) : undefined}
+                onUnlink={
+                  row.kind === "group" && !row.legs.some((leg) => leg.sourceType != null) ? () => list.unlinkLegs(row.legs) : undefined
+                }
                 onDelete={() => list.askDelete([{ row, legCount: row.legs.length }])}
                 list={list}
                 lookups={lookups}
@@ -250,6 +254,7 @@ function PhoneRow({
   onOpen,
   onCopy,
   onDetails,
+  onUnlink,
   onDelete,
   list,
   lookups,
@@ -266,6 +271,8 @@ function PhoneRow({
   onCopy?: () => void;
   /** A transfer or split: open it whole in the form (a tap on the row shows its entries). */
   onDetails?: () => void;
+  /** A group: its entries stand alone again. */
+  onUnlink?: () => void;
   onDelete: () => void;
   list: ReturnType<typeof useTransactionList>;
   lookups: Lookups;
@@ -325,6 +332,14 @@ function PhoneRow({
             <>
               <DropdownMenuItem onClick={onDetails}>
                 <PencilIcon /> {t.actions.details}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
+          {onUnlink && (
+            <>
+              <DropdownMenuItem disabled={list.linking} onClick={onUnlink}>
+                <Unlink2Icon /> {t.actions.unlink}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>

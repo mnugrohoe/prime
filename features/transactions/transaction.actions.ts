@@ -15,8 +15,11 @@ import {
   isLinkedToLog,
   splitLines,
   toWrite,
+  transferBalance,
   transferLegs,
+  transferRoleOf,
   type TransactionRead,
+  type TransferRole,
   type TransactionWrite,
 } from "./transaction.rules";
 import {
@@ -60,7 +63,7 @@ const linkFailed = (field: LinkField, reason: string) =>
  */
 async function linksProblem(
   rows: TransactionWrite[],
-  kind: "single" | "transfer" | { keepType: TransactionType },
+  kind: "single" | { transfer: TransferRole[] } | { keepType: TransactionType },
   beforeRows?: TransactionRead | TransactionRead[],
 ): Promise<ActionResult<never> | null> {
   const earlier = beforeRows === undefined ? [] : Array.isArray(beforeRows) ? beforeRows : [beforeRows];
@@ -78,11 +81,11 @@ async function linksProblem(
     if (!category || (!category.active && !before.category_app_id.has(category.appId)))
       return linkFailed("categoryAppId", "missing");
     if (kind === "single" && isTransfer(category.type)) return linkFailed("categoryAppId", "transfer");
-    if (kind === "transfer" && category.type !== (index === 0 ? "TRANSFER_OUT" : "TRANSFER_IN"))
-      return linkFailed("categoryAppId", "notTransfer");
-    if (typeof kind === "object" && isTransfer(kind.keepType) && category.type !== kind.keepType)
+    if (typeof kind === "object" && "transfer" in kind && transferRoleOf(category.type) !== kind.transfer[index])
+      return linkFailed("categoryAppId", kind.transfer[index] === "fee" ? "transfer" : "notTransfer");
+    if (typeof kind === "object" && "keepType" in kind && isTransfer(kind.keepType) && category.type !== kind.keepType)
       return linkFailed("categoryAppId", "keepType");
-    if (typeof kind === "object" && !isTransfer(kind.keepType) && isTransfer(category.type))
+    if (typeof kind === "object" && "keepType" in kind && !isTransfer(kind.keepType) && isTransfer(category.type))
       return linkFailed("categoryAppId", "transfer");
     const account = accounts.find((a) => a.appId === row.account_app_id);
     if (!account || (!account.active && !before.account_app_id.has(account.appId)))
@@ -90,11 +93,13 @@ async function linksProblem(
     if (row.analytics_account_app_id && !analytics.some((a) => a.appId === row.analytics_account_app_id))
       return linkFailed("analyticsAccountAppId", "missing");
   }
-  // one currency: the same amount leaves and arrives (docs/02-DESIGN.md §3.7)
-  if (kind === "transfer") {
+  // one currency: what leaves equals what arrives; two currencies go one to one (docs/02-DESIGN.md §3.7)
+  if (typeof kind === "object" && "transfer" in kind) {
     const currencyOf = (id: string) => accounts.find((a) => a.appId === id)?.currency;
-    if (currencyOf(rows[0].account_app_id) === currencyOf(rows[1].account_app_id) && rows[0].amount !== rows[1].amount)
-      return fail("VALIDATION", "Same currency, two amounts", { fields: { amountIn: ["same"] } });
+    const reason = transferBalance(
+      rows.map((row, index) => ({ role: kind.transfer[index]!, amount: row.amount, currency: currencyOf(row.account_app_id) })),
+    );
+    if (reason) return fail("VALIDATION", "Transfer does not balance", { fields: { to: [reason] } });
   }
   return null;
 }
@@ -113,7 +118,7 @@ async function createRows(rows: TransactionWrite[], context: string): Promise<Ac
 /** linksProblem, with a Sheets failure turned into a STORAGE result. */
 async function safeLinksProblem(
   rows: TransactionWrite[],
-  kind: "single" | "transfer",
+  kind: "single" | { transfer: TransferRole[] },
 ): Promise<ActionResult<never> | null> {
   try {
     return await linksProblem(rows, kind);
@@ -135,7 +140,11 @@ export async function createTransfer(input: TransferValues): Promise<ActionResul
   const parsed = transferInputSchema.safeParse(input);
   if (!parsed.success) return validationFailed(parsed.error);
   const legs = transferLegs(parsed.data, newAppId());
-  return (await safeLinksProblem(legs, "transfer")) ?? createRows(legs, "transactions.createTransfer");
+  const writes = legs.map((leg) => leg.write);
+  return (
+    (await safeLinksProblem(writes, { transfer: legs.map((leg) => leg.role) })) ??
+    createRows(writes, "transactions.createTransfer")
+  );
 }
 
 export async function createSplit(input: SplitValues): Promise<ActionResult<Saved>> {
@@ -196,10 +205,38 @@ async function editableGroup(
   return { rows };
 }
 
+/** The bill, debt and analytics links a row keeps when its group is edited as one. */
+const keptLinks = (row: TransactionRead) => ({
+  recurring_app_id: row.recurring_app_id,
+  debt_app_id: row.debt_app_id,
+  analytics_account_app_id: row.analytics_account_app_id,
+});
+
 /**
- * Changes a whole transfer in one go (owner, 2026-12-05): both accounts, both amounts, the date, the
- * person and the text. The two rows keep their app_id and group_id, and any bill, debt or analytics
- * link they had. A new date moves them to the year spreadsheet of that date.
+ * Writes a group edited as one: a write naming one of its rows changes that row, a write naming none
+ * is added to the group, and a row no write names anymore is deleted.
+ */
+async function rewriteGroup(rows: TransactionRead[], writes: { appId?: string; write: TransactionWrite }[]) {
+  const model = await transactionModel();
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const kept = new Set<string>();
+  for (const { appId, write } of writes) {
+    const row = appId ? byId.get(appId) : undefined;
+    if (!row) continue;
+    await model.updateById(row.id, write, row.date);
+    kept.add(row.id);
+  }
+  const added = writes.filter((w) => !(w.appId && byId.has(w.appId))).map((w) => w.write);
+  const created = added.length ? await model.createMany(added) : [];
+  for (const row of rows) if (!kept.has(row.id)) await model.deleteById(row.id, row.date);
+  return [...kept, ...created.map((row) => row.id)];
+}
+
+/**
+ * Changes a whole transfer in one go (owner, 2026-12-05): its sources, destinations and fees, the
+ * date, the person and the text. Rows keep their app_id, group_id and any bill, debt or analytics
+ * link; a line added becomes a new row of the group, a line removed deletes its row. A new date moves
+ * the rows to the year spreadsheet of that date.
  */
 export async function updateTransfer(groupId: string, input: TransferValues): Promise<ActionResult<Saved>> {
   await requireSession();
@@ -208,26 +245,20 @@ export async function updateTransfer(groupId: string, input: TransferValues): Pr
   try {
     const found = await editableGroup(groupId, "transfer");
     if (!("rows" in found)) return found;
-    const types = new Map((await listCategories()).map((c) => [c.appId, c.type]));
-    const out = found.rows.find((row) => types.get(row.category_app_id) === "TRANSFER_OUT")!;
-    const into = found.rows.find((row) => types.get(row.category_app_id) === "TRANSFER_IN")!;
-    const keep = (row: TransactionRead) => ({
-      recurring_app_id: row.recurring_app_id,
-      debt_app_id: row.debt_app_id,
-      analytics_account_app_id: row.analytics_account_app_id,
+    const byId = new Map(found.rows.map((row) => [row.id, row]));
+    const legs = transferLegs(parsed.data, groupId).map((leg) => {
+      const row = leg.appId ? byId.get(leg.appId) : undefined;
+      return { ...leg, write: row ? { ...leg.write, ...keptLinks(row) } : leg.write };
     });
-    const [outLeg, inLeg] = transferLegs(parsed.data, groupId);
-    const legs: TransactionWrite[] = [
-      { ...outLeg, ...keep(out) },
-      { ...inLeg, ...keep(into) },
-    ];
-    const problem = await linksProblem(legs, "transfer", found.rows);
+    const problem = await linksProblem(
+      legs.map((leg) => leg.write),
+      { transfer: legs.map((leg) => leg.role) },
+      found.rows,
+    );
     if (problem) return problem;
-    const model = await transactionModel();
-    await model.updateById(out.id, legs[0], out.date);
-    await model.updateById(into.id, legs[1], into.date);
+    const appIds = await rewriteGroup(found.rows, legs);
     changed();
-    return ok({ appIds: [out.id, into.id] });
+    return ok({ appIds });
   } catch (error) {
     return storageFailed("transactions.updateTransfer", error);
   }
@@ -247,18 +278,9 @@ export async function updateSplit(groupId: string, input: SplitValues): Promise<
     if (!("rows" in found)) return found;
     const byId = new Map(found.rows.map((row) => [row.id, row]));
     const writes = splitLines(parsed.data, groupId).map((write, index) => {
-      const row = byId.get(parsed.data.lines[index]!.appId ?? "");
-      return {
-        row,
-        write: row
-          ? {
-              ...write,
-              recurring_app_id: row.recurring_app_id,
-              debt_app_id: row.debt_app_id,
-              analytics_account_app_id: row.analytics_account_app_id,
-            }
-          : write,
-      };
+      const appId = parsed.data.lines[index]!.appId;
+      const row = appId ? byId.get(appId) : undefined;
+      return { appId, write: row ? { ...write, ...keptLinks(row) } : write };
     });
     const problem = await linksProblem(
       writes.map((w) => w.write),
@@ -266,16 +288,90 @@ export async function updateSplit(groupId: string, input: SplitValues): Promise<
       found.rows,
     );
     if (problem) return problem;
-    const model = await transactionModel();
-    const kept = new Set(writes.flatMap((w) => (w.row ? [w.row.id] : [])));
-    for (const { row, write } of writes) if (row) await model.updateById(row.id, write, row.date);
-    const added = writes.filter((w) => !w.row).map((w) => w.write);
-    const created = added.length ? await model.createMany(added) : [];
-    for (const row of found.rows) if (!kept.has(row.id)) await model.deleteById(row.id, row.date);
+    const appIds = await rewriteGroup(found.rows, writes);
     changed();
-    return ok({ appIds: [...kept, ...created.map((row) => row.id)] });
+    return ok({ appIds });
   } catch (error) {
     return storageFailed("transactions.updateSplit", error);
+  }
+}
+
+/** What linking did: the rows now in one group, and whether it reads as a transfer or a split. */
+export interface Linked extends Saved {
+  groupId: string;
+  shape: "transfer" | "split";
+}
+
+/**
+ * Links rows entered one by one into one group (owner 2026-12-05), for example a transfer out of one
+ * account that arrived in two, entered as three rows before transfers could be grouped. At most one
+ * of the picked rows may already be in a group: the others then join that group (a fee found later
+ * joins its transfer), and the whole group counts in the checks. Together the rows must share a date,
+ * belong to no log, and make a transfer (balanced, groupShape) or a split. Only group_id is written.
+ */
+export async function linkRows(items: { appId: string; date: Date }[]): Promise<ActionResult<Linked>> {
+  await requireSession();
+  if (!Array.isArray(items) || items.length < 2 || items.length > 20) return fail("VALIDATION", "Pick 2 to 20 rows");
+  try {
+    const picked: TransactionRead[] = [];
+    for (const item of items) {
+      const row = await findTransactionRow(item.appId, item.date);
+      if (!row) return fail("NOT_FOUND", "Transaction gone");
+      picked.push(row);
+    }
+    const groups = new Set(picked.flatMap((row) => (row.group_id ? [row.group_id] : [])));
+    if (groups.size > 1) return fail("VALIDATION", "Two groups", { fields: { group: ["grouped"] } });
+    const joining = groups.size === 1 ? [...groups][0]! : null;
+    // a group joined counts whole: its rows not picked are added to the check
+    const rows = joining
+      ? [...(await findGroupRows(joining)), ...picked.filter((row) => !row.group_id)]
+      : picked;
+    if (rows.length > 20) return fail("VALIDATION", "Too many rows", { fields: { group: ["shape"] } });
+    if (joining && rows.every((row) => row.group_id === joining))
+      return fail("VALIDATION", "Already one group", { fields: { group: ["grouped"] } });
+    const log = rows.find(isLinkedToLog);
+    if (log) return fail("LINKED", "A row belongs to a log", { sourceType: log.source_type, sourceAppId: log.source_app_id });
+    const day = (row: TransactionRead) => row.date.toISOString().slice(0, 10);
+    if (new Set(rows.map(day)).size > 1) return fail("VALIDATION", "Different dates", { fields: { group: ["dates"] } });
+    const types = new Map((await listCategories()).map((c) => [c.appId, c.type]));
+    const rowTypes = rows.map((row) => types.get(row.category_app_id));
+    const shape = groupShape(rowTypes, false);
+    if (!shape) return fail("VALIDATION", "Not a transfer or split", { fields: { group: ["shape"] } });
+    if (shape === "transfer") {
+      const accounts = await listAccounts();
+      const reason = transferBalance(
+        rows.map((row, index) => ({
+          role: transferRoleOf(rowTypes[index])!,
+          amount: row.amount,
+          currency: accounts.find((a) => a.appId === row.account_app_id)?.currency,
+        })),
+      );
+      if (reason) return fail("VALIDATION", "Transfer does not balance", { fields: { group: [reason] } });
+    }
+    const groupId = joining ?? newAppId();
+    const model = await transactionModel();
+    for (const row of rows) if (row.group_id !== groupId) await model.updateById(row.id, { group_id: groupId }, row.date);
+    changed();
+    return ok({ appIds: rows.map((row) => row.id), groupId, shape });
+  } catch (error) {
+    return storageFailed("transactions.link", error);
+  }
+}
+
+/** Undoes linkRows: the rows of a group stand alone again. A group with a row made by a log stays. */
+export async function unlinkGroup(groupId: string): Promise<ActionResult<Saved>> {
+  await requireSession();
+  try {
+    const rows = await findGroupRows(groupId);
+    if (rows.length === 0) return fail("NOT_FOUND", "Group gone");
+    const log = rows.find(isLinkedToLog);
+    if (log) return fail("LINKED", "A row belongs to a log", { sourceType: log.source_type, sourceAppId: log.source_app_id });
+    const model = await transactionModel();
+    for (const row of rows) await model.updateById(row.id, { group_id: null }, row.date);
+    changed();
+    return ok({ appIds: rows.map((row) => row.id) });
+  } catch (error) {
+    return storageFailed("transactions.unlink", error);
   }
 }
 

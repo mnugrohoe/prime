@@ -551,7 +551,7 @@
     "hideLegs": "연결된 기록 숨기기",
     "linkedLog": "주유 또는 유지보수 일지에서 만든 기록입니다. 그곳에서 바꾸세요.",
     "legEdit": "이체나 나누기의 한 기록입니다. 나머지 기록은 그대로 유지됩니다.",
-    "groupEditTransfer": "이체 전체를 바꿉니다: 두 계좌와 두 금액.",
+    "groupEditTransfer": "이체 전체를 바꿉니다: 모든 계좌, 금액, 수수료.",
     "groupEditSplit": "이 나누기의 모든 줄을 바꿉니다. 지운 줄은 삭제됩니다.",
     "confirmDelete": "이 기록을 삭제할까요?",
     "confirmDeleteGroup": "연결된 기록 {count}개를 모두 삭제할까요?",
@@ -599,7 +599,10 @@
       "same": "서로 다른 두 계좌를 고르세요.",
       "sameAmount": "두 계좌의 통화가 같으므로 금액이 같아야 합니다.",
       "date": "올바른 날짜를 입력하세요.",
-      "amount": "0보다 큰 금액을 입력하세요."
+      "amount": "0보다 큰 금액을 입력하세요.",
+      "unbalanced": "나가는 금액과 들어오는 금액의 합이 같아야 합니다.",
+      "currencies": "통화가 다르면 한 계좌에서 한 계좌로만 이체할 수 있습니다.",
+      "tooMany": "이체 하나에는 최대 20개 항목까지 넣을 수 있습니다."
     },
     "saved": "거래를 저장했습니다",
     "deleted": "거래를 삭제했습니다",
@@ -620,13 +623,32 @@
       "duplicate": "복제",
       "delete": "삭제",
       "showLegs": "연결된 기록 보기",
-      "hideLegs": "연결된 기록 숨기기"
+      "hideLegs": "연결된 기록 숨기기",
+      "unlink": "묶음 풀기"
     },
     "groupBy": {
       "label": "묶어 보기",
       "date": "날짜",
       "person": "인물",
       "account": "계좌"
+    },
+    "addSource": "보내는 계좌 추가",
+    "addDestination": "받는 계좌 추가",
+    "fees": "수수료",
+    "feesHint": "이체 금액과 별도로 낸 비용으로, 같은 묶음의 지출로 기록됩니다.",
+    "fee": "수수료 {n}",
+    "addFee": "수수료 추가",
+    "transferTotals": "출금 {out} · 입금 {in}",
+    "linkSelected": "하나로 묶기",
+    "linkedTransfer": "하나의 이체로 묶었습니다",
+    "linkedSplit": "하나의 분할로 묶었습니다",
+    "unlinked": "묶음을 풀었습니다",
+    "linkErrors": {
+      "grouped": "이미 묶인 항목이 있습니다.",
+      "dates": "묶을 항목은 날짜가 같아야 합니다.",
+      "shape": "이 항목들로는 이체나 분할 하나를 만들 수 없습니다.",
+      "unbalanced": "출금과 입금 금액이 같지 않습니다.",
+      "currencies": "통화가 다르면 한 계좌와 한 계좌만 묶을 수 있습니다."
     }
   },
   "members": {

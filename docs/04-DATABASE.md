@@ -75,6 +75,7 @@ app_id | readable_id | date       | person | category_app_id | category_name | a
 9b2d.. | 2611231702  | 23/11/2026 | Suami  | c0a2..          | Transfer In   | 100000 | a002..         | Cash Suami   | 5c1e..
 ```
 The two legs share one new UUID v7 in `group_id` 🟡. `readable_id` can change later. `app_id` and `group_id` never do.
+A transfer group may hold more than two rows (owner 2026-12-05): one or more Transfer Out rows, one or more Transfer In rows, and expense rows for fees paid for it. In one currency the out rows add up to the in rows; fees are not counted. Two currencies are one out row and one in row. Rows entered apart can be joined later (`linkRows`, which writes only `group_id`) and separated again (`unlinkGroup`).
 
 **account** (R1)
 | Column | Type | Required | Formula | Rule |
