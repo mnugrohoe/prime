@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Dev server only: a phone on the home Wi-Fi opens the app by the computer's address (192.168.x.x).
+  // Without this, Next.js blocks its JavaScript there, so nothing interactive works (the More button,
+  // drawers, forms) while plain links still do. DEV_ORIGINS adds others, comma separated (a tunnel).
+  allowedDevOrigins: ["192.168.*.*", ...(process.env.DEV_ORIGINS?.split(",").map((o) => o.trim()).filter(Boolean) ?? [])],
   experimental: {
     agentFeedback: true,
     // The root layout sits under app/[locale], so unmatched URLs need app/global-not-found.tsx.
