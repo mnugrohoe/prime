@@ -67,6 +67,10 @@ Never prefix a secret with `NEXT_PUBLIC_`.
 ## 8. Development tools
 Set up the MCP servers and the `.mcp.json` template from [12 MCP CONNECTION](12-MCP-CONNECTION.md). Keep a **copy** of the spreadsheet (one copy per shard, or one open-ended shard such as `"years":[2026,null]`) and a separate development Supabase project for development.
 
+### Testing on a phone
+- Open `http://<this computer's Wi-Fi address>:3000` on a phone on the same Wi-Fi (the dev server prints it as "Network"). `next.config.ts` allows `192.168.*.*` in `allowedDevOrigins`; without it Next.js blocks its JavaScript for that address, so links work but nothing interactive does (menus, drawers, forms). For another address, such as a tunnel, set `DEV_ORIGINS` in `.env.local` (comma separated hostnames, no `https://`, no port) and restart `pnpm dev`.
+- Chrome offers **Install** only on HTTPS (or `localhost`). Over `http://192.168.x.x` the install guide shows the browser-menu steps instead, and "Add to Home screen" makes a plain shortcut. Test the real install on the HTTPS deploy (F16) or through an HTTPS tunnel.
+
 ## 9. First run
 1. Run the migration script once on a **copy** of your legacy sheets, check the result, then run it for real: `pnpm migrate-legacy` (dry run), then `pnpm migrate-legacy --apply`. Use `--source <spreadsheetId>` when the legacy file is not the target spreadsheet. The mapping is in [4 DATABASE](04-DATABASE.md) §7.
 2. Create the first Admin user with the setup script, then add family members from the Members screen.
