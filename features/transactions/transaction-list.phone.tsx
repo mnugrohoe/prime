@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import {
   ArrowLeftRightIcon,
   ChevronRightIcon,
@@ -32,6 +32,7 @@ import type { ListFilter, ListRow, Lookups } from "./transaction.view";
 import { TransactionSheet } from "./transaction-form";
 import { DeleteConfirm, listBlocked, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
 import { ListEmpty } from "./transaction-list-empty";
+import { useVirtualRows } from "./use-virtual-rows";
 import { groupByValues, useTransactionList, type GroupBy } from "./use-transaction-list";
 
 // The transactions list on a phone or tablet (R1.5, DESIGN.md §5): search, Filters and Add in one row
@@ -64,6 +65,26 @@ export function TransactionListPhone({
       return next;
     });
   }
+
+  // windowed with the page's scroll (owner 2026-12-05): a day header, a row and an open group's leg are
+  // items of their own; the next page loads near the end
+  type Item =
+    | { key: string; kind: "header"; label: string }
+    | { key: string; kind: "row"; row: ListRow }
+    | { key: string; kind: "leg"; row: ListRow; parent: ListRow };
+  const flat: Item[] = [];
+  for (const row of list.rows) {
+    const header = list.headerBefore.get(row.id);
+    if (header) flat.push({ key: `h:${row.id}`, kind: "header", label: header });
+    flat.push({ key: row.id, kind: "row", row });
+    if (expanded.has(row.id)) for (const leg of row.subRows ?? []) flat.push({ key: leg.id, kind: "leg", row: leg, parent: row });
+  }
+  const { items: virtualItems, before, after, measure, anchor } = useVirtualRows<HTMLUListElement>({
+    count: flat.length,
+    getKey: (index) => flat[index].key,
+    estimate: (index) => (flat[index].kind === "header" ? (index === 0 ? 22 : 38) : 56),
+    list,
+  });
 
   const filtersLabel = list.filterCount > 0 ? `${t.filters.open} (${list.filterCount})` : t.filters.open;
 
@@ -107,46 +128,59 @@ export function TransactionListPhone({
       ) : list.rows.length === 0 ? (
         <ListEmpty list={list} text={text} />
       ) : (
-        <ul className="flex flex-col">
-          {list.rows.map((row) => {
-            const header = list.headerBefore.get(row.id);
-            const open = expanded.has(row.id);
-            return (
-              <Fragment key={row.id}>
-                {header && (
-                  <li className="px-1 pt-4 pb-1.5 text-xs font-medium text-muted-foreground first:pt-0" role="presentation">
-                    {header}
-                  </li>
-                )}
+        <ul ref={anchor} className="flex flex-col">
+          {before > 0 && <li aria-hidden role="presentation" style={{ height: before }} />}
+          {virtualItems.map((item) => {
+            const entry = flat[item.index];
+            const at = { measure: measure, index: item.index };
+            if (entry.kind === "header")
+              return (
+                <li
+                  key={entry.key}
+                  ref={measure}
+                  data-index={item.index}
+                  className={`px-1 pb-1.5 text-xs font-medium text-muted-foreground ${item.index === 0 ? "" : "pt-4"}`}
+                  role="presentation"
+                >
+                  {entry.label}
+                </li>
+              );
+            if (entry.kind === "leg") {
+              const { row: leg, parent } = entry;
+              return (
                 <PhoneRow
-                  row={row}
-                  open={open}
-                  lit={row.legs.some((leg) => list.highlight.includes(leg.appId))}
-                  onOpen={() => (row.kind === "group" ? toggle(row.id) : list.openEntry(row, 1))}
-                  onCopy={() => list.setTarget({ kind: "copy", entry: row.entry })}
-                  onDetails={row.kind === "group" && list.canEditGroup(row.legs) ? () => list.openGroup(row.legs) : undefined}
-                  onDelete={() => list.askDelete([{ row, legCount: row.legs.length }])}
+                  key={entry.key}
+                  {...at}
+                  row={leg}
+                  leg
+                  lit={list.highlight.includes(leg.entry.appId)}
+                  onOpen={() => list.openGroup(parent.legs) || list.openEntry(leg, parent.legs.length)}
+                  onDelete={() => list.askDelete([{ row: leg, legCount: parent.legs.length }])}
                   list={list}
                   lookups={lookups}
                   text={text}
                 />
-                {open &&
-                  row.subRows?.map((leg) => (
-                    <PhoneRow
-                      key={leg.id}
-                      row={leg}
-                      leg
-                      lit={list.highlight.includes(leg.entry.appId)}
-                      onOpen={() => list.openGroup(row.legs) || list.openEntry(leg, row.legs.length)}
-                      onDelete={() => list.askDelete([{ row: leg, legCount: row.legs.length }])}
-                      list={list}
-                      lookups={lookups}
-                      text={text}
-                    />
-                  ))}
-              </Fragment>
+              );
+            }
+            const { row } = entry;
+            return (
+              <PhoneRow
+                key={entry.key}
+                {...at}
+                row={row}
+                open={expanded.has(row.id)}
+                lit={row.legs.some((leg) => list.highlight.includes(leg.appId))}
+                onOpen={() => (row.kind === "group" ? toggle(row.id) : list.openEntry(row, 1))}
+                onCopy={() => list.setTarget({ kind: "copy", entry: row.entry })}
+                onDetails={row.kind === "group" && list.canEditGroup(row.legs) ? () => list.openGroup(row.legs) : undefined}
+                onDelete={() => list.askDelete([{ row, legCount: row.legs.length }])}
+                list={list}
+                lookups={lookups}
+                text={text}
+              />
             );
           })}
+          {after > 0 && <li aria-hidden role="presentation" style={{ height: after }} />}
         </ul>
       )}
 
@@ -207,6 +241,8 @@ export function TransactionListPhone({
 }
 
 function PhoneRow({
+  measure,
+  index,
   row,
   leg,
   open,
@@ -219,6 +255,9 @@ function PhoneRow({
   lookups,
   text,
 }: {
+  /** The window's measuring ref and this item's place in it. */
+  measure: (node: HTMLElement | null) => void;
+  index: number;
   row: ListRow;
   leg?: boolean;
   open?: boolean;
@@ -238,6 +277,8 @@ function PhoneRow({
   const canCopy = row.kind === "single" && row.entry.sourceType == null && onCopy;
   return (
     <li
+      ref={measure}
+      data-index={index}
       className={`flex items-center gap-1 rounded-xl transition-colors duration-1000 ${lit ? "bg-highlight" : ""} ${leg ? "pl-8" : ""}`}
     >
       <button

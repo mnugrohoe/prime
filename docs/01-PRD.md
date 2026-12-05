@@ -256,3 +256,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-05: A transfer or split is edited in one form, from its row, a leg or Details (owner). Also: show password on every password field, the design draft's line-icon checkbox with a part-picked state, visible Group by and Row density labels, "Details" in row menus, and less space above the page title on a computer (the top bar already names the page).
 - 2026-12-05: The suggested and often-used category chips in the transaction form become small badges (owner).
 - 2026-12-05: Transactions on a computer: the title and toolbar stay put and only the table scrolls, its headings fixed (owner).
+- 2026-12-05: The transaction lists scroll without end: the next 50 rows load by themselves and only the rows on screen are drawn, on the phone and the computer (owner). New dependency: @tanstack/react-virtual.

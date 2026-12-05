@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "cn";
 import {
   createColumnHelper,
@@ -44,6 +44,7 @@ import { formatDate } from "@/lib/dates";
 import { getColorByString } from "@/lib/utils/color";
 import type { ListFilter, ListRow, Lookups } from "./transaction.view";
 import { TransactionSheet } from "./transaction-form";
+import { useVirtualRows } from "./use-virtual-rows";
 import { DeleteConfirm, listBlocked, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
 import { ListEmpty } from "./transaction-list-empty";
 import { groupByValues, useTransactionList, type DeletePick, type GroupBy } from "./use-transaction-list";
@@ -281,6 +282,22 @@ export function TransactionListDesktop({
   const cellPadding = density === "compact" ? "py-1.5" : "py-3";
   const tableRows = table.getRowModel().rows;
 
+  // windowed (owner 2026-12-05): a day header and a row are items of their own, so each is measured
+  const flat: ({ key: string; header: string } | { key: string; row: TableRowOf })[] = [];
+  for (const row of tableRows) {
+    const header = row.depth === 0 ? list.headerBefore.get(row.id) : undefined;
+    if (header) flat.push({ key: `h:${row.id}`, header });
+    flat.push({ key: row.id, row });
+  }
+  const rowHeight = density === "compact" ? 41 : 49;
+  const { items: virtualItems, before, after, measure, anchor, box } = useVirtualRows<HTMLTableSectionElement>({
+    count: flat.length,
+    getKey: (index) => flat[index].key,
+    estimate: (index) => ("header" in flat[index] ? 32 : rowHeight),
+    list,
+    inBox: fill,
+  });
+
   return (
     <div data-ux="desktop" className={cn("flex flex-col gap-4", fill && "min-h-0 flex-1 *:shrink-0")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -384,12 +401,14 @@ export function TransactionListDesktop({
         // fill: the card is the one scroll area (both ways), so the table's own sideways scroller is turned
         // off and the column headings stick to the card's top
         <div
+          ref={fill ? box : undefined}
           className={cn(
             "rounded-xl border",
             fill && "min-h-0 flex-1 shrink! overflow-auto overscroll-contain [&_[data-slot=table-container]]:overflow-visible",
           )}
         >
-          <Table>
+          {/* table-fixed: the columns keep their width while rows come and go */}
+          <Table className="table-fixed">
             <TableHeader className={cn(fill && "sticky top-0 z-10 bg-background shadow-[inset_0_-1px_0_var(--border)]")}>
               {table.getHeaderGroups().map((group) => (
                 <TableRow key={group.id} className="hover:bg-transparent">
@@ -401,32 +420,37 @@ export function TransactionListDesktop({
                 </TableRow>
               ))}
             </TableHeader>
-            <TableBody>
-              {tableRows.map((row) => {
-                const header = row.depth === 0 ? list.headerBefore.get(row.id) : undefined;
+            <TableBody ref={anchor}>
+              {before > 0 && <tr aria-hidden style={{ height: before }} />}
+              {virtualItems.map((item) => {
+                const entry = flat[item.index];
+                if ("header" in entry)
+                  return (
+                    <TableRow key={entry.key} ref={measure} data-index={item.index} className="bg-muted/50 hover:bg-muted/50">
+                      <TableHead colSpan={visibleColumns.length} scope="colgroup" className="h-8 text-xs font-medium text-muted-foreground">
+                        {entry.header}
+                      </TableHead>
+                    </TableRow>
+                  );
+                const { row } = entry;
                 const lit = row.original.legs.some((leg) => list.highlight.includes(leg.appId));
                 return (
-                  <Fragment key={row.id}>
-                    {header && (
-                      <TableRow className="bg-muted/50 hover:bg-muted/50">
-                        <TableHead colSpan={visibleColumns.length} scope="colgroup" className="h-8 text-xs font-medium text-muted-foreground">
-                          {header}
-                        </TableHead>
-                      </TableRow>
-                    )}
-                    <TableRow
-                      onClick={() => openRow(row)}
-                      className={`cursor-pointer transition-colors duration-1000 ${lit ? "bg-highlight" : ""}`}
-                    >
-                      {row.getAllCells().map((cell) => (
-                        <TableCell key={cell.id} className={`${cellPadding} ${columnClass(cell.column.id)} whitespace-normal`}>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  </Fragment>
+                  <TableRow
+                    key={entry.key}
+                    ref={measure}
+                    data-index={item.index}
+                    onClick={() => openRow(row)}
+                    className={`cursor-pointer transition-colors duration-1000 ${lit ? "bg-highlight" : ""}`}
+                  >
+                    {row.getAllCells().map((cell) => (
+                      <TableCell key={cell.id} className={`${cellPadding} ${columnClass(cell.column.id)} whitespace-normal`}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
                 );
               })}
+              {after > 0 && <tr aria-hidden style={{ height: after }} />}
             </TableBody>
           </Table>
           {/* fill: Load more sits at the end of the scroll, under the last row */}
@@ -468,6 +492,8 @@ function columnClass(columnId: string): string {
       return "hidden lg:table-cell";
     case "actions":
       return "w-12 pl-0";
+    case "amount":
+      return "w-40";
     default:
       return "";
   }
