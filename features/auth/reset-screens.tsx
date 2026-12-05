@@ -47,12 +47,12 @@ export async function ForgotScreen() {
 }
 
 export async function ResetScreen() {
-  const [locale, { auth }] = await Promise.all([getLocale(), getMessages()]);
+  const [locale, { auth, common }] = await Promise.all([getLocale(), getMessages()]);
   return (
     <AuthCard title={auth.reset.resetTitle} description={auth.reset.resetDescription}>
       {/* the token is a request value (?token=), so the form streams in behind this boundary */}
       <Suspense fallback={<Skeleton role="status" aria-label={auth.login.loading} className="h-44 w-full" />}>
-        <ResetForm locale={locale} t={auth.reset} />
+        <ResetForm locale={locale} t={auth.reset} toggle={common} />
       </Suspense>
     </AuthCard>
   );

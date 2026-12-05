@@ -80,6 +80,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AmountInput } from "@/components/amount-input";
+import { PasswordInput } from "@/components/password-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { describedBy, Field } from "@/components/form-field";
 import { Money } from "@/components/money";
@@ -645,6 +646,15 @@ function Inputs({ text }: { text: ShowcaseText }) {
       </Field>
       <Field id="ds-search" label={d.search}>
         <Input id="ds-search" type="search" placeholder={text.tx.filters.search} />
+      </Field>
+      {/* components/password-input.tsx: InputGroup with a show and hide button */}
+      <Field id="ds-password" label={d.password}>
+        <PasswordInput
+          id="ds-password"
+          defaultValue="rahasia123"
+          showLabel={text.common.showPassword}
+          hideLabel={text.common.hidePassword}
+        />
       </Field>
     </Specimen>
   );

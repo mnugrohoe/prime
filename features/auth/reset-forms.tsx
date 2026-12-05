@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { localizePath, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { requestPasswordReset, resetPassword, type ForgotState, type ResetState } from "./reset.actions";
+import { PasswordInput } from "@/components/password-input";
 
 type ResetText = Messages["auth"]["reset"];
 
@@ -47,7 +48,15 @@ export function ForgotForm({ locale, t }: { locale: Locale; t: ResetText }) {
   );
 }
 
-export function ResetForm({ locale, t }: { locale: Locale; t: ResetText }) {
+export function ResetForm({
+  locale,
+  t,
+  toggle,
+}: {
+  locale: Locale;
+  t: ResetText;
+  toggle: Pick<Messages["common"], "showPassword" | "hidePassword">;
+}) {
   const token = useSearchParams().get("token") ?? "";
   const [state, action, pending] = useActionState<ResetState, FormData>(resetPassword, null);
   return (
@@ -57,10 +66,11 @@ export function ResetForm({ locale, t }: { locale: Locale; t: ResetText }) {
         <input type="hidden" name="locale" value={locale} />
         <div className="flex flex-col gap-2">
           <Label htmlFor="password">{t.password}</Label>
-          <Input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
+            showLabel={toggle.showPassword}
+            hideLabel={toggle.hidePassword}
             autoComplete="new-password"
             required
             minLength={8}
@@ -73,10 +83,11 @@ export function ResetForm({ locale, t }: { locale: Locale; t: ResetText }) {
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="confirm">{t.confirm}</Label>
-          <Input
+          <PasswordInput
             id="confirm"
             name="confirm"
-            type="password"
+            showLabel={toggle.showPassword}
+            hideLabel={toggle.hidePassword}
             autoComplete="new-password"
             required
             aria-invalid={state?.error === "mismatch" || undefined}

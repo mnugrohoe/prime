@@ -2,26 +2,31 @@
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { cn } from "cn"
-import { CheckIcon, MinusIcon } from "lucide-react"
+import { SquareCheckBigIcon, SquareIcon, SquareMinusIcon } from "lucide-react"
+
+// Prime (owner preference 2026-12-05, from the design draft's task list): the checkbox is the line
+// icon itself, not a filled box. Unchecked is an empty square, checked the square with the large tick
+// that runs out of its corner, and indeterminate ("some selected") the square with a dash, all 20 px
+// in the icon set's stroke. Checked and indeterminate turn primary. Unchecked uses muted-foreground,
+// not the draft's border color, so the empty box keeps 3:1 against the page (DESIGN.md §10).
+// The hit area reaches past the icon (the ::after), as in shadcn's checkbox.
 
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "group/checkbox peer relative flex size-4 shrink-0 items-center justify-center rounded-[6px] border border-input transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary",
+        "group/checkbox peer relative inline-flex size-5 shrink-0 items-center justify-center rounded-[5px] text-muted-foreground transition-colors outline-none after:absolute after:-inset-x-3 after:-inset-y-2 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:text-destructive data-checked:text-primary data-indeterminate:text-primary [&_svg]:size-5 [&_svg]:shrink-0",
         className
       )}
       {...props}
     >
-      <CheckboxPrimitive.Indicator
-        data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
-      >
-        {/* Prime: a dash for "some selected" (indeterminate), a check otherwise */}
-        <CheckIcon className="group-data-indeterminate/checkbox:hidden" />
-        <MinusIcon className="hidden group-data-indeterminate/checkbox:block" />
-      </CheckboxPrimitive.Indicator>
+      <SquareIcon aria-hidden className="group-data-checked/checkbox:hidden group-data-indeterminate/checkbox:hidden" />
+      <SquareCheckBigIcon
+        aria-hidden
+        className="hidden group-data-checked/checkbox:block group-data-indeterminate/checkbox:hidden"
+      />
+      <SquareMinusIcon aria-hidden className="hidden group-data-indeterminate/checkbox:block" />
     </CheckboxPrimitive.Root>
   )
 }

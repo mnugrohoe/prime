@@ -18,6 +18,7 @@ import { roles, type Role } from "@/lib/roles";
 import { createMember, endSessionsOf, resetMemberPassword, saveMember, sendMemberReset, setMemberLocked } from "./member.actions";
 import { loginPersonValues, PASSWORD_MIN } from "./member.rules";
 import { EmptyState } from "@/components/states";
+import { PasswordInput } from "@/components/password-input";
 
 // Settings → Members (F8): every login with its role, person and state; a sheet to add or edit one.
 
@@ -230,9 +231,10 @@ function MemberForm({
         )}
         {!member && (
           <Field id="m-password" label={t.password} hint={t.passwordHint} error={passwordError}>
-            <Input
+            <PasswordInput
               id="m-password"
-              type="password"
+              showLabel={common.showPassword}
+              hideLabel={common.hidePassword}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
@@ -286,9 +288,10 @@ function MemberForm({
             <div className="flex flex-col gap-2">
               <Field id="m-new-password" label={t.newPassword} hint={t.passwordHint} error={passwordError}>
                 <div className="flex gap-2">
-                  <Input
+                  <PasswordInput
                     id="m-new-password"
-                    type="password"
+                    showLabel={common.showPassword}
+                    hideLabel={common.hidePassword}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     autoComplete="new-password"

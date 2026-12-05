@@ -10,8 +10,18 @@ import { localizePath, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { login, type LoginState } from "./auth.actions";
 import { UnlockRequest } from "./unlock-request";
+import { PasswordInput } from "@/components/password-input";
 
-export function LoginForm({ locale, messages }: { locale: Locale; messages: Messages["auth"] }) {
+export function LoginForm({
+  locale,
+  messages,
+  toggle,
+}: {
+  locale: Locale;
+  messages: Messages["auth"];
+  /** "Show password" and "Hide password" (common). */
+  toggle: Pick<Messages["common"], "showPassword" | "hidePassword">;
+}) {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, null);
   // where the proxy sent the user from; checked again on the server (safeNextPath)
   const params = useSearchParams();
@@ -42,10 +52,11 @@ export function LoginForm({ locale, messages }: { locale: Locale; messages: Mess
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="password">{t.password}</Label>
-          <Input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
+            showLabel={toggle.showPassword}
+            hideLabel={toggle.hidePassword}
             autoComplete="current-password"
             required
             aria-invalid={state?.error === "INVALID_CREDENTIALS" || undefined}

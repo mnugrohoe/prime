@@ -2,15 +2,23 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { Messages } from "@/lib/i18n/messages";
 import { changePassword, signOutOtherDevices, type SettingsState } from "./settings.actions";
 import { describedBy, Field, fieldErrors, FormStatus } from "./form-parts";
 import { PASSWORD_MIN } from "./settings.rules";
+import { PasswordInput } from "@/components/password-input";
 
 type T = Messages["settings"];
 
-export function SecurityForm({ t, errors }: { t: T; errors: Messages["errors"] }) {
+export function SecurityForm({
+  t,
+  errors,
+  toggle,
+}: {
+  t: T;
+  errors: Messages["errors"];
+  toggle: Pick<Messages["common"], "showPassword" | "hidePassword">;
+}) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(changePassword, null);
   const [outState, outAction, outPending] = useActionState<SettingsState>(signOutOtherDevices, null);
   const fields = fieldErrors(state);
@@ -24,10 +32,11 @@ export function SecurityForm({ t, errors }: { t: T; errors: Messages["errors"] }
       {/* a fresh form after a successful change, so the password fields are empty again */}
       <form key={state?.ok ? "done" : "open"} action={action} className="flex flex-col gap-4" noValidate>
         <Field id="current" label={s.current} error={currentError}>
-          <Input
+          <PasswordInput
             id="current"
             name="current"
-            type="password"
+            showLabel={toggle.showPassword}
+            hideLabel={toggle.hidePassword}
             autoComplete="current-password"
             required
             className="sm:w-72"
@@ -35,10 +44,11 @@ export function SecurityForm({ t, errors }: { t: T; errors: Messages["errors"] }
           />
         </Field>
         <Field id="next" label={s.next} hint={s.nextHint} error={nextError}>
-          <Input
+          <PasswordInput
             id="next"
             name="next"
-            type="password"
+            showLabel={toggle.showPassword}
+            hideLabel={toggle.hidePassword}
             autoComplete="new-password"
             minLength={PASSWORD_MIN}
             required
@@ -47,10 +57,11 @@ export function SecurityForm({ t, errors }: { t: T; errors: Messages["errors"] }
           />
         </Field>
         <Field id="confirm" label={s.confirm} error={confirmError}>
-          <Input
+          <PasswordInput
             id="confirm"
             name="confirm"
-            type="password"
+            showLabel={toggle.showPassword}
+            hideLabel={toggle.hidePassword}
             autoComplete="new-password"
             required
             className="sm:w-72"

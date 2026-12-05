@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Outside the (app) shell; the proxy sends signed-in users to the dashboard.
 export async function LoginScreen() {
-  const [locale, { app, auth }] = await Promise.all([getLocale(), getMessages()]);
+  const [locale, { app, auth, common }] = await Promise.all([getLocale(), getMessages()]);
 
   return (
     <main className="flex min-h-svh items-center justify-center bg-muted/40 p-4">
@@ -36,7 +36,7 @@ export async function LoginScreen() {
         <CardContent>
           {/* the form reads ?next=, a request value, so it streams in behind this boundary */}
           <Suspense fallback={<LoginFormSkeleton label={auth.login.loading} />}>
-            <LoginForm locale={locale} messages={auth} />
+            <LoginForm locale={locale} messages={auth} toggle={common} />
           </Suspense>
         </CardContent>
       </Card>
