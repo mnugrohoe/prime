@@ -245,6 +245,35 @@ export function TransactionsSkeleton() {
   );
 }
 
+/** More: the profile card, a settings list, a row of page tiles. */
+export function MoreSkeleton() {
+  return (
+    <Frame>
+      <Skeleton className="h-6 w-24" />
+      <Skeleton className="h-16 w-full rounded-2xl" />
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-3 w-24" />
+        <div className="flex flex-col divide-y rounded-xl border">
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="flex min-h-12 items-center gap-3 px-3">
+              <Skeleton className="size-5 rounded" />
+              <Skeleton className="h-4 w-32" />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="grid grid-cols-4 gap-2">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="flex flex-col items-center gap-1.5">
+            <Skeleton className="size-12 rounded-2xl" />
+            <Skeleton className="h-3 w-12" />
+          </div>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
 /** Settings: the title and description, then a form's labels and fields. */
 export function SettingsSkeleton() {
   return (

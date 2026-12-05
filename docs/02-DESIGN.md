@@ -78,7 +78,7 @@ Phone: bottom tab bar with up to 5 tabs, forms and filters as bottom sheets. Des
  [ Home ] [ Transactions ] [ Bills ] [ Assets ] [ More ]     (target)
  [ Home ] [ Transactions ] [ Accounts ] [ More ]             (now, 2026-12-05)
 ```
-- Only built pages are tabs. Until Bills (R2) and Assets (R3) ship, Accounts holds a place; More opens the sidebar sheet with every page, Settings and the account menu.
+- Only built pages are tabs. Until Bills (R2) and Assets (R3) ship, Accounts holds a place; More opens the More page: the profile card first, then Your account and Household settings as a list, the other pages as icon tiles by category, then dark mode and Log out (owner, 2026-12-05). A phone has no sidebar.
 - Home: dashboard.
 - Transactions: list and form.
 - Bills: recurring and debts (R2).

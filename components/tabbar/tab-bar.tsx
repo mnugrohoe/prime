@@ -5,12 +5,11 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeftRightIcon, HouseIcon, MenuIcon, WalletIcon } from "lucide-react";
 import { cn } from "cn";
-import { useSidebar } from "@/components/ui/sidebar";
 import { localizePath, stripLocale, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 
 // The phone tab bar (F10, docs/02-DESIGN.md §3.1): the pages used every day, and More for the rest,
-// which opens the sidebar sheet with every page, Settings and the account menu. Only built pages
+// a page with every page, your settings and the account actions (features/more; the phone has no sidebar). Only built pages
 // are tabs (DESIGN.md §9); Bills and Assets join when their pages ship.
 
 export type TabBarText = Pick<Messages["nav"]["items"], "dashboard" | "transactions" | "accounts"> & {
@@ -22,6 +21,8 @@ const tabs = [
   { key: "dashboard", url: "/dashboard", icon: <HouseIcon /> },
   { key: "transactions", url: "/transactions", icon: <ArrowLeftRightIcon /> },
   { key: "accounts", url: "/accounts", icon: <WalletIcon /> },
+  // More is a page with every page and the settings (owner, 2026-12-05); Settings counts as More
+  { key: "more", url: "/more", icon: <MenuIcon /> },
 ] as const;
 
 const itemClass =
@@ -61,7 +62,6 @@ function Tabs({
   fixed?: boolean;
   className?: string;
 }) {
-  const { openMobile, setOpenMobile } = useSidebar();
   return (
     <nav
       aria-label={text.label}
@@ -73,7 +73,8 @@ function Tabs({
     >
       <ul className="flex px-2">
         {tabs.map((tab) => {
-          const active = route === tab.url || route.startsWith(`${tab.url}/`);
+          const active =
+            route === tab.url || route.startsWith(`${tab.url}/`) || (tab.key === "more" && route.startsWith("/settings"));
           return (
             <li key={tab.key} className="flex flex-1">
               <Link
@@ -87,19 +88,6 @@ function Tabs({
             </li>
           );
         })}
-        <li className="flex flex-1">
-          <button
-            type="button"
-            onClick={() => setOpenMobile(!openMobile)}
-            aria-expanded={openMobile}
-            className={itemClass}
-          >
-            <span className={pillClass}>
-              <MenuIcon />
-            </span>
-            <span className="max-w-full truncate px-0.5">{text.more}</span>
-          </button>
-        </li>
       </ul>
     </nav>
   );

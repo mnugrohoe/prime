@@ -64,6 +64,16 @@ export default async function RootLayout({
       )}
       suppressHydrationWarning
     >
+      <head>
+        {/* Chrome offers the install prompt once, often before React runs: keep it for the install
+            guide (features/settings/install-guide.tsx), which reads window.__primeInstall. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__primeInstall=e;dispatchEvent(new Event('prime-install'))});addEventListener('appinstalled',function(){window.__primeInstall=null;dispatchEvent(new Event('prime-install'))});",
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col font-sans">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <QueryProvider>

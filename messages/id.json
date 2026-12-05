@@ -274,7 +274,8 @@
       "open": "Pasang Prime",
       "iosStep1": "Ketuk Bagikan di bagian bawah Safari.",
       "iosStep2": "Ketuk Tambah ke Layar Utama, lalu Tambah.",
-      "androidMenu": "Buka menu browser lalu ketuk Instal aplikasi atau Tambahkan ke layar utama."
+      "androidMenu": "Buka menu browser lalu ketuk Instal aplikasi atau Tambahkan ke layar utama.",
+      "installed": "Prime sudah terpasang di perangkat ini. Buka dari layar utama."
     },
     "device": {
       "title": "Tata letak di perangkat ini",

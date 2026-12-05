@@ -153,3 +153,16 @@ export function visibleNavigations(role: Role, route: string): NavGroup[] {
     }))
     .filter((group) => group.items.length > 0);
 }
+
+/**
+ * Every page this user may open, for the phone's More page (owner request 2026-12-05): the app's groups
+ * without Home (the tab bar has it), then the Settings groups. No back link.
+ */
+export function moreNavigations(role: Role): NavGroup[] {
+  return [...allNavigations.filter((group) => group.key !== "overview"), ...settingsNavigations.filter((group) => group.key !== "back")]
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => item.built && canAccess(role, item.access ?? "member")),
+    }))
+    .filter((group) => group.items.length > 0);
+}

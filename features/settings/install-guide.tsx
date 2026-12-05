@@ -29,16 +29,21 @@ function isInstalled(): boolean {
   return window.matchMedia("(display-mode: standalone)").matches || ("standalone" in navigator && navigator.standalone === true);
 }
 
-/** The browser's install prompt, kept from the moment Chrome offers it. */
+declare global {
+  interface Window {
+    /** Kept by the script in app/[locale]/layout.tsx, which runs before React. */
+    __primeInstall?: InstallPromptEvent | null;
+  }
+}
+
+/** The browser's install prompt, kept from the moment Chrome offers it, even before hydration. */
 function useInstallPrompt(): InstallPromptEvent | null {
   const [event, setEvent] = useState<InstallPromptEvent | null>(null);
   useEffect(() => {
-    const keep = (e: Event) => {
-      e.preventDefault();
-      setEvent(e as InstallPromptEvent);
-    };
-    window.addEventListener("beforeinstallprompt", keep);
-    return () => window.removeEventListener("beforeinstallprompt", keep);
+    const read = () => setEvent(window.__primeInstall ?? null);
+    read();
+    window.addEventListener("prime-install", read);
+    return () => window.removeEventListener("prime-install", read);
   }, []);
   return event;
 }
@@ -46,15 +51,19 @@ function useInstallPrompt(): InstallPromptEvent | null {
 function GuideDrawer({ open, onOpenChange, t }: { open: boolean; onOpenChange: (open: boolean) => void; t: InstallText }) {
   const prompt = useInstallPrompt();
   const [ios, setIos] = useState(false);
+  const [installed, setInstalled] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the user agent is only known in the browser
     setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
-  }, []);
+    setInstalled(isInstalled());
+  }, [open]);
 
   async function install() {
     if (!prompt) return;
     await prompt.prompt();
     await prompt.userChoice;
+    // a prompt works once; Chrome offers a new one later if it was dismissed
+    window.__primeInstall = null;
     onOpenChange(false);
   }
 
@@ -66,7 +75,9 @@ function GuideDrawer({ open, onOpenChange, t }: { open: boolean; onOpenChange: (
           <DrawerDescription>{t.description}</DrawerDescription>
         </DrawerHeader>
         <div className="flex flex-col gap-2 px-4 text-sm">
-          {ios ? (
+          {installed ? (
+            <p className="text-muted-foreground">{t.installed}</p>
+          ) : ios ? (
             <ol className="flex list-decimal flex-col gap-1 pl-5">
               <li>{t.iosStep1}</li>
               <li>{t.iosStep2}</li>
@@ -76,7 +87,7 @@ function GuideDrawer({ open, onOpenChange, t }: { open: boolean; onOpenChange: (
           )}
         </div>
         <DrawerFooter>
-          {!ios && prompt && (
+          {!installed && !ios && prompt && (
             <Button className="h-11" onClick={install}>
               <DownloadIcon /> {t.install}
             </Button>

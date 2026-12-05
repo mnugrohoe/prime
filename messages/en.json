@@ -304,7 +304,8 @@
       "open": "Install Prime",
       "iosStep1": "Tap Share at the bottom of Safari.",
       "iosStep2": "Tap Add to Home Screen, then Add.",
-      "androidMenu": "Open the browser menu and tap Install app or Add to Home screen."
+      "androidMenu": "Open the browser menu and tap Install app or Add to Home screen.",
+      "installed": "Prime is already installed on this device. Open it from your home screen."
     },
     "device": {
       "title": "Layout on this device",
