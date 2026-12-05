@@ -37,6 +37,7 @@ import {
   type Lookups,
 } from "./transaction.view";
 import { TransactionSheet, type FormTarget } from "./transaction-form";
+import { EmptyState } from "@/components/states";
 
 // The transactions list (R1.5, docs/02-DESIGN.md §3.6): filters, rows under date headers, transfers and
 // splits collapsed into one line that expands, "Load more". Pages come from TanStack Query, prefetched
@@ -357,25 +358,27 @@ export function TransactionList({
           {common.loading}
         </p>
       ) : tableRows.length === 0 ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border px-4 py-6 text-sm text-muted-foreground">
-          <ReceiptTextIcon className="size-4" />
-          <span>{isFiltered ? t.emptyFiltered : t.empty}</span>
-          {isFiltered ? (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSearch("");
-                setFilter({ ...emptyFilter(filter.month), accountAppId: lockedAccountAppId ?? null });
-              }}
-            >
-              {t.clearFilters}
-            </Button>
-          ) : (
-            <Button onClick={() => setTarget({ kind: "new", accountAppId: lockedAccountAppId ?? null })}>
-              <PlusIcon /> {t.add}
-            </Button>
-          )}
-        </div>
+        <EmptyState
+          icon={<ReceiptTextIcon />}
+          caption={isFiltered ? t.emptyFiltered : t.empty}
+          action={
+            isFiltered ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSearch("");
+                  setFilter({ ...emptyFilter(filter.month), accountAppId: lockedAccountAppId ?? null });
+                }}
+              >
+                {t.clearFilters}
+              </Button>
+            ) : (
+              <Button onClick={() => setTarget({ kind: "new", accountAppId: lockedAccountAppId ?? null })}>
+                <PlusIcon /> {t.add}
+              </Button>
+            )
+          }
+        />
       ) : (
         <div className="rounded-xl border">
           <Table>

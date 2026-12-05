@@ -615,7 +615,7 @@
       },
       "states": {
         "title": "Empty, loading and error",
-        "note": "One icon, one sentence and the action that helps."
+        "note": "Empty states are centered: one icon, one caption and the action that fills the list (EmptyState). Loading and error follow the same voice."
       },
       "tabs": {
         "title": "Tabs",

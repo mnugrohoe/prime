@@ -15,6 +15,7 @@ import { transactionTypes, type TransactionType } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { saveCategory, setCategoryActive } from "./category.actions";
 import { defaultFlags, isFixed, normalizeKeyword, type Category } from "./category.rules";
+import { EmptyState } from "@/components/states";
 
 // Settings → Categories (docs/02-DESIGN.md §3.9, Q96): one list grouped by type, a sheet to add or edit.
 
@@ -47,9 +48,7 @@ export function CategoriesPanel({ categories, text }: { categories: Category[]; 
       </div>
 
       {categories.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-xl border px-4 py-6 text-sm text-muted-foreground">
-          <TagsIcon className="size-4" /> {t.empty}
-        </p>
+        <EmptyState icon={<TagsIcon />} caption={t.empty} />
       ) : (
         <div className="flex flex-col gap-6">
           {transactionTypes.map((type) => {

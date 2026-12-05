@@ -68,6 +68,7 @@ import type { Messages } from "@/lib/i18n/messages";
 import { getColorByString } from "@/lib/utils/color";
 import { AreaChartSpecimen, BudgetMeter, CategoryChartSpecimen, IncomeExpenseChart, KpiTiles } from "./design-system-charts";
 import { designGroups, type DesignSection } from "./design-system.sections";
+import { EmptyState } from "@/components/states";
 
 // Every component Prime uses, grouped like the contents list of this page (design-system.sections.ts).
 // Sample values only; no reads or writes. Every word shown is in messages "designSystem" or reuses the
@@ -743,14 +744,16 @@ function States({ text }: { text: ShowcaseText }) {
   const sample = sampleAction(text);
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <Specimen name={d.specimens.empty} className="block">
-        <div className="flex flex-col items-start gap-3 text-sm text-muted-foreground">
-          <ReceiptTextIcon className="size-4" aria-hidden />
-          {text.tx.empty}
-          <Button size="sm" onClick={sample}>
-            <PlusIcon /> {text.tx.add}
-          </Button>
-        </div>
+      <Specimen name={d.specimens.empty} file="components/states/empty-state.tsx" className="block">
+        <EmptyState
+          icon={<ReceiptTextIcon />}
+          caption={text.tx.empty}
+          action={
+            <Button onClick={sample}>
+              <PlusIcon /> {text.tx.add}
+            </Button>
+          }
+        />
       </Specimen>
       <Specimen name={d.specimens.loading} file="components/ui/skeleton.tsx" className="block">
         <div role="status" aria-label={text.states.loading} className="flex flex-col gap-2">

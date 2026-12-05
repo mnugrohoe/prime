@@ -16,6 +16,7 @@ import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { saveAnalyticsAccount, setAnalyticsAccountActive } from "./analytics-account.actions";
 import type { AnalyticsAccount } from "./analytics-account.rules";
+import { EmptyState } from "@/components/states";
 
 // Settings → Analytics accounts: events and projects that transactions are tagged with.
 
@@ -58,9 +59,7 @@ export function AnalyticsAccountsPanel({
       </div>
 
       {shown.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-xl border px-4 py-6 text-sm text-muted-foreground">
-          <FolderKanbanIcon className="size-4" /> {t.empty}
-        </p>
+        <EmptyState icon={<FolderKanbanIcon />} caption={t.empty} />
       ) : (
         <ul className="flex flex-col divide-y rounded-xl border">
           {shown.map((account) => {

@@ -163,7 +163,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 - **Icons:** Lucide only, `size-4` inside controls. Why Lucide: its even 2 px line matches the plain, calm voice and sits quietly next to Inter at 14 px; one set means one visual weight across the app; it has the household and money glyphs Prime needs (wallet, receipt, car, wrench, calendar); and it ships with shadcn. Each icon must still name the thing it sits next to, never decorate.
   - An icon sits next to a text label. An icon-only button needs an accessible name and a tooltip.
   - Each category has one Lucide icon, picked from a fixed set in the category form. (DS29)
-- **Empty states:** one Lucide icon and one sentence, plus the action that fills the list. No illustrations or photos. (DS28)
+- **Empty states:** one Lucide icon and one sentence, plus the action that fills the list. No illustrations or photos. (DS28) Centered in the list container (owner preference 2026-12-05): icon 24 px muted, caption, action below. Always through `EmptyState` in `components/states/empty-state.tsx`. The page error and not-found states (`components/states/page-states.tsx`) and the global 404 are centered the same way, in the middle of the content area.
 
 ## 7. Voice
 - **Plain and short, speaking to the user:** "You spent Rp 1.250.000 this week." No exclamation marks, no cheering. (DS30)
