@@ -14,12 +14,25 @@ import {
   PencilIcon,
   PlusIcon,
   ReceiptTextIcon,
+  Rows3Icon,
+  Rows4Icon,
   SearchXIcon,
   Trash2Icon,
   TriangleAlertIcon,
   WalletIcon,
   WrenchIcon,
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -252,6 +265,28 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
       return <CollapsibleSpecimen text={text} />;
     case "sheets":
       return <Overlays text={text} />;
+    case "alertDialog":
+      return (
+        <Specimen name="AlertDialog" file="components/ui/alert-dialog.tsx">
+          <AlertDialog>
+            <AlertDialogTrigger render={<Button variant="outline" className="text-destructive" />}>
+              <Trash2Icon /> {text.common.delete}
+            </AlertDialogTrigger>
+            <AlertDialogContent size="sm">
+              <AlertDialogHeader>
+                <AlertDialogTitle>{text.tx.confirmDelete}</AlertDialogTitle>
+                <AlertDialogDescription>{text.tx.confirmDeleteHint}</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{text.common.cancel}</AlertDialogCancel>
+                <AlertDialogAction render={<Button variant="destructive" />} onClick={sampleAction(text)}>
+                  {text.common.delete}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </Specimen>
+      );
     case "popover":
       return (
         <Specimen name="Popover" file="components/ui/popover.tsx">
@@ -467,8 +502,14 @@ function Toggles({ text }: { text: ShowcaseText }) {
         aria-label={tx.density.label}
         variant="outline"
       >
-        <ToggleGroupItem value="comfortable">{tx.density.comfortable}</ToggleGroupItem>
-        <ToggleGroupItem value="compact">{tx.density.compact}</ToggleGroupItem>
+        {(["comfortable", "compact"] as const).map((value) => (
+          <Tooltip key={value}>
+            <TooltipTrigger render={<ToggleGroupItem value={value} aria-label={tx.density[value]} />}>
+              {value === "comfortable" ? <Rows3Icon /> : <Rows4Icon />}
+            </TooltipTrigger>
+            <TooltipContent>{tx.density[value]}</TooltipContent>
+          </Tooltip>
+        ))}
       </ToggleGroup>
     </Specimen>
   );
@@ -622,6 +663,9 @@ function Choices({ d }: { d: Demo }) {
       <label className="flex items-center gap-2 text-sm">
         <Checkbox /> {d.categories.fuel}
       </label>
+      <label className="flex items-center gap-2 text-sm">
+        <Checkbox indeterminate /> {d.someSelected}
+      </label>
     </Specimen>
   );
 }
@@ -680,51 +724,124 @@ function Cards({ text }: { text: ShowcaseText }) {
 function TransactionsTable({ text }: { text: ShowcaseText }) {
   const c = text.tx.columns;
   const d = text.t.demo;
+  const sample = sampleAction(text);
+  const [picked, setPicked] = useState<Set<string>>(new Set(["today-0"]));
   const rows = [
     {
       day: text.tx.today,
       items: [
         [d.categories.groceries, "Indomaret", "Cash Suami", "Suami", -45000, "expense"],
-        [text.tx.transferOf, "Tarik tunai", "Mandiri → Cash Suami", "Suami", -100000, "transfer"],
+        [text.tx.transferOf, "Tarik tunai", "Mandiri → Cash Suami", "Istri", -100000, "transfer"],
       ],
     },
     { day: d.sampleDay, items: [[d.categories.salary, "", "Mandiri", "Suami", 12500000, "income"]] },
   ] as const;
+  const ids = rows.flatMap((g, gi) => g.items.map((_, i) => `${gi === 0 ? "today" : "day"}-${i}`));
+  const all = ids.every((id) => picked.has(id));
+  const toggle = (id: string, on: boolean) =>
+    setPicked((current) => {
+      const next = new Set(current);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
   return (
-    <Specimen name="Table" file="components/ui/table.tsx" className="block p-0">
+    <Specimen name="Table" file="features/transactions/transaction-list.tsx" className="block p-0">
+      {picked.size > 0 && (
+        <div className="m-3 flex flex-wrap items-center gap-2 rounded-xl border bg-muted/50 px-3 py-2 text-sm">
+          <span className="font-medium">{text.tx.selected.replace("{count}", String(picked.size))}</span>
+          <Button variant="outline" size="sm" className="text-destructive" onClick={sample}>
+            <Trash2Icon /> {text.tx.deleteSelected}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setPicked(new Set())}>
+            {text.tx.clearSelection}
+          </Button>
+        </div>
+      )}
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>{c.category}</TableHead>
-            <TableHead className="hidden md:table-cell">{c.description}</TableHead>
-            <TableHead className="hidden md:table-cell">{c.account}</TableHead>
-            <TableHead className="hidden md:table-cell">{c.person}</TableHead>
+            <TableHead className="w-10 pr-0">
+              <Checkbox
+                aria-label={text.tx.select.all}
+                checked={all}
+                indeterminate={picked.size > 0 && !all}
+                onCheckedChange={(on) => setPicked(on ? new Set(ids) : new Set())}
+              />
+            </TableHead>
+            <TableHead className="w-12 lg:w-36">
+              <span className="sr-only lg:not-sr-only">{c.person}</span>
+            </TableHead>
+            <TableHead>
+              <span className="lg:hidden">
+                {c.category} · {c.description}
+              </span>
+              <span className="hidden lg:inline">{c.category}</span>
+            </TableHead>
+            <TableHead className="hidden lg:table-cell">{c.description}</TableHead>
+            <TableHead className="hidden lg:table-cell">{c.account}</TableHead>
             <TableHead className="text-right">{c.amount}</TableHead>
+            <TableHead className="w-12 pl-0">
+              <span className="sr-only">{c.actions}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.flatMap((group) => [
+          {rows.flatMap((group, gi) => [
             <TableRow key={group.day} className="bg-muted/50 hover:bg-muted/50">
-              <TableHead colSpan={5} scope="colgroup" className="h-8 text-xs text-muted-foreground">
+              <TableHead colSpan={7} scope="colgroup" className="h-8 text-xs text-muted-foreground">
                 {group.day}
               </TableHead>
             </TableRow>,
-            ...group.items.map(([category, description, account, person, amount, tone], i) => (
-              <TableRow key={`${group.day}-${i}`} className={i === 0 && group.day === text.tx.today ? "bg-highlight" : ""}>
-                <TableCell className="py-3">
-                  <span className="flex flex-col gap-0.5">
-                    <span className="font-medium">{category}</span>
-                    <span className="text-xs text-muted-foreground md:hidden">{[description, account].filter(Boolean).join(" · ")}</span>
-                  </span>
-                </TableCell>
-                <TableCell className="hidden md:table-cell">{description}</TableCell>
-                <TableCell className="hidden md:table-cell">{account}</TableCell>
-                <TableCell className="hidden md:table-cell">{text.people[person]}</TableCell>
-                <TableCell className="text-right">
-                  <Money amount={amount} currency="IDR" format="id" tone={tone} signed />
-                </TableCell>
-              </TableRow>
-            )),
+            ...group.items.map(([category, description, account, person, amount, tone], i) => {
+              const id = `${gi === 0 ? "today" : "day"}-${i}`;
+              const name = text.people[person];
+              return (
+                <TableRow key={id} className={i === 0 && gi === 0 ? "bg-highlight" : ""}>
+                  <TableCell className="w-10 pr-0">
+                    <Checkbox aria-label={text.tx.select.row} checked={picked.has(id)} onCheckedChange={(on) => toggle(id, on)} />
+                  </TableCell>
+                  <TableCell className="w-12 lg:w-36">
+                    <span className="flex items-center gap-2">
+                      <Avatar size="sm" aria-hidden>
+                        <AvatarFallback style={getColorByString(name).style}>{name.slice(0, 1)}</AvatarFallback>
+                      </Avatar>
+                      <span className="sr-only lg:not-sr-only">{name}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="py-3 whitespace-normal">
+                    <span className="flex flex-col gap-0.5">
+                      <span className="font-medium">{category}</span>
+                      <span className="text-xs text-muted-foreground lg:hidden">{[description, account].filter(Boolean).join(" · ")}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell">{description}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{account}</TableCell>
+                  <TableCell className="text-right">
+                    <Money amount={amount} currency="IDR" format="id" tone={tone} signed />
+                  </TableCell>
+                  <TableCell className="w-12 pl-0">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={text.tx.actions.menu} />}>
+                        <MoreHorizontalIcon />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={sample}>
+                          <PencilIcon /> {text.tx.actions.details}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={sample}>
+                          <CopyIcon /> {text.tx.actions.duplicate}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={sample}>
+                          <Trash2Icon /> {text.tx.actions.delete}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              );
+            }),
           ])}
         </TableBody>
       </Table>

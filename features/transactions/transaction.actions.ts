@@ -193,6 +193,43 @@ export async function deleteTransaction(appId: string, dateHint?: Date): Promise
   }
 }
 
+/** What a bulk delete did: rows deleted, and selections left alone because a log made them or they were gone. */
+export interface BulkDeleted extends Saved {
+  skipped: number;
+}
+
+/**
+ * Deletes the rows picked in the list (each one a plain row or a whole transfer or split), after the
+ * screen's confirmation. A row made by a fuel or maintenance log, or already gone, is skipped and
+ * counted instead of failing the rest.
+ */
+export async function deleteTransactions(items: { appId: string; date: Date }[]): Promise<ActionResult<BulkDeleted>> {
+  await requireSession();
+  if (!Array.isArray(items) || items.length === 0 || items.length > 200) return fail("VALIDATION", "Pick 1 to 200 rows");
+  try {
+    const model = await transactionModel();
+    const done = new Set<string>();
+    let skipped = 0;
+    for (const item of items) {
+      if (done.has(item.appId)) continue;
+      const row = await findTransactionRow(item.appId, item.date);
+      const rows = row ? (row.group_id ? await findGroupRows(row.group_id) : [row]) : [];
+      if (rows.length === 0 || rows.some(isLinkedToLog)) {
+        skipped++;
+        continue;
+      }
+      for (const leg of rows) {
+        await model.deleteById(leg.id, leg.date);
+        done.add(leg.id);
+      }
+    }
+    if (done.size > 0) changed();
+    return ok({ appIds: [...done], skipped });
+  } catch (error) {
+    return storageFailed("transactions.deleteMany", error);
+  }
+}
+
 /** The next page of the list, for the client's "Load more" and filter changes (R1.5). */
 export async function fetchTransactions(
   filter: TransactionFilter,

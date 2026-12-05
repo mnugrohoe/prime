@@ -4,6 +4,7 @@ export {
   createTransaction,
   createTransfer,
   deleteTransaction,
+  deleteTransactions,
   fetchTransactions,
   updateTransaction,
   type Saved,

@@ -7,7 +7,7 @@ export const designGroups = [
   { key: "forms", sections: ["inputs", "selects", "amount", "choices"] },
   { key: "display", sections: ["badges", "cards", "table", "money", "people", "states"] },
   { key: "navigation", sections: ["tabs", "breadcrumb", "collapsible"] },
-  { key: "overlays", sections: ["sheets", "popover", "toasts"] },
+  { key: "overlays", sections: ["sheets", "alertDialog", "popover", "toasts"] },
   { key: "charts", sections: ["kpi", "barChart", "areaChart", "categoryChart", "meter"] },
 ] as const;
 

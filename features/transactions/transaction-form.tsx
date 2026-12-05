@@ -33,7 +33,9 @@ import type { TransactionsText } from "./transaction-list";
 
 export type FormTarget =
   | { kind: "new"; accountAppId: string | null }
-  | { kind: "edit"; entry: Transaction; /** Rows in its transfer or split; 1 for a plain row. */ legCount: number };
+  | { kind: "edit"; entry: Transaction; /** Rows in its transfer or split; 1 for a plain row. */ legCount: number }
+  /** A new entry prefilled from a plain row (the list's Duplicate), dated today. */
+  | { kind: "copy"; entry: Transaction };
 
 const modes = Object.keys(entryModes) as EntryMode[];
 
@@ -55,7 +57,7 @@ export function TransactionSheet({
       <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
         {target && (
           <TransactionForm
-            key={target.kind === "edit" ? target.entry.appId : "new"}
+            key={target.kind === "new" ? "new" : `${target.kind}-${target.entry.appId}`}
             target={target}
             lookups={lookups}
             text={text}
@@ -91,27 +93,30 @@ function TransactionForm({
 }) {
   const { t, common, people, types, errors } = text;
   const editing = target.kind === "edit" ? target.entry : null;
+  /** Where the fields start from: the row being edited, or the row being duplicated. */
+  const source = target.kind === "new" ? null : target.entry;
   const categoryById = useMemo(() => new Map(lookups.categories.map((c) => [c.appId, c])), [lookups.categories]);
   const accountById = useMemo(() => new Map(lookups.accounts.map((a) => [a.appId, a])), [lookups.accounts]);
   const editingType = editing ? categoryById.get(editing.categoryAppId)?.type : undefined;
+  const sourceType = source ? categoryById.get(source.categoryAppId)?.type : undefined;
   const linked = editing?.sourceType != null;
 
-  const activeAccounts = lookups.accounts.filter((a) => a.active || a.appId === editing?.accountAppId);
+  const activeAccounts = lookups.accounts.filter((a) => a.active || a.appId === source?.accountAppId);
   const firstAccount =
     (target.kind === "new" && target.accountAppId) ||
     activeAccounts.find((a) => a.person === lookups.defaultPerson)?.appId ||
     activeAccounts[0]?.appId ||
     null;
 
-  const [mode, setMode] = useState<EntryMode>(editingType ? modeOf(editingType) : "EXPENSE");
+  const [mode, setMode] = useState<EntryMode>(sourceType ? modeOf(sourceType) : "EXPENSE");
   const [date, setDate] = useState(editing ? toIsoDay(editing.date) : lookups.today);
-  const [person, setPerson] = useState<Person>(editing?.person ?? lookups.defaultPerson);
-  const [description, setDescription] = useState(editing?.description ?? "");
-  const [analyticsAppId, setAnalyticsAppId] = useState<string | null>(editing?.analyticsAccountAppId ?? null);
-  const [accountAppId, setAccountAppId] = useState<string | null>(editing?.accountAppId ?? firstAccount);
-  const [categoryAppId, setCategoryAppId] = useState<string | null>(editing?.categoryAppId ?? null);
-  const [categoryTouched, setCategoryTouched] = useState(editing !== null);
-  const [amount, setAmount] = useState<number | null>(editing?.amount ?? null);
+  const [person, setPerson] = useState<Person>(source?.person ?? lookups.defaultPerson);
+  const [description, setDescription] = useState(source?.description ?? "");
+  const [analyticsAppId, setAnalyticsAppId] = useState<string | null>(source?.analyticsAccountAppId ?? null);
+  const [accountAppId, setAccountAppId] = useState<string | null>(source?.accountAppId ?? firstAccount);
+  const [categoryAppId, setCategoryAppId] = useState<string | null>(source?.categoryAppId ?? null);
+  const [categoryTouched, setCategoryTouched] = useState(source !== null);
+  const [amount, setAmount] = useState<number | null>(source?.amount ?? null);
   const [split, setSplit] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [toAccountAppId, setToAccountAppId] = useState<string | null>(null);
@@ -125,7 +130,7 @@ function TransactionForm({
   const modeTypes: readonly TransactionType[] =
     editingType && isTransfer(editingType) ? [editingType] : entryModes[mode];
   const categoryChoices = lookups.categories.filter(
-    (c) => modeTypes.includes(c.type) && (c.active || c.appId === editing?.categoryAppId),
+    (c) => modeTypes.includes(c.type) && (c.active || c.appId === source?.categoryAppId),
   );
   const suggestion = suggestCategory(description, lookups.categories, modeTypes);
   const often = mostUsed(lookups.categories, lookups.useCount, modeTypes);
