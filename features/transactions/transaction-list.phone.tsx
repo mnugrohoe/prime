@@ -9,6 +9,7 @@ import {
   PlusIcon,
   SearchIcon,
   SlidersHorizontalIcon,
+  PencilIcon,
   SplitIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -123,6 +124,7 @@ export function TransactionListPhone({
                   lit={row.legs.some((leg) => list.highlight.includes(leg.appId))}
                   onOpen={() => (row.kind === "group" ? toggle(row.id) : list.openEntry(row, 1))}
                   onCopy={() => list.setTarget({ kind: "copy", entry: row.entry })}
+                  onDetails={row.kind === "group" && list.canEditGroup(row.legs) ? () => list.openGroup(row.legs) : undefined}
                   onDelete={() => list.askDelete([{ row, legCount: row.legs.length }])}
                   list={list}
                   lookups={lookups}
@@ -135,7 +137,7 @@ export function TransactionListPhone({
                       row={leg}
                       leg
                       lit={list.highlight.includes(leg.entry.appId)}
-                      onOpen={() => list.openEntry(leg, row.legs.length)}
+                      onOpen={() => list.openGroup(row.legs) || list.openEntry(leg, row.legs.length)}
                       onDelete={() => list.askDelete([{ row: leg, legCount: row.legs.length }])}
                       list={list}
                       lookups={lookups}
@@ -211,6 +213,7 @@ function PhoneRow({
   lit,
   onOpen,
   onCopy,
+  onDetails,
   onDelete,
   list,
   lookups,
@@ -222,6 +225,8 @@ function PhoneRow({
   lit: boolean;
   onOpen: () => void;
   onCopy?: () => void;
+  /** A transfer or split: open it whole in the form (a tap on the row shows its entries). */
+  onDetails?: () => void;
   onDelete: () => void;
   list: ReturnType<typeof useTransactionList>;
   lookups: Lookups;
@@ -275,6 +280,14 @@ function PhoneRow({
           <MoreVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {onDetails && (
+            <>
+              <DropdownMenuItem onClick={onDetails}>
+                <PencilIcon /> {t.actions.details}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
           {canCopy && (
             <>
               <DropdownMenuItem onClick={onCopy}>

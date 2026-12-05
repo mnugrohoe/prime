@@ -11,6 +11,7 @@ import { listCategories } from "@/features/categories";
 import { transactionModel } from "./transaction.model";
 import { findGroupRows, findTransactionRow, listTransactions, type TransactionPage } from "./transaction.queries";
 import {
+  groupShape,
   isLinkedToLog,
   splitLines,
   toWrite,
@@ -52,16 +53,21 @@ const linkFailed = (field: LinkField, reason: string) =>
   fail("VALIDATION", `Bad ${field}`, { fields: { [field]: [reason] } });
 
 /**
- * Null when every row's links are usable. `before` is the row being edited: its own category and
- * account stay allowed even when they were deactivated since.
+ * Null when every row's links are usable. `before` is the row (or the rows of the group) being
+ * edited: their own categories and accounts stay allowed even when they were deactivated since.
  * `kind` says which category types fit: a single row never takes a transfer category, and a
  * transfer leg keeps the type it had.
  */
 async function linksProblem(
   rows: TransactionWrite[],
   kind: "single" | "transfer" | { keepType: TransactionType },
-  before?: TransactionRead,
+  beforeRows?: TransactionRead | TransactionRead[],
 ): Promise<ActionResult<never> | null> {
+  const earlier = beforeRows === undefined ? [] : Array.isArray(beforeRows) ? beforeRows : [beforeRows];
+  const before = {
+    category_app_id: new Set(earlier.map((row) => row.category_app_id)),
+    account_app_id: new Set(earlier.map((row) => row.account_app_id)),
+  };
   const [categories, accounts, analytics] = await Promise.all([
     listCategories(),
     listAccounts(),
@@ -69,7 +75,7 @@ async function linksProblem(
   ]);
   for (const [index, row] of rows.entries()) {
     const category = categories.find((c) => c.appId === row.category_app_id);
-    if (!category || (!category.active && category.appId !== before?.category_app_id))
+    if (!category || (!category.active && !before.category_app_id.has(category.appId)))
       return linkFailed("categoryAppId", "missing");
     if (kind === "single" && isTransfer(category.type)) return linkFailed("categoryAppId", "transfer");
     if (kind === "transfer" && category.type !== (index === 0 ? "TRANSFER_OUT" : "TRANSFER_IN"))
@@ -79,7 +85,7 @@ async function linksProblem(
     if (typeof kind === "object" && !isTransfer(kind.keepType) && isTransfer(category.type))
       return linkFailed("categoryAppId", "transfer");
     const account = accounts.find((a) => a.appId === row.account_app_id);
-    if (!account || (!account.active && account.appId !== before?.account_app_id))
+    if (!account || (!account.active && !before.account_app_id.has(account.appId)))
       return linkFailed("accountAppId", "missing");
     if (row.analytics_account_app_id && !analytics.some((a) => a.appId === row.analytics_account_app_id))
       return linkFailed("analyticsAccountAppId", "missing");
@@ -169,6 +175,107 @@ export async function updateTransaction(
     return ok({ appIds: [appId] });
   } catch (error) {
     return storageFailed("transactions.update", error);
+  }
+}
+
+/**
+ * The rows of a group, checked to be editable as one: found, made by hand (not by a fuel or
+ * maintenance log) and of the shape the form edits (groupShape). The types come from the categories.
+ */
+async function editableGroup(
+  groupId: string,
+  shape: "transfer" | "split",
+): Promise<{ rows: TransactionRead[] } | ActionResult<never>> {
+  const rows = await findGroupRows(groupId);
+  if (rows.length === 0) return fail("NOT_FOUND", "Group gone");
+  const log = rows.find(isLinkedToLog);
+  if (log) return fail("LINKED", "Change it through its log", { sourceType: log.source_type, sourceAppId: log.source_app_id });
+  const types = new Map((await listCategories()).map((c) => [c.appId, c.type]));
+  if (groupShape(rows.map((row) => types.get(row.category_app_id)), false) !== shape)
+    return fail("VALIDATION", "Not that kind of group", { fields: { group: ["shape"] } });
+  return { rows };
+}
+
+/**
+ * Changes a whole transfer in one go (owner, 2026-12-05): both accounts, both amounts, the date, the
+ * person and the text. The two rows keep their app_id and group_id, and any bill, debt or analytics
+ * link they had. A new date moves them to the year spreadsheet of that date.
+ */
+export async function updateTransfer(groupId: string, input: TransferValues): Promise<ActionResult<Saved>> {
+  await requireSession();
+  const parsed = transferInputSchema.safeParse(input);
+  if (!parsed.success) return validationFailed(parsed.error);
+  try {
+    const found = await editableGroup(groupId, "transfer");
+    if (!("rows" in found)) return found;
+    const types = new Map((await listCategories()).map((c) => [c.appId, c.type]));
+    const out = found.rows.find((row) => types.get(row.category_app_id) === "TRANSFER_OUT")!;
+    const into = found.rows.find((row) => types.get(row.category_app_id) === "TRANSFER_IN")!;
+    const keep = (row: TransactionRead) => ({
+      recurring_app_id: row.recurring_app_id,
+      debt_app_id: row.debt_app_id,
+      analytics_account_app_id: row.analytics_account_app_id,
+    });
+    const [outLeg, inLeg] = transferLegs(parsed.data, groupId);
+    const legs: TransactionWrite[] = [
+      { ...outLeg, ...keep(out) },
+      { ...inLeg, ...keep(into) },
+    ];
+    const problem = await linksProblem(legs, "transfer", found.rows);
+    if (problem) return problem;
+    const model = await transactionModel();
+    await model.updateById(out.id, legs[0], out.date);
+    await model.updateById(into.id, legs[1], into.date);
+    changed();
+    return ok({ appIds: [out.id, into.id] });
+  } catch (error) {
+    return storageFailed("transactions.updateTransfer", error);
+  }
+}
+
+/**
+ * Changes a whole split in one go (owner, 2026-12-05). A line with the app_id of one of its rows
+ * changes that row and keeps its bill, debt and analytics links; a line without one is added to the
+ * group; a row no line names anymore is deleted.
+ */
+export async function updateSplit(groupId: string, input: SplitValues): Promise<ActionResult<Saved>> {
+  await requireSession();
+  const parsed = splitInputSchema.safeParse(input);
+  if (!parsed.success) return validationFailed(parsed.error);
+  try {
+    const found = await editableGroup(groupId, "split");
+    if (!("rows" in found)) return found;
+    const byId = new Map(found.rows.map((row) => [row.id, row]));
+    const writes = splitLines(parsed.data, groupId).map((write, index) => {
+      const row = byId.get(parsed.data.lines[index]!.appId ?? "");
+      return {
+        row,
+        write: row
+          ? {
+              ...write,
+              recurring_app_id: row.recurring_app_id,
+              debt_app_id: row.debt_app_id,
+              analytics_account_app_id: row.analytics_account_app_id,
+            }
+          : write,
+      };
+    });
+    const problem = await linksProblem(
+      writes.map((w) => w.write),
+      "single",
+      found.rows,
+    );
+    if (problem) return problem;
+    const model = await transactionModel();
+    const kept = new Set(writes.flatMap((w) => (w.row ? [w.row.id] : [])));
+    for (const { row, write } of writes) if (row) await model.updateById(row.id, write, row.date);
+    const added = writes.filter((w) => !w.row).map((w) => w.write);
+    const created = added.length ? await model.createMany(added) : [];
+    for (const row of found.rows) if (!kept.has(row.id)) await model.deleteById(row.id, row.date);
+    changed();
+    return ok({ appIds: [...kept, ...created.map((row) => row.id)] });
+  } catch (error) {
+    return storageFailed("transactions.updateSplit", error);
   }
 }
 

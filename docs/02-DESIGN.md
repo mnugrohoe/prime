@@ -198,7 +198,7 @@ Today
 - Group by Date (default), Person or Account with a joined toggle group; the grouped field becomes the header rows and leaves the columns, and the Date column comes first when the grouping is not by date. Remembered on the device.
 - Opens on all time (owner, 2026-12-05), newest first, 50 rows a page with "Load more". The month filter narrows it; an account page uses the same default.
 - Rows with the same `group_id` collapse into one line that expands.
-- Tap a row to open its details (the form). The ⋯ menu: Open details, Duplicate (plain rows, a new entry dated today), Delete. A transfer or split row's menu shows or hides its linked entries instead of details.
+- Tap a row to open its details (the form). The ⋯ menu: Details, Duplicate (plain rows, a new entry dated today), Delete. A transfer or split opens as one form (owner 2026-12-05): a tap on its row or one of its legs, or Details in its menu. The form has no type tabs; for a transfer it shows date, person, from, amount, to and description, for a split the lines, and the line under the title says the whole group changes. Delete there removes every leg after one confirmation. The menu also shows or hides the linked entries. A group made by a log, or of another shape, only shows its legs.
 - The checkboxes pick rows for Delete selected. Only rows in view count; a transfer or split goes as a whole. Every delete asks first in a confirm dialog (hard delete).
 
 ### 3.7 Transaction form (R1)

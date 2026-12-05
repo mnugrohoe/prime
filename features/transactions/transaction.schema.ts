@@ -63,6 +63,8 @@ export const splitInputSchema = z.object({
   lines: z
     .array(
       z.object({
+        /** The row this line already is, when a split is edited; a new line has none. */
+        appId: appIdSchema.optional(),
         categoryAppId: appIdSchema,
         accountAppId: appIdSchema,
         amount: amountSchema,

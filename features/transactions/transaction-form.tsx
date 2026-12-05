@@ -21,20 +21,26 @@ import {
   createTransaction,
   createTransfer,
   deleteTransaction,
+  updateSplit,
   updateTransaction,
+  updateTransfer,
   type Saved,
 } from "./transaction.actions";
-import type { Transaction } from "./transaction.rules";
+import { groupShape, type Transaction } from "./transaction.rules";
 import type { Lookups } from "./transaction.view";
 import type { TransactionsText } from "./transaction-list-parts";
 
 // The transaction form in a sheet (R1.6, R1.7, docs/02-DESIGN.md §3.7). The type comes from the category;
 // the tabs only narrow which categories are offered. Transfer writes two legs, Split several lines,
-// each sharing one group_id. Editing changes one row; deleting removes its whole group.
+// each sharing one group_id. A transfer or split is edited as a whole (editGroup, owner 2026-12-05):
+// the transfer form with both accounts and amounts, or the split with every line. A group of another
+// shape (groupShape) is edited one row at a time. Deleting removes the whole group.
 
 export type FormTarget =
   | { kind: "new"; accountAppId: string | null; /** The tab to open on; Expense when left out. */ mode?: EntryMode }
   | { kind: "edit"; entry: Transaction; /** Rows in its transfer or split; 1 for a plain row. */ legCount: number }
+  /** A whole transfer or split (groupShape is not null for its rows). */
+  | { kind: "editGroup"; legs: Transaction[] }
   /** A new entry prefilled from a plain row (the list's Duplicate), dated today. */
   | { kind: "copy"; entry: Transaction };
 
@@ -58,7 +64,13 @@ export function TransactionSheet({
       <FormSheetContent className="sm:max-w-lg">
         {target && (
           <TransactionForm
-            key={target.kind === "new" ? "new" : `${target.kind}-${target.entry.appId}`}
+            key={
+              target.kind === "new"
+                ? "new"
+                : target.kind === "editGroup"
+                  ? `group-${target.legs[0]!.groupId}`
+                  : `${target.kind}-${target.entry.appId}`
+            }
             target={target}
             lookups={lookups}
             text={text}
@@ -75,6 +87,8 @@ export function TransactionSheet({
 
 interface Line {
   key: number;
+  /** The row this line is, when a split is edited. */
+  appId?: string;
   categoryAppId: string | null;
   accountAppId: string | null;
   amount: number | null;
@@ -94,15 +108,27 @@ function TransactionForm({
 }) {
   const { t, common, people, types, errors } = text;
   const editing = target.kind === "edit" ? target.entry : null;
-  /** Where the fields start from: the row being edited, or the row being duplicated. */
-  const source = target.kind === "new" ? null : target.entry;
   const categoryById = useMemo(() => new Map(lookups.categories.map((c) => [c.appId, c])), [lookups.categories]);
+  /** The rows of the transfer or split being edited as one. */
+  const group = target.kind === "editGroup" ? target.legs : null;
+  const typeOfLeg = (leg: Transaction) => categoryById.get(leg.categoryAppId)?.type;
+  const groupKind = group ? groupShape(group.map(typeOfLeg), false) : null;
+  const outLeg = group?.find((leg) => typeOfLeg(leg) === "TRANSFER_OUT") ?? null;
+  const inLeg = group?.find((leg) => typeOfLeg(leg) === "TRANSFER_IN") ?? null;
+  /** A split whose lines all carry one text shows it once, above the lines. */
+  const sharedText = group && group.every((leg) => leg.description === group[0]!.description) ? group[0]!.description : null;
+  /** Where the fields start from: the row edited, the row duplicated, or the group's first (out) row. */
+  const source = target.kind === "new" ? null : target.kind === "editGroup" ? (outLeg ?? target.legs[0]!) : target.entry;
+  const groupAccounts = new Set(group?.map((leg) => leg.accountAppId));
+  const groupCategories = new Set(group?.map((leg) => leg.categoryAppId));
   const accountById = useMemo(() => new Map(lookups.accounts.map((a) => [a.appId, a])), [lookups.accounts]);
   const editingType = editing ? categoryById.get(editing.categoryAppId)?.type : undefined;
   const sourceType = source ? categoryById.get(source.categoryAppId)?.type : undefined;
   const linked = editing?.sourceType != null;
 
-  const activeAccounts = lookups.accounts.filter((a) => a.active || a.appId === source?.accountAppId);
+  const activeAccounts = lookups.accounts.filter(
+    (a) => a.active || a.appId === source?.accountAppId || groupAccounts.has(a.appId),
+  );
   const firstAccount =
     (target.kind === "new" && target.accountAppId) ||
     activeAccounts.find((a) => a.person === lookups.defaultPerson)?.appId ||
@@ -112,18 +138,29 @@ function TransactionForm({
   const [mode, setMode] = useState<EntryMode>(
     sourceType ? modeOf(sourceType) : (target.kind === "new" && target.mode) || "EXPENSE",
   );
-  const [date, setDate] = useState(editing ? toIsoDay(editing.date) : lookups.today);
+  const [date, setDate] = useState(editing ? toIsoDay(editing.date) : group ? toIsoDay(group[0]!.date) : lookups.today);
   const [person, setPerson] = useState<Person>(source?.person ?? lookups.defaultPerson);
-  const [description, setDescription] = useState(source?.description ?? "");
+  const [description, setDescription] = useState(groupKind === "split" ? (sharedText ?? "") : (source?.description ?? ""));
   const [analyticsAppId, setAnalyticsAppId] = useState<string | null>(source?.analyticsAccountAppId ?? null);
   const [accountAppId, setAccountAppId] = useState<string | null>(source?.accountAppId ?? firstAccount);
   const [categoryAppId, setCategoryAppId] = useState<string | null>(source?.categoryAppId ?? null);
   const [categoryTouched, setCategoryTouched] = useState(source !== null);
   const [amount, setAmount] = useState<number | null>(source?.amount ?? null);
-  const [split, setSplit] = useState(false);
-  const [lines, setLines] = useState<Line[]>([]);
-  const [toAccountAppId, setToAccountAppId] = useState<string | null>(null);
-  const [amountIn, setAmountIn] = useState<number | null>(null);
+  const [split, setSplit] = useState(groupKind === "split");
+  const [lines, setLines] = useState<Line[]>(
+    groupKind === "split" && group
+      ? group.map((leg, index) => ({
+          key: index + 1,
+          appId: leg.appId,
+          categoryAppId: leg.categoryAppId,
+          accountAppId: leg.accountAppId,
+          amount: leg.amount,
+          description: sharedText === null ? leg.description : "",
+        }))
+      : [],
+  );
+  const [toAccountAppId, setToAccountAppId] = useState<string | null>(inLeg?.accountAppId ?? null);
+  const [amountIn, setAmountIn] = useState<number | null>(inLeg?.amount ?? null);
   const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState<ActionResult<unknown> | null>(null);
   const [pending, startTransition] = useTransition();
@@ -133,7 +170,7 @@ function TransactionForm({
   const modeTypes: readonly TransactionType[] =
     editingType && isTransfer(editingType) ? [editingType] : entryModes[mode];
   const categoryChoices = lookups.categories.filter(
-    (c) => modeTypes.includes(c.type) && (c.active || c.appId === source?.categoryAppId),
+    (c) => modeTypes.includes(c.type) && (c.active || c.appId === source?.categoryAppId || groupCategories.has(c.appId)),
   );
   const suggestion = suggestCategory(description, lookups.categories, modeTypes);
   const often = mostUsed(lookups.categories, lookups.useCount, modeTypes);
@@ -199,6 +236,35 @@ function TransactionForm({
     event.preventDefault();
     const base = { date, person, description };
     startTransition(async () => {
+      if (group && groupKind === "transfer" && outLeg && inLeg) {
+        return finish(
+          await updateTransfer(outLeg.groupId ?? "", {
+            ...base,
+            fromAccountAppId: accountAppId ?? "",
+            toAccountAppId: toAccountAppId ?? "",
+            outCategoryAppId: outLeg.categoryAppId,
+            inCategoryAppId: inLeg.categoryAppId,
+            amountOut: amount ?? 0,
+            amountIn: twoCurrencies ? (amountIn ?? 0) : (amount ?? 0),
+          }),
+          t.saved,
+        );
+      }
+      if (group && groupKind === "split") {
+        return finish(
+          await updateSplit(group[0]!.groupId ?? "", {
+            ...base,
+            lines: lines.map((line) => ({
+              appId: line.appId,
+              categoryAppId: line.categoryAppId ?? "",
+              accountAppId: line.accountAppId ?? "",
+              amount: line.amount ?? 0,
+              description: line.description,
+            })),
+          }),
+          t.saved,
+        );
+      }
       if (editing) {
         return finish(
           await updateTransaction(
@@ -263,9 +329,11 @@ function TransactionForm({
   }
 
   function remove() {
-    if (!editing) return;
-    startTransition(async () => finish(await deleteTransaction(editing.appId, editing.date), t.deleted));
+    const row = editing ?? group?.[0];
+    if (!row) return;
+    startTransition(async () => finish(await deleteTransaction(row.appId, row.date), t.deleted));
   }
+  const legCount = group ? group.length : target.kind === "edit" ? target.legCount : 1;
 
   const accountChoices = activeAccounts.map((a) => ({ value: a.appId, label: a.name, detail: a.currency }));
   const categorySelect = (id: string, value: string | null, onChange: (v: string | null) => void, error?: string) => (
@@ -288,7 +356,14 @@ function TransactionForm({
   return (
     <form onSubmit={submit} className="flex min-h-full flex-col" noValidate>
       <SheetHeader>
-        <SheetTitle>{editing ? t.edit : t.add}</SheetTitle>
+        <SheetTitle>{editing || group ? t.edit : t.add}</SheetTitle>
+        {groupKind && <SheetDescription>{groupKind === "transfer" ? t.groupEditTransfer : t.groupEditSplit}</SheetDescription>}
+        {group && lookups.debug && (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-xs text-muted-foreground">
+            <dt>group_id</dt>
+            <dd className="break-all">{group[0]!.groupId}</dd>
+          </dl>
+        )}
         {linked && <SheetDescription>{t.linkedLog}</SheetDescription>}
         {editing && !linked && target.kind === "edit" && target.legCount > 1 && (
           <SheetDescription>{t.legEdit}</SheetDescription>
@@ -314,7 +389,7 @@ function TransactionForm({
       </SheetHeader>
 
       <div className="flex flex-col gap-4 px-6">
-        {!editing && (
+        {!editing && !group && (
           <Tabs value={mode} onValueChange={(value) => changeMode(value as EntryMode)}>
             <TabsList className="w-full">
               {modes.map((m) => (
@@ -568,12 +643,10 @@ function TransactionForm({
 
       {!linked && (
         <SheetFooter className="flex-row flex-wrap items-center justify-between">
-          {confirming && editing ? (
+          {confirming && (editing || group) ? (
             <div role="alertdialog" aria-labelledby="tx-confirm" className="flex w-full flex-col gap-3 rounded-xl border p-3">
               <p id="tx-confirm" className="text-sm">
-                {target.kind === "edit" && target.legCount > 1
-                  ? t.confirmDeleteGroup.replace("{count}", String(target.legCount))
-                  : t.confirmDelete}{" "}
+                {legCount > 1 ? t.confirmDeleteGroup.replace("{count}", String(legCount)) : t.confirmDelete}{" "}
                 <span className="text-muted-foreground">{t.confirmDeleteHint}</span>
               </p>
               <div className="flex gap-2">
@@ -590,7 +663,7 @@ function TransactionForm({
               <Button type="submit" disabled={pending}>
                 {pending ? common.saving : common.save}
               </Button>
-              {editing && (
+              {(editing || group) && (
                 <Button type="button" variant="ghost" className="text-destructive" onClick={() => setConfirming(true)}>
                   <Trash2Icon /> {common.delete}
                 </Button>

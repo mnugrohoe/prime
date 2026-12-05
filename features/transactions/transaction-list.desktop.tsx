@@ -89,10 +89,15 @@ export function TransactionListDesktop({
     row.depth > 0 ? (row.getParentRow()?.original.legs.length ?? 2) : row.original.legs.length;
   const pick = (row: TableRowOf): DeletePick => ({ row: row.original, legCount: legCountOf(row) });
 
-  /** A plain row or a leg opens the form; a group opens or closes. */
+  /** A transfer or split opens as one form (its leg rows too); a group of another shape opens its legs. */
   function openRow(row: TableRowOf) {
-    if (row.original.kind === "group") row.toggleExpanded();
-    else list.openEntry(row.original, row.depth > 0 ? legCountOf(row) : 1);
+    if (row.original.kind === "group") {
+      if (!list.openGroup(row.original.legs)) row.toggleExpanded();
+      return;
+    }
+    const parent = row.depth > 0 ? row.getParentRow() : undefined;
+    if (parent && list.openGroup(parent.original.legs)) return;
+    list.openEntry(row.original, row.depth > 0 ? legCountOf(row) : 1);
   }
 
   const columns = column.columns([
@@ -239,9 +244,16 @@ export function TransactionListDesktop({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {row.kind === "group" ? (
-              <DropdownMenuItem onClick={() => tableRow.toggleExpanded()}>
-                <ListTreeIcon /> {tableRow.getIsExpanded() ? t.actions.hideLegs : t.actions.showLegs}
-              </DropdownMenuItem>
+              <>
+                {list.canEditGroup(row.legs) && (
+                  <DropdownMenuItem onClick={() => openRow(tableRow)}>
+                    <PencilIcon /> {t.actions.details}
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onClick={() => tableRow.toggleExpanded()}>
+                  <ListTreeIcon /> {tableRow.getIsExpanded() ? t.actions.hideLegs : t.actions.showLegs}
+                </DropdownMenuItem>
+              </>
             ) : (
               <DropdownMenuItem onClick={() => openRow(tableRow)}>
                 <PencilIcon /> {t.actions.details}
@@ -279,43 +291,54 @@ export function TransactionListDesktop({
             className="pl-9"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ToggleGroup
-            value={[groupBy]}
-            onValueChange={(value: string[]) => {
-              const next = value[0] as GroupBy | undefined;
-              if (next) list.setGroupBy(next);
-            }}
-            aria-label={t.groupBy.label}
-            variant="outline"
-          >
-            {groupByValues.map((value) => (
-              <ToggleGroupItem key={value} value={value}>
-                {t.groupBy[value]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          <ToggleGroup
-            value={[density]}
-            onValueChange={(value: string[]) => {
-              const next = value[0] as Density | undefined;
-              if (!next) return;
-              setDensity(next);
-              localStorage.setItem(DENSITY_KEY, next);
-            }}
-            aria-label={t.density.label}
-            variant="outline"
-          >
-            {/* icon only: the name is the aria-label and a tooltip */}
-            {(["comfortable", "compact"] as const).map((value) => (
-              <Tooltip key={value}>
-                <TooltipTrigger render={<ToggleGroupItem value={value} aria-label={t.density[value]} />}>
-                  {value === "comfortable" ? <Rows3Icon /> : <Rows4Icon />}
-                </TooltipTrigger>
-                <TooltipContent>{t.density[value]}</TooltipContent>
-              </Tooltip>
-            ))}
-          </ToggleGroup>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {/* each toggle group has a visible label (owner, 2026-12-05) */}
+          <div className="flex items-center gap-2">
+            <span id="tx-group-by" className="text-sm text-muted-foreground">
+              {t.groupBy.label}
+            </span>
+            <ToggleGroup
+              value={[groupBy]}
+              onValueChange={(value: string[]) => {
+                const next = value[0] as GroupBy | undefined;
+                if (next) list.setGroupBy(next);
+              }}
+              aria-labelledby="tx-group-by"
+              variant="outline"
+            >
+              {groupByValues.map((value) => (
+                <ToggleGroupItem key={value} value={value}>
+                  {t.groupBy[value]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+          <div className="flex items-center gap-2">
+            <span id="tx-density" className="text-sm text-muted-foreground">
+              {t.density.label}
+            </span>
+            <ToggleGroup
+              value={[density]}
+              onValueChange={(value: string[]) => {
+                const next = value[0] as Density | undefined;
+                if (!next) return;
+                setDensity(next);
+                localStorage.setItem(DENSITY_KEY, next);
+              }}
+              aria-labelledby="tx-density"
+              variant="outline"
+            >
+              {/* icon only: the name is the aria-label and a tooltip */}
+              {(["comfortable", "compact"] as const).map((value) => (
+                <Tooltip key={value}>
+                  <TooltipTrigger render={<ToggleGroupItem value={value} aria-label={t.density[value]} />}>
+                    {value === "comfortable" ? <Rows3Icon /> : <Rows4Icon />}
+                  </TooltipTrigger>
+                  <TooltipContent>{t.density[value]}</TooltipContent>
+                </Tooltip>
+              ))}
+            </ToggleGroup>
+          </div>
           <Button onClick={list.newEntry}>
             <PlusIcon /> {t.add}
           </Button>

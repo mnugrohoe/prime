@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
 import { persons } from "@/lib/domain";
 import { deleteTransactions, fetchTransactions } from "./transaction.actions";
+import { groupShape, type Transaction } from "./transaction.rules";
 import {
   dayLabel,
   emptyFilter,
@@ -229,6 +230,18 @@ export function useTransactionList({
     });
   }
 
+  /** True when these rows are a transfer or split the form edits as one (groupShape). */
+  function canEditGroup(legs: Transaction[]): boolean {
+    return groupShape(legs.map((leg) => typeOf(leg.categoryAppId)), legs.some((leg) => leg.sourceType != null)) !== null;
+  }
+
+  /** Opens the whole transfer or split in one form; false (and nothing opens) for another shape. */
+  function openGroup(legs: Transaction[]): boolean {
+    if (!canEditGroup(legs)) return false;
+    setTarget({ kind: "editGroup", legs });
+    return true;
+  }
+
   /** Opens the form on a plain row or a leg; `legCount` is the size of its transfer or split. */
   function openEntry(row: ListRow, legCount: number) {
     setTarget({ kind: "edit", entry: row.entry, legCount });
@@ -310,6 +323,8 @@ export function useTransactionList({
     runDelete,
     askDelete,
     openEntry,
+    openGroup,
+    canEditGroup,
     saved,
     query,
     rows: groupedRows,

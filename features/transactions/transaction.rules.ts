@@ -1,5 +1,6 @@
 import { toCalendarDate } from "@/lib/dates";
-import { signOf, type Person, type TransactionType } from "@/lib/domain";
+import { isTransfer, signOf, type Person, type TransactionType } from "@/lib/domain";
+import { modeOf } from "@/features/categories/category.rules";
 import type { SplitInput, TransactionFilter, TransactionInput, TransferInput } from "./transaction.schema";
 
 // Pure rules of the transaction entity. No Sheets or Supabase calls, so they can be tested alone.
@@ -111,6 +112,21 @@ export function splitLines(input: SplitInput, groupId: string): TransactionWrite
     analytics_account_app_id: null,
     group_id: groupId,
   }));
+}
+
+/**
+ * How a group (rows sharing a group_id) is edited as one (owner, 2026-12-05): a "transfer" is
+ * exactly one Transfer Out and one Transfer In row, a "split" is 2 to 20 rows of one entry mode
+ * (all expenses, all income or all office). Anything else, or a group made by a log, is null and
+ * its rows are edited one by one. `types` are the rows' category types (undefined when unknown).
+ */
+export function groupShape(types: (TransactionType | undefined)[], linkedToLog: boolean): "transfer" | "split" | null {
+  if (linkedToLog || types.length < 2 || types.length > 20 || types.some((t) => t === undefined)) return null;
+  const known = types as TransactionType[];
+  if (known.length === 2 && known.includes("TRANSFER_OUT") && known.includes("TRANSFER_IN")) return "transfer";
+  if (known.some(isTransfer)) return null;
+  const mode = modeOf(known[0]!);
+  return known.every((t) => modeOf(t) === mode) ? "split" : null;
 }
 
 /**
