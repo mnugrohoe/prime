@@ -143,7 +143,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 ## 5. Layout and density
 - **Density:** comfortable on a phone, compact on desktop. The density toggle on lists overrides it per user. (DS22)
 - **Transaction row on a phone:** two lines. Left: category name, with the note or account below in `muted-foreground`. Right: the signed amount, with the person below. Rows are grouped under date headers (`Today`, `Yesterday`, `Mon, 1 Dec`). (DS23)
-- **Desktop width:** content centered, at most 1200 px (`max-w-[1200px] mx-auto`). (DS24)
+- **Desktop width:** content centered, at most 1200 px (`max-w-300 mx-auto`). (DS24)
 - **Lists:** flat rows with dividers inside one card per section, never one card per item. (DS25)
 - **Spacing:** the Tailwind 4 px scale only.
   - Page padding: `p-4`, `md:p-6`.
@@ -183,6 +183,8 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 
 ## 9. Components
 - **Design system page:** `/design/system` (Developers only, `features/design-system/*`) shows every component with its variants on the real tokens, grouped like this section, with sample data marked as such. Change a component there first, then in the screens; a new shared component gets a specimen in the same change.
+- **Tabs:** underlined, never boxed (owner preference 2026-12-05): `TabsList` defaults to the `line` variant, a bottom border with a 2 px `primary` line under the active tab; inactive tabs are muted text. Tabs are 44 px tall on a phone and 36 px on desktop. A full-width list (the transaction form modes) shares the width equally. The same style replaces any segmented control.
+- **Popover:** `components/ui/popover.tsx`, for a small tool tied to one field (the amount calculator). Anchored to its trigger, closes with Escape or a click outside. A form or anything longer goes in a sheet.
 - **Amount field:** `components/amount-input.tsx` takes a typed sum (`12.500+7.500`); while typing, a quiet `= 20.000` (muted, no currency) shows under it, and a half-typed sum is never an error: "not a number" shows only after leaving the field. A calculator icon inside the field, at the right, opens a keypad in a popover (C, delete, ÷ ×, − +, digits, `000`, the decimal sign of the number format, and a tall Enter key ⏎ that puts the total in the field and returns focus to it; keys 44 px). Brackets can still be typed. On a desktop the keypad also takes the keyboard. Every amount field uses it; there is no other calculator.
 - **Cursor:** one rule in the base layer of `app/globals.css` gives every enabled control `cursor: pointer` (links, buttons, menu items, options, tabs, switches, checkboxes, radios) and every disabled one `cursor: not-allowed`. Components never set `cursor-default`; a utility class beats the base layer. `components/ui/button.tsx` also keeps `cursor-pointer` in its base class.
 - **shadcn guardrail:** running `shadcn add` again overwrites the local fixes. After any re-generation check:
@@ -204,3 +206,4 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 6. Every control has a pointer cursor, hover, focus and disabled states, and a visible label.
 7. Copy is plain English, specific to Prime, with no emoji and no em dashes. Amounts carry their sign.
 8. Motion stays within MOTION 1 and stops under `prefers-reduced-motion`.
+9. Every shared component the screen adds or changes has its specimen on the design system page (`/design/system`), and any style the owner chose is written in this file.

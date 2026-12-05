@@ -78,7 +78,7 @@ Phone: bottom tab bar with 5 tabs. Desktop: the current sidebar. There is no glo
 - Home: dashboard.
 - Transactions: list and form.
 - Bills: recurring and debts (R2).
-- Assets: assets, maintenance, tasks, fuel (R3), shown as a segmented control.
+- Assets: assets, maintenance, tasks, fuel (R3), shown as underlined tabs ([`DESIGN.md`](../DESIGN.md) §9).
 - More: Accounts, Budget, Debts, To-do, Reports, Calendar, Important Dates, Notifications, Settings.
 
 ### 3.2 Login and recovery (Foundation)

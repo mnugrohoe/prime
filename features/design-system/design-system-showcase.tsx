@@ -50,6 +50,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -246,6 +247,20 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
       return <CollapsibleSpecimen text={text} />;
     case "sheets":
       return <Overlays text={text} />;
+    case "popover":
+      return (
+        <Specimen name="Popover" file="components/ui/popover.tsx">
+          <Popover>
+            <PopoverTrigger render={<Button variant="outline" />}>{d.openPopover}</PopoverTrigger>
+            <PopoverContent align="start">
+              <PopoverHeader>
+                <PopoverTitle>{text.t.sections.popover.title}</PopoverTitle>
+                <PopoverDescription>{d.popoverNote}</PopoverDescription>
+              </PopoverHeader>
+            </PopoverContent>
+          </Popover>
+        </Specimen>
+      );
     case "toasts":
       return (
         <Specimen name="toast.add" file="components/ui/toast.tsx">
@@ -739,11 +754,27 @@ function People({ people }: { people: Messages["people"] }) {
   );
 }
 
+/** The page error and not-found layout (components/states/page-states.tsx), at specimen height. */
+function PageStateSample({ icon, title, body, actions }: { icon: ReactNode; title: string; body: string; actions: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-4 py-6 text-center">
+      <span aria-hidden className="[&_svg]:size-6">
+        {icon}
+      </span>
+      <div className="flex max-w-sm flex-col gap-1">
+        <p className="font-heading text-xl font-semibold">{title}</p>
+        <p className="text-sm text-muted-foreground">{body}</p>
+      </div>
+      <div className="flex flex-wrap justify-center gap-2">{actions}</div>
+    </div>
+  );
+}
+
 function States({ text }: { text: ShowcaseText }) {
   const d = text.t.demo;
   const sample = sampleAction(text);
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-2">
       <Specimen name={d.specimens.empty} file="components/states/empty-state.tsx" className="block">
         <EmptyState
           icon={<ReceiptTextIcon />}
@@ -762,19 +793,28 @@ function States({ text }: { text: ShowcaseText }) {
           <Skeleton className="h-11 w-full" />
         </div>
       </Specimen>
-      <Specimen name={d.specimens.error} className="block">
-        <div className="flex flex-col items-start gap-3 text-sm">
-          <TriangleAlertIcon className="size-4 text-destructive" aria-hidden />
-          <span>{text.states.errorTitle}</span>
-          <Button size="sm" variant="outline" onClick={sample}>
-            {text.states.retry}
-          </Button>
-        </div>
+      <Specimen name={d.specimens.error} file="components/states/page-states.tsx" className="block">
+        <PageStateSample
+          icon={<TriangleAlertIcon className="text-destructive" />}
+          title={text.states.errorTitle}
+          body={text.states.errorBody}
+          actions={
+            <>
+              <Button onClick={sample}>{text.states.retry}</Button>
+              <Button variant="secondary" onClick={sample}>
+                {text.states.home}
+              </Button>
+            </>
+          }
+        />
       </Specimen>
-      <Specimen name={d.specimens.notFound} className="block md:col-span-3">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <SearchXIcon className="size-4" aria-hidden /> {text.states.notFoundBody}
-        </div>
+      <Specimen name={d.specimens.notFound} file="components/states/page-states.tsx" className="block">
+        <PageStateSample
+          icon={<SearchXIcon className="text-muted-foreground" />}
+          title={text.states.notFoundTitle}
+          body={text.states.notFoundBody}
+          actions={<Button onClick={sample}>{text.states.home}</Button>}
+        />
       </Specimen>
     </div>
   );
