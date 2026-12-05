@@ -1,7 +1,14 @@
 import { ReceiptTextIcon, WalletIcon } from "lucide-react";
 import { EmptyState } from "@/components/states";
 import type { DashboardData } from "./dashboard.data";
-import { AccountList, AccountsHeader, Greeting, NetPanel, RecentHeader, RecentList } from "./dashboard-parts";
+import {
+  AccountList,
+  AccountsHeader,
+  Greeting,
+  NetPanel,
+  RecentHeader,
+  RecentList,
+} from "./dashboard-parts";
 
 // Home on a computer (DESIGN.md §5): a 12-column grid of tiles, no shortcuts (the sidebar has the
 // pages). The month's net (4 columns) sits above the accounts (4 columns); the latest entries take the
@@ -31,7 +38,7 @@ export function DashboardDesktop({ data }: { data: DashboardData }) {
         <Tile
           labelledBy="dash-recent"
           header={<RecentHeader data={data} />}
-          className="col-span-12 max-h-[36rem] lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:h-0 lg:max-h-none lg:min-h-full"
+          className="col-span-12 max-h-144 lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:h-0 lg:max-h-none lg:min-h-full"
         >
           {data.latest.length === 0 ? (
             <EmptyState icon={<ReceiptTextIcon />} caption={t.noRecent} />
