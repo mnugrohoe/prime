@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     // The root layout sits under app/[locale], so unmatched URLs need app/global-not-found.tsx.
     globalNotFound: true,
   },
+  // the progress page reads the plan file at request time (features/progress)
+  outputFileTracingIncludes: { "/*/progress": ["./docs/08-IMPLEMENTATION.md"] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

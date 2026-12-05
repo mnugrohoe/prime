@@ -97,7 +97,8 @@
       "analyticsAccounts": "分析帳戶",
       "developer": "開發者工具",
       "members": "成員",
-      "designSystem": "設計系統"
+      "designSystem": "設計系統",
+      "progress": "專案進度"
     },
     "toggleSidebar": "顯示或隱藏選單",
     "topBar": "目前位置",
@@ -713,5 +714,48 @@
     },
     "sendReset": "寄送重設郵件",
     "resetSent": "重設連結已寄出。只能使用一次，60 分鐘內有效。"
+  },
+  "progress": {
+    "title": "專案進度",
+    "description": "已完成的、正在做的和接下來要做的，每次開啟都從計畫（docs/08-IMPLEMENTATION.md）讀取。計畫原文保持英文。",
+    "updated": "計畫最後更新於 {date}",
+    "missing": "此次部署中沒有計畫檔案，因此沒有可顯示的內容。",
+    "overview": "概覽",
+    "stepsDone": "已完成步驟",
+    "stepsDoneHint": "v1 之前的所有版本",
+    "ofTotal": "{done} / {total}",
+    "stepsStarted": "已開始步驟",
+    "stepsStartedHint": "已開始但未完成",
+    "nowBuilding": "正在建置",
+    "nowBuildingHint": "第一個還有剩餘步驟的版本",
+    "nextUp": "接下來",
+    "nextUpHint": "計畫開頭的簡短待辦清單，依順序。",
+    "forOwner": "擁有者",
+    "forCoding": "編碼",
+    "releases": "版本",
+    "releasesHint": "一個版本完成後才開始下一個。目前版本已展開。",
+    "now": "目前",
+    "doneWhen": "完成條件",
+    "estimate": "預估",
+    "releaseCount": "{total} 個步驟中已完成 {done} 個",
+    "startedCount": "{count} 個已開始",
+    "showSteps": "顯示 {count} 個步驟",
+    "hideSteps": "隱藏步驟",
+    "whoLabel": "負責",
+    "who": {
+      "owner": "擁有者",
+      "coding": "編碼",
+      "together": "擁有者和編碼"
+    },
+    "status": {
+      "done": "已完成",
+      "started": "已開始",
+      "todo": "待辦"
+    },
+    "later": "v1 之後",
+    "laterHint": "留到第一個完整版本之後。",
+    "showMore": "顯示更多",
+    "showLess": "收起",
+    "nothing": "無。"
   }
 }

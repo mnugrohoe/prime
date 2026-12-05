@@ -259,3 +259,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-05: The transaction lists scroll without end: the next 50 rows load by themselves and only the rows on screen are drawn, on the phone and the computer (owner). New dependency: @tanstack/react-virtual.
 - 2026-12-05: Transfers can go from one account to several (or several to one), with fees in the same group; rows entered apart can be linked into one transfer or split from the list, and unlinked (owner).
 - 2026-12-05: Transfer totals show Out and In and whether they match while typing; the form shows its errors before saving, and two owner rules join the DESIGN.md check: nothing to guess, errors before the server.
+- 2026-12-05: Project progress page for Developers (`/progress`): done, started and to-do steps per release and the Next up lists, read from [8 IMPLEMENTATION](08-IMPLEMENTATION.md) on every visit (owner). The owner's legacy monthly report and account summary are the references for R4.4 and R4.5.

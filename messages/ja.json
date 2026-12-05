@@ -97,7 +97,8 @@
       "analyticsAccounts": "分析アカウント",
       "developer": "開発者ツール",
       "members": "メンバー",
-      "designSystem": "デザインシステム"
+      "designSystem": "デザインシステム",
+      "progress": "プロジェクトの進捗"
     },
     "toggleSidebar": "メニューの表示/非表示",
     "topBar": "現在地",
@@ -713,5 +714,48 @@
     },
     "sendReset": "再設定メールを送る",
     "resetSent": "再設定リンクを送りました。1回だけ、60分間有効です。"
+  },
+  "progress": {
+    "title": "プロジェクトの進捗",
+    "description": "終わったこと、作っているところ、次にやることを、開くたびに計画（docs/08-IMPLEMENTATION.md）から読みます。計画の本文は英語のままです。",
+    "updated": "計画の最終更新 {date}",
+    "missing": "このデプロイには計画ファイルがないため、表示できるものがありません。",
+    "overview": "概要",
+    "stepsDone": "完了したステップ",
+    "stepsDoneHint": "v1 までのすべてのリリース",
+    "ofTotal": "{total} 件中 {done} 件",
+    "stepsStarted": "着手したステップ",
+    "stepsStartedHint": "始めたがまだ終わっていない",
+    "nowBuilding": "作業中",
+    "nowBuildingHint": "ステップが残っている最初のリリース",
+    "nextUp": "次にやること",
+    "nextUpHint": "計画の冒頭にある短いやることリスト（順番どおり）。",
+    "forOwner": "オーナー",
+    "forCoding": "コーディング",
+    "releases": "リリース",
+    "releasesHint": "リリースは一つ終えてから次を始めます。今のリリースを開いてあります。",
+    "now": "現在",
+    "doneWhen": "完了条件",
+    "estimate": "見積もり",
+    "releaseCount": "{total} ステップ中 {done} 完了",
+    "startedCount": "{count} 件着手",
+    "showSteps": "{count} ステップを表示",
+    "hideSteps": "ステップを隠す",
+    "whoLabel": "担当",
+    "who": {
+      "owner": "オーナー",
+      "coding": "コーディング",
+      "together": "オーナーとコーディング"
+    },
+    "status": {
+      "done": "完了",
+      "started": "着手",
+      "todo": "未着手"
+    },
+    "later": "v1 の後",
+    "laterHint": "最初の完成版の後に回したもの。",
+    "showMore": "もっと見る",
+    "showLess": "閉じる",
+    "nothing": "なし。"
   }
 }

@@ -97,7 +97,8 @@
       "analyticsAccounts": "Analytics accounts",
       "developer": "Developer tools",
       "members": "Members",
-      "designSystem": "Design system"
+      "designSystem": "Design system",
+      "progress": "Project progress"
     },
     "toggleSidebar": "Show or hide the menu",
     "topBar": "Where you are",
@@ -983,5 +984,48 @@
       "tabBarSample": "Tab bar sample",
       "topBarSample": "Sample top bar"
     }
+  },
+  "progress": {
+    "title": "Project progress",
+    "description": "What is done, what is being built and what comes next, read from the plan (docs/08-IMPLEMENTATION.md) on every visit. The plan's own text stays in English.",
+    "updated": "Plan last updated {date}",
+    "missing": "The plan file is not part of this deployment, so there is nothing to show.",
+    "overview": "Overview",
+    "stepsDone": "Steps done",
+    "stepsDoneHint": "Across every release up to v1",
+    "ofTotal": "{done} of {total}",
+    "stepsStarted": "Steps started",
+    "stepsStartedHint": "Begun but not finished",
+    "nowBuilding": "Now building",
+    "nowBuildingHint": "The first release with steps left",
+    "nextUp": "Next up",
+    "nextUpHint": "The short to-do list at the top of the plan, in order.",
+    "forOwner": "For the owner",
+    "forCoding": "For coding",
+    "releases": "Releases",
+    "releasesHint": "Each release is finished before the next one starts. The current one is open.",
+    "now": "Now",
+    "doneWhen": "Done when",
+    "estimate": "Estimate",
+    "releaseCount": "{done} of {total} steps done",
+    "startedCount": "{count} started",
+    "showSteps": "Show the {count} steps",
+    "hideSteps": "Hide the steps",
+    "whoLabel": "Who",
+    "who": {
+      "owner": "Owner",
+      "coding": "Coding",
+      "together": "Owner and coding"
+    },
+    "status": {
+      "done": "Done",
+      "started": "Started",
+      "todo": "To do"
+    },
+    "later": "After v1",
+    "laterHint": "Kept for after the first full version.",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "nothing": "Nothing listed."
   }
 }

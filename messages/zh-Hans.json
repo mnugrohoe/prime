@@ -97,7 +97,8 @@
       "analyticsAccounts": "分析账户",
       "developer": "开发者工具",
       "members": "成员",
-      "designSystem": "设计系统"
+      "designSystem": "设计系统",
+      "progress": "项目进度"
     },
     "toggleSidebar": "显示或隐藏菜单",
     "topBar": "当前位置",
@@ -713,5 +714,48 @@
     },
     "sendReset": "发送重置邮件",
     "resetSent": "重置链接已发送。只能使用一次，60 分钟内有效。"
+  },
+  "progress": {
+    "title": "项目进度",
+    "description": "已完成的、正在做的和接下来要做的，每次打开都从计划（docs/08-IMPLEMENTATION.md）读取。计划原文保持英文。",
+    "updated": "计划最后更新于 {date}",
+    "missing": "此次部署中没有计划文件，因此没有可显示的内容。",
+    "overview": "概览",
+    "stepsDone": "已完成步骤",
+    "stepsDoneHint": "v1 之前的所有版本",
+    "ofTotal": "{done} / {total}",
+    "stepsStarted": "已开始步骤",
+    "stepsStartedHint": "已开始但未完成",
+    "nowBuilding": "正在构建",
+    "nowBuildingHint": "第一个还有剩余步骤的版本",
+    "nextUp": "接下来",
+    "nextUpHint": "计划开头的简短待办清单，按顺序。",
+    "forOwner": "所有者",
+    "forCoding": "编码",
+    "releases": "版本",
+    "releasesHint": "一个版本完成后才开始下一个。当前版本已展开。",
+    "now": "当前",
+    "doneWhen": "完成条件",
+    "estimate": "预估",
+    "releaseCount": "{total} 个步骤中已完成 {done} 个",
+    "startedCount": "{count} 个已开始",
+    "showSteps": "显示 {count} 个步骤",
+    "hideSteps": "隐藏步骤",
+    "whoLabel": "负责",
+    "who": {
+      "owner": "所有者",
+      "coding": "编码",
+      "together": "所有者和编码"
+    },
+    "status": {
+      "done": "已完成",
+      "started": "已开始",
+      "todo": "待办"
+    },
+    "later": "v1 之后",
+    "laterHint": "留到第一个完整版本之后。",
+    "showMore": "显示更多",
+    "showLess": "收起",
+    "nothing": "无。"
   }
 }

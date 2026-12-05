@@ -1,7 +1,7 @@
 # 8. IMPLEMENTATION: plan, build steps and to-do list
 
 **Status:** DRAFT. Estimates are rough and count 2-hour sessions. Revise after each release.
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-05
 **Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [5 API](05-API.md) · [9 SETUP](09-SETUP.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md)
 
 This is the single plan of record (the former 17 V1 PLAN is merged in here). Section 1 is the short list of what to do next. The sections after it cut every release into steps of about one session, each ending in one or a few small commits on `claude`. "Closes" names the acceptance criteria a step meets: "10: 3.1 #4" is criterion 4 of section 3.1 in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md). Every feature step follows the build steps in section 1 of that document.
@@ -15,6 +15,8 @@ Who: **O** = owner, **C** = coding assistant, **O+C** = together. Status: ✅ do
 ## 1. Next up (to-do list, in order)
 Update this list in the same commit that finishes or adds a step.
 
+The Developer page **Project progress** (`/progress`, `features/progress`) draws this file on every visit: the numbered lists under **Owner** and **Coding** here, every table with a `Step` column (✅ done, 🟡 started) and the bullets of section 9. Keep those shapes, or the page loses them.
+
 **Owner**
 1. ~~Gmail sender~~ done on 2026-12-05 for development (`primehome.notifications@gmail.com`, Gmail login checked, Settings → Email sender on, a test email sent from Settings → Developer tools). Still to do: try "Forgot password?" once on your own login, and for production the same `GMAIL_APP_PASSWORD` in Vercel and the sender in production Settings (F16).
 2. Decide the production layout: which spreadsheets, which years each year spreadsheet holds (entered in Settings → Spreadsheets). The real 2025 and 2026 sheets still have the legacy layout, so production gets new Prime spreadsheets and F13 moves the data (F1).
@@ -26,7 +28,7 @@ Update this list in the same commit that finishes or adds a step.
 
 **Coding**
 1. F13 for production: read both legacy files (2025 and 2026) in one run and drop the 2026 `Opening Ballance` bridge rows (today the script takes one `--source`). Needs owner item 6 first.
-2. Done on 2026-12-05: Settings → Categories as a table on a computer with search, type filter, sorting, entry counts and a ⋯ menu, and Delete for an unused category (owner), F10 desktop top bar (breadcrumb), F17 states inside the transaction list, Add beside the title on Categories (antislop audit 004 #2), the Developer test email, and emails from server actions (reset, unlock) fixed: they read the locale from the route, which a server action has none of, so every send failed before Gmail was reached; they now go out in the receiver's language. Earlier on 2026-12-05: F15 sheet scripts, F7 code (needs the owner's Gmail App Password), F8, F11, F12 (now six languages), the F10 tab bar, F18 phone and desktop layouts by device, per-page skeletons and a Suspense boundary per page (F17), Home as a 12-column grid on desktop, account card extras, antislop audit 004 #1, #3, #4, #6, #7, #8.
+2. Done on 2026-12-05: the Project progress page for Developers (`/progress`, owner), read from this file; Settings → Categories as a table on a computer with search, type filter, sorting, entry counts and a ⋯ menu, and Delete for an unused category (owner), F10 desktop top bar (breadcrumb), F17 states inside the transaction list, Add beside the title on Categories (antislop audit 004 #2), the Developer test email, and emails from server actions (reset, unlock) fixed: they read the locale from the route, which a server action has none of, so every send failed before Gmail was reached; they now go out in the receiver's language. Earlier on 2026-12-05: F15 sheet scripts, F7 code (needs the owner's Gmail App Password), F8, F11, F12 (now six languages), the F10 tab bar, F18 phone and desktop layouts by device, per-page skeletons and a Suspense boundary per page (F17), Home as a 12-column grid on desktop, account card extras, antislop audit 004 #1, #3, #4, #6, #7, #8.
 3. F16 first deploy, F14 Foundation check (also covers audit 004 #9).
 4. Then R1 from R1.1.
 
@@ -128,8 +130,8 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 | R4.1 | Important dates screen, recipients, reminder hookup | 10: 3.5 #1 |
 | R4.2 | Calendar month view with day details (in, out, net) | 10: 3.5 #2 |
 | R4.3 | Budgets with `start_date` and `end_date`, overlap rule (Q62), spent against budget | 10: 3.5 #3 |
-| R4.4 | Reports: cash flow, categories against budget, accounts, analytics accounts, month comparison, person filter | 10: 3.5 #4, #7 |
-| R4.5 | Wealth with baseline and debt netting (Q65) and its history | 10: 3.5 #5 |
+| R4.4 | Reports: cash flow, categories against budget, accounts, analytics accounts, month comparison, person filter. **Reference (owner, 2026-12-05):** the legacy "Dashboard Monthly" tab: a month picker; tiles for income, saved this month, cash balance and expense; this month's cash flow as a line; income, savings and expense each as a chart above a Category and Amount table with a Grand Total; "Expense vs Income by Account" as bars either side of zero. Prime's chart rules still apply ([`DESIGN.md`](../DESIGN.md) §3: at most two series, teal and amber, a table view) | 10: 3.5 #4, #7 |
+| R4.5 | Wealth with baseline and debt netting (Q65) and its history. **Reference (owner, 2026-12-05):** the legacy "Account Summary" tab: each account's share of the balance (a donut there), wealth over time as a line with 1m, 3m, 6m, 1y and max ranges, and the open Borrowed and Lent total. A donut of many accounts breaks the two-series rule, so the shares become a sorted bar list | 10: 3.5 #5 |
 | R4.6 | Server PDF of the selected report with a JavaScript PDF library; check React 19 and Next.js 16 support first (Q88) | 10: 3.5 #6 |
 | R4.7 | Yearly rollover: before 1 January, create next year's spreadsheet with `pnpm sheets:setup`, add it in Settings → Spreadsheets, close the current shard's year range. Written as a runbook in [9 SETUP](09-SETUP.md) | |
 | R4.8 | Command palette (Ctrl+K, and the top bar button): go to every page, "add" actions that open the form on its own screen (Q I2), search transactions, assets and vendors (Q92, Q93) | |

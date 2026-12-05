@@ -97,7 +97,8 @@
       "analyticsAccounts": "Akun analitik",
       "developer": "Alat developer",
       "members": "Anggota",
-      "designSystem": "Sistem desain"
+      "designSystem": "Sistem desain",
+      "progress": "Progres proyek"
     },
     "toggleSidebar": "Tampilkan atau sembunyikan menu",
     "topBar": "Lokasi halaman",
@@ -721,5 +722,48 @@
     },
     "sendReset": "Kirim email reset",
     "resetSent": "Tautan reset terkirim. Berlaku sekali, selama 60 menit."
+  },
+  "progress": {
+    "title": "Progres proyek",
+    "description": "Yang sudah selesai, yang sedang dibuat dan yang berikutnya, dibaca dari rencana (docs/08-IMPLEMENTATION.md) setiap kali dibuka. Teks rencana tetap dalam bahasa Inggris.",
+    "updated": "Rencana terakhir diperbarui {date}",
+    "missing": "File rencana tidak ikut dalam deployment ini, jadi tidak ada yang bisa ditampilkan.",
+    "overview": "Ringkasan",
+    "stepsDone": "Langkah selesai",
+    "stepsDoneHint": "Di semua rilis sampai v1",
+    "ofTotal": "{done} dari {total}",
+    "stepsStarted": "Langkah dimulai",
+    "stepsStartedHint": "Sudah dimulai, belum selesai",
+    "nowBuilding": "Sedang dibuat",
+    "nowBuildingHint": "Rilis pertama yang masih punya langkah",
+    "nextUp": "Berikutnya",
+    "nextUpHint": "Daftar tugas singkat di awal rencana, berurutan.",
+    "forOwner": "Untuk pemilik",
+    "forCoding": "Untuk coding",
+    "releases": "Rilis",
+    "releasesHint": "Setiap rilis diselesaikan sebelum rilis berikutnya dimulai. Rilis saat ini terbuka.",
+    "now": "Sekarang",
+    "doneWhen": "Selesai jika",
+    "estimate": "Perkiraan",
+    "releaseCount": "{done} dari {total} langkah selesai",
+    "startedCount": "{count} dimulai",
+    "showSteps": "Tampilkan {count} langkah",
+    "hideSteps": "Sembunyikan langkah",
+    "whoLabel": "Siapa",
+    "who": {
+      "owner": "Pemilik",
+      "coding": "Coding",
+      "together": "Pemilik dan coding"
+    },
+    "status": {
+      "done": "Selesai",
+      "started": "Dimulai",
+      "todo": "Belum"
+    },
+    "later": "Setelah v1",
+    "laterHint": "Disimpan untuk setelah versi lengkap pertama.",
+    "showMore": "Tampilkan lebih",
+    "showLess": "Tampilkan lebih sedikit",
+    "nothing": "Tidak ada."
   }
 }
