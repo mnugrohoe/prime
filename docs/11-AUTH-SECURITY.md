@@ -39,6 +39,7 @@
 - Email-based (Q6 a). The link is single use and valid for 60 minutes (🟡 default). A new password needs at least 8 characters (🟡 default).
 - Members without an email use the Admin reset ("send reset" or set a new password).
 - The reset screen never says whether an email exists.
+- Built (F7, 2026-12-05): the link carries 32 random bytes; only their SHA-256 is stored in `password_reset_tokens`. A new link cancels older unused ones. Using a link marks it used in the same update that checks it (`used_at is null`), so two submits cannot both win; the new password then raises `session_version`. The email helpers live in a server-only module, never in a `"use server"` file, so a browser cannot call them with an address of its choosing.
 
 ## 6. Lost or stolen phone ✅ (Q78)
 A signed cookie cannot be cancelled until it expires, so each user has a `session_version` (integer, default 1) in Supabase, and the session token carries the value it was issued with. Every session check compares the two (one small read, cached for the request). If the user's value is higher, the session is ended and the user goes to login.

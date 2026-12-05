@@ -33,3 +33,12 @@ export {
   type UserCredentials,
 } from "./user.model";
 export { MembersPanel, type MemberView, type MembersText } from "./members-panel";
+export {
+  createResetToken,
+  findEmailOf,
+  findUserByEmail,
+  isResetTokenValid,
+  listManagerEmails,
+  resetPasswordWithToken,
+  RESET_MINUTES,
+} from "./reset.model";
