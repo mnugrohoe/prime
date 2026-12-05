@@ -159,9 +159,9 @@ export function AccountStrip({ data }: { data: DashboardData }) {
 }
 
 /** Desktop: the accounts as a plain list beside the latest entries. */
-export function AccountList({ data }: { data: DashboardData }) {
+export function AccountList({ data, framed = true }: { data: DashboardData; framed?: boolean }) {
   return (
-    <ul className="flex flex-col divide-y rounded-xl border bg-card">
+    <ul className={`flex flex-col divide-y ${framed ? "rounded-xl border bg-card" : ""}`}>
       {data.active.map((account) => (
         <AccountRow key={account.appId} account={account} data={data} />
       ))}
@@ -191,9 +191,9 @@ export function RecentHeader({ data }: { data: DashboardData }) {
   return <SectionHeader id="dash-recent" title={t.recent} href={localizePath(data.locale, "/transactions")} more={t.seeAll} />;
 }
 
-export function RecentList({ data }: { data: DashboardData }) {
+export function RecentList({ data, framed = true }: { data: DashboardData; framed?: boolean }) {
   return (
-    <ul className="flex flex-col divide-y rounded-xl border bg-card">
+    <ul className={`flex flex-col divide-y ${framed ? "rounded-xl border bg-card" : ""}`}>
       {data.latest.map((item) => (
         <RecentRow key={item.entry.appId} item={item} data={data} />
       ))}
