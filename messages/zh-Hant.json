@@ -292,7 +292,8 @@
       "open": "安裝 Prime",
       "iosStep1": "點一下 Safari 底部的分享。",
       "iosStep2": "點一下加入主畫面，然後點一下新增。",
-      "androidMenu": "開啟瀏覽器選單，點一下安裝應用程式或新增至主畫面。"
+      "androidMenu": "開啟瀏覽器選單，點一下安裝應用程式或新增至主畫面。",
+      "installed": "Prime 已安裝在此裝置上。請從主畫面開啟。"
     },
     "device": {
       "title": "此裝置上的版面",

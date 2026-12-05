@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { DownloadIcon } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeftIcon, DownloadIcon } from "lucide-react";
+import { getDevice } from "@/lib/device";
 import { buttonVariants } from "@/components/ui/button";
 import { readAppSettings } from "@/lib/app-settings";
 import { serverEnv } from "@/lib/env";
@@ -89,12 +91,21 @@ export async function SettingsScreen({ params }: { params: SectionParams }) {
   const section = sectionFromSlug((await params).section);
   if (!section) notFound();
   const access = settingsSections.find((s) => s.key === section)?.access ?? "developer";
-  const [messages, user] = await Promise.all([getMessages(), requireAccess(access)]);
+  const [messages, user, device, locale] = await Promise.all([getMessages(), requireAccess(access), getDevice(), getLocale()]);
   const t = messages.settings;
   const { title, description } = heading(t, section);
 
   return (
     <div className="flex max-w-2xl flex-col gap-6 p-4 md:p-6">
+      {/* a phone has no sidebar: back to the More page, where every setting is listed */}
+      {device === "phone" && (
+        <Link
+          href={localizePath(locale, "/more")}
+          className="-mb-3 -ml-2 flex min-h-11 items-center gap-1.5 self-start rounded-md px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ArrowLeftIcon className="size-4" /> {messages.nav.tabs.more}
+        </Link>
+      )}
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-xl font-semibold">{title}</h1>
         <p className="text-sm text-muted-foreground">{description}</p>

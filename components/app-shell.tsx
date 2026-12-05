@@ -15,7 +15,7 @@ import { HOME_PATH, logout, requireSession } from "@/features/auth";
 import { InstallGuideOnce } from "@/features/settings";
 
 // The app's frame, one per device (DESIGN.md §5): the server reads the device (lib/device.ts) and sends
-// the phone frame (mark on top, tab bar, the sidebar as a sheet) or the desktop frame (the sidebar),
+// the phone frame (tab bar, More page) or the desktop frame (the sidebar),
 // never both. The device is read behind Suspense (Cache Components); it needs no I/O, so the frame
 // streams at once. The session is read behind its own Suspense; requireSession() also ends
 // raised-version and locked sessions (Q78).
@@ -52,9 +52,12 @@ async function DeviceShell({
   return (
     <DeviceProvider device={device}>
       <SidebarProvider isMobile={phone}>
-        <Suspense fallback={<AppSidebar {...sidebar} user={null} />}>
-          <SessionSidebar {...sidebar} labels={{ people: messages.people, roles: messages.roles }} />
-        </Suspense>
+        {/* a phone has no sidebar: the tab bar's More page lists every page and the settings */}
+        {!phone && (
+          <Suspense fallback={<AppSidebar {...sidebar} user={null} />}>
+            <SessionSidebar {...sidebar} labels={{ people: messages.people, roles: messages.roles }} />
+          </Suspense>
+        )}
         <div className="flex min-w-0 flex-1 flex-col">
           <OfflineBanner text={messages.states.offline} />
           {/* on a phone there is no header (antislop audit 004 #4, owner 2026-12-05): each page starts with its

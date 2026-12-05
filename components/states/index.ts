@@ -5,6 +5,7 @@ export {
   AccountDetailSkeleton,
   AccountsSkeleton,
   DashboardSkeleton,
+  MoreSkeleton,
   SettingsSkeleton,
   TransactionsSkeleton,
 } from "./page-skeletons";
