@@ -4,7 +4,7 @@
 export const MAX_FAILED_ATTEMPTS = 5;
 
 /** Routes reachable without a session, without the locale prefix. */
-export const PUBLIC_PATHS = ["/login"] as const;
+export const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password"] as const;
 
 /** Where a signed-in user lands. */
 export const HOME_PATH = "/dashboard";

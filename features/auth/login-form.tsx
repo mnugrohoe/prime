@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { Locale } from "@/lib/i18n/config";
+import Link from "next/link";
+import { localizePath, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { login, type LoginState } from "./auth.actions";
 import { UnlockRequest } from "./unlock-request";
@@ -13,7 +14,9 @@ import { UnlockRequest } from "./unlock-request";
 export function LoginForm({ locale, messages }: { locale: Locale; messages: Messages["auth"] }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, null);
   // where the proxy sent the user from; checked again on the server (safeNextPath)
-  const next = useSearchParams().get("next") ?? "";
+  const params = useSearchParams();
+  const next = params.get("next") ?? "";
+  const afterReset = params.get("reset") === "1";
   const t = messages.login;
 
   return (
@@ -50,6 +53,12 @@ export function LoginForm({ locale, messages }: { locale: Locale; messages: Mess
           />
         </div>
 
+        {afterReset && !state && (
+          <p role="status" className="text-sm">
+            {messages.reset.done}
+          </p>
+        )}
+
         {state && (
           <p id="login-error" role="alert" className="text-sm text-destructive">
             {messages.errors[state.error]}
@@ -60,6 +69,12 @@ export function LoginForm({ locale, messages }: { locale: Locale; messages: Mess
           {pending ? t.submitting : t.submit}
         </Button>
       </form>
+      <Link
+        href={localizePath(locale, "/forgot-password")}
+        className="self-center rounded-md px-2 py-2.5 text-sm text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {messages.reset.forgotLink}
+      </Link>
       {state?.error === "LOCKED" && (
         // keyed by name: a new locked username gets a fresh request button
         <UnlockRequest key={state.username} username={state.username} messages={messages.unlock} />

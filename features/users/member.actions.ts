@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { requireAdmin } from "@/features/auth";
+import { sendResetLink } from "@/features/auth/reset-email";
+import { findEmailOf } from "./reset.model";
 import {
   EmailTakenError,
   endMemberSessions,
@@ -125,6 +127,22 @@ export async function resetMemberPassword(id: string, password: string): Promise
     return ok(null);
   } catch (error) {
     return storageFailed("members.resetPassword", error);
+  }
+}
+
+/** Emails the member a reset link (F7); the Admin never sees the password. */
+export async function sendMemberReset(id: string): Promise<Result> {
+  await requireAdmin();
+  try {
+    const found = await target(id);
+    if ("ok" in found) return found;
+    const user = await findEmailOf(id);
+    if (!user?.email) return fail("VALIDATION", "No email", { fields: { email: ["noEmail"] } });
+    const sent = await sendResetLink({ id, displayName: user.displayName, locale: user.locale, email: user.email });
+    if (!sent) return fail("STORAGE", "Reset email not sent");
+    return ok(null);
+  } catch (error) {
+    return storageFailed("members.sendReset", error);
   }
 }
 

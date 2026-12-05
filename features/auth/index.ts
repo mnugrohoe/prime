@@ -1,5 +1,6 @@
 // Public door of the auth feature.
 export { LoginScreen, generateMetadata } from "./login-screen";
+export { ForgotScreen, ResetScreen, generateForgotMetadata, generateResetMetadata } from "./reset-screens";
 export { logout } from "./auth.actions";
 export {
   getCurrentUser,

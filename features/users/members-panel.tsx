@@ -14,7 +14,7 @@ import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import type { ActionResult } from "@/lib/action-result";
 import type { Messages } from "@/lib/i18n/messages";
 import { roles, type Role } from "@/lib/roles";
-import { createMember, endSessionsOf, resetMemberPassword, saveMember, setMemberLocked } from "./member.actions";
+import { createMember, endSessionsOf, resetMemberPassword, saveMember, sendMemberReset, setMemberLocked } from "./member.actions";
 import { loginPersonValues, PASSWORD_MIN } from "./member.rules";
 import { EmptyState } from "@/components/states";
 
@@ -273,6 +273,11 @@ function MemberForm({
             {!isSelf && (
               <Button type="button" variant="outline" disabled={pending} onClick={() => run(() => endSessionsOf(member.id), t.endSessionsDone, false)}>
                 {t.endSessions}
+              </Button>
+            )}
+            {!isSelf && member.email && (
+              <Button type="button" variant="outline" disabled={pending} onClick={() => run(() => sendMemberReset(member.id), t.resetSent, false)}>
+                {t.sendReset}
               </Button>
             )}
           </div>

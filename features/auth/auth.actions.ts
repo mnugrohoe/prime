@@ -13,9 +13,10 @@ import {
   usernameSchema,
 } from "@/features/users";
 import { MAX_FAILED_ATTEMPTS, safeNextPath } from "./auth.rules";
+import { emailUnlockRequest } from "./reset-email";
 
 // Lockout (F6, docs/11-AUTH-SECURITY.md §4): 5 wrong passwords in a row lock the account, a correct one
-// resets the count. A locked user can ask for an unlock; the Admin email is sent from F7 on (Q79).
+// resets the count. A locked user can ask for an unlock, and every Admin with an email hears of it (Q79).
 
 export type LoginError = "INVALID_CREDENTIALS" | "LOCKED" | "STORAGE";
 
@@ -92,7 +93,11 @@ export async function requestUnlock(_prev: UnlockState, formData: FormData): Pro
   if (!parsed.success) return "SENT";
   try {
     const user = await findCredentialsByUsername(parsed.data);
-    if (user?.locked) await createUnlockRequest(user.id);
+    if (user?.locked) {
+      await createUnlockRequest(user.id);
+      // a failed email is logged by sendEmail; the request itself is stored and shows in Members
+      await emailUnlockRequest(user.username);
+    }
   } catch (error) {
     console.error(`[auth] unlock request failed: ${error instanceof Error ? error.message : String(error)}`);
     return "STORAGE";
