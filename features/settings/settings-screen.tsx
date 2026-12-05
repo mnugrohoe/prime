@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -97,7 +98,8 @@ export async function SettingsScreen({ params }: { params: SectionParams }) {
   const { title, description } = heading(t, section);
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6 p-4 md:p-6">
+    // Categories is a table on a computer: it gets the width for its columns
+    <div className={cn("flex flex-col gap-6 p-4 md:p-6", section === "categories" ? "max-w-5xl" : "max-w-2xl")}>
       {/* a phone has no sidebar: back to the More page, where every setting is listed */}
       {device === "phone" && (
         <Link
@@ -166,6 +168,7 @@ async function SectionBody({
       return (
         <CategoriesPanel
           categories={await listCategories()}
+          usage={(await getLedger()).categoryUse}
           heading={heading}
           text={{ t: messages.categories, common: messages.common, types: messages.transactionTypes, errors }}
         />

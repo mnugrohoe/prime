@@ -49,6 +49,23 @@ const modelDefaults: ModelOptions = {
   cache: { ttlMs: 5_000 },
 };
 
+/**
+ * How many rows of a Table hold `value` in `column`, for Tables the app has no model for yet (recurring
+ * and budget until R2 and R4 point at categories). Reads only that column; never heals ids or writes.
+ * A spreadsheet without the Table counts as none. Not registered: the sheet scripts never see it.
+ */
+export async function countLinks(table: string, column: string, value: string): Promise<number> {
+  const client = await db();
+  try {
+    const model = client.model(table, { [column]: { type: "string" } }, { ...modelDefaults, healIds: false, cache: undefined });
+    return await model.count({ [column]: value });
+  } catch (error) {
+    // the Table is missing (code SCHEMA): nothing links to the value there
+    if ((error as { code?: string } | null)?.code === "SCHEMA") return 0;
+    throw error;
+  }
+}
+
 /** `updated_at`, set on create and on every update. Added to every model. */
 const updatedAt = { type: "date", auto: "update" } as const;
 

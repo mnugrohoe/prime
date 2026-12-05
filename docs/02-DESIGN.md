@@ -250,7 +250,7 @@ Categories              [ + Add ]
  Salary         INCOME
  Transfer Out   TRANSFER_OUT (fixed)
 ```
-Keywords feed the description-to-category dictionary. A keyword belongs to one category. The type is set when the category is made and never changes, because it gives every old row its sign.
+On a computer it is a table with Type, Keywords, Reports, Wealth, Used (entries) and a ⋯ menu (Edit, Deactivate, Delete), sortable, with a search and a type filter; on a phone the list grouped by type (owner, 2026-12-05). A category that nothing uses (no entry, bill or budget) can be deleted; one in use is deactivated instead. Keywords feed the description-to-category dictionary. A keyword belongs to one category. The type is set when the category is made and never changes, because it gives every old row its sign.
 
 **Analytics accounts** sit next to Categories in Settings: name, optional IDR budget, start and end, and the amount spent so far (expenses minus refunds, in IDR).
 
