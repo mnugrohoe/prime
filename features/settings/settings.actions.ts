@@ -13,6 +13,9 @@ import { clearSheetsSettingCache, sheetsProblems, spreadsheetIdFrom } from "@/li
 import { createSession, readSessionCookie } from "@/lib/session";
 import { requireAdmin, requireDeveloper, requireSession } from "@/features/auth";
 import { clearLogs } from "@/lib/app-log";
+import { deliverEmail } from "@/lib/email";
+import { messagesFor } from "@/lib/i18n/dictionaries";
+import { z } from "zod";
 import {
   EmailTakenError,
   findPasswordHash,
@@ -201,6 +204,30 @@ export async function clearServerLogs(): Promise<SettingsState> {
   } catch (error) {
     return storageFailed("settings.clearServerLogs", error);
   }
+}
+
+/** The Developer test email: sent, a bad address, or why Gmail refused (shown to the Developer only). */
+export type TestEmailState = { ok: true; to: string } | { ok: false; invalid: true } | { ok: false; reason: string } | null;
+
+/** Developer: sends a test email to any address, to check the Gmail sender (F7). */
+export async function sendTestEmail(_prev: TestEmailState, formData: FormData): Promise<TestEmailState> {
+  const developer = await requireDeveloper();
+  const parsed = z.email().trim().toLowerCase().safeParse(formData.get("to"));
+  if (!parsed.success) return { ok: false, invalid: true };
+  const { settings } = await messagesFor(developer.locale);
+  const time = new Intl.DateTimeFormat("en-GB", {
+    timeZone: developer.timezone,
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date());
+  const result = await deliverEmail({
+    to: parsed.data,
+    userId: developer.id,
+    kind: "TEST",
+    subject: settings.developer.testMail.subject,
+    text: settings.developer.testMail.body.replace("{name}", developer.name).replace("{time}", time),
+  });
+  return result.sent ? { ok: true, to: parsed.data } : { ok: false, reason: result.reason };
 }
 
 /** Which UX this device gets: "auto" lets lib/device.ts decide, else the choice is kept a year. */

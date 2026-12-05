@@ -44,10 +44,10 @@ export function DesignSystemNav({ t }: { t: T }) {
 
   return (
     <>
-      <nav aria-label={t.contents} className={`sticky top-0 z-10 -mx-4 flex gap-2 overflow-x-auto border-b bg-background px-4 py-2 lg:hidden`}>
+      <nav aria-label={t.contents} className={`sticky top-(--top-bar) z-10 -mx-4 flex gap-2 overflow-x-auto border-b bg-background px-4 py-2 lg:hidden`}>
         {designGroups.flatMap((group) => group.sections.map((id) => link(id, true)))}
       </nav>
-      <nav aria-label={t.contents} className="sticky top-6 hidden max-h-[calc(100svh-3rem)] flex-col gap-4 overflow-y-auto lg:flex">
+      <nav aria-label={t.contents} className="sticky top-[calc(var(--top-bar)+1.5rem)] hidden max-h-[calc(100svh-var(--top-bar)-3rem)] flex-col gap-4 overflow-y-auto lg:flex">
         <p className="text-xs font-medium text-muted-foreground">{t.contents}</p>
         {designGroups.map((group) => (
           <div key={group.key} className="flex flex-col gap-1">

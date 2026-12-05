@@ -100,6 +100,7 @@
       "designSystem": "디자인 시스템"
     },
     "toggleSidebar": "메뉴 표시 또는 숨기기",
+    "topBar": "현재 위치",
     "tabs": {
       "label": "기본",
       "home": "홈",
@@ -265,6 +266,18 @@
       "logsHint": "최근 100개. 사용자에게는 “문제가 발생했습니다”만 보였습니다.",
       "logsEmpty": "기록된 서버 오류가 없습니다.",
       "clearLogs": "기록 지우기",
+      "testMail": {
+        "title": "테스트 이메일",
+        "hint": "설정 → 이메일 발신자의 Gmail 발신자로 짧은 이메일을 보냅니다. 받은편지함과 스팸함을 확인하세요.",
+        "to": "받는 사람",
+        "send": "테스트 이메일 보내기",
+        "sending": "보내는 중…",
+        "sent": "{to}(으)로 보냈습니다. 도착까지 1분 정도 걸릴 수 있습니다.",
+        "invalid": "이메일 주소를 입력하세요.",
+        "failed": "보내지 못했습니다: {reason}",
+        "subject": "Prime 테스트 이메일",
+        "body": "{name}님, 안녕하세요.\n\n이 Prime 테스트 이메일은 {time}에 보냈습니다. 이메일이 정상적으로 작동합니다.\n\nPrime"
+      },
       "logColumns": {
         "time": "시간",
         "context": "위치",

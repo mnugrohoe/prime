@@ -100,6 +100,7 @@
       "designSystem": "设计系统"
     },
     "toggleSidebar": "显示或隐藏菜单",
+    "topBar": "当前位置",
     "tabs": {
       "label": "主菜单",
       "home": "首页",
@@ -265,6 +266,18 @@
       "logsHint": "最新 100 条。用户只看到“出了点问题”。",
       "logsEmpty": "没有记录的服务器错误。",
       "clearLogs": "清空日志",
+      "testMail": {
+        "title": "测试邮件",
+        "hint": "通过 设置 → 邮件发件人 中的 Gmail 发件人发送一封简短邮件。请查看收件箱和垃圾邮件文件夹。",
+        "to": "发送至",
+        "send": "发送测试邮件",
+        "sending": "正在发送…",
+        "sent": "已发送至 {to}。可能需要一分钟才能送达。",
+        "invalid": "请输入邮箱地址。",
+        "failed": "未发送：{reason}",
+        "subject": "Prime 测试邮件",
+        "body": "{name}，你好：\n\n这封 Prime 测试邮件发送于 {time}。邮件功能正常。\n\nPrime"
+      },
       "logColumns": {
         "time": "时间",
         "context": "位置",

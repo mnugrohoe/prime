@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
 import { TabBarPreview } from "@/components/tabbar";
+import { TopBarPreview } from "@/components/top-bar";
 import { FormSheetContent } from "@/components/device";
 import { AccountCard } from "@/components/account-card";
 import type { Locale } from "@/lib/i18n/config";
@@ -87,7 +88,7 @@ import { getColorByString } from "@/lib/utils/color";
 import { cn } from "cn";
 import { AreaChartSpecimen, BudgetMeter, CategoryChartSpecimen, IncomeExpenseChart, KpiTiles } from "./design-system-charts";
 import { designGroups, type DesignSection } from "./design-system.sections";
-import { EmptyState, TransactionsSkeleton } from "@/components/states";
+import { EmptyState, ListSkeleton, TransactionsSkeleton } from "@/components/states";
 
 // Every component Prime uses, grouped like the contents list of this page (design-system.sections.ts).
 // Sample values only; no reads or writes. Every word shown is in messages "designSystem" or reuses the
@@ -292,6 +293,16 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
               more: text.tabBar.more,
               label: text.t.demo.tabBarSample,
             }}
+          />
+        </Specimen>
+      );
+    case "topBar":
+      return (
+        <Specimen name="TopBar" file="components/top-bar/top-bar.tsx">
+          <TopBarPreview
+            locale={text.tabBar.locale}
+            label={text.t.demo.topBarSample}
+            crumbs={[{ label: text.nav.accounts, href: "/accounts" }, { label: "BCA" }]}
           />
         </Specimen>
       );
@@ -990,6 +1001,11 @@ function States({ text }: { text: ShowcaseText }) {
           <Skeleton className="h-5 w-32" />
           <Skeleton className="h-11 w-full" />
           <Skeleton className="h-11 w-full" />
+        </div>
+      </Specimen>
+      <Specimen name={d.specimens.listLoading} file="components/states/page-skeletons.tsx" className="block">
+        <div className="overflow-hidden rounded-xl border">
+          <ListSkeleton count={3} />
         </div>
       </Specimen>
       <Specimen name={d.specimens.pageLoading} file="components/states/page-skeletons.tsx" className="block">

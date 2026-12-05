@@ -282,7 +282,7 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 | reminder_reads | `reminder_id`, `user_id`, `read_at` |
 | webauthn_credentials | `id`, `user_id`, `credential_id` (unique), `public_key`, `counter`, `transports`, `device_name`, `created_at`, `last_used_at`. App lock passkeys (L1) |
 | schema_migrations | `name`, `applied_at`: written by `pnpm db:migrate` |
-| notification_log | `id`, `user_id`, `channel` (`PUSH`, `EMAIL`), `kind` (`DIGEST`, `INSTANT`, `TODO`, `RESET`, `UNLOCK`, `OVERDUE`, `DATE`), `sent_at`, `status`, `error` |
+| notification_log | `id`, `user_id`, `channel` (`PUSH`, `EMAIL`), `kind` (`DIGEST`, `INSTANT`, `TODO`, `RESET`, `UNLOCK`, `OVERDUE`, `DATE`, `TEST` from migration 0009), `sent_at`, `status`, `error` |
 | job_runs | `id`, `job` (`MIDNIGHT`, `LUNCH`), `started_at`, `finished_at`, `status`, `details`. Feeds the "last run" line in Settings → Developer |
 | app_logs | `id`, `created_at`, `level` (`error`, `warn`, `info`), `context`, `message`. Server errors behind a `STORAGE` answer (`storageFailed`), shown in Settings → Developer. Context and error message only, never input values or personal data |
 | app_settings | `key`, `value`, `updated_at`, `updated_by`. Keys: `sheets` (the main spreadsheet id and the year spreadsheets `{spreadsheetId, years, label}`, Q98), `email_enabled`, `email_sender_address`, `email_sender_name`; later the AI provider list. Each key has a zod schema in `lib/app-settings.ts`. Secrets (App Password, service account key, API keys) stay in environment variables (Q52) |

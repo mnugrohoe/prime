@@ -27,6 +27,7 @@ import { getLedger } from "@/features/transactions";
 import { toIdr } from "@/lib/money";
 import { AlertsForm } from "./alerts-form";
 import { DeveloperPanel } from "./developer-panel";
+import { TestEmailForm } from "./test-email-form";
 import { EmailSenderForm } from "./email-sender-form";
 import { jobs, latestJobRuns } from "./job-run.model";
 import { ProfileForm } from "./profile-form";
@@ -106,11 +107,14 @@ export async function SettingsScreen({ params }: { params: SectionParams }) {
           <ArrowLeftIcon className="size-4" /> {messages.nav.tabs.more}
         </Link>
       )}
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-xl font-semibold">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </header>
-      <SectionBody section={section} user={user} messages={messages} />
+      {/* Categories draws its own header, to put Add beside the title (antislop audit 004 #2) */}
+      {section !== "categories" && (
+        <header className="flex flex-col gap-1">
+          <h1 className="font-heading text-xl font-semibold">{title}</h1>
+          <p className="text-sm text-muted-foreground">{description}</p>
+        </header>
+      )}
+      <SectionBody section={section} user={user} messages={messages} heading={{ title, description }} />
     </div>
   );
 }
@@ -119,10 +123,12 @@ async function SectionBody({
   section,
   user,
   messages,
+  heading,
 }: {
   section: SettingsSection;
   user: CurrentUser;
   messages: Messages;
+  heading: { title: string; description: string };
 }) {
   const t = messages.settings;
   const errors = messages.errors;
@@ -160,6 +166,7 @@ async function SectionBody({
       return (
         <CategoriesPanel
           categories={await listCategories()}
+          heading={heading}
           text={{ t: messages.categories, common: messages.common, types: messages.transactionTypes, errors }}
         />
       );
@@ -260,6 +267,7 @@ async function SectionBody({
             common={messages.common}
             errors={errors}
           />
+          <TestEmailForm defaultTo={own?.email ?? ""} t={t.developer.testMail} />
           <section aria-labelledby="job-runs" className="flex flex-col gap-2">
             <h2 id="job-runs" className="text-sm font-medium">
               {t.data.jobs}

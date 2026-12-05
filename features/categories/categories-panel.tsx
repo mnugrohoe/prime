@@ -27,7 +27,16 @@ export interface CategoriesText {
   errors: Messages["errors"];
 }
 
-export function CategoriesPanel({ categories, text }: { categories: Category[]; text: CategoriesText }) {
+export function CategoriesPanel({
+  categories,
+  heading,
+  text,
+}: {
+  categories: Category[];
+  /** The page title and description: Add sits beside them, as on Accounts (antislop audit 004 #2). */
+  heading: { title: string; description: string };
+  text: CategoriesText;
+}) {
   const { t, common, types } = text;
   const [editing, setEditing] = useState<Category | "new" | null>(null);
   const [showInactive, setShowInactive] = useState(false);
@@ -35,18 +44,22 @@ export function CategoriesPanel({ categories, text }: { categories: Category[]; 
   const inactiveCount = categories.length - categories.filter((c) => c.active).length;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button onClick={() => setEditing("new")}>
+    <div className="flex flex-col gap-6">
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="font-heading text-xl font-semibold">{heading.title}</h1>
+          <p className="text-sm text-muted-foreground">{heading.description}</p>
+        </div>
+        <Button onClick={() => setEditing("new")} className="shrink-0">
           <PlusIcon /> {t.add}
         </Button>
-        {inactiveCount > 0 && (
-          <label className="flex items-center gap-2 text-sm">
-            <Switch checked={showInactive} onCheckedChange={setShowInactive} />
-            {common.showInactive} ({inactiveCount})
-          </label>
-        )}
-      </div>
+      </header>
+      {inactiveCount > 0 && (
+        <label className="-mt-2 flex items-center gap-2 self-start text-sm">
+          <Switch checked={showInactive} onCheckedChange={setShowInactive} />
+          {common.showInactive} ({inactiveCount})
+        </label>
+      )}
 
       {categories.length === 0 ? (
         <EmptyState icon={<TagsIcon />} caption={t.empty} />

@@ -29,7 +29,7 @@ import { Money } from "@/components/money";
 import { getColorByString } from "@/lib/utils/color";
 import type { ListFilter, ListRow, Lookups } from "./transaction.view";
 import { TransactionSheet } from "./transaction-form";
-import { DeleteConfirm, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
+import { DeleteConfirm, listBlocked, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
 import { ListEmpty } from "./transaction-list-empty";
 import { groupByValues, useTransactionList, type GroupBy } from "./use-transaction-list";
 
@@ -101,7 +101,7 @@ export function TransactionListPhone({
         </Button>
       </div>
 
-      {list.query.isError || list.query.isPending ? (
+      {listBlocked(list) ? (
         <ListStatus list={list} text={text} />
       ) : list.rows.length === 0 ? (
         <ListEmpty list={list} text={text} />

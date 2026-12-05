@@ -15,6 +15,7 @@ import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { persons, type Person } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
+import { ListSkeleton } from "@/components/states";
 import { monthLabel, recentMonths, type Lookups } from "./transaction.view";
 import type { TransactionListState } from "./use-transaction-list";
 
@@ -138,8 +139,13 @@ export function DeleteConfirm({ list, text }: { list: TransactionListState; text
   );
 }
 
-/** The list's error, loading or "Load more" states, the same on both devices. */
-export function ListStatus({ list, text }: { list: TransactionListState; text: TransactionsText }) {
+/** True while the list has nothing to show yet: the first load, or it failed before any row came. */
+export function listBlocked(list: TransactionListState): boolean {
+  return list.query.isPending || (list.query.isError && !list.query.data);
+}
+
+/** The list's first load (skeleton rows in the list's own shape) or its error, the same on both devices. */
+export function ListStatus({ list, text, table = false }: { list: TransactionListState; text: TransactionsText; table?: boolean }) {
   const { query } = list;
   if (query.isError)
     return (
@@ -150,15 +156,29 @@ export function ListStatus({ list, text }: { list: TransactionListState; text: T
         </Button>
       </div>
     );
-  return (
-    <p role="status" className="rounded-xl border px-4 py-6 text-sm text-muted-foreground">
-      {text.common.loading}
-    </p>
-  );
+  return <ListSkeleton table={table} count={table ? 10 : 8} />;
 }
 
+/**
+ * Below the rows: "Load more", or, when a later page or a refresh failed, the error with Retry. The
+ * rows already shown stay (F17): a failed page never empties the list.
+ */
 export function LoadMore({ list, text }: { list: TransactionListState; text: TransactionsText }) {
   const { query } = list;
+  // with no rows yet, ListStatus shows the error in the list's place
+  if (!query.data) return null;
+  if (query.isError)
+    return (
+      <div role="alert" className="flex flex-wrap items-center justify-center gap-3 text-sm">
+        <span className="text-destructive">{text.errors.STORAGE}</span>
+        <Button
+          variant="outline"
+          onClick={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}
+        >
+          {text.common.retry}
+        </Button>
+      </div>
+    );
   if (!query.hasNextPage) return null;
   return (
     <Button variant="outline" className="self-center" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>

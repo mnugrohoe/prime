@@ -33,14 +33,14 @@ export async function findEmailOf(id: string): Promise<{ email: string | null; d
 }
 
 /** Admins and Developers with an email and email alerts allowed, for the unlock request email (Q79). */
-export async function listManagerEmails(): Promise<{ id: string; email: string }[]> {
+export async function listManagerEmails(): Promise<{ id: string; email: string; locale: string }[]> {
   const { data, error } = await supabase()
     .from("users")
-    .select("id, email")
+    .select("id, email, locale")
     .in("role", ["ADMIN", "DEVELOPER"])
     .is("locked_at", null)
     .not("email", "is", null)
-    .returns<{ id: string; email: string }[]>();
+    .returns<{ id: string; email: string; locale: string }[]>();
   if (error) throw error;
   return data ?? [];
 }
