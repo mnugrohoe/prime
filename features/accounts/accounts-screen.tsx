@@ -17,6 +17,8 @@ import type { AccountsText } from "./account-form";
 import { getAccountWithBalance, listAccountsWithBalances } from "./account.queries";
 import { accountTypes, type AccountWithBalance } from "./account.rules";
 import { EmptyState } from "@/components/states";
+import { AccountCard } from "@/components/account-card";
+import { AccountsView } from "./accounts-view";
 
 // Accounts (R1.4, docs/02-DESIGN.md §3.8): every account with its balance summed from its rows, and
 // one account's page with its transactions. Reconcile arrives with R1.8.
@@ -87,18 +89,11 @@ export async function AccountsScreen() {
             <p className="text-xs text-muted-foreground">{t.totalHint}</p>
           </section>
 
-          {accountTypes.map((type) => {
-            const ofType = active.filter((a) => a.type === type);
-            if (ofType.length === 0) return null;
-            return (
-              <section key={type} aria-labelledby={`accounts-${type}`} className="flex flex-col gap-2">
-                <h2 id={`accounts-${type}`} className="text-sm font-medium">
-                  {messages.accountTypes[type]}
-                </h2>
-                <AccountRows accounts={ofType} locale={locale} format={format} messages={messages} />
-              </section>
-            );
-          })}
+          <AccountsView
+            text={t.view}
+            cards={<ByType accounts={active} messages={messages} render={(ofType) => <AccountCards accounts={ofType} locale={locale} format={format} messages={messages} />} />}
+            list={<ByType accounts={active} messages={messages} render={(ofType) => <AccountRows accounts={ofType} locale={locale} format={format} messages={messages} />} />}
+          />
 
           {inactive.length > 0 && (
             <section aria-labelledby="accounts-inactive" className="flex flex-col gap-2">
@@ -111,6 +106,69 @@ export async function AccountsScreen() {
         </>
       )}
     </div>
+  );
+}
+
+/** One section per account type, in the fixed type order. */
+function ByType({
+  accounts,
+  messages,
+  render,
+}: {
+  accounts: AccountWithBalance[];
+  messages: Messages;
+  render: (ofType: AccountWithBalance[]) => React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-6">
+      {accountTypes.map((type) => {
+        const ofType = accounts.filter((a) => a.type === type);
+        if (ofType.length === 0) return null;
+        return (
+          <section key={type} aria-labelledby={`accounts-${type}`} className="flex flex-col gap-2">
+            <h2 id={`accounts-${type}`} className="text-sm font-medium">
+              {messages.accountTypes[type]}
+            </h2>
+            {render(ofType)}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The card view: each account as a payment card in its brand's color (DESIGN.md §9). */
+function AccountCards({
+  accounts,
+  locale,
+  format,
+  messages,
+}: {
+  accounts: AccountWithBalance[];
+  locale: Parameters<typeof localizePath>[0];
+  format: NumberFormat;
+  messages: Messages;
+}) {
+  const t = messages.accounts;
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {accounts.map((account) => (
+        <li key={account.appId}>
+          <Link
+            href={localizePath(locale, `/accounts/${account.appId}`)}
+            className="block rounded-2xl outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <AccountCard
+              account={account}
+              format={format}
+              label={t.balance}
+              typeLabel={messages.accountTypes[account.type]}
+              detail={[account.person ? messages.people[account.person] : null, remainingLine(account, t, format)].filter(Boolean).join(" · ") || null}
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -432,7 +432,16 @@
       "taken": "Nama ini sudah dipakai rekening lain.",
       "hasRows": "Rekening ini punya transaksi, jadi mata uangnya tetap.",
       "category": "Kategori Saldo Awal tidak ada. Tambahkan di Pengaturan, Kategori."
-    }
+    },
+    "view": {
+      "label": "Tampilkan rekening sebagai",
+      "cards": "Kartu",
+      "list": "Daftar"
+    },
+    "brand": "Warna kartu",
+    "brandHint": "Bank atau dompet digital. Ikuti nama memilihnya dari kata seperti BCA atau Mandiri.",
+    "brandAuto": "Ikuti nama",
+    "network": "Jaringan kartu"
   },
   "transactions": {
     "title": "Transaksi",

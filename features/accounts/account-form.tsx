@@ -8,6 +8,8 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
+import { accountBrandIds, accountBrands, formatLogo, parseLogo, type AccountBrandId } from "@/lib/account-brands";
+import { cardNetworkIds, cardNetworks, type CardNetwork } from "@/lib/card-networks";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import type { ActionResult } from "@/lib/action-result";
 import { currencies, persons, type Currency, type Person } from "@/lib/domain";
@@ -95,6 +97,8 @@ function AccountForm({
   const [dueDay, setDueDay] = useState(account?.dueDay?.toString() ?? "");
   const [target, setTarget] = useState<number | null>(account?.target ?? null);
   const [remarks, setRemarks] = useState(account?.remarks ?? "");
+  const [brand, setBrand] = useState<AccountBrandId | null>(parseLogo(account?.logo).brand);
+  const [network, setNetwork] = useState<CardNetwork | null>(parseLogo(account?.logo).network);
   const [openingBalance, setOpeningBalance] = useState<number | null>(null);
   const [openingDate, setOpeningDate] = useState(today);
   const [result, setResult] = useState<ActionResult<unknown> | null>(null);
@@ -131,6 +135,7 @@ function AccountForm({
         dueDay: numberOrNull(dueDay),
         target,
         remarks,
+        logo: formatLogo(brand, network),
         openingBalance: account ? null : openingBalance,
         openingDate: account ? null : openingDate,
       }),
@@ -236,6 +241,31 @@ function AccountForm({
             </Field>
           </div>
         )}
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="acc-brand" label={t.brand} hint={t.brandHint}>
+            <ChoiceSelect
+              id="acc-brand"
+              value={brand}
+              onValueChange={setBrand}
+              choices={[
+                { value: null, label: t.brandAuto },
+                ...accountBrandIds.map((id) => ({ value: id, label: accountBrands[id].label })),
+              ]}
+              aria-describedby="acc-brand-hint"
+            />
+          </Field>
+          {(type === "BANK" || type === "CREDIT_CARD") && (
+            <Field id="acc-network" label={t.network}>
+              <ChoiceSelect
+                id="acc-network"
+                value={network}
+                onValueChange={setNetwork}
+                choices={[{ value: null, label: common.none }, ...cardNetworkIds.map((id) => ({ value: id, label: cardNetworks[id].label }))]}
+              />
+            </Field>
+          )}
+        </div>
 
         <Field id="acc-remarks" label={t.remarks}>
           <Input id="acc-remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={200} />

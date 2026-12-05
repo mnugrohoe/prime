@@ -41,6 +41,7 @@ export async function saveAccount(appId: string | null, input: AccountInput): Pr
       due_day: fields.dueDay,
       target: fields.target,
       remarks: data.remarks || null,
+      logo: data.logo || null,
     };
     const model = await accountModel();
     if (current) {

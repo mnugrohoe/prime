@@ -17,6 +17,8 @@ export interface Account {
   dueDay: number | null;
   target: number | null;
   remarks: string;
+  /** Card brand and network: "", "<brand>" or "<brand>/<network>" (lib/account-brands.ts). */
+  logo: string;
   active: boolean;
 }
 

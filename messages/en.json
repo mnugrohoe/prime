@@ -463,7 +463,16 @@
       "taken": "Another account already has this name.",
       "hasRows": "This account has transactions, so its currency stays.",
       "category": "The Opening Balance category is missing. Add it in Settings, Categories."
-    }
+    },
+    "view": {
+      "label": "Show accounts as",
+      "cards": "Cards",
+      "list": "List"
+    },
+    "brand": "Card color",
+    "brandHint": "The bank or wallet. Match the name picks it from words like BCA or Mandiri.",
+    "brandAuto": "Match the name",
+    "network": "Card network"
   },
   "transactions": {
     "title": "Transactions",
@@ -690,6 +699,10 @@
       "cards": {
         "title": "Cards and lists",
         "note": "Flat rows with dividers inside one container per section, never one card per item."
+      },
+      "accountCards": {
+        "title": "Account cards",
+        "note": "An account as a payment card in its bank's or wallet's color, with soft shapes behind and the network mark when set. The brand comes from the form or from a word in the name; cash is teal, anything else slate. Text is checked at 4.5:1 on every color."
       },
       "table": {
         "title": "Table",

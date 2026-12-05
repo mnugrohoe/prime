@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeftRightIcon, ChevronRightIcon, ReceiptTextIcon, TagsIcon, UserRoundIcon, WalletIcon } from "lucide-react";
-import { cn } from "cn";
 import { Money } from "@/components/money";
+import { AccountCard as BrandCard } from "@/components/account-card";
 import { EmptyState } from "@/components/states";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { monthRange, toIsoDay, todayIn } from "@/lib/dates";
@@ -147,12 +147,33 @@ export async function DashboardScreen() {
           {active.length === 0 ? (
             <EmptyState icon={<WalletIcon />} caption={t.noAccounts} />
           ) : (
-            // a sideways strip of cards on a phone, a plain list from desktop width
-            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-0 lg:divide-y lg:overflow-visible lg:rounded-xl lg:border lg:bg-card lg:px-0 lg:pb-0">
-              {active.map((account) => (
-                <AccountCard key={account.appId} account={account} format={format} href={href(`/accounts/${account.appId}`)} messages={messages} />
-              ))}
-            </ul>
+            <>
+              {/* phone and tablet: the accounts as payment cards in a sideways strip (DESIGN.md §9) */}
+              <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 lg:hidden">
+                {active.map((account) => (
+                  <li key={account.appId} className="w-[min(18rem,80vw)] shrink-0 snap-start">
+                    <Link
+                      href={href(`/accounts/${account.appId}`)}
+                      className="block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      <BrandCard
+                        account={account}
+                        format={format}
+                        label={messages.accounts.balance}
+                        typeLabel={messages.accountTypes[account.type]}
+                        detail={account.person ? messages.people[account.person] : null}
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {/* desktop: a plain list beside the latest entries */}
+              <ul className="hidden flex-col divide-y rounded-xl border bg-card lg:flex">
+                {active.map((account) => (
+                  <AccountRow key={account.appId} account={account} format={format} href={href(`/accounts/${account.appId}`)} messages={messages} />
+                ))}
+              </ul>
+            </>
           )}
         </section>
 
@@ -216,7 +237,7 @@ function SectionHeader({
   );
 }
 
-function AccountCard({
+function AccountRow({
   account,
   format,
   href,
@@ -228,19 +249,16 @@ function AccountCard({
   messages: Messages;
 }) {
   return (
-    <li className="w-[min(16rem,75vw)] shrink-0 snap-start lg:w-auto">
+    <li>
       <Link
         href={href}
-        className={cn(
-          "flex h-full flex-col justify-between gap-6 rounded-2xl border bg-card p-4 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
-          "lg:min-h-11 lg:flex-row lg:items-center lg:gap-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-3 lg:py-2.5 lg:first:rounded-t-xl lg:last:rounded-b-xl",
-        )}
+        className="flex min-h-11 items-center justify-between gap-4 px-3 py-2.5 outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring first:rounded-t-xl last:rounded-b-xl"
       >
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="truncate text-sm font-medium">{account.name}</span>
           <span className="truncate text-xs text-muted-foreground">{messages.accountTypes[account.type]}</span>
         </span>
-        <Money amount={account.balance} currency={account.currency} format={format} className="text-base font-semibold lg:text-sm lg:font-normal" />
+        <Money amount={account.balance} currency={account.currency} format={format} className="text-sm" />
       </Link>
     </li>
   );

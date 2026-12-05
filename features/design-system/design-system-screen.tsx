@@ -32,6 +32,8 @@ export async function DesignSystemScreen() {
             tx: messages.transactions,
             states: messages.states,
             nav: messages.nav.items,
+            accounts: messages.accounts,
+            accountTypes: messages.accountTypes,
             tabBar: { ...messages.nav.tabs, locale },
           }}
         />

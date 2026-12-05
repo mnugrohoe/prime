@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
 import { TabBarPreview } from "@/components/tabbar";
+import { AccountCard } from "@/components/account-card";
 import type { Locale } from "@/lib/i18n/config";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -100,6 +101,8 @@ export interface ShowcaseText {
   tx: Messages["transactions"];
   states: Messages["states"];
   nav: Messages["nav"]["items"];
+  accounts: Messages["accounts"];
+  accountTypes: Messages["accountTypes"];
   tabBar: Messages["nav"]["tabs"] & { locale: Locale };
 }
 
@@ -243,6 +246,27 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
       return <People people={text.people} />;
     case "states":
       return <States text={text} />;
+    case "accountCards":
+      return (
+        <Specimen name="AccountCard" file="components/account-card.tsx" className="grid gap-4 sm:grid-cols-2">
+          {(
+            [
+              { appId: "s1", name: "BCA Suami", type: "BANK", logo: "bca/visa", currency: "IDR", balance: 5161988 },
+              { appId: "s2", name: "Mandiri CC", type: "CREDIT_CARD", logo: "/mastercard", currency: "IDR", balance: -348936 },
+              { appId: "s3", name: "Jago", type: "BANK", logo: "", currency: "IDR", balance: 2681773 },
+              { appId: "s4", name: "Cash Istri", type: "CASH", logo: "", currency: "IDR", balance: 249000 },
+            ] as const
+          ).map((account) => (
+            <AccountCard
+              key={account.appId}
+              account={account}
+              format="id"
+              label={text.accounts.balance}
+              typeLabel={text.accountTypes[account.type]}
+            />
+          ))}
+        </Specimen>
+      );
     case "tabBar":
       return (
         <Specimen name="TabBar" file="components/tabbar/tab-bar.tsx">
