@@ -131,6 +131,8 @@
     "income": "入ったお金",
     "expense": "出たお金",
     "shortcuts": "ショートカット",
+    "addExpense": "支出を追加",
+    "transfer": "振替",
     "accounts": "口座",
     "recent": "最近の記録",
     "seeAll": "すべて表示",

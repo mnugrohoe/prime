@@ -134,7 +134,7 @@ Settings
 ```
 
 ### 3.5 Dashboard v1 (R1)
-Built 2026-12-05 as a banking-style home (root [`DESIGN.md`](../DESIGN.md) §2): greeting, the month's net panel with money in and out, four shortcuts (Transactions, Accounts, Categories, Profile), account cards that scroll sideways on a phone, latest entries (a transfer or split once). On a computer (2026-12-05, owner) Home is a 12-column grid of tiles without the shortcuts:
+Built 2026-12-05 as a banking-style home (root [`DESIGN.md`](../DESIGN.md) §2): greeting, the month's net panel with money in and out, four shortcuts (Add expense and Transfer, which open the form on Transactions, then Transactions and Accounts; audit 004 #6), account cards that scroll sideways on a phone, latest entries (a transfer or split once). On a computer (2026-12-05, owner) Home is a 12-column grid of tiles without the shortcuts:
 ```
 | Net, November (4)     | Latest entries (8)              [See all] |
 | income · expense      |  (H) Groceries            -185.000        |

@@ -1,6 +1,4 @@
 import { Suspense } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { cn } from "cn";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar, type SidebarUser } from "@/components/sidebar";
@@ -58,21 +56,12 @@ async function DeviceShell({
           <SessionSidebar {...sidebar} labels={{ people: messages.people, roles: messages.roles }} />
         </Suspense>
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* phone: the mark on top; the tab bar below has the pages, and More opens the sidebar sheet (F10) */}
-          {phone && (
-            <header className="sticky top-0 z-10 flex h-14 items-center gap-1 border-b bg-background px-3">
-              <Link
-                href={homeHref}
-                className="rounded-lg p-1.5 outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Image src="/img/prime-logo.avif" alt={messages.app.name} width={29} height={32} />
-              </Link>
-            </header>
-          )}
           <OfflineBanner text={messages.states.offline} />
-          {/* on a phone, room for the tab bar and the home indicator */}
+          {/* on a phone there is no header (antislop audit 004 #4, owner 2026-12-05): each page starts with its
+              own title, the tab bar has the pages and More the sidebar with the logo. Room is kept for the
+              notch on top and for the tab bar and the home indicator below. */}
           <main
-            className={cn("mx-auto w-full max-w-300 flex-1", phone && "pb-[calc(4.5rem+env(safe-area-inset-bottom))]")}
+            className={cn("mx-auto w-full max-w-300 flex-1", phone && "pt-[env(safe-area-inset-top)] pb-[calc(4.5rem+env(safe-area-inset-bottom))]")}
           >
             <StatesProvider messages={messages.states} homeHref={homeHref}>
               {children}

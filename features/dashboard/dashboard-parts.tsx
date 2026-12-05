@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeftRightIcon, ChevronRightIcon, TagsIcon, UserRoundIcon, WalletIcon } from "lucide-react";
+import { ArrowLeftRightIcon, ChevronRightIcon, ListIcon, ReceiptTextIcon, WalletIcon } from "lucide-react";
 import { Money } from "@/components/money";
 import { AccountCard } from "@/components/account-card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -61,14 +61,15 @@ export function NetPanel({ data, className }: { data: DashboardData; className?:
   );
 }
 
-/** Phone only: four big shortcuts, as a banking app's home has. The desktop has the sidebar. */
+/** Phone only: four big shortcuts, as a banking app's home has: two actions that open the form on
+ *  Transactions (antislop audit 004 #6, owner 2026-12-05), then two pages. The desktop has the sidebar. */
 export function Shortcuts({ data }: { data: DashboardData }) {
   const { messages, locale } = data;
   const items = [
-    { key: "transactions", url: "/transactions", icon: <ArrowLeftRightIcon />, label: messages.nav.items.transactions },
+    { key: "expense", url: "/transactions?add=EXPENSE", icon: <ReceiptTextIcon />, label: messages.dashboard.addExpense },
+    { key: "transfer", url: "/transactions?add=TRANSFER", icon: <ArrowLeftRightIcon />, label: messages.dashboard.transfer },
+    { key: "transactions", url: "/transactions", icon: <ListIcon />, label: messages.nav.items.transactions },
     { key: "accounts", url: "/accounts", icon: <WalletIcon />, label: messages.nav.items.accounts },
-    { key: "categories", url: "/settings/categories", icon: <TagsIcon />, label: messages.nav.items.categories },
-    { key: "profile", url: "/settings/profile", icon: <UserRoundIcon />, label: messages.nav.items.profile },
   ];
   return (
     <nav aria-label={messages.dashboard.shortcuts}>
@@ -212,7 +213,7 @@ function RecentRow({ item, data }: { item: RecentEntry; data: DashboardData }) {
   return (
     <li>
       <Link
-        href={localizePath(data.locale, "/transactions")}
+        href={localizePath(data.locale, `/transactions?open=${entry.appId}`)}
         className="flex min-h-14 items-center gap-3 px-3 py-2.5 outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring first:rounded-t-xl last:rounded-b-xl"
       >
         <Avatar size="sm" aria-hidden>

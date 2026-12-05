@@ -25,7 +25,7 @@ const tabs = [
 ] as const;
 
 const itemClass =
-  "group/tab flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "group/tab flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 // the icon sits in a pill that fills for the active tab, like the sidebar's active item
 const pillClass =
   "flex h-8 w-14 items-center justify-center rounded-full transition-colors [&_svg]:size-5 group-hover/tab:bg-sidebar-accent group-aria-[current=page]/tab:bg-sidebar-active group-aria-[current=page]/tab:text-sidebar-active-foreground";
@@ -82,7 +82,7 @@ function Tabs({
                 className={cn(itemClass, active && "font-medium text-sidebar-active-foreground")}
               >
                 <span className={pillClass}>{tab.icon}</span>
-                {text[tab.key]}
+                <span className="max-w-full truncate px-0.5">{text[tab.key]}</span>
               </Link>
             </li>
           );
@@ -97,7 +97,7 @@ function Tabs({
             <span className={pillClass}>
               <MenuIcon />
             </span>
-            {text.more}
+            <span className="max-w-full truncate px-0.5">{text.more}</span>
           </button>
         </li>
       </ul>

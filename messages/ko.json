@@ -131,6 +131,8 @@
     "income": "들어온 돈",
     "expense": "나간 돈",
     "shortcuts": "바로가기",
+    "addExpense": "지출 추가",
+    "transfer": "이체",
     "accounts": "계좌",
     "recent": "최근 기록",
     "seeAll": "모두 보기",
