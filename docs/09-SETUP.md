@@ -28,9 +28,16 @@
 3. Create the first Admin: `pnpm create-admin` asks for a username, display name, optional email and a hidden password, and stores only a bcrypt hash. It refuses to run when an Admin already exists. To give yourself the developer tools, run `pnpm set-role <username> DEVELOPER` and sign in again (`DEVELOPER` is above Admin, docs/11-AUTH-SECURITY.md §1).
 
 ## 4. Gmail sender (Q7, Q52)
-1. Create a dedicated Gmail account for notifications.
-2. Turn on 2-Step Verification, then create an App Password.
-3. Keep the App Password in an environment variable. The sender address, name and toggles go into the Admin app settings later.
+Prime sends password resets, unlock requests and, later, alert emails through Gmail SMTP (`lib/email.ts`, nodemailer). The account signs in with an App Password, never its real password.
+
+1. **Account.** Create a Gmail account only for Prime (for example a "notifications" address). A personal account works too, but its sent folder fills with Prime mail.
+2. **2-Step Verification.** Signed in as that account, open https://myaccount.google.com/security and turn on 2-Step Verification (a phone number is enough). App Passwords do not exist without it.
+3. **App Password.** Open https://myaccount.google.com/apppasswords, type the name `Prime` and press Create. Google shows a 16-letter code once: copy it without the spaces. If the page says the setting is not available, 2-Step Verification is off, or the account is a Workspace account whose admin blocks App Passwords, or it uses Advanced Protection.
+4. **Environment.** Put the code in `.env.local` as `GMAIL_APP_PASSWORD=abcdefghijklmnop` and restart `pnpm dev`. For production, add the same variable in Vercel (Project → Settings → Environment Variables) and redeploy. Never paste it in a chat or commit it.
+5. **Prime settings.** Signed in as an Admin or Developer: Settings → Email sender. Sender address = the Gmail address from step 1 (it must be the same account, Gmail rewrites any other From), sender name = `Prime`, turn on "Send email", Save.
+6. **Test.** Give your own login an email in Settings → Alerts. Then Settings → Members → your row → "Send reset email", or sign out and use "Forgot password?" on the login page. The mail should arrive within a minute (check Spam the first time and mark it "Not spam"). Every send is stored in `notification_log` as SENT or FAILED with the reason; a failure also shows in Settings → Developer tools → Server errors.
+
+Notes: Gmail allows about 500 emails a day, far above a household's needs. Changing the Gmail account's password revokes every App Password: make a new one and repeat step 4. Until steps 4 and 5 are done, every send is logged as FAILED and the forms still answer the same, so nothing breaks.
 
 ## 5. Web Push
 Generate a VAPID key pair once. The private key stays in an environment variable. The public key is used by the browser.
