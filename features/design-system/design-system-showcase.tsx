@@ -552,6 +552,7 @@ function Amounts({ text }: { text: ShowcaseText }) {
           format="id"
           invalidText={common.calculatorInvalid}
           resultText={common.calculatorResult}
+          calculator={common.calculator}
           aria-describedby="ds-amount-hint"
         />
       </Field>
@@ -565,6 +566,7 @@ function Amounts({ text }: { text: ShowcaseText }) {
           placeholder="100+20.50"
           invalidText={common.calculatorInvalid}
           resultText={common.calculatorResult}
+          calculator={common.calculator}
         />
       </Field>
     </Specimen>

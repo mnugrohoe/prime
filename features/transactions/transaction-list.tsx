@@ -329,6 +329,7 @@ export function TransactionList({
           format={lookups.format}
           invalidText={common.calculatorInvalid}
           resultText={common.calculatorResult}
+          calculator={common.calculator}
         />
         <AmountInput
           id="filter-max"
@@ -340,6 +341,7 @@ export function TransactionList({
           format={lookups.format}
           invalidText={common.calculatorInvalid}
           resultText={common.calculatorResult}
+          calculator={common.calculator}
         />
       </div>
 

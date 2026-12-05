@@ -184,6 +184,7 @@ function AnalyticsAccountForm({
             format={format}
             invalidText={common.calculatorInvalid}
             resultText={common.calculatorResult}
+            calculator={common.calculator}
             aria-describedby="aa-budget-hint"
           />
         </Field>

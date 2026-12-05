@@ -141,6 +141,7 @@ function AccountForm({
     format,
     invalidText: common.calculatorInvalid,
     resultText: common.calculatorResult,
+    calculator: common.calculator,
   };
 
   return (
