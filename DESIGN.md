@@ -183,6 +183,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 
 ## 9. Components
 - **Design system page:** `/design/system` (Developers only, `features/design-system/*`) shows every component with its variants on the real tokens, grouped like this section, with sample data marked as such. Change a component there first, then in the screens; a new shared component gets a specimen in the same change.
+- **Amount field:** `components/amount-input.tsx` takes a typed sum (`12.500+7.500`) and has a calculator icon inside the field, at the right. It opens a keypad in a popover (digits, `000`, the decimal sign of the number format, + − × ÷, brackets, clear and delete; keys 44 px). "Use result" puts the total in the field and returns focus to it. On a desktop the keypad also takes the keyboard. Every amount field uses it; there is no other calculator.
 - **Cursor:** one rule in the base layer of `app/globals.css` gives every enabled control `cursor: pointer` (links, buttons, menu items, options, tabs, switches, checkboxes, radios) and every disabled one `cursor: not-allowed`. Components never set `cursor-default`; a utility class beats the base layer. `components/ui/button.tsx` also keeps `cursor-pointer` in its base class.
 - **shadcn guardrail:** running `shadcn add` again overwrites the local fixes. After any re-generation check:
   - button, input, select: `rounded-lg`, not `rounded-4xl`; the button base class keeps `cursor-pointer` and the default variant hovers at `bg-primary/90`.

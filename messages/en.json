@@ -296,7 +296,22 @@
     "retry": "Try again",
     "calculatorHint": "You can type a sum, such as 12.500+7.500.",
     "calculatorResult": "Equals {value}",
-    "calculatorInvalid": "This is not a number or a sum."
+    "calculatorInvalid": "This is not a number or a sum.",
+    "calculator": {
+      "open": "Open calculator",
+      "title": "Calculator",
+      "clear": "Clear",
+      "backspace": "Delete the last character",
+      "openBracket": "Opening bracket",
+      "closeBracket": "Closing bracket",
+      "divide": "Divide",
+      "times": "Times",
+      "minus": "Minus",
+      "plus": "Plus",
+      "decimal": "Decimal comma or point",
+      "thousand": "Three zeros",
+      "use": "Use result"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "Expense",
@@ -574,7 +589,7 @@
       },
       "amount": {
         "title": "Amount and calculator",
-        "note": "AmountInput works out sums such as 12.500+7.500 and shows the result while typing."
+        "note": "AmountInput works out sums such as 12.500+7.500 and shows the result while typing. The calculator icon inside the field opens a keypad; Use result puts the total in the field."
       },
       "choices": {
         "title": "Switches and checkboxes",

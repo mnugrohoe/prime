@@ -362,6 +362,7 @@ function TransactionForm({
                   format={lookups.format}
                   invalidText={common.calculatorInvalid}
                   resultText={common.calculatorResult}
+                  calculator={common.calculator}
                   className="w-36"
                   {...describedBy("tx-amount", errorFor("amountOut"))}
                 />
@@ -386,6 +387,7 @@ function TransactionForm({
                     format={lookups.format}
                     invalidText={common.calculatorInvalid}
                     resultText={common.calculatorResult}
+                    calculator={common.calculator}
                     className="w-36"
                     {...describedBy("tx-amount-in", errorFor("amountIn"))}
                   />
@@ -442,6 +444,7 @@ function TransactionForm({
                       format={lookups.format}
                       invalidText={common.calculatorInvalid}
                       resultText={common.calculatorResult}
+                      calculator={common.calculator}
                     />
                   </div>
                 </li>
@@ -519,6 +522,7 @@ function TransactionForm({
               format={lookups.format}
               invalidText={common.calculatorInvalid}
               resultText={common.calculatorResult}
+              calculator={common.calculator}
               {...describedBy("tx-amount", errorFor("amount"), common.calculatorHint)}
             />
           </Field>
