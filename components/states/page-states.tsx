@@ -63,15 +63,15 @@ function StateMessage({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start gap-4 p-4 md:p-6">
+    <div className="flex min-h-[60svh] flex-col items-center justify-center gap-4 p-4 text-center md:p-6">
       <span aria-hidden className="[&_svg]:size-6">
         {icon}
       </span>
-      <div className="flex flex-col gap-1">
+      <div className="flex max-w-sm flex-col gap-1">
         <h1 className="font-heading text-xl font-semibold">{title}</h1>
         <p className="text-sm text-muted-foreground">{body}</p>
       </div>
-      <div className="flex flex-wrap gap-2">{children}</div>
+      <div className="flex flex-wrap justify-center gap-2">{children}</div>
     </div>
   );
 }

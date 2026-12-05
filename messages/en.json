@@ -615,11 +615,11 @@
       },
       "states": {
         "title": "Empty, loading and error",
-        "note": "One icon, one sentence and the action that helps."
+        "note": "Centered: an empty list shows one icon, one caption and the action that fills it (EmptyState); a page that fails or does not exist shows its icon, title, sentence and the way out in the middle of the content area."
       },
       "tabs": {
         "title": "Tabs",
-        "note": "Tabs narrow a form or a view; the transaction form's modes use them."
+        "note": "Underlined tabs: a teal line under the active tab on a bottom border, never boxed. They narrow a form or a view; the transaction form modes use them."
       },
       "breadcrumb": {
         "title": "Breadcrumb and back link",
@@ -632,6 +632,10 @@
       "sheets": {
         "title": "Sheet and drawer",
         "note": "Forms open in a sheet from the right; the drawer is for phone-first pickers."
+      },
+      "popover": {
+        "title": "Popover",
+        "note": "A small panel anchored to its trigger, for a tool that belongs to one field, such as the amount calculator. Closes with Escape or a click outside."
       },
       "toasts": {
         "title": "Toasts",
@@ -756,7 +760,9 @@
       "usedOf": "{used} of {budget}",
       "overBy": "over by {amount}",
       "meterText": "{used} of {budget}, {percent}%",
-      "focusRing": "focus ring"
+      "focusRing": "focus ring",
+      "openPopover": "Open popover",
+      "popoverNote": "Anchored to the button that opened it."
     }
   }
 }

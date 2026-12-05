@@ -49,6 +49,8 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 - One toast system. Remove the unused `sonner` leftovers instead of mounting a second one.
 - Keep changes small and in the feature that owns them. Do not reorganize folders or rename files without asking.
 - Update the docs in the same change when a decision changes, and add a line to the change log in [1 PRD](01-PRD.md).
+- A style or behavior the owner prefers (for example underlined tabs, centered empty states, the amount keypad) is written in the root [`DESIGN.md`](../DESIGN.md) in the same change, with the date, so later work follows it.
+- A new shared component (in `components/` or `components/ui/`), or a new variant of one, gets its specimen on the design system page (`features/design-system/*`, `/design/system`) in the same change. The page is the reference: change a component there first, then in the screens.
 
 ## 7. Git and the gsheet-orm dependency (set by the owner, 2026-12-04)
 - **Prime:** work, commit and push only on the `claude` branch, without asking. **Never merge or push to `master` unless the owner asks in that conversation**; each request covers that one push only (2026-12-04).

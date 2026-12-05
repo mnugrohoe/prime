@@ -16,6 +16,7 @@ import type { Messages } from "@/lib/i18n/messages";
 import { roles, type Role } from "@/lib/roles";
 import { createMember, endSessionsOf, resetMemberPassword, saveMember, setMemberLocked } from "./member.actions";
 import { loginPersonValues, PASSWORD_MIN } from "./member.rules";
+import { EmptyState } from "@/components/states";
 
 // Settings → Members (F8): every login with its role, person and state; a sheet to add or edit one.
 
@@ -54,9 +55,7 @@ export function MembersPanel({ members, selfId, text }: { members: MemberView[];
       </Button>
 
       {members.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-xl border px-4 py-6 text-sm text-muted-foreground">
-          <UsersIcon className="size-4" /> {t.add}
-        </p>
+        <EmptyState icon={<UsersIcon />} caption={t.add} />
       ) : (
         <ul className="flex flex-col divide-y rounded-xl border">
           {members.map((member) => (

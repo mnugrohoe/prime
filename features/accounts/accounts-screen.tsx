@@ -16,6 +16,7 @@ import { AddAccountButton, EditAccountButton } from "./account-buttons";
 import type { AccountsText } from "./account-form";
 import { getAccountWithBalance, listAccountsWithBalances } from "./account.queries";
 import { accountTypes, type AccountWithBalance } from "./account.rules";
+import { EmptyState } from "@/components/states";
 
 // Accounts (R1.4, docs/02-DESIGN.md §3.8): every account with its balance summed from its rows, and
 // one account's page with its transactions. Reconcile arrives with R1.8.
@@ -75,9 +76,7 @@ export async function AccountsScreen() {
       </header>
 
       {accounts.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-xl border px-4 py-6 text-sm text-muted-foreground">
-          <WalletIcon className="size-4" /> {t.empty}
-        </p>
+        <EmptyState icon={<WalletIcon />} caption={t.empty} />
       ) : (
         <>
           <section aria-labelledby="accounts-total" className="flex flex-col gap-1">
