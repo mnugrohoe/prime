@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar, type SidebarUser } from "@/components/sidebar";
 import { StatesProvider } from "@/components/states";
+import { TabBar } from "@/components/tabbar";
 import { DebugBar } from "@/components/debug-bar";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { localizePath } from "@/lib/i18n/config";
@@ -31,12 +32,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         />
       </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Phone only: the sidebar is a closed sheet there, so its toggle lives here (F10 adds the tab bar). */}
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-1 border-b bg-background px-2 md:hidden">
-          <SidebarTrigger
-            label={messages.nav.toggleSidebar}
-            className="size-11"
-          />
+        {/* Phone only: the mark on top; the tab bar below has the pages, and More opens the sidebar sheet (F10). */}
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-1 border-b bg-background px-3 md:hidden">
           <Link
             href={homeHref}
             className="rounded-lg p-1.5 outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
@@ -49,12 +46,23 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
             />
           </Link>
         </header>
-        <main className="mx-auto w-full max-w-300 flex-1">
+        {/* room for the tab bar and the phone's home indicator */}
+        <main className="mx-auto w-full max-w-300 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
           <StatesProvider messages={messages.states} homeHref={homeHref}>
             {children}
           </StatesProvider>
         </main>
       </div>
+      <TabBar
+        locale={locale}
+        text={{
+          dashboard: messages.nav.tabs.home,
+          transactions: messages.nav.items.transactions,
+          accounts: messages.nav.items.accounts,
+          more: messages.nav.tabs.more,
+          label: messages.nav.tabs.label,
+        }}
+      />
       <Suspense fallback={null}>
         <DebugBar t={messages.settings.developer.bar} />
       </Suspense>

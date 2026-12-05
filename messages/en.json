@@ -40,7 +40,7 @@
       "developer": "Developer"
     },
     "items": {
-      "dashboard": "Dashboard",
+      "dashboard": "Home",
       "transactions": "Transactions",
       "accounts": "Accounts",
       "budget": "Budget",
@@ -66,7 +66,12 @@
       "members": "Members",
       "designSystem": "Design system"
     },
-    "toggleSidebar": "Show or hide the menu"
+    "toggleSidebar": "Show or hide the menu",
+    "tabs": {
+      "label": "Main",
+      "home": "Home",
+      "more": "More"
+    }
   },
   "user": {
     "settings": "Settings",
@@ -87,8 +92,18 @@
     "MEMBER": "Member"
   },
   "dashboard": {
-    "title": "Dashboard",
-    "description": "Coming soon: this month's net, your account balances and your latest spending, once expense logging is added."
+    "title": "Home",
+    "greeting": "Hello, {name}",
+    "netOf": "Net in {month}",
+    "income": "Money in",
+    "expense": "Money out",
+    "shortcuts": "Shortcuts",
+    "accounts": "Accounts",
+    "recent": "Latest entries",
+    "seeAll": "See all",
+    "noAccounts": "No accounts yet. Add one on the Accounts page.",
+    "noRecent": "Nothing recorded yet. Add your first entry on the Transactions page.",
+    "monthEmpty": "Nothing recorded this month yet."
   },
   "settings": {
     "title": "Settings",
@@ -644,6 +659,10 @@
         "title": "Empty, loading and error",
         "note": "Centered: an empty list shows one icon, one caption and the action that fills it (EmptyState); a page that fails or does not exist shows its icon, title, sentence and the way out in the middle of the content area."
       },
+      "tabBar": {
+        "title": "Tab bar",
+        "note": "Phone only, fixed to the bottom: Home, Transactions, Accounts and More, which opens the full menu. The active tab's icon sits in a light teal pill. Pages join the bar when they ship (Bills, Assets)."
+      },
       "tabs": {
         "title": "Tabs",
         "note": "Underlined tabs: a teal line under the active tab on a bottom border, never boxed. They narrow a form or a view; the transaction form modes use them."
@@ -796,7 +815,8 @@
       "popoverNote": "Anchored to the button that opened it.",
       "scrollbar": "scrollbar",
       "scrollLine": "Line {n}",
-      "someSelected": "Some picked"
+      "someSelected": "Some picked",
+      "tabBarSample": "Tab bar sample"
     }
   }
 }

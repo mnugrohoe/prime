@@ -34,6 +34,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
+import { TabBarPreview } from "@/components/tabbar";
+import type { Locale } from "@/lib/i18n/config";
 import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
@@ -98,6 +100,7 @@ export interface ShowcaseText {
   tx: Messages["transactions"];
   states: Messages["states"];
   nav: Messages["nav"]["items"];
+  tabBar: Messages["nav"]["tabs"] & { locale: Locale };
 }
 
 type Demo = Messages["designSystem"]["demo"];
@@ -240,6 +243,21 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
       return <People people={text.people} />;
     case "states":
       return <States text={text} />;
+    case "tabBar":
+      return (
+        <Specimen name="TabBar" file="components/tabbar/tab-bar.tsx">
+          <TabBarPreview
+            locale={text.tabBar.locale}
+            text={{
+              dashboard: text.nav.dashboard,
+              transactions: text.nav.transactions,
+              accounts: text.nav.accounts,
+              more: text.tabBar.more,
+              label: text.t.demo.tabBarSample,
+            }}
+          />
+        </Specimen>
+      );
     case "tabs":
       return <TabsSpecimen text={text} />;
     case "breadcrumb":
