@@ -1,0 +1,642 @@
+{
+  "app": {
+    "name": "Prime",
+    "tagline": "家庭管理",
+    "description": "家庭的钱、资产和提醒，集中在一处。"
+  },
+  "auth": {
+    "login": {
+      "title": "登录",
+      "description": "使用家庭账号登录。",
+      "username": "用户名",
+      "password": "密码",
+      "submit": "登录",
+      "submitting": "正在登录…",
+      "loading": "正在加载登录表单"
+    },
+    "unlock": {
+      "request": "申请解锁",
+      "sending": "正在发送申请…",
+      "sent": "申请已发送。管理员解锁账号后，请重新登录。",
+      "failed": "申请未能发送，请重试。",
+      "email": {
+        "subject": "Prime：{username} 申请解锁",
+        "body": "账号 {username} 因多次输错密码被锁定，现申请解锁。\n\n请在 设置 > 成员 中解锁：\n{link}"
+      }
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "用户名或密码错误。",
+      "LOCKED": "登录失败次数过多，此账号已被锁定。",
+      "STORAGE": "现在无法登录，请重试。"
+    },
+    "reset": {
+      "address": "邮箱地址",
+      "forgotLink": "忘记密码？",
+      "forgotTitle": "忘记密码",
+      "forgotDescription": "输入账号的邮箱地址，我们会发送设置新密码的链接。",
+      "email": {
+        "subject": "设置新的 Prime 密码",
+        "body": "{name}，你好：\n\n打开此链接为 Prime 设置新密码：\n{link}\n\n链接只能使用一次，{minutes} 分钟内有效。如果不是你申请的，请忽略此邮件，密码不会改变。"
+      },
+      "send": "发送链接",
+      "sending": "正在发送…",
+      "sent": "如果这个地址属于某个账号，链接已经发出。只能使用一次，60 分钟内有效。没收到邮件？请让管理员设置新密码。",
+      "backToLogin": "返回登录",
+      "resetTitle": "设置新密码",
+      "resetDescription": "这会让你在所有设备上退出登录，之后请用新密码登录。",
+      "password": "新密码",
+      "passwordHint": "至少 8 个字符。",
+      "confirm": "再次输入新密码",
+      "save": "保存密码",
+      "saving": "正在保存…",
+      "askAgain": "申请新链接",
+      "done": "密码已更改，请用新密码登录。",
+      "errors": {
+        "short": "请至少使用 8 个字符。",
+        "mismatch": "两次输入的密码不一致。",
+        "invalid": "此链接已使用或已超过 60 分钟。",
+        "storage": "密码未能保存，请重试。"
+      }
+    }
+  },
+  "nav": {
+    "groups": {
+      "overview": "概览",
+      "finance": "财务",
+      "assets": "资产",
+      "home": "居家",
+      "reports": "报表",
+      "experimental": "实验",
+      "back": "返回",
+      "settings": "你的账号",
+      "household": "家庭",
+      "developer": "开发者"
+    },
+    "items": {
+      "dashboard": "首页",
+      "transactions": "交易",
+      "accounts": "账户",
+      "budget": "预算",
+      "recurring": "定期项目",
+      "debts": "债务",
+      "assets": "资产",
+      "maintenance": "保养",
+      "tasks": "任务",
+      "importantDates": "重要日期",
+      "calendar": "日历",
+      "reports": "报表",
+      "designDraft": "设计草稿",
+      "backToApp": "返回 Prime",
+      "profile": "个人资料",
+      "alerts": "通知",
+      "security": "登录与安全",
+      "spreadsheets": "电子表格",
+      "emailSender": "邮件发件人",
+      "data": "数据",
+      "categories": "分类",
+      "analyticsAccounts": "分析账户",
+      "developer": "开发者工具",
+      "members": "成员",
+      "designSystem": "设计系统"
+    },
+    "toggleSidebar": "显示或隐藏菜单",
+    "tabs": {
+      "label": "主菜单",
+      "home": "首页",
+      "more": "更多"
+    }
+  },
+  "user": {
+    "settings": "设置",
+    "darkMode": "深色模式",
+    "lightMode": "浅色模式",
+    "logOut": "退出登录",
+    "loading": "正在加载用户"
+  },
+  "people": {
+    "Suami": "丈夫",
+    "Istri": "妻子",
+    "Bersama": "共同",
+    "Kids": "孩子"
+  },
+  "roles": {
+    "DEVELOPER": "开发者",
+    "ADMIN": "管理员",
+    "MEMBER": "成员"
+  },
+  "dashboard": {
+    "title": "首页",
+    "greeting": "你好，{name}",
+    "netOf": "{month}净额",
+    "income": "收入",
+    "expense": "支出",
+    "shortcuts": "快捷入口",
+    "accounts": "账户",
+    "recent": "最新记录",
+    "seeAll": "查看全部",
+    "noAccounts": "还没有账户。请在账户页面添加。",
+    "noRecent": "还没有任何记录。请在交易页面添加第一条。",
+    "monthEmpty": "本月还没有记录。"
+  },
+  "settings": {
+    "title": "设置",
+    "description": "你的个人资料、通知和登录。管理员还可设置家庭数据的存放位置。",
+    "saved": "已保存。",
+    "save": "保存",
+    "saving": "正在保存…",
+    "profile": {
+      "title": "个人资料",
+      "description": "你的名字、时间和金额的显示方式。",
+      "displayName": "名字",
+      "timezone": "时区",
+      "useDevice": "使用此设备的时区",
+      "language": "语言",
+      "languageHint": "尚未翻译的文字以英文显示。",
+      "numberFormat": "金额",
+      "dateNote": "日期一律显示为 dd/MM/yyyy。"
+    },
+    "alerts": {
+      "title": "通知",
+      "description": "Prime 可以发给你的内容。推送通知需要在手机上安装应用。",
+      "email": "邮箱地址",
+      "emailHint": "用于重置密码，开启后也用于通知邮件。",
+      "receiveEmail": "邮件通知",
+      "receiveEmailHint": "每日摘要也通过邮件发送。需要邮箱地址。",
+      "receivePush": "每日摘要",
+      "receivePushHint": "每天早上一条推送，列出到期账单和提醒。",
+      "instantPush": "新记录",
+      "instantPushHint": "其他成员添加交易时发出简短通知。",
+      "todoPush": "待办更新",
+      "todoPushHint": "待办分配给你或完成时。",
+      "emailTaken": "另一个账号已经使用这个邮箱。",
+      "emailNeeded": "添加邮箱地址才能接收邮件通知。"
+    },
+    "security": {
+      "title": "登录与安全",
+      "description": "更改密码会让你在其他所有设备上退出登录。",
+      "current": "当前密码",
+      "next": "新密码",
+      "nextHint": "至少 8 个字符。",
+      "confirm": "再次输入新密码",
+      "change": "更改密码",
+      "changing": "正在更改…",
+      "changed": "密码已更改，其他设备已退出登录。",
+      "wrongCurrent": "当前密码错误。",
+      "mismatch": "两次输入的新密码不一致。",
+      "tooShort": "请至少使用 8 个字符。",
+      "otherDevices": "在不再使用的地方仍处于登录状态？",
+      "signOutOthers": "退出其他设备",
+      "signingOut": "正在退出…",
+      "signedOut": "其他设备已退出登录。"
+    },
+    "sheets": {
+      "title": "电子表格",
+      "description": "Prime 读写家庭数据的位置。",
+      "share": "将每个电子表格以编辑者身份共享给此服务账号：",
+      "main": "主电子表格",
+      "mainHint": "粘贴链接或 ID。存放不按年份拆分的标签页，如账户和分类。",
+      "years": "年度电子表格",
+      "yearsHint": "可选。按年份拆分的交易和日志，每个区间一个电子表格。当前这一个请将“结束年份”留空。",
+      "label": "名称",
+      "from": "起始年份",
+      "to": "结束年份",
+      "link": "链接或 ID",
+      "add": "添加年度电子表格",
+      "remove": "移除",
+      "none": "没有年度电子表格，所有数据都在主电子表格中。",
+      "notSet": "尚未设置电子表格，因此读取家庭数据的页面无法加载。",
+      "problems": {
+        "EMPTY": "请设置主电子表格或至少一个年度电子表格。",
+        "YEARS_REVERSED": "“结束年份”早于“起始年份”。",
+        "YEARS_OVERLAP": "年份与另一行重叠。",
+        "OPEN_NOT_LAST": "只有最后一行可以将“结束年份”留空。",
+        "DUPLICATE_ID": "同一个电子表格用了两次。",
+        "INVALID": "请检查链接和年份。"
+      },
+      "blocked": "无法打开：",
+      "checking": "正在检查访问权限…",
+      "open": "在 Google 表格中打开"
+    },
+    "email": {
+      "title": "邮件发件人",
+      "description": "Prime 发送邮件所用的 Gmail 账号。它的应用专用密码只保存在服务器设置中，不在这里。",
+      "enabled": "发送邮件",
+      "enabledHint": "关闭后不发送任何邮件，包括重置密码邮件。",
+      "address": "发件地址",
+      "name": "发件人名称",
+      "addressNeeded": "添加发件地址才能开启邮件。"
+    },
+    "data": {
+      "title": "数据",
+      "description": "Supabase 免费套餐没有自动备份。请不时下载一份副本。",
+      "download": "下载数据（JSON）",
+      "downloadHint": "不含密码的用户、设置、提醒、解锁申请和日志。电子表格数据保留在 Google 表格中。",
+      "jobs": "计划任务",
+      "job": {
+        "MIDNIGHT": "午夜任务",
+        "LUNCH": "午间任务"
+      },
+      "never": "尚未运行。",
+      "status": {
+        "RUNNING": "运行中",
+        "SUCCESS": "成功",
+        "FAILED": "失败"
+      },
+      "ranAt": "上次运行"
+    },
+    "categories": {
+      "title": "分类",
+      "description": "每笔交易的用途。描述中的关键词会推荐分类。"
+    },
+    "analyticsAccounts": {
+      "title": "分析账户",
+      "description": "给交易打标签的活动和项目，如一次旅行或一次装修。"
+    },
+    "developer": {
+      "title": "开发者工具",
+      "description": "用于运行 Prime：调试模式、服务器错误和计划任务。只有开发者能看到此页面。",
+      "debug": "调试模式",
+      "debugHint": "在每个页面显示调试栏，在表单中显示行 ID。只有你能看到。",
+      "debugOn": "调试模式已开启",
+      "debugOff": "调试模式已关闭",
+      "logs": "服务器错误",
+      "logsHint": "最新 100 条。用户只看到“出了点问题”。",
+      "logsEmpty": "没有记录的服务器错误。",
+      "clearLogs": "清空日志",
+      "logColumns": {
+        "time": "时间",
+        "context": "位置",
+        "message": "错误"
+      },
+      "bar": {
+        "label": "调试",
+        "user": "用户",
+        "role": "角色",
+        "session": "会话版本",
+        "timezone": "时区",
+        "sheets": "电子表格",
+        "rendered": "渲染时间"
+      }
+    },
+    "members": {
+      "title": "成员",
+      "description": "可以登录 Prime 的人，以及他们的角色和默认人员。"
+    },
+    "install": {
+      "title": "在手机上安装 Prime",
+      "description": "Prime 可以像应用一样从主屏幕打开，全屏显示，没有浏览器栏。",
+      "install": "安装",
+      "notNow": "以后再说",
+      "open": "安装 Prime",
+      "iosStep1": "点按 Safari 底部的分享。",
+      "iosStep2": "点按添加到主屏幕，然后点按添加。",
+      "androidMenu": "打开浏览器菜单，点按安装应用或添加到主屏幕。"
+    },
+    "device": {
+      "title": "此设备上的布局",
+      "description": "自动：手机和平板使用带标签栏和底部面板的手机布局，电脑使用桌面布局。选择其中一个，可在此设备上固定使用。",
+      "auto": "自动",
+      "phone": "手机",
+      "desktop": "电脑",
+      "saved": "布局已更改"
+    }
+  },
+  "designDraft": {
+    "title": "设计草稿",
+    "description": "Figma 草稿，仅供参考：数字为虚构，不会保存任何内容。",
+    "back": "返回 Prime"
+  },
+  "errors": {
+    "UNAUTHENTICATED": "请重新登录。",
+    "FORBIDDEN": "你无权执行此操作。",
+    "VALIDATION": "请检查标出的字段。",
+    "NOT_FOUND": "此项目已不存在。",
+    "CONFLICT": "此项目已被其他人更改，请重试。",
+    "LINKED": "这条记录属于一份日志，将改为打开该日志。",
+    "RATE_MISSING": "这种货币还没有保存汇率。",
+    "LOCKED": "此账号已被锁定。",
+    "STORAGE": "保存或加载时出了点问题，请重试。",
+    "SHEETS_ACCESS": "Prime 无法打开其中一个电子表格。请以编辑者身份共享给服务账号。"
+  },
+  "states": {
+    "loading": "正在加载此页面",
+    "errorTitle": "此页面无法加载",
+    "errorBody": "请检查网络连接后重试。如果一直出现，请告诉管理员。",
+    "retry": "重试",
+    "notFoundTitle": "找不到页面",
+    "notFoundBody": "此页面不存在或已被移除。",
+    "home": "前往仪表板",
+    "offline": "你已离线。打开过的页面仍会显示，恢复联网后即可保存。"
+  },
+  "notFound": {
+    "title": "找不到页面",
+    "description": "你要找的页面不存在。",
+    "home": "前往仪表板"
+  },
+  "common": {
+    "add": "添加",
+    "edit": "编辑",
+    "save": "保存",
+    "saving": "正在保存…",
+    "cancel": "取消",
+    "delete": "删除",
+    "deleting": "正在删除…",
+    "close": "关闭",
+    "none": "无",
+    "all": "全部",
+    "loadMore": "加载更多",
+    "loading": "正在加载…",
+    "deactivate": "停用",
+    "activate": "启用",
+    "inactive": "已停用",
+    "showInactive": "显示已停用",
+    "saved": "已保存",
+    "deleted": "已删除",
+    "optional": "可选",
+    "retry": "重试",
+    "calculatorHint": "可以输入算式，如 12.500+7.500。",
+    "calculatorInvalid": "这不是数字或算式。",
+    "calculator": {
+      "open": "打开计算器",
+      "title": "计算器",
+      "clear": "清除",
+      "backspace": "删除最后一个字符",
+      "divide": "除",
+      "times": "乘",
+      "minus": "减",
+      "plus": "加",
+      "decimal": "小数点",
+      "thousand": "三个零",
+      "use": "使用结果"
+    }
+  },
+  "transactionTypes": {
+    "EXPENSE": "支出",
+    "INCOME": "收入",
+    "TRANSFER_IN": "转入",
+    "TRANSFER_OUT": "转出",
+    "OFFICE_INCOME": "公司收入",
+    "OFFICE_EXPENSE": "公司支出"
+  },
+  "accountTypes": {
+    "CASH": "现金",
+    "BANK": "银行",
+    "EWALLET": "电子钱包",
+    "CREDIT_CARD": "信用卡",
+    "SAVINGS": "储蓄"
+  },
+  "categories": {
+    "add": "添加分类",
+    "edit": "编辑分类",
+    "empty": "还没有分类。请添加第一个。",
+    "name": "名称",
+    "type": "类型",
+    "typeHint": "决定记录是增加还是减少账户余额。分类创建后不能更改。",
+    "inReports": "计入报表",
+    "inReportsHint": "期初余额、转账和公司款项请关闭。",
+    "inWealth": "计入财富",
+    "inWealthHint": "只有不属于家庭的公司款项才关闭。",
+    "keywords": "关键词",
+    "keywordsHint": "用逗号分隔。描述中包含某个关键词时，会推荐此分类。",
+    "keywordsLabel": "关键词：",
+    "fixed": "固定",
+    "fixedHint": "Prime 依赖此分类，因此名称和类型不能更改。",
+    "inactiveHint": "新记录中不再显示，旧记录保持不变。",
+    "errors": {
+      "taken": "已有同名分类。",
+      "fixed": "此分类是固定的。",
+      "keywordTaken": "“{keyword}”已指向 {category}。"
+    }
+  },
+  "analyticsAccounts": {
+    "add": "添加分析账户",
+    "edit": "编辑分析账户",
+    "empty": "还没有分析账户。为想跟踪的活动或项目添加一个。",
+    "name": "名称",
+    "budget": "预算（IDR）",
+    "start": "开始",
+    "end": "结束",
+    "remarks": "备注",
+    "spent": "已花费 {spent}",
+    "spentOf": "已花费 {spent}，预算 {budget}",
+    "period": "{start} 至 {end}",
+    "openEnded": "自 {start} 起",
+    "errors": {
+      "taken": "已有同名分析账户。",
+      "order": "结束日期早于开始日期。"
+    }
+  },
+  "accounts": {
+    "title": "账户",
+    "description": "每个账户及其余额，由交易汇总而来。",
+    "add": "添加账户",
+    "edit": "编辑账户",
+    "empty": "还没有账户。请添加第一个。",
+    "name": "名称",
+    "currency": "货币",
+    "currencyHint": "账户有交易后不能更改。",
+    "type": "类型",
+    "person": "所有人",
+    "personHint": "可选。用于报表的人员筛选。",
+    "creditLimit": "信用额度",
+    "statementDay": "账单日",
+    "dueDay": "还款日",
+    "dayHint": "每月的第几天，1 到 31。",
+    "target": "目标",
+    "remarks": "备注",
+    "openingBalance": "期初余额",
+    "openingBalanceHint": "今天账户里的钱。保存为一条期初余额记录。已欠款的信用卡填负数。",
+    "openingDate": "期初日期",
+    "balance": "余额",
+    "total": "IDR 合计",
+    "totalHint": "按今日汇率计算的启用账户。",
+    "noRate": "没有 {currency} 汇率",
+    "limitLeft": "剩余额度 {amount}",
+    "targetLeft": "距目标还差 {amount}",
+    "targetReached": "已达成目标",
+    "goal": "目标",
+    "limitUsed": "已用额度",
+    "typeTotal": "{type}合计",
+    "entries": "{count} 条记录",
+    "inactiveHint": "表单中不再显示，记录保留。",
+    "transactions": "此账户的交易",
+    "back": "所有账户",
+    "errors": {
+      "taken": "已有同名账户。",
+      "hasRows": "此账户已有交易，货币不能更改。",
+      "category": "缺少期初余额分类。请在 设置 > 分类 中添加。"
+    },
+    "view": {
+      "label": "账户显示方式",
+      "cards": "卡片",
+      "list": "列表"
+    },
+    "brand": "卡片颜色",
+    "brandHint": "银行或钱包。“按名称匹配”会根据 BCA、Mandiri 等字样选择。",
+    "brandAuto": "按名称匹配",
+    "network": "卡组织",
+    "color": "自定义颜色",
+    "colorHint": "可选。Prime 会为浅色和深色模式调整颜色，确保文字清晰可读。",
+    "colorAuto": "使用品牌颜色",
+    "preview": "卡片预览"
+  },
+  "transactions": {
+    "title": "交易",
+    "description": "描述",
+    "add": "添加交易",
+    "edit": "编辑交易",
+    "modes": {
+      "EXPENSE": "支出",
+      "INCOME": "收入",
+      "TRANSFER": "转账",
+      "OFFICE": "公司"
+    },
+    "date": "日期",
+    "account": "账户",
+    "category": "分类",
+    "amount": "金额",
+    "person": "人员",
+    "analytics": "分析账户",
+    "suggested": "推荐：",
+    "mostUsed": "常用：",
+    "addLine": "添加一行",
+    "removeLine": "删除此行",
+    "split": "拆分",
+    "splitHint": "一次购买分摊到多个分类或账户支付。",
+    "line": "第 {n} 行",
+    "splitTotal": "合计 {amount}",
+    "from": "转出账户",
+    "to": "转入账户",
+    "amountOut": "转出金额",
+    "amountIn": "转入金额",
+    "impliedRate": "折算汇率 {rate}",
+    "currentRate": "当前汇率 {rate}",
+    "transferOf": "转账",
+    "splitOf": "拆分，{count} 行",
+    "legs": "显示 {count} 条关联记录",
+    "hideLegs": "隐藏关联记录",
+    "linkedLog": "由加油或保养日志生成，请在那里修改。",
+    "legEdit": "这是转账或拆分中的一条记录，其他记录保持不变。",
+    "confirmDelete": "删除这条记录？",
+    "confirmDeleteGroup": "删除全部 {count} 条关联记录？",
+    "confirmDeleteHint": "此操作无法撤销。",
+    "empty": "还没有交易。请添加第一笔。",
+    "emptyFiltered": "没有符合这些筛选条件的交易。",
+    "clearFilters": "清除筛选",
+    "filters": {
+      "search": "搜索描述",
+      "period": "月份",
+      "allTime": "全部时间",
+      "account": "账户",
+      "category": "分类",
+      "person": "人员",
+      "minAmount": "最低金额",
+      "maxAmount": "最高金额",
+      "anyAccount": "任意账户",
+      "anyCategory": "任意分类",
+      "anyPerson": "任何人",
+      "open": "筛选",
+      "done": "显示记录"
+    },
+    "density": {
+      "label": "行距",
+      "comfortable": "宽松",
+      "compact": "紧凑"
+    },
+    "today": "今天",
+    "yesterday": "昨天",
+    "columns": {
+      "date": "日期",
+      "category": "分类",
+      "description": "描述",
+      "account": "账户",
+      "person": "人员",
+      "amount": "金额",
+      "select": "选择",
+      "actions": "操作"
+    },
+    "errors": {
+      "missing": "请选择仍在启用的项目。",
+      "transfer": "转账分类在转账标签中使用。",
+      "notTransfer": "请选择转账分类。",
+      "keepType": "转账记录保持转账类型。",
+      "same": "请选择两个不同的账户。",
+      "sameAmount": "两个账户货币相同，金额必须一致。",
+      "date": "请输入有效日期。",
+      "amount": "请输入大于零的金额。"
+    },
+    "saved": "交易已保存",
+    "deleted": "交易已删除",
+    "select": {
+      "row": "选择这条记录",
+      "all": "选择显示的所有记录"
+    },
+    "selected": "已选 {count} 条",
+    "deleteSelected": "删除所选",
+    "clearSelection": "取消选择",
+    "confirmDeleteMany": "删除所选的 {count} 条记录？",
+    "confirmDeleteManyHint": "转账和拆分会连同所有关联记录一起删除。此操作无法撤销。",
+    "deletedMany": "已删除 {count} 条记录",
+    "skippedMany": "由加油或保养日志生成的 {count} 条保持不变。",
+    "actions": {
+      "menu": "此记录的操作",
+      "details": "打开详情",
+      "duplicate": "复制",
+      "delete": "删除",
+      "showLegs": "显示关联记录",
+      "hideLegs": "隐藏关联记录"
+    },
+    "groupBy": {
+      "label": "分组方式",
+      "date": "日期",
+      "person": "人员",
+      "account": "账户"
+    }
+  },
+  "members": {
+    "add": "添加成员",
+    "edit": "编辑成员",
+    "you": "你",
+    "username": "用户名",
+    "usernameHint": "3 到 32 个字符：a 到 z、0 到 9、点、连字符或下划线。之后不能更改。",
+    "displayName": "名字",
+    "role": "角色",
+    "person": "默认人员",
+    "personHint": "在其记录中预先选中。成员必须填写。",
+    "email": "邮箱",
+    "emailHint": "可选。用于重置密码和通知。",
+    "receiveEmail": "发送邮件通知",
+    "password": "初始密码",
+    "passwordHint": "至少 8 个字符。请当面交给对方；对方可以在设置中更改。",
+    "roleHints": {
+      "DEVELOPER": "管理员能做的一切，外加开发者工具。",
+      "ADMIN": "管理成员、电子表格和邮件。",
+      "MEMBER": "记录和查看家庭数据。"
+    },
+    "locked": "已锁定",
+    "unlockRequested": "已申请解锁",
+    "lastLogin": "上次登录 {time}",
+    "neverSignedIn": "从未登录",
+    "failedAttempts": "登录失败 {count} 次",
+    "lock": "锁定",
+    "unlock": "解锁",
+    "endSessions": "在所有设备上退出",
+    "endSessionsDone": "已在所有设备上退出",
+    "newPassword": "新密码",
+    "setPassword": "设置密码",
+    "passwordSet": "密码已更改，对方已在所有设备上退出。",
+    "security": "访问",
+    "errors": {
+      "taken": "此用户名已被使用。",
+      "emailTaken": "另一个账号使用了这个邮箱。",
+      "self": "你不能更改自己的角色或锁定自己。",
+      "lastManager": "至少保留一位未锁定的管理员或开发者。",
+      "required": "请为成员选择一位人员。",
+      "short": "请至少使用 8 个字符。",
+      "username": "请使用 3 到 32 个字符：a 到 z、0 到 9、点、连字符或下划线。",
+      "noEmail": "此成员没有邮箱地址。"
+    },
+    "sendReset": "发送重置邮件",
+    "resetSent": "重置链接已发送。只能使用一次，60 分钟内有效。"
+  }
+}

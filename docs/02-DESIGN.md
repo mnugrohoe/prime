@@ -15,7 +15,7 @@ Moved to the root [`DESIGN.md`](../DESIGN.md) on 2026-12-04 (DS1): identity, dia
 - **Phone first.** Bottom tab bar on phone, sidebar on desktop. Everything must work one-handed on a small Android screen.
 - **Fast entry.** A normal expense takes a date (default today), an account, a category suggestion, and an amount. The amount field has a calculator.
 - **Who and when.** Rows show the person who recorded them.
-- **Formats.** Money is shown as `Rp 1.250.000`. Foreign accounts show their own currency and the IDR value. Dates are `dd/MM/yyyy`. English is the default language, Indonesian under `/id/...`.
+- **Formats.** Money is shown as `Rp 1.250.000`. Foreign accounts show their own currency and the IDR value. Dates are `dd/MM/yyyy`. English is the default language; Indonesian, Korean, Japanese, Simplified and Traditional Chinese live under `/id`, `/ko`, `/ja`, `/zh-Hans` and `/zh-Hant` (owner, 2026-12-05). Each user picks one in Settings → Profile.
 - **No global quick-add button.** Adding happens inside the related screen (Transactions, Accounts, and so on).
 - **Tables.** TanStack Table with a density toggle (compact or comfortable).
 - **Theme.** Keep the current teal "mist" theme with dark mode.

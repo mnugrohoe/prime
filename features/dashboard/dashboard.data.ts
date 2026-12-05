@@ -1,5 +1,6 @@
 import { monthRange, toIsoDay, todayIn } from "@/lib/dates";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
+import { intlLocales } from "@/lib/i18n/config";
 import type { NumberFormat } from "@/lib/money";
 import { requireSession } from "@/features/auth";
 import { listAccountsWithBalances } from "@/features/accounts";
@@ -68,7 +69,7 @@ export async function loadDashboard() {
     format,
     today: toIsoDay(today),
     firstName: user.name.split(" ")[0] ?? user.name,
-    month: new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-GB", { month: "long", timeZone: "UTC" }).format(today),
+    month: new Intl.DateTimeFormat(intlLocales[locale], { month: "long", timeZone: "UTC" }).format(today),
     income,
     expense,
     net: income - expense,

@@ -2,11 +2,21 @@
 // The default locale has no URL prefix; other locales use one, such as /id/... (Q20).
 // Add a locale here together with its messages file in messages/.
 
-export const locales = ["en", "id"] as const;
+export const locales = ["en", "id", "ko", "ja", "zh-Hans", "zh-Hant"] as const;
 
 export type Locale = (typeof locales)[number];
 
 export const defaultLocale: Locale = "en";
+
+/** The Intl locale for month and weekday names in each UI language. */
+export const intlLocales: Record<Locale, string> = {
+  en: "en-GB",
+  id: "id-ID",
+  ko: "ko-KR",
+  ja: "ja-JP",
+  "zh-Hans": "zh-CN",
+  "zh-Hant": "zh-TW",
+};
 
 export function hasLocale(value: string | undefined): value is Locale {
   return (locales as readonly string[]).includes(value ?? "");

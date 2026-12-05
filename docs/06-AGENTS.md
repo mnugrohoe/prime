@@ -46,7 +46,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 
 ## 6. Working rules
 - Automated tests are deferred (Q38). Keep rules pure so tests are easy to add later. Do not add test infrastructure unless asked.
-- UI text goes through the i18n messages from the start (English first).
+- UI text goes through the i18n messages from the start (English first). A new key goes into `messages/en.json` and, in the same change, into `id`, `ko`, `ja`, `zh-Hans` and `zh-Hant`; keep every `{placeholder}`. Check: each translation has every key of `en.json` except `designSystem`, and no key `en.json` lacks.
 - One toast system. Remove the unused `sonner` leftovers instead of mounting a second one.
 - Keep changes small and in the feature that owns them. Do not reorganize folders or rename files without asking.
 - Update the docs in the same change when a decision changes, and add a line to the change log in [1 PRD](01-PRD.md).

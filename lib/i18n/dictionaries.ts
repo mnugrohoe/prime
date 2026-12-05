@@ -25,9 +25,17 @@ function withFallback<T extends object>(base: T, own: Partial<T>): T {
 
 const english = () => import("@/messages/en.json").then((module) => module.default);
 
+/** A translation laid over English. The design-system page stays English in every language. */
+const translated = (load: () => Promise<{ default: unknown }>) => async () =>
+  withFallback(await english(), (await load()).default as Partial<Messages>);
+
 const dictionaries = {
   en: english,
-  id: async () => withFallback(await english(), (await import("@/messages/id.json")).default as Partial<Messages>),
+  id: translated(() => import("@/messages/id.json")),
+  ko: translated(() => import("@/messages/ko.json")),
+  ja: translated(() => import("@/messages/ja.json")),
+  "zh-Hans": translated(() => import("@/messages/zh-Hans.json")),
+  "zh-Hant": translated(() => import("@/messages/zh-Hant.json")),
 } satisfies Record<Locale, () => Promise<Messages>>;
 
 /** The current request's locale, read from the [locale] root segment. */

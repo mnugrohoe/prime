@@ -156,7 +156,11 @@
       "dateNote": "Tanggal selalu ditampilkan sebagai dd/MM/yyyy.",
       "languages": {
         "en": "English",
-        "id": "Bahasa Indonesia"
+        "id": "Bahasa Indonesia",
+        "ko": "한국어",
+        "ja": "日本語",
+        "zh-Hans": "简体中文",
+        "zh-Hant": "繁體中文"
       }
     },
     "alerts": {
@@ -277,6 +281,32 @@
       "phone": "Ponsel",
       "desktop": "Komputer",
       "saved": "Tata letak diubah"
+    },
+    "developer": {
+      "title": "Alat developer",
+      "description": "Untuk menjalankan Prime: mode debug, error server dan tugas terjadwal. Hanya Developer yang melihat halaman ini.",
+      "debug": "Mode debug",
+      "debugHint": "Menampilkan bilah debug di setiap halaman dan id baris di formulir. Hanya untuk kamu.",
+      "debugOn": "Mode debug aktif",
+      "debugOff": "Mode debug mati",
+      "logs": "Error server",
+      "logsHint": "100 terbaru. Pengguna hanya melihat “Terjadi kesalahan”.",
+      "logsEmpty": "Tidak ada error server yang tercatat.",
+      "clearLogs": "Hapus log",
+      "logColumns": {
+        "time": "Waktu",
+        "context": "Lokasi",
+        "message": "Error"
+      },
+      "bar": {
+        "label": "Debug",
+        "user": "Pengguna",
+        "role": "Peran",
+        "session": "Versi sesi",
+        "timezone": "Zona waktu",
+        "sheets": "Spreadsheet",
+        "rendered": "Dirender"
+      }
     }
   },
   "designDraft": {
