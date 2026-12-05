@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { requireSession } from "@/features/auth";
+import { getLedger } from "@/features/transactions";
+import { countLinks } from "@/lib/db";
 import { categoryKeywordModel, categoryModel } from "./category.model";
 import { listCategories } from "./category.queries";
 import { fixedCategories, isFixed, normalizeKeyword } from "./category.rules";
@@ -71,5 +73,33 @@ export async function setCategoryActive(appId: string, active: boolean): Promise
     return ok(null);
   } catch (error) {
     return storageFailed("categories.setActive", error);
+  }
+}
+
+/**
+ * Deletes a category nothing uses, with its keywords. A fixed category, or one that an entry, a bill
+ * (recurring) or a budget points at, is refused with LINKED and the count: deactivate it instead.
+ */
+export async function deleteCategory(appId: string): Promise<ActionResult<null>> {
+  await requireSession();
+  try {
+    // one row read, not listCategories(): its per-request cache would hand the page re-render after
+    // this action the list from before the delete
+    const current = await (await categoryModel()).findById(appId);
+    if (!current) return fail("NOT_FOUND", "Category gone");
+    if (isFixed(current.name)) return fail("VALIDATION", "Fixed category", { fields: { name: ["fixed"] } });
+    const [ledger, bills, budgets] = await Promise.all([
+      getLedger(),
+      countLinks("recurring", "category_app_id", appId),
+      countLinks("budget", "category_app_id", appId),
+    ]);
+    const entries = ledger.categoryUse[appId] ?? 0;
+    if (entries + bills + budgets > 0) return fail("LINKED", "Category in use", { entries, bills, budgets });
+    await (await categoryKeywordModel()).delete({ category_app_id: appId });
+    await (await categoryModel()).deleteById(appId);
+    revalidatePath("/", "layout");
+    return ok(null);
+  } catch (error) {
+    return storageFailed("categories.delete", error);
   }
 }
