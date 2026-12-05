@@ -31,6 +31,12 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
+  // a signed-in user sees the app in the language of their profile (F12): move to its prefix
+  if (session && !isPublicPath(path)) {
+    const wanted: Locale = hasLocale(session.locale) ? session.locale : defaultLocale;
+    if (wanted !== locale) return NextResponse.redirect(new URL(localizePath(wanted, path) + search, request.url));
+  }
+
   if (hasLocale(segment)) return NextResponse.next();
   const url = request.nextUrl.clone();
   url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;

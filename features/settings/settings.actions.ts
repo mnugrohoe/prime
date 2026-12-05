@@ -2,6 +2,8 @@
 
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { localizePath } from "@/lib/i18n/config";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { writeAppSettings, sheetsSettingSchema, type SheetsSetting } from "@/lib/app-settings";
 import { sheetsClient } from "@/lib/db";
@@ -43,6 +45,8 @@ export async function saveProfile(_prev: SettingsState, formData: FormData): Pro
   }
   await refreshSession({ timezone: parsed.data.timezone, locale: parsed.data.locale });
   revalidatePath("/", "layout");
+  // a new language lives under its own URL prefix (Q20), so the page reopens there
+  if (parsed.data.locale !== user.locale) redirect(localizePath(parsed.data.locale, "/settings/profile"));
   return ok(null);
 }
 

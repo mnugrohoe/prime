@@ -2,7 +2,7 @@
 // The default locale has no URL prefix; other locales use one, such as /id/... (Q20).
 // Add a locale here together with its messages file in messages/.
 
-export const locales = ["en"] as const;
+export const locales = ["en", "id"] as const;
 
 export type Locale = (typeof locales)[number];
 

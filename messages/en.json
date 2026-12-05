@@ -118,7 +118,7 @@
       "timezone": "Time zone",
       "useDevice": "Use this device’s time zone",
       "language": "Language",
-      "languageHint": "More languages arrive with their translations.",
+      "languageHint": "Text that is not translated yet shows in English.",
       "numberFormat": "Amounts",
       "numberFormats": {
         "id": "Rp 1.250.000,50",
@@ -126,7 +126,8 @@
       },
       "dateNote": "Dates are always shown as dd/MM/yyyy.",
       "languages": {
-        "en": "English"
+        "en": "English",
+        "id": "Bahasa Indonesia"
       }
     },
     "alerts": {
