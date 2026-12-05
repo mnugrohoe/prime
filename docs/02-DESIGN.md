@@ -70,11 +70,13 @@ Source: https://www.drivvo.com/en/ (read 2026-11-30). Positioning: "Know what yo
 Sketches show structure only. Colors and spacing come from the current theme. The desktop layout of each screen follows the owner's Figma draft in `design/figma-draft/`; which draft page shapes which screen, and what is not taken from it, is in the root [`DESIGN.md`](../DESIGN.md) §0.
 
 ### 3.1 Navigation
-Phone: bottom tab bar with 5 tabs. Desktop: the current sidebar. There is no global quick-add button (Q I2). Adding happens inside the related screen.
+Phone: bottom tab bar with up to 5 tabs. Desktop: the current sidebar. There is no global quick-add button (Q I2). Adding happens inside the related screen.
 
 ```
- [ Home ] [ Transactions ] [ Bills ] [ Assets ] [ More ]
+ [ Home ] [ Transactions ] [ Bills ] [ Assets ] [ More ]     (target)
+ [ Home ] [ Transactions ] [ Accounts ] [ More ]             (now, 2026-12-05)
 ```
+- Only built pages are tabs. Until Bills (R2) and Assets (R3) ship, Accounts holds a place; More opens the sidebar sheet with every page, Settings and the account menu.
 - Home: dashboard.
 - Transactions: list and form.
 - Bills: recurring and debts (R2).
@@ -130,6 +132,7 @@ Settings
 ```
 
 ### 3.5 Dashboard v1 (R1)
+Built 2026-12-05 as a banking-style home (root [`DESIGN.md`](../DESIGN.md) §2): greeting, the month's net panel with money in and out, four shortcuts (Transactions, Accounts, Categories, Profile), account cards that scroll sideways on a phone, latest entries (a transfer or split once). The sketch below is the original structure.
 ```
 Prime                       [bell]
 ------------------------------------

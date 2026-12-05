@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getMessages } from "@/lib/i18n/dictionaries";
+import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { requireDeveloper } from "@/features/auth";
 import { DesignSystemNav } from "./design-system-nav";
 import { DesignSystemShowcase } from "./design-system-showcase";
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export async function DesignSystemScreen() {
-  const [messages] = await Promise.all([getMessages(), requireDeveloper()]);
+  const [messages, locale] = await Promise.all([getMessages(), getLocale(), requireDeveloper()]);
   const t = messages.designSystem;
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6">
@@ -32,6 +32,7 @@ export async function DesignSystemScreen() {
             tx: messages.transactions,
             states: messages.states,
             nav: messages.nav.items,
+            tabBar: { ...messages.nav.tabs, locale },
           }}
         />
       </div>

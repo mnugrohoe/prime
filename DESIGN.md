@@ -80,6 +80,8 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 1 (DS7)
 
 **The one bold element:** the Dashboard shows this month's net as one large number (section 4). Everything around it stays quiet. (DS8)
 
+**Home** (owner preference 2026-12-05: "like a banking app"): a greeting, then this month's net on a `secondary` panel with money in and money out under it, a row of four shortcuts (icon tile over a label), the accounts as cards that scroll sideways on a phone (a list from desktop width) with the total, and the latest entries as rows with the person's avatar. Each section has a "See all" link to its page.
+
 ## 3. Color
 **Source.** The Teal Ocean palette: `#062c30` `#0b6b6e` `#0fa3a8` `#2ed4c7` `#82ece4` `#d9faf6`. The tokens in `app/globals.css` are built from it in oklch; neutrals are a cool gray with a slight teal tint. (DS9, DS10)
 
@@ -199,7 +201,8 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
   - The active item has a light `sidebar-active` fill, `sidebar-active-foreground` text, a 3 px left stripe in `sidebar-primary` (inset a quarter from top and bottom) and `aria-current="page"`. Taken from the Figma draft at the owner's request (2026-12-04). The stripe marks state, not decoration, so antislop's "colored left stripe" warning does not apply; this replaces the solid fill chosen in audit 002 #13 (owner override, R-37).
   - Group labels are small uppercase text at normal letter spacing: at the same 12 to 14 px as the items, the case change is what tells a group name from a page name. No wide tracking.
   - Rows are 44 px in the phone sheet and 36 px on desktop.
-  - On a phone, a header with the menu toggle and the mark sits above every page until the tab bar (F10) arrives.
+  - **Phone tab bar** (`components/tabbar/tab-bar.tsx`, F10, 2026-12-05): fixed to the bottom below `md`, on `sidebar` with a top border, above the home indicator (`env(safe-area-inset-bottom)`). Tabs: Home, Transactions, Accounts, and More, which opens the sidebar sheet with every page, Settings and the account menu. Each tab is an icon over a 12 px label, 56 px tall; the active tab's icon sits in a `sidebar-active` pill and its label turns `sidebar-active-foreground`, with `aria-current="page"`. Only built pages are tabs; Bills and Assets join when they ship, never more than five. Page content keeps `4.5rem` of bottom room on a phone, and toasts and the debug bar sit above the bar.
+  - On a phone a slim header with the mark sits above every page; the menu toggle moved to More.
 
 ## 10. Check before a screen is done
 1. One `h1` per page, and landmarks (`main`, `nav`).
