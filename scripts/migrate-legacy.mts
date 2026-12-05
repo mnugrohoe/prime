@@ -1,11 +1,24 @@
-// `pnpm migrate-legacy [--apply] [--delete-legacy] [--source <spreadsheetId>]` (F13, docs/04-DATABASE.md §7).
+// `pnpm migrate-legacy [--apply] [--delete-legacy] [--source <id>]... [--shards-from-env] [--create-tables]`
+// (F13, docs/04-DATABASE.md §7).
 //
 // Moves the legacy layout (Transaction, Category, Account, ExchangeRate, Recurring, Debt, Analytics
 // Account, Budgeting) into the Prime Tables of the spreadsheets set in Settings (app_settings.sheets).
-//   (no flag)        dry run: reads, maps, checks, prints counts. Writes nothing.
-//   --apply          writes, then compares every account balance with the legacy sheet.
-//   --delete-legacy  after a passing check, deletes the legacy tabs. Only when they sit in the target
-//                    spreadsheet (the development copy); a separate legacy file is never touched.
+//   (no flag)          dry run: reads, maps, checks, prints counts. Writes nothing.
+//   --apply            writes, then compares every account balance with the newest legacy file.
+//   --delete-legacy    after a passing check, deletes the legacy tabs. Only when they sit in the target
+//                      spreadsheet (the development copy); a separate legacy file is never touched.
+//   --source <id>      a legacy file to read; repeat it for one file per year, oldest first. Without it
+//                      the target spreadsheet itself is read.
+//   --shards-from-env  take the spreadsheets from GSHEET_SPREADSHEET_SHARDS (JSON list of
+//                      {spreadsheetId, years, label}) instead of Settings, for a deployment whose
+//                      Supabase does not exist yet. Run with `--env-file=.env.production`.
+//   --create-tables    create the Tables that do not exist yet (debt, recurring, budget have no app
+//                      model, so `pnpm sheets:setup` does not make them).
+//
+// Several legacy files: categories, accounts, debts, bills and analytics accounts come from the newest
+// file, plus any only an older file has (accounts then inactive). Transactions and budgets come from
+// every file. A later file's opening-balance rows on an account that already has rows in an earlier
+// file only carried the old year's balance over, so they are dropped (the true baseline stays).
 // Refuses to write into Tables that already hold rows, so it cannot run twice.
 // Prints names and counts only, never secrets.
 
@@ -18,46 +31,43 @@ import { persons, signOf, type TransactionType } from "../lib/domain.ts";
 const args = process.argv.slice(2);
 const APPLY = args.includes("--apply") || args.includes("--delete-legacy");
 const DELETE = args.includes("--delete-legacy");
-const sourceArg = args.includes("--source") ? args[args.indexOf("--source") + 1] : undefined;
+const FROM_ENV = args.includes("--shards-from-env");
+const CREATE = args.includes("--create-tables");
+const sourceArgs = args.flatMap((a, i) => (a === "--source" && args[i + 1] ? [args[i + 1]] : []));
 
 const env = (name: string) => {
   const value = process.env[name];
-  if (!value) throw new Error(`Missing ${name} in .env.local`);
+  if (!value) throw new Error(`Missing ${name} in the env file`);
   return value;
 };
 
 // ---------------------------------------------------------------- settings and clients
 
-const supabase = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
-const { data: setting, error } = await supabase.from("app_settings").select("value").eq("key", "sheets").single();
-if (error) throw error;
-const sheets = setting.value as {
-  spreadsheetId: string | null;
-  shards: { spreadsheetId: string; years: [number, number | null]; label?: string }[];
-};
+type Shard = { spreadsheetId: string; years: [number, number | null]; label?: string };
+type Sheets = { spreadsheetId: string | null; shards: Shard[] };
+
+async function settingFromSupabase(): Promise<Sheets> {
+  const supabase = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await supabase.from("app_settings").select("value").eq("key", "sheets").single();
+  if (error) throw error;
+  return data.value as Sheets;
+}
+const sheets: Sheets = FROM_ENV
+  ? { spreadsheetId: null, shards: JSON.parse(env("GSHEET_SPREADSHEET_SHARDS")) as Shard[] }
+  : await settingFromSupabase();
 const target = sheets.spreadsheetId ?? sheets.shards.find((s) => s.years[1] === null)?.spreadsheetId;
 if (!target) throw new Error("No spreadsheet in Settings → Spreadsheets.");
-const source = sourceArg ?? target;
+const sourceIds = sourceArgs.length ? sourceArgs : [target];
 
 const db = new GSheetDB({
   spreadsheetId: target,
   shards: sheets.shards.length ? sheets.shards : undefined,
   credentials: { clientEmail: env("GOOGLE_SERVICE_ACCOUNT_EMAIL"), privateKey: env("GOOGLE_PRIVATE_KEY") },
 });
-const legacy = db.apiFor(source);
 
 // ---------------------------------------------------------------- read the legacy tabs
-
-const sheetList: SheetMeta[] = await legacy.listSheets();
-
-/** First tab that exists among the names the legacy file used (renamed `legacy_*` / `config_*` in the dev copy). */
-async function readTab(names: string[]): Promise<{ tab: SheetMeta; rows: unknown[][] }> {
-  const tab = sheetList.find((s) => names.includes(s.title));
-  if (!tab) throw new Error(`Legacy tab not found: ${names.join(" or ")}`);
-  return { tab, rows: (await legacy.getValues(`'${tab.title}'!A1:Z`)) ?? [] };
-}
 
 /** Rows below the header row that contains every name in `must`, as objects keyed by header. */
 function records(rows: unknown[][], must: string[]): Record<string, unknown>[] {
@@ -77,19 +87,103 @@ const cents = (v: unknown) => Math.round(Number(v) * 100) / 100;
 /** Sheets date serial (days since 30/12/1899) to a calendar date at 00:00 UTC. */
 const serialDate = (v: unknown) => (text(v) === "" ? null : new Date(Date.UTC(1899, 11, 30) + Number(v) * 86_400_000));
 
-const legacyTabs = {
-  category: await readTab(["config_category", "Category"]),
-  account: await readTab(["config_account", "Account"]),
-  currency: await readTab(["currency", "ExchangeRate"]),
-  analytics: await readTab(["legacy_analytics_account", "Analytics Account"]),
-  debt: await readTab(["hutang_piutang", "Debt"]),
-  recurring: await readTab(["recurring_trans", "Recurring"]),
-  budget: await readTab(["Budgeting"]),
-  transaction: await readTab(["legacy_Transaction", "Transaction"]),
-  person: await readTab(["config_person", "Person"]),
+/** One legacy transaction row, by column name. */
+type LegacyTx = {
+  source: number;
+  legacyId: string;
+  date: number;
+  person: string;
+  category: string;
+  description: unknown;
+  amount: unknown;
+  account: string;
+  recurring: string;
+  debt: string;
+  analytics: string;
+  group: string;
 };
 
+async function readSource(id: string, index: number) {
+  const api = db.apiFor(id);
+  const list: SheetMeta[] = await api.listSheets();
+  /** First tab that exists among the names the legacy file used (renamed `legacy_*` / `config_*` in place). */
+  const readTab = async (names: string[]) => {
+    const tab = list.find((s) => names.includes(s.title));
+    if (!tab) throw new Error(`Legacy tab not found in source ${index + 1}: ${names.join(" or ")}`);
+    return { tab, rows: ((await api.getValues(`'${tab.title}'!A1:Z`)) ?? []) as unknown[][] };
+  };
+  const tabs = {
+    category: await readTab(["config_category", "Category"]),
+    account: await readTab(["config_account", "Account"]),
+    currency: await readTab(["currency", "ExchangeRate"]),
+    analytics: await readTab(["legacy_analytics_account", "Analytics Account", "analytics_account"]),
+    debt: await readTab(["hutang_piutang", "Debt"]),
+    recurring: await readTab(["recurring_trans", "Recurring"]),
+    budget: await readTab(["Budgeting"]),
+    transaction: await readTab(["legacy_Transaction", "Transaction"]),
+    person: await readTab(["config_person", "Person"]),
+  };
+  // the real header row sits under the Table header and two summary rows of the legacy sheet
+  const header = tabs.transaction.rows.find((r) => ["Person", "Category", "RecurringID"].every((h) => r.map(String).includes(h)));
+  if (!header) throw new Error(`legacy Transaction header not found in source ${index + 1}`);
+  const col = (name: string) => {
+    const i = header.map(String).indexOf(name);
+    if (i < 0) throw new Error(`legacy Transaction column ${name} missing in source ${index + 1}`);
+    return i;
+  };
+  // the id and date columns lost their names in the dev copy (Id, x); the rest keep theirs
+  const C = {
+    date: 1,
+    person: col("Person"),
+    category: col("Category"),
+    description: col("Description"),
+    amount: col("Amount"),
+    account: col("Account"),
+    recurring: col("RecurringID"),
+    debt: col("DebtID"),
+    analytics: col("AnalyticsAccount"),
+    group: header.map(String).indexOf("GroupID"),
+  };
+  const transactions: LegacyTx[] = tabs.transaction.rows
+    .filter((r) => /^\d{10}$/.test(text(r[0])))
+    .map((t) => ({
+      source: index,
+      legacyId: text(t[0]),
+      date: Number(t[C.date]),
+      person: text(t[C.person]),
+      category: text(t[C.category]),
+      description: t[C.description],
+      amount: t[C.amount],
+      account: text(t[C.account]),
+      recurring: text(t[C.recurring]),
+      debt: text(t[C.debt]),
+      analytics: text(t[C.analytics]),
+      group: C.group >= 0 ? text(t[C.group]) : "",
+    }));
+  return { id, tabs, transactions };
+}
+
+const sources: Awaited<ReturnType<typeof readSource>>[] = [];
+for (const [i, id] of sourceIds.entries()) sources.push(await readSource(id, i));
+const newest = sources.at(-1)!;
+
+/** Records of one legacy tab: the newest file's first, then those only older files have (by `key`). */
+function merged(tab: keyof typeof newest.tabs, must: string[], key: string) {
+  const seen = new Set<string>();
+  const out: { record: Record<string, unknown>; source: number }[] = [];
+  for (let s = sources.length - 1; s >= 0; s--) {
+    for (const record of records(sources[s].tabs[tab].rows, must)) {
+      const k = text(record[key]);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push({ record, source: s });
+    }
+  }
+  return out;
+}
+
 const problems: string[] = [];
+const latest = sources.length - 1;
 
 // ---------------------------------------------------------------- categories
 
@@ -111,8 +205,9 @@ const renamed: Record<string, { name: string; type: TransactionType }> = {
   "Transportation / Travel": { name: "Transportation/Travel", type: "EXPENSE" },
 };
 const openingNames = new Set(["Opening Balance", "Opening Balance Out"]);
+const legacyOpening = new Set(["Opening Ballance Plus", "Opening Ballance Min"]);
 
-const categoryRows = records(legacyTabs.category.rows, ["Name", "Type"]).map((r) => {
+const categoryRows = merged("category", ["Name", "Type"], "Name").map(({ record: r, source }) => {
   const legacyName = text(r.Name);
   const fixed = renamed[legacyName];
   const type = fixed?.type ?? typeOf[text(r.Type)];
@@ -129,7 +224,8 @@ const categoryRows = records(legacyTabs.category.rows, ["Name", "Type"]).map((r)
       // Q48, Q59, Q61, Q65: transfers, office and opening balance stay out of reports; office out of wealth
       in_reports: !(office || transfer || openingNames.has(name)),
       in_wealth: !office,
-      active: true,
+      // a category only an older file has is kept for its rows, but no longer offered
+      active: source === latest || fixed !== undefined,
     },
   };
 });
@@ -138,7 +234,7 @@ const categoryByName = new Map(categoryRows.map((c) => [c.legacyName, c.row]));
 // ---------------------------------------------------------------- currencies and accounts
 
 const currencyCode: Record<string, string> = { Rp: "IDR", $: "USD", IDR: "IDR", USD: "USD" };
-const exchangeRows = records(legacyTabs.currency.rows, ["code", "rate"]).map((r) => ({
+const exchangeRows = records(newest.tabs.currency.rows, ["code", "rate"]).map((r) => ({
   id: v7(),
   code: text(r.code),
   name: text(r.name),
@@ -147,8 +243,7 @@ const exchangeRows = records(legacyTabs.currency.rows, ["code", "rate"]).map((r)
 }));
 
 const accountType: Record<string, string> = { Debit: "BANK", Cash: "CASH", Tabungan: "SAVINGS", Kredit: "CREDIT_CARD" };
-const legacyAccounts = records(legacyTabs.account.rows, ["Name", "Curr"]);
-const accountRows = legacyAccounts.map((r) => {
+const accountRows = merged("account", ["Name", "Curr"], "Name").map(({ record: r, source }) => {
   const name = text(r.Name);
   const type = accountType[text(r["Transfer Type"])];
   const curr = currencyCode[text(r.Curr)];
@@ -159,6 +254,7 @@ const accountRows = legacyAccounts.map((r) => {
   const person = persons.find((p) => p !== "Bersama" && new RegExp(`\\b${p}\\b`).test(name)) ?? null;
   return {
     legacyName: name,
+    // the balance the legacy file of this account's newest appearance shows
     legacyBalance: Number(r.Amount),
     row: {
       id: v7(),
@@ -170,7 +266,7 @@ const accountRows = legacyAccounts.map((r) => {
       target: type === "SAVINGS" ? limit : null,
       // the legacy Logo column is an IMAGE() formula that only shows #REF! outside the browser: dropped
       remarks: orNull(r.Remarks),
-      active: r.Active === "" ? true : bool(r.Active),
+      active: source === latest && (r.Active === "" ? true : bool(r.Active)),
     },
   };
 });
@@ -189,34 +285,18 @@ const needCategory = (name: string, where: string) => {
 
 // ---------------------------------------------------------------- transactions (read first: links need them)
 
-const legacyTx = legacyTabs.transaction.rows.filter((r) => /^\d{10}$/.test(text(r[0])));
-// the real header row sits under the Table header and two summary rows of the legacy sheet
-const header = legacyTabs.transaction.rows.find((r) => ["Person", "Category", "RecurringID"].every((h) => r.map(String).includes(h)));
-if (!header) throw new Error("legacy Transaction header not found");
-const col = (name: string) => {
-  const i = header.map(String).indexOf(name);
-  if (i < 0) throw new Error(`legacy Transaction column ${name} missing`);
-  return i;
-};
-// the id and date columns lost their names in the dev copy (Id, x); the rest keep theirs
-const C = {
-  date: 1,
-  person: col("Person"),
-  category: col("Category"),
-  description: col("Description"),
-  amount: col("Amount"),
-  account: col("Account"),
-  recurring: col("RecurringID"),
-  debt: col("DebtID"),
-  analytics: col("AnalyticsAccount"),
-  group: header.map(String).indexOf("GroupID"),
-};
+// A later file opens each account with the balance the earlier file closed with. With the earlier
+// file's rows migrated too, those carry-over rows would count that balance twice.
+const hasEarlierRows = (t: LegacyTx) =>
+  sources.slice(0, t.source).some((s) => s.transactions.some((e) => e.account === t.account));
+const allTx = sources.flatMap((s) => s.transactions);
+const bridge = allTx.filter((t) => t.source > 0 && legacyOpening.has(t.category) && hasEarlierRows(t));
+const legacyTx = allTx.filter((t) => !bridge.includes(t));
 
 // ---------------------------------------------------------------- analytics accounts, debts, recurring
 
-const analyticsLegacy = records(legacyTabs.analytics.rows, ["ID", "Name"]);
-const analyticsRows = analyticsLegacy.map((r) => {
-  const dates = legacyTx.filter((t) => text(t[C.analytics]) === text(r.ID)).map((t) => Number(t[C.date]));
+const analyticsRows = merged("analytics", ["ID", "Name"], "ID").map(({ record: r }) => {
+  const dates = legacyTx.filter((t) => t.analytics === text(r.ID)).map((t) => t.date);
   return {
     legacyId: text(r.ID),
     row: {
@@ -235,14 +315,14 @@ const analyticsById = new Map(analyticsRows.map((a) => [a.legacyId, a.row]));
 
 const txIds = legacyTx.map(() => v7());
 
-const debtRows = records(legacyTabs.debt.rows, ["ID", "Type"]).map((r) => {
+const debtRows = merged("debt", ["ID", "Type"], "ID").map(({ record: r }) => {
   const type = text(r.Type) === "Hutang" ? "BORROWED" : text(r.Type) === "Piutang" ? "LENT" : null;
   if (!type) problems.push(`debt "${text(r.ID)}": unknown type "${text(r.Type)}"`);
   // the row that recorded the money lent or borrowed, on the debt's date, in the principal's direction (Q72);
   // without it that row would count as a repayment
   const initial = legacyTx.findIndex((t) => {
-    if (text(t[C.debt]) !== text(r.ID) || Number(t[C.date]) !== Number(r.Date)) return false;
-    const cat = categoryByName.get(text(t[C.category]));
+    if (t.debt !== text(r.ID) || t.date !== Number(r.Date)) return false;
+    const cat = categoryByName.get(t.category);
     return cat ? signOf(cat.type) === (type === "LENT" ? -1 : 1) : false;
   });
   return {
@@ -262,10 +342,10 @@ const debtRows = records(legacyTabs.debt.rows, ["ID", "Type"]).map((r) => {
 });
 const debtById = new Map(debtRows.map((d) => [d.legacyId, d.row]));
 
-const recurringRows = records(legacyTabs.recurring.rows, ["ID", "Name"]).map((r) => {
+const recurringRows = merged("recurring", ["ID", "Name"], "ID").map(({ record: r }) => {
   const id = text(r.ID);
   // an installment: every payment of the bill is linked to the same single debt
-  const debts = new Set(legacyTx.filter((t) => text(t[C.recurring]) === id).map((t) => text(t[C.debt])));
+  const debts = new Set(legacyTx.filter((t) => t.recurring === id).map((t) => t.debt));
   const [onlyDebt] = [...debts];
   const type = text(r.Recurring_Type).toUpperCase();
   if (!["DAILY", "WEEKLY", "MONTHLY", "YEARLY"].includes(type)) problems.push(`recurring "${id}": type "${type}"`);
@@ -293,9 +373,17 @@ const recurringById = new Map(recurringRows.map((r) => [r.legacyId, r.row]));
 
 // ---------------------------------------------------------------- budgets: one row per run of equal months
 
-const budgetLegacy = records(legacyTabs.budget.rows, ["Month", "Category", "Budget"])
-  .map((r) => ({ month: serialDate(r.Month)!, category: text(r.Category), amount: Number(r.Budget) }))
-  .sort((a, b) => a.category.localeCompare(b.category) || a.month.getTime() - b.month.getTime());
+// every file's months; the same category and month in two files keeps the newer file's amount
+const budgetByKey = new Map<string, { month: Date; category: string; amount: number }>();
+for (const s of sources) {
+  for (const r of records(s.tabs.budget.rows, ["Month", "Category", "Budget"])) {
+    const b = { month: serialDate(r.Month)!, category: text(r.Category), amount: Number(r.Budget) };
+    budgetByKey.set(`${b.category}|${b.month.getTime()}`, b);
+  }
+}
+const budgetLegacy = [...budgetByKey.values()].sort(
+  (a, b) => a.category.localeCompare(b.category) || a.month.getTime() - b.month.getTime(),
+);
 const budgetRows: Record<string, unknown>[] = [];
 for (const b of budgetLegacy) {
   const start = new Date(Date.UTC(b.month.getUTCFullYear(), b.month.getUTCMonth(), 1));
@@ -315,28 +403,27 @@ for (const b of budgetLegacy) {
 
 const groupOfLegacy = new Map<string, string>();
 const txRows = legacyTx.map((t, i) => {
-  const where = `transaction ${text(t[0])}`;
-  const legacyGroup = C.group >= 0 ? text(t[C.group]) : "";
+  const where = `transaction ${t.legacyId}${sources.length > 1 ? ` (source ${t.source + 1})` : ""}`;
+  // group ids are only unique within one legacy file
+  const legacyGroup = t.group ? `${t.source}|${t.group}` : "";
   if (legacyGroup && !groupOfLegacy.has(legacyGroup)) groupOfLegacy.set(legacyGroup, v7());
-  const recurring = text(t[C.recurring]);
-  const debt = text(t[C.debt]);
-  const analytics = text(t[C.analytics]);
-  const person = text(t[C.person]);
-  if (!(persons as readonly string[]).includes(person)) problems.push(`${where}: person "${person}"`);
-  const amount = cents(t[C.amount]);
+  if (!(persons as readonly string[]).includes(t.person)) problems.push(`${where}: person "${t.person}"`);
+  const amount = cents(t.amount);
   if (!(amount > 0)) problems.push(`${where}: amount ${amount}`);
   return {
     id: txIds[i],
-    date: serialDate(t[C.date])!,
-    person,
-    category_app_id: needCategory(text(t[C.category]), where),
-    description: orNull(t[C.description]),
+    date: serialDate(t.date)!,
+    person: t.person,
+    category_app_id: needCategory(t.category, where),
+    description: orNull(t.description),
     amount,
-    account_app_id: needAccount(text(t[C.account]), where),
-    recurring_app_id: recurring ? (recurringById.get(recurring)?.id ?? (problems.push(`${where}: recurring "${recurring}"`), null)) : null,
-    debt_app_id: debt ? (debtById.get(debt)?.id ?? (problems.push(`${where}: debt "${debt}"`), null)) : null,
-    analytics_account_app_id: analytics
-      ? (analyticsById.get(analytics)?.id ?? (problems.push(`${where}: analytics "${analytics}"`), null))
+    account_app_id: needAccount(t.account, where),
+    recurring_app_id: t.recurring
+      ? (recurringById.get(t.recurring)?.id ?? (problems.push(`${where}: recurring "${t.recurring}"`), null))
+      : null,
+    debt_app_id: t.debt ? (debtById.get(t.debt)?.id ?? (problems.push(`${where}: debt "${t.debt}"`), null)) : null,
+    analytics_account_app_id: t.analytics
+      ? (analyticsById.get(t.analytics)?.id ?? (problems.push(`${where}: analytics "${t.analytics}"`), null))
       : null,
     group_id: legacyGroup ? groupOfLegacy.get(legacyGroup)! : null,
   };
@@ -374,18 +461,28 @@ if (uncovered.length) {
 
 // ---------------------------------------------------------------- report
 
-const legacyCount = (name: keyof typeof legacyTabs) => legacyTabs[name].tab.title;
-console.log(`Source ${source === target ? "= target spreadsheet" : "is a separate spreadsheet"}. Mode: ${DELETE ? "apply + delete legacy" : APPLY ? "apply" : "dry run"}.`);
+const from = (name: keyof typeof newest.tabs) => sources.map((s) => s.tabs[name].tab.title).join(" + ");
+console.log(
+  `Sources: ${sources.length} (${sourceIds.length === 1 && sourceIds[0] === target ? "the target spreadsheet" : "legacy files, oldest first"}). ` +
+    `Spreadsheets from ${FROM_ENV ? "GSHEET_SPREADSHEET_SHARDS" : "Settings"}. Mode: ${DELETE ? "apply + delete legacy" : APPLY ? "apply" : "dry run"}.`,
+);
 console.table({
-  exchange_rate: { from: legacyCount("currency"), rows: exchangeRows.length },
-  category: { from: legacyCount("category"), rows: categoryRows.length },
-  account: { from: legacyCount("account"), rows: accountRows.length },
-  analytics_account: { from: legacyCount("analytics"), rows: analyticsRows.length },
-  debt: { from: legacyCount("debt"), rows: debtRows.length },
-  recurring: { from: legacyCount("recurring"), rows: recurringRows.length },
-  budget: { from: legacyCount("budget"), rows: budgetRows.length },
-  transaction: { from: legacyCount("transaction"), rows: txRows.length },
+  exchange_rate: { from: newest.tabs.currency.tab.title, rows: exchangeRows.length },
+  category: { from: from("category"), rows: categoryRows.length },
+  account: { from: from("account"), rows: accountRows.length },
+  analytics_account: { from: from("analytics"), rows: analyticsRows.length },
+  debt: { from: from("debt"), rows: debtRows.length },
+  recurring: { from: from("recurring"), rows: recurringRows.length },
+  budget: { from: from("budget"), rows: budgetRows.length },
+  transaction: { from: from("transaction"), rows: txRows.length },
 });
+if (sources.length > 1) {
+  console.log(
+    `Per file: ${sources.map((s, i) => `source ${i + 1} ${s.transactions.length} rows`).join(", ")}. ` +
+      `Carry-over opening rows dropped: ${bridge.length}. ` +
+      `Kept from older files only: ${categoryRows.filter((c) => !c.row.active).length} categories, ${accountRows.filter((a) => !a.row.active).length} inactive accounts.`,
+  );
+}
 console.log(
   `Transfers: ${groupOfLegacy.size} legacy groups kept, ${paired} loose pairs linked. ` +
     `Debts with their opening row: ${debtRows.filter((d) => d.row.initial_transaction_app_id).length}. ` +
@@ -426,7 +523,7 @@ if (!APPLY) {
 
 // ---------------------------------------------------------------- write
 
-const base = { idColumn: "app_id", healIds: true, generateId: v7, source: "table", create: false, migrate: false } as const;
+const base = { idColumn: "app_id", healIds: true, generateId: v7, source: "table", create: CREATE, migrate: false } as const;
 const updatedAt = { type: "date", auto: "update" } as const;
 const S = "string" as const;
 const N = "number" as const;
@@ -496,11 +593,11 @@ if (stored.length !== txRows.length || !compareBalances(stored)) {
 // ---------------------------------------------------------------- delete the legacy tabs (dev copy only)
 
 if (DELETE) {
-  if (source !== target) {
+  if (sources.length !== 1 || sources[0].id !== target) {
     console.error("The legacy tabs are in a separate spreadsheet: they are never deleted by this script.");
     process.exit(1);
   }
-  const doomed = Object.values(legacyTabs).map((t) => t.tab);
-  await legacy.batchUpdate(doomed.map((t) => ({ deleteSheet: { sheetId: t.sheetId } })));
+  const doomed = Object.values(newest.tabs).map((t) => t.tab);
+  await db.apiFor(target).batchUpdate(doomed.map((t) => ({ deleteSheet: { sheetId: t.sheetId } })));
   console.log(`deleted legacy tabs: ${doomed.map((t) => t.title).join(", ")}`);
 }
