@@ -154,19 +154,25 @@ R2 adds a "Today" block above the accounts (bills due, digest items, from the re
 
 ### 3.6 Transactions list (R1)
 ```
-Transactions         [filters] [density]
+Transactions         [filters] [density]  [ + Add ]
 [ search description ...........]
-Nov 2026 v  Account v  Category v  Person v  Amount v
-------------------------------------------
-23/11  Tarik tunai        Mandiri    -100.000
-  linked rows (group) v
-23/11  Indomaret          Cash Suami  -45.000
-22/11  Salary             Mandiri  +12.500.000
-------------------------------------------
-[ + Add ]
+All time v  Account v  Category v  Person v  Amount v
+[ 2 selected   Delete selected   Clear selection ]      (only while rows are picked)
+---------------------------------------------------------------
+[ ] Person   Category / Description           Amount      ⋯
+Today
+[x] (H)      Groceries                        -45.000     ⋯
+             Indomaret · Cash Suami
+[ ] (W)  >   Transfer                        -100.000     ⋯
+             Tarik tunai · Mandiri → Cash Suami
+---------------------------------------------------------------
 ```
+- Column order (owner, 2026-12-05): checkbox, person avatar, category, description, account, amount, ⋯ menu. Below desktop width the description and account join the category cell on a second line; from desktop width they have their own columns and the person's name shows beside the avatar.
+- Group by Date (default), Person or Account with a joined toggle group; the grouped field becomes the header rows and leaves the columns, and the Date column comes first when the grouping is not by date. Remembered on the device.
+- Opens on all time (owner, 2026-12-05), newest first, 50 rows a page with "Load more". The month filter narrows it; an account page uses the same default.
 - Rows with the same `group_id` collapse into one line that expands.
-- Tap a row to edit. A delete button asks for confirmation (hard delete).
+- Tap a row to open its details (the form). The ⋯ menu: Open details, Duplicate (plain rows, a new entry dated today), Delete. A transfer or split row's menu shows or hides its linked entries instead of details.
+- The checkboxes pick rows for Delete selected. Only rows in view count; a transfer or split goes as a whole. Every delete asks first in a confirm dialog (hard delete).
 
 ### 3.7 Transaction form (R1)
 ```

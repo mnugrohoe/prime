@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -12,7 +12,41 @@ import {
   useTable,
   type Row,
 } from "@tanstack/react-table";
-import { ArrowLeftRightIcon, ChevronRightIcon, PlusIcon, ReceiptTextIcon, SearchIcon, SplitIcon } from "lucide-react";
+import {
+  ArrowLeftRightIcon,
+  ChevronRightIcon,
+  CopyIcon,
+  ListTreeIcon,
+  MoreHorizontalIcon,
+  PencilIcon,
+  PlusIcon,
+  ReceiptTextIcon,
+  Rows3Icon,
+  Rows4Icon,
+  SearchIcon,
+  SplitIcon,
+  Trash2Icon,
+} from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { toast } from "@/components/ui/toast";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -20,9 +54,11 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { Money } from "@/components/money";
+import { formatDate } from "@/lib/dates";
 import { persons, type Person } from "@/lib/domain";
+import { getColorByString } from "@/lib/utils/color";
 import type { Messages } from "@/lib/i18n/messages";
-import { fetchTransactions } from "./transaction.actions";
+import { deleteTransactions, fetchTransactions } from "./transaction.actions";
 import {
   dayLabel,
   emptyFilter,
@@ -54,6 +90,10 @@ export interface TransactionsText {
 
 type Density = "comfortable" | "compact";
 const DENSITY_KEY = "prime.transactions.density";
+/** What the header rows group by; the grouped field leaves the columns (owner, 2026-12-05). */
+type GroupBy = "date" | "person" | "account";
+const groupByValues = ["date", "person", "account"] as const;
+const GROUP_KEY = "prime.transactions.groupBy";
 
 const features = tableFeatures({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() });
 const column = createColumnHelper<typeof features, ListRow>();
@@ -76,13 +116,20 @@ export function TransactionList({
   const [filter, setFilter] = useState(initialFilter);
   const [search, setSearch] = useState(initialFilter.text);
   const [density, setDensity] = useState<Density>("comfortable");
+  const [groupBy, setGroupBy] = useState<GroupBy>("date");
   const [target, setTarget] = useState<FormTarget | null>(null);
   const [highlight, setHighlight] = useState<string[]>([]);
+  /** Ids of the top-level rows picked with the checkboxes. */
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [toDelete, setToDelete] = useState<{ items: { appId: string; date: Date }[]; message: string } | null>(null);
+  const [deleting, startDeleting] = useTransition();
 
   useEffect(() => {
     const saved = localStorage.getItem(DENSITY_KEY);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
     if (saved === "compact" || saved === "comfortable") setDensity(saved);
+    const group = localStorage.getItem(GROUP_KEY);
+    if (group === "date" || group === "person" || group === "account") setGroupBy(group);
   }, []);
 
   // the search waits for a pause in typing
@@ -124,6 +171,47 @@ export function TransactionList({
     [query.data, typeOf, accountById],
   );
 
+  /** The account a row is filed under: a transfer goes under the account the money left. */
+  function accountOfRow(row: ListRow): string {
+    if (row.kind === "group" && row.tone === "transfer") {
+      const out = row.legs.find((leg) => typeOf(leg.categoryAppId) === "TRANSFER_OUT") ?? row.legs[0];
+      return out.accountAppId;
+    }
+    return row.entry.accountAppId;
+  }
+
+  function groupKeyOf(row: ListRow): string {
+    if (groupBy === "person") return row.entry.person;
+    if (groupBy === "account") return accountOfRow(row);
+    return String(row.date.getTime());
+  }
+
+  function groupLabelOf(row: ListRow): string {
+    if (groupBy === "person") return people[row.entry.person];
+    if (groupBy === "account") {
+      const account = accountById.get(accountOfRow(row));
+      return account ? `${account.name} · ${account.currency}` : "?";
+    }
+    return dayLabel(row.date, lookups.today, t);
+  }
+
+  // rows stay newest first inside each group; the sort is stable
+  const groupedRows = useMemo(() => {
+    if (groupBy === "date") return rows;
+    const rank = (row: ListRow): string =>
+      groupBy === "person"
+        ? String(persons.indexOf(row.entry.person)).padStart(2, "0")
+        : (accountById.get(accountOfRow(row))?.name ?? "~").toLowerCase();
+    return [...rows].sort((a, b) => rank(a).localeCompare(rank(b)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- accountOfRow reads typeOf and accountById, listed here
+  }, [rows, groupBy, accountById, typeOf]);
+
+  // only rows in view count as selected, so a changed filter never deletes rows the user cannot see
+  const topRows = groupedRows;
+  const selectedRows = topRows.filter((r) => selected.has(r.id));
+  const allSelected = topRows.length > 0 && selectedRows.length === topRows.length;
+  const someSelected = selectedRows.length > 0;
+
   /** A plain row or a leg opens the form; a group opens or closes. */
   function openRow(row: Row<typeof features, ListRow>) {
     if (row.original.kind === "group") row.toggleExpanded();
@@ -136,40 +224,101 @@ export function TransactionList({
   }
 
   const columns = column.columns([
-        column.display({
-          id: "category",
-          header: t.columns.category,
-          cell: ({ row }) => categoryCell(row),
-        }),
-        column.display({ id: "description", header: t.columns.description, cell: ({ row }) => row.original.entry.description }),
-        column.display({ id: "account", header: t.columns.account, cell: ({ row }) => accountLine(row.original) }),
-        column.display({ id: "person", header: t.columns.person, cell: ({ row }) => people[row.original.entry.person] }),
-        column.display({
-          id: "amount",
-          header: () => <span className="block text-right">{t.columns.amount}</span>,
-          cell: ({ row }) => (
-            <span className="flex flex-col items-end gap-0.5">
-              {row.original.amount ? (
-                <Money
-                  amount={row.original.amount.value}
-                  currency={row.original.amount.currency}
-                  format={lookups.format}
-                  tone={row.original.tone}
-                  signed
-                />
-              ) : (
-                <span className="text-muted-foreground">·</span>
-              )}
-              <span className="text-xs text-muted-foreground md:hidden">{people[row.original.entry.person]}</span>
-            </span>
-          ),
-        }),
-      ]);
+    column.display({
+      id: "select",
+      header: () => (
+        <Checkbox
+          aria-label={t.select.all}
+          checked={allSelected}
+          indeterminate={someSelected && !allSelected}
+          onCheckedChange={(on) => setSelected(on ? new Set(topRows.map((r) => r.id)) : new Set())}
+        />
+      ),
+      cell: ({ row }) =>
+        row.depth === 0 ? (
+          <span onClick={(event) => event.stopPropagation()} className="flex">
+            <Checkbox
+              aria-label={t.select.row}
+              checked={selected.has(row.id)}
+              onCheckedChange={(on) =>
+                setSelected((current) => {
+                  const next = new Set(current);
+                  if (on) next.add(row.id);
+                  else next.delete(row.id);
+                  return next;
+                })
+              }
+            />
+          </span>
+        ) : null,
+    }),
+    column.display({
+      id: "date",
+      header: t.columns.date,
+      cell: ({ row }) => (row.depth === 0 ? <span className="tabular-nums">{formatDate(row.original.date)}</span> : null),
+    }),
+    column.display({
+      id: "person",
+      header: () => <span className="sr-only lg:not-sr-only">{t.columns.person}</span>,
+      cell: ({ row }) => {
+        const name = people[row.original.entry.person];
+        return (
+          <span className="flex items-center gap-2">
+            <Avatar size="sm" aria-hidden>
+              <AvatarFallback style={getColorByString(name).style}>{name.slice(0, 1)}</AvatarFallback>
+            </Avatar>
+            <span className="sr-only lg:not-sr-only">{name}</span>
+          </span>
+        );
+      },
+    }),
+    column.display({
+      id: "category",
+      header: () => (
+        <>
+          <span className="lg:hidden">
+            {t.columns.category} · {t.columns.description}
+          </span>
+          <span className="hidden lg:inline">{t.columns.category}</span>
+        </>
+      ),
+      cell: ({ row }) => categoryCell(row),
+    }),
+    column.display({ id: "description", header: t.columns.description, cell: ({ row }) => row.original.entry.description }),
+    column.display({ id: "account", header: t.columns.account, cell: ({ row }) => accountLine(row.original) }),
+    column.display({
+      id: "amount",
+      header: () => <span className="block text-right">{t.columns.amount}</span>,
+      cell: ({ row }) => (
+        <span className="flex justify-end">
+          {row.original.amount ? (
+            <Money
+              amount={row.original.amount.value}
+              currency={row.original.amount.currency}
+              format={lookups.format}
+              tone={row.original.tone}
+              signed
+            />
+          ) : (
+            <span className="text-muted-foreground">·</span>
+          )}
+        </span>
+      ),
+    }),
+    column.display({
+      id: "actions",
+      header: () => <span className="sr-only">{t.columns.actions}</span>,
+      cell: ({ row }) => rowMenu(row),
+    }),
+  ]);
+  /** The grouped field is in the header rows, so its column goes. */
+  const hiddenColumn = groupBy;
+  const visibleColumns = columns.filter((c) => c.id !== hiddenColumn);
 
   const table = useTable({
     features,
-    columns,
-    data: rows,
+    columns: visibleColumns,
+    data: groupedRows,
     getRowId: (row) => row.id,
     getSubRows: (row) => row.subRows,
   });
@@ -192,7 +341,7 @@ export function TransactionList({
         ? t.transferOf
         : t.splitOf.replace("{count}", String(row.legs.length))
       : (categoryName.get(row.entry.categoryAppId) ?? "?");
-    const second = [row.entry.description, accountLine(row)].filter(Boolean).join(" · ");
+    const second = [row.entry.description, groupBy === "account" ? null : accountLine(row)].filter(Boolean).join(" · ");
     return (
       <div className={`flex items-center gap-2 ${row.kind === "leg" ? "pl-6" : ""}`}>
         {isGroup && (
@@ -223,10 +372,80 @@ export function TransactionList({
             {isGroup && (row.tone === "transfer" ? <ArrowLeftRightIcon className="size-4" /> : <SplitIcon className="size-4" />)}
             {name}
           </span>
-          <span className="max-w-full truncate text-xs text-muted-foreground md:hidden">{second}</span>
+          <span className="max-w-full truncate text-xs text-muted-foreground lg:hidden">{second}</span>
         </button>
       </div>
     );
+  }
+
+  /** The ⋯ menu of a row: details (or the linked entries of a group), duplicate, delete. */
+  function rowMenu(tableRow: Row<typeof features, ListRow>) {
+    const row = tableRow.original;
+    const canCopy = row.kind === "single" && row.entry.sourceType == null;
+    return (
+      <span onClick={(event) => event.stopPropagation()} className="flex justify-end">
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t.actions.menu} className="-my-1.5" />}>
+            <MoreHorizontalIcon />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {row.kind === "group" ? (
+              <DropdownMenuItem onClick={() => tableRow.toggleExpanded()}>
+                <ListTreeIcon /> {tableRow.getIsExpanded() ? t.actions.hideLegs : t.actions.showLegs}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={() => openRow(tableRow)}>
+                <PencilIcon /> {t.actions.details}
+              </DropdownMenuItem>
+            )}
+            {canCopy && (
+              <DropdownMenuItem onClick={() => setTarget({ kind: "copy", entry: row.entry })}>
+                <CopyIcon /> {t.actions.duplicate}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => askDelete([tableRow])}>
+              <Trash2Icon /> {t.actions.delete}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </span>
+    );
+  }
+
+  /** Opens the confirmation for these rows; a leg or a group takes its whole transfer or split. */
+  function askDelete(picked: Row<typeof features, ListRow>[]) {
+    const items = picked.map((r) => ({ appId: r.original.entry.appId, date: r.original.entry.date }));
+    let message: string;
+    if (picked.length > 1) message = t.confirmDeleteMany.replace("{count}", String(picked.length));
+    else {
+      const only = picked[0];
+      const legs = only.depth > 0 ? (only.getParentRow()?.original.legs.length ?? 2) : only.original.legs.length;
+      message = legs > 1 ? t.confirmDeleteGroup.replace("{count}", String(legs)) : t.confirmDelete;
+    }
+    setToDelete({ items, message });
+  }
+
+  function runDelete() {
+    if (!toDelete) return;
+    const { items } = toDelete;
+    startDeleting(async () => {
+      const result = await deleteTransactions(items);
+      setToDelete(null);
+      if (!result.ok) {
+        toast.add({ title: text.errors[result.error.code] ?? text.errors.STORAGE, type: "error" });
+        return;
+      }
+      const { appIds, skipped } = result.data;
+      if (appIds.length > 0)
+        toast.add({
+          title: items.length > 1 ? t.deletedMany.replace("{count}", String(items.length - skipped)) : t.deleted,
+          type: "success",
+        });
+      if (skipped > 0) toast.add({ title: t.skippedMany.replace("{count}", String(skipped)), type: "warning" });
+      setSelected(new Set());
+      saved([]);
+    });
   }
 
   const isFiltered =
@@ -245,6 +464,17 @@ export function TransactionList({
 
   const cellPadding = density === "compact" ? "py-1.5" : "py-3";
   const tableRows = table.getRowModel().rows;
+  /** The group header to draw before a top-level row, when its group starts there. */
+  const headerBefore = new Map<string, string>();
+  {
+    let last: string | null = null;
+    for (const row of tableRows) {
+      if (row.depth > 0) continue;
+      const key = groupKeyOf(row.original);
+      if (key !== last) headerBefore.set(row.id, groupLabelOf(row.original));
+      last = key;
+    }
+  }
   const months = useMemo(() => recentMonths(lookups.today), [lookups.today]);
   const activeAccounts = lookups.accounts.filter((a) => a.active || a.appId === filter.accountAppId);
 
@@ -262,7 +492,24 @@ export function TransactionList({
             className="pl-9"
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <ToggleGroup
+            value={[groupBy]}
+            onValueChange={(value: string[]) => {
+              const next = value[0] as GroupBy | undefined;
+              if (!next) return;
+              setGroupBy(next);
+              localStorage.setItem(GROUP_KEY, next);
+            }}
+            aria-label={t.groupBy.label}
+            variant="outline"
+          >
+            {groupByValues.map((value) => (
+              <ToggleGroupItem key={value} value={value}>
+                {t.groupBy[value]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
           <ToggleGroup
             value={[density]}
             onValueChange={(value: string[]) => {
@@ -274,8 +521,15 @@ export function TransactionList({
             aria-label={t.density.label}
             variant="outline"
           >
-            <ToggleGroupItem value="comfortable">{t.density.comfortable}</ToggleGroupItem>
-            <ToggleGroupItem value="compact">{t.density.compact}</ToggleGroupItem>
+            {/* icon only: the name is the aria-label and a tooltip */}
+            {(["comfortable", "compact"] as const).map((value) => (
+              <Tooltip key={value}>
+                <TooltipTrigger render={<ToggleGroupItem value={value} aria-label={t.density[value]} />}>
+                  {value === "comfortable" ? <Rows3Icon /> : <Rows4Icon />}
+                </TooltipTrigger>
+                <TooltipContent>{t.density[value]}</TooltipContent>
+              </Tooltip>
+            ))}
           </ToggleGroup>
           <Button onClick={() => setTarget({ kind: "new", accountAppId: lockedAccountAppId ?? null })}>
             <PlusIcon /> {t.add}
@@ -348,6 +602,25 @@ export function TransactionList({
         />
       </div>
 
+      {someSelected && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted/50 px-3 py-2 text-sm">
+          <span role="status" className="font-medium">
+            {t.selected.replace("{count}", String(selectedRows.length))}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-destructive"
+            onClick={() => askDelete(table.getRowModel().rows.filter((r) => r.depth === 0 && selected.has(r.id)))}
+          >
+            <Trash2Icon /> {t.deleteSelected}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
+            {t.clearSelection}
+          </Button>
+        </div>
+      )}
+
       {query.isError ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border px-4 py-6 text-sm">
           <span className="text-destructive">{text.errors.STORAGE}</span>
@@ -384,11 +657,11 @@ export function TransactionList({
       ) : (
         <div className="rounded-xl border">
           <Table>
-            <TableHeader className="sr-only md:not-sr-only">
+            <TableHeader>
               {table.getHeaderGroups().map((group) => (
                 <TableRow key={group.id} className="hover:bg-transparent">
                   {group.headers.map((header) => (
-                    <TableHead key={header.id} className={hiddenOnPhone(header.column.id)}>
+                    <TableHead key={header.id} className={columnClass(header.column.id)}>
                       {flexRender(header.column.columnDef.header, header.getContext())}
                     </TableHead>
                   ))}
@@ -396,17 +669,15 @@ export function TransactionList({
               ))}
             </TableHeader>
             <TableBody>
-              {tableRows.map((row, index) => {
-                const previous = tableRows[index - 1];
-                const newDay =
-                  row.depth === 0 && (!previous || previous.original.date.getTime() !== row.original.date.getTime());
+              {tableRows.map((row) => {
+                const header = headerBefore.get(row.id);
                 const lit = row.original.legs.some((leg) => highlight.includes(leg.appId));
                 return (
                   <Fragment key={row.id}>
-                    {newDay && (
+                    {header && (
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
-                        <TableHead colSpan={5} scope="colgroup" className="h-8 text-xs font-medium text-muted-foreground">
-                          {dayLabel(row.original.date, lookups.today, t)}
+                        <TableHead colSpan={visibleColumns.length} scope="colgroup" className="h-8 text-xs font-medium text-muted-foreground">
+                          {header}
                         </TableHead>
                       </TableRow>
                     )}
@@ -415,7 +686,7 @@ export function TransactionList({
                       className={`cursor-pointer transition-colors duration-1000 ${lit ? "bg-highlight" : ""}`}
                     >
                       {row.getAllCells().map((cell) => (
-                        <TableCell key={cell.id} className={`${cellPadding} ${hiddenOnPhone(cell.column.id)} whitespace-normal`}>
+                        <TableCell key={cell.id} className={`${cellPadding} ${columnClass(cell.column.id)} whitespace-normal`}>
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
@@ -434,6 +705,23 @@ export function TransactionList({
         </Button>
       )}
 
+      <AlertDialog open={toDelete !== null} onOpenChange={(open) => !open && !deleting && setToDelete(null)}>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{toDelete?.message}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {toDelete && toDelete.items.length > 1 ? t.confirmDeleteManyHint : t.confirmDeleteHint}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>{common.cancel}</AlertDialogCancel>
+            <Button variant="destructive" disabled={deleting} onClick={runDelete}>
+              {deleting ? common.deleting : common.delete}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <TransactionSheet
         target={target}
         onClose={() => setTarget(null)}
@@ -445,7 +733,24 @@ export function TransactionList({
   );
 }
 
-/** Description, account and person have their own columns from `md` up; on a phone they sit in the two-line row. */
-function hiddenOnPhone(columnId: string): string {
-  return columnId === "description" || columnId === "account" || columnId === "person" ? "hidden md:table-cell" : "";
+/**
+ * Column widths and visibility. Description and account have their own columns from `lg` up; on a
+ * phone or tablet they sit under the category in one two-line cell (owner preference 2026-12-05).
+ */
+function columnClass(columnId: string): string {
+  switch (columnId) {
+    case "select":
+      return "w-10 pr-0";
+    case "date":
+      return "w-28 whitespace-nowrap";
+    case "person":
+      return "w-12 lg:w-36";
+    case "description":
+    case "account":
+      return "hidden lg:table-cell";
+    case "actions":
+      return "w-12 pl-0";
+    default:
+      return "";
+  }
 }

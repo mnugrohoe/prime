@@ -474,7 +474,9 @@
       "description": "Description",
       "account": "Account",
       "person": "Person",
-      "amount": "Amount"
+      "amount": "Amount",
+      "select": "Select",
+      "actions": "Actions"
     },
     "errors": {
       "missing": "Pick one that is still active.",
@@ -487,7 +489,32 @@
       "amount": "Enter an amount above zero."
     },
     "saved": "Transaction saved",
-    "deleted": "Transaction deleted"
+    "deleted": "Transaction deleted",
+    "select": {
+      "row": "Select this entry",
+      "all": "Select every entry shown"
+    },
+    "selected": "{count} selected",
+    "deleteSelected": "Delete selected",
+    "clearSelection": "Clear selection",
+    "confirmDeleteMany": "Delete the {count} selected entries?",
+    "confirmDeleteManyHint": "Transfers and splits go with all their linked entries. This cannot be undone.",
+    "deletedMany": "{count} entries deleted",
+    "skippedMany": "{count} made by a fuel or maintenance log were left as they are.",
+    "actions": {
+      "menu": "Actions for this entry",
+      "details": "Open details",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "showLegs": "Show linked entries",
+      "hideLegs": "Hide linked entries"
+    },
+    "groupBy": {
+      "label": "Group by",
+      "date": "Date",
+      "person": "Person",
+      "account": "Account"
+    }
   },
   "members": {
     "add": "Add member",
@@ -571,7 +598,7 @@
       },
       "toggles": {
         "title": "Toggles",
-        "note": "Toggle and ToggleGroup switch a view, such as the list density."
+        "note": "Toggle and ToggleGroup switch a view. A toggle group is one joined control: text items for choices such as Group by, icon items with a tooltip for density."
       },
       "menus": {
         "title": "Menus and tooltips",
@@ -591,7 +618,7 @@
       },
       "choices": {
         "title": "Switches and checkboxes",
-        "note": "A switch saves a setting; a checkbox picks items."
+        "note": "A switch saves a setting; a checkbox picks items. A dash means some of the items below are picked."
       },
       "badges": {
         "title": "Badges",
@@ -603,7 +630,7 @@
       },
       "table": {
         "title": "Table",
-        "note": "Transaction rows: date headers, two lines on a phone, signed amounts."
+        "note": "Transaction rows: a checkbox to pick rows for a bulk action, the person as an avatar, category and description, the signed amount, and a ⋯ menu (details, duplicate, delete). Below desktop width the description and account sit under the category in the same cell. Header rows group by date, person or account; the grouped field leaves the columns and Date comes first when it is not the grouping."
       },
       "money": {
         "title": "Money",
@@ -632,6 +659,10 @@
       "sheets": {
         "title": "Sheet and drawer",
         "note": "Forms open in a sheet from the right; the drawer is for phone-first pickers."
+      },
+      "alertDialog": {
+        "title": "Confirm dialog",
+        "note": "AlertDialog asks before anything that cannot be undone, such as deleting entries from the list. Cancel is the safe choice; the action names what happens."
       },
       "popover": {
         "title": "Popover",
@@ -764,7 +795,8 @@
       "openPopover": "Open popover",
       "popoverNote": "Anchored to the button that opened it.",
       "scrollbar": "scrollbar",
-      "scrollLine": "Line {n}"
+      "scrollLine": "Line {n}",
+      "someSelected": "Some picked"
     }
   }
 }

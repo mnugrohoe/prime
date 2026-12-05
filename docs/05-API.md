@@ -54,6 +54,8 @@ After `createTransaction`, `createTransfer` and `createSplit` succeed, the actio
 
 All ids in inputs and outputs are `app_id` values (UUID v7). Links are passed as `*_app_id`.
 
+`deleteTransactions(items)` deletes the rows picked in the list (1 to 200, each a plain row or a whole transfer or split) and returns the deleted ids and a `skipped` count for rows made by a log or already gone, so one bad row never stops the rest.
+
 Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_type`, return `LINKED` so the screen opens the fuel or maintenance form (Q63). Deleting is a hard delete after a confirmation in the screen.
 
 ### R2
