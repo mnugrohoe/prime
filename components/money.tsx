@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import type { Currency } from "@/lib/domain";
 
@@ -31,7 +32,7 @@ export function Money({
 }) {
   const text = formatMoney(amount, currency, format);
   return (
-    <span className={`tabular-nums whitespace-nowrap ${toneClass[tone]} ${className ?? ""}`}>
+    <span className={cn("tabular-nums whitespace-nowrap", toneClass[tone], className)}>
       {signed && amount > 0 ? `+${text}` : text}
     </span>
   );

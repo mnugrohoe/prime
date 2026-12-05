@@ -67,6 +67,7 @@ import { describedBy, Field } from "@/components/form-field";
 import { Money } from "@/components/money";
 import type { Messages } from "@/lib/i18n/messages";
 import { getColorByString } from "@/lib/utils/color";
+import { cn } from "cn";
 import { AreaChartSpecimen, BudgetMeter, CategoryChartSpecimen, IncomeExpenseChart, KpiTiles } from "./design-system-charts";
 import { designGroups, type DesignSection } from "./design-system.sections";
 import { EmptyState } from "@/components/states";
@@ -125,15 +126,19 @@ function Section({ id, t, children }: { id: DesignSection; t: ShowcaseText["t"];
   );
 }
 
-/** One component on show: its name and file, then the live specimen. */
+/**
+ * One component on show: its name and file, then the live specimen. `className` goes through cn, so
+ * `block` or `grid` replaces the default flex row (a plain string join kept `flex`, and charts then
+ * shrank to their content instead of the parent width).
+ */
 function Specimen({ name, file, children, className }: { name: string; file?: string; children: ReactNode; className?: string }) {
   return (
-    <figure className="flex flex-col overflow-hidden rounded-xl border">
+    <figure className="flex min-w-0 flex-col overflow-hidden rounded-xl border">
       <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/50 px-3 py-1.5 text-xs">
         <span className="font-medium">{name}</span>
         {file && <code className="text-muted-foreground">{file}</code>}
       </figcaption>
-      <div className={`flex flex-wrap items-center gap-3 p-4 ${className ?? ""}`}>{children}</div>
+      <div className={cn("flex flex-wrap items-center gap-3 p-4", className)}>{children}</div>
     </figure>
   );
 }

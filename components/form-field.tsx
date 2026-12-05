@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import type { ActionResult } from "@/lib/action-result";
@@ -29,7 +30,7 @@ export function Field({
   className?: string;
 }) {
   return (
-    <div className={className ? `flex flex-col gap-2 ${className}` : "flex flex-col gap-2"}>
+    <div className={cn("flex flex-col gap-2", className)}>
       <Label htmlFor={id}>{label}</Label>
       {children}
       {hint && !error && (
