@@ -4,6 +4,7 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar, type SidebarUser } from "@/components/sidebar";
 import { StatesProvider } from "@/components/states";
 import { TabBar } from "@/components/tabbar";
+import { TopBar, TopBarProvider } from "@/components/top-bar";
 import { OfflineBanner } from "@/components/offline-banner";
 import { DebugBar } from "@/components/debug-bar";
 import { DeviceProvider } from "@/components/device";
@@ -58,19 +59,28 @@ async function DeviceShell({
             <SessionSidebar {...sidebar} labels={{ people: messages.people, roles: messages.roles }} />
           </Suspense>
         )}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <OfflineBanner text={messages.states.offline} />
-          {/* on a phone there is no header (antislop audit 004 #4, owner 2026-12-05): each page starts with its
-              own title, the tab bar has the pages and More the sidebar with the logo. Room is kept for the
-              notch on top and for the tab bar and the home indicator below. */}
-          <main
-            className={cn("mx-auto w-full max-w-300 flex-1", phone && "pt-[env(safe-area-inset-top)] pb-[calc(4.5rem+env(safe-area-inset-bottom))]")}
-          >
-            <StatesProvider messages={messages.states} homeHref={homeHref}>
-              {children}
-            </StatesProvider>
-          </main>
-        </div>
+        {/* --top-bar: the height of the desktop top bar, for anything else that sticks to the top */}
+        <TopBarProvider>
+          <div className={cn("flex min-w-0 flex-1 flex-col", phone ? "[--top-bar:0px]" : "[--top-bar:3rem]")}>
+            {!phone && (
+              <TopBar
+                locale={locale}
+                text={{ items: messages.nav.items, settings: messages.settings.title, label: messages.nav.topBar }}
+              />
+            )}
+            <OfflineBanner text={messages.states.offline} />
+            {/* on a phone there is no header (antislop audit 004 #4, owner 2026-12-05): each page starts with its
+                own title, the tab bar has the pages and More the sidebar with the logo. Room is kept for the
+                notch on top and for the tab bar and the home indicator below. */}
+            <main
+              className={cn("mx-auto w-full max-w-300 flex-1", phone && "pt-[env(safe-area-inset-top)] pb-[calc(4.5rem+env(safe-area-inset-bottom))]")}
+            >
+              <StatesProvider messages={messages.states} homeHref={homeHref}>
+                {children}
+              </StatesProvider>
+            </main>
+          </div>
+        </TopBarProvider>
         {phone && (
           <>
             <InstallGuideOnce t={messages.settings.install} />

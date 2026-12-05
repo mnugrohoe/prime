@@ -1,6 +1,6 @@
 import { locale as rootLocale } from "next/root-params";
 import { notFound } from "next/navigation";
-import { hasLocale, type Locale } from "./config";
+import { defaultLocale, hasLocale, type Locale } from "./config";
 import type { Messages } from "./messages";
 
 export type { Messages };
@@ -45,7 +45,16 @@ export async function getLocale(): Promise<Locale> {
   return value;
 }
 
-/** Messages for the current request's locale. */
+/**
+ * Messages for a given locale, falling back to the default. For server actions and emails: a server
+ * action has no [locale] segment, so getLocale() and getMessages() throw there. An email goes out in
+ * the language of the person who receives it.
+ */
+export async function messagesFor(locale: string | null | undefined): Promise<Messages> {
+  return dictionaries[locale && hasLocale(locale) ? locale : defaultLocale]();
+}
+
+/** Messages for the current request's locale. Pages and layouts only, never a server action. */
 export async function getMessages(): Promise<Messages> {
   return dictionaries[await getLocale()]();
 }

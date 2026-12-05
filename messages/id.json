@@ -100,6 +100,7 @@
       "designSystem": "Sistem desain"
     },
     "toggleSidebar": "Tampilkan atau sembunyikan menu",
+    "topBar": "Lokasi halaman",
     "tabs": {
       "label": "Utama",
       "home": "Beranda",
@@ -296,6 +297,18 @@
       "logsHint": "100 terbaru. Pengguna hanya melihat “Terjadi kesalahan”.",
       "logsEmpty": "Tidak ada error server yang tercatat.",
       "clearLogs": "Hapus log",
+      "testMail": {
+        "title": "Email tes",
+        "hint": "Mengirim email singkat lewat pengirim Gmail di Pengaturan → Pengirim email. Cek kotak masuk dan folder spam.",
+        "to": "Kirim ke",
+        "send": "Kirim email tes",
+        "sending": "Mengirim…",
+        "sent": "Terkirim ke {to}. Bisa butuh semenit untuk sampai.",
+        "invalid": "Masukkan alamat email.",
+        "failed": "Tidak terkirim: {reason}",
+        "subject": "Email tes Prime",
+        "body": "Halo {name},\n\nEmail tes dari Prime ini dikirim pada {time}. Email sudah berfungsi.\n\nPrime"
+      },
       "logColumns": {
         "time": "Waktu",
         "context": "Lokasi",

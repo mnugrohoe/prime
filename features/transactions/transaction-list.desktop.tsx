@@ -43,7 +43,7 @@ import { formatDate } from "@/lib/dates";
 import { getColorByString } from "@/lib/utils/color";
 import type { ListFilter, ListRow, Lookups } from "./transaction.view";
 import { TransactionSheet } from "./transaction-form";
-import { DeleteConfirm, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
+import { DeleteConfirm, listBlocked, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
 import { ListEmpty } from "./transaction-list-empty";
 import { groupByValues, useTransactionList, type DeletePick, type GroupBy } from "./use-transaction-list";
 
@@ -349,8 +349,8 @@ export function TransactionListDesktop({
         </div>
       )}
 
-      {list.query.isError || list.query.isPending ? (
-        <ListStatus list={list} text={text} />
+      {listBlocked(list) ? (
+        <ListStatus list={list} text={text} table />
       ) : tableRows.length === 0 ? (
         <ListEmpty list={list} text={text} />
       ) : (

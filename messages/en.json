@@ -100,6 +100,7 @@
       "designSystem": "Design system"
     },
     "toggleSidebar": "Show or hide the menu",
+    "topBar": "Where you are",
     "tabs": {
       "label": "Main",
       "home": "Home",
@@ -277,6 +278,18 @@
       "logsHint": "The latest 100. Users only saw “Something went wrong”.",
       "logsEmpty": "No server errors logged.",
       "clearLogs": "Clear the log",
+      "testMail": {
+        "title": "Test email",
+        "hint": "Sends a short email through the Gmail sender in Settings → Email sender. Check the inbox and the spam folder.",
+        "to": "Send to",
+        "send": "Send test email",
+        "sending": "Sending…",
+        "sent": "Sent to {to}. It can take a minute to arrive.",
+        "invalid": "Enter an email address.",
+        "failed": "Not sent: {reason}",
+        "subject": "Prime test email",
+        "body": "Hello {name},\n\nThis test email from Prime was sent at {time}. Email is working.\n\nPrime"
+      },
       "logColumns": {
         "time": "Time",
         "context": "Where",
@@ -748,6 +761,10 @@
         "title": "Tab bar",
         "note": "Phone only, fixed to the bottom: Home, Transactions, Accounts and More, which opens the full menu. The active tab's icon sits in a light teal pill. Pages join the bar when they ship (Bills, Assets)."
       },
+      "topBar": {
+        "title": "Top bar",
+        "note": "Desktop only, sticky under the window edge: where you are as a breadcrumb (Accounts › BCA). An account page names itself with <TopBarTitle>. The bell (R2) and the command palette button (R4.8) join on the right."
+      },
       "tabs": {
         "title": "Tabs",
         "note": "Underlined tabs: a teal line under the active tab on a bottom border, never boxed. They narrow a form or a view; the transaction form modes use them."
@@ -811,6 +828,7 @@
         "listRows": "List rows in one container",
         "empty": "Empty",
         "loading": "Loading (Skeleton)",
+        "listLoading": "Loading inside a list: skeleton rows in its own shape (ListSkeleton)",
         "pageLoading": "Page loading: the page's own layout (TransactionsSkeleton)",
         "error": "Error",
         "notFound": "Not found",
@@ -902,7 +920,8 @@
       "scrollbar": "scrollbar",
       "scrollLine": "Line {n}",
       "someSelected": "Some picked",
-      "tabBarSample": "Tab bar sample"
+      "tabBarSample": "Tab bar sample",
+      "topBarSample": "Sample top bar"
     }
   }
 }

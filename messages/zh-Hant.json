@@ -100,6 +100,7 @@
       "designSystem": "設計系統"
     },
     "toggleSidebar": "顯示或隱藏選單",
+    "topBar": "目前位置",
     "tabs": {
       "label": "主選單",
       "home": "首頁",
@@ -265,6 +266,18 @@
       "logsHint": "最新 100 筆。使用者只看到「發生了一些問題」。",
       "logsEmpty": "沒有記錄的伺服器錯誤。",
       "clearLogs": "清除日誌",
+      "testMail": {
+        "title": "測試郵件",
+        "hint": "透過 設定 → 郵件寄件者 中的 Gmail 寄件者寄出一封簡短郵件。請查看收件匣與垃圾郵件資料夾。",
+        "to": "寄送至",
+        "send": "寄送測試郵件",
+        "sending": "正在寄送…",
+        "sent": "已寄送至 {to}。可能需要一分鐘才會送達。",
+        "invalid": "請輸入電子郵件地址。",
+        "failed": "未寄出：{reason}",
+        "subject": "Prime 測試郵件",
+        "body": "{name}，您好：\n\n這封 Prime 測試郵件寄送於 {time}。郵件功能正常。\n\nPrime"
+      },
       "logColumns": {
         "time": "時間",
         "context": "位置",

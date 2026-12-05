@@ -1,9 +1,8 @@
-import Link from "next/link";
-import { ArrowLeftIcon, WalletIcon } from "lucide-react";
+import { WalletIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { TopBarTitle } from "@/components/top-bar";
 import { Money } from "@/components/money";
 import { EmptyState } from "@/components/states";
-import { localizePath } from "@/lib/i18n/config";
 import { formatMoney } from "@/lib/money";
 import { TransactionsBoard } from "@/features/transactions";
 import { AddAccountButton, EditAccountButton } from "./account-buttons";
@@ -45,17 +44,13 @@ export function AccountsDesktop({ data }: { data: AccountsData }) {
 }
 
 export function AccountDetailDesktop({ data }: { data: AccountData }) {
-  const { messages, locale, format, today, debug, account } = data;
+  const { messages, format, today, debug, account } = data;
   const t = messages.accounts;
   const remaining = remainingLine(account, t, format);
   return (
     <div data-ux="desktop" className="flex flex-col gap-6 p-6">
-      <Link
-        href={localizePath(locale, "/accounts")}
-        className="flex items-center gap-1.5 self-start rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <ArrowLeftIcon className="size-4" /> {t.back}
-      </Link>
+      {/* the top bar shows Accounts › this account and links back */}
+      <TopBarTitle title={account.name} />
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">

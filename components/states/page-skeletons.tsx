@@ -203,6 +203,16 @@ function TransactionsBody() {
   );
 }
 
+/** Skeleton rows inside a list that is loading (F17): the phone list or the desktop table. */
+export function ListSkeleton({ table = false, count = 8 }: { table?: boolean; count?: number }) {
+  const { messages } = useStates();
+  return (
+    <div role="status" aria-label={messages.loading}>
+      {table ? <TableRows count={count} /> : <ListRows count={count} framed={false} />}
+    </div>
+  );
+}
+
 /** The transaction table: its header row, then rows in the same columns. */
 function TableRows({ count }: { count: number }) {
   return (

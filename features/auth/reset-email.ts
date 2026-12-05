@@ -2,7 +2,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { sendEmail } from "@/lib/email";
 import { defaultLocale, hasLocale, localizePath } from "@/lib/i18n/config";
-import { getMessages } from "@/lib/i18n/dictionaries";
+import { messagesFor } from "@/lib/i18n/dictionaries";
 import { createResetToken, listManagerEmails, RESET_MINUTES } from "@/features/users";
 
 // The emails of F7. Plain helpers, not server actions: a browser must never be able to call them
@@ -18,7 +18,8 @@ async function origin(): Promise<string> {
 
 /** A new reset link by email; used by "Forgot password?" and by the Admin's "Send reset email". */
 export async function sendResetLink(user: { id: string; displayName: string; locale: string; email: string }): Promise<boolean> {
-  const [{ auth }, token] = await Promise.all([getMessages(), createResetToken(user.id)]);
+  // in the user's own language: this runs inside server actions, which have no locale segment
+  const [{ auth }, token] = await Promise.all([messagesFor(user.locale), createResetToken(user.id)]);
   const locale = hasLocale(user.locale) ? user.locale : defaultLocale;
   const link = `${await origin()}${localizePath(locale, "/reset-password")}?token=${token}`;
   return sendEmail({
@@ -35,17 +36,19 @@ export async function sendResetLink(user: { id: string; displayName: string; loc
 
 /** Tells every Admin and Developer with an email that a locked login asked to be unlocked (F6, Q79). */
 export async function emailUnlockRequest(username: string): Promise<void> {
-  const [{ auth }, managers] = await Promise.all([getMessages(), listManagerEmails()]);
-  const link = `${await origin()}/settings/members`;
+  const [managers, base] = await Promise.all([listManagerEmails(), origin()]);
   await Promise.all(
-    managers.map((manager) =>
-      sendEmail({
+    managers.map(async (manager) => {
+      // each manager reads it in their own language
+      const { auth } = await messagesFor(manager.locale);
+      const link = `${base}${localizePath(hasLocale(manager.locale) ? manager.locale : defaultLocale, "/settings/members")}`;
+      return sendEmail({
         to: manager.email,
         userId: manager.id,
         kind: "UNLOCK",
         subject: auth.unlock.email.subject.replace("{username}", username),
         text: auth.unlock.email.body.replace("{username}", username).replace("{link}", link),
-      }),
-    ),
+      });
+    }),
   );
 }

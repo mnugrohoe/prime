@@ -38,7 +38,7 @@ The owner's screen draft is the visual reference for page layouts: [Figma Make](
 - Cards with a small header (title, period) holding a list, table or chart, in two-column grids on desktop (2:1 or 1:1).
 - The dashboard's row of small stat cards (overdue maintenance, upcoming services, budget, spent) under the one large net number (§2): equal, neutral cards with a number and a label. Status color only where the number is overdue (§3 "Status").
 - Sidebar groups Overview, Finance, Assets, Home, Reports, with Settings last. Categories and Vendors are not sidebar items; they sit inside Settings (Q96).
-- A slim desktop top bar: the page title, the command palette button and the bell (Q94). Theme and account stay in the sidebar user menu.
+- A slim desktop top bar: the page title, the command palette button and the bell (Q94). Theme and account stay in the sidebar user menu. Built (2026-12-05) as a sticky 48 px bar with where you are as a breadcrumb (Accounts › BCA, Settings › Categories; `components/top-bar`); the bell (R2) and the palette button (R4.8) join on its right when they ship. On an account's page the crumb replaces the back link. Anything else that sticks to the top sits below it with `top-(--top-bar)`.
 - The command palette (Ctrl+K), from R4: go to pages, start an "add" on its own screen, search records (Q92, Q93).
 - Lists with a leading icon, a title and a muted second line, the amount or date on the right.
 
@@ -222,7 +222,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 ## 10. Check before a screen is done
 1. One `h1` per page, and landmarks (`main`, `nav`).
 2. Colors, type, radius and spacing come from this file; no one-off values. The teal stays near one tenth of the screen.
-3. Empty, loading and error states exist for every list and form. A page loads with a skeleton in its own layout, per device (owner preference 2026-12-05, `components/states/page-skeletons.tsx`): the same header and blocks, a few skeleton rows in a list and in the transaction table. Each `page.tsx` in `app/[locale]/(app)/` wraps its screen in `<Suspense>` with its skeleton, so a client navigation shows it at once.
+3. Empty, loading and error states exist for every list and form. A page loads with a skeleton in its own layout, per device (owner preference 2026-12-05, `components/states/page-skeletons.tsx`): the same header and blocks, a few skeleton rows in a list and in the transaction table. Each `page.tsx` in `app/[locale]/(app)/` wraps its screen in `<Suspense>` with its skeleton, so a client navigation shows it at once. Inside a list (F17): a new search or filter shows skeleton rows in the list's own shape (`ListSkeleton`); a failed first load shows the error with Try again in the list's place; a failed later page or refresh keeps the rows already shown and puts the error with Try again below them. Forms keep their own pending label and error line.
 4. At 360 px wide there is no horizontal scroll, and tap targets are at least 44 px.
 5. Light and dark themes are both checked for readable contrast.
 6. Every control has a pointer cursor, hover, focus and disabled states, and a visible label.
