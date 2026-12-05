@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useDevice } from "@/components/device";
 import type { Messages } from "@/lib/i18n/messages";
 import { designGroups, type DesignSection } from "./design-system.sections";
 
@@ -10,6 +11,8 @@ import { designGroups, type DesignSection } from "./design-system.sections";
 type T = Messages["designSystem"];
 
 export function DesignSystemNav({ t }: { t: T }) {
+  // below the phone frame's sticky header; a desktop window has none
+  const phone = useDevice() === "phone";
   const [current, setCurrent] = useState<DesignSection>("colors");
 
   useEffect(() => {
@@ -44,7 +47,7 @@ export function DesignSystemNav({ t }: { t: T }) {
 
   return (
     <>
-      <nav aria-label={t.contents} className="sticky top-14 z-10 -mx-4 flex gap-2 overflow-x-auto border-b bg-background px-4 py-2 md:top-0 lg:hidden">
+      <nav aria-label={t.contents} className={`sticky ${phone ? "top-14" : "top-0"} z-10 -mx-4 flex gap-2 overflow-x-auto border-b bg-background px-4 py-2 lg:hidden`}>
         {designGroups.flatMap((group) => group.sections.map((id) => link(id, true)))}
       </nav>
       <nav aria-label={t.contents} className="sticky top-6 hidden max-h-[calc(100svh-3rem)] flex-col gap-4 overflow-y-auto lg:flex">

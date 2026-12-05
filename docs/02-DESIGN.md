@@ -70,7 +70,9 @@ Source: https://www.drivvo.com/en/ (read 2026-11-30). Positioning: "Know what yo
 Sketches show structure only. Colors and spacing come from the current theme. The desktop layout of each screen follows the owner's Figma draft in `design/figma-draft/`; which draft page shapes which screen, and what is not taken from it, is in the root [`DESIGN.md`](../DESIGN.md) §0.
 
 ### 3.1 Navigation
-Phone: bottom tab bar with up to 5 tabs. Desktop: the current sidebar. There is no global quick-add button (Q I2). Adding happens inside the related screen.
+Phone and desktop are separate layouts that the server picks by device, not by window width (owner, 2026-12-05; [`DESIGN.md`](../DESIGN.md) §5). Phones and tablets get the phone layout; a narrow desktop window keeps the desktop one. Settings → Profile → "Layout on this device" can pin Phone or Computer (for an iPad, which reports itself as a Mac).
+
+Phone: bottom tab bar with up to 5 tabs, forms and filters as bottom sheets. Desktop: the current sidebar, forms as side sheets. There is no global quick-add button (Q I2). Adding happens inside the related screen.
 
 ```
  [ Home ] [ Transactions ] [ Bills ] [ Assets ] [ More ]     (target)
@@ -156,6 +158,19 @@ Quick access: Transactions | Accounts | Bills | Reports
 R2 adds a "Today" block above the accounts (bills due, digest items, from the reminder rows). Budget, wealth and forecast blocks arrive with R4. Each transaction row also shows who recorded it (the Person).
 
 ### 3.6 Transactions list (R1)
+Phone (`transaction-list.phone.tsx`, 2026-12-05):
+```
+Transactions
+[ search description ........ ] [≡ 2] [+]     Filters (with the count set) opens a bottom sheet
+Today                                          Group by, Month, Account, Category, Person, amounts
+(H)  Groceries                   -45.000  ⋮    [Clear filters]          [Show entries]
+     Indomaret · Cash Suami
+(⇄)  Transfer >                 -100.000  ⋮    a tap opens a transfer or split to show its legs
+     Tarik tunai · Mandiri → Cash Suami
+```
+- A tap on a row opens the form from the bottom; ⋮ has Duplicate (plain rows) and Delete. No checkboxes on the phone; deleting several is a desktop task.
+
+Desktop (`transaction-list.desktop.tsx`):
 ```
 Transactions         [filters] [density]  [ + Add ]
 [ search description ...........]
@@ -170,7 +185,7 @@ Today
              Tarik tunai · Mandiri → Cash Suami
 ---------------------------------------------------------------
 ```
-- Column order (owner, 2026-12-05): checkbox, person avatar, category, description, account, amount, ⋯ menu. Below desktop width the description and account join the category cell on a second line; from desktop width they have their own columns and the person's name shows beside the avatar.
+- Column order (owner, 2026-12-05): checkbox, person avatar, category, description, account, amount, ⋯ menu. In a narrow desktop window the description and account join the category cell on a second line; from desktop width they have their own columns and the person's name shows beside the avatar.
 - Group by Date (default), Person or Account with a joined toggle group; the grouped field becomes the header rows and leaves the columns, and the Date column comes first when the grouping is not by date. Remembered on the device.
 - Opens on all time (owner, 2026-12-05), newest first, 50 rows a page with "Load more". The month filter narrows it; an account page uses the same default.
 - Rows with the same `group_id` collapse into one line that expands.

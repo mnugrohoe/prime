@@ -37,7 +37,7 @@ export default function AppSidebarHeader({
       >
         <Image src="/img/prime-logo.avif" alt={app.name} width={29} height={32} />
       </Link>
-      <SidebarTrigger label={toggleLabel} className="max-md:size-11" />
+      <SidebarTrigger label={toggleLabel} className="in-data-[mobile=true]:size-11" />
     </div>
   );
 }

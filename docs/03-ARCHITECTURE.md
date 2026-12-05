@@ -76,9 +76,11 @@ features/transactions/
   transaction.rules.ts       pure rules: sign from type, IDR value, rate override
   transaction.queries.ts     reads (server only)
   transaction.actions.ts     writes ("use server")
-  transactions-screen.tsx    what page.tsx renders
+  transactions-screen.tsx    what page.tsx renders: prefetches, then picks the list for the device
   transaction-form.tsx       client
-  transaction-list.tsx       client, TanStack Table
+  use-transaction-list.ts    client hook: filter, pages, grouping, delete (both lists)
+  transaction-list.phone.tsx client, rows and a bottom filter sheet
+  transaction-list.desktop.tsx client, TanStack Table
 ```
 
 ---
@@ -155,6 +157,7 @@ Done:
 - **Jobs (Q35).** Two daily schedules on Vercel Hobby: midnight WIB (17:00 UTC) for the mirror, exchange rates and reminder rows, and 12:00 WIB (05:00 UTC) for the digest. Each job is safe to run twice, protected by a secret, and records its run in `job_runs`. See [13 INTEGRATIONS](13-INTEGRATIONS.md).
 - **Errors.** Validation errors are shown next to the field. Storage or network errors show a short message and are logged. Never show raw errors to the user.
 - **Toasts.** One toast system (see [2 DESIGN](02-DESIGN.md)).
+- **Phone and desktop (owner, 2026-12-05).** The server picks the UX by device, not by width: `lib/device.ts` reads the pinned cookie `prime_device`, then `Sec-CH-UA-Mobile`, then the user agent; tablets count as phones. `components/app-shell.tsx` reads it behind a Suspense boundary (no I/O, so the frame streams at once), renders the phone frame (header, tab bar, sidebar sheet) or the desktop frame (sidebar), forces the sidebar's `isMobile`, and provides `useDevice()` to client parts. Screens call `getDevice()` and render `*.phone.tsx` or `*.desktop.tsx`, so a client module for the other device is never sent. See DESIGN.md §5.
 
 ---
 

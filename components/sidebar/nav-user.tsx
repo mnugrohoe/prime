@@ -109,7 +109,7 @@ export function NavUser({
             <DropdownMenuGroup>
               <DropdownMenuItem
                 render={<Link href={localizePath(locale, "/settings")} />}
-                className="max-md:min-h-11"
+                className={isMobile ? "min-h-11" : undefined}
               >
                 <Settings2Icon /> {messages.settings}
               </DropdownMenuItem>
@@ -118,7 +118,7 @@ export function NavUser({
                 onCheckedChange={(checked) =>
                   setTheme(checked ? "dark" : "light")
                 }
-                className="max-md:min-h-11"
+                className={isMobile ? "min-h-11" : undefined}
                 hideIndicator
               >
                 {isDark ? (
@@ -138,7 +138,7 @@ export function NavUser({
             <DropdownMenuGroup>
               <DropdownMenuItem
                 variant="destructive"
-                className="max-md:min-h-11"
+                className={isMobile ? "min-h-11" : undefined}
                 onClick={() => logoutForm.current?.requestSubmit()}
               >
                 <LogOutIcon /> {messages.logOut}
