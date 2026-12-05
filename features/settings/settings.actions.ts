@@ -2,8 +2,10 @@
 
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { localizePath } from "@/lib/i18n/config";
+import { DEVICE_COOKIE, isDevice } from "@/lib/device-detect";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { writeAppSettings, sheetsSettingSchema, type SheetsSetting } from "@/lib/app-settings";
 import { sheetsClient } from "@/lib/db";
@@ -199,4 +201,15 @@ export async function clearServerLogs(): Promise<SettingsState> {
   } catch (error) {
     return storageFailed("settings.clearServerLogs", error);
   }
+}
+
+/** Which UX this device gets: "auto" lets lib/device.ts decide, else the choice is kept a year. */
+export async function saveDevicePreference(choice: string): Promise<SettingsState> {
+  await requireSession();
+  const jar = await cookies();
+  if (isDevice(choice))
+    jar.set(DEVICE_COOKIE, choice, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production" });
+  else jar.delete(DEVICE_COOKIE);
+  revalidatePath("/", "layout");
+  return ok(null);
 }

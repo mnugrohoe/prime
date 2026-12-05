@@ -29,6 +29,8 @@ import { EmailSenderForm } from "./email-sender-form";
 import { jobs, latestJobRuns } from "./job-run.model";
 import { ProfileForm } from "./profile-form";
 import { InstallGuideButton } from "./install-guide";
+import { DeviceChoice } from "./device-choice";
+import { getDevicePreference } from "@/lib/device";
 import { SecurityForm } from "./security-form";
 import { SheetsForm } from "./sheets-form";
 
@@ -128,6 +130,13 @@ async function SectionBody({
             </h2>
             <p className="text-sm text-muted-foreground">{t.install.description}</p>
             <InstallGuideButton t={t.install} />
+          </section>
+          <section aria-labelledby="device-layout" className="flex flex-col gap-2 border-t pt-6">
+            <h2 id="device-layout" className="text-sm font-medium">
+              {t.device.title}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t.device.description}</p>
+            <DeviceChoice value={await getDevicePreference()} t={t.device} />
           </section>
         </>
       ) : (

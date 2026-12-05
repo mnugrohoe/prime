@@ -27,7 +27,7 @@ export async function DebugBar({ t }: { t: Messages["settings"]["developer"]["ba
     [t.rendered, new Date().toISOString()],
   ];
   return (
-    <details className="fixed right-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 md:bottom-2 max-w-[calc(100vw-1rem)] rounded-xl border bg-popover text-xs text-popover-foreground shadow-md">
+    <details className="fixed right-2 bottom-[max(0.5rem,var(--bottom-bar))] z-40 max-w-[calc(100vw-1rem)] rounded-xl border bg-popover text-xs text-popover-foreground shadow-md">
       <summary className="flex min-h-9 cursor-pointer items-center gap-1.5 px-3 font-medium">
         <BugIcon className="size-4" /> {t.label}
       </summary>

@@ -54,6 +54,15 @@
 }
 
 /* Teal Ocean palette (DESIGN.md): #062c30 #0b6b6e #0fa3a8 #2ed4c7 #82ece4 #d9faf6 */
+/* Room above the phone's tab bar for toasts and the debug bar. The server renders the bar on phones
+   only (lib/device.ts, DESIGN.md §5), so its presence decides, not the window width. */
+:root {
+  --bottom-bar: 0px;
+}
+:root:has([data-tab-bar]) {
+  --bottom-bar: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
 :root {
   --background: oklch(0.985 0.004 196);
   --foreground: oklch(0.220 0.020 210);

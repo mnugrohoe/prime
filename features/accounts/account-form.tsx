@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { FormSheetContent } from "@/components/device";
+import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
@@ -50,7 +51,7 @@ export function AccountSheet({
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+      <FormSheetContent className="sm:max-w-md">
         {open && (
           <AccountForm
             key={account?.appId ?? "new"}
@@ -62,7 +63,7 @@ export function AccountSheet({
             onDone={() => onOpenChange(false)}
           />
         )}
-      </SheetContent>
+      </FormSheetContent>
     </Sheet>
   );
 }

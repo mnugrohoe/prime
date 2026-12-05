@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { FormSheetContent } from "@/components/device";
+import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import { ChoiceSelect } from "@/components/choice-select";
@@ -89,7 +90,7 @@ export function MembersPanel({ members, selfId, text }: { members: MemberView[];
       )}
 
       <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+        <FormSheetContent className="sm:max-w-md">
           {editing !== null && (
             <MemberForm
               key={editing === "new" ? "new" : editing.id}
@@ -99,7 +100,7 @@ export function MembersPanel({ members, selfId, text }: { members: MemberView[];
               onDone={() => setEditing(null)}
             />
           )}
-        </SheetContent>
+        </FormSheetContent>
       </Sheet>
     </div>
   );

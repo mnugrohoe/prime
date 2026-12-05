@@ -269,6 +269,14 @@
       "iosStep1": "Ketuk Bagikan di bagian bawah Safari.",
       "iosStep2": "Ketuk Tambah ke Layar Utama, lalu Tambah.",
       "androidMenu": "Buka menu browser lalu ketuk Instal aplikasi atau Tambahkan ke layar utama."
+    },
+    "device": {
+      "title": "Tata letak di perangkat ini",
+      "description": "Otomatis memberi ponsel dan tablet tata letak ponsel, dengan bilah tab dan lembar bawah, dan komputer tata letak desktop. Pilih salah satu untuk menetapkannya di perangkat ini.",
+      "auto": "Otomatis",
+      "phone": "Ponsel",
+      "desktop": "Komputer",
+      "saved": "Tata letak diubah"
     }
   },
   "designDraft": {
