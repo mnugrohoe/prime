@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
+import { cn } from "cn";
 import {
   createColumnHelper,
   createExpandedRowModel,
@@ -65,12 +66,15 @@ export function TransactionListDesktop({
   initialFilter,
   lockedAccountAppId,
   text,
+  fill = false,
 }: {
   lookups: Lookups;
   initialFilter: ListFilter;
   /** On an account's page: the list shows that account only and its filter is hidden. */
   lockedAccountAppId?: string;
   text: TransactionsText;
+  /** Fill the page's height: the toolbar stays, only the table scrolls (the Transactions page). */
+  fill?: boolean;
 }) {
   const { t, people } = text;
   const list = useTransactionList({ lookups, initialFilter, lockedAccountAppId, text });
@@ -278,7 +282,7 @@ export function TransactionListDesktop({
   const tableRows = table.getRowModel().rows;
 
   return (
-    <div data-ux="desktop" className="flex flex-col gap-4">
+    <div data-ux="desktop" className={cn("flex flex-col gap-4", fill && "min-h-0 flex-1 *:shrink-0")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full sm:max-w-xs">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -377,9 +381,16 @@ export function TransactionListDesktop({
       ) : tableRows.length === 0 ? (
         <ListEmpty list={list} text={text} />
       ) : (
-        <div className="rounded-xl border">
+        // fill: the card is the one scroll area (both ways), so the table's own sideways scroller is turned
+        // off and the column headings stick to the card's top
+        <div
+          className={cn(
+            "rounded-xl border",
+            fill && "min-h-0 flex-1 shrink! overflow-auto overscroll-contain [&_[data-slot=table-container]]:overflow-visible",
+          )}
+        >
           <Table>
-            <TableHeader>
+            <TableHeader className={cn(fill && "sticky top-0 z-10 bg-background shadow-[inset_0_-1px_0_var(--border)]")}>
               {table.getHeaderGroups().map((group) => (
                 <TableRow key={group.id} className="hover:bg-transparent">
                   {group.headers.map((header) => (
@@ -418,10 +429,16 @@ export function TransactionListDesktop({
               })}
             </TableBody>
           </Table>
+          {/* fill: Load more sits at the end of the scroll, under the last row */}
+          {fill && (
+            <div className="flex justify-center p-3 empty:hidden">
+              <LoadMore list={list} text={text} />
+            </div>
+          )}
         </div>
       )}
 
-      <LoadMore list={list} text={text} />
+      {!(fill && tableRows.length > 0 && !listBlocked(list)) && <LoadMore list={list} text={text} />}
       <DeleteConfirm list={list} text={text} />
       <TransactionSheet
         target={list.target}

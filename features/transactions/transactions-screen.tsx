@@ -32,7 +32,16 @@ export function transactionsText(messages: Messages): TransactionsText {
 }
 
 /** The list with its first page prefetched; also used on an account's page. */
-export async function TransactionsBoard({ filter, lockedAccountAppId }: { filter?: Partial<ListFilter>; lockedAccountAppId?: string }) {
+export async function TransactionsBoard({
+  filter,
+  lockedAccountAppId,
+  fill = false,
+}: {
+  filter?: Partial<ListFilter>;
+  lockedAccountAppId?: string;
+  /** Desktop: fill the page's height so only the table scrolls. */
+  fill?: boolean;
+}) {
   const [user, messages, device] = await Promise.all([requireSession(), getMessages(), getDevice()]);
   const lookups = await loadLookups(user);
   // all time by default (owner, 2026-12-05): newest first, 50 rows a page with "Load more"
@@ -43,15 +52,10 @@ export async function TransactionsBoard({ filter, lockedAccountAppId }: { filter
     queryFn: ({ pageParam }) => listTransactions(toQueryFilter(initialFilter), pageParam),
     ...pageParams(),
   });
-  const List = device === "phone" ? TransactionListPhone : TransactionListDesktop;
+  const props = { lookups, initialFilter, lockedAccountAppId, text: transactionsText(messages) };
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <List
-        lookups={lookups}
-        initialFilter={initialFilter}
-        lockedAccountAppId={lockedAccountAppId}
-        text={transactionsText(messages)}
-      />
+      {device === "phone" ? <TransactionListPhone {...props} /> : <TransactionListDesktop {...props} fill={fill} />}
     </HydrationBoundary>
   );
 }
@@ -65,10 +69,12 @@ export async function TransactionsScreen() {
       <TransactionsBoard />
     </div>
   ) : (
-    // the toolbar belongs to the list, so the title sits close to it (gap-4, not the section gap)
-    <div className="flex flex-col gap-4 px-6 pt-4 pb-8">
-      <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
-      <TransactionsBoard />
+    // the toolbar belongs to the list, so the title sits close to it (gap-4, not the section gap).
+    // The page is exactly the window under the top bar: the title and toolbar stay, the table card takes
+    // the rest (flex-1 min-h-0) and scrolls on its own (owner 2026-12-05).
+    <div className="flex h-[calc(100svh-var(--top-bar))] flex-col gap-4 px-6 pt-4 pb-6">
+      <h1 className="shrink-0 font-heading text-xl font-semibold">{t.title}</h1>
+      <TransactionsBoard fill />
     </div>
   );
 }
