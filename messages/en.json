@@ -255,6 +255,16 @@
     "members": {
       "title": "Members",
       "description": "Who can sign in to Prime, with their role and default person."
+    },
+    "install": {
+      "title": "Install Prime on your phone",
+      "description": "Prime opens from your home screen like an app, full screen and without the browser bar.",
+      "install": "Install",
+      "notNow": "Not now",
+      "open": "Install Prime",
+      "iosStep1": "Tap Share at the bottom of Safari.",
+      "iosStep2": "Tap Add to Home Screen, then Add.",
+      "androidMenu": "Open the browser menu and tap Install app or Add to Home screen."
     }
   },
   "designDraft": {
@@ -281,7 +291,8 @@
     "retry": "Try again",
     "notFoundTitle": "Page not found",
     "notFoundBody": "This page does not exist or was removed.",
-    "home": "Go to the dashboard"
+    "home": "Go to the dashboard",
+    "offline": "You are offline. Pages you opened still show; saving works again once you are back online."
   },
   "notFound": {
     "title": "Page not found",

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import "../globals.css";
 import { cn } from "@/lib/utils";
@@ -30,8 +30,23 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: app.name, template: `%s · ${app.name}` },
     description: app.description,
+    // F11: PNG icons made by `pnpm make-icons`; the manifest is app/manifest.ts
+    icons: {
+      icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    },
+    appleWebApp: { capable: true, title: app.name, statusBarStyle: "default" },
   };
 }
+
+// `viewport-fit=cover` lets the tab bar reach the home indicator (env(safe-area-inset-bottom)).
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8fbfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#111b1d" },
+  ],
+};
 
 // Root layout: providers only. The authenticated shell is (app)/layout.tsx.
 export default async function RootLayout({

@@ -28,6 +28,7 @@ import { DeveloperPanel } from "./developer-panel";
 import { EmailSenderForm } from "./email-sender-form";
 import { jobs, latestJobRuns } from "./job-run.model";
 import { ProfileForm } from "./profile-form";
+import { InstallGuideButton } from "./install-guide";
 import { SecurityForm } from "./security-form";
 import { SheetsForm } from "./sheets-form";
 
@@ -119,7 +120,16 @@ async function SectionBody({
       const own = await findUserSettings(user.id);
       if (!own) throw new Error("signed-in user has no row");
       return section === "profile" ? (
-        <ProfileForm values={own} timeZones={Intl.supportedValuesOf("timeZone")} t={t} errors={errors} />
+        <>
+          <ProfileForm values={own} timeZones={Intl.supportedValuesOf("timeZone")} t={t} errors={errors} />
+          <section aria-labelledby="install-app" className="flex flex-col gap-2 border-t pt-6">
+            <h2 id="install-app" className="text-sm font-medium">
+              {t.install.title}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t.install.description}</p>
+            <InstallGuideButton t={t.install} />
+          </section>
+        </>
       ) : (
         <AlertsForm values={own} t={t} errors={errors} />
       );

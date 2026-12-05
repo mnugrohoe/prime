@@ -5,11 +5,13 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar, type SidebarUser } from "@/components/sidebar";
 import { StatesProvider } from "@/components/states";
 import { TabBar } from "@/components/tabbar";
+import { OfflineBanner } from "@/components/offline-banner";
 import { DebugBar } from "@/components/debug-bar";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { localizePath } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { HOME_PATH, logout, requireSession } from "@/features/auth";
+import { InstallGuideOnce } from "@/features/settings";
 
 // The session is read behind Suspense (Cache Components) so the shell renders at once;
 // requireSession() also ends raised-version and locked sessions (Q78).
@@ -47,12 +49,14 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
         </header>
         {/* room for the tab bar and the phone's home indicator */}
+        <OfflineBanner text={messages.states.offline} />
         <main className="mx-auto w-full max-w-300 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
           <StatesProvider messages={messages.states} homeHref={homeHref}>
             {children}
           </StatesProvider>
         </main>
       </div>
+      <InstallGuideOnce t={messages.settings.install} />
       <TabBar
         locale={locale}
         text={{

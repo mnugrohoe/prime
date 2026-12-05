@@ -162,7 +162,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
   - The horizontal logo (`public/img/prime-logo-horizontal.avif`, mark and wordmark) goes in the open sidebar and on the login page. It is a link to the dashboard, and its `alt` is the only "Prime" a screen reader hears there.
   - The mark alone (`public/img/prime-logo.avif`) goes in the phone header and in the sidebar collapsed to icons. (DS26)
   - The slate wordmark is a raster logo and stays as it is in dark mode (about 3:1 on the dark sidebar); logotypes are outside the WCAG text rule.
-- **App icon:** the white mark on a teal (`#0b6b6e`) background, as PNG (F11). (DS27)
+- **App icon:** the white mark on a teal (`#0b6b6e`) background, as PNG (F11). (DS27) Made by `pnpm make-icons` into `public/icons/`: 192 and 512 px with the mark at 68 %, a maskable 512 px with it at 50 % (inside Android's safe zone), the 180 px Apple touch icon and a 32 px favicon.
 - **Icons:** Lucide only, `size-4` inside controls. Why Lucide: its even 2 px line matches the plain, calm voice and sits quietly next to Inter at 14 px; one set means one visual weight across the app; it has the household and money glyphs Prime needs (wallet, receipt, car, wrench, calendar); and it ships with shadcn. Each icon must still name the thing it sits next to, never decorate.
   - An icon sits next to a text label. An icon-only button needs an accessible name and a tooltip.
   - Each category has one Lucide icon, picked from a fixed set in the category form. (DS29)
