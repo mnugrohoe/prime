@@ -54,6 +54,27 @@ const updatedAt = { type: "date", auto: "update" } as const;
 
 export type PrimeSchema<S extends Schema> = S & { updated_at: typeof updatedAt };
 
+/**
+ * Every model the app defines, with what it needs to be rebuilt against any spreadsheet: the sheet
+ * scripts (F15, `pnpm sheets:check` and `pnpm sheets:setup`) read it. Filled as model files load.
+ */
+export interface ModelSpec {
+  name: string;
+  schema: Schema;
+  options: ModelOptions;
+  /** The date field a year-split model is routed by. */
+  partitionBy?: string;
+}
+export const modelRegistry: ModelSpec[] = [];
+
+/** One model of the registry on the given client; `write` lets it create Tables and add columns. */
+export function buildFromSpec(client: GSheetDB, spec: ModelSpec, write: boolean): Model | ShardedModel {
+  const options = { ...modelDefaults, ...spec.options, create: write, migrate: write };
+  return spec.partitionBy
+    ? client.model(spec.name, spec.schema, { ...options, partitionBy: spec.partitionBy })
+    : client.model(spec.name, spec.schema, options);
+}
+
 /** Builds a model once per Sheets client, so a changed setting gets fresh models. */
 function memo<M>(build: (client: GSheetDB) => M): () => Promise<M> {
   let built: { client: GSheetDB; model: M } | undefined;
@@ -70,6 +91,7 @@ export function defineModel<const S extends Schema>(
   schema: S,
   options: ModelOptions = {},
 ): () => Promise<Model<PrimeSchema<S>>> {
+  modelRegistry.push({ name, schema: { ...schema, updated_at: updatedAt }, options });
   return memo((client) =>
     client.model(name, { ...schema, updated_at: updatedAt } as PrimeSchema<S>, {
       ...modelDefaults,
@@ -88,6 +110,7 @@ export function defineShardedModel<const S extends Schema>(
   partitionBy: keyof S & string,
   options: Omit<PartitionedModelOptions, "partitionBy"> = {},
 ): () => Promise<ShardedModel<PrimeSchema<S>>> {
+  modelRegistry.push({ name, schema: { ...schema, updated_at: updatedAt }, options, partitionBy });
   return memo((client) =>
     client.model(name, { ...schema, updated_at: updatedAt } as PrimeSchema<S>, {
       ...modelDefaults,
