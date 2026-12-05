@@ -26,7 +26,7 @@ import {
 } from "./transaction.actions";
 import type { Transaction } from "./transaction.rules";
 import type { Lookups } from "./transaction.view";
-import type { TransactionsText } from "./transaction-list";
+import type { TransactionsText } from "./transaction-list-parts";
 
 // The transaction form in a sheet (R1.6, R1.7, docs/02-DESIGN.md §3.7). The type comes from the category;
 // the tabs only narrow which categories are offered. Transfer writes two legs, Split several lines,

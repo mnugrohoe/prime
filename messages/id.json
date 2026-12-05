@@ -509,7 +509,9 @@
       "maxAmount": "Sampai nominal",
       "anyAccount": "Semua rekening",
       "anyCategory": "Semua kategori",
-      "anyPerson": "Siapa saja"
+      "anyPerson": "Siapa saja",
+      "open": "Filter",
+      "done": "Tampilkan transaksi"
     },
     "density": {
       "label": "Kerapatan baris",

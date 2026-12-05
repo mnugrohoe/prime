@@ -1,0 +1,286 @@
+"use client";
+
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "@/components/ui/toast";
+import { persons } from "@/lib/domain";
+import { deleteTransactions, fetchTransactions } from "./transaction.actions";
+import {
+  dayLabel,
+  emptyFilter,
+  pageParams,
+  toListRows,
+  toQueryFilter,
+  transactionsKey,
+  type ListFilter,
+  type ListRow,
+  type Lookups,
+} from "./transaction.view";
+import type { FormTarget } from "./transaction-form";
+import type { TransactionsText } from "./transaction-list-parts";
+
+// What the transactions list does, whatever it looks like (DESIGN.md §5): the filter, the pages from
+// TanStack Query (prefetched by the screen), grouping, the form target, deleting and the highlight
+// after a save. The phone list and the desktop table draw it.
+
+/** What the header rows group by; the grouped field leaves the columns (owner, 2026-12-05). */
+export type GroupBy = "date" | "person" | "account";
+export const groupByValues = ["date", "person", "account"] as const;
+const GROUP_KEY = "prime.transactions.groupBy";
+
+/** A row to delete, with the number of rows in its transfer or split (1 for a plain row). */
+export interface DeletePick {
+  row: ListRow;
+  legCount: number;
+}
+
+export function useTransactionList({
+  lookups,
+  initialFilter,
+  lockedAccountAppId,
+  text,
+}: {
+  lookups: Lookups;
+  initialFilter: ListFilter;
+  lockedAccountAppId?: string;
+  text: TransactionsText;
+}) {
+  const { t, people } = text;
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [filter, setFilter] = useState(initialFilter);
+  const [search, setSearch] = useState(initialFilter.text);
+  const [groupBy, setGroupByState] = useState<GroupBy>("date");
+  const [target, setTarget] = useState<FormTarget | null>(null);
+  const [highlight, setHighlight] = useState<string[]>([]);
+  /** Ids of the top-level rows picked with the checkboxes. */
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [toDelete, setToDelete] = useState<{ items: { appId: string; date: Date }[]; message: string } | null>(null);
+  const [deleting, startDeleting] = useTransition();
+
+  useEffect(() => {
+    const group = localStorage.getItem(GROUP_KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
+    if (group === "date" || group === "person" || group === "account") setGroupByState(group);
+  }, []);
+
+  function setGroupBy(next: GroupBy) {
+    setGroupByState(next);
+    localStorage.setItem(GROUP_KEY, next);
+  }
+
+  // the search waits for a pause in typing
+  useEffect(() => {
+    const timer = setTimeout(() => setFilter((f) => (f.text === search ? f : { ...f, text: search })), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    if (highlight.length === 0) return;
+    const timer = setTimeout(() => setHighlight([]), 1200);
+    return () => clearTimeout(timer);
+  }, [highlight]);
+
+  const query = useInfiniteQuery({
+    queryKey: transactionsKey(filter),
+    queryFn: async ({ pageParam }) => {
+      const result = await fetchTransactions(toQueryFilter(filter), pageParam);
+      if (!result.ok) throw new Error(result.error.code);
+      return result.data;
+    },
+    ...pageParams(),
+  });
+
+  const typeOf = useMemo(() => {
+    const map = new Map(lookups.categories.map((c) => [c.appId, c.type]));
+    return (id: string) => map.get(id);
+  }, [lookups.categories]);
+  const categoryName = useMemo(() => new Map(lookups.categories.map((c) => [c.appId, c.name])), [lookups.categories]);
+  const accountById = useMemo(() => new Map(lookups.accounts.map((a) => [a.appId, a])), [lookups.accounts]);
+
+  const rows = useMemo(
+    () =>
+      toListRows(
+        query.data?.pages.flatMap((page) => page.rows) ?? [],
+        typeOf,
+        (id) => accountById.get(id)?.currency,
+      ),
+    [query.data, typeOf, accountById],
+  );
+
+  /** The account a row is filed under: a transfer goes under the account the money left. */
+  function accountOfRow(row: ListRow): string {
+    if (row.kind === "group" && row.tone === "transfer") {
+      const out = row.legs.find((leg) => typeOf(leg.categoryAppId) === "TRANSFER_OUT") ?? row.legs[0];
+      return out.accountAppId;
+    }
+    return row.entry.accountAppId;
+  }
+
+  function groupKeyOf(row: ListRow): string {
+    if (groupBy === "person") return row.entry.person;
+    if (groupBy === "account") return accountOfRow(row);
+    return String(row.date.getTime());
+  }
+
+  function groupLabelOf(row: ListRow): string {
+    if (groupBy === "person") return people[row.entry.person];
+    if (groupBy === "account") {
+      const account = accountById.get(accountOfRow(row));
+      return account ? `${account.name} · ${account.currency}` : "?";
+    }
+    return dayLabel(row.date, lookups.today, t);
+  }
+
+  // rows stay newest first inside each group; the sort is stable
+  const groupedRows = useMemo(() => {
+    if (groupBy === "date") return rows;
+    const rank = (row: ListRow): string =>
+      groupBy === "person"
+        ? String(persons.indexOf(row.entry.person)).padStart(2, "0")
+        : (accountById.get(accountOfRow(row))?.name ?? "~").toLowerCase();
+    return [...rows].sort((a, b) => rank(a).localeCompare(rank(b)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- accountOfRow reads typeOf and accountById, listed here
+  }, [rows, groupBy, accountById, typeOf]);
+
+  /** The group header to draw before each top-level row that starts a group. */
+  const headerBefore = new Map<string, string>();
+  {
+    let last: string | null = null;
+    for (const row of groupedRows) {
+      const key = groupKeyOf(row);
+      if (key !== last) headerBefore.set(row.id, groupLabelOf(row));
+      last = key;
+    }
+  }
+
+  /** "From → To" for a transfer, else the account's name. */
+  function accountLine(row: ListRow): string {
+    if (row.kind === "group" && row.tone === "transfer") {
+      const out = row.legs.find((leg) => typeOf(leg.categoryAppId) === "TRANSFER_OUT") ?? row.legs[0];
+      const into = row.legs.find((leg) => leg !== out) ?? row.legs[1];
+      return `${accountById.get(out.accountAppId)?.name ?? "?"} → ${accountById.get(into.accountAppId)?.name ?? "?"}`;
+    }
+    return accountById.get(row.entry.accountAppId)?.name ?? "?";
+  }
+
+  /** A row's title: its category, or "Transfer" or "Split (n)" for a group. */
+  function titleOf(row: ListRow): string {
+    if (row.kind !== "group") return categoryName.get(row.entry.categoryAppId) ?? "?";
+    return row.tone === "transfer" ? t.transferOf : t.splitOf.replace("{count}", String(row.legs.length));
+  }
+
+  /** The line under the title: the description and, unless grouped by account, the account. */
+  function secondLineOf(row: ListRow): string {
+    return [row.entry.description, groupBy === "account" ? null : accountLine(row)].filter(Boolean).join(" · ");
+  }
+
+  // only rows in view count as selected, so a changed filter never deletes rows the user cannot see
+  const selectedRows = groupedRows.filter((r) => selected.has(r.id));
+  const allSelected = groupedRows.length > 0 && selectedRows.length === groupedRows.length;
+
+  function toggleSelected(id: string, on: boolean) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  /** Opens the form on a plain row or a leg; `legCount` is the size of its transfer or split. */
+  function openEntry(row: ListRow, legCount: number) {
+    setTarget({ kind: "edit", entry: row.entry, legCount });
+  }
+
+  /** Opens the confirmation for these rows; a leg or a group takes its whole transfer or split. */
+  function askDelete(picked: DeletePick[]) {
+    const items = picked.map(({ row }) => ({ appId: row.entry.appId, date: row.entry.date }));
+    let message: string;
+    if (picked.length > 1) message = t.confirmDeleteMany.replace("{count}", String(picked.length));
+    else message = picked[0]!.legCount > 1 ? t.confirmDeleteGroup.replace("{count}", String(picked[0]!.legCount)) : t.confirmDelete;
+    setToDelete({ items, message });
+  }
+
+  function saved(ids: string[]) {
+    setHighlight(ids);
+    void queryClient.invalidateQueries({ queryKey: ["transactions"] });
+    router.refresh();
+  }
+
+  function runDelete() {
+    if (!toDelete) return;
+    const { items } = toDelete;
+    startDeleting(async () => {
+      const result = await deleteTransactions(items);
+      setToDelete(null);
+      if (!result.ok) {
+        toast.add({ title: text.errors[result.error.code] ?? text.errors.STORAGE, type: "error" });
+        return;
+      }
+      const { appIds, skipped } = result.data;
+      if (appIds.length > 0)
+        toast.add({
+          title: items.length > 1 ? t.deletedMany.replace("{count}", String(items.length - skipped)) : t.deleted,
+          type: "success",
+        });
+      if (skipped > 0) toast.add({ title: t.skippedMany.replace("{count}", String(skipped)), type: "warning" });
+      setSelected(new Set());
+      saved([]);
+    });
+  }
+
+  // the period is not a narrowing filter: clearing keeps it, and an empty list under it is plain empty
+  const narrowing = [
+    filter.accountAppId !== (lockedAccountAppId ?? null),
+    filter.categoryAppId !== null,
+    filter.person !== null,
+    filter.minAmount !== null,
+    filter.maxAmount !== null,
+  ].filter(Boolean).length;
+  /** Filters set beyond the search, for the phone's Filters button. */
+  const filterCount = narrowing + (filter.month !== initialFilter.month ? 1 : 0);
+  const isFiltered = narrowing > 0 || filter.text !== "";
+
+  function clearFilters() {
+    setSearch("");
+    setFilter({ ...emptyFilter(filter.month), accountAppId: lockedAccountAppId ?? null });
+  }
+
+  return {
+    filter,
+    setFilter,
+    search,
+    setSearch,
+    groupBy,
+    setGroupBy,
+    target,
+    setTarget,
+    newEntry: () => setTarget({ kind: "new", accountAppId: lockedAccountAppId ?? null }),
+    highlight,
+    selected,
+    setSelected,
+    selectedRows,
+    allSelected,
+    toggleSelected,
+    toDelete,
+    setToDelete,
+    deleting,
+    runDelete,
+    askDelete,
+    openEntry,
+    saved,
+    query,
+    rows: groupedRows,
+    headerBefore,
+    accountLine,
+    titleOf,
+    secondLineOf,
+    filterCount,
+    isFiltered,
+    clearFilters,
+  };
+}
+
+export type TransactionListState = ReturnType<typeof useTransactionList>;

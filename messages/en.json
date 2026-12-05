@@ -540,7 +540,9 @@
       "maxAmount": "To amount",
       "anyAccount": "Any account",
       "anyCategory": "Any category",
-      "anyPerson": "Anyone"
+      "anyPerson": "Anyone",
+      "open": "Filters",
+      "done": "Show entries"
     },
     "density": {
       "label": "Row density",
@@ -843,7 +845,7 @@
       "warningMessage": "No exchange rate is stored for USD yet.",
       "errorMessage": "Something went wrong while saving.",
       "openSheet": "Open sheet",
-      "sheetNote": "Forms open here, from the right; full width on a phone.",
+      "sheetNote": "Forms open here: from the bottom on a phone or tablet, from the right on a computer.",
       "openDrawer": "Open drawer",
       "drawerNote": "A bottom drawer for quick picks on a phone.",
       "categories": {

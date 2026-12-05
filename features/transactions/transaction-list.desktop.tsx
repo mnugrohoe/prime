@@ -1,0 +1,434 @@
+"use client";
+
+import { Fragment, useEffect, useState } from "react";
+import {
+  createColumnHelper,
+  createExpandedRowModel,
+  flexRender,
+  rowExpandingFeature,
+  tableFeatures,
+  useTable,
+  type Row,
+} from "@tanstack/react-table";
+import {
+  ArrowLeftRightIcon,
+  ChevronRightIcon,
+  CopyIcon,
+  ListTreeIcon,
+  MoreHorizontalIcon,
+  PencilIcon,
+  PlusIcon,
+  Rows3Icon,
+  Rows4Icon,
+  SearchIcon,
+  SplitIcon,
+  Trash2Icon,
+} from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Money } from "@/components/money";
+import { formatDate } from "@/lib/dates";
+import { getColorByString } from "@/lib/utils/color";
+import type { ListFilter, ListRow, Lookups } from "./transaction.view";
+import { TransactionSheet } from "./transaction-form";
+import { DeleteConfirm, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
+import { ListEmpty } from "./transaction-list-empty";
+import { groupByValues, useTransactionList, type DeletePick, type GroupBy } from "./use-transaction-list";
+
+// The transactions table on a computer (R1.5, docs/02-DESIGN.md §3.6, DESIGN.md §5): filters in a row,
+// rows under group headers, transfers and splits collapsed into one line that expands, checkboxes for
+// deleting several, density, "Load more". What it does lives in use-transaction-list.ts.
+
+export type { TransactionsText };
+
+type Density = "comfortable" | "compact";
+const DENSITY_KEY = "prime.transactions.density";
+
+const features = tableFeatures({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() });
+const column = createColumnHelper<typeof features, ListRow>();
+type TableRowOf = Row<typeof features, ListRow>;
+
+export function TransactionListDesktop({
+  lookups,
+  initialFilter,
+  lockedAccountAppId,
+  text,
+}: {
+  lookups: Lookups;
+  initialFilter: ListFilter;
+  /** On an account's page: the list shows that account only and its filter is hidden. */
+  lockedAccountAppId?: string;
+  text: TransactionsText;
+}) {
+  const { t, people } = text;
+  const list = useTransactionList({ lookups, initialFilter, lockedAccountAppId, text });
+  const { selected, selectedRows, allSelected, groupBy } = list;
+  const someSelected = selectedRows.length > 0;
+  const [density, setDensity] = useState<Density>("comfortable");
+
+  useEffect(() => {
+    const saved = localStorage.getItem(DENSITY_KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
+    if (saved === "compact" || saved === "comfortable") setDensity(saved);
+  }, []);
+
+  /** The rows in its transfer or split: a leg's parent's, else its own. */
+  const legCountOf = (row: TableRowOf) =>
+    row.depth > 0 ? (row.getParentRow()?.original.legs.length ?? 2) : row.original.legs.length;
+  const pick = (row: TableRowOf): DeletePick => ({ row: row.original, legCount: legCountOf(row) });
+
+  /** A plain row or a leg opens the form; a group opens or closes. */
+  function openRow(row: TableRowOf) {
+    if (row.original.kind === "group") row.toggleExpanded();
+    else list.openEntry(row.original, row.depth > 0 ? legCountOf(row) : 1);
+  }
+
+  const columns = column.columns([
+    column.display({
+      id: "select",
+      header: () => (
+        <Checkbox
+          aria-label={t.select.all}
+          checked={allSelected}
+          indeterminate={someSelected && !allSelected}
+          onCheckedChange={(on) => list.setSelected(on ? new Set(list.rows.map((r) => r.id)) : new Set())}
+        />
+      ),
+      cell: ({ row }) =>
+        row.depth === 0 ? (
+          <span onClick={(event) => event.stopPropagation()} className="flex">
+            <Checkbox
+              aria-label={t.select.row}
+              checked={selected.has(row.id)}
+              onCheckedChange={(on) => list.toggleSelected(row.id, on)}
+            />
+          </span>
+        ) : null,
+    }),
+    column.display({
+      id: "date",
+      header: t.columns.date,
+      cell: ({ row }) => (row.depth === 0 ? <span className="tabular-nums">{formatDate(row.original.date)}</span> : null),
+    }),
+    column.display({
+      id: "person",
+      header: () => <span className="sr-only lg:not-sr-only">{t.columns.person}</span>,
+      cell: ({ row }) => {
+        const name = people[row.original.entry.person];
+        return (
+          <span className="flex items-center gap-2">
+            <Avatar size="sm" aria-hidden>
+              <AvatarFallback style={getColorByString(name).style}>{name.slice(0, 1)}</AvatarFallback>
+            </Avatar>
+            <span className="sr-only lg:not-sr-only">{name}</span>
+          </span>
+        );
+      },
+    }),
+    column.display({
+      id: "category",
+      header: () => (
+        <>
+          <span className="lg:hidden">
+            {t.columns.category} · {t.columns.description}
+          </span>
+          <span className="hidden lg:inline">{t.columns.category}</span>
+        </>
+      ),
+      cell: ({ row }) => categoryCell(row),
+    }),
+    column.display({ id: "description", header: t.columns.description, cell: ({ row }) => row.original.entry.description }),
+    column.display({ id: "account", header: t.columns.account, cell: ({ row }) => list.accountLine(row.original) }),
+    column.display({
+      id: "amount",
+      header: () => <span className="block text-right">{t.columns.amount}</span>,
+      cell: ({ row }) => (
+        <span className="flex justify-end">
+          {row.original.amount ? (
+            <Money
+              amount={row.original.amount.value}
+              currency={row.original.amount.currency}
+              format={lookups.format}
+              tone={row.original.tone}
+              signed
+            />
+          ) : (
+            <span className="text-muted-foreground">·</span>
+          )}
+        </span>
+      ),
+    }),
+    column.display({
+      id: "actions",
+      header: () => <span className="sr-only">{t.columns.actions}</span>,
+      cell: ({ row }) => rowMenu(row),
+    }),
+  ]);
+  /** The grouped field is in the header rows, so its column goes. */
+  const visibleColumns = columns.filter((c) => c.id !== groupBy);
+
+  const table = useTable({
+    features,
+    columns: visibleColumns,
+    data: list.rows,
+    getRowId: (row) => row.id,
+    getSubRows: (row) => row.subRows,
+  });
+
+  function categoryCell(tableRow: TableRowOf) {
+    const row = tableRow.original;
+    const expanded = tableRow.getIsExpanded();
+    const isGroup = row.kind === "group";
+    return (
+      <div className={`flex items-center gap-2 ${row.kind === "leg" ? "pl-6" : ""}`}>
+        {isGroup && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={(event) => {
+              event.stopPropagation();
+              tableRow.toggleExpanded();
+            }}
+            aria-expanded={expanded}
+            aria-label={(expanded ? t.hideLegs : t.legs).replace("{count}", String(row.legs.length))}
+            // centered on the label; the negative margin keeps a group row as tall as a plain row
+            className="-my-1.5"
+          >
+            <ChevronRightIcon className={`transition-transform ${expanded ? "rotate-90" : ""}`} />
+          </Button>
+        )}
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            openRow(tableRow);
+          }}
+          className="flex min-w-0 flex-col items-start gap-0.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="flex items-center gap-1.5 font-medium">
+            {isGroup && (row.tone === "transfer" ? <ArrowLeftRightIcon className="size-4" /> : <SplitIcon className="size-4" />)}
+            {list.titleOf(row)}
+          </span>
+          <span className="max-w-full truncate text-xs text-muted-foreground lg:hidden">{list.secondLineOf(row)}</span>
+        </button>
+      </div>
+    );
+  }
+
+  /** The ⋯ menu of a row: details (or the linked entries of a group), duplicate, delete. */
+  function rowMenu(tableRow: TableRowOf) {
+    const row = tableRow.original;
+    const canCopy = row.kind === "single" && row.entry.sourceType == null;
+    return (
+      <span onClick={(event) => event.stopPropagation()} className="flex justify-end">
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t.actions.menu} className="-my-1.5" />}>
+            <MoreHorizontalIcon />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {row.kind === "group" ? (
+              <DropdownMenuItem onClick={() => tableRow.toggleExpanded()}>
+                <ListTreeIcon /> {tableRow.getIsExpanded() ? t.actions.hideLegs : t.actions.showLegs}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={() => openRow(tableRow)}>
+                <PencilIcon /> {t.actions.details}
+              </DropdownMenuItem>
+            )}
+            {canCopy && (
+              <DropdownMenuItem onClick={() => list.setTarget({ kind: "copy", entry: row.entry })}>
+                <CopyIcon /> {t.actions.duplicate}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => list.askDelete([pick(tableRow)])}>
+              <Trash2Icon /> {t.actions.delete}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </span>
+    );
+  }
+
+  const cellPadding = density === "compact" ? "py-1.5" : "py-3";
+  const tableRows = table.getRowModel().rows;
+
+  return (
+    <div data-ux="desktop" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full sm:max-w-xs">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            value={list.search}
+            onChange={(e) => list.setSearch(e.target.value)}
+            placeholder={t.filters.search}
+            aria-label={t.filters.search}
+            className="pl-9"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ToggleGroup
+            value={[groupBy]}
+            onValueChange={(value: string[]) => {
+              const next = value[0] as GroupBy | undefined;
+              if (next) list.setGroupBy(next);
+            }}
+            aria-label={t.groupBy.label}
+            variant="outline"
+          >
+            {groupByValues.map((value) => (
+              <ToggleGroupItem key={value} value={value}>
+                {t.groupBy[value]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <ToggleGroup
+            value={[density]}
+            onValueChange={(value: string[]) => {
+              const next = value[0] as Density | undefined;
+              if (!next) return;
+              setDensity(next);
+              localStorage.setItem(DENSITY_KEY, next);
+            }}
+            aria-label={t.density.label}
+            variant="outline"
+          >
+            {/* icon only: the name is the aria-label and a tooltip */}
+            {(["comfortable", "compact"] as const).map((value) => (
+              <Tooltip key={value}>
+                <TooltipTrigger render={<ToggleGroupItem value={value} aria-label={t.density[value]} />}>
+                  {value === "comfortable" ? <Rows3Icon /> : <Rows4Icon />}
+                </TooltipTrigger>
+                <TooltipContent>{t.density[value]}</TooltipContent>
+              </Tooltip>
+            ))}
+          </ToggleGroup>
+          <Button onClick={list.newEntry}>
+            <PlusIcon /> {t.add}
+          </Button>
+        </div>
+      </div>
+
+      <TransactionFilters
+        list={list}
+        lookups={lookups}
+        lockedAccountAppId={lockedAccountAppId}
+        text={text}
+        className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
+      />
+
+      {someSelected && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted/50 px-3 py-2 text-sm">
+          <span role="status" className="font-medium">
+            {t.selected.replace("{count}", String(selectedRows.length))}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-destructive"
+            onClick={() => list.askDelete(tableRows.filter((r) => r.depth === 0 && selected.has(r.id)).map(pick))}
+          >
+            <Trash2Icon /> {t.deleteSelected}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => list.setSelected(new Set())}>
+            {t.clearSelection}
+          </Button>
+        </div>
+      )}
+
+      {list.query.isError || list.query.isPending ? (
+        <ListStatus list={list} text={text} />
+      ) : tableRows.length === 0 ? (
+        <ListEmpty list={list} text={text} />
+      ) : (
+        <div className="rounded-xl border">
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((group) => (
+                <TableRow key={group.id} className="hover:bg-transparent">
+                  {group.headers.map((header) => (
+                    <TableHead key={header.id} className={columnClass(header.column.id)}>
+                      {flexRender(header.column.columnDef.header, header.getContext())}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {tableRows.map((row) => {
+                const header = row.depth === 0 ? list.headerBefore.get(row.id) : undefined;
+                const lit = row.original.legs.some((leg) => list.highlight.includes(leg.appId));
+                return (
+                  <Fragment key={row.id}>
+                    {header && (
+                      <TableRow className="bg-muted/50 hover:bg-muted/50">
+                        <TableHead colSpan={visibleColumns.length} scope="colgroup" className="h-8 text-xs font-medium text-muted-foreground">
+                          {header}
+                        </TableHead>
+                      </TableRow>
+                    )}
+                    <TableRow
+                      onClick={() => openRow(row)}
+                      className={`cursor-pointer transition-colors duration-1000 ${lit ? "bg-highlight" : ""}`}
+                    >
+                      {row.getAllCells().map((cell) => (
+                        <TableCell key={cell.id} className={`${cellPadding} ${columnClass(cell.column.id)} whitespace-normal`}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  </Fragment>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      <LoadMore list={list} text={text} />
+      <DeleteConfirm list={list} text={text} />
+      <TransactionSheet
+        target={list.target}
+        onClose={() => list.setTarget(null)}
+        onSaved={list.saved}
+        lookups={lookups}
+        text={text}
+      />
+    </div>
+  );
+}
+
+/**
+ * Column widths and visibility. Description and account have their own columns from `lg` up; in a
+ * narrow desktop window they sit under the category in one two-line cell (owner preference 2026-12-05).
+ */
+function columnClass(columnId: string): string {
+  switch (columnId) {
+    case "select":
+      return "w-10 pr-0";
+    case "date":
+      return "w-28 whitespace-nowrap";
+    case "person":
+      return "w-12 lg:w-36";
+    case "description":
+    case "account":
+      return "hidden lg:table-cell";
+    case "actions":
+      return "w-12 pl-0";
+    default:
+      return "";
+  }
+}
