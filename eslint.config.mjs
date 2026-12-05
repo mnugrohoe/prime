@@ -23,6 +23,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Figma Make draft, a reference only (DESIGN.md §0)
     "design/**",
+    // agent skills and their bundled scripts (Impeccable, antislop), not app code
+    ".claude/**",
   ]),
 ]);
 
