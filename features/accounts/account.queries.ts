@@ -21,6 +21,8 @@ export const listAccounts = cache(async (): Promise<Account[]> => {
     dueDay: row.due_day ?? null,
     target: row.target ?? null,
     remarks: row.remarks ?? "",
+    logo: row.logo ?? "",
+    color: row.color ?? "",
     active: row.active,
   }));
 });

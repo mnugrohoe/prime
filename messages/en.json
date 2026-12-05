@@ -463,7 +463,20 @@
       "taken": "Another account already has this name.",
       "hasRows": "This account has transactions, so its currency stays.",
       "category": "The Opening Balance category is missing. Add it in Settings, Categories."
-    }
+    },
+    "view": {
+      "label": "Show accounts as",
+      "cards": "Cards",
+      "list": "List"
+    },
+    "brand": "Card color",
+    "brandHint": "The bank or wallet. Match the name picks it from words like BCA or Mandiri.",
+    "brandAuto": "Match the name",
+    "network": "Card network",
+    "color": "Own color",
+    "colorHint": "Optional. Prime adjusts it for light and dark mode so the text stays readable.",
+    "colorAuto": "Use the brand color",
+    "preview": "Card preview"
   },
   "transactions": {
     "title": "Transactions",
@@ -690,6 +703,10 @@
       "cards": {
         "title": "Cards and lists",
         "note": "Flat rows with dividers inside one container per section, never one card per item."
+      },
+      "accountCards": {
+        "title": "Account cards",
+        "note": "An account as a payment card in its bank's or wallet's color, or the owner's own color, with soft shapes behind and the network mark when set. No color is drawn raw: lib/card-color.ts keeps the hue, caps the chroma and moves the lightness per theme until the text reaches 4.5:1. The last two samples are own colors (purple takes white text, orange stays light with dark text). Switch the theme to see the dark versions."
       },
       "table": {
         "title": "Table",

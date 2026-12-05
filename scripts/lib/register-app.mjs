@@ -25,7 +25,7 @@ registerHooks({
     }
     // only the app's own files: packages resolve their imports themselves
     const parent = context.parentURL?.startsWith("file:") ? fileURLToPath(context.parentURL) : "";
-    if ((specifier.startsWith("./") || specifier.startsWith("../")) && parent.startsWith(root) && !parent.includes("node_modules")) {
+    if ((specifier.startsWith("./") || specifier.startsWith("../")) && parent.toLowerCase().startsWith(root.toLowerCase()) && !parent.includes("node_modules")) {
       const hit = find(path.resolve(path.dirname(parent), specifier));
       if (hit) return next(hit, context);
     }

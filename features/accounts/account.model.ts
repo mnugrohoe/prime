@@ -17,6 +17,8 @@ export const accountModel = defineModel("account", {
   due_day: { type: "number" },
   target: { type: "number" },
   logo: { type: "string" },
+  /** The owner's card color, `#rrggbb`; tuned per theme before use (lib/card-color.ts). */
+  color: { type: "string" },
   remarks: { type: "string" },
   active: { type: "boolean", required: true, default: true },
   ...sheetFormulas.account,

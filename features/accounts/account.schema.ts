@@ -18,6 +18,20 @@ export const accountInputSchema = z.object({
   dueDay: dayOfMonth,
   target: money,
   remarks: z.string().trim().max(200).default(""),
+  /** Card brand and network, as `formatLogo` writes it. */
+  logo: z
+    .string()
+    .trim()
+    .max(40)
+    .regex(/^[a-z0-9]*(\/[a-z0-9]+)?$/)
+    .default(""),
+  /** The owner's card color, or "" for the brand's. */
+  color: z
+    .string()
+    .trim()
+    .regex(/^(#[0-9a-fA-F]{6})?$/)
+    .transform((v) => v.toLowerCase())
+    .default(""),
   /**
    * New accounts only: the money already in it, written as an `Opening Balance` row (or
    * `Opening Balance Out` when below zero, a card that already owes) on `openingDate`.
