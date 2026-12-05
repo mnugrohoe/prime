@@ -9,6 +9,17 @@ import type { NumberFormat } from "@/lib/money";
 // An account as a payment card (owner request 2026-12-05, DESIGN.md §9 "Account cards"): the bank's
 // or wallet's color, a few soft shapes behind, the balance as the big number, and the card network's
 // mark when one is set. Text stays at full strength: every color is checked at 4.5:1 or more.
+// Optional extras (owner, 2026-12-05): the balance in IDR for another currency, and a thin bar for a
+// savings target (named from the remarks) or a card's limit used.
+
+/** A bar on the card: how far to a savings target, or how much of a card's limit is used. */
+export interface CardProgress {
+  label: string;
+  /** 0 to 1; more is drawn full. */
+  ratio: number;
+  /** The percentage as text, e.g. "44,7%". */
+  percent: string;
+}
 
 export interface AccountCardData {
   appId: string;
@@ -55,6 +66,8 @@ export function AccountCard({
   label,
   typeLabel,
   detail,
+  converted,
+  progress,
   className,
 }: {
   account: AccountCardData;
@@ -64,6 +77,9 @@ export function AccountCard({
   typeLabel: string;
   /** A short last line: owner, limit left or target. */
   detail?: string | null;
+  /** The balance in IDR for another currency, or "no rate", already formatted. */
+  converted?: string | null;
+  progress?: CardProgress | null;
   className?: string;
 }) {
   const look = cardLook(account);
@@ -97,11 +113,35 @@ export function AccountCard({
             format={format}
             className="truncate font-heading text-xl leading-tight font-semibold sm:text-2xl"
           />
+          {converted && <span className="truncate text-xs font-medium tabular-nums">{converted}</span>}
         </div>
         <span className="shrink-0 font-heading text-base font-bold tracking-tight">
           {look.brand ? accountBrands[look.brand].short : typeLabel}
         </span>
       </div>
+      {progress && (
+        <div className="flex flex-col gap-1">
+          <div className="flex items-baseline justify-between gap-3 text-xs font-medium">
+            <span className="truncate">{progress.label}</span>
+            <span className="shrink-0 tabular-nums">{progress.percent}</span>
+          </div>
+          {/* the bar is drawn in the card's ink, so it keeps the card's checked contrast */}
+          <div
+            role="meter"
+            aria-label={progress.label}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(Math.min(1, Math.max(0, progress.ratio)) * 100)}
+            aria-valuetext={progress.percent}
+            className="h-1.5 overflow-hidden rounded-full bg-current/20"
+          >
+            <div
+              className="h-full rounded-full bg-current"
+              style={{ width: `${Math.min(1, Math.max(0, progress.ratio)) * 100}%` }}
+            />
+          </div>
+        </div>
+      )}
       <div className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="truncate text-sm font-semibold">{account.name}</span>

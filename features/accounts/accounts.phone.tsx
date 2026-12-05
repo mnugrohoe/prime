@@ -5,9 +5,9 @@ import { AccountCard } from "@/components/account-card";
 import { Money } from "@/components/money";
 import { EmptyState } from "@/components/states";
 import { localizePath } from "@/lib/i18n/config";
-import { formatMoney } from "@/lib/money";
 import { TransactionsBoard } from "@/features/transactions";
 import { AddAccountButton, EditAccountButton } from "./account-buttons";
+import { cardLines } from "./account-card-lines";
 import { accountsText, remainingLine } from "./accounts-parts";
 import { AccountsBody } from "./accounts-body";
 import type { AccountData, AccountsData } from "./accounts.data";
@@ -49,7 +49,6 @@ export function AccountDetailPhone({ data }: { data: AccountData }) {
   const { messages, locale, format, today, debug, account } = data;
   const t = messages.accounts;
   const remaining = remainingLine(account, t, format);
-  const idr = account.currency !== "IDR" && account.balanceIdr !== null ? formatMoney(account.balanceIdr, "IDR", format) : null;
   return (
     <div data-ux="phone" className="flex flex-col gap-5 p-4">
       <div className="flex items-center justify-between gap-3">
@@ -69,16 +68,15 @@ export function AccountDetailPhone({ data }: { data: AccountData }) {
         format={format}
         label={t.balance}
         typeLabel={messages.accountTypes[account.type]}
-        detail={account.person ? messages.people[account.person] : null}
+        {...cardLines(account, messages, format, null)}
       />
-      {(remaining || idr || !account.active || debug) && (
+      {(remaining || !account.active || debug) && (
         <div className="flex flex-col gap-1 text-sm text-muted-foreground tabular-nums">
           {!account.active && (
             <Badge variant="secondary" className="self-start">
               {messages.common.inactive}
             </Badge>
           )}
-          {idr && <span>{idr}</span>}
           {remaining && <span>{remaining}</span>}
           {debug && <code className="text-xs break-all">app_id {account.appId}</code>}
         </div>

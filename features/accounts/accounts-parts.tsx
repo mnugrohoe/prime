@@ -11,6 +11,7 @@ import { requireSession } from "@/features/auth";
 import { findUserSettings } from "@/features/users";
 import type { AccountsText } from "./account-form";
 import { accountTypes, type AccountWithBalance } from "./account.rules";
+import { cardLines } from "./account-card-lines";
 
 // What the accounts pages share between the phone and the desktop layout (DESIGN.md §5): the request
 // context, the card and list views and the lines under a balance. Server components only.
@@ -49,10 +50,12 @@ export function remainingLine(account: AccountWithBalance, t: Messages["accounts
 export function ByType({
   accounts,
   messages,
+  format,
   render,
 }: {
   accounts: AccountWithBalance[];
   messages: Messages;
+  format: NumberFormat;
   render: (ofType: AccountWithBalance[]) => React.ReactNode;
 }) {
   return (
@@ -62,9 +65,16 @@ export function ByType({
         if (ofType.length === 0) return null;
         return (
           <section key={type} aria-labelledby={`accounts-${type}`} className="flex flex-col gap-2">
-            <h2 id={`accounts-${type}`} className="text-sm font-medium">
-              {messages.accountTypes[type]}
-            </h2>
+            {/* the type's subtotal in IDR, as the owner's sheet shows above its cards */}
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 id={`accounts-${type}`} className="text-sm font-medium">
+                {messages.accountTypes[type]}
+              </h2>
+              <p className="text-sm text-muted-foreground tabular-nums">
+                <span className="sr-only">{messages.accounts.typeTotal.replace("{type}", messages.accountTypes[type])} </span>
+                {formatMoney(ofType.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0), "IDR", format)}
+              </p>
+            </div>
             {render(ofType)}
           </section>
         );
@@ -99,7 +109,7 @@ export function AccountCards({
               format={format}
               label={t.balance}
               typeLabel={messages.accountTypes[account.type]}
-              detail={[account.person ? messages.people[account.person] : null, remainingLine(account, t, format)].filter(Boolean).join(" · ") || null}
+              {...cardLines(account, messages, format, remainingLine(account, t, format))}
             />
           </Link>
         </li>

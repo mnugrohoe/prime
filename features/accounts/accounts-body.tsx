@@ -9,6 +9,7 @@ export function AccountsBody({ data }: { data: AccountsData }) {
     <ByType
       accounts={data.active}
       messages={messages}
+      format={format}
       render={(ofType) => <AccountCards accounts={ofType} locale={locale} format={format} messages={messages} />}
     />
   );
@@ -16,6 +17,7 @@ export function AccountsBody({ data }: { data: AccountsData }) {
     <ByType
       accounts={data.active}
       messages={messages}
+      format={format}
       render={(ofType) => <AccountRows accounts={ofType} locale={locale} format={format} messages={messages} />}
     />
   );
