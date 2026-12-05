@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -698,21 +699,28 @@ function CategoryChips({
   t: TransactionsText["t"];
 }) {
   if (!suggestion && often.length === 0) return null;
+  // small badges, not buttons (owner, 2026-12-05): a quick pick should not look like an action.
+  // 24 px tall; the ::after takes the tap area to 44 px tall (DESIGN.md §10) without widening it.
   const chip = (category: Category) => (
-    <Button key={category.appId} type="button" variant="outline" size="sm" onClick={() => onPick(category.appId)}>
+    <Badge
+      key={category.appId}
+      variant="outline"
+      render={<button type="button" onClick={() => onPick(category.appId)} />}
+      className="relative h-6 px-2.5 outline-none after:absolute after:-inset-y-3 after:inset-x-0 hover:bg-muted"
+    >
       {category.name}
-    </Button>
+    </Badge>
   );
   return (
     <div className="flex flex-col gap-2 text-xs text-muted-foreground">
       {suggestion && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
           <span>{t.suggested}</span>
           {chip(suggestion)}
         </div>
       )}
       {often.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
           <span>{t.mostUsed}</span>
           {often.map(chip)}
         </div>

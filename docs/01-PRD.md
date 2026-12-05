@@ -254,3 +254,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-05: Desktop top bar with a breadcrumb (F10), in-list states on Transactions (F17), Add beside the title on Categories, a Developer test email (F7). Reset and unlock emails fixed: they failed inside server actions before reaching Gmail.
 - 2026-12-05: Settings → Categories becomes a table on a computer (search, type filter, sorting, entry counts, row menu); an unused category can now be deleted (owner).
 - 2026-12-05: A transfer or split is edited in one form, from its row, a leg or Details (owner). Also: show password on every password field, the design draft's line-icon checkbox with a part-picked state, visible Group by and Row density labels, "Details" in row menus, and less space above the page title on a computer (the top bar already names the page).
+- 2026-12-05: The suggested and often-used category chips in the transaction form become small badges (owner).
