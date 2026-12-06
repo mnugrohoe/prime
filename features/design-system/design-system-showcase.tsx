@@ -83,6 +83,7 @@ import { AmountInput } from "@/components/amount-input";
 import { PasswordInput } from "@/components/password-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { DateRangeField } from "@/components/date-range-field";
+import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@/components/reui/number-field";
 import type { DayRange } from "@/components/date-range.rules";
 import { intlLocales } from "@/lib/i18n/config";
 import { describedBy, Field } from "@/components/form-field";
@@ -662,6 +663,16 @@ function Inputs({ text }: { text: ShowcaseText }) {
           cancelText={text.common.cancel}
           clearLabel={text.tx.filters.allTime}
         />
+      </Field>
+      {/* components/reui/number-field.tsx: a whole number in a range, with − and + (account statement and due day) */}
+      <Field id="ds-number" label={d.numberField}>
+        <NumberField defaultValue={25} min={1} max={31} step={1} format={{ maximumFractionDigits: 0 }}>
+          <NumberFieldGroup>
+            <NumberFieldDecrement aria-label={text.common.lowerField.replace("{field}", d.numberField)} />
+            <NumberFieldInput id="ds-number" />
+            <NumberFieldIncrement aria-label={text.common.raiseField.replace("{field}", d.numberField)} />
+          </NumberFieldGroup>
+        </NumberField>
       </Field>
       <Field id="ds-err" label={d.username} error={d.usernameTaken}>
         <Input id="ds-err" defaultValue="admin" {...describedBy("ds-err", d.usernameTaken)} />

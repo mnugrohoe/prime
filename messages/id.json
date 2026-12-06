@@ -442,7 +442,9 @@
       "today": "Kembali ke bulan ini",
       "previousMonth": "Bulan sebelumnya",
       "nextMonth": "Bulan berikutnya"
-    }
+    },
+    "lowerField": "Turunkan {field}",
+    "raiseField": "Naikkan {field}"
   },
   "transactionTypes": {
     "EXPENSE": "Pengeluaran",

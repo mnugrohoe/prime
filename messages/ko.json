@@ -434,7 +434,9 @@
       "today": "이번 달로 돌아가기",
       "previousMonth": "이전 달",
       "nextMonth": "다음 달"
-    }
+    },
+    "lowerField": "{field} 낮추기",
+    "raiseField": "{field} 높이기"
   },
   "transactionTypes": {
     "EXPENSE": "지출",

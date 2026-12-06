@@ -434,7 +434,9 @@
       "today": "回到本月",
       "previousMonth": "上個月",
       "nextMonth": "下個月"
-    }
+    },
+    "lowerField": "減少{field}",
+    "raiseField": "增加{field}"
   },
   "transactionTypes": {
     "EXPENSE": "支出",

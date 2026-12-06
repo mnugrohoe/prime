@@ -447,7 +447,9 @@
       "today": "Back to this month",
       "previousMonth": "Previous month",
       "nextMonth": "Next month"
-    }
+    },
+    "lowerField": "Lower {field}",
+    "raiseField": "Raise {field}"
   },
   "transactionTypes": {
     "EXPENSE": "Expense",
@@ -1123,7 +1125,8 @@
       "someSelected": "Some picked",
       "tabBarSample": "Tab bar sample",
       "topBarSample": "Sample top bar",
-      "dateRange": "Date range"
+      "dateRange": "Date range",
+      "numberField": "Number field"
     }
   },
   "progress": {

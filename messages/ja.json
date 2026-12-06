@@ -434,7 +434,9 @@
       "today": "今月に戻る",
       "previousMonth": "前の月",
       "nextMonth": "次の月"
-    }
+    },
+    "lowerField": "{field}を下げる",
+    "raiseField": "{field}を上げる"
   },
   "transactionTypes": {
     "EXPENSE": "支出",

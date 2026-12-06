@@ -8,6 +8,7 @@ import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
+import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@/components/reui/number-field";
 import { ChoiceSelect } from "@/components/choice-select";
 import { accountBrandIds, accountBrands, cardLook, formatLogo, parseLogo } from "@/lib/account-brands";
 import { AccountCard } from "@/components/account-card";
@@ -72,9 +73,33 @@ export function AccountSheet({
 /** The brand list's last item: opens the search for any other bank or wallet. */
 const OTHER_BRAND = "__other";
 
-function numberOrNull(value: string): number | null {
-  const n = Number(value);
-  return value.trim() === "" || !Number.isFinite(n) ? null : n;
+/** A day of the month, 1 to 31, with − and + (components/reui/number-field.tsx). Empty is allowed. */
+function DayField({
+  id,
+  label,
+  value,
+  onChange,
+  error,
+  common,
+}: {
+  id: string;
+  label: string;
+  value: number | null;
+  onChange: (value: number | null) => void;
+  error: string | undefined;
+  common: Messages["common"];
+}) {
+  return (
+    <Field id={id} label={label} error={error}>
+      <NumberField id={id} value={value} onValueChange={onChange} min={1} max={31} step={1} format={{ maximumFractionDigits: 0 }}>
+        <NumberFieldGroup>
+          <NumberFieldDecrement aria-label={common.lowerField.replace("{field}", label)} />
+          <NumberFieldInput {...describedBy(id, error)} />
+          <NumberFieldIncrement aria-label={common.raiseField.replace("{field}", label)} />
+        </NumberFieldGroup>
+      </NumberField>
+    </Field>
+  );
 }
 
 function AccountForm({
@@ -99,8 +124,8 @@ function AccountForm({
   const [type, setType] = useState<AccountType>(account?.type ?? "BANK");
   const [person, setPerson] = useState<Person | null>(account?.person ?? null);
   const [creditLimit, setCreditLimit] = useState<number | null>(account?.creditLimit ?? null);
-  const [statementDay, setStatementDay] = useState(account?.statementDay?.toString() ?? "");
-  const [dueDay, setDueDay] = useState(account?.dueDay?.toString() ?? "");
+  const [statementDay, setStatementDay] = useState<number | null>(account?.statementDay ?? null);
+  const [dueDay, setDueDay] = useState<number | null>(account?.dueDay ?? null);
   const [target, setTarget] = useState<number | null>(account?.target ?? null);
   const [remarks, setRemarks] = useState(account?.remarks ?? "");
   // a brand id, another bank's website, or null to match the name
@@ -143,8 +168,8 @@ function AccountForm({
         type,
         person,
         creditLimit,
-        statementDay: numberOrNull(statementDay),
-        dueDay: numberOrNull(dueDay),
+        statementDay,
+        dueDay,
         target,
         remarks,
         logo: formatLogo(brand, network),
@@ -203,30 +228,8 @@ function AccountForm({
               <AmountInput id="acc-limit" value={creditLimit} onValueChange={setCreditLimit} currency={currency} {...amountProps} />
             </Field>
             <div className="grid grid-cols-2 gap-4">
-              <Field id="acc-statement" label={t.statementDay} error={dayError("statementDay")}>
-                <Input
-                  id="acc-statement"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={31}
-                  value={statementDay}
-                  onChange={(e) => setStatementDay(e.target.value)}
-                  {...describedBy("acc-statement", dayError("statementDay"))}
-                />
-              </Field>
-              <Field id="acc-due" label={t.dueDay} error={dayError("dueDay")}>
-                <Input
-                  id="acc-due"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={31}
-                  value={dueDay}
-                  onChange={(e) => setDueDay(e.target.value)}
-                  {...describedBy("acc-due", dayError("dueDay"))}
-                />
-              </Field>
+              <DayField id="acc-statement" label={t.statementDay} value={statementDay} onChange={setStatementDay} error={dayError("statementDay")} common={common} />
+              <DayField id="acc-due" label={t.dueDay} value={dueDay} onChange={setDueDay} error={dayError("dueDay")} common={common} />
             </div>
           </>
         )}
