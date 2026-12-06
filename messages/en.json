@@ -579,9 +579,9 @@
     },
     "charts": {
       "wealth": "Wealth",
-      "wealthHint": "Every account at today's rates, office funds left out. Open debts are not counted yet. Past days update each night; today is live.",
+      "wealthHint": "At today's rates. Open debts are not counted yet.",
       "balance": "Balance over time",
-      "balanceHint": "At the end of each day. Past days update each night; today is live.",
+      "balanceHint": "At the end of each day.",
       "change": "{amount} since {date}",
       "rangeLabel": "Period",
       "rangeShort": {
@@ -598,7 +598,7 @@
         "1y": "Last year",
         "all": "Everything"
       },
-      "notEnough": "The chart starts once there is a second day of history. Past days are added each night.",
+      "notEnough": "The chart starts once there is a second day of history.",
       "loadFailed": "The history could not be loaded right now. The balances on this page are up to date.",
       "showTable": "Show as a table",
       "day": "Date",
@@ -616,7 +616,9 @@
       "other": "{count} more accounts",
       "belowZero": "Accounts below zero, mostly cards: {amount}",
       "months": "Month by month",
-      "lastMonth": "Last month"
+      "lastMonth": "Last month",
+      "wealthVsTotal": "Active accounts total {total}. Wealth also counts inactive accounts and leaves office funds out.",
+      "rangeName": "{short}, {long}"
     }
   },
   "transactions": {

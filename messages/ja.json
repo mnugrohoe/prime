@@ -566,9 +566,9 @@
     },
     "charts": {
       "wealth": "資産",
-      "wealthHint": "すべての口座を今日のレートで、会社の資金は除外。未返済の借入はまだ反映されていません。過去の日は毎晩更新、今日はリアルタイムです。",
+      "wealthHint": "今日のレートで。未返済の借入はまだ反映されていません。",
       "balance": "残高の推移",
-      "balanceHint": "各日の終わりの残高。過去の日は毎晩更新、今日はリアルタイムです。",
+      "balanceHint": "各日の終わりの残高。",
       "change": "{date}から{amount}",
       "rangeLabel": "期間",
       "rangeShort": {
@@ -585,7 +585,7 @@
         "1y": "直近1年",
         "all": "すべて"
       },
-      "notEnough": "2日目の記録ができるとグラフが始まります。過去の日は毎晩追加されます。",
+      "notEnough": "2日目の記録ができるとグラフが始まります。",
       "loadFailed": "履歴を今は読み込めません。このページの残高は最新です。",
       "showTable": "表で表示",
       "day": "日付",
@@ -603,7 +603,9 @@
       "other": "ほか{count}口座",
       "belowZero": "マイナスの口座(主にカード):{amount}",
       "months": "月ごと",
-      "lastMonth": "先月"
+      "lastMonth": "先月",
+      "wealthVsTotal": "有効な口座の合計 {total}。資産には無効な口座も含み、会社の資金は除きます。",
+      "rangeName": "{short}、{long}"
     }
   },
   "transactions": {

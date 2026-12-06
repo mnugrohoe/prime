@@ -566,9 +566,9 @@
     },
     "charts": {
       "wealth": "财富",
-      "wealthHint": "所有账户按今日汇率计算，不含公司资金。尚未计入未结债务。过去的日期每晚更新，今天为实时。",
+      "wealthHint": "按今日汇率。尚未计入未结债务。",
       "balance": "余额走势",
-      "balanceHint": "每天结束时的余额。过去的日期每晚更新，今天为实时。",
+      "balanceHint": "每天结束时的余额。",
       "change": "自{date}以来 {amount}",
       "rangeLabel": "期间",
       "rangeShort": {
@@ -585,7 +585,7 @@
         "1y": "最近一年",
         "all": "全部时间"
       },
-      "notEnough": "有了第二天的记录后图表才会开始。过去的日期每晚添加。",
+      "notEnough": "有了第二天的记录后图表才会开始。",
       "loadFailed": "暂时无法加载历史记录。本页的余额是最新的。",
       "showTable": "以表格显示",
       "day": "日期",
@@ -603,7 +603,9 @@
       "other": "另外 {count} 个账户",
       "belowZero": "低于零的账户（多为信用卡）：{amount}",
       "months": "按月",
-      "lastMonth": "上月"
+      "lastMonth": "上月",
+      "wealthVsTotal": "活跃账户合计 {total}。财富也计入停用账户，不含公司资金。",
+      "rangeName": "{short}（{long}）"
     }
   },
   "transactions": {

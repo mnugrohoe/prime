@@ -264,7 +264,7 @@ Reconcile
  Real balance [ 4.520.000 ]   Difference +20.000
  [ Add adjustment (Adjustment In) ]
 ```
-**Charts (owner, 2026-12-06).** The accounts pages open like a dashboard. Wealth (every account, office funds left out, at today's rates; open debts join when debts are built, Q65) and each account's balance are lines by day, read from `wealth_day` and `account_day`, which the midnight job rebuilds; today's point comes from the live ledger, so a new entry shows at once and older days follow the next night. Ranges 1M, 3M, 6M, 1Y and All, only those shorter than the history; 6M first. "Where the money is" is the sorted bar list R4.5 asks for instead of a donut. Every chart has a table view, and the chart code loads after the page.
+**Charts (owner, 2026-12-06).** The accounts pages open like a dashboard. Wealth (every account, office funds left out, at today's rates; open debts join when debts are built, Q65) and each account's balance are lines by day, read from `wealth_day` and `account_day`, which are rebuilt in the background after every save that can move a balance (an entry, a category's wealth flag, the spreadsheets in use) and by the midnight job at the new rates; today's point comes from the live ledger, so a new entry shows at once and older days follow within seconds. Under the Wealth number one line says how it differs from the active accounts' total. Ranges 1M, 3M, 6M, 1Y and All, only those shorter than the history; 6M first. "Where the money is" is the sorted bar list R4.5 asks for instead of a donut. Every chart has a table view, and the chart code loads after the page.
 
 ### 3.9 Categories (R1)
 A section inside Settings, not a sidebar item; Vendors (R3) sit next to it the same way (Q96).

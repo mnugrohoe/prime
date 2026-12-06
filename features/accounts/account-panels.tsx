@@ -49,7 +49,11 @@ export function WealthPanel({ data, className }: { data: AccountsData; className
   const t = messages.accounts.charts;
   return (
     <Panel id="accounts-wealth" title={t.wealth} hint={t.wealthHint} className={className}>
-      <Money amount={data.wealth.now} currency="IDR" format={format} className="font-heading text-[28px] leading-tight font-semibold" />
+      <div className="flex flex-col gap-1">
+        <Money amount={data.wealth.now} currency="IDR" format={format} className="font-heading text-[28px] leading-tight font-semibold" />
+        {/* the page's other large number counts differently: say how, once (audit 007 #3) */}
+        <p className="text-xs text-muted-foreground tabular-nums">{t.wealthVsTotal.replace("{total}", formatMoney(data.total, "IDR", format))}</p>
+      </div>
       {data.wealth.series ? (
         <HistoryChart series={data.wealth.series} currency="IDR" format={format} locale={locale} label={t.wealth} text={t} />
       ) : (

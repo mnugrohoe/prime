@@ -566,9 +566,9 @@
     },
     "charts": {
       "wealth": "자산",
-      "wealthHint": "모든 계좌를 오늘 환율로, 회사 자금은 제외. 남은 부채는 아직 반영되지 않습니다. 지난 날은 매일 밤 갱신되고 오늘은 실시간입니다.",
+      "wealthHint": "오늘 환율 기준. 남은 부채는 아직 반영되지 않습니다.",
       "balance": "기간별 잔액",
-      "balanceHint": "매일 마감 기준. 지난 날은 매일 밤 갱신되고 오늘은 실시간입니다.",
+      "balanceHint": "매일 마감 기준.",
       "change": "{date} 이후 {amount}",
       "rangeLabel": "기간",
       "rangeShort": {
@@ -585,7 +585,7 @@
         "1y": "최근 1년",
         "all": "전체 기간"
       },
-      "notEnough": "이틀째 기록이 생기면 차트가 시작됩니다. 지난 날은 매일 밤 추가됩니다.",
+      "notEnough": "이틀째 기록이 생기면 차트가 시작됩니다.",
       "loadFailed": "지금은 기록을 불러올 수 없습니다. 이 페이지의 잔액은 최신입니다.",
       "showTable": "표로 보기",
       "day": "날짜",
@@ -603,7 +603,9 @@
       "other": "그 외 계좌 {count}개",
       "belowZero": "0 미만인 계좌(주로 카드): {amount}",
       "months": "월별",
-      "lastMonth": "지난달"
+      "lastMonth": "지난달",
+      "wealthVsTotal": "활성 계좌 합계 {total}. 자산에는 비활성 계좌도 포함되고 회사 자금은 제외됩니다.",
+      "rangeName": "{short}, {long}"
     }
   },
   "transactions": {

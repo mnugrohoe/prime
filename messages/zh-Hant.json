@@ -566,9 +566,9 @@
     },
     "charts": {
       "wealth": "財富",
-      "wealthHint": "所有帳戶按今日匯率計算，不含公司資金。尚未計入未結債務。過去的日期每晚更新，今天為即時。",
+      "wealthHint": "按今日匯率。尚未計入未結債務。",
       "balance": "餘額走勢",
-      "balanceHint": "每天結束時的餘額。過去的日期每晚更新，今天為即時。",
+      "balanceHint": "每天結束時的餘額。",
       "change": "自{date}以來 {amount}",
       "rangeLabel": "期間",
       "rangeShort": {
@@ -585,7 +585,7 @@
         "1y": "最近一年",
         "all": "全部時間"
       },
-      "notEnough": "有了第二天的記錄後圖表才會開始。過去的日期每晚加入。",
+      "notEnough": "有了第二天的記錄後圖表才會開始。",
       "loadFailed": "暫時無法載入歷史記錄。本頁的餘額是最新的。",
       "showTable": "以表格顯示",
       "day": "日期",
@@ -603,7 +603,9 @@
       "other": "另外 {count} 個帳戶",
       "belowZero": "低於零的帳戶（多為信用卡）：{amount}",
       "months": "按月",
-      "lastMonth": "上月"
+      "lastMonth": "上月",
+      "wealthVsTotal": "使用中帳戶合計 {total}。財富也計入停用帳戶，不含公司資金。",
+      "rangeName": "{short}（{long}）"
     }
   },
   "transactions": {

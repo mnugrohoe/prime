@@ -73,7 +73,12 @@ export function HistoryChart({
             variant="outline"
           >
             {offered.map((r) => (
-              <ToggleGroupItem key={r} value={r} aria-label={text.rangeLong[r]} className="h-11 min-w-11 px-2.5 text-xs md:h-8 md:min-w-9">
+              // the name starts with what the button shows, so voice control finds "1M" (WCAG 2.5.3)
+              <ToggleGroupItem
+                key={r}
+                value={r}
+                aria-label={text.rangeName.replace("{short}", text.rangeShort[r]).replace("{long}", text.rangeLong[r])}
+                className="h-11 min-w-11 px-2.5 text-xs md:h-8 md:min-w-9">
                 {text.rangeShort[r]}
               </ToggleGroupItem>
             ))}
