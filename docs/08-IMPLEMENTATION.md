@@ -18,8 +18,8 @@ Update this list in the same commit that finishes or adds a step.
 The Developer page **Project progress** (`/progress`, `features/progress`) draws this file on every visit: the numbered lists under **Owner** and **Coding** here, every table with a `Step` column (✅ done, 🟡 started) and the bullets of section 9. Keep those shapes, or the page loses them.
 
 **Owner**
-1. Approve migration 0010 on production (the login details email, 2026-12-06): until then the production `notification_log` refuses the `WELCOME` rows; the email itself still goes out.
-2. Open the production address once the `master` push of 2026-12-06 has deployed, and sign in (F16; the Vercel project was set up by the owner on 2026-12-06, `claude` does not deploy).
+1. Sign in at https://primehome-app.vercel.app (F16: deployed from `master` on 2026-12-06; the public pages answer; production Supabase matches development: migrations 0001 to 0010, settings, logins).
+2. Nothing else to set up: production was checked against development on 2026-12-06 (owner approved matching them); only the spreadsheets differ, on purpose.
 3. On the live site, sign out and use "Forgot password?" on your own login: the email arrives and its link sets a new password (F7; the production sender is set and tested, 2026-12-06).
 4. On the Android phone, open the live address and install the app (browser menu → Install app), then open it from the home screen: it opens full screen; pin a Layout in Settings → Profile and the screen switches; a bottom sheet, the filter sheet and a toast stay above the tab bar; once more under `/id` (F14; the automated part passed, [14 TESTING & QA](14-TESTING-QA.md) §5).
 5. Tell the coding assistant how 2 to 4 went: F7, F14 and F16 are marked done, and Foundation with them.
