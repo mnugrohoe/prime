@@ -21,6 +21,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Playwright's generated report and failure traces (pnpm test:e2e)
+    "playwright-report/**",
+    "test-results/**",
     // Figma Make draft, a reference only (DESIGN.md §0)
     "design/**",
     // agent skills and their bundled scripts (Impeccable, antislop), not app code

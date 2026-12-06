@@ -19,7 +19,8 @@
     "sheets:reports": "node --conditions=react-server --env-file=.env.local --import ./scripts/lib/register-app.mjs scripts/sheets-reports.mts",
     "perf": "node scripts/perf.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -49,16 +50,22 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "^4",
     "@tanstack/intent": "^0.5.6",
-    "@types/node": "^20",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^24.19.4",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
     "chrome-launcher": "^1.2.3",
     "eslint": "^9",
     "eslint-config-next": "16.5.0",
     "idn-finlogos": "2.5.0",
+    "jsdom": "^31.0.1",
     "lighthouse": "^13.7.0",
     "postgres": "^4.2.0",
     "sharp": "0.35.6",

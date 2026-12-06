@@ -46,7 +46,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 - Running `shadcn add` again on button, input or select brings back `rounded-4xl` and drops `cursor-pointer`. After any re-generation, check radius (`rounded-lg`) and cursor against [`DESIGN.md`](../DESIGN.md) §9.
 
 ## 6. Working rules
-- Unit tests (Q99): Vitest, next to the file they test (`money.ts` → `money.test.ts`). A new or changed pure rule gets a test in the same change. Run `pnpm test`, `pnpm exec tsc --noEmit` and `pnpm lint` before every commit. Keep rules pure so they stay cheap to test.
+- Tests ([14 TESTING](14-TESTING-QA.md), Q99; the Next.js testing guide's setup, owner 2026-12-06): Vitest next to the file it tests, `*.test.ts` for pure rules (`money.ts` → `money.test.ts`) and `*.test.tsx` for client components with React Testing Library. A new or changed pure rule gets a test in the same change; so does a new shared component's behaviour. Layout, phone drawers and whole screens go to Playwright in `e2e/` (`pnpm test:e2e`), which reads and never saves. Run `pnpm test`, `pnpm exec tsc --noEmit` and `pnpm lint` before every commit; `pnpm test:e2e` when a change touches layout or a screen's flow. Keep rules pure so they stay cheap to test.
 - UI text goes through the i18n messages from the start (English first). A new key goes into `messages/en.json` and, in the same change, into `id`, `ko`, `ja`, `zh-Hans` and `zh-Hant`; keep every `{placeholder}`. Check: each translation has every key of `en.json` except `designSystem`, and no key `en.json` lacks.
 - One toast system. Remove the unused `sonner` leftovers instead of mounting a second one.
 - Keep changes small and in the feature that owns them. Do not reorganize folders or rename files without asking.

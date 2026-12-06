@@ -44,3 +44,8 @@ next-env.d.ts
 # Claude Code: skill links into .agents/skills (recreated by `pnpm dlx skills add`) and worktrees
 /.claude/skills/
 /.claude/worktrees/
+
+# playwright (e2e/.auth holds a signed dev session)
+/e2e/.auth/
+/test-results/
+/playwright-report/

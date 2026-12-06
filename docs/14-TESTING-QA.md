@@ -1,14 +1,23 @@
 # 14. TESTING & QA
 
-**Status:** Unit tests of the pure rules run since 2026-12-06 (Q99, changes Q38). Controllers, Sheets and Supabase are not tested yet.
+**Status:** Unit tests of the pure rules run since 2026-12-06 (Q99, changes Q38). Component tests (React Testing Library) and end-to-end tests (Playwright) since 2026-12-06, set up as the Next.js testing guide recommends. Controllers, Sheets and Supabase writes are not tested yet.
 **Last updated:** 2026-12-06
 **Related:** [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) · [15 DEBUGGING](15-DEBUGGING.md)
 
 ---
 
 ## 1. Policy
-- Vitest (`vitest.config.mts`), run with `pnpm test` (`pnpm test:watch` while working). No Sheets, no Supabase, no browser.
-- A test sits next to the file it tests: `lib/money.ts` → `lib/money.test.ts`.
+Three layers, as the Next.js testing guide recommends (`node_modules/next/dist/docs/app/guides/testing/`):
+
+| Layer | Tool | Files | Runs in | For |
+|---|---|---|---|---|
+| Unit | Vitest | `*.test.ts` | Node | Pure rules: money, dates, filters, parsing |
+| Component | Vitest + React Testing Library | `*.test.tsx` | jsdom | A client component's behaviour: what it shows, what a click or a key does, what it reports, focus |
+| End to end | Playwright | `e2e/*.spec.ts` | Chrome | What jsdom cannot see: layout, what scrolls, phone drawers, whole screens (async Server Components), console and hydration errors |
+
+- `pnpm test` runs the unit and component projects (`vitest.config.mts`), in seconds (`pnpm test:watch` while working). No Sheets, no Supabase, no browser. `test/setup-dom.ts` stubs the browser features jsdom lacks (media queries, `ResizeObserver`, `getAnimations`); jsdom draws no CSS, so never test sizes there.
+- `pnpm test:e2e` runs Playwright (`playwright.config.ts`) in the installed Chrome, on a computer (1366 × 900) and a phone (360 × 780). It starts `pnpm dev` unless a server already runs on port 3000; `E2E_BASE_URL=http://localhost:3010` points it at another local server, for example a production build (`pnpm build && pnpm start -p 3010`), which the guide prefers. `e2e/global-setup.ts` signs a session for the Developer login `dev` of the Supabase project in `.env.local` (development only, never production) into `e2e/.auth/` (not committed). The tests read and never save. Every test fails on a browser error, a hydration mismatch or a failed request (`e2e/helpers.ts`), except Vercel Speed Insights, which exists only on Vercel.
+- A test sits next to the file it tests: `lib/money.ts` → `lib/money.test.ts`, `components/date-range-field.tsx` → `components/date-range-field.test.tsx`. End-to-end tests sit in `e2e/`, one file per screen or shared part.
 - A new or changed pure rule gets a test in the same change. `pnpm test`, `pnpm exec tsc --noEmit` and `pnpm lint` pass before every commit.
 - A file that imports `server-only` or Supabase is tested through `vi.mock` of those imports, only for its pure parts (see `lib/sheets-config.test.ts`).
 - The manual checks in section 3 stay for what unit tests cannot see.
@@ -25,6 +34,10 @@
 | `lib/sheets-config.test.ts` | Spreadsheet settings: year overlaps, reversed years, open year not last, a file used twice; spreadsheet links |
 | `lib/card-color.test.ts` | Card colors keep text at 4.5:1 in both themes for dark, light and saturated picks |
 | `features/progress/progress.rules.test.ts` | The plan parser, on a sample and on the real [8 IMPLEMENTATION](08-IMPLEMENTATION.md) |
+| `components/date-range.rules.test.ts` | Date range field rules: picks to days, the tab an empty field opens on, the range in words in every locale |
+| `components/date-range-field.test.tsx` (component) | The date range field: the range in words, picks wait for Apply, months in order whichever end comes first, Cancel changes nothing, the named empty choice, Apply off until a pick, focus on the hint |
+| `e2e/date-range.spec.ts` (end to end) | Transactions: a month picked in the Period popover names the filter. Reconcile on a phone: the dates drawer and its Apply fit the screen, focus on the hint, Escape closes |
+| `e2e/reconcile.spec.ts` (end to end) | Reconcile on a computer: the helper column right of the entries, the page one screen high, no sideways scroll, no helper card cut short |
 
 ### Next 🟡
 | Area | What to test |

@@ -1,12 +1,30 @@
-import { fileURLToPath } from "node:url";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-// Unit tests of the pure rules (docs/14-TESTING-QA.md). No Sheets, no Supabase, no browser.
+// docs/14-TESTING-QA.md, set up as the Next.js testing guide recommends (node_modules/next/dist/docs/app/
+// guides/testing/vitest.md). Two projects, both run by `pnpm test`:
+// - unit: the pure rules (`*.test.ts`), in Node. No Sheets, no Supabase, no browser.
+// - component: client components with React Testing Library (`*.test.tsx`), in jsdom. jsdom draws no CSS,
+//   so layout (sizes, overflow, what scrolls) is checked by the Playwright tests in e2e/.
+// Async Server Components are not supported by Vitest; e2e/ covers the screens built from them.
+const exclude = ["node_modules/**", ".next/**", ".claude/**", "e2e/**"];
+
 export default defineConfig({
-  resolve: { alias: { "@": fileURLToPath(new URL("./", import.meta.url)) } },
+  plugins: [react()],
+  resolve: { tsconfigPaths: true },
   test: {
-    include: ["**/*.test.ts"],
-    exclude: ["node_modules/**", ".next/**", ".claude/**"],
-    environment: "node",
+    projects: [
+      { extends: true, test: { name: "unit", include: ["**/*.test.ts"], exclude, environment: "node" } },
+      {
+        extends: true,
+        test: {
+          name: "component",
+          include: ["**/*.test.tsx"],
+          exclude,
+          environment: "jsdom",
+          setupFiles: ["./test/setup-dom.ts"],
+        },
+      },
+    ],
   },
 });
