@@ -1,6 +1,7 @@
 "use client";
 
 import { LogOutIcon, MoonIcon } from "lucide-react";
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Switch } from "@/components/ui/switch";
 import type { Locale } from "@/lib/i18n/config";
@@ -17,6 +18,12 @@ export function MoreAccount({
   logoutAction: (formData: FormData) => Promise<void>;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
+  // the theme is only known in the browser; the server and the first render show the switch off (F14)
+  const inBrowser = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   return (
     <ul className="flex flex-col divide-y rounded-xl border bg-card">
       <li>
@@ -24,7 +31,7 @@ export function MoreAccount({
           <MoonIcon className="size-5 text-muted-foreground" aria-hidden />
           <span className="flex-1 text-sm">{t.darkMode}</span>
           <Switch
-            checked={resolvedTheme === "dark"}
+            checked={inBrowser && resolvedTheme === "dark"}
             onCheckedChange={(checked: boolean) => setTheme(checked ? "dark" : "light")}
           />
         </label>

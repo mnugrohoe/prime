@@ -130,7 +130,7 @@ export function TransactionListPhone({
         <ListEmpty list={list} text={text} />
       ) : (
         <ul ref={anchor} className="flex flex-col">
-          {before > 0 && <li aria-hidden role="presentation" style={{ height: before }} />}
+          {before > 0 && <li aria-hidden style={{ height: before }} />}
           {virtualItems.map((item) => {
             const entry = flat[item.index];
             const at = { measure: measure, index: item.index };
@@ -141,7 +141,6 @@ export function TransactionListPhone({
                   ref={measure}
                   data-index={item.index}
                   className={`px-1 pb-1.5 text-xs font-medium text-muted-foreground ${item.index === 0 ? "" : "pt-4"}`}
-                  role="presentation"
                 >
                   {entry.label}
                 </li>
@@ -184,7 +183,7 @@ export function TransactionListPhone({
               />
             );
           })}
-          {after > 0 && <li aria-hidden role="presentation" style={{ height: after }} />}
+          {after > 0 && <li aria-hidden style={{ height: after }} />}
         </ul>
       )}
 

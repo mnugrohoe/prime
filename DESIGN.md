@@ -218,6 +218,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 - **shadcn guardrail:** running `shadcn add` again overwrites the local fixes. After any re-generation check:
   - button, input, select: `rounded-lg`, not `rounded-4xl`; the button base class keeps `cursor-pointer` and the default variant hovers at `bg-primary/90`.
   - dropdown-menu, select: no `cursor-default` on items.
+  - tabs: an inactive trigger is `text-muted-foreground` in both themes, not `text-foreground/60` (4.48:1 on the tab list in light, F14 2026-12-06).
   - sidebar: the active item is `data-active:bg-sidebar-active` with `text-sidebar-active-foreground`, and `SidebarTrigger` takes a `label` from the messages.
 - **Navigation:** the sidebar and the phone tab bar show only pages that exist. Inside Settings the sidebar shows the Settings pages instead, with "Back to Prime" first ([2 DESIGN](docs/02-DESIGN.md) §3.4). Each item in `components/sidebar/navigation-items.tsx` has a `built` flag, set to `true` in the same change that adds its page.
   - The active item has a light `sidebar-active` fill, `sidebar-active-foreground` text, a 3 px left stripe in `sidebar-primary` (inset a quarter from top and bottom) and `aria-current="page"`. Taken from the Figma draft at the owner's request (2026-12-04). The stripe marks state, not decoration, so antislop's "colored left stripe" warning does not apply; this replaces the solid fill chosen in audit 002 #13 (owner override, R-37).

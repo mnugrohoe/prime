@@ -494,7 +494,12 @@ function RadiusSpacing({ d }: { d: Demo }) {
       ))}
       <Separator orientation="vertical" className="h-16" />
       <div className="flex flex-col items-center gap-1">
-        <div className="h-14 w-24 overflow-y-auto rounded-lg border px-2 py-1 text-xs text-muted-foreground">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={d.scrollbar}
+          className="h-14 w-24 overflow-y-auto rounded-lg border px-2 py-1 text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           {[1, 2, 3, 4, 5, 6].map((n) => (
             <p key={n}>{d.scrollLine.replace("{n}", String(n))}</p>
           ))}

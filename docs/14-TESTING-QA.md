@@ -55,3 +55,22 @@ Use the acceptance criteria in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.m
 1. Run the migration script on a copy and compare totals per account and per month with the legacy sheets.
 2. Break the Supabase connection on purpose and check the messages.
 3. Delete and restore a row by hand and check links.
+
+## 5. F14 Foundation check, automated part (2026-12-06)
+Playwright with Chrome against the local dev server, signed in as the Developer login `dev`, the install guide marked as seen. Every page below in five setups: desktop 1366 px, Android phone 360 × 780, Android tablet 800 × 1280, desktop dark, phone dark. Per page: the HTTP status and final address, the frame (sidebar on desktop, tab bar on phone and tablet, never both), browser console errors, horizontal overflow, and axe-core WCAG 2.1 AA rules, color contrast included.
+
+Pages: dashboard, transactions, accounts, more, progress, design system, design draft, every Settings section (profile, alerts, security, categories, analytics accounts, members, spreadsheets, email sender, data, developer), login, forgot password, and under `/id`: login, dashboard, transactions, accounts, more, progress, Settings profile, categories and developer (with a session whose language is Indonesian; a session in English sends `/id/...` to the English page on purpose).
+
+**Result:** 112 page checks in English and 45 under `/id`, all clean after the fixes below, except `/design/draft`.
+
+| # | Found | Fix |
+|---|---|---|
+| 1 | More, dark theme: the Dark mode switch rendered off on the server and on in the browser (hydration error in the console) | The switch shows its state only once the page runs in the browser (`features/more/more-account.tsx`) |
+| 2 | Destructive button and badge: red text on its 10 % tint at 4.42:1 in light | `--destructive` light from L 0.550 to 0.530 |
+| 3 | Inactive tab text at 4.48:1 on the tab list in light (the transaction form's mode tabs) | `text-muted-foreground` in both themes (`components/ui/tabs.tsx`, noted in the DESIGN.md shadcn guardrail) |
+| 4 | Design system: the scroll-area specimen could not be reached by keyboard | A focusable, named region with a focus ring |
+| 5 | Phone and tablet transaction list: date headers and the virtual-list spacers had `role="presentation"` inside the `<ul>` | Headers are list items; spacers stay `aria-hidden` |
+
+**Not fixed, on purpose:** `/design/draft` is the Figma draft kept as a reference copy for Developers (Q97). Its inline-styled buttons have no names, some of its text fails contrast and it logs a hydration error. It is not the product and is not deployed to members.
+
+**Left for the owner (needs a real device):** install the PWA on the Android phone and open it from the home screen; pin a Layout in Settings → Profile and see the frame switch; open a bottom sheet, the filter sheet and a toast and check they clear the tab bar and the home indicator.
