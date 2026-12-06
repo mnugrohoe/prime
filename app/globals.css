@@ -7,9 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  /* the brand fonts carry Latin only: Korean, Japanese and Chinese take the face in --font-cjk (DESIGN.md §4) */
+  --font-sans: var(--font-inter), var(--font-cjk);
   --font-mono: var(--font-jetbrains-mono);
-  --font-heading: var(--font-heading);
+  --font-heading: var(--font-heading), var(--font-cjk);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -146,6 +147,25 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  /* The face for Korean, Japanese and Chinese, after the Latin brand fonts (DESIGN.md §4, audit 008 #7):
+     each language's own system face on Apple and Windows, then Noto (Android and Linux ship it as
+     "Noto Sans CJK"), then the system default, which follows <html lang>. Nothing is downloaded. */
+  :root {
+    --font-cjk: sans-serif;
+  }
+  :root:lang(ko) {
+    --font-cjk: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
+  }
+  :root:lang(ja) {
+    --font-cjk: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+  }
+  :root:lang(zh-Hans) {
+    --font-cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  }
+  :root:lang(zh-Hant) {
+    --font-cjk: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
   }
   body {
     @apply bg-background text-foreground;

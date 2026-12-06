@@ -16,7 +16,7 @@ const instrumentSansHeading = Instrument_Sans({
 });
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-// mono shows only in ids and the service account email: not worth a preload on every page (docs/17-PERFORMANCE.md #7)
+// mono shows only in chart labels and machine strings (ids, emails, logs; DESIGN.md §4): not worth a preload on every page (docs/17-PERFORMANCE.md #7)
 const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],

@@ -116,7 +116,7 @@ export function TransactionListPhone({
           {list.filterCount > 0 && (
             <span
               aria-hidden
-              className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground tabular-nums"
+              className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground tabular-nums"
             >
               {list.filterCount}
             </span>

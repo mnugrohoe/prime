@@ -1005,13 +1005,15 @@
       "type": {
         "bigNumbers": "big numbers",
         "pageTitle": "page title (h1)",
-        "groupTitle": "group title",
-        "sectionTitle": "section title",
+        "groupTitle": "group heading on a long reference page",
+        "sectionTitle": "section, tile and panel title",
         "body": "body (14 px)",
         "hint": "hints and captions",
-        "axis": "chart axis labels only",
+        "axis": "chart labels and machine strings (12 px floor)",
         "bodySample": "You spent Rp 1.250.000 this week.",
-        "hintSample": "Cannot change once the account has transactions."
+        "hintSample": "Cannot change once the account has transactions.",
+        "groupLabel": "group label in a list or settings block",
+        "groupLabelSample": "Savings"
       },
       "clearedOnly": "Show cleared only",
       "showFuture": "Show future",

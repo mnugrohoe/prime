@@ -50,7 +50,7 @@ The owner's screen draft is the visual reference for page layouts: [Figma Make](
 | Emoji as icons (💸 📦 🔧) | Lucide icons | DS32, §6 |
 | Glass panels, large shadows, fade-up and slide animations | Flat cards, the library's own transitions | MOTION 1, antislop R-10 and R-19 |
 | A global "Quick Add" button and dialog | Adding happens inside the related screen | Q I2 |
-| Uppercase labels with wide letter spacing on fields and table headers | Sentence case; only the sidebar group names are uppercase, at normal spacing | §9, antislop R-06 |
+| Uppercase labels with wide letter spacing on fields and table headers | Sentence case; only the navigation group names are uppercase (the sidebar, and More, the phone's sidebar), at normal spacing | §9, antislop R-06 |
 | Six colored KPI cards with sparklines and trend arrows | One large net number and quiet stat cards; a trend only from real data | DS8, antislop R-14 and R-17 |
 | Amounts in USD (`$12,500`), a currency switch in the top bar | `Rp 1.250.000`; account currency per account (Q30) | §7, Q94 |
 | A month picker in the top bar for every screen | Each screen has its own period picker in its filter row | Q95 |
@@ -134,13 +134,23 @@ Every text pair meets WCAG AA (4.5:1) and the ring and chart colors meet 3:1 aga
 Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 - Instrument Sans (`font-heading`): page titles, card titles and the big numbers. Its slightly narrow, rounded shapes give titles a friendly but grown-up voice (calm, not childish), and it stays compact at 28 to 32 px on a phone.
 - Inter (`font-sans`): all body text, labels, buttons and tables. Chosen for plain reading, not character: it was drawn for screens at small sizes (14 px body), has tabular figures for amounts and covers Indonesian. Every amount uses `tabular-nums` so columns line up. (DS19)
-- JetBrains Mono (`font-mono`): chart value labels only (`components/ui/chart.tsx`). Its even digit widths keep axis labels aligned. Never for body text or amounts.
+- JetBrains Mono (`font-mono`), for two jobs where even character widths help (antislop audit 008, 2026-12-06): chart axis and value labels (`components/chart-parts.tsx`), where the digits line up; and machine strings a person reads character by character or copies: ids (`app_id` in debug mode), the service account email, server log lines, file names and code on Project progress. Never for body text, headings or amounts (the chart tooltip's value is Inter too). Loaded without preload: few pages show it.
+- Korean, Japanese and Chinese: the brand fonts carry Latin only, so those characters take each language's own system face, named in `--font-cjk` (`app/globals.css`): Apple SD Gothic Neo, Malgun Gothic or Noto Sans KR; Hiragino Sans, Yu Gothic UI or Noto Sans JP; PingFang, Microsoft YaHei or JhengHei, or Noto Sans SC or TC. Latin letters and numbers in the same line stay in Inter or Instrument Sans, so amounts look the same in every language. Nothing is downloaded for them. `<html lang>` follows the locale, which also picks the right Han glyph shapes. (audit 008 #7)
 
 **Sizes on a phone.** (DS20, DS21)
-- Body: 14 px (`text-sm`).
+- Body: 14 px (`text-sm`). Hints and secondary lines: 12 px (`text-xs`). **12 px is the floor**: nothing smaller, chart labels and count bubbles included (audit 008 #5, #6).
 - Page title: 20 px (`text-xl`).
-- Big numbers (Dashboard net, account balances on their detail screen): 28 to 32 px (`text-[28px] md:text-[32px]`), semibold.
+- Big numbers (Home's net, an account's balance on its page, Wealth): 28 px, and 32 px on a wide screen (`text-[28px] lg:text-[32px]`; an account's page header uses 32 px directly), semibold, Instrument Sans. Inside a panel the same rule applies; a second number in the same panel (Total in IDR beside Wealth) steps down to 20 px (`text-xl`) so one number leads. (audit 008 #4)
 - Desktop may go one step up for titles. Body stays 14 px.
+
+**Headings by role** (audit 008 #3, 2026-12-06). The level (`h2`, `h3`) follows the outline; the look follows the role:
+- Page title (`h1`): `font-heading text-xl font-semibold`, every page.
+- Page section, tile or panel title: `font-heading text-base font-semibold`, on both devices (Home's tiles, the accounts panels, "Transactions of this account", Reconcile's entries).
+- Group label over part of a list or a block inside a settings panel (account types, category types, Inactive, Server logs): `text-sm font-medium`.
+- Label above a big number (Home's net, the phone accounts total): `text-sm`, regular.
+- Small label over a few figures inside a tile ("This month", "Last month"): `text-xs font-medium text-muted-foreground`.
+- Group heading on a long reference page (Project progress, the design system): `font-heading text-lg font-semibold`, one step above sections because those pages run many screens long.
+- Navigation group names, in the sidebar and on More (the phone's sidebar): `text-xs` uppercase at normal spacing (§9).
 
 ## 5. Layout and density
 - **Phone UX and desktop UX are separate screens, picked by device** (owner decision 2026-12-05). The server reads the device and sends one layout, never both, and never chooses by window width:
@@ -230,7 +240,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
   - sidebar: the active item is `data-active:bg-sidebar-active` with `text-sidebar-active-foreground`, and `SidebarTrigger` takes a `label` from the messages.
 - **Navigation:** the sidebar and the phone tab bar show only pages that exist. Inside Settings the sidebar shows the Settings pages instead, with "Back to Prime" first ([2 DESIGN](docs/02-DESIGN.md) §3.4). Each item in `components/sidebar/navigation-items.tsx` has a `built` flag, set to `true` in the same change that adds its page.
   - The active item has a light `sidebar-active` fill, `sidebar-active-foreground` text, a 3 px left stripe in `sidebar-primary` (inset a quarter from top and bottom) and `aria-current="page"`. Taken from the Figma draft at the owner's request (2026-12-04). The stripe marks state, not decoration, so antislop's "colored left stripe" warning does not apply; this replaces the solid fill chosen in audit 002 #13 (owner override, R-37).
-  - Group labels are small uppercase text at normal letter spacing: at the same 12 to 14 px as the items, the case change is what tells a group name from a page name. No wide tracking.
+  - Group labels are small uppercase text at normal letter spacing: at the same 12 to 14 px as the items, the case change is what tells a group name from a page name. No wide tracking. More on a phone lists the same groups as headings and uses the same uppercase for the same reason (audit 008 #1, 2026-12-06).
   - Rows are 44 px in the phone sheet and 36 px on desktop.
   - **Phone tab bar** (`components/tabbar/tab-bar.tsx`, F10, 2026-12-05): fixed to the bottom in the phone layout only (§5), on `sidebar` with a top border, above the home indicator (`env(safe-area-inset-bottom)`). Tabs: Home, Transactions, Accounts, and More, a page with every page and setting (owner, 2026-12-05; More is also active on Settings pages). Each tab is an icon over a 14 px label (`text-sm`, the body size of §4, no exception; audit 004 #7), 56 px tall, shortened with an ellipsis if a language's word does not fit; the active tab's icon sits in a `sidebar-active` pill and its label turns `sidebar-active-foreground`, with `aria-current="page"`. Only built pages are tabs; Bills and Assets join when they ship, never more than five. Page content keeps `4.5rem` of bottom room on a phone; toasts and the debug bar sit above the bar through `--bottom-bar`, which `app/globals.css` sets while the bar is on the page.
   - On a phone a slim header with the mark sits above every page; the menu toggle moved to More.

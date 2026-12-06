@@ -4,7 +4,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 // text ink (never the series color), short numbers for axes, and a table view of the data behind the
 // chart for screen readers and anyone who wants the numbers. Specimens on /design/system.
 
-export const axisTick = { fontFamily: "var(--font-mono)", fontSize: 11, fill: "var(--muted-foreground)" } as const;
+/** 12 px, the smallest text Prime shows (DESIGN.md §4). */
+export const axisTick = { fontFamily: "var(--font-mono)", fontSize: 12, fill: "var(--muted-foreground)" } as const;
 
 /** Value labels on marks: text ink, never the series color. */
 export const valueLabel = { ...axisTick, fill: "var(--foreground)" } as const;
@@ -33,7 +34,7 @@ export function ChartTable({
         <TableHeader>
           <TableRow>
             {columns.map((c) => (
-              <TableHead key={c} className="[&:not(:first-child)]:text-right">
+              <TableHead key={c} className="not-first:text-right">
                 {c}
               </TableHead>
             ))}

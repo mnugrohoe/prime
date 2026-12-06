@@ -81,7 +81,7 @@ export function AccountDetailDesktop({ data }: { data: AccountData }) {
         <FlowPanel data={data} months={6} className="col-span-12" />
       </div>
       <section aria-labelledby="account-transactions" className="flex flex-col gap-3">
-        <h2 id="account-transactions" className="text-sm font-medium">
+        <h2 id="account-transactions" className="font-heading text-base font-semibold">
           {t.transactions}
         </h2>
         <TransactionsBoard filter={{ month: "", accountAppId: account.appId }} lockedAccountAppId={account.appId} />

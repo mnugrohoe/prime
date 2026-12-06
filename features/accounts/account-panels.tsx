@@ -25,7 +25,8 @@ export function Panel({
   return (
     <section aria-labelledby={id} className={`flex min-w-0 flex-col rounded-xl border bg-card ${className ?? ""}`}>
       <div className="flex flex-col gap-0.5 border-b px-4 py-3">
-        <h2 id={id} className="text-sm font-medium">
+        {/* a tile title, as on Home (DESIGN.md §4) */}
+        <h2 id={id} className="font-heading text-base font-semibold">
           {title}
         </h2>
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
@@ -50,7 +51,8 @@ export function WealthPanel({ data, className }: { data: AccountsData; className
   return (
     <Panel id="accounts-wealth" title={t.wealth} hint={t.wealthHint} className={className}>
       <div className="flex flex-col gap-1">
-        <Money amount={data.wealth.now} currency="IDR" format={format} className="font-heading text-[28px] leading-tight font-semibold" />
+        {/* a big number: 28 px, 32 px on a wide screen, as Home's net (DESIGN.md §4) */}
+        <Money amount={data.wealth.now} currency="IDR" format={format} className="font-heading text-[28px] leading-tight font-semibold lg:text-[32px]" />
         {/* the page's other large number counts differently: say how, once (audit 007 #3) */}
         <p className="text-xs text-muted-foreground tabular-nums">{t.wealthVsTotal.replace("{total}", formatMoney(data.total, "IDR", format))}</p>
       </div>
@@ -153,7 +155,7 @@ export function MonthPanel({ data, className }: { data: AccountData; className?:
     <Panel id="account-months" title={t.months} className={className}>
       {months.map(({ key, title, flow }) => (
         <div key={key} className="flex flex-col gap-1">
-          <h3 className="text-xs text-muted-foreground">{title}</h3>
+          <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
           <dl className="flex flex-col divide-y">
             {[
               { key: "in", label: t.moneyIn, amount: flow.in, signed: false },

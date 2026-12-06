@@ -465,10 +465,12 @@ function Colors({ text }: { text: ShowcaseText }) {
 function Typography({ text }: { text: ShowcaseText }) {
   const d = text.t.demo;
   const rows = [
-    ["font-heading text-[28px] font-semibold tabular-nums md:text-[32px]", "Rp 5.180.000", `font-heading text-[28px] md:text-[32px] semibold · ${d.type.bigNumbers}`],
+    // the roles of DESIGN.md §4 (headings by role, antislop audit 008)
+    ["font-heading text-[28px] font-semibold tabular-nums lg:text-[32px]", "Rp 5.180.000", `font-heading text-[28px] lg:text-[32px] semibold · ${d.type.bigNumbers}`],
     ["font-heading text-xl font-semibold", text.nav.transactions, `font-heading text-xl semibold · ${d.type.pageTitle}`],
     ["font-heading text-lg font-semibold", text.t.groups.foundations, `font-heading text-lg semibold · ${d.type.groupTitle}`],
-    ["text-base font-semibold", text.nav.accounts, `text-base semibold · ${d.type.sectionTitle}`],
+    ["font-heading text-base font-semibold", text.nav.accounts, `font-heading text-base semibold · ${d.type.sectionTitle}`],
+    ["text-sm font-medium", d.type.groupLabelSample, `text-sm medium · ${d.type.groupLabel}`],
     ["text-sm", d.type.bodySample, `text-sm · ${d.type.body}`],
     ["text-xs text-muted-foreground", d.type.hintSample, `text-xs muted-foreground · ${d.type.hint}`],
     ["font-mono text-xs", "0 · 5 jt · 10 jt", `font-mono text-xs · ${d.type.axis}`],

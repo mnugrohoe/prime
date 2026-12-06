@@ -110,7 +110,7 @@ export async function ReconcileScreen({ params, searchParams }: { params: Params
         </Card>
       </div>
       <section aria-labelledby="reconcile-entries" className="flex flex-col gap-3">
-        <h2 id="reconcile-entries" className={phone ? "font-heading text-base font-semibold" : "text-sm font-medium"}>
+        <h2 id="reconcile-entries" className="font-heading text-base font-semibold">
           {t.listTitle}
         </h2>
         <TransactionsBoard filter={{ month: "", from, to, accountAppId: account.appId }} lockedAccountAppId={account.appId} />

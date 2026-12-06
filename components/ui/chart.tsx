@@ -252,7 +252,10 @@ function ChartTooltipContent({
                         </span>
                       </div>
                       {item.value != null && (
-                        <span className="font-mono font-medium text-foreground tabular-nums">
+                        <span
+                          // Prime: amounts are never mono (DESIGN.md §4), even without a formatter
+                          className="font-medium text-foreground tabular-nums"
+                        >
                           {typeof item.value === "number"
                             ? item.value.toLocaleString()
                             : String(item.value)}
