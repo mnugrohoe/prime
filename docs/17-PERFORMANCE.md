@@ -47,6 +47,8 @@ Baseline v0.1.2 and v0.1.3 after the changes in §5. Local production build, dev
 | Profile | 2.2 s | 2.2–2.3 s | 170 ms | 178 ms | 595 KB | 542 KB |
 | Login (live) | 1.8 s | | 50 ms | | 471 KB | |
 
+Check before the master push of 2026-12-07 (ReUI components and filter chips, Supabase first), same method, the commit before (4066862) against the new one: Dashboard LCP 2.5–2.7 s → 2.3–2.6 s, TBT 206–316 → 285–296 ms, 583 → 645 KB; Transactions LCP 2.3–2.4 s, TBT 343–354 ms, 622 KB; Accounts LCP 2.5–3.5 s → 2.3–2.6 s, TBT 680–770 → 670–681 ms, 751 → 824 KB. No slower page; about 60–70 KB more per page (the filter chips and the pickers). Accounts' TBT has been about 700 ms since its charts (2026-12-06), not since this push; a lead for later.
+
 CLS stays at 0.011 to 0.022 everywhere. A plain save: the row shows **0.1 s** after Save; the server answers after about **4 s** (Google Sheets).
 
 Server: a page's HTML is done in about 0.3 s once warm. Production function start: about 1.3 s cold, 0.26 s warm, from Indonesia to `hnd1`.
