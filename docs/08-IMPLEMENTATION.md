@@ -91,7 +91,7 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 
 | Step | What | Main files | Closes |
 |---|---|---|---|
-| R2.1 | Recurring model and period rules: types, interval, last day of month, `end_date`, payment-to-period matching, `SKIPPED` (pure, the most bug-prone rules) | `features/recurring/recurring.rules.ts` | 10: 3.3 #1, #2 |
+| R2.1 🟡 | **Rules done (2026-12-06)**, `recurring.rules.ts` with 15 tests: calendar periods (n months from the start month, n years, n weeks from the start week's Monday, n days), the due day in each (weekday 1 Monday to 7 Sunday, day 1 to 31 falling on the month's last day, `MM-DD`), first and last period that count, `billState` (paid, skipped, overdue, unpaid; next due; last paid amount). **Open:** the model. Recurring model and period rules: types, interval, last day of month, `end_date`, payment-to-period matching, `SKIPPED` (pure, the most bug-prone rules) | `features/recurring/recurring.rules.ts` | 10: 3.3 #1, #2 |
 | R2.2 | Recurring list and form, "Pay bill" prefill | `features/recurring/*` | 10: 3.3 #3 |
 | R2.3 | Debts: model, Q66 mechanics, Borrowed and Lent screens | `features/debts/*` | 10: 3.3 #4 |
 | R2.4 | Reminder rows in Supabase, schedule rules for `7,3,1` and `every:2x3` (Q86), midnight job step that is safe to run twice, shared done status and per-user read | `features/reminders/*` | 10: 3.3 #5, #6 |
