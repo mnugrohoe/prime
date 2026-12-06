@@ -4,9 +4,10 @@ import { useState } from "react";
 import { cn } from "cn";
 import type { LogoSource } from "@/lib/account-logos";
 
-// A bank's or wallet's logo on a white plate (DESIGN.md §9 "Account cards"): tries each source in turn
+// A bank's or wallet's logo on the account card (DESIGN.md §9 "Account cards"): tries each source in turn
 // (lib/account-logos.ts) and shows `fallback` when none loads, such as a brand Brandfetch does not know
-// or a phone that is offline. The logos are drawn for a light page, so the plate is white in both themes.
+// or a phone that is offline. The logos are drawn for a light page, so a soft white radial glow sits
+// behind them in both themes (owner preference 2026-12-06: no white plate).
 
 export function BrandLogo({ sources, alt, fallback }: { sources: LogoSource[]; alt: string; fallback: React.ReactNode }) {
   const key = sources.map((s) => s.src).join(" ");
@@ -17,7 +18,16 @@ export function BrandLogo({ sources, alt, fallback }: { sources: LogoSource[]; a
 
   const next = () => setFailed({ key, count: tried + 1 });
   return (
-    <span className="flex h-9 shrink-0 items-center rounded-lg bg-white px-2 shadow-sm">
+    <span
+      className={cn(
+        "relative isolate flex h-9 shrink-0 items-center",
+        // a soft white glow behind the logo, solid in the middle and gone at the edge, drawn outside the
+        // logo's box so it takes no room from the balance; a little dimmer on the darker cards of dark mode
+        "before:absolute before:-inset-x-6 before:-inset-y-3 before:-z-10 before:content-['']",
+        "before:bg-[radial-gradient(closest-side,rgb(255_255_255/0.95)_50%,rgb(255_255_255/0.52)_75%,transparent)]",
+        "dark:before:bg-[radial-gradient(closest-side,rgb(255_255_255/0.85)_50%,rgb(255_255_255/0.47)_75%,transparent)]",
+      )}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- Brandfetch's address must be used as it is; the local SVGs need no resizing */}
       <img
         key={source.src}
