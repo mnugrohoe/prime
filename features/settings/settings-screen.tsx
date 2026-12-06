@@ -7,7 +7,7 @@ import { getDevice } from "@/lib/device";
 import { buttonVariants } from "@/components/ui/button";
 import { readAppSettings } from "@/lib/app-settings";
 import { serverEnv } from "@/lib/env";
-import { localizePath } from "@/lib/i18n/config";
+import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import type { Messages } from "@/lib/i18n/messages";
 import {
@@ -196,6 +196,7 @@ async function SectionBody({
           accounts={analytics}
           spentIdr={spent}
           format={own?.numberFormat ?? "id"}
+          locale={intlLocales[await getLocale()]}
           text={{ t: messages.analyticsAccounts, common: messages.common, errors }}
         />
       );

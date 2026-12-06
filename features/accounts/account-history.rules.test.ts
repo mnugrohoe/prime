@@ -93,6 +93,11 @@ describe("ranges", () => {
   });
   it("offers only the ranges shorter than the history", () => {
     expect(usefulRanges({ start: "2026-12-01", values: [1, 2, 3] })).toEqual(["all"]);
+    // a picked range keeps only the history's days inside it
+    expect(rangePoints({ start: "2026-12-01", values: [1, 2, 3, 4] }, { from: "2026-11-20", to: "2026-12-02" })).toEqual([
+      { day: "2026-12-01", value: 1 },
+      { day: "2026-12-02", value: 2 },
+    ]);
     expect(usefulRanges(series)).toEqual(["1m", "3m", "6m", "1y", "all"]);
   });
 });

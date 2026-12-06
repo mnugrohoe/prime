@@ -1,5 +1,7 @@
 import "server-only";
 import { toIsoDay, todayIn } from "@/lib/dates";
+import { intlLocales } from "@/lib/i18n/config";
+import { getLocale } from "@/lib/i18n/dictionaries";
 import type { CurrentUser } from "@/features/auth";
 import { listAccounts } from "@/features/accounts";
 import { listAnalyticsAccounts } from "@/features/analytics-accounts";
@@ -11,13 +13,14 @@ import type { Lookups } from "./transaction.view";
 
 /** What the list and form look up, loaded once per screen. */
 export async function loadLookups(user: CurrentUser): Promise<Lookups> {
-  const [categories, accounts, analytics, ledger, rates, settings] = await Promise.all([
+  const [categories, accounts, analytics, ledger, rates, settings, locale] = await Promise.all([
     listCategories(),
     listAccounts(),
     listAnalyticsAccounts(),
     getLedger(),
     getRates(),
     findUserSettings(user.id),
+    getLocale(),
   ]);
   return {
     categories,
@@ -30,5 +33,6 @@ export async function loadLookups(user: CurrentUser): Promise<Lookups> {
     today: toIsoDay(todayIn(user.timezone)),
     format: settings?.numberFormat ?? "id",
     debug: user.debugMode,
+    locale: intlLocales[locale],
   };
 }

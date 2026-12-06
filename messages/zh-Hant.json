@@ -401,7 +401,21 @@
       "use": "使用結果"
     },
     "showPassword": "顯示密碼",
-    "hidePassword": "隱藏密碼"
+    "hidePassword": "隱藏密碼",
+    "dateRange": {
+      "choose": "選擇日期",
+      "dialog": "選擇日期範圍",
+      "hint": "選擇開始和結束。只選一個時，就是那一天、那個月、那一季或那一年。",
+      "day": "日",
+      "month": "月",
+      "quarter": "季",
+      "year": "年",
+      "quarterShort": "Q{n}",
+      "apply": "套用",
+      "today": "回到本月",
+      "previousMonth": "上個月",
+      "nextMonth": "下個月"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "支出",
@@ -463,8 +477,6 @@
     "empty": "還沒有分析帳戶。為想追蹤的活動或專案新增一個。",
     "name": "名稱",
     "budget": "預算（IDR）",
-    "start": "開始",
-    "end": "結束",
     "remarks": "備註",
     "spent": "已花費 {spent}",
     "spentOf": "已花費 {spent}，預算 {budget}",
@@ -473,7 +485,10 @@
     "errors": {
       "taken": "已有同名分析帳戶。",
       "order": "結束日期早於開始日期。"
-    }
+    },
+    "dates": "日期",
+    "noDates": "不設日期",
+    "noEnd": "不設結束日期"
   },
   "accounts": {
     "title": "帳戶",
@@ -541,10 +556,6 @@
       "button": "對帳",
       "title": "{name} 對帳",
       "description": "把這個帳戶和真實餘額（例如銀行對帳單）比較。先修改或新增這段期間的紀錄，再填寫最後一天的真實餘額。",
-      "from": "開始",
-      "to": "結束",
-      "show": "顯示這段期間",
-      "rangeError": "開始日期必須早於或等於結束日期。",
       "summary": "Prime 的數字",
       "before": "{date} 之前的餘額",
       "moneyIn": "流入",
@@ -562,7 +573,8 @@
       "errors": {
         "equal": "餘額已經一致，不需要新增。",
         "category": "缺少 {name} 類別。請在設定的類別中新增。"
-      }
+      },
+      "dates": "日期"
     },
     "charts": {
       "wealth": "財富",
@@ -605,7 +617,9 @@
       "months": "按月",
       "lastMonth": "上月",
       "wealthVsTotal": "使用中帳戶合計 {total}。財富也計入停用帳戶，不含公司資金。",
-      "rangeName": "{short}（{long}）"
+      "rangeName": "{short}（{long}）",
+      "custom": "自訂",
+      "customEmpty": "此範圍內的天數太少，無法畫線。"
     }
   },
   "transactions": {
@@ -655,7 +669,7 @@
     "clearFilters": "清除篩選",
     "filters": {
       "search": "搜尋描述",
-      "period": "月份",
+      "period": "期間",
       "allTime": "全部時間",
       "account": "帳戶",
       "category": "分類",

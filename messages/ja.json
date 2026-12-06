@@ -401,7 +401,21 @@
       "use": "結果を使う"
     },
     "showPassword": "パスワードを表示",
-    "hidePassword": "パスワードを隠す"
+    "hidePassword": "パスワードを隠す",
+    "dateRange": {
+      "choose": "日付を選ぶ",
+      "dialog": "期間を選ぶ",
+      "hint": "最初と最後を選んでください。1つだけ選ぶと、その日・月・四半期・年だけになります。",
+      "day": "日",
+      "month": "月",
+      "quarter": "四半期",
+      "year": "年",
+      "quarterShort": "Q{n}",
+      "apply": "適用",
+      "today": "今月に戻る",
+      "previousMonth": "前の月",
+      "nextMonth": "次の月"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "支出",
@@ -463,8 +477,6 @@
     "empty": "まだ分析アカウントがありません。追いかけたいイベントやプロジェクトを追加してください。",
     "name": "名前",
     "budget": "予算 (IDR)",
-    "start": "開始",
-    "end": "終了",
     "remarks": "メモ",
     "spent": "{spent} 使用",
     "spentOf": "{budget} のうち {spent} 使用",
@@ -473,7 +485,10 @@
     "errors": {
       "taken": "同じ名前の分析アカウントがすでにあります。",
       "order": "終了が開始より前です。"
-    }
+    },
+    "dates": "日付",
+    "noDates": "日付なし",
+    "noEnd": "終了日なし"
   },
   "accounts": {
     "title": "口座",
@@ -541,10 +556,6 @@
       "button": "残高を照合",
       "title": "{name} の残高照合",
       "description": "この口座を銀行の明細などの実際の残高と比べます。期間内の取引を直すか追加してから、最終日の実際の残高を入力してください。",
-      "from": "開始",
-      "to": "終了",
-      "show": "期間を表示",
-      "rangeError": "開始日は終了日と同じか、それより前にしてください。",
       "summary": "Prime の数字",
       "before": "{date} より前の残高",
       "moneyIn": "入金",
@@ -562,7 +573,8 @@
       "errors": {
         "equal": "残高はすでに一致しています。追加するものはありません。",
         "category": "カテゴリ {name} がありません。設定のカテゴリで追加してください。"
-      }
+      },
+      "dates": "日付"
     },
     "charts": {
       "wealth": "資産",
@@ -605,7 +617,9 @@
       "months": "月ごと",
       "lastMonth": "先月",
       "wealthVsTotal": "有効な口座の合計 {total}。資産には無効な口座も含み、会社の資金は除きます。",
-      "rangeName": "{short}、{long}"
+      "rangeName": "{short}、{long}",
+      "custom": "期間指定",
+      "customEmpty": "この期間は日数が少なく、線を描けません。"
     }
   },
   "transactions": {
@@ -655,7 +669,7 @@
     "clearFilters": "フィルターを解除",
     "filters": {
       "search": "説明を検索",
-      "period": "月",
+      "period": "期間",
       "allTime": "全期間",
       "account": "口座",
       "category": "カテゴリ",

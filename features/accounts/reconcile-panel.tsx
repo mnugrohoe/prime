@@ -3,9 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AmountInput } from "@/components/amount-input";
+import { DateRangeField } from "@/components/date-range-field";
 import { describedBy, Field } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
@@ -112,35 +112,42 @@ export function ReconcilePanel({
   );
 }
 
-/** The date range. A reversed range is caught here, before the page reloads. */
-export function ReconcileRange({ from, to, path, t }: { from: string; to: string; path: string; t: Messages["accounts"]["reconcile"] }) {
+/** The date range. Applying a new one loads it; the picker always gives a first day before the last. */
+export function ReconcileRange({
+  from,
+  to,
+  path,
+  locale,
+  maxYear,
+  t,
+  common,
+}: {
+  from: string;
+  to: string;
+  path: string;
+  /** Intl locale. */
+  locale: string;
+  maxYear: number;
+  t: Messages["accounts"]["reconcile"];
+  common: Messages["common"];
+}) {
   const router = useRouter();
-  const [start, setStart] = useState(from);
-  const [end, setEnd] = useState(to);
-  const [error, setError] = useState<string | undefined>();
   const [pending, startNavigation] = useTransition();
 
-  function show(event: React.FormEvent) {
-    event.preventDefault();
-    if (!start || !end || start > end) {
-      setError(t.rangeError);
-      return;
-    }
-    setError(undefined);
-    startNavigation(() => router.push(`${path}?from=${start}&to=${end}`));
-  }
-
   return (
-    <form onSubmit={show} className="flex flex-wrap items-end gap-3">
-      <Field id="reconcile-from" label={t.from} className="w-44">
-        <Input id="reconcile-from" type="date" required value={start} onChange={(e) => setStart(e.target.value)} />
+    <div className="flex flex-wrap items-end gap-3" aria-busy={pending}>
+      <Field id="reconcile-dates" label={t.dates} className="w-full sm:w-72">
+        <DateRangeField
+          id="reconcile-dates"
+          value={{ from, to }}
+          onChange={(range) => range && startNavigation(() => router.push(`${path}?from=${range.from}&to=${range.to}`))}
+          locale={locale}
+          text={common.dateRange}
+          cancelText={common.cancel}
+          maxYear={maxYear}
+        />
       </Field>
-      <Field id="reconcile-to" label={t.to} error={error} className="w-44">
-        <Input id="reconcile-to" type="date" required value={end} onChange={(e) => setEnd(e.target.value)} {...describedBy("reconcile-to", error)} />
-      </Field>
-      <Button type="submit" variant="outline" disabled={pending} className={error ? "mb-6" : undefined}>
-        {t.show}
-      </Button>
-    </form>
+      {pending && <p className="pb-2 text-sm text-muted-foreground">{common.loading}</p>}
+    </div>
   );
 }

@@ -1,14 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { axisTick, ChartTable, compactNumber, valueLabel } from "@/components/chart-parts";
+import { DateRangeField, type DateRangeText } from "@/components/date-range-field";
+import type { DayRange } from "@/components/date-range.rules";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
-import { rangePoints, usefulRanges, type Range, type Series } from "./account-history.rules";
+import { cn } from "cn";
+import { addDays, rangePoints, usefulRanges, type Range, type Series } from "./account-history.rules";
 
 // The accounts charts (owner request 2026-12-06, DESIGN.md §9): one teal line over time with a flat
 // fill, and money in (teal) against money out (amber) by month. Each has a hover tooltip, value labels
@@ -29,6 +32,8 @@ export function HistoryChart({
   locale,
   label,
   text,
+  dateText,
+  cancelText,
 }: {
   series: Series;
   currency: Currency;
@@ -36,35 +41,43 @@ export function HistoryChart({
   locale: string;
   label: string;
   text: ChartText;
+  dateText: DateRangeText;
+  cancelText: string;
 }) {
+  const id = useId();
   const offered = usefulRanges(series);
-  const [range, setRange] = useState<Range>(offered.includes("6m") ? "6m" : offered.at(-1)!);
+  const preset: Range = offered.includes("6m") ? "6m" : offered.at(-1)!;
+  // a preset button, or days picked with the Custom field
+  const [range, setRange] = useState<Range | DayRange>(preset);
   if (series.values.length < 2) return <p className="py-10 text-center text-sm text-muted-foreground">{text.notEnough}</p>;
 
+  const custom = typeof range === "object" ? range : null;
   const points = rangePoints(series, range);
-  const first = points[0]!;
-  const last = points.at(-1)!;
-  const change = last.value - first.value;
+  const lastDay = addDays(series.start, series.values.length - 1);
   const money = (value: number) => formatMoney(value, currency, format);
   // ticks show the day for a short range, the month for a long one
-  const short = range === "1m" || range === "3m";
+  const short = custom ? points.length <= 100 : range === "1m" || range === "3m";
   const tick = short ? dayFormat(locale, false) : monthFormat(locale);
   // a long range labels months: one tick at the first point of each month, never the same month twice
   const ticks = short ? undefined : points.filter((p, i) => i > 0 && p.day.slice(0, 7) !== points[i - 1]!.day.slice(0, 7)).map((p) => p.day);
   const fullDay = dayFormat(locale, true);
   const config = { value: { label, color: "var(--chart-1)" } } satisfies ChartConfig;
+  const first = points[0];
+  const last = points.at(-1);
+  const change = first && last ? last.value - first.value : 0;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground tabular-nums">
-          {text.change
-            .replace("{amount}", `${change > 0 ? "+" : ""}${money(change)}`)
-            .replace("{date}", fullDay.format(utc(first.day)))}
+          {first && points.length > 1
+            ? text.change.replace("{amount}", `${change > 0 ? "+" : ""}${money(change)}`).replace("{date}", fullDay.format(utc(first.day)))
+            : null}
         </p>
+        <div className="flex flex-wrap items-center gap-2">
         {offered.length > 1 && (
           <ToggleGroup
-            value={[range]}
+            value={custom ? [] : [range as Range]}
             onValueChange={(value: string[]) => {
               const next = value[0] as Range | undefined;
               if (next) setRange(next);
@@ -84,7 +97,26 @@ export function HistoryChart({
             ))}
           </ToggleGroup>
         )}
+          <DateRangeField
+            id={`${id}-custom`}
+            value={custom}
+            onChange={(picked) => setRange(picked ?? preset)}
+            locale={locale}
+            text={dateText}
+            cancelText={cancelText}
+            periods={["month", "day", "quarter", "year"]}
+            minYear={Number(series.start.slice(0, 4))}
+            maxYear={Number(lastDay.slice(0, 4))}
+            emptyLabel={text.custom}
+            align="end"
+            className={cn("h-11 w-auto text-xs md:h-8", custom ? "border-primary text-foreground" : "text-foreground")}
+          />
+        </div>
       </div>
+      {points.length < 2 ? (
+        <p className="flex h-56 items-center justify-center text-center text-sm text-muted-foreground lg:h-64">{text.customEmpty}</p>
+      ) : (
+        <>
       <ChartContainer config={config} className="aspect-auto h-56 w-full lg:h-64">
         <AreaChart data={points} margin={{ left: 4, right: 12, top: 4 }}>
           <CartesianGrid vertical={false} strokeOpacity={0.5} />
@@ -135,6 +167,8 @@ export function HistoryChart({
         rows={[...points].reverse().map((p) => [fullDay.format(utc(p.day)), p.value])}
         format={money}
       />
+        </>
+      )}
     </div>
   );
 }

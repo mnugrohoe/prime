@@ -82,6 +82,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { AmountInput } from "@/components/amount-input";
 import { PasswordInput } from "@/components/password-input";
 import { ChoiceSelect } from "@/components/choice-select";
+import { DateRangeField } from "@/components/date-range-field";
+import type { DayRange } from "@/components/date-range.rules";
+import { intlLocales } from "@/lib/i18n/config";
 import { describedBy, Field } from "@/components/form-field";
 import { Money } from "@/components/money";
 import type { Messages } from "@/lib/i18n/messages";
@@ -639,6 +642,7 @@ function Menus({ text }: { text: ShowcaseText }) {
 
 function Inputs({ text }: { text: ShowcaseText }) {
   const d = text.t.demo;
+  const [range, setRange] = useState<DayRange | null>({ from: "2026-11-01", to: "2026-11-30" });
   return (
     <Specimen name={d.specimens.inputInField} file="components/form-field.tsx" className="grid items-start gap-4 sm:grid-cols-3">
       <Field id="ds-desc" label={text.tx.description} hint={d.descriptionHint}>
@@ -646,6 +650,18 @@ function Inputs({ text }: { text: ShowcaseText }) {
       </Field>
       <Field id="ds-date" label={text.tx.date}>
         <Input id="ds-date" type="date" defaultValue="2026-11-23" />
+      </Field>
+      {/* components/date-range-field.tsx: ReUI's date selector in a popover, a bottom drawer on a phone */}
+      <Field id="ds-range" label={d.dateRange}>
+        <DateRangeField
+          id="ds-range"
+          value={range}
+          onChange={setRange}
+          locale={intlLocales[text.tabBar.locale]}
+          text={text.common.dateRange}
+          cancelText={text.common.cancel}
+          clearLabel={text.tx.filters.allTime}
+        />
       </Field>
       <Field id="ds-err" label={d.username} error={d.usernameTaken}>
         <Input id="ds-err" defaultValue="admin" {...describedBy("ds-err", d.usernameTaken)} />

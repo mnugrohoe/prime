@@ -21,6 +21,7 @@ import {
   type Lookups,
 } from "./transaction.view";
 import { entryModes, type EntryMode } from "@/features/categories/client";
+import { sameRange } from "@/components/date-range.rules";
 import type { FormTarget } from "./transaction-form";
 import type { TransactionPage } from "./transaction.queries";
 import type { TransactionsText } from "./transaction-list-parts";
@@ -388,12 +389,12 @@ export function useTransactionList({
     filter.maxAmount !== null,
   ].filter(Boolean).length;
   /** Filters set beyond the search, for the phone's Filters button. */
-  const filterCount = narrowing + (filter.month !== initialFilter.month ? 1 : 0);
+  const filterCount = narrowing + (sameRange(filter.period, initialFilter.period) ? 0 : 1);
   const isFiltered = narrowing > 0 || filter.text !== "";
 
   function clearFilters() {
     setSearch("");
-    setFilter({ ...emptyFilter(filter.month), from: filter.from, to: filter.to, accountAppId: lockedAccountAppId ?? null });
+    setFilter({ ...emptyFilter(filter.period), from: filter.from, to: filter.to, accountAppId: lockedAccountAppId ?? null });
   }
 
   return {

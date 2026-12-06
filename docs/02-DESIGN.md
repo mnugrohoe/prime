@@ -183,7 +183,7 @@ Desktop (`transaction-list.desktop.tsx`):
 ```
 Transactions         [filters] [density]  [ + Add ]
 [ search description ...........]
-All time v  Account v  Category v  Person v  Amount v
+[All time]  Account v  Category v  Person v  Amount v     ([All time] opens the date range picker)
 [ 2 selected   Delete selected   Clear selection ]      (only while rows are picked)
 ---------------------------------------------------------------
 [ ] Person   Category / Description           Amount      ⋯
@@ -196,7 +196,7 @@ Today
 ```
 - Column order (owner, 2026-12-05): checkbox, person avatar, category, description, account, amount, ⋯ menu. In a narrow desktop window the description and account join the category cell on a second line; from desktop width they have their own columns and the person's name shows beside the avatar.
 - Group by Date (default), Person or Account with a joined toggle group; the grouped field becomes the header rows and leaves the columns, and the Date column comes first when the grouping is not by date. Remembered on the device.
-- Opens on all time (owner, 2026-12-05), newest first, 50 rows a page. The list is windowed (owner 2026-12-05, `use-virtual-rows.ts`, TanStack Virtual): only the rows near the screen are in the page, and the next 50 load by themselves when you scroll near the last loaded row, on the phone and the computer, on Transactions and on an account page. "Load more" stays at the end as a fallback, and with "Try again" when a page fails. The month filter narrows it; an account page uses the same default.
+- Opens on all time (owner, 2026-12-05), newest first, 50 rows a page. The list is windowed (owner 2026-12-05, `use-virtual-rows.ts`, TanStack Virtual): only the rows near the screen are in the page, and the next 50 load by themselves when you scroll near the last loaded row, on the phone and the computer, on Transactions and on an account page. "Load more" stays at the end as a fallback, and with "Try again" when a page fails. The period filter narrows it: any range of days, months, quarters or years from the shared date range picker (owner, 2026-12-06; [`DESIGN.md`](../DESIGN.md) §9), with "All time" to clear it; an account page uses the same default.
 - Rows with the same `group_id` collapse into one line that expands.
 - Tap a row to open its details (the form). The ⋯ menu: Details, Duplicate (plain rows, a new entry dated today), Delete. A transfer or split opens as one form (owner 2026-12-05): a tap on its row or one of its legs, or Details in its menu. The form has no type tabs; for a transfer it shows date, person, from, amount, to and description, for a split the lines, and the line under the title says the whole group changes. Delete there removes every leg after one confirmation. The menu also shows or hides the linked entries. A group made by a log, or of another shape, only shows its legs.
 - The checkboxes pick rows for Delete selected. Only rows in view count; a transfer or split goes as a whole. Every delete asks first in a confirm dialog (hard delete).
@@ -259,12 +259,12 @@ Account: Mandiri
  Transactions of this account ...
 
 Reconcile
- From [01/11/2026]  To [23/11/2026]
+ Dates [ 1 – 23 Nov 2026 ]      (the date range picker; Apply loads the range)
  transactions in range (editable, can add)
  Real balance [ 4.520.000 ]   Difference +20.000
  [ Add adjustment (Adjustment In) ]
 ```
-**Charts (owner, 2026-12-06).** The accounts pages open like a dashboard. Wealth (every account, office funds left out, at today's rates; open debts join when debts are built, Q65) and each account's balance are lines by day, read from `wealth_day` and `account_day`, which are rebuilt in the background after every save that can move a balance (an entry, a category's wealth flag, the spreadsheets in use) and by the midnight job at the new rates; today's point comes from the live ledger, so a new entry shows at once and older days follow within seconds. Under the Wealth number one line says how it differs from the active accounts' total. Ranges 1M, 3M, 6M, 1Y and All, only those shorter than the history; 6M first. "Where the money is" is the sorted bar list R4.5 asks for instead of a donut. Every chart has a table view, and the chart code loads after the page.
+**Charts (owner, 2026-12-06).** The accounts pages open like a dashboard. Wealth (every account, office funds left out, at today's rates; open debts join when debts are built, Q65) and each account's balance are lines by day, read from `wealth_day` and `account_day`, which are rebuilt in the background after every save that can move a balance (an entry, a category's wealth flag, the spreadsheets in use) and by the midnight job at the new rates; today's point comes from the live ledger, so a new entry shows at once and older days follow within seconds. Under the Wealth number one line says how it differs from the active accounts' total. Ranges 1M, 3M, 6M, 1Y and All, only those shorter than the history; 6M first; then Custom, which opens the date range picker for any span inside the history (owner, 2026-12-06). "Where the money is" is the sorted bar list R4.5 asks for instead of a donut. Every chart has a table view, and the chart code loads after the page.
 
 ### 3.9 Categories (R1)
 A section inside Settings, not a sidebar item; Vendors (R3) sit next to it the same way (Q96).
@@ -276,7 +276,7 @@ Categories              [ + Add ]
 ```
 On a computer it is a table with Type, Keywords, Reports, Wealth, Used (entries) and a ⋯ menu (Edit, Deactivate, Delete), sortable, with a search and a type filter; on a phone the list grouped by type (owner, 2026-12-05). A category that nothing uses (no entry, bill or budget) can be deleted; one in use is deactivated instead. Keywords feed the description-to-category dictionary. A keyword belongs to one category. The type is set when the category is made and never changes, because it gives every old row its sign.
 
-**Analytics accounts** sit next to Categories in Settings: name, optional IDR budget, start and end, and the amount spent so far (expenses minus refunds, in IDR).
+**Analytics accounts** sit next to Categories in Settings: name, optional IDR budget, dates (one date range picker, "No dates" to clear it, and "No end date" for one still running), and the amount spent so far (expenses minus refunds, in IDR).
 
 ### 3.10 Bills: recurring and debts (R2) 🟡
 ```

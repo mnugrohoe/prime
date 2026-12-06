@@ -5,7 +5,7 @@ import { TopBarTitle } from "@/components/top-bar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate, parseDay, toIsoDay } from "@/lib/dates";
 import { getDevice } from "@/lib/device";
-import { localizePath } from "@/lib/i18n/config";
+import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/dictionaries";
 import { formatMoney } from "@/lib/money";
 import { cn } from "cn";
@@ -69,7 +69,16 @@ export async function ReconcileScreen({ params, searchParams }: { params: Params
         <h1 className="font-heading text-xl font-semibold">{t.title.replace("{name}", account.name)}</h1>
         <p className="text-sm text-muted-foreground">{t.description}</p>
       </header>
-      <ReconcileRange key={`${from}_${to}`} from={from} to={to} path={`${accountPath}/reconcile`} t={t} />
+      <ReconcileRange
+        key={`${from}_${to}`}
+        from={from}
+        to={to}
+        path={`${accountPath}/reconcile`}
+        locale={intlLocales[locale]}
+        maxYear={Number(today.slice(0, 4))}
+        t={t}
+        common={messages.common}
+      />
       <div className="grid max-w-4xl gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -113,7 +122,7 @@ export async function ReconcileScreen({ params, searchParams }: { params: Params
         <h2 id="reconcile-entries" className="font-heading text-base font-semibold">
           {t.listTitle}
         </h2>
-        <TransactionsBoard filter={{ month: "", from, to, accountAppId: account.appId }} lockedAccountAppId={account.appId} />
+        <TransactionsBoard filter={{ from, to, accountAppId: account.appId }} lockedAccountAppId={account.appId} />
       </section>
     </div>
   );

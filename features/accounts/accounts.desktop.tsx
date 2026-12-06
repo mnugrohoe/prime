@@ -84,7 +84,7 @@ export function AccountDetailDesktop({ data }: { data: AccountData }) {
         <h2 id="account-transactions" className="font-heading text-base font-semibold">
           {t.transactions}
         </h2>
-        <TransactionsBoard filter={{ month: "", accountAppId: account.appId }} lockedAccountAppId={account.appId} />
+        <TransactionsBoard filter={{ accountAppId: account.appId }} lockedAccountAppId={account.appId} />
       </section>
     </div>
   );

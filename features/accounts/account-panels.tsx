@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Money } from "@/components/money";
-import { localizePath } from "@/lib/i18n/config";
+import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { formatMoney } from "@/lib/money";
 import { FlowChart, HistoryChart } from "./account-charts-lazy";
 import type { AccountData, AccountsData } from "./accounts.data";
@@ -57,7 +57,7 @@ export function WealthPanel({ data, className }: { data: AccountsData; className
         <p className="text-xs text-muted-foreground tabular-nums">{t.wealthVsTotal.replace("{total}", formatMoney(data.total, "IDR", format))}</p>
       </div>
       {data.wealth.series ? (
-        <HistoryChart series={data.wealth.series} currency="IDR" format={format} locale={locale} label={t.wealth} text={t} />
+        <HistoryChart series={data.wealth.series} currency="IDR" format={format} locale={intlLocales[locale]} label={t.wealth} text={t} dateText={messages.common.dateRange} cancelText={messages.common.cancel} />
       ) : (
         <LoadFailed text={t.loadFailed} />
       )}
@@ -70,7 +70,7 @@ export function SharesPanel({ data, className, showTotal = true }: { data: Accou
   const { messages, format, locale } = data;
   const t = messages.accounts;
   const { top, other, belowZero } = data.shares;
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  const percent = new Intl.NumberFormat(intlLocales[locale], { style: "percent", maximumFractionDigits: 0 });
   const rows = [
     ...top.map((s) => ({ key: s.appId, href: localizePath(locale, `/accounts/${s.appId}`), name: s.name, value: s.value, share: s.share })),
     ...(other ? [{ key: "other", href: null, name: t.charts.other.replace("{count}", String(other.count)), value: other.value, share: other.share }] : []),
@@ -135,7 +135,7 @@ export function BalancePanel({ data, className }: { data: AccountData; className
   return (
     <Panel id="account-balance-history" title={t.balance} hint={t.balanceHint} className={className}>
       {data.history ? (
-        <HistoryChart series={data.history} currency={account.currency} format={format} locale={locale} label={messages.accounts.balance} text={t} />
+        <HistoryChart series={data.history} currency={account.currency} format={format} locale={intlLocales[locale]} label={messages.accounts.balance} text={t} dateText={messages.common.dateRange} cancelText={messages.common.cancel} />
       ) : (
         <LoadFailed text={t.loadFailed} />
       )}
@@ -184,7 +184,7 @@ export function FlowPanel({ data, months, className }: { data: AccountData; mont
   const points = data.flows.slice(-months);
   return (
     <Panel id="account-flows" title={t.flows} hint={t.flowsHint.replace("{count}", String(points.length))} className={className}>
-      <FlowChart points={points} currency={account.currency} format={format} locale={locale} text={t} />
+      <FlowChart points={points} currency={account.currency} format={format} locale={intlLocales[locale]} text={t} />
     </Panel>
   );
 }

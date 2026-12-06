@@ -1,6 +1,7 @@
 import { signOf, type Currency, type TransactionType } from "@/lib/domain";
 import { roundMoney, toIdr } from "@/lib/money";
 import type { MonthFlow } from "@/features/transactions";
+import type { DayRange } from "@/components/date-range.rules";
 
 // Balance and wealth over time for the accounts pages (R4.5 early part, owner request 2026-12-06).
 // The midnight job works the days out from every row and stores them in Supabase (account_day,
@@ -165,11 +166,17 @@ const rangeDays: Record<Exclude<Range, "all">, number> = { "1m": 30, "3m": 91, "
 
 /**
  * The points of one range, at most about `max` of them: a long range keeps the last day of every
- * step (a week, a month) so the line still ends on today's value.
+ * step (a week, a month) so the line still ends on the range's last value. A picked range keeps the
+ * days the history has inside it.
  */
-export function rangePoints(series: Series, range: Range, max = 120): { day: string; value: number }[] {
+export function rangePoints(series: Series, range: Range | DayRange, max = 120): { day: string; value: number }[] {
   const all = series.values.map((value, i) => ({ day: addDays(series.start, i), value }));
-  const shown = range === "all" ? all : all.slice(-(rangeDays[range] + 1));
+  const shown =
+    typeof range === "object"
+      ? all.filter((p) => p.day >= range.from && p.day <= range.to)
+      : range === "all"
+        ? all
+        : all.slice(-(rangeDays[range] + 1));
   if (shown.length <= max) return shown;
   const step = Math.ceil(shown.length / max);
   // count back from today so the last point is always today

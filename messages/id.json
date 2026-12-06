@@ -409,7 +409,21 @@
       "use": "Pakai hasil"
     },
     "showPassword": "Tampilkan kata sandi",
-    "hidePassword": "Sembunyikan kata sandi"
+    "hidePassword": "Sembunyikan kata sandi",
+    "dateRange": {
+      "choose": "Pilih tanggal",
+      "dialog": "Pilih rentang tanggal",
+      "hint": "Pilih yang pertama dan yang terakhir. Satu pilihan saja berarti hari, bulan, kuartal, atau tahun itu saja.",
+      "day": "Hari",
+      "month": "Bulan",
+      "quarter": "Kuartal",
+      "year": "Tahun",
+      "quarterShort": "Q{n}",
+      "apply": "Terapkan",
+      "today": "Kembali ke bulan ini",
+      "previousMonth": "Bulan sebelumnya",
+      "nextMonth": "Bulan berikutnya"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "Pengeluaran",
@@ -471,8 +485,6 @@
     "empty": "Belum ada akun analitik. Tambahkan untuk acara atau proyek yang ingin dipantau.",
     "name": "Nama",
     "budget": "Anggaran (IDR)",
-    "start": "Mulai",
-    "end": "Selesai",
     "remarks": "Catatan",
     "spent": "Terpakai {spent}",
     "spentOf": "Terpakai {spent} dari {budget}",
@@ -481,7 +493,10 @@
     "errors": {
       "taken": "Nama ini sudah dipakai akun analitik lain.",
       "order": "Tanggal selesai sebelum tanggal mulai."
-    }
+    },
+    "dates": "Tanggal",
+    "noDates": "Tanpa tanggal",
+    "noEnd": "Tanpa tanggal akhir"
   },
   "accounts": {
     "title": "Rekening",
@@ -549,10 +564,6 @@
       "button": "Rekonsiliasi",
       "title": "Rekonsiliasi {name}",
       "description": "Bandingkan akun ini dengan saldo sebenarnya, misalnya rekening koran. Perbaiki atau tambah transaksi di rentang ini, lalu isi saldo sebenarnya pada hari terakhir.",
-      "from": "Dari",
-      "to": "Sampai",
-      "show": "Tampilkan rentang",
-      "rangeError": "Tanggal Dari harus sama atau sebelum tanggal Sampai.",
       "summary": "Angka di Prime",
       "before": "Saldo sebelum {date}",
       "moneyIn": "Uang masuk",
@@ -570,7 +581,8 @@
       "errors": {
         "equal": "Saldo sudah sama. Tidak ada yang perlu ditambah.",
         "category": "Kategori {name} tidak ada. Tambahkan di Pengaturan, Kategori."
-      }
+      },
+      "dates": "Tanggal"
     },
     "charts": {
       "wealth": "Kekayaan",
@@ -613,7 +625,9 @@
       "months": "Per bulan",
       "lastMonth": "Bulan lalu",
       "wealthVsTotal": "Total akun aktif {total}. Kekayaan juga menghitung akun nonaktif dan tidak menghitung dana kantor.",
-      "rangeName": "{short}, {long}"
+      "rangeName": "{short}, {long}",
+      "custom": "Pilih sendiri",
+      "customEmpty": "Rentang ini terlalu sedikit harinya untuk digambar."
     }
   },
   "transactions": {
@@ -663,7 +677,7 @@
     "clearFilters": "Hapus filter",
     "filters": {
       "search": "Cari keterangan",
-      "period": "Bulan",
+      "period": "Periode",
       "allTime": "Semua waktu",
       "account": "Rekening",
       "category": "Kategori",

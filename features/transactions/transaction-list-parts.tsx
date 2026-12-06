@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,10 +12,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
+import { DateRangeField } from "@/components/date-range-field";
 import { persons, type Person } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { ListSkeleton } from "@/components/states";
-import { monthLabel, recentMonths, type Lookups } from "./transaction.view";
+import type { Lookups } from "./transaction.view";
 import type { TransactionListState } from "./use-transaction-list";
 
 // What the phone list and the desktop table both show (DESIGN.md §5): the filter fields and the
@@ -46,16 +46,20 @@ export function TransactionFilters({
 }) {
   const { t, common, people } = text;
   const { filter, setFilter } = list;
-  const months = useMemo(() => recentMonths(lookups.today), [lookups.today]);
   const activeAccounts = lookups.accounts.filter((a) => a.active || a.appId === filter.accountAppId);
   return (
     <div className={className}>
-      <ChoiceSelect
-        id="filter-month"
+      <DateRangeField
+        id="filter-period"
         aria-label={t.filters.period}
-        value={filter.month}
-        onValueChange={(month) => setFilter((f) => ({ ...f, month }))}
-        choices={[{ value: "", label: t.filters.allTime }, ...months.map((m) => ({ value: m, label: monthLabel(m) }))]}
+        value={filter.period}
+        onChange={(period) => setFilter((f) => ({ ...f, period }))}
+        locale={lookups.locale}
+        text={common.dateRange}
+        cancelText={common.cancel}
+        periods={["month", "day", "quarter", "year"]}
+        maxYear={Number(lookups.today.slice(0, 4))}
+        clearLabel={t.filters.allTime}
       />
       {!lockedAccountAppId && (
         <ChoiceSelect<string | null>

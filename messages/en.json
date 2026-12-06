@@ -414,7 +414,21 @@
       "use": "Use result"
     },
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "dateRange": {
+      "choose": "Choose dates",
+      "dialog": "Choose a date range",
+      "hint": "Pick the first and the last. One pick alone covers just that day, month, quarter or year.",
+      "day": "Day",
+      "month": "Month",
+      "quarter": "Quarter",
+      "year": "Year",
+      "quarterShort": "Q{n}",
+      "apply": "Apply",
+      "today": "Back to this month",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "Expense",
@@ -476,8 +490,6 @@
     "empty": "No analytics accounts yet. Add one for an event or project you want to follow.",
     "name": "Name",
     "budget": "Budget (IDR)",
-    "start": "Starts",
-    "end": "Ends",
     "remarks": "Remarks",
     "spent": "Spent {spent}",
     "spentOf": "Spent {spent} of {budget}",
@@ -486,7 +498,10 @@
     "errors": {
       "taken": "Another analytics account already has this name.",
       "order": "The end comes before the start."
-    }
+    },
+    "dates": "Dates",
+    "noDates": "No dates",
+    "noEnd": "No end date"
   },
   "accounts": {
     "title": "Accounts",
@@ -554,10 +569,6 @@
       "button": "Reconcile",
       "title": "Reconcile {name}",
       "description": "Compare this account with its real balance, such as a bank statement. Fix or add entries in the range, then enter the real balance on the last day.",
-      "from": "From",
-      "to": "To",
-      "show": "Show range",
-      "rangeError": "From must be on or before To.",
       "summary": "Prime's numbers",
       "before": "Balance before {date}",
       "moneyIn": "Money in",
@@ -575,7 +586,8 @@
       "errors": {
         "equal": "The balances already match. Nothing to add.",
         "category": "The {name} category is missing. Add it in Settings, Categories."
-      }
+      },
+      "dates": "Dates"
     },
     "charts": {
       "wealth": "Wealth",
@@ -618,7 +630,9 @@
       "months": "Month by month",
       "lastMonth": "Last month",
       "wealthVsTotal": "Active accounts total {total}. Wealth also counts inactive accounts and leaves office funds out.",
-      "rangeName": "{short}, {long}"
+      "rangeName": "{short}, {long}",
+      "custom": "Custom",
+      "customEmpty": "This range has too few days to draw a line."
     }
   },
   "transactions": {
@@ -668,7 +682,7 @@
     "clearFilters": "Clear filters",
     "filters": {
       "search": "Search descriptions",
-      "period": "Month",
+      "period": "Period",
       "allTime": "All time",
       "account": "Account",
       "category": "Category",
@@ -1088,7 +1102,8 @@
       "scrollLine": "Line {n}",
       "someSelected": "Some picked",
       "tabBarSample": "Tab bar sample",
-      "topBarSample": "Sample top bar"
+      "topBarSample": "Sample top bar",
+      "dateRange": "Date range"
     }
   },
   "progress": {

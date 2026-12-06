@@ -45,7 +45,7 @@ export async function TransactionsBoard({
   const [user, messages, device] = await Promise.all([requireSession(), getMessages(), getDevice()]);
   const lookups = await loadLookups(user);
   // all time by default (owner, 2026-12-05): newest first, 50 rows a page with "Load more"
-  const initialFilter: ListFilter = { ...emptyFilter(""), ...filter };
+  const initialFilter: ListFilter = { ...emptyFilter(), ...filter };
   const queryClient = getServerQueryClient();
   await queryClient.prefetchInfiniteQuery({
     queryKey: transactionsKey(initialFilter),

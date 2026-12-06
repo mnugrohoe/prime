@@ -3,6 +3,9 @@
 import { useState, useTransition } from "react";
 import { FolderKanbanIcon, PlusIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DateRangeField } from "@/components/date-range-field";
+import { rangeLabel, type DayRange } from "@/components/date-range.rules";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormSheetContent } from "@/components/device";
@@ -31,12 +34,15 @@ export function AnalyticsAccountsPanel({
   accounts,
   spentIdr,
   format,
+  locale,
   text,
 }: {
   accounts: AnalyticsAccount[];
   /** IDR spent per analytics account, expenses minus refunds. */
   spentIdr: Record<string, number>;
   format: NumberFormat;
+  /** Intl locale. */
+  locale: string;
   text: AnalyticsText;
 }) {
   const { t, common } = text;
@@ -108,6 +114,7 @@ export function AnalyticsAccountsPanel({
               account={editing === "new" ? null : editing}
               spent={editing === "new" ? 0 : (spentIdr[editing.appId] ?? 0)}
               format={format}
+              locale={locale}
               text={text}
               onDone={() => setEditing(null)}
             />
@@ -122,26 +129,34 @@ function AnalyticsAccountForm({
   account,
   spent,
   format,
+  locale,
   text,
   onDone,
 }: {
   account: AnalyticsAccount | null;
   spent: number;
   format: NumberFormat;
+  locale: string;
   text: AnalyticsText;
   onDone: () => void;
 }) {
   const { t, common, errors } = text;
   const [name, setName] = useState(account?.name ?? "");
   const [budget, setBudget] = useState<number | null>(account?.budgetIdr ?? null);
-  const [start, setStart] = useState(account?.startDate ? toIsoDay(account.startDate) : "");
-  const [end, setEnd] = useState(account?.endDate ? toIsoDay(account.endDate) : "");
+  // the period is one range; "No end date" keeps only its first day (an open-ended account)
+  const [range, setRange] = useState<DayRange | null>(() => {
+    const start = account?.startDate ? toIsoDay(account.startDate) : null;
+    const end = account?.endDate ? toIsoDay(account.endDate) : null;
+    const from = start ?? end;
+    return from ? { from, to: end ?? from } : null;
+  });
+  const [noEnd, setNoEnd] = useState(!!account?.startDate && !account.endDate);
   const [remarks, setRemarks] = useState(account?.remarks ?? "");
   const [result, setResult] = useState<ActionResult<unknown> | null>(null);
   const [pending, startTransition] = useTransition();
   const fields = fieldErrorsOf(result);
   const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? errors.VALIDATION : undefined;
-  const endError = fields.endDate ? t.errors.order : undefined;
+  const datesError = fields.endDate || fields.startDate ? t.errors.order : undefined;
 
   function run(action: () => Promise<ActionResult<unknown>>) {
     startTransition(async () => {
@@ -159,7 +174,13 @@ function AnalyticsAccountForm({
       onSubmit={(event) => {
         event.preventDefault();
         run(() =>
-          saveAnalyticsAccount(account?.appId ?? null, { name, budgetIdr: budget, startDate: start, endDate: end, remarks }),
+          saveAnalyticsAccount(account?.appId ?? null, {
+            name,
+            budgetIdr: budget,
+            startDate: range?.from ?? "",
+            endDate: range && !noEnd ? range.to : "",
+            remarks,
+          }),
         );
       }}
       className="flex min-h-full flex-col"
@@ -188,13 +209,27 @@ function AnalyticsAccountForm({
             aria-describedby="aa-budget-hint"
           />
         </Field>
-        <div className="grid grid-cols-2 gap-4">
-          <Field id="aa-start" label={t.start}>
-            <Input id="aa-start" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+        <div className="flex flex-col gap-2">
+          <Field id="aa-dates" label={t.dates} hint={common.optional} error={datesError}>
+            <DateRangeField
+              id="aa-dates"
+              value={range}
+              onChange={setRange}
+              locale={locale}
+              text={common.dateRange}
+              cancelText={common.cancel}
+              clearLabel={t.noDates}
+              formatValue={noEnd ? (r) => t.openEnded.replace("{start}", rangeLabel({ from: r.from, to: r.from }, locale)) : undefined}
+              maxYear={new Date().getFullYear() + 2}
+              {...describedBy("aa-dates", datesError, common.optional)}
+            />
           </Field>
-          <Field id="aa-end" label={t.end} error={endError}>
-            <Input id="aa-end" type="date" value={end} onChange={(e) => setEnd(e.target.value)} {...describedBy("aa-end", endError)} />
-          </Field>
+          {range && (
+            <label className="flex min-h-11 items-center gap-2 text-sm md:min-h-0">
+              <Checkbox checked={noEnd} onCheckedChange={(checked) => setNoEnd(checked === true)} />
+              {t.noEnd}
+            </label>
+          )}
         </div>
         <Field id="aa-remarks" label={t.remarks}>
           <Input id="aa-remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={200} />

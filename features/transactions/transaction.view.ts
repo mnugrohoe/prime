@@ -1,7 +1,8 @@
-import { calendarDate, parseDay, toIsoDay } from "@/lib/dates";
+import { parseDay, toIsoDay } from "@/lib/dates";
 import { isTransfer, signOf, type Currency, type Person, type TransactionType } from "@/lib/domain";
 import type { NumberFormat } from "@/lib/money";
 import type { MoneyTone } from "@/components/money";
+import type { DayRange } from "@/components/date-range.rules";
 import type { Account } from "@/features/accounts/client";
 import type { Category } from "@/features/categories/client";
 import type { TransactionPage } from "./transaction.queries";
@@ -25,11 +26,13 @@ export interface Lookups {
   format: NumberFormat;
   /** Developer debug mode: forms show row ids. */
   debug: boolean;
+  /** Intl locale for dates (`en-GB`, `id-ID`). */
+  locale: string;
 }
 
-/** The list filters as the controls hold them. `month` is `yyyy-MM`, or "" for all time. */
+/** The list filters as the controls hold them. `period` is the days the person picked, or null for all time. */
 export interface ListFilter {
-  month: string;
+  period: DayRange | null;
   /** A fixed date range (`yyyy-MM-dd`, both included), as on the reconcile page; kept when filters clear. */
   from: string | null;
   to: string | null;
@@ -49,19 +52,17 @@ export function pageParams() {
   return { initialPageParam: null as string | null, getNextPageParam: (last: TransactionPage) => last.cursor };
 }
 
-export function emptyFilter(month: string): ListFilter {
-  return { month, from: null, to: null, accountAppId: null, categoryAppId: null, person: null, text: "", minAmount: null, maxAmount: null };
+export function emptyFilter(period: DayRange | null = null): ListFilter {
+  return { period, from: null, to: null, accountAppId: null, categoryAppId: null, person: null, text: "", minAmount: null, maxAmount: null };
 }
 
-/** The query filter for the server. The month becomes its first and last day; a range narrows it further. */
+/** The query filter for the server: the picked period, narrowed further by a fixed range. */
 export function toQueryFilter(list: ListFilter): TransactionFilter {
   const filter: TransactionFilter = {};
-  const month = list.month.match(/^(\d{4})-(\d{2})$/);
-  if (month) {
-    const [year, m] = [Number(month[1]), Number(month[2])];
-    filter.from = calendarDate(year, m, 1);
-    filter.to = calendarDate(year, m + 1, 0);
-  }
+  const periodFrom = list.period ? parseDay(list.period.from) : null;
+  const periodTo = list.period ? parseDay(list.period.to) : null;
+  if (periodFrom) filter.from = periodFrom;
+  if (periodTo) filter.to = periodTo;
   const from = list.from ? parseDay(list.from) : null;
   const to = list.to ? parseDay(list.to) : null;
   if (from && (!filter.from || from > filter.from)) filter.from = from;
@@ -75,25 +76,6 @@ export function toQueryFilter(list: ListFilter): TransactionFilter {
   return filter;
 }
 
-/** `yyyy-MM` of a `yyyy-MM-dd` day. */
-export function monthOf(day: string): string {
-  return day.slice(0, 7);
-}
-
-/** The last `count` months up to the given one, newest first, as `yyyy-MM`. */
-export function recentMonths(today: string, count = 36): string[] {
-  const date = parseDay(today) ?? new Date();
-  return Array.from({ length: count }, (_, i) => {
-    const d = calendarDate(date.getUTCFullYear(), date.getUTCMonth() + 1 - i, 1);
-    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-  });
-}
-
-/** "November 2026" for `2026-11`. */
-export function monthLabel(month: string): string {
-  const [year, m] = month.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(calendarDate(year, m, 1));
-}
 
 /** Date header of the list (DESIGN.md §5): Today, Yesterday, or `Mon 1 Dec` (with the year when not this year). */
 export function dayLabel(date: Date, today: string, words: { today: string; yesterday: string }): string {
@@ -207,7 +189,7 @@ export function toListRows(
 /** Whether a plain row belongs in a list with this filter (a text search never takes an unsaved row). */
 export function fitsFilter(row: Transaction, filter: ListFilter): boolean {
   const day = toIsoDay(row.date);
-  if (filter.month && monthOf(day) !== filter.month) return false;
+  if (filter.period && (day < filter.period.from || day > filter.period.to)) return false;
   if (filter.from && day < filter.from) return false;
   if (filter.to && day > filter.to) return false;
   if (filter.accountAppId && row.accountAppId !== filter.accountAppId) return false;

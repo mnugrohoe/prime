@@ -401,7 +401,21 @@
       "use": "결과 사용"
     },
     "showPassword": "비밀번호 보기",
-    "hidePassword": "비밀번호 숨기기"
+    "hidePassword": "비밀번호 숨기기",
+    "dateRange": {
+      "choose": "날짜 선택",
+      "dialog": "기간 선택",
+      "hint": "시작과 끝을 고르세요. 하나만 고르면 그 날, 그 달, 그 분기 또는 그 해만 봅니다.",
+      "day": "일",
+      "month": "월",
+      "quarter": "분기",
+      "year": "연",
+      "quarterShort": "{n}분기",
+      "apply": "적용",
+      "today": "이번 달로 돌아가기",
+      "previousMonth": "이전 달",
+      "nextMonth": "다음 달"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "지출",
@@ -463,8 +477,6 @@
     "empty": "아직 분석 계정이 없습니다. 추적하고 싶은 행사나 프로젝트를 추가하세요.",
     "name": "이름",
     "budget": "예산 (IDR)",
-    "start": "시작",
-    "end": "종료",
     "remarks": "메모",
     "spent": "{spent} 사용",
     "spentOf": "{budget} 중 {spent} 사용",
@@ -473,7 +485,10 @@
     "errors": {
       "taken": "같은 이름의 분석 계정이 이미 있습니다.",
       "order": "종료일이 시작일보다 앞섭니다."
-    }
+    },
+    "dates": "날짜",
+    "noDates": "날짜 없음",
+    "noEnd": "종료일 없음"
   },
   "accounts": {
     "title": "계좌",
@@ -541,10 +556,6 @@
       "button": "잔액 맞추기",
       "title": "{name} 잔액 맞추기",
       "description": "이 계좌를 은행 명세서 같은 실제 잔액과 비교합니다. 기간 안의 거래를 고치거나 추가한 뒤, 마지막 날의 실제 잔액을 입력하세요.",
-      "from": "시작",
-      "to": "끝",
-      "show": "기간 보기",
-      "rangeError": "시작일은 종료일과 같거나 그 전이어야 합니다.",
       "summary": "Prime의 숫자",
       "before": "{date} 이전 잔액",
       "moneyIn": "들어온 돈",
@@ -562,7 +573,8 @@
       "errors": {
         "equal": "잔액이 이미 같습니다. 추가할 것이 없습니다.",
         "category": "{name} 카테고리가 없습니다. 설정 > 카테고리에서 추가하세요."
-      }
+      },
+      "dates": "날짜"
     },
     "charts": {
       "wealth": "자산",
@@ -605,7 +617,9 @@
       "months": "월별",
       "lastMonth": "지난달",
       "wealthVsTotal": "활성 계좌 합계 {total}. 자산에는 비활성 계좌도 포함되고 회사 자금은 제외됩니다.",
-      "rangeName": "{short}, {long}"
+      "rangeName": "{short}, {long}",
+      "custom": "직접 선택",
+      "customEmpty": "이 기간은 날짜가 너무 적어 선을 그릴 수 없습니다."
     }
   },
   "transactions": {
@@ -655,7 +669,7 @@
     "clearFilters": "필터 지우기",
     "filters": {
       "search": "설명 검색",
-      "period": "월",
+      "period": "기간",
       "allTime": "전체 기간",
       "account": "계좌",
       "category": "카테고리",

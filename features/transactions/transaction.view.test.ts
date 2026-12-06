@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TransactionType } from "@/lib/domain";
 import { amountSchema, splitInputSchema, transferInputSchema } from "./transaction.schema";
-import { dayLabel, emptyFilter, fitsFilter, recentMonths, toListRows, toQueryFilter, withDraft } from "./transaction.view";
+import { dayLabel, emptyFilter, fitsFilter, toListRows, toQueryFilter, withDraft } from "./transaction.view";
 import type { Transaction } from "./transaction.rules";
 
 const id = (n: number) => `01890a5d-ac96-774b-bcce-b302099a80${String(n).padStart(2, "0")}`;
@@ -50,26 +50,22 @@ describe("transfer and split input", () => {
 });
 
 describe("list filter", () => {
-  it("turns a month into its first and last day, narrowed by a range", () => {
-    expect(toQueryFilter(emptyFilter("2026-02"))).toEqual({ from: utc(2026, 2, 1), to: utc(2026, 2, 28) });
-    const ranged = toQueryFilter({ ...emptyFilter("2026-12"), from: "2026-12-10", to: "2027-01-05", text: "  bensin " });
+  it("sends the picked period's first and last day, narrowed by a fixed range", () => {
+    expect(toQueryFilter(emptyFilter({ from: "2026-02-01", to: "2026-02-28" }))).toEqual({ from: utc(2026, 2, 1), to: utc(2026, 2, 28) });
+    const ranged = toQueryFilter({ ...emptyFilter({ from: "2026-12-01", to: "2026-12-31" }), from: "2026-12-10", to: "2027-01-05", text: "  bensin " });
     expect(ranged).toEqual({ from: utc(2026, 12, 10), to: utc(2026, 12, 31), text: "bensin" });
   });
 
   it("sends nothing for all time with no filters", () => {
-    expect(toQueryFilter(emptyFilter(""))).toEqual({});
+    expect(toQueryFilter(emptyFilter())).toEqual({});
   });
 
   it("keeps a zero amount bound", () => {
-    expect(toQueryFilter({ ...emptyFilter(""), minAmount: 0 })).toEqual({ minAmount: 0 });
+    expect(toQueryFilter({ ...emptyFilter(), minAmount: 0 })).toEqual({ minAmount: 0 });
   });
 });
 
-describe("month and day labels", () => {
-  it("lists recent months newest first across a year end", () => {
-    expect(recentMonths("2026-01-15", 3)).toEqual(["2026-01", "2025-12", "2025-11"]);
-  });
-
+describe("day labels", () => {
   it("says Today and Yesterday, and adds the year only for another year", () => {
     const words = { today: "Today", yesterday: "Yesterday" };
     expect(dayLabel(utc(2026, 12, 6), "2026-12-06", words)).toBe("Today");
@@ -130,26 +126,28 @@ describe("a row shown before the server answers", () => {
 
   it("goes in at the top of its day", () => {
     const pages = [{ rows: [row("a", 6), row("b", 5), row("c", 5), row("d", 3)], cursor: null }];
-    expect(ids(withDraft(pages, row("new", 5), emptyFilter("2026-12")))).toEqual([["a", "new", "b", "c", "d"]]);
+    expect(ids(withDraft(pages, row("new", 5), emptyFilter({ from: "2026-12-01", to: "2026-12-31" })))).toEqual([["a", "new", "b", "c", "d"]]);
     expect(ids(pages)).toEqual([["a", "b", "c", "d"]]);
   });
 
   it("moves an edited row to its new day", () => {
     const pages = [{ rows: [row("a", 6), row("b", 5)], cursor: "x" }, { rows: [row("c", 2)], cursor: null }];
-    expect(ids(withDraft(pages, row("a", 1), emptyFilter("2026-12")))).toEqual([["b"], ["c", "a"]]);
+    expect(ids(withDraft(pages, row("a", 1), emptyFilter({ from: "2026-12-01", to: "2026-12-31" })))).toEqual([["b"], ["c", "a"]]);
   });
 
   it("waits for its page when older than every loaded row and more pages follow", () => {
     const pages = [{ rows: [row("a", 6)], cursor: "x" }];
-    expect(ids(withDraft(pages, row("new", 1), emptyFilter("2026-12")))).toEqual([["a"]]);
+    expect(ids(withDraft(pages, row("new", 1), emptyFilter({ from: "2026-12-01", to: "2026-12-31" })))).toEqual([["a"]]);
   });
 
   it("stays out of a list whose filter does not take it", () => {
     const pages = [{ rows: [row("a", 6)], cursor: null }];
-    expect(ids(withDraft(pages, row("new", 6), { ...emptyFilter("2026-11") }))).toEqual([["a"]]);
-    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(""), accountAppId: "jago" })).toBe(false);
-    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(""), text: "bensin" })).toBe(false);
-    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(""), minAmount: 60 })).toBe(false);
-    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(""), from: "2026-12-01", to: "2026-12-06" })).toBe(true);
+    expect(ids(withDraft(pages, row("new", 6), { ...emptyFilter({ from: "2026-11-01", to: "2026-11-30" }) }))).toEqual([["a"]]);
+    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(), accountAppId: "jago" })).toBe(false);
+    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(), text: "bensin" })).toBe(false);
+    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(), minAmount: 60 })).toBe(false);
+    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(), from: "2026-12-01", to: "2026-12-06" })).toBe(true);
+    expect(fitsFilter(row("x", 6, 50), emptyFilter({ from: "2026-12-07", to: "2026-12-31" }))).toBe(false);
+    expect(fitsFilter(row("x", 6, 50), emptyFilter({ from: "2026-12-06", to: "2026-12-06" }))).toBe(true);
   });
 });

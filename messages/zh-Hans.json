@@ -401,7 +401,21 @@
       "use": "使用结果"
     },
     "showPassword": "显示密码",
-    "hidePassword": "隐藏密码"
+    "hidePassword": "隐藏密码",
+    "dateRange": {
+      "choose": "选择日期",
+      "dialog": "选择日期范围",
+      "hint": "选择开始和结束。只选一个时，就是那一天、那个月、那个季度或那一年。",
+      "day": "日",
+      "month": "月",
+      "quarter": "季度",
+      "year": "年",
+      "quarterShort": "Q{n}",
+      "apply": "应用",
+      "today": "回到本月",
+      "previousMonth": "上个月",
+      "nextMonth": "下个月"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "支出",
@@ -463,8 +477,6 @@
     "empty": "还没有分析账户。为想跟踪的活动或项目添加一个。",
     "name": "名称",
     "budget": "预算（IDR）",
-    "start": "开始",
-    "end": "结束",
     "remarks": "备注",
     "spent": "已花费 {spent}",
     "spentOf": "已花费 {spent}，预算 {budget}",
@@ -473,7 +485,10 @@
     "errors": {
       "taken": "已有同名分析账户。",
       "order": "结束日期早于开始日期。"
-    }
+    },
+    "dates": "日期",
+    "noDates": "不设日期",
+    "noEnd": "不设结束日期"
   },
   "accounts": {
     "title": "账户",
@@ -541,10 +556,6 @@
       "button": "对账",
       "title": "{name} 对账",
       "description": "把这个账户和真实余额（比如银行对账单）对比。先修改或添加这段时间的记录，再填写最后一天的真实余额。",
-      "from": "开始",
-      "to": "结束",
-      "show": "显示这段时间",
-      "rangeError": "开始日期必须早于或等于结束日期。",
       "summary": "Prime 的数字",
       "before": "{date} 之前的余额",
       "moneyIn": "流入",
@@ -562,7 +573,8 @@
       "errors": {
         "equal": "余额已经一致，无需添加。",
         "category": "缺少 {name} 类别。请在设置的类别中添加。"
-      }
+      },
+      "dates": "日期"
     },
     "charts": {
       "wealth": "财富",
@@ -605,7 +617,9 @@
       "months": "按月",
       "lastMonth": "上月",
       "wealthVsTotal": "活跃账户合计 {total}。财富也计入停用账户，不含公司资金。",
-      "rangeName": "{short}（{long}）"
+      "rangeName": "{short}（{long}）",
+      "custom": "自定义",
+      "customEmpty": "此范围内的天数太少，无法画线。"
     }
   },
   "transactions": {
@@ -655,7 +669,7 @@
     "clearFilters": "清除筛选",
     "filters": {
       "search": "搜索描述",
-      "period": "月份",
+      "period": "期间",
       "allTime": "全部时间",
       "account": "账户",
       "category": "分类",
