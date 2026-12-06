@@ -8,6 +8,7 @@ import {
   NetPanel,
   RecentHeader,
   RecentList,
+  SyncNotice,
 } from "./dashboard-parts";
 
 // Home on a computer (DESIGN.md §5): a 12-column grid of tiles, no shortcuts (the sidebar has the
@@ -20,6 +21,7 @@ export function DashboardDesktop({ data }: { data: DashboardData }) {
   return (
     <div data-ux="desktop" className="flex flex-col gap-6 px-6 pt-4 pb-8">
       <Greeting data={data} />
+      <SyncNotice data={data} />
       <div className="grid grid-cols-12 gap-4 lg:grid-rows-[auto_minmax(18rem,1fr)]">
         <NetPanel data={data} className="col-span-12 lg:col-span-4" />
         <Tile

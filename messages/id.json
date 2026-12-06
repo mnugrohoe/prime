@@ -145,7 +145,17 @@
     "seeAll": "Lihat semua",
     "noAccounts": "Belum ada rekening. Tambahkan di halaman Rekening.",
     "noRecent": "Belum ada catatan. Tambahkan yang pertama di halaman Transaksi.",
-    "monthEmpty": "Belum ada catatan bulan ini."
+    "monthEmpty": "Belum ada catatan bulan ini.",
+    "sync": {
+      "titleImport": "Salin spreadsheet ke Prime",
+      "titleProblem": "Spreadsheet perlu dicek",
+      "notImported": "Data masih ada di spreadsheet. Sinkron pertama menyalin semua tab ke Prime; berjalan malam ini pukul 00.00, atau sekarang dengan Sinkronkan sekarang.",
+      "failed": "Sinkron terakhir tidak selesai untuk: {tabs}.",
+      "stuck": "{count} perubahan belum bisa sampai ke spreadsheet.",
+      "dropsSkipped": "{count} baris yang hilang dari spreadsheet tetap disimpan, karena terlalu banyak yang hilang sekaligus.",
+      "stale": "Sinkron terakhir dengan spreadsheet {hours} jam yang lalu.",
+      "open": "Buka Spreadsheet"
+    }
   },
   "settings": {
     "title": "Pengaturan",

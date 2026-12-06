@@ -8,9 +8,12 @@ import { listCategories } from "@/features/categories";
 import { getRates } from "@/features/exchange-rates";
 import { getLedger, listTransactions } from "@/features/transactions";
 import { findUserSettings } from "@/features/users";
+import { getSyncStatus, syncNotice, type SyncNotice } from "@/features/sync";
+import { canAccess } from "@/lib/roles";
 
 // Home's data (R1.9), read once for both the phone and the desktop layout (DESIGN.md §5): this
-// month's income and expense, the active accounts and the latest entries, all from cached rows.
+// month's income and expense, the active accounts and the latest entries, all from cached rows; for
+// Admins, a notice when the sync with the spreadsheets needs them (features/sync/sync.rules.ts).
 
 const RECENT = 6;
 
@@ -18,12 +21,14 @@ export async function loadDashboard() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
-  const [accounts, categories, ledger, rates, recent] = await Promise.all([
+  const [accounts, categories, ledger, rates, recent, sync] = await Promise.all([
     listAccountsWithBalances(),
     listCategories(),
     getLedger(),
     getRates(),
     listTransactions({}, null, RECENT * 3),
+    // a failed status read hides the notice; Settings → Spreadsheets still shows the state
+    canAccess(user.role, "admin") ? getSyncStatus().catch(() => null) : null,
   ]);
   const format = (settings?.numberFormat ?? "id") as NumberFormat;
   const today = todayIn(user.timezone);
@@ -76,6 +81,7 @@ export async function loadDashboard() {
     active,
     total: active.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0),
     latest,
+    syncNotice: (sync ? syncNotice(sync, new Date()) : null) as SyncNotice | null,
   };
 }
 

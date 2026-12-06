@@ -145,7 +145,17 @@
     "seeAll": "查看全部",
     "noAccounts": "還沒有帳戶。請在帳戶頁面新增。",
     "noRecent": "還沒有任何紀錄。請在交易頁面新增第一筆。",
-    "monthEmpty": "本月還沒有紀錄。"
+    "monthEmpty": "本月還沒有紀錄。",
+    "sync": {
+      "titleImport": "將試算表複製到 Prime",
+      "titleProblem": "試算表需要檢查",
+      "notImported": "資料仍在試算表中。首次同步會把所有工作表複製到 Prime;今晚零點執行,也可以現在立即同步。",
+      "failed": "上次同步未完成:{tabs}。",
+      "stuck": "{count} 項變更尚未寫入試算表。",
+      "dropsSkipped": "由於一次缺少的列太多,保留了試算表中缺少的 {count} 列。",
+      "stale": "上次與試算表同步是在 {hours} 小時前。",
+      "open": "開啟試算表"
+    }
   },
   "settings": {
     "title": "設定",

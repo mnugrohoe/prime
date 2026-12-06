@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { ArrowLeftRightIcon, ChevronRightIcon, ListIcon, ReceiptTextIcon, WalletIcon } from "lucide-react";
+import { ArrowLeftRightIcon, ChevronRightIcon, ListIcon, ReceiptTextIcon, RefreshCwIcon, TriangleAlertIcon, WalletIcon } from "lucide-react";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
+import { buttonVariants } from "@/components/ui/button";
 import { Money } from "@/components/money";
 import { AccountCard } from "@/components/account-card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -19,6 +21,34 @@ export function Greeting({ data }: { data: DashboardData }) {
       <p className="text-sm text-muted-foreground">{t.greeting.replace("{name}", data.firstName)}</p>
       <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
     </header>
+  );
+}
+
+/** Admins only: the sync with the spreadsheets needs a look (features/sync/sync.rules.ts), with the way to Settings. */
+export function SyncNotice({ data }: { data: DashboardData }) {
+  const notice = data.syncNotice;
+  if (!notice) return null;
+  const t = data.messages.dashboard.sync;
+  const text =
+    notice.kind === "failed"
+      ? t.failed.replace("{tabs}", notice.tabs.join(", "))
+      : notice.kind === "stuck" || notice.kind === "dropsSkipped"
+        ? t[notice.kind].replace("{count}", String(notice.count))
+        : notice.kind === "stale"
+          ? t.stale.replace("{hours}", String(notice.hours))
+          : t.notImported;
+  const problem = notice.kind !== "notImported";
+  return (
+    <Alert variant={problem ? "destructive" : "default"} role={problem ? "alert" : "status"}>
+      {problem ? <TriangleAlertIcon aria-hidden /> : <RefreshCwIcon aria-hidden />}
+      <AlertTitle>{problem ? t.titleProblem : t.titleImport}</AlertTitle>
+      <AlertDescription>{text}</AlertDescription>
+      <AlertAction>
+        <Link href={localizePath(data.locale, "/settings/spreadsheets")} className={buttonVariants({ variant: "outline" })}>
+          {t.open}
+        </Link>
+      </AlertAction>
+    </Alert>
   );
 }
 

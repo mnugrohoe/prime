@@ -145,7 +145,17 @@
     "seeAll": "查看全部",
     "noAccounts": "还没有账户。请在账户页面添加。",
     "noRecent": "还没有任何记录。请在交易页面添加第一条。",
-    "monthEmpty": "本月还没有记录。"
+    "monthEmpty": "本月还没有记录。",
+    "sync": {
+      "titleImport": "将电子表格复制到 Prime",
+      "titleProblem": "电子表格需要检查",
+      "notImported": "数据仍在电子表格中。首次同步会把所有工作表复制到 Prime;今晚零点运行,也可以现在立即同步。",
+      "failed": "上次同步未完成:{tabs}。",
+      "stuck": "{count} 项更改尚未写入电子表格。",
+      "dropsSkipped": "由于一次缺失的行太多,保留了电子表格中缺失的 {count} 行。",
+      "stale": "上次与电子表格同步是在 {hours} 小时前。",
+      "open": "打开电子表格"
+    }
   },
   "settings": {
     "title": "设置",

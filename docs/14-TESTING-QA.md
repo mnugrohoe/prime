@@ -35,6 +35,7 @@ Three layers, as the Next.js testing guide recommends (`node_modules/next/dist/d
 | `lib/card-color.test.ts` | Card colors keep text at 4.5:1 in both themes for dark, light and saturated picks |
 | `features/progress/progress.rules.test.ts` | The plan parser, on a sample and on the real [8 IMPLEMENTATION](08-IMPLEMENTATION.md) |
 | `lib/data-store.rules.test.ts` | Supabase first: table rows to model rows and back (days, numbers, empty text), `where` to filters (operators, null, escaped text search), the link columns filled from names, defaults and required fields before a write |
+| `features/sync/sync.rules.test.ts` | The sync notice on Home: quiet when healthy, the first import, failed tabs once each, saves stuck on an error, hand deletes kept, a late nightly run |
 | `lib/sheet-sync.rules.test.ts` | The sync with the spreadsheets: what counts as a hand edit, who wins when both sides changed (newer wins, a raised `updated_at` cell), hand deletes, rows never copied, and the guard against a spreadsheet that lost too much |
 | `components/reui/color-picker.rules.test.ts` | The color picker's math: hex codes read in any case and length 3 or 6, hex to HSV and back for the brand colors, a gray keeps its hue, black or white ink on a swatch |
 | `components/date-range.rules.test.ts` | Date range field rules: picks to days, the tab an empty field opens on, the range in words in every locale |

@@ -145,7 +145,17 @@
     "seeAll": "See all",
     "noAccounts": "No accounts yet. Add one on the Accounts page.",
     "noRecent": "Nothing recorded yet. Add your first entry on the Transactions page.",
-    "monthEmpty": "Nothing recorded this month yet."
+    "monthEmpty": "Nothing recorded this month yet.",
+    "sync": {
+      "titleImport": "Copy the spreadsheets into Prime",
+      "titleProblem": "The spreadsheets need a look",
+      "notImported": "The data still lives in the spreadsheets. The first sync copies every tab into Prime; it runs tonight at midnight, or now with Sync now.",
+      "failed": "The last sync did not finish for: {tabs}.",
+      "stuck": "{count} changes could not reach the spreadsheets yet.",
+      "dropsSkipped": "{count} rows missing from a spreadsheet were kept, because too many were missing at once.",
+      "stale": "The last sync with the spreadsheets was {hours} hours ago.",
+      "open": "Open Spreadsheets"
+    }
   },
   "settings": {
     "title": "Settings",
