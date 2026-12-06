@@ -241,12 +241,21 @@ Transfer mode:
 ### 3.8 Accounts, balance and reconcile (R1)
 ```
 Accounts                    [ + Add ]
- Mandiri        BANK     Rp 4.500.000
+ ┌ Wealth ─────────────────────────┐ ┌ Where the money is ─────┐
+ │ Rp 56.559.884                   │ │ Total in IDR             │
+ │ +Rp 19.233.438 since 7 Jun      │ │ BIBIT I    55% ▇▇▇▇▇     │
+ │ [1M][3M][6M][1Y][All]  line     │ │ Pluang     25% ▇▇        │
+ │ Show as a table                 │ │ 6 more accounts   1%     │
+ └─────────────────────────────────┘ │ Below zero: -Rp 348.936  │
+                                     └──────────────────────────┘
+ Mandiri        BANK     Rp 4.500.000      (cards or list, by type)
  Cash Suami     CASH     Rp   350.000
  CIMB USD       BANK     $1,200
 
 Account: Mandiri
  Balance  Rp 4.500.000      [Reconcile] [Edit]
+ [Balance over time: range, line ] [Month by month: this and last month, in, out, change]
+ [Money in and out: last 6 months (4 on a phone), bars with a legend               ]
  Transactions of this account ...
 
 Reconcile
@@ -255,6 +264,7 @@ Reconcile
  Real balance [ 4.520.000 ]   Difference +20.000
  [ Add adjustment (Adjustment In) ]
 ```
+**Charts (owner, 2026-12-06).** The accounts pages open like a dashboard. Wealth (every account, office funds left out, at today's rates; open debts join when debts are built, Q65) and each account's balance are lines by day, read from `wealth_day` and `account_day`, which the midnight job rebuilds; today's point comes from the live ledger, so a new entry shows at once and older days follow the next night. Ranges 1M, 3M, 6M, 1Y and All, only those shorter than the history; 6M first. "Where the money is" is the sorted bar list R4.5 asks for instead of a donut. Every chart has a table view, and the chart code loads after the page.
 
 ### 3.9 Categories (R1)
 A section inside Settings, not a sidebar item; Vendors (R3) sit next to it the same way (Q96).

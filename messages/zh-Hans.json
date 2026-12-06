@@ -563,6 +563,47 @@
         "equal": "余额已经一致，无需添加。",
         "category": "缺少 {name} 类别。请在设置的类别中添加。"
       }
+    },
+    "charts": {
+      "wealth": "财富",
+      "wealthHint": "所有账户按今日汇率计算，不含公司资金。尚未计入未结债务。过去的日期每晚更新，今天为实时。",
+      "balance": "余额走势",
+      "balanceHint": "每天结束时的余额。过去的日期每晚更新，今天为实时。",
+      "change": "自{date}以来 {amount}",
+      "rangeLabel": "期间",
+      "rangeShort": {
+        "1m": "1月",
+        "3m": "3月",
+        "6m": "6月",
+        "1y": "1年",
+        "all": "全部"
+      },
+      "rangeLong": {
+        "1m": "最近一个月",
+        "3m": "最近三个月",
+        "6m": "最近六个月",
+        "1y": "最近一年",
+        "all": "全部时间"
+      },
+      "notEnough": "有了第二天的记录后图表才会开始。过去的日期每晚添加。",
+      "loadFailed": "暂时无法加载历史记录。本页的余额是最新的。",
+      "showTable": "以表格显示",
+      "day": "日期",
+      "month": "月份",
+      "flows": "收入与支出",
+      "flowsHint": "最近 {count} 个月，含转账。",
+      "flowsEmpty": "这几个月没有资金进出。",
+      "moneyIn": "流入",
+      "moneyOut": "流出",
+      "net": "变化",
+      "thisMonth": "本月",
+      "shares": "钱在哪里",
+      "sharesHint": "有余额的活跃账户，按今日汇率。",
+      "sharesEmpty": "还没有有余额的活跃账户。",
+      "other": "另外 {count} 个账户",
+      "belowZero": "低于零的账户（多为信用卡）：{amount}",
+      "months": "按月",
+      "lastMonth": "上月"
     }
   },
   "transactions": {

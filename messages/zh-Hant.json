@@ -563,6 +563,47 @@
         "equal": "餘額已經一致，不需要新增。",
         "category": "缺少 {name} 類別。請在設定的類別中新增。"
       }
+    },
+    "charts": {
+      "wealth": "財富",
+      "wealthHint": "所有帳戶按今日匯率計算，不含公司資金。尚未計入未結債務。過去的日期每晚更新，今天為即時。",
+      "balance": "餘額走勢",
+      "balanceHint": "每天結束時的餘額。過去的日期每晚更新，今天為即時。",
+      "change": "自{date}以來 {amount}",
+      "rangeLabel": "期間",
+      "rangeShort": {
+        "1m": "1月",
+        "3m": "3月",
+        "6m": "6月",
+        "1y": "1年",
+        "all": "全部"
+      },
+      "rangeLong": {
+        "1m": "最近一個月",
+        "3m": "最近三個月",
+        "6m": "最近六個月",
+        "1y": "最近一年",
+        "all": "全部時間"
+      },
+      "notEnough": "有了第二天的記錄後圖表才會開始。過去的日期每晚加入。",
+      "loadFailed": "暫時無法載入歷史記錄。本頁的餘額是最新的。",
+      "showTable": "以表格顯示",
+      "day": "日期",
+      "month": "月份",
+      "flows": "收入與支出",
+      "flowsHint": "最近 {count} 個月，含轉帳。",
+      "flowsEmpty": "這幾個月沒有資金進出。",
+      "moneyIn": "流入",
+      "moneyOut": "流出",
+      "net": "變化",
+      "thisMonth": "本月",
+      "shares": "錢在哪裡",
+      "sharesHint": "有餘額的使用中帳戶，按今日匯率。",
+      "sharesEmpty": "還沒有有餘額的使用中帳戶。",
+      "other": "另外 {count} 個帳戶",
+      "belowZero": "低於零的帳戶（多為信用卡）：{amount}",
+      "months": "按月",
+      "lastMonth": "上月"
     }
   },
   "transactions": {

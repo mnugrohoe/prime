@@ -10,6 +10,7 @@ import { AddAccountButton, EditAccountButton, ReconcileButton } from "./account-
 import { cardLines } from "./account-card-lines";
 import { accountsText, remainingLine } from "./accounts-parts";
 import { AccountsBody } from "./accounts-body";
+import { BalancePanel, FlowPanel, MonthPanel, SharesPanel, WealthPanel } from "./account-panels";
 import type { AccountData, AccountsData } from "./accounts.data";
 
 // Accounts on a phone or tablet (DESIGN.md §5): the total in a panel like Home's, the cards in one
@@ -38,6 +39,8 @@ export function AccountsPhone({ data }: { data: AccountsData }) {
             <Money amount={data.total} currency="IDR" format={format} className="font-heading text-[28px] leading-tight font-semibold" />
             <p className="text-xs text-muted-foreground">{t.totalHint}</p>
           </section>
+          <WealthPanel data={data} />
+          <SharesPanel data={data} showTotal={false} />
           <AccountsBody data={data} />
         </>
       )}
@@ -84,6 +87,9 @@ export function AccountDetailPhone({ data }: { data: AccountData }) {
           {debug && <code className="text-xs break-all">app_id {account.appId}</code>}
         </div>
       )}
+      <BalancePanel data={data} />
+      <MonthPanel data={data} />
+      <FlowPanel data={data} months={4} />
       <section aria-labelledby="account-transactions" className="flex flex-col gap-3">
         <h2 id="account-transactions" className="font-heading text-base font-semibold">
           {t.transactions}

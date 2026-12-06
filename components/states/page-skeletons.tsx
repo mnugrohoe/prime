@@ -119,6 +119,21 @@ function Cards({ count }: { count: number }) {
   );
 }
 
+/** A framed panel with a header and a chart, as on the accounts pages. */
+function ChartPanel({ className }: { className?: string }) {
+  return (
+    <div className={`flex flex-col rounded-xl border ${className ?? ""}`}>
+      <div className="flex flex-col gap-1.5 border-b px-4 py-3">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-3 w-48" />
+      </div>
+      <div className="p-4">
+        <Skeleton className="h-64 w-full rounded-lg" />
+      </div>
+    </div>
+  );
+}
+
 export function AccountsSkeleton() {
   const phone = useDevice() === "phone";
   return (
@@ -128,14 +143,18 @@ export function AccountsSkeleton() {
         <Skeleton className={phone ? "size-11 rounded-lg" : "h-9 w-32 rounded-lg"} />
       </div>
       {phone ? (
-        <div className="flex flex-col gap-2 rounded-2xl bg-secondary p-5">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-8 w-44" />
-        </div>
+        <>
+          <div className="flex flex-col gap-2 rounded-2xl bg-secondary p-5">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-8 w-44" />
+          </div>
+          <ChartPanel />
+        </>
       ) : (
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-9 w-56" />
+        // wealth beside where the money is (features/accounts/account-panels.tsx)
+        <div className="grid grid-cols-12 gap-4">
+          <ChartPanel className="col-span-12 lg:col-span-8" />
+          <ChartPanel className="col-span-12 lg:col-span-4" />
         </div>
       )}
       <Skeleton className="h-9 w-40 rounded-lg" />
@@ -156,12 +175,22 @@ export function AccountDetailSkeleton() {
         <Skeleton className="h-9 w-20 rounded-lg" />
       </div>
       {phone ? (
-        <Skeleton className="aspect-[1.586] w-full max-w-96 rounded-2xl" />
+        <>
+          <Skeleton className="aspect-[1.586] w-full max-w-96 rounded-2xl" />
+          <ChartPanel />
+        </>
       ) : (
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-6 w-48" />
-          <Skeleton className="h-9 w-56" />
-        </div>
+        <>
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-9 w-56" />
+          </div>
+          {/* balance over time beside month by month */}
+          <div className="grid grid-cols-12 gap-4">
+            <ChartPanel className="col-span-12 lg:col-span-8" />
+            <ChartPanel className="col-span-12 lg:col-span-4" />
+          </div>
+        </>
       )}
       <TransactionsBody />
     </Frame>

@@ -576,6 +576,47 @@
         "equal": "The balances already match. Nothing to add.",
         "category": "The {name} category is missing. Add it in Settings, Categories."
       }
+    },
+    "charts": {
+      "wealth": "Wealth",
+      "wealthHint": "Every account at today's rates, office funds left out. Open debts are not counted yet. Past days update each night; today is live.",
+      "balance": "Balance over time",
+      "balanceHint": "At the end of each day. Past days update each night; today is live.",
+      "change": "{amount} since {date}",
+      "rangeLabel": "Period",
+      "rangeShort": {
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "1y": "1Y",
+        "all": "All"
+      },
+      "rangeLong": {
+        "1m": "Last month",
+        "3m": "Last 3 months",
+        "6m": "Last 6 months",
+        "1y": "Last year",
+        "all": "Everything"
+      },
+      "notEnough": "The chart starts once there is a second day of history. Past days are added each night.",
+      "loadFailed": "The history could not be loaded right now. The balances on this page are up to date.",
+      "showTable": "Show as a table",
+      "day": "Date",
+      "month": "Month",
+      "flows": "Money in and out",
+      "flowsHint": "The last {count} months, transfers included.",
+      "flowsEmpty": "No money in or out in these months.",
+      "moneyIn": "In",
+      "moneyOut": "Out",
+      "net": "Change",
+      "thisMonth": "This month",
+      "shares": "Where the money is",
+      "sharesHint": "Active accounts with money in them, at today's rates.",
+      "sharesEmpty": "No active account has money in it yet.",
+      "other": "{count} more accounts",
+      "belowZero": "Accounts below zero, mostly cards: {amount}",
+      "months": "Month by month",
+      "lastMonth": "Last month"
     }
   },
   "transactions": {

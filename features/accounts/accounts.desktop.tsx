@@ -9,10 +9,12 @@ import { localizePath } from "@/lib/i18n/config";
 import { AddAccountButton, EditAccountButton, ReconcileButton } from "./account-buttons";
 import { accountsText, remainingLine } from "./accounts-parts";
 import { AccountsBody } from "./accounts-body";
+import { BalancePanel, FlowPanel, MonthPanel, SharesPanel, WealthPanel } from "./account-panels";
 import type { AccountData, AccountsData } from "./accounts.data";
 
-// Accounts on a computer (DESIGN.md §5): the title with Add beside it, the total as a large number,
-// the cards in a grid or the list; an account's page has its balance in the header.
+// Accounts on a computer (DESIGN.md §5): the title with Add beside it, wealth over time beside the
+// total and where the money is, then the cards in a grid or the list. An account's page has its
+// balance in the header, then its balance over time, this month and money in and out by month.
 
 export function AccountsDesktop({ data }: { data: AccountsData }) {
   const { messages, format, today } = data;
@@ -30,13 +32,11 @@ export function AccountsDesktop({ data }: { data: AccountsData }) {
         <EmptyState icon={<WalletIcon />} caption={t.empty} />
       ) : (
         <>
-          <section aria-labelledby="accounts-total" className="flex flex-col gap-1">
-            <h2 id="accounts-total" className="text-sm text-muted-foreground">
-              {t.total}
-            </h2>
-            <Money amount={data.total} currency="IDR" format={format} className="font-heading text-[32px] font-semibold" />
-            <p className="text-xs text-muted-foreground">{t.totalHint}</p>
-          </section>
+          {/* wealth over time beside where the money is now (2:1, DESIGN.md §0); stacked below lg */}
+          <div className="grid grid-cols-12 gap-4">
+            <WealthPanel data={data} className="col-span-12 lg:col-span-8" />
+            <SharesPanel data={data} className="col-span-12 lg:col-span-4" />
+          </div>
           <AccountsBody data={data} />
         </>
       )}
@@ -75,6 +75,11 @@ export function AccountDetailDesktop({ data }: { data: AccountData }) {
           <EditAccountButton account={account} hasRows={account.rowCount > 0} today={today} format={format} text={accountsText(messages)} />
         </div>
       </header>
+      <div className="grid grid-cols-12 gap-4">
+        <BalancePanel data={data} className="col-span-12 lg:col-span-8" />
+        <MonthPanel data={data} className="col-span-12 lg:col-span-4" />
+        <FlowPanel data={data} months={6} className="col-span-12" />
+      </div>
       <section aria-labelledby="account-transactions" className="flex flex-col gap-3">
         <h2 id="account-transactions" className="text-sm font-medium">
           {t.transactions}

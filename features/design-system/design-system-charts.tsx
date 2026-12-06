@@ -11,7 +11,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { axisTick, ChartTable, valueLabel } from "@/components/chart-parts";
 import { Money } from "@/components/money";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney } from "@/lib/money";
@@ -33,44 +33,11 @@ function shortIdr(value: number): string {
 
 const idr = (value: number) => formatMoney(value, "IDR", "id");
 
-const axisTick = { fontFamily: "var(--font-mono)", fontSize: 11, fill: "var(--muted-foreground)" } as const;
-/** Value labels on bars: text ink, never the series color. */
-const valueLabel = { ...axisTick, fill: "var(--foreground)" } as const;
-
 function SampleTag({ text }: { text: string }) {
   return (
     <Badge variant="outline" className="self-start">
       {text}
     </Badge>
-  );
-}
-
-/** The data behind a chart, for screen readers and anyone who wants the numbers. */
-function TableView({ label, columns, rows }: { label: string; columns: string[]; rows: (string | number)[][] }) {
-  return (
-    <details className="text-sm">
-      <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{label}</summary>
-      <Table className="mt-2">
-        <TableHeader>
-          <TableRow>
-            {columns.map((c) => (
-              <TableHead key={c}>{c}</TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={String(row[0])}>
-              {row.map((cell, i) => (
-                <TableCell key={i} className={i > 0 ? "tabular-nums" : ""}>
-                  {typeof cell === "number" ? idr(cell) : cell}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </details>
   );
 }
 
@@ -155,7 +122,8 @@ export function IncomeExpenseChart({ t }: { t: T }) {
           ))}
         </BarChart>
       </ChartContainer>
-      <TableView
+      <ChartTable
+        format={idr}
         label={t.showTable}
         columns={[d.month, d.income, d.expense]}
         rows={data.map((row) => [row.month, row.income, row.expense])}
@@ -200,7 +168,7 @@ export function AreaChartSpecimen({ t }: { t: T }) {
           />
         </AreaChart>
       </ChartContainer>
-      <TableView label={t.showTable} columns={[d.month, d.balance]} rows={data.map((b) => [b.month, b.value])} />
+      <ChartTable format={idr} label={t.showTable} columns={[d.month, d.balance]} rows={data.map((b) => [b.month, b.value])} />
     </div>
   );
 }
@@ -243,7 +211,7 @@ export function CategoryChartSpecimen({ t }: { t: T }) {
           </Bar>
         </BarChart>
       </ChartContainer>
-      <TableView label={t.showTable} columns={[d.category, d.spent]} rows={data.map((c) => [c.name, c.value])} />
+      <ChartTable format={idr} label={t.showTable} columns={[d.category, d.spent]} rows={data.map((c) => [c.name, c.value])} />
     </div>
   );
 }

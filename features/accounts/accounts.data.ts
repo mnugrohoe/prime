@@ -1,28 +1,47 @@
 import { notFound } from "next/navigation";
+import { getRates } from "@/features/exchange-rates";
+import { getLedger } from "@/features/transactions";
 import { loadAccountsContext } from "./accounts-parts";
 import { getAccountWithBalance, listAccountsWithBalances } from "./account.queries";
+import { readAccountDays, readWealthDays } from "./account-history.queries";
+import { accountSeries, liveWealth, monthFlows, shares, wealthSeries } from "./account-history.rules";
 
-// The accounts pages' data (R1.4), read once for the phone and the desktop layout (DESIGN.md §5).
+// The accounts pages' data (R1.4), read once for the phone and the desktop layout (DESIGN.md §5),
+// with the charts' series: the stored days from the midnight job and today from the live ledger.
+
+/** Accounts named in the share list before the rest fold into one line. */
+const SHARE_LIMIT = 6;
+/** Months in an account's money in and out chart. */
+const FLOW_MONTHS = 6;
 
 export async function loadAccounts() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)
   const context = await loadAccountsContext();
-  const accounts = await listAccountsWithBalances();
+  const [accounts, ledger, rates, wealthDays] = await Promise.all([listAccountsWithBalances(), getLedger(), getRates(), readWealthDays()]);
   const active = accounts.filter((a) => a.active);
+  const wealthNow = liveWealth(ledger.flows, accounts, rates, context.today.slice(0, 7));
   return {
     ...context,
     accounts,
     active,
     inactive: accounts.filter((a) => !a.active),
     total: active.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0),
+    wealth: { now: wealthNow, series: wealthDays && wealthSeries(wealthDays, context.today, wealthNow) },
+    shares: shares(active, SHARE_LIMIT),
   };
 }
 
 export async function loadAccount(id: string) {
   const context = await loadAccountsContext();
-  const account = await getAccountWithBalance(id);
+  const [account, ledger, days] = await Promise.all([getAccountWithBalance(id), getLedger(), readAccountDays(id)]);
   if (!account) notFound();
-  return { ...context, account };
+  const month = context.today.slice(0, 7);
+  return {
+    ...context,
+    account,
+    history: days && accountSeries(days, context.today, account.balance),
+    flows: monthFlows(ledger.flows, account.appId, month, FLOW_MONTHS),
+  };
 }
 
 export type AccountsData = Awaited<ReturnType<typeof loadAccounts>>;

@@ -571,6 +571,47 @@
         "equal": "Saldo sudah sama. Tidak ada yang perlu ditambah.",
         "category": "Kategori {name} tidak ada. Tambahkan di Pengaturan, Kategori."
       }
+    },
+    "charts": {
+      "wealth": "Kekayaan",
+      "wealthHint": "Semua akun dengan kurs hari ini, dana kantor tidak dihitung. Utang yang masih berjalan belum dihitung. Hari-hari lalu diperbarui tiap malam; hari ini langsung.",
+      "balance": "Saldo dari waktu ke waktu",
+      "balanceHint": "Di akhir tiap hari. Hari-hari lalu diperbarui tiap malam; hari ini langsung.",
+      "change": "{amount} sejak {date}",
+      "rangeLabel": "Periode",
+      "rangeShort": {
+        "1m": "1B",
+        "3m": "3B",
+        "6m": "6B",
+        "1y": "1T",
+        "all": "Semua"
+      },
+      "rangeLong": {
+        "1m": "Sebulan terakhir",
+        "3m": "3 bulan terakhir",
+        "6m": "6 bulan terakhir",
+        "1y": "Setahun terakhir",
+        "all": "Semuanya"
+      },
+      "notEnough": "Grafik muncul setelah ada riwayat hari kedua. Hari-hari lalu ditambahkan tiap malam.",
+      "loadFailed": "Riwayat belum bisa dimuat. Saldo di halaman ini tetap terbaru.",
+      "showTable": "Tampilkan sebagai tabel",
+      "day": "Tanggal",
+      "month": "Bulan",
+      "flows": "Uang masuk dan keluar",
+      "flowsHint": "{count} bulan terakhir, termasuk transfer.",
+      "flowsEmpty": "Tidak ada uang masuk atau keluar di bulan-bulan ini.",
+      "moneyIn": "Masuk",
+      "moneyOut": "Keluar",
+      "net": "Perubahan",
+      "thisMonth": "Bulan ini",
+      "shares": "Letak uangnya",
+      "sharesHint": "Akun aktif yang berisi uang, dengan kurs hari ini.",
+      "sharesEmpty": "Belum ada akun aktif yang berisi uang.",
+      "other": "{count} akun lainnya",
+      "belowZero": "Akun di bawah nol, kebanyakan kartu kredit: {amount}",
+      "months": "Per bulan",
+      "lastMonth": "Bulan lalu"
     }
   },
   "transactions": {
