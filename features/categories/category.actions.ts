@@ -3,6 +3,7 @@
 import { listsChanged, sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { requireSession } from "@/features/auth";
+import { historyChanged } from "@/features/accounts";
 import { getLedger } from "@/features/transactions";
 import { countLinks, renameKeyRow } from "@/lib/db";
 import { categoryKeywordModel, categoryModel } from "./category.model";
@@ -60,6 +61,8 @@ export async function saveCategory(appId: string | null, input: CategoryInput): 
 
     sheetsChanged();
     listsChanged();
+    // wealth by day counts only the rows of categories in wealth
+    if (current && current.inWealth !== data.inWealth) historyChanged();
     return ok({ appId: id });
   } catch (error) {
     return storageFailed("categories.save", error);

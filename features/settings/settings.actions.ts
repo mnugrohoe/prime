@@ -19,6 +19,7 @@ import {
 import { sheetsChanged } from "@/lib/sheets-cache";
 import { createSession, readSessionCookie } from "@/lib/session";
 import { requireAdmin, requireDeveloper, requireSession } from "@/features/auth";
+import { historyChanged } from "@/features/accounts";
 import { clearLogs } from "@/lib/app-log";
 import { deliverEmail } from "@/lib/email";
 import { messagesFor } from "@/lib/i18n/dictionaries";
@@ -213,8 +214,9 @@ export async function saveSheets(_prev: SettingsState, formData: FormData): Prom
     return storageFailed("settings.saveSheets", error);
   }
   clearSheetsSettingCache();
-  // other spreadsheets: every cached read is of the old ones
+  // other spreadsheets: every cached read is of the old ones, and the history is of their rows
   sheetsChanged();
+  historyChanged();
   return ok(null);
 }
 

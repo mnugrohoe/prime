@@ -1,5 +1,8 @@
 import "server-only";
+import { revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { recordLog } from "@/lib/app-log";
 import { toIsoDay, todayIn } from "@/lib/dates";
 import { listCategories } from "@/features/categories";
 import { getRates } from "@/features/exchange-rates";
@@ -7,15 +10,20 @@ import { allTransactionRows } from "@/features/transactions";
 import { listAccounts } from "./account.queries";
 import { dailyHistory } from "./account-history.rules";
 
-// The midnight job's history step (owner request 2026-12-06): balance and wealth by day, worked out
-// from every row and stored in Supabase (migration 0013), so the accounts charts read a few hundred
-// numbers instead of summing every row on each view. Runs after the rates step, so wealth uses the
-// new rates. Replacing both tables in one transaction makes it safe to run twice.
+// Balance and wealth by day (owner request 2026-12-06), worked out from every row and stored in Supabase
+// (migrations 0013, 0014), so the accounts charts read a few hundred numbers instead of summing every row
+// on each view. Rebuilt by the midnight job after its rates step, and in the background after each save
+// that can move a balance (`historyChanged`), so older days follow an edit within seconds.
 
 /** The job runs at midnight WIB, so its "today" is the new day there. */
 const JOB_TIME_ZONE = "Asia/Jakarta";
 
-export async function rebuildHistory(): Promise<{ accountDays: number; wealthDays: number }> {
+/** Tag of the cached history reads (account-history.queries.ts). */
+export const HISTORY_TAG = "history";
+
+export async function rebuildHistory(): Promise<{ accountDays: number; wealthDays: number; skipped: boolean }> {
+  // taken before reading: a run that read earlier never replaces one that read later (migration 0014)
+  const startedAt = new Date().toISOString();
   const [rows, categories, accounts, rates] = await Promise.all([allTransactionRows(), listCategories(), listAccounts(), getRates()]);
   const byId = new Map(categories.map((c) => [c.appId, c]));
   const { accountDays, wealthDays } = dailyHistory(
@@ -26,9 +34,25 @@ export async function rebuildHistory(): Promise<{ accountDays: number; wealthDay
     rates,
     toIsoDay(todayIn(JOB_TIME_ZONE)),
   );
-  const { error } = await supabase()
-    .rpc("history_replace", { p_account_days: accountDays, p_wealth_days: wealthDays })
+  const { data, error } = await supabase()
+    .rpc("history_replace", { p_account_days: accountDays, p_wealth_days: wealthDays, p_started_at: startedAt })
     .abortSignal(AbortSignal.timeout(60_000));
   if (error) throw new Error(error.message);
-  return { accountDays: accountDays.length, wealthDays: wealthDays.length };
+  revalidateTag(HISTORY_TAG, { expire: 0 });
+  return { accountDays: accountDays.length, wealthDays: wealthDays.length, skipped: data === -1 };
+}
+
+/**
+ * Server actions only, after a write that can move a balance or wealth (a transaction, a category's type
+ * or wealth flag, the spreadsheets in use): the history is rebuilt once the response is sent. A failure
+ * is logged; the midnight job rebuilds again.
+ */
+export function historyChanged(): void {
+  after(async () => {
+    try {
+      await rebuildHistory();
+    } catch (error) {
+      await recordLog("history.rebuild", error instanceof Error ? `${error.name}: ${error.message}` : String(error));
+    }
+  });
 }

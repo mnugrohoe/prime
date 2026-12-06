@@ -4,7 +4,7 @@ import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { newAppId } from "@/lib/id";
 import { isTransfer, type TransactionType } from "@/lib/domain";
-import { listAccounts } from "@/features/accounts";
+import { historyChanged, listAccounts } from "@/features/accounts";
 import { listAnalyticsAccounts } from "@/features/analytics-accounts";
 import { requireSession } from "@/features/auth";
 import { listCategories } from "@/features/categories";
@@ -50,6 +50,8 @@ export interface Saved {
 
 function changed() {
   sheetsChanged();
+  // the accounts charts' older days follow the edit once the response is sent
+  historyChanged();
 }
 
 /** Field name of each link, for the error next to the right field. */
