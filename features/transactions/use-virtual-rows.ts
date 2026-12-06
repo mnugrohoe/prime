@@ -12,6 +12,8 @@ import type { TransactionListState } from "./use-transaction-list";
 
 /** How many rows before the end the next page starts loading. */
 const PREFETCH_ROWS = 15;
+/** The viewport the server draws rows for, before the real one is measured. */
+const FIRST_SCREEN = { width: 400, height: 900 };
 
 export function useVirtualRows<Start extends HTMLElement = HTMLElement>({
   count,
@@ -50,7 +52,8 @@ export function useVirtualRows<Start extends HTMLElement = HTMLElement>({
     return () => observer.disconnect();
   }, [start, scroller, inBox]);
 
-  const common = { count, getItemKey: getKey, estimateSize: estimate, overscan: 8, scrollMargin: margin };
+  // a phone-sized first screen, so the server already draws the first rows (LCP, docs/17-PERFORMANCE.md)
+  const common = { count, getItemKey: getKey, estimateSize: estimate, overscan: 8, scrollMargin: margin, initialRect: FIRST_SCREEN };
   // both hooks run every render (the rules of hooks); only the one that fits is switched on. The React
   // Compiler leaves this hook unmemoized (TanStack Virtual returns fresh functions), which is what it needs.
   // eslint-disable-next-line react-hooks/incompatible-library
