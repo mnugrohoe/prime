@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import type { TransactionType } from "@/lib/domain";
+import { amountSchema, splitInputSchema, transferInputSchema } from "./transaction.schema";
+import { dayLabel, emptyFilter, recentMonths, toListRows, toQueryFilter } from "./transaction.view";
+import type { Transaction } from "./transaction.rules";
+
+const id = (n: number) => `01890a5d-ac96-774b-bcce-b302099a80${String(n).padStart(2, "0")}`;
+const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));
+
+describe("amount", () => {
+  it("is above 0 with at most 2 decimals", () => {
+    expect(amountSchema.safeParse(65_252).success).toBe(true);
+    expect(amountSchema.safeParse(10.25).success).toBe(true);
+    expect(amountSchema.safeParse(10.255).success).toBe(false);
+    expect(amountSchema.safeParse(0).success).toBe(false);
+    expect(amountSchema.safeParse(-5).success).toBe(false);
+    expect(amountSchema.safeParse(1_000_000_000_000).success).toBe(false);
+  });
+});
+
+describe("transfer and split input", () => {
+  const base = { date: "2026-12-06", person: "Suami", outCategoryAppId: id(1), inCategoryAppId: id(2) };
+
+  it("refuses a transfer into an account it leaves", () => {
+    const same = transferInputSchema.safeParse({
+      ...base,
+      from: [{ accountAppId: id(10), amount: 100 }],
+      to: [{ accountAppId: id(10), amount: 100 }],
+    });
+    expect(same.success).toBe(false);
+    const ok = transferInputSchema.safeParse({
+      ...base,
+      from: [{ accountAppId: id(10), amount: 100 }],
+      to: [{ accountAppId: id(11), amount: 100 }],
+    });
+    expect(ok.success).toBe(true);
+  });
+
+  it("caps a transfer at 20 rows", () => {
+    const lines = (start: number) => Array.from({ length: 10 }, (_, i) => ({ accountAppId: id(start + i), amount: 1 }));
+    const fees = [{ accountAppId: id(60), amount: 1, categoryAppId: id(3) }];
+    expect(transferInputSchema.safeParse({ ...base, from: lines(20), to: lines(40), fees }).success).toBe(false);
+  });
+
+  it("needs two lines to split", () => {
+    const line = { categoryAppId: id(1), accountAppId: id(10), amount: 5 };
+    expect(splitInputSchema.safeParse({ date: "2026-12-06", person: "Istri", lines: [line] }).success).toBe(false);
+    expect(splitInputSchema.safeParse({ date: "2026-12-06", person: "Istri", lines: [line, line] }).success).toBe(true);
+  });
+});
+
+describe("list filter", () => {
+  it("turns a month into its first and last day, narrowed by a range", () => {
+    expect(toQueryFilter(emptyFilter("2026-02"))).toEqual({ from: utc(2026, 2, 1), to: utc(2026, 2, 28) });
+    const ranged = toQueryFilter({ ...emptyFilter("2026-12"), from: "2026-12-10", to: "2027-01-05", text: "  bensin " });
+    expect(ranged).toEqual({ from: utc(2026, 12, 10), to: utc(2026, 12, 31), text: "bensin" });
+  });
+
+  it("sends nothing for all time with no filters", () => {
+    expect(toQueryFilter(emptyFilter(""))).toEqual({});
+  });
+
+  it("keeps a zero amount bound", () => {
+    expect(toQueryFilter({ ...emptyFilter(""), minAmount: 0 })).toEqual({ minAmount: 0 });
+  });
+});
+
+describe("month and day labels", () => {
+  it("lists recent months newest first across a year end", () => {
+    expect(recentMonths("2026-01-15", 3)).toEqual(["2026-01", "2025-12", "2025-11"]);
+  });
+
+  it("says Today and Yesterday, and adds the year only for another year", () => {
+    const words = { today: "Today", yesterday: "Yesterday" };
+    expect(dayLabel(utc(2026, 12, 6), "2026-12-06", words)).toBe("Today");
+    expect(dayLabel(utc(2026, 12, 5), "2026-12-06", words)).toBe("Yesterday");
+    expect(dayLabel(utc(2026, 12, 1), "2026-12-06", words)).toBe("Tue 1 Dec");
+    expect(dayLabel(utc(2025, 12, 1), "2026-12-06", words)).toBe("Mon, 1 Dec 2025");
+  });
+});
+
+describe("list rows", () => {
+  const types: Record<string, TransactionType> = { out: "TRANSFER_OUT", in: "TRANSFER_IN", fee: "EXPENSE", food: "EXPENSE", pay: "INCOME" };
+  const currencies: Record<string, "IDR" | "USD"> = { bca: "IDR", jago: "IDR", wise: "USD" };
+  const row = (appId: string, categoryAppId: string, accountAppId: string, amount: number, groupId: string | null = null): Transaction => ({
+    appId,
+    date: utc(2026, 12, 6),
+    person: "Suami",
+    categoryAppId,
+    accountAppId,
+    amount,
+    description: "",
+    recurringAppId: null,
+    debtAppId: null,
+    analyticsAccountAppId: null,
+    groupId,
+    sourceType: null,
+    sourceAppId: null,
+    updatedAt: null,
+  } as Transaction);
+  const rows = (list: Transaction[]) => toListRows(list, (c) => types[c], (a) => currencies[a]);
+
+  it("signs single rows by their category", () => {
+    const [food, pay] = rows([row("a", "food", "bca", 50_000), row("b", "pay", "bca", 1_000_000)]);
+    expect(food!.amount).toEqual({ value: -50_000, currency: "IDR" });
+    expect([food!.tone, pay!.tone]).toEqual(["expense", "income"]);
+  });
+
+  it("collapses a transfer with a fee into one line showing what left", () => {
+    const list = rows([row("o", "out", "bca", 100_000, "g"), row("i", "in", "jago", 100_000, "g"), row("f", "fee", "bca", 2_500, "g")]);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ kind: "group", tone: "transfer", amount: { value: -100_000, currency: "IDR" } });
+    expect(list[0]!.subRows).toHaveLength(3);
+  });
+
+  it("totals a split, and leaves a split over two currencies without a total", () => {
+    expect(rows([row("a", "food", "bca", 30_000, "s"), row("b", "food", "jago", 20_000, "s")])[0]!.amount).toEqual({ value: -50_000, currency: "IDR" });
+    expect(rows([row("a", "food", "bca", 30_000, "s"), row("b", "food", "wise", 2, "s")])[0]!.amount).toBeNull();
+  });
+
+  it("shows a group with one leg in view as a plain row", () => {
+    expect(rows([row("o", "out", "bca", 100_000, "g")])[0]!.kind).toBe("single");
+  });
+});
