@@ -219,7 +219,7 @@ export async function ProgressScreen() {
   const current = plan.releases[plan.current];
 
   return (
-    <div className="mx-auto flex w-full max-w-300 flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
+    <div className="mx-auto flex w-full max-w-360 flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
       {header}
 
       <section aria-label={t.overview} className="grid gap-4 sm:grid-cols-3">
