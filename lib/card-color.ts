@@ -8,6 +8,10 @@ export interface TunedCard {
   bg: string;
   /** Text on it: white, or deep teal on a light card. */
   ink: string;
+  /** The light shape under the logo: the card's hue, nearly white, so a logo drawn for a light page reads. */
+  logoBg: string;
+  /** Text on that shape (the short name when no logo loads): the card's hue, dark, 4.6:1 or more. */
+  logoInk: string;
 }
 
 const WHITE = "#ffffff";
@@ -97,15 +101,31 @@ function tune(source: string, theme: "light" | "dark"): TunedCard {
       ? clamp(L0, 0.36, 0.56)
       : clamp(L0 * 0.9, 0.3, 0.46);
   const ink = lightCard ? INK : WHITE;
+  const logo = logoColors(C0, h, theme);
   // step lightness away from the text until the weakest spot passes 4.5:1
   for (let i = 0; i < 40; i++) {
     const bg = fit(L, C, h);
     // 4.6, not 4.5: rounding to #rrggbb can cost a few hundredths
-    if (worst(bg, ink) >= 4.6) return { bg: toHex(bg), ink };
+    if (worst(bg, ink) >= 4.6) return { bg: toHex(bg), ink, ...logo };
     L += lightCard ? 0.01 : -0.01;
     if (L <= 0.2 || L >= 0.97) C *= 0.8;
   }
-  return { bg: toHex(fit(L, C, h)), ink };
+  return { bg: toHex(fit(L, C, h)), ink, ...logo };
+}
+
+/**
+ * The logo shape (owner request 2026-12-06): the card's hue at lightness 0.95 (0.88 in dark mode, so it
+ * does not glare) with only a trace of chroma, and a dark text color of the same hue for it.
+ */
+function logoColors(C0: number, h: number, theme: "light" | "dark"): Pick<TunedCard, "logoBg" | "logoInk"> {
+  const logoBg = toHex(fit(theme === "light" ? 0.95 : 0.88, Math.min(C0, theme === "light" ? 0.035 : 0.03), h));
+  let L = 0.4;
+  let logoInk = toHex(fit(L, Math.min(C0, 0.12), h));
+  while (contrast(logoInk, logoBg) < 4.6 && L > 0.1) {
+    L -= 0.02;
+    logoInk = toHex(fit(L, Math.min(C0, 0.12), h));
+  }
+  return { logoBg, logoInk };
 }
 
 /** Both themes' colors for a card, from a brand color or the owner's pick. */

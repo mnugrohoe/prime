@@ -18,6 +18,15 @@ describe("tuneCardColor", () => {
       expect(contrast(card.bg, card.ink)).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it.each(picks)("gives %s a near-white logo shape with readable text on it", (pick) => {
+    const { light, dark } = tuneCardColor(pick);
+    for (const card of [light, dark]) {
+      expect(contrast(card.logoBg, card.logoInk)).toBeGreaterThanOrEqual(4.5);
+      // the shape is light like a white page (a logo drawn for one reads on it)
+      expect(contrast(card.logoBg, "#ffffff")).toBeLessThan(1.6);
+    }
+  });
 });
 
 describe("isHexColor", () => {

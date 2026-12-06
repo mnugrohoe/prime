@@ -56,6 +56,17 @@ const shapes = [
   ),
 ];
 
+/**
+ * The light shape under the logo, one per shape set (owner request 2026-12-06): a rounded tab, a wave and
+ * an elliptical sweep, in a 104 × 72 box whose top and right run off the card. Each keeps the logo's
+ * place (x 8..88, y 16..56) fully inside.
+ */
+export const logoShapes = [
+  "M0 0H104V72H24Q0 72 0 48Z",
+  "M0 0H104V70C78 60 35 78 0 64Z",
+  "M0 0H104V72H48A48 24 0 0 1 0 48Z",
+];
+
 function pick(id: string): number {
   let sum = 0;
   for (const ch of id) sum = (sum + ch.charCodeAt(0)) % 997;
@@ -100,6 +111,10 @@ export function AccountCard({
           "--card-ink": look.tuned.light.ink,
           "--card-bg-dark": look.tuned.dark.bg,
           "--card-ink-dark": look.tuned.dark.ink,
+          "--card-logo-bg": look.tuned.light.logoBg,
+          "--card-logo-ink": look.tuned.light.logoInk,
+          "--card-logo-bg-dark": look.tuned.dark.logoBg,
+          "--card-logo-ink-dark": look.tuned.dark.logoInk,
         } as React.CSSProperties
       }
     >
@@ -117,15 +132,29 @@ export function AccountCard({
           />
           {converted && <span className="truncate text-xs font-medium tabular-nums">{converted}</span>}
         </div>
-        <BrandLogo
-          sources={logoSources(look)}
-          alt={look.brand ? accountBrands[look.brand].label : (look.domain ?? typeLabel)}
-          fallback={
-            <span className="shrink-0 font-heading text-base font-bold tracking-tight">
-              {look.brand ? accountBrands[look.brand].short : typeLabel}
-            </span>
-          }
-        />
+        {/* the logo's fixed place, so nothing moves while a logo loads */}
+        <div className="relative isolate flex h-10 w-20 shrink-0 items-center justify-center">
+          {/* one light shape in the card's hue under the whole place, run off the card's top and right edges;
+              each path covers the 80 × 40 place (8..88, 16..56 in this box) and reaches 8 px toward the balance */}
+          <svg
+            aria-hidden
+            viewBox="0 0 104 72"
+            preserveAspectRatio="none"
+            // anchored top right over the card's padding (16 px, 20 px from sm), 8 px left and 16 px below the place
+            className="absolute -top-4 -right-4 -z-10 h-[calc(100%+2rem)] w-[calc(100%+1.5rem)] fill-(--card-logo-bg) sm:-top-5 sm:-right-5 sm:h-[calc(100%+2.25rem)] sm:w-[calc(100%+1.75rem)] dark:fill-(--card-logo-bg-dark)"
+          >
+            <path d={logoShapes[pick(account.appId)]} />
+          </svg>
+          <BrandLogo
+            sources={logoSources(look)}
+            alt={look.brand ? accountBrands[look.brand].label : (look.domain ?? typeLabel)}
+            fallback={
+              <span className="truncate px-1 font-heading text-sm font-bold tracking-tight text-(--card-logo-ink) dark:text-(--card-logo-ink-dark)">
+                {look.brand ? accountBrands[look.brand].short : typeLabel}
+              </span>
+            }
+          />
+        </div>
       </div>
       {progress && (
         <div className="flex flex-col gap-1">
