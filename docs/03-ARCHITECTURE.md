@@ -144,7 +144,8 @@ Done:
 ---
 
 ## 7. Cross-cutting decisions
-- **Cache (Q P5 c).** After a write the affected data is always fresh: the action invalidates the entity's cache tag and the library's short read cache. Plain reads may be a few seconds old. Another process or a hand edit in the sheet shows after that short delay.
+- **Cache (Q P5 c).** After a write the affected data is always fresh: the action calls `revalidatePath("/", "layout")`, which also clears the browser's page cache, and gsheet-orm clears its read cache. Plain reads may be a few seconds old: gsheet-orm keeps a 5-second read cache per server instance, and the browser reuses a visited page for 30 seconds (`staleTimes.dynamic`). Another process or a hand edit in the sheet shows after that short delay. There is no cross-request server cache (`use cache`) yet (audit 2026-12-06).
+- **Sheets quota.** Google allows about 60 reads a minute for the service account, shared by every user. Rows changed or deleted together go in one call per year spreadsheet (`{ id: { in } }`), never one per row.
 - **Client data (Q21).** The server screen prefetches data and hands it to TanStack Query on the client (hydrate). An action success invalidates the matching query.
 - **Session (Q P4).** A signed cookie holds the session for 30 days. It contains the user id, role, person, timezone, locale and `session_version`, never a password. A raised `session_version` in Supabase ends older sessions (Q78). See [11 AUTH & SECURITY](11-AUTH-SECURITY.md).
   - Built without Auth.js (F5): its Next.js 16 release (v5) was still a beta, and the stateless session pattern of the Next.js authentication guide fits credentials only. The cookie `prime_session` is an HS256 JWT signed with `AUTH_SECRET` by `jose` (`lib/session-token.ts`).

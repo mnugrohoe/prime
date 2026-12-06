@@ -37,6 +37,8 @@ import {
 // transaction (10: 3.2 #12). Rows go to the year spreadsheet of their date; gsheet-orm only writes the
 // cells it owns, so formula columns stay untouched (10: 3.2 #16), and each create is its own append,
 // so two members saving at once both land (10: 3.2 #17).
+// Rows changed or deleted together go in one call per year spreadsheet (`{ id: { in } }`), never one
+// call per row: Sheets allows about 60 reads a minute, and a long loop ran past the function's time limit.
 // Every link is checked before a write: the category and account exist and are active (an edit may
 // keep an inactive one the row already had), and the analytics account exists.
 
@@ -228,7 +230,8 @@ async function rewriteGroup(rows: TransactionRead[], writes: { appId?: string; w
   }
   const added = writes.filter((w) => !(w.appId && byId.has(w.appId))).map((w) => w.write);
   const created = added.length ? await model.createMany(added) : [];
-  for (const row of rows) if (!kept.has(row.id)) await model.deleteById(row.id, row.date);
+  const gone = rows.filter((row) => !kept.has(row.id)).map((row) => row.id);
+  if (gone.length > 0) await model.delete({ id: { in: gone } });
   return [...kept, ...created.map((row) => row.id)];
 }
 
@@ -350,7 +353,8 @@ export async function linkRows(items: { appId: string; date: Date }[]): Promise<
     }
     const groupId = joining ?? newAppId();
     const model = await transactionModel();
-    for (const row of rows) if (row.group_id !== groupId) await model.updateById(row.id, { group_id: groupId }, row.date);
+    const joiningIds = rows.filter((row) => row.group_id !== groupId).map((row) => row.id);
+    await model.update({ id: { in: joiningIds } }, { group_id: groupId });
     changed();
     return ok({ appIds: rows.map((row) => row.id), groupId, shape });
   } catch (error) {
@@ -367,7 +371,7 @@ export async function unlinkGroup(groupId: string): Promise<ActionResult<Saved>>
     const log = rows.find(isLinkedToLog);
     if (log) return fail("LINKED", "A row belongs to a log", { sourceType: log.source_type, sourceAppId: log.source_app_id });
     const model = await transactionModel();
-    for (const row of rows) await model.updateById(row.id, { group_id: null }, row.date);
+    await model.update({ id: { in: rows.map((row) => row.id) } }, { group_id: null });
     changed();
     return ok({ appIds: rows.map((row) => row.id) });
   } catch (error) {
@@ -388,7 +392,7 @@ export async function deleteTransaction(appId: string, dateHint?: Date): Promise
     const rows = row.group_id ? await findGroupRows(row.group_id) : [row];
     if (rows.some(isLinkedToLog)) return fail("LINKED", "A leg belongs to a log");
     const model = await transactionModel();
-    for (const leg of rows) await model.deleteById(leg.id, leg.date);
+    await model.delete({ id: { in: rows.map((leg) => leg.id) } });
     changed();
     return ok({ appIds: rows.map((leg) => leg.id) });
   } catch (error) {
@@ -411,22 +415,27 @@ export async function deleteTransactions(items: { appId: string; date: Date }[])
   if (!Array.isArray(items) || items.length === 0 || items.length > 200) return fail("VALIDATION", "Pick 1 to 200 rows");
   try {
     const model = await transactionModel();
+    // one read of every year, then one delete: was two to three Sheets calls per picked row
+    const all = (await model.findMany()) as TransactionRead[];
+    const byId = new Map(all.map((row) => [row.id, row]));
+    const byGroup = new Map<string, TransactionRead[]>();
+    for (const row of all) if (row.group_id) byGroup.set(row.group_id, [...(byGroup.get(row.group_id) ?? []), row]);
     const done = new Set<string>();
     let skipped = 0;
     for (const item of items) {
       if (done.has(item.appId)) continue;
-      const row = await findTransactionRow(item.appId, item.date);
-      const rows = row ? (row.group_id ? await findGroupRows(row.group_id) : [row]) : [];
+      const row = byId.get(item.appId);
+      const rows = row ? (row.group_id ? (byGroup.get(row.group_id) ?? [row]) : [row]) : [];
       if (rows.length === 0 || rows.some(isLinkedToLog)) {
         skipped++;
         continue;
       }
-      for (const leg of rows) {
-        await model.deleteById(leg.id, leg.date);
-        done.add(leg.id);
-      }
+      for (const leg of rows) done.add(leg.id);
     }
-    if (done.size > 0) changed();
+    if (done.size > 0) {
+      await model.delete({ id: { in: [...done] } });
+      changed();
+    }
     return ok({ appIds: [...done], skipped });
   } catch (error) {
     return storageFailed("transactions.deleteMany", error);

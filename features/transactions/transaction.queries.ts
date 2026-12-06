@@ -73,6 +73,11 @@ export async function findGroupRows(groupId: string): Promise<TransactionRead[]>
   return (await model.findMany({ where: { group_id: groupId } })) as TransactionRead[];
 }
 
+/** The newest `count` rows of an already read list, newest first, as the list shows them. */
+export function newestOf(rows: TransactionRead[], count: number): Transaction[] {
+  return [...rows].sort(newestFirst).slice(0, count).map(fromRead);
+}
+
 /** Every row of every year, read once per request: balances, use counts and analytics totals need them all. */
 export const allTransactionRows = cache(async (): Promise<TransactionRead[]> => {
   const model = await transactionModel();

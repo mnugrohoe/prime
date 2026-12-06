@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
     // The root layout sits under app/[locale], so unmatched URLs need app/global-not-found.tsx.
     globalNotFound: true,
+    // the browser keeps a visited page for 30 seconds, so going back and forth between tabs does not
+    // read the spreadsheets again; any save clears it (revalidatePath), so a write still shows at once
+    staleTimes: { dynamic: 30 },
   },
   // the progress page reads the plan file at request time (features/progress)
   outputFileTracingIncludes: { "/*/progress": ["./docs/08-IMPLEMENTATION.md"] },

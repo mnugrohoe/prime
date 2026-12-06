@@ -6,7 +6,7 @@ import { requireSession } from "@/features/auth";
 import { listAccountsWithBalances } from "@/features/accounts";
 import { listCategories } from "@/features/categories";
 import { getRates } from "@/features/exchange-rates";
-import { allTransactionRows, listTransactions } from "@/features/transactions";
+import { allTransactionRows, newestOf } from "@/features/transactions";
 import { findUserSettings } from "@/features/users";
 
 // Home's data (R1.9), read once for both the phone and the desktop layout (DESIGN.md §5): this
@@ -18,13 +18,14 @@ export async function loadDashboard() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
-  const [accounts, categories, rows, rates, recent] = await Promise.all([
+  const [accounts, categories, rows, rates] = await Promise.all([
     listAccountsWithBalances(),
     listCategories(),
     allTransactionRows(),
     getRates(),
-    listTransactions({}, null, RECENT * 3),
   ]);
+  // the latest entries come from the rows already read, not from a second Sheets read
+  const recent = newestOf(rows, RECENT * 3);
   const format = (settings?.numberFormat ?? "id") as NumberFormat;
   const today = todayIn(user.timezone);
 
@@ -47,7 +48,7 @@ export async function loadDashboard() {
   const active = accounts.filter((a) => a.active).sort((a, b) => (b.balanceIdr ?? 0) - (a.balanceIdr ?? 0));
   // a transfer or split shows once, as its first leg, as in the list
   const seen = new Set<string>();
-  const latest = recent.rows
+  const latest = recent
     .filter((entry) => {
       if (!entry.groupId) return true;
       if (seen.has(entry.groupId)) return false;

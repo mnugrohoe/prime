@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import {
   SESSION_COOKIE,
   SESSION_MAX_AGE,
@@ -31,5 +32,9 @@ export async function deleteSession(): Promise<void> {
 
 /** The signed payload from the cookie, unchecked against the database. */
 export async function readSessionCookie(): Promise<SessionPayload | null> {
-  return verifySessionToken((await cookies()).get(SESSION_COOKIE)?.value);
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  // the token check reads the clock (expiry): at request time only. A link's prefetch otherwise
+  // prerenders the page with the cookie, hits `new Date()` in jwtVerify and aborts the Supabase read.
+  await io();
+  return verifySessionToken(token);
 }
