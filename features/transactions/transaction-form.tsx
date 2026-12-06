@@ -13,7 +13,7 @@ import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import type { ActionResult } from "@/lib/action-result";
-import { toIsoDay } from "@/lib/dates";
+import { parseDay, toIsoDay } from "@/lib/dates";
 import { isTransfer, persons, type Currency, type Person, type TransactionType } from "@/lib/domain";
 import { formatMoney } from "@/lib/money";
 import { entryModes, modeOf, mostUsed, suggestCategory, type Category, type EntryMode } from "@/features/categories/client";
@@ -47,11 +47,26 @@ import {
 
 export type FormTarget =
   | { kind: "new"; accountAppId: string | null; /** The tab to open on; Expense when left out. */ mode?: EntryMode }
-  | { kind: "edit"; entry: Transaction; /** Rows in its transfer or split; 1 for a plain row. */ legCount: number }
+  | {
+      kind: "edit";
+      entry: Transaction;
+      /** Rows in its transfer or split; 1 for a plain row. */
+      legCount: number;
+      /** The date the row is saved under, when `entry` holds edits that did not save. */
+      savedDate?: Date;
+    }
   /** A whole transfer or split (groupShape is not null for its rows). */
   | { kind: "editGroup"; legs: Transaction[] }
   /** A new entry prefilled from a plain row (the list's Duplicate), dated today. */
-  | { kind: "copy"; entry: Transaction };
+  | { kind: "copy"; entry: Transaction; /** Keep the entry's date instead of today (a save that failed). */ keepDate?: boolean };
+
+/** Saves a plain entry in the background after showing it (`useTransactionList().saveInBackground`). */
+export type SaveInBackground = (
+  draft: Transaction,
+  save: () => Promise<ActionResult<Saved>>,
+  retry: FormTarget,
+  message: string,
+) => void;
 
 const modes = Object.keys(entryModes) as EntryMode[];
 
@@ -59,12 +74,14 @@ export function TransactionSheet({
   target,
   onClose,
   onSaved,
+  onBackground,
   lookups,
   text,
 }: {
   target: FormTarget | null;
   onClose: () => void;
   onSaved: (appIds: string[]) => void;
+  onBackground?: SaveInBackground;
   lookups: Lookups;
   text: TransactionsText;
 }) {
@@ -87,6 +104,13 @@ export function TransactionSheet({
               onSaved(ids);
               onClose();
             }}
+            onBackground={
+              onBackground &&
+              ((...args) => {
+                onClose();
+                onBackground(...args);
+              })
+            }
           />
         )}
       </FormSheetContent>
@@ -109,11 +133,13 @@ function TransactionForm({
   lookups,
   text,
   onDone,
+  onBackground,
 }: {
   target: FormTarget;
   lookups: Lookups;
   text: TransactionsText;
   onDone: (appIds: string[]) => void;
+  onBackground?: SaveInBackground;
 }) {
   const { t, common, people, types, errors } = text;
   const editing = target.kind === "edit" ? target.entry : null;
@@ -155,7 +181,13 @@ function TransactionForm({
   const [mode, setMode] = useState<EntryMode>(
     sourceType ? modeOf(sourceType) : (target.kind === "new" && target.mode) || "EXPENSE",
   );
-  const [date, setDate] = useState(editing ? toIsoDay(editing.date) : group ? toIsoDay(group[0]!.date) : lookups.today);
+  const [date, setDate] = useState(
+    editing || (target.kind === "copy" && target.keepDate)
+      ? toIsoDay(source!.date)
+      : group
+        ? toIsoDay(group[0]!.date)
+        : lookups.today,
+  );
   const [person, setPerson] = useState<Person>(source?.person ?? lookups.defaultPerson);
   const [description, setDescription] = useState(groupKind === "split" ? (sharedText ?? "") : (source?.description ?? ""));
   const [analyticsAppId, setAnalyticsAppId] = useState<string | null>(source?.analyticsAccountAppId ?? null);
@@ -333,6 +365,38 @@ function TransactionForm({
       return;
     }
     const base = { date, person, description };
+    // a plain entry shows in the list at once and saves in the background (docs/17-PERFORMANCE.md #2)
+    const plainEdit = editing && target.kind === "edit" && target.legCount === 1 && !linked;
+    const plainNew = !editing && !group && mode !== "TRANSFER" && !split;
+    const day = parseDay(date);
+    if (onBackground && day && (plainEdit || plainNew)) {
+      const values = {
+        ...base,
+        categoryAppId: categoryAppId ?? "",
+        accountAppId: accountAppId ?? "",
+        amount: amount ?? 0,
+        recurringAppId: editing?.recurringAppId ?? null,
+        debtAppId: editing?.debtAppId ?? null,
+        analyticsAccountAppId: analyticsAppId,
+      };
+      const draft: Transaction = {
+        ...values,
+        appId: editing?.appId ?? `pending-${crypto.randomUUID()}`,
+        date: day,
+        description: description.trim(),
+        groupId: null,
+        sourceType: null,
+        sourceAppId: null,
+        updatedAt: null,
+      };
+      if (editing && target.kind === "edit") {
+        const savedDate = target.savedDate ?? editing.date;
+        onBackground(draft, () => updateTransaction(editing.appId, values, savedDate), { kind: "edit", entry: draft, legCount: 1, savedDate }, t.saved);
+      } else {
+        onBackground(draft, () => createTransaction(values), { kind: "copy", entry: draft, keepDate: true }, t.saved);
+      }
+      return;
+    }
     startTransition(async () => {
       if (group && groupKind === "transfer" && outLeg && inLeg) {
         return finish(
@@ -373,7 +437,7 @@ function TransactionForm({
               debtAppId: editing.debtAppId,
               analyticsAccountAppId: analyticsAppId,
             },
-            editing.date,
+            target.kind === "edit" ? (target.savedDate ?? editing.date) : editing.date,
           ),
           t.saved,
         );
@@ -423,7 +487,8 @@ function TransactionForm({
   function remove() {
     const row = editing ?? group?.[0];
     if (!row) return;
-    startTransition(async () => finish(await deleteTransaction(row.appId, row.date), t.deleted));
+    const savedDate = target.kind === "edit" ? (target.savedDate ?? row.date) : row.date;
+    startTransition(async () => finish(await deleteTransaction(row.appId, savedDate), t.deleted));
   }
   const legCount = group ? group.length : target.kind === "edit" ? target.legCount : 1;
 

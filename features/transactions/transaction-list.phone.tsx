@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import {
   ArrowLeftRightIcon,
@@ -30,11 +31,13 @@ import { FormSheetContent } from "@/components/device";
 import { Money } from "@/components/money";
 import { getColorByString } from "@/lib/utils/color";
 import type { ListFilter, ListRow, Lookups } from "./transaction.view";
-import { TransactionSheet } from "./transaction-form";
 import { DeleteConfirm, listBlocked, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
 import { ListEmpty } from "./transaction-list-empty";
 import { useVirtualRows } from "./use-virtual-rows";
 import { groupByValues, useTransactionList, type GroupBy } from "./use-transaction-list";
+
+// the form loads when the list is on screen, not with the first page (docs/17-PERFORMANCE.md #4)
+const TransactionSheet = dynamic(() => import("./transaction-form").then((m) => m.TransactionSheet), { ssr: false });
 
 // The transactions list on a phone or tablet (R1.5, DESIGN.md §5): search, Filters and Add in one row
 // within thumb reach; the filters open in a bottom sheet, so the list starts at the top of the screen.
@@ -236,6 +239,7 @@ export function TransactionListPhone({
         target={list.target}
         onClose={() => list.setTarget(null)}
         onSaved={list.saved}
+        onBackground={list.saveInBackground}
         lookups={lookups}
         text={text}
       />
@@ -281,11 +285,14 @@ function PhoneRow({
   const isGroup = row.kind === "group";
   const person = people[row.entry.person];
   const canCopy = row.kind === "single" && row.entry.sourceType == null && onCopy;
+  /** Shown before the server has saved it. */
+  const busy = list.pending.includes(row.entry.appId);
   return (
     <li
       ref={measure}
       data-index={index}
-      className={`flex items-center gap-1 rounded-xl transition-colors duration-1000 ${lit ? "bg-highlight" : ""} ${leg ? "pl-8" : ""}`}
+      aria-busy={busy || undefined}
+      className={`flex items-center gap-1 rounded-xl transition-colors duration-1000 ${lit ? "bg-highlight" : ""} ${leg ? "pl-8" : ""} ${busy ? "opacity-60" : ""}`}
     >
       <button
         type="button"

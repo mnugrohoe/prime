@@ -190,6 +190,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 
 ## 8. Motion and feedback
 - **After a save:** a toast, and the new or changed row gets the `highlight` background for about one second, then fades. (DS33)
+- **While a plain entry saves** (2026-12-06, [17 PERFORMANCE](docs/17-PERFORMANCE.md)): the form closes and the row is already in the list at 60 % opacity (`aria-busy`), not openable, until the server answers; then the toast and highlight above. A failed save takes the row out, shows the error as a toast and opens the form again with what was typed.
 - **No vibration.** (DS34)
 - **Reduced motion:** one rule in `app/globals.css` cuts every animation and transition to near zero under `prefers-reduced-motion: reduce` (sidebar, sheets, menus, tooltips, toasts); the highlight then shows without the fade.
 

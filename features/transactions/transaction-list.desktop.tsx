@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { cn } from "cn";
 import {
@@ -45,11 +46,13 @@ import { Money } from "@/components/money";
 import { formatDate } from "@/lib/dates";
 import { getColorByString } from "@/lib/utils/color";
 import type { ListFilter, ListRow, Lookups } from "./transaction.view";
-import { TransactionSheet } from "./transaction-form";
 import { useVirtualRows } from "./use-virtual-rows";
 import { DeleteConfirm, listBlocked, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
 import { ListEmpty } from "./transaction-list-empty";
 import { groupByValues, useTransactionList, type DeletePick, type GroupBy } from "./use-transaction-list";
+
+// the form loads when the list is on screen, not with the first page (docs/17-PERFORMANCE.md #4)
+const TransactionSheet = dynamic(() => import("./transaction-form").then((m) => m.TransactionSheet), { ssr: false });
 
 // The transactions table on a computer (R1.5, docs/02-DESIGN.md §3.6, DESIGN.md §5): filters in a row,
 // rows under group headers, transfers and splits collapsed into one line that expands, checkboxes for
@@ -447,13 +450,15 @@ export function TransactionListDesktop({
                   );
                 const { row } = entry;
                 const lit = row.original.legs.some((leg) => list.highlight.includes(leg.appId));
+                const busy = list.pending.includes(row.original.entry.appId);
                 return (
                   <TableRow
                     key={entry.key}
                     ref={measure}
                     data-index={item.index}
                     onClick={() => openRow(row)}
-                    className={`cursor-pointer transition-colors duration-1000 ${lit ? "bg-highlight" : ""}`}
+                    aria-busy={busy || undefined}
+                    className={`cursor-pointer transition-colors duration-1000 ${lit ? "bg-highlight" : ""} ${busy ? "opacity-60" : ""}`}
                   >
                     {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id} className={`${cellPadding} ${columnClass(cell.column.id)} whitespace-normal`}>
@@ -481,6 +486,7 @@ export function TransactionListDesktop({
         target={list.target}
         onClose={() => list.setTarget(null)}
         onSaved={list.saved}
+        onBackground={list.saveInBackground}
         lookups={lookups}
         text={text}
       />

@@ -1,12 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { PencilIcon, PlusIcon, ScaleIcon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { NumberFormat } from "@/lib/money";
-import { AccountSheet, type AccountsText } from "./account-form";
+import type { AccountsText } from "./account-form";
 import type { Account } from "./account.rules";
+
+// the form loads after the page, not with it (docs/17-PERFORMANCE.md #4)
+const AccountSheet = dynamic(() => import("./account-form").then((m) => m.AccountSheet), { ssr: false });
 
 // The two ways into the account form: "Add account" on the list, "Edit" on an account's page.
 

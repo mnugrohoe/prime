@@ -1,4 +1,4 @@
-import { calendarDate, parseDay } from "@/lib/dates";
+import { calendarDate, parseDay, toIsoDay } from "@/lib/dates";
 import { isTransfer, signOf, type Currency, type Person, type TransactionType } from "@/lib/domain";
 import type { NumberFormat } from "@/lib/money";
 import type { MoneyTone } from "@/components/money";
@@ -202,4 +202,39 @@ export function toListRows(
     });
   }
   return list;
+}
+
+/** Whether a plain row belongs in a list with this filter (a text search never takes an unsaved row). */
+export function fitsFilter(row: Transaction, filter: ListFilter): boolean {
+  const day = toIsoDay(row.date);
+  if (filter.month && monthOf(day) !== filter.month) return false;
+  if (filter.from && day < filter.from) return false;
+  if (filter.to && day > filter.to) return false;
+  if (filter.accountAppId && row.accountAppId !== filter.accountAppId) return false;
+  if (filter.categoryAppId && row.categoryAppId !== filter.categoryAppId) return false;
+  if (filter.person && row.person !== filter.person) return false;
+  if (filter.text.trim()) return false;
+  if (filter.minAmount !== null && row.amount < filter.minAmount) return false;
+  if (filter.maxAmount !== null && row.amount > filter.maxAmount) return false;
+  return true;
+}
+
+/**
+ * The loaded pages with a row saved before the server answers (docs/17-PERFORMANCE.md #2): any row with
+ * its id is taken out, and the row goes in at the top of its day when the filter takes it. A row older
+ * than every loaded row waits for its page, unless this is the last page.
+ */
+export function withDraft(pages: TransactionPage[], draft: Transaction, filter: ListFilter): TransactionPage[] {
+  const next = pages.map((page) => ({ ...page, rows: page.rows.filter((row) => row.appId !== draft.appId) }));
+  if (!fitsFilter(draft, filter)) return next;
+  for (const page of next) {
+    const at = page.rows.findIndex((row) => row.date.getTime() <= draft.date.getTime());
+    if (at >= 0) {
+      page.rows.splice(at, 0, draft);
+      return next;
+    }
+  }
+  const last = next.at(-1);
+  if (last && last.cursor === null) last.rows.push(draft);
+  return next;
 }

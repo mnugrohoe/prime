@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TransactionType } from "@/lib/domain";
 import { amountSchema, splitInputSchema, transferInputSchema } from "./transaction.schema";
-import { dayLabel, emptyFilter, recentMonths, toListRows, toQueryFilter } from "./transaction.view";
+import { dayLabel, emptyFilter, fitsFilter, recentMonths, toListRows, toQueryFilter, withDraft } from "./transaction.view";
 import type { Transaction } from "./transaction.rules";
 
 const id = (n: number) => `01890a5d-ac96-774b-bcce-b302099a80${String(n).padStart(2, "0")}`;
@@ -120,5 +120,36 @@ describe("list rows", () => {
 
   it("shows a group with one leg in view as a plain row", () => {
     expect(rows([row("o", "out", "bca", 100_000, "g")])[0]!.kind).toBe("single");
+  });
+});
+
+describe("a row shown before the server answers", () => {
+  const base = { person: "Suami", categoryAppId: "food", accountAppId: "bca", description: "", recurringAppId: null, debtAppId: null, analyticsAccountAppId: null, groupId: null, sourceType: null, sourceAppId: null, updatedAt: null };
+  const row = (appId: string, day: number, amount = 10): Transaction => ({ ...base, appId, date: utc(2026, 12, day), amount } as Transaction);
+  const ids = (pages: { rows: Transaction[] }[]) => pages.map((p) => p.rows.map((r) => r.appId));
+
+  it("goes in at the top of its day", () => {
+    const pages = [{ rows: [row("a", 6), row("b", 5), row("c", 5), row("d", 3)], cursor: null }];
+    expect(ids(withDraft(pages, row("new", 5), emptyFilter("2026-12")))).toEqual([["a", "new", "b", "c", "d"]]);
+    expect(ids(pages)).toEqual([["a", "b", "c", "d"]]);
+  });
+
+  it("moves an edited row to its new day", () => {
+    const pages = [{ rows: [row("a", 6), row("b", 5)], cursor: "x" }, { rows: [row("c", 2)], cursor: null }];
+    expect(ids(withDraft(pages, row("a", 1), emptyFilter("2026-12")))).toEqual([["b"], ["c", "a"]]);
+  });
+
+  it("waits for its page when older than every loaded row and more pages follow", () => {
+    const pages = [{ rows: [row("a", 6)], cursor: "x" }];
+    expect(ids(withDraft(pages, row("new", 1), emptyFilter("2026-12")))).toEqual([["a"]]);
+  });
+
+  it("stays out of a list whose filter does not take it", () => {
+    const pages = [{ rows: [row("a", 6)], cursor: null }];
+    expect(ids(withDraft(pages, row("new", 6), { ...emptyFilter("2026-11") }))).toEqual([["a"]]);
+    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(""), accountAppId: "jago" })).toBe(false);
+    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(""), text: "bensin" })).toBe(false);
+    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(""), minAmount: 60 })).toBe(false);
+    expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(""), from: "2026-12-01", to: "2026-12-06" })).toBe(true);
   });
 });

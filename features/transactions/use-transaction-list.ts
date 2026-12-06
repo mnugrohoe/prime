@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient, type InfiniteData, type QueryKey } from "@tanstack/react-query";
+import type { ActionResult } from "@/lib/action-result";
 import { toast } from "@/components/ui/toast";
 import { persons, type TransactionType } from "@/lib/domain";
 import { deleteTransactions, fetchTransactions, linkRows, unlinkGroup } from "./transaction.actions";
@@ -13,6 +14,7 @@ import {
   pageParams,
   toListRows,
   toQueryFilter,
+  withDraft,
   transactionsKey,
   type ListFilter,
   type ListRow,
@@ -20,6 +22,7 @@ import {
 } from "./transaction.view";
 import { entryModes, type EntryMode } from "@/features/categories/client";
 import type { FormTarget } from "./transaction-form";
+import type { TransactionPage } from "./transaction.queries";
 import type { TransactionsText } from "./transaction-list-parts";
 
 // What the transactions list does, whatever it looks like (DESIGN.md §5): the filter, the pages from
@@ -56,6 +59,8 @@ export function useTransactionList({
   const [groupBy, setGroupByState] = useState<GroupBy>("date");
   const [target, setTarget] = useState<FormTarget | null>(null);
   const [highlight, setHighlight] = useState<string[]>([]);
+  /** Rows shown before the server has saved them (docs/17-PERFORMANCE.md #2). */
+  const [pending, setPending] = useState<string[]>([]);
   /** Ids of the top-level rows picked with the checkboxes. */
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [toDelete, setToDelete] = useState<{ items: { appId: string; date: Date }[]; message: string } | null>(null);
@@ -248,6 +253,7 @@ export function useTransactionList({
 
   /** Opens the form on a plain row or a leg; `legCount` is the size of its transfer or split. */
   function openEntry(row: ListRow, legCount: number) {
+    if (pending.includes(row.entry.appId)) return;
     setTarget({ kind: "edit", entry: row.entry, legCount });
   }
 
@@ -258,6 +264,42 @@ export function useTransactionList({
     if (picked.length > 1) message = t.confirmDeleteMany.replace("{count}", String(picked.length));
     else message = picked[0]!.legCount > 1 ? t.confirmDeleteGroup.replace("{count}", String(picked[0]!.legCount)) : t.confirmDelete;
     setToDelete({ items, message });
+  }
+
+  /**
+   * Shows a plain entry in the list at once and saves it in the background (docs/17-PERFORMANCE.md #2).
+   * If the save fails, the list goes back to what it was and the form opens again with what was typed.
+   */
+  async function saveInBackground(
+    draft: Transaction,
+    save: () => Promise<ActionResult<{ appIds: string[] }>>,
+    retry: FormTarget,
+    message: string,
+  ) {
+    const key: QueryKey = ["transactions"];
+    await queryClient.cancelQueries({ queryKey: key });
+    const before = queryClient.getQueriesData<InfiniteData<TransactionPage>>({ queryKey: key });
+    for (const [queryKey, data] of before) {
+      const listFilter = queryKey[1] as ListFilter | undefined;
+      if (!data || !listFilter) continue;
+      queryClient.setQueryData<InfiniteData<TransactionPage>>(queryKey, { ...data, pages: withDraft(data.pages, draft, listFilter) });
+    }
+    setPending((ids) => [...ids, draft.appId]);
+    let result: ActionResult<{ appIds: string[] }>;
+    try {
+      result = await save();
+    } catch {
+      result = { ok: false, error: { code: "STORAGE", message: "The save did not reach the server" } };
+    }
+    setPending((ids) => ids.filter((id) => id !== draft.appId));
+    if (!result.ok) {
+      for (const [queryKey, data] of before) queryClient.setQueryData(queryKey, data);
+      toast.add({ title: text.errors[result.error.code] ?? text.errors.STORAGE, type: "error" });
+      setTarget(retry);
+      return;
+    }
+    toast.add({ title: message, type: "success" });
+    saved(result.data.appIds);
   }
 
   function saved(ids: string[]) {
@@ -379,6 +421,8 @@ export function useTransactionList({
     openGroup,
     canEditGroup,
     saved,
+    saveInBackground,
+    pending,
     query,
     rows: groupedRows,
     headerBefore,
