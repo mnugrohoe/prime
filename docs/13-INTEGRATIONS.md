@@ -22,6 +22,7 @@
 
 ## 2. Google Sheets
 - Access through a service account and `@mnugrohoe/gsheet-orm`. Check the current read quota (about 60 reads per minute per user was the earlier figure). Use the library's short cache and batching, and retry with backoff on 429 and 5xx.
+- One request waits at most 25 s (`timeoutMs` in `lib/db.ts`). A timeout is not retried, because a write may still have landed: the save fails with a message, and a plain entry the list already showed is taken out again ([17 PERFORMANCE](17-PERFORMANCE.md)).
 - The library must change before formulas are safe ([3 ARCHITECTURE](03-ARCHITECTURE.md), section 6).
 - Rows added through the API into a Table: check whether formula columns fill automatically.
 

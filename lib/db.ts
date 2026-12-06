@@ -26,6 +26,8 @@ export function sheetsClient(setting: SheetsSetting): GSheetDB {
     spreadsheetId: defaultSpreadsheetId(setting),
     shards: setting.shards.length > 0 ? setting.shards : undefined,
     credentials: { clientEmail: env.GOOGLE_SERVICE_ACCOUNT_EMAIL, privateKey: env.GOOGLE_PRIVATE_KEY },
+    // a stuck Google request fails the save instead of spinning until the function limit (docs/17-PERFORMANCE.md #3)
+    timeoutMs: 25_000,
   });
 }
 

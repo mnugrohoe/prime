@@ -202,6 +202,7 @@ Last answers merged (Q72 to Q76):
 | 14 | [TESTING & QA](14-TESTING-QA.md) | Deferred test plan and manual checks |
 | 15 | [DEBUGGING](15-DEBUGGING.md) | Known pitfalls and recovery |
 | 16 | [Q&A LOG](16-QA-LOG.md) | Every question (A1 to P12, Q1 to Q90) with its answer and status |
+| 17 | [PERFORMANCE](17-PERFORMANCE.md) | Speed targets, how to measure, the 35-point checklist with its status |
 
 ---
 
@@ -269,3 +270,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-06: Reconcile (R1.8): an account's page has Reconcile. Pick a date range, see Prime's balance before it, money in and out and the balance on the last day, fix the rows in the range, then enter the real balance; one button adds the Adjustment In or Out row for the difference. The midnight job updates exchange rates from Frankfurter and copies every tab to the Supabase backup (R1.2).
 - 2026-12-06: The spreadsheet reads like the old one again (Q101): transactions, bills, debts, budgets and keywords show the category, account, bill, debt and analytics account by **name**, picked from a dropdown, so a row can be typed in Sheets; the ids sit at the end of the row as formulas. Names of those five lists are unique, and renaming one in the app updates every row that uses it. The old Account Summary and Dashboard Monthly tabs come back with `pnpm sheets:reports`.
 - 2026-12-06: Settings → Spreadsheets has a switch, on by default: the main spreadsheet is the latest year spreadsheet; turn it off to pick another one (owner, Q102). Profile: "Number format" shows an example amount for each choice and says what it changes (owner). Renaming a category, account or analytics account puts the old name back if the spreadsheet rows cannot follow, and an empty list in the main spreadsheet no longer empties the copies in older files.
+- 2026-12-06: Speed (owner, [17 PERFORMANCE](17-PERFORMANCE.md)): the Transactions list arrives drawn from the server (main content on a slow phone in 2.2 s instead of 5.6 s); a new or edited plain entry shows in the list at once while it saves; a Google Sheets request gives up after 25 s; the forms load only when opened; Vercel Speed Insights reports the speed on the family's phones.

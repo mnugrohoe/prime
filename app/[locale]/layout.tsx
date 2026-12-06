@@ -8,6 +8,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toast";
 import { QueryProvider } from "@/components/query-provider";
 import { ThemeProvider } from "next-themes";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const instrumentSansHeading = Instrument_Sans({
   subsets: ["latin"],
@@ -15,9 +16,11 @@ const instrumentSansHeading = Instrument_Sans({
 });
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+// mono shows only in ids and the service account email: not worth a preload on every page (docs/17-PERFORMANCE.md #7)
 const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 // Cache Components needs at least one value for each root parameter.
@@ -81,6 +84,8 @@ export default async function RootLayout({
           </QueryProvider>
         </ThemeProvider>
         <Toaster />
+        {/* real-user LCP, INP and CLS at p75 from the family's phones (docs/17-PERFORMANCE.md #5) */}
+        <SpeedInsights />
       </body>
     </html>
   );
