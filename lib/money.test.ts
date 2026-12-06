@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { evaluateAmount, formatMoney, roundMoney, signedAmount, toIdr } from "./money";
+
+describe("signedAmount", () => {
+  it("adds income, transfers in and office income", () => {
+    expect(signedAmount("INCOME", 100)).toBe(100);
+    expect(signedAmount("TRANSFER_IN", 100)).toBe(100);
+    expect(signedAmount("OFFICE_INCOME", 100)).toBe(100);
+  });
+  it("subtracts expenses, transfers out and office expenses", () => {
+    expect(signedAmount("EXPENSE", 100)).toBe(-100);
+    expect(signedAmount("TRANSFER_OUT", 100)).toBe(-100);
+    expect(signedAmount("OFFICE_EXPENSE", 100)).toBe(-100);
+  });
+});
+
+describe("toIdr", () => {
+  it("keeps IDR as it is, whatever the rate", () => expect(toIdr(5000, "IDR", 16000)).toBe(5000));
+  it("multiplies other currencies by the rate", () => expect(toIdr(2.5, "USD", 16000)).toBe(40000));
+});
+
+describe("roundMoney", () => {
+  it("rounds IDR to whole rupiah", () => expect(roundMoney(1250.6, "IDR")).toBe(1251));
+  it("rounds USD to cents", () => expect(roundMoney(10.005 + 0.0001, "USD")).toBe(10.01));
+});
+
+describe("formatMoney", () => {
+  it("writes IDR with dots and no decimals", () => expect(formatMoney(1250000, "IDR")).toBe("Rp 1.250.000"));
+  it("writes USD with two decimals in the English format", () =>
+    expect(formatMoney(1200.5, "USD", "en")).toBe("$1,200.50"));
+  it("puts the minus sign before the currency", () => expect(formatMoney(-5000, "IDR")).toBe("-Rp 5.000"));
+});
+
+describe("evaluateAmount", () => {
+  it("reads a plain number in both formats", () => {
+    expect(evaluateAmount("1.250.000")).toBe(1250000);
+    expect(evaluateAmount("1,250,000.50", "en")).toBe(1250000.5);
+    expect(evaluateAmount("12,5")).toBe(12.5);
+  });
+  it("adds and subtracts", () => expect(evaluateAmount("12.500+7.500")).toBe(20000));
+  it("multiplies before adding, and follows brackets", () => {
+    expect(evaluateAmount("2+3*4")).toBe(14);
+    expect(evaluateAmount("(2+3)x4")).toBe(20);
+    expect(evaluateAmount("10 × 3")).toBe(30);
+    expect(evaluateAmount("100:4")).toBe(25);
+  });
+  it("allows a leading minus", () => expect(evaluateAmount("-5+10")).toBe(5));
+  it("returns null for anything it cannot read", () => {
+    expect(evaluateAmount("")).toBeNull();
+    expect(evaluateAmount("abc")).toBeNull();
+    expect(evaluateAmount("1+")).toBeNull();
+    expect(evaluateAmount("(1+2")).toBeNull();
+    expect(evaluateAmount("1+2)")).toBeNull();
+    expect(evaluateAmount("alert(1)")).toBeNull();
+  });
+  it("returns null for a division by zero", () => expect(evaluateAmount("5/0")).toBeNull());
+});

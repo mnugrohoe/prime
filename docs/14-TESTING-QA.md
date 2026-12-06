@@ -1,31 +1,43 @@
 # 14. TESTING & QA
 
-**Status:** DEFERRED by the owner (Q38): automated tests start after the core app runs smoothly. This document prepares that work.
-**Last updated:** 2026-12-04
+**Status:** Unit tests of the pure rules run since 2026-12-06 (Q99, changes Q38). Controllers, Sheets and Supabase are not tested yet.
+**Last updated:** 2026-12-06
 **Related:** [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) · [15 DEBUGGING](15-DEBUGGING.md)
 
 ---
 
 ## 1. Policy
-- No automated tests are written during Foundation and R1 unless the owner asks.
-- Keep rules pure (`*.rules.ts`) so adding tests later is cheap.
-- Suggested start: after R1 works end to end (🟡, to confirm). Begin with rules, then controllers.
-- Manual checks below replace automated tests until then.
+- Vitest (`vitest.config.mts`), run with `pnpm test` (`pnpm test:watch` while working). No Sheets, no Supabase, no browser.
+- A test sits next to the file it tests: `lib/money.ts` → `lib/money.test.ts`.
+- A new or changed pure rule gets a test in the same change. `pnpm test`, `pnpm exec tsc --noEmit` and `pnpm lint` pass before every commit.
+- A file that imports `server-only` or Supabase is tested through `vi.mock` of those imports, only for its pure parts (see `lib/sheets-config.test.ts`).
+- The manual checks in section 3 stay for what unit tests cannot see.
 
-## 2. First automated tests (when started) 🟡
+## 2. What is tested
+| File | Covers |
+|---|---|
+| `lib/money.test.ts` | Sign by type, IDR conversion, rounding, money format, the amount calculator (and that it refuses anything but arithmetic) |
+| `lib/dates.test.ts` | Calendar dates at 00:00 UTC, today in the user's time zone, `dd/MM/yyyy` parsing (no 31/02), month ranges |
+| `features/auth/auth.rules.test.ts` | Public paths, the safe `next` redirect (no other site, no `//`, no login loop), session versions and locks |
+| `features/categories/category.rules.test.ts` | Fixed categories, default report and wealth flags, entry modes, keyword suggestion (longest wins), most used |
+| `features/transactions/transaction.rules.test.ts` | Rows to write, transfer legs (one to many, fees, own text), transfer balance in cents and currencies, group shapes, split lines, list filters, balances by type |
+| `features/transactions/transfer-fields.test.ts` | The transfer form's own check: mirroring, live conflicts, empty fields only after Save, two currencies one to one |
+| `lib/sheets-config.test.ts` | Spreadsheet settings: year overlaps, reversed years, open year not last, a file used twice; spreadsheet links |
+| `lib/card-color.test.ts` | Card colors keep text at 4.5:1 in both themes for dark, light and saturated picks |
+| `features/progress/progress.rules.test.ts` | The plan parser, on a sample and on the real [8 IMPLEMENTATION](08-IMPLEMENTATION.md) |
+
+### Next 🟡
 | Area | What to test |
 |---|---|
-| Signs and balances | Sign by type, balance sum, office rows in balance but not in wealth |
 | Wealth | Initial baseline included, borrowed debt subtracted, lent debt added, office left out |
-| IDR conversion | Current rate, IDR rate 1, missing rate |
 | Recurrence | `DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY` with interval, month-end day, `End_Date` |
 | Period status | Paid, overdue, `SKIPPED` after a later payment |
 | Maintenance due | Months or KM, whichever first, counted from the last real log |
 | Budget | Month alignment, open-ended rows, latest `start_date` wins on overlap |
 | Reminder schedule | Parse `7,3,1` and interval patterns, no duplicate reminder rows |
-| Transfers | Two legs, one group, cross-currency amounts |
+| Controllers | Actions with the library's in-memory Sheets driver and a small Supabase fake |
 
-Tools: Vitest for rules and controllers, the library's in-memory driver for Sheets, a small fake for Supabase.
+Each rule gets its tests when its release builds it.
 
 ## 3. Manual QA checklist per release
 Use the acceptance criteria in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) as the checklist.

@@ -251,7 +251,7 @@ This is where the references in the other docs point. `(Q30)`, `(Q P5 c)` or `(Q
 | Q35 | Cron timing | (a) Midnight job (17:00 UTC) and lunch job (05:00 UTC) | ✅ |
 | Q36 | Email types and settings | All types. Per-user `email` and `receive_email`. Sender in Admin settings | ✅ (password in env, Q52) |
 | Q37 | Formula-free sheet and id style | Formulas stay. Readable short ids | ✅ (formulas as aids Q44, ids Q58, Q70) |
-| Q38 | Test-driven everywhere | Defer tests until the core app runs | ✅ |
+| Q38 | Test-driven everywhere | Defer tests until the core app runs | ↪ Q99 (unit tests started 2026-12-06) |
 | Q39 | Chatbot providers | Keys later, provider list in settings, quota errors switch off, vision models for receipts | ✅ |
 | Q40 | Fuel log timing | Full Drivvo-style fuel log in R3 (fields listed in 1 PRD) | ✅ |
 | Q41 | Admin login | A separate technical login. Owner uses `Suami` | ✅ |
@@ -422,6 +422,7 @@ Points where the draft ([`DESIGN.md`](../DESIGN.md) §0) shows something the pla
 | Q96 | Where Categories and Vendors sit in the sidebar | (a★) Categories under Finance, Vendors under Assets, both as their own items (as the draft). (b) Both inside Settings. (c) Categories in Settings, Vendors under Assets | (b) Both inside Settings, not in the sidebar | ✅ |
 | Q97 | The "Experimental" design draft page after the first deploy (F16) | (a★) Admin only, hidden from members. (b) Development only, never deployed. (c) Everyone | (a) Admin only: hidden from members in the sidebar, and the page sends them to the dashboard | ✅ |
 | Q98 | Where the spreadsheet ids live | Owner: not in the environment. In Supabase `app_settings.sheets`, set by the Admin in Settings → Spreadsheets (main spreadsheet plus year spreadsheets). Only the service account key stays in the environment | ✅ |
+| Q99 | Automated tests (changes Q38) | Owner, 2026-12-06: "create unit testing" | Vitest unit tests of the pure rules now, next to each file, `pnpm test` before every commit; controllers and Supabase later | ✅ |
 
 ---
 

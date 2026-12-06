@@ -45,7 +45,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 - Running `shadcn add` again on button, input or select brings back `rounded-4xl` and drops `cursor-pointer`. After any re-generation, check radius (`rounded-lg`) and cursor against [`DESIGN.md`](../DESIGN.md) §9.
 
 ## 6. Working rules
-- Automated tests are deferred (Q38). Keep rules pure so tests are easy to add later. Do not add test infrastructure unless asked.
+- Unit tests (Q99): Vitest, next to the file they test (`money.ts` → `money.test.ts`). A new or changed pure rule gets a test in the same change. Run `pnpm test`, `pnpm exec tsc --noEmit` and `pnpm lint` before every commit. Keep rules pure so they stay cheap to test.
 - UI text goes through the i18n messages from the start (English first). A new key goes into `messages/en.json` and, in the same change, into `id`, `ko`, `ja`, `zh-Hans` and `zh-Hant`; keep every `{placeholder}`. Check: each translation has every key of `en.json` except `designSystem`, and no key `en.json` lacks.
 - One toast system. Remove the unused `sonner` leftovers instead of mounting a second one.
 - Keep changes small and in the feature that owns them. Do not reorganize folders or rename files without asking.

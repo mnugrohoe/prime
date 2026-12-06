@@ -45,7 +45,7 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
 - **Credentials do not go in the spreadsheet** (Q5). Supabase stores users, reset tokens, lock counters and push subscriptions (Q33). Daily reminder rows and per-user read state also live in Supabase (Q34).
 - Supabase also holds a nightly **structured-table mirror** of the clean schema (Q23). Supabase-only data has no automatic export. A **manual download button in Settings** exports the non-secret data (Q51 d).
 - Cache: always fresh after a write, short cache for plain reading. Server prefetch and hydrate with TanStack Query (Q21). TanStack Table for lists.
-- **Automated tests are deferred** until the core app is built and running (Q38, changes Q22). Rules stay pure so tests are cheap to add later.
+- **Unit tests of the pure rules** with Vitest (`pnpm test`), started on 2026-12-06 at the owner's request (Q99, changes Q38). Tests of controllers, Sheets and Supabase come later ([14 TESTING & QA](14-TESTING-QA.md)).
 - i18n: the default language has no URL prefix, other languages use a prefix such as `/id/...` (Q20). Built-in Next.js dictionaries with the root layout under `[locale]`, no i18n library (Q77).
 - Environments follow need. Domain is the default Vercel Hobby domain. Monitoring may use Sentry free tier plus a "last run" status in Settings. PWA is standard. No full CSV export. PDF is generated on the server from a dedicated template.
 
@@ -261,3 +261,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-05: Transfer totals show Out and In and whether they match while typing; the form shows its errors before saving, and two owner rules join the DESIGN.md check: nothing to guess, errors before the server.
 - 2026-12-05: Project progress page for Developers (`/progress`): done, started and to-do steps per release and the Next up lists, read from [8 IMPLEMENTATION](08-IMPLEMENTATION.md) on every visit (owner). The owner's legacy monthly report and account summary are the references for R4.4 and R4.5.
 - 2026-12-05: Production data migrated in place in the owner's backed-up 2025 and 2026 spreadsheets (F13): production Supabase set up, logins copied from development, 3,017 transactions with all account balances matched, transfers to or from several accounts linked, only Prime Tables left (owner). Viewing production from the dev server was dropped as too risky.
+- 2026-12-06: Unit tests started (Q99, changes Q38): Vitest on the pure rules (money, dates, login, categories, transactions, the transfer form check, spreadsheet settings, card colors, the progress page), run with `pnpm test` before every commit. Production deploy prepared (F16): gsheet-orm pinned to 0.7.0, region Tokyo, steps in [9 SETUP](09-SETUP.md) §7.

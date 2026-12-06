@@ -135,7 +135,7 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 ---
 
 ## 9. Later (after v1)
-- Automated tests ([14 TESTING & QA](14-TESTING-QA.md), Q38): the pure `*.rules.ts` first.
+- More automated tests ([14 TESTING & QA](14-TESTING-QA.md), Q99): controllers with the in-memory Sheets driver, then a Supabase fake. Unit tests of the pure rules run since 2026-12-06.
 - Google Calendar sync, chatbot with receipt reading, property extras, Sentry.
 
 ## 10. Rules that apply to every step
@@ -144,5 +144,5 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 - Never write a formula or computed column from app code; formula columns come only from `lib/sheet-formulas.ts`. Every link is an `app_id` (UUID v7).
 - No secrets in the repo or in `NEXT_PUBLIC_` variables.
 - UI work follows the root [`DESIGN.md`](../DESIGN.md) and passes its §10 check. Desktop layouts start from the screen's page in the Figma draft (`design/figma-draft/`, [`DESIGN.md`](../DESIGN.md) §0), with Prime's tokens.
-- No test infrastructure (Q38). Keep rules pure.
+- Unit tests with Vitest (Q99): a new or changed pure rule gets a test; `pnpm test` passes before every commit.
 - A changed decision updates its document in the same commit, with a line in the [1 PRD](01-PRD.md) change log, and a finished step updates sections 1 and 3 to 8 here.
