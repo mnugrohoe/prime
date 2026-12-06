@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Currency } from "@/lib/domain";
-import { effectiveTransfer, isMirrored, transferCheck, type FeeLine, type MoneyLine } from "./transfer-fields";
+import { defaultFeeCategory, effectiveTransfer, followSender, isMirrored, transferCheck, type FeeLine, type MoneyLine } from "./transfer-fields";
 
 // The form's own check of a transfer (errors before the server). `usd` is the only dollar account.
 const currencyOf = (id: string | null): Currency | undefined => (id === null ? undefined : id === "usd" ? "USD" : "IDR");
@@ -64,5 +64,19 @@ describe("transferCheck", () => {
     const many = transferCheck([line("bca", 1600000)], [line("usd", 50), line("bri", 800000)], [], currencyOf);
     expect(many.issues.transfer).toBe("currencies");
     expect(many.balance).toBe("rate");
+  });
+});
+
+describe("fee defaults", () => {
+  const cat = (appId: string, name: string, active = true) => ({ appId, name, active });
+  it("starts a fee as the service fee category", () => {
+    expect(defaultFeeCategory([cat("food", "Food"), cat("bank", "Bank Admin"), cat("svc", "Service & Admin Fee")])).toBe("svc");
+    expect(defaultFeeCategory([cat("food", "Food"), cat("bank", "Bank Admin")])).toBe("bank");
+    expect(defaultFeeCategory([cat("svc", "Service & Admin Fee", false), cat("food", "Food")])).toBeNull();
+  });
+  it("moves a fee with the sender unless it was set to another account", () => {
+    const fees = [fee("bca", 1200, "svc"), fee(null, 500, "svc"), fee("cash", 300, "svc")];
+    expect(followSender(fees, "bca", "bri").map((f) => f.accountAppId)).toEqual(["bri", "bri", "cash"]);
+    expect(followSender(fees, "bca", "bca")).toBe(fees);
   });
 });

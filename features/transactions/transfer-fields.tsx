@@ -46,6 +46,25 @@ export type TransferReason = "pickAccount" | "pickCategory" | "amount" | "inFrom
 const cents = (n: number) => Math.round(n * 100);
 const total = (lines: MoneyLine[]) => lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
 
+/**
+ * The category a new fee starts with (owner 2026-12-06): the active expense named like "Service & Admin
+ * Fee", else the first whose name has "fee" or "admin". Null when there is none; the owner picks one.
+ */
+export function defaultFeeCategory(categories: Pick<Category, "appId" | "name" | "active">[]): string | null {
+  const active = categories.filter((c) => c.active);
+  const service = active.find((c) => /service/i.test(c.name) && /fee/i.test(c.name));
+  return (service ?? active.find((c) => /fee|admin/i.test(c.name)))?.appId ?? null;
+}
+
+/**
+ * Fees pay from the sender by default (owner 2026-12-06): when the first From account changes, a fee that
+ * still pays from the old one (or from none) moves with it; a fee set to another account keeps it.
+ */
+export function followSender(fees: FeeLine[], before: string | null, after: string | null): FeeLine[] {
+  if (before === after) return fees;
+  return fees.map((fee) => (fee.accountAppId === before || fee.accountAppId === null ? { ...fee, accountAppId: after } : fee));
+}
+
 /** One source to one destination in one currency: one amount, the To line takes the same. */
 export function isMirrored(from: MoneyLine[], to: MoneyLine[], currencyOf: CurrencyOf): boolean {
   if (from.length !== 1 || to.length !== 1) return false;
@@ -267,7 +286,11 @@ export function TransferFields({
 
   return (
     <div className="flex flex-col gap-4">
-      {side("from", from, setFrom)}
+      {side("from", from, (lines) => {
+        setFrom(lines);
+        const moved = followSender(fees, from[0]?.accountAppId ?? null, lines[0]?.accountAppId ?? null);
+        if (moved !== fees) setFees(moved);
+      })}
       {side("to", to, setTo)}
 
 
@@ -354,8 +377,14 @@ export function TransferFields({
           onClick={() =>
             setFees([
               ...fees,
-              // paid from the first source by default
-              { key: lineKey(), accountAppId: from[0]?.accountAppId ?? null, categoryAppId: null, amount: null, description: "" },
+              // paid from the first source, as a service fee, by default
+              {
+                key: lineKey(),
+                accountAppId: from[0]?.accountAppId ?? null,
+                categoryAppId: defaultFeeCategory(feeCategories),
+                amount: null,
+                description: "",
+              },
             ])
           }
         >
