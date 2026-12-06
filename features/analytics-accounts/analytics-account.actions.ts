@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { requireSession } from "@/features/auth";
 import { analyticsAccountModel } from "./analytics-account.model";
@@ -32,7 +32,7 @@ export async function saveAnalyticsAccount(
     const model = await analyticsAccountModel();
     const id = appId ?? (await model.create({ ...row, active: true })).id;
     if (appId) await model.updateById(appId, row);
-    revalidatePath("/", "layout");
+    sheetsChanged();
     return ok({ appId: id });
   } catch (error) {
     return storageFailed("analyticsAccounts.save", error);
@@ -45,7 +45,7 @@ export async function setAnalyticsAccountActive(appId: string, active: boolean):
   try {
     if (!(await listAnalyticsAccounts()).some((a) => a.appId === appId)) return fail("NOT_FOUND", "Analytics account gone");
     await (await analyticsAccountModel()).updateById(appId, { active });
-    revalidatePath("/", "layout");
+    sheetsChanged();
     return ok(null);
   } catch (error) {
     return storageFailed("analyticsAccounts.setActive", error);

@@ -2,11 +2,18 @@ import "server-only";
 import { cache } from "react";
 import type { TransactionType } from "@/lib/domain";
 import { categoryKeywordModel, categoryModel } from "./category.model";
+import { loggedRead, sheetsCacheEntry } from "@/lib/sheets-cache";
 import type { Category } from "./category.rules";
 
-// Read side of categories: one read of each tab per request (React cache), keywords merged in.
+// Read side of categories, keywords merged in: cached across requests (lib/sheets-cache.ts), once per request.
 
-export const listCategories = cache(async (): Promise<Category[]> => {
+// an arrow: the cached function below is only defined once the module has run
+export const listCategories = cache(() => readCategories());
+
+async function readCategories(): Promise<Category[]> {
+  "use cache: remote";
+  sheetsCacheEntry();
+  return loggedRead("categories.list", async () => {
   const [categories, keywords] = await Promise.all([
     (await categoryModel()).findMany({ orderBy: { field: "name", dir: "asc" } }),
     (await categoryKeywordModel()).findMany(),
@@ -22,7 +29,8 @@ export const listCategories = cache(async (): Promise<Category[]> => {
     active: c.active,
     keywords: (byCategory.get(c.id) ?? []).sort(),
   }));
-});
+  });
+}
 
 /** The category with this exact name (the fixed ones: Transfer In, Opening Balance…). */
 export async function findCategoryByName(name: string): Promise<Category | null> {

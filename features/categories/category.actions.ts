@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { requireSession } from "@/features/auth";
 import { getLedger } from "@/features/transactions";
@@ -54,7 +54,7 @@ export async function saveCategory(appId: string | null, input: CategoryInput): 
     if (dropped.length) await keywordModel.delete({ category_app_id: id, keyword: { in: dropped } });
     if (added.length) await keywordModel.createMany(added.map((keyword) => ({ keyword, category_app_id: id })));
 
-    revalidatePath("/", "layout");
+    sheetsChanged();
     return ok({ appId: id });
   } catch (error) {
     return storageFailed("categories.save", error);
@@ -69,7 +69,7 @@ export async function setCategoryActive(appId: string, active: boolean): Promise
     if (!current) return fail("NOT_FOUND", "Category gone");
     if (!active && isFixed(current.name)) return fail("VALIDATION", "Fixed category", { fields: { active: ["fixed"] } });
     await (await categoryModel()).updateById(appId, { active });
-    revalidatePath("/", "layout");
+    sheetsChanged();
     return ok(null);
   } catch (error) {
     return storageFailed("categories.setActive", error);
@@ -97,7 +97,7 @@ export async function deleteCategory(appId: string): Promise<ActionResult<null>>
     if (entries + bills + budgets > 0) return fail("LINKED", "Category in use", { entries, bills, budgets });
     await (await categoryKeywordModel()).delete({ category_app_id: appId });
     await (await categoryModel()).deleteById(appId);
-    revalidatePath("/", "layout");
+    sheetsChanged();
     return ok(null);
   } catch (error) {
     return storageFailed("categories.delete", error);

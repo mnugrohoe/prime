@@ -4,11 +4,18 @@ import type { Currency, Person } from "@/lib/domain";
 import { getRates } from "@/features/exchange-rates";
 import { getLedger } from "@/features/transactions";
 import { accountModel } from "./account.model";
+import { loggedRead, sheetsCacheEntry } from "@/lib/sheets-cache";
 import { withBalance, type Account, type AccountType, type AccountWithBalance } from "./account.rules";
 
 // Read side of accounts (R1.4). Balances are summed from the rows, never read from the formula column.
 
-export const listAccounts = cache(async (): Promise<Account[]> => {
+// an arrow: the cached function below is only defined once the module has run
+export const listAccounts = cache(() => readAccounts());
+
+async function readAccounts(): Promise<Account[]> {
+  "use cache: remote";
+  sheetsCacheEntry();
+  return loggedRead("accounts.list", async () => {
   const rows = await (await accountModel()).findMany({ orderBy: { field: "name", dir: "asc" } });
   return rows.map((row) => ({
     appId: row.id,
@@ -25,7 +32,8 @@ export const listAccounts = cache(async (): Promise<Account[]> => {
     color: row.color ?? "",
     active: row.active,
   }));
-});
+  });
+}
 
 export const listAccountsWithBalances = cache(async (): Promise<AccountWithBalance[]> => {
   const [accounts, ledger, rates] = await Promise.all([listAccounts(), getLedger(), getRates()]);

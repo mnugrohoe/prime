@@ -1,9 +1,16 @@
 import "server-only";
 import { cache } from "react";
 import { analyticsAccountModel } from "./analytics-account.model";
+import { loggedRead, sheetsCacheEntry } from "@/lib/sheets-cache";
 import type { AnalyticsAccount } from "./analytics-account.rules";
 
-export const listAnalyticsAccounts = cache(async (): Promise<AnalyticsAccount[]> => {
+// an arrow: the cached function below is only defined once the module has run
+export const listAnalyticsAccounts = cache(() => readAnalyticsAccounts());
+
+async function readAnalyticsAccounts(): Promise<AnalyticsAccount[]> {
+  "use cache: remote";
+  sheetsCacheEntry();
+  return loggedRead("analyticsAccounts.list", async () => {
   const rows = await (await analyticsAccountModel()).findMany({ orderBy: { field: "name", dir: "asc" } });
   return rows.map((row) => ({
     appId: row.id,
@@ -14,4 +21,5 @@ export const listAnalyticsAccounts = cache(async (): Promise<AnalyticsAccount[]>
     active: row.active,
     remarks: row.remarks ?? "",
   }));
-});
+  });
+}

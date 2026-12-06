@@ -11,7 +11,6 @@ export {
 } from "./transaction.actions";
 export {
   allTransactionRows,
-  newestOf,
   getLedger,
   getTransaction,
   listTransactions,

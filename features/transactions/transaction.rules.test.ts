@@ -171,11 +171,13 @@ describe("filterParts", () => {
 
 describe("summarize", () => {
   const types: Record<string, TransactionType> = { salary: "INCOME", food: "EXPENSE", move: "TRANSFER_OUT" };
+  const dec = new Date("2026-12-31T00:00:00.000Z");
+  const nov = new Date("2026-11-30T00:00:00.000Z");
   const rows = [
-    { account_app_id: "bca", category_app_id: "salary", amount: 1000, analytics_account_app_id: null },
-    { account_app_id: "bca", category_app_id: "food", amount: 300, analytics_account_app_id: "trip" },
-    { account_app_id: "bca", category_app_id: "move", amount: 200, analytics_account_app_id: null },
-    { account_app_id: "cash", category_app_id: "gone", amount: 50, analytics_account_app_id: null },
+    { date: dec, account_app_id: "bca", category_app_id: "salary", amount: 1000, analytics_account_app_id: null },
+    { date: dec, account_app_id: "bca", category_app_id: "food", amount: 300, analytics_account_app_id: "trip" },
+    { date: nov, account_app_id: "bca", category_app_id: "move", amount: 200, analytics_account_app_id: null },
+    { date: nov, account_app_id: "cash", category_app_id: "gone", amount: 50, analytics_account_app_id: null },
   ];
   const ledger = summarize(rows, (id) => types[id]);
   it("sums balances by the sign of the type", () => expect(ledger.accounts.bca).toEqual({ balance: 500, rowCount: 3 }));
@@ -184,4 +186,6 @@ describe("summarize", () => {
     expect(ledger.categoryUse).toEqual({ salary: 1, food: 1, move: 1, gone: 1 });
     expect(ledger.analytics).toEqual({ trip: { bca: -300 } });
   });
+  it("totals income and expense by month and account, leaving out transfers and unknown categories", () =>
+    expect(ledger.months).toEqual({ "2026-12": { bca: { income: 1000, expense: 300 } } }));
 });

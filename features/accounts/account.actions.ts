@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { todayIn } from "@/lib/dates";
 import { requireSession } from "@/features/auth";
@@ -47,7 +47,7 @@ export async function saveAccount(appId: string | null, input: AccountInput): Pr
     const model = await accountModel();
     if (current) {
       await model.updateById(current.appId, row);
-      revalidatePath("/", "layout");
+      sheetsChanged();
       return ok({ appId: current.appId });
     }
 
@@ -68,7 +68,7 @@ export async function saveAccount(appId: string | null, input: AccountInput): Pr
       });
       if (!opening.ok) return opening;
     }
-    revalidatePath("/", "layout");
+    sheetsChanged();
     return ok({ appId: created.id });
   } catch (error) {
     return storageFailed("accounts.save", error);
@@ -81,7 +81,7 @@ export async function setAccountActive(appId: string, active: boolean): Promise<
   try {
     if (!(await listAccounts()).some((a) => a.appId === appId)) return fail("NOT_FOUND", "Account gone");
     await (await accountModel()).updateById(appId, { active });
-    revalidatePath("/", "layout");
+    sheetsChanged();
     return ok(null);
   } catch (error) {
     return storageFailed("accounts.setActive", error);

@@ -423,6 +423,7 @@ Points where the draft ([`DESIGN.md`](../DESIGN.md) §0) shows something the pla
 | Q97 | The "Experimental" design draft page after the first deploy (F16) | (a★) Admin only, hidden from members. (b) Development only, never deployed. (c) Everyone | (a) Admin only: hidden from members in the sidebar, and the page sends them to the dashboard | ✅ |
 | Q98 | Where the spreadsheet ids live | Owner: not in the environment. In Supabase `app_settings.sheets`, set by the Admin in Settings → Spreadsheets (main spreadsheet plus year spreadsheets). Only the service account key stays in the environment | ✅ |
 | Q99 | Automated tests (changes Q38) | Owner, 2026-12-06: "create unit testing" | Vitest unit tests of the pure rules now, next to each file, `pnpm test` before every commit; controllers and Supabase later | ✅ |
+| Q100 | Server cache of the spreadsheet reads (adds to P5 c) | Owner, 2026-12-06: "go with B" (A: a longer per-instance read cache; B: Next.js `use cache: remote`, shared, cleared by every write) | B. Page views read the shared cache, a write clears it everywhere at once, a hand edit in the sheet shows within a minute. Uses Vercel's cache (billed by Vercel); the household data sits in it | ✅ |
 
 ---
 

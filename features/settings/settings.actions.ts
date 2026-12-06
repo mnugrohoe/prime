@@ -10,6 +10,7 @@ import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/
 import { writeAppSettings, sheetsSettingSchema, type SheetsSetting } from "@/lib/app-settings";
 import { sheetsClient } from "@/lib/db";
 import { clearSheetsSettingCache, sheetsProblems, spreadsheetIdFrom } from "@/lib/sheets-config";
+import { sheetsChanged } from "@/lib/sheets-cache";
 import { createSession, readSessionCookie } from "@/lib/session";
 import { requireAdmin, requireDeveloper, requireSession } from "@/features/auth";
 import { clearLogs } from "@/lib/app-log";
@@ -179,6 +180,8 @@ export async function saveSheets(_prev: SettingsState, formData: FormData): Prom
     return storageFailed("settings.saveSheets", error);
   }
   clearSheetsSettingCache();
+  // other spreadsheets: every cached read is of the old ones
+  sheetsChanged();
   return ok(null);
 }
 

@@ -21,6 +21,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 - Phone and desktop are separate layouts picked on the server by device (`getDevice()` in `lib/device.ts`, DESIGN.md §5), never by window width. A new screen whose UX differs gets `<page>.phone.tsx` and `<page>.desktop.tsx` sharing one loader (`<page>.data.ts`) or one client hook, and the screen renders only the one for the device. Tablets get the phone layout. In client code use `useDevice()` from `components/device`, not `useIsMobile` or a `md:hidden` switch; forms use `FormSheetContent`.
 - One shared zod schema per entity for types, form and action.
 - Reads use TanStack Query with server prefetch and hydrate. Lists use TanStack Table.
+- A spreadsheet read a page shows is a `'use cache: remote'` function that starts with `sheetsCacheEntry()` and wraps its body in `loggedRead` (`lib/sheets-cache.ts`); wrap it in React `cache(() => readX())`, an arrow, never `cache(readX)`. Never cache raw rows or a read a write checks. Every server action that writes to the spreadsheets calls `sheetsChanged()` (docs/03-ARCHITECTURE.md, Cache).
 - Every element returned from a loop (`map`, `flatMap`, `Array.from`) has a stable `key`, with no exception for fragments: write `<Fragment key={...}>`, never `<>` inside a loop (owner rule, 2026-12-04). Lint enforces it (`react/jsx-key` with `checkFragmentShorthand` in `eslint.config.mjs`). Use an id, not the index, when the list can change order.
 
 ## 3. Data safety rules (never break)

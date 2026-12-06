@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { newAppId } from "@/lib/id";
 import { isTransfer, type TransactionType } from "@/lib/domain";
@@ -48,7 +48,7 @@ export interface Saved {
 }
 
 function changed() {
-  revalidatePath("/", "layout");
+  sheetsChanged();
 }
 
 /** Field name of each link, for the error next to the right field. */

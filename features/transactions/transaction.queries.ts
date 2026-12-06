@@ -4,6 +4,7 @@ import { listCategories } from "@/features/categories";
 import { transactionModel } from "./transaction.model";
 import { filterParts, fromRead, summarize, type Ledger, type Transaction, type TransactionRead } from "./transaction.rules";
 import type { TransactionFilter } from "./transaction.schema";
+import { loggedRead, sheetsCacheEntry } from "@/lib/sheets-cache";
 
 // Read side of transactions (R1.5). Newest first. Without filters other than dates, gsheet-orm pages
 // one year spreadsheet at a time (`findPage`); with text, link, person or amount filters, the date
@@ -33,11 +34,18 @@ function newestFirst(a: TransactionRead, b: TransactionRead): number {
   return b.date.getTime() - a.date.getTime() || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0);
 }
 
+/** One page of the list, cached per filter, cursor and size (lib/sheets-cache.ts). */
 export async function listTransactions(
   filter: TransactionFilter,
   cursor: string | null = null,
   pageSize: number = PAGE_SIZE,
 ): Promise<TransactionPage> {
+  "use cache: remote";
+  sheetsCacheEntry();
+  return loggedRead("transactions.list", () => readPage(filter, cursor, pageSize));
+}
+
+async function readPage(filter: TransactionFilter, cursor: string | null, pageSize: number): Promise<TransactionPage> {
   const model = await transactionModel();
   const { dateWhere, matches } = filterParts(filter);
   const where = dateWhere ? { date: dateWhere } : {};
@@ -73,20 +81,22 @@ export async function findGroupRows(groupId: string): Promise<TransactionRead[]>
   return (await model.findMany({ where: { group_id: groupId } })) as TransactionRead[];
 }
 
-/** The newest `count` rows of an already read list, newest first, as the list shows them. */
-export function newestOf(rows: TransactionRead[], count: number): Transaction[] {
-  return [...rows].sort(newestFirst).slice(0, count).map(fromRead);
-}
-
-/** Every row of every year, read once per request: balances, use counts and analytics totals need them all. */
+/** Every row of every year, read once per request and never cached across requests (it grows with the years). */
 export const allTransactionRows = cache(async (): Promise<TransactionRead[]> => {
   const model = await transactionModel();
   return (await model.findMany()) as TransactionRead[];
 });
 
-/** Balances per account, use counts per category and analytics sums, from all rows. */
-export const getLedger = cache(async (): Promise<Ledger> => {
-  const [rows, categories] = await Promise.all([allTransactionRows(), listCategories()]);
-  const types = new Map(categories.map((c) => [c.appId, c.type]));
-  return summarize(rows, (id) => types.get(id));
-});
+/** Balances per account, use counts per category, analytics sums and month totals, from all rows. Cached. */
+// an arrow: the cached function below is only defined once the module has run
+export const getLedger = cache(() => readLedger());
+
+async function readLedger(): Promise<Ledger> {
+  "use cache: remote";
+  sheetsCacheEntry();
+  return loggedRead("transactions.ledger", async () => {
+    const [rows, categories] = await Promise.all([allTransactionRows(), listCategories()]);
+    const types = new Map(categories.map((c) => [c.appId, c.type]));
+    return summarize(rows, (id) => types.get(id));
+  });
+}

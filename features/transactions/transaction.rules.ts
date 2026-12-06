@@ -243,6 +243,8 @@ export interface Ledger {
   categoryUse: Record<string, number>;
   /** Signed amounts in the account currency, per analytics account and account. */
   analytics: Record<string, Record<string, number>>;
+  /** Income and expense in the account currency, by month ("2026-12") and account. Transfers are left out. */
+  months: Record<string, Record<string, { income: number; expense: number }>>;
 }
 
 /**
@@ -250,10 +252,10 @@ export interface Ledger {
  * is unknown is counted with the expense sign, as the sheet formula does, so balances match the sheet.
  */
 export function summarize(
-  rows: Pick<TransactionRead, "account_app_id" | "category_app_id" | "amount" | "analytics_account_app_id">[],
+  rows: Pick<TransactionRead, "date" | "account_app_id" | "category_app_id" | "amount" | "analytics_account_app_id">[],
   typeOf: (categoryAppId: string) => TransactionType | undefined,
 ): Ledger {
-  const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {} };
+  const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {}, months: {} };
   for (const row of rows) {
     const type = typeOf(row.category_app_id);
     const signed = (type ? signOf(type) : -1) * row.amount;
@@ -264,6 +266,13 @@ export function summarize(
     if (row.analytics_account_app_id) {
       const byAccount = (ledger.analytics[row.analytics_account_app_id] ??= {});
       byAccount[row.account_app_id] = (byAccount[row.account_app_id] ?? 0) + signed;
+    }
+    if (type === "INCOME" || type === "EXPENSE") {
+      // calendar dates are stored at UTC midnight, as lib/dates.ts monthRange reads them
+      const month = (ledger.months[row.date.toISOString().slice(0, 7)] ??= {});
+      const sums = (month[row.account_app_id] ??= { income: 0, expense: 0 });
+      if (type === "INCOME") sums.income += row.amount;
+      else sums.expense += row.amount;
     }
   }
   return ledger;
