@@ -3,7 +3,7 @@
 import { listsChanged, sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { todayIn } from "@/lib/dates";
-import { renameLinked } from "@/lib/db";
+import { renameKeyRow } from "@/lib/db";
 import { requireSession } from "@/features/auth";
 import { findCategoryByName } from "@/features/categories";
 import { createTransaction, getLedger } from "@/features/transactions";
@@ -49,7 +49,7 @@ export async function saveAccount(appId: string | null, input: AccountInput): Pr
     if (current) {
       await model.updateById(current.appId, row);
       // rows hold the name (Q101): a new name is written into them, so their ids keep resolving
-      await renameLinked("account", current.name, data.name);
+      await renameKeyRow("account", current.name, data.name, () => model.updateById(current.appId, { name: current.name }));
       sheetsChanged();
       listsChanged();
       return ok({ appId: current.appId });

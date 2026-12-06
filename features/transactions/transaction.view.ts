@@ -95,7 +95,7 @@ export function monthLabel(month: string): string {
   return new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(calendarDate(year, m, 1));
 }
 
-/** Date header of the list (DESIGN.md §5): Today, Yesterday, or `Mon, 1 Dec` (with the year when not this year). */
+/** Date header of the list (DESIGN.md §5): Today, Yesterday, or `Mon 1 Dec` (with the year when not this year). */
 export function dayLabel(date: Date, today: string, words: { today: string; yesterday: string }): string {
   const now = parseDay(today);
   if (now) {

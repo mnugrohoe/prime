@@ -84,17 +84,41 @@ export async function renameLinked(table: string, from: string, to: string): Pro
   if (from === to) return;
   const client = await db();
   const options = { ...modelDefaults, healIds: false, cache: undefined };
-  for (const link of nameLinks[table] ?? []) {
+  const rewrite = async (link: { table: string; column: string }, a: string, b: string) => {
     const column = { [link.column]: { type: "string" } } as const;
     try {
       const model =
         link.table === "transaction"
           ? client.model(link.table, { date: { type: "date" }, ...column }, { ...options, partitionBy: "date" })
           : client.model(link.table, column, options);
-      await model.update({ [link.column]: from }, { [link.column]: to });
+      await model.update({ [link.column]: a }, { [link.column]: b });
     } catch (error) {
       if (!isSchemaError(error)) throw error;
     }
+  };
+  const done: { table: string; column: string }[] = [];
+  try {
+    for (const link of nameLinks[table] ?? []) {
+      await rewrite(link, from, to);
+      done.push(link);
+    }
+  } catch (error) {
+    // half a rename leaves rows pointing at a name that is gone: put the finished ones back
+    for (const link of done.reverse()) await rewrite(link, to, from).catch(() => undefined);
+    throw error;
+  }
+}
+
+/**
+ * Renames a key row and every row that holds its name. When the cascade fails the row gets its old name
+ * back, so names and ids keep matching; the error is rethrown for the action's STORAGE result.
+ */
+export async function renameKeyRow(table: string, from: string, to: string, revert: () => Promise<unknown>): Promise<void> {
+  try {
+    await renameLinked(table, from, to);
+  } catch (error) {
+    await revert().catch(() => undefined);
+    throw error;
   }
 }
 

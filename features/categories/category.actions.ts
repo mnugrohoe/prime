@@ -4,7 +4,7 @@ import { listsChanged, sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { requireSession } from "@/features/auth";
 import { getLedger } from "@/features/transactions";
-import { countLinks, renameLinked } from "@/lib/db";
+import { countLinks, renameKeyRow } from "@/lib/db";
 import { categoryKeywordModel, categoryModel } from "./category.model";
 import { listCategories } from "./category.queries";
 import { fixedCategories, isFixed, normalizeKeyword } from "./category.rules";
@@ -47,7 +47,7 @@ export async function saveCategory(appId: string | null, input: CategoryInput): 
     if (current) {
       await model.updateById(id, row);
       // rows hold the name (Q101): a new name is written into them, so their ids keep resolving
-      await renameLinked("category", current.name, data.name);
+      await renameKeyRow("category", current.name, data.name, () => model.updateById(id, { name: current.name }));
     }
 
     // keywords: remove the ones dropped, add the new ones

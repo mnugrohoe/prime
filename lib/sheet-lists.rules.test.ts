@@ -84,6 +84,18 @@ describe("copyLists", () => {
     expect(names).toEqual(["Food", "Salary"]);
   });
 
+  it("never empties a filled copy from an empty list", async () => {
+    const w = world(lists);
+    await seed(w);
+    await copyLists(w.modelFor, "main", ["y2025"]);
+    await w.models.get("main/account")!.delete({});
+    w.writes.length = 0;
+    const result = await copyLists(w.modelFor, "main", ["y2025"]);
+    expect(result.failed).toEqual([{ spreadsheetId: "y2025", table: "account", reason: expect.stringContaining("copy was kept") }]);
+    expect(w.writes).toEqual([]);
+    expect(await w.modelFor("account", listColumns.account, "y2025").findMany()).toHaveLength(1);
+  });
+
   it("reports a list it cannot read for every spreadsheet and goes on with the others", async () => {
     const withoutDebt: Partial<typeof lists> = { ...lists };
     delete withoutDebt.debt;

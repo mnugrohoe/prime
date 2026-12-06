@@ -27,7 +27,7 @@ const checkbox = z.preprocess((value) => value === "on" || value === true, z.boo
 export const alertsSchema = z
   .object({
     email: z.preprocess(
-      (value) => (typeof value === "string" && value.trim() === "" ? null : value),
+      (value) => (typeof value === "string" ? value.trim() || null : value),
       z.email().trim().toLowerCase().max(120).nullable(),
     ),
     receiveEmail: checkbox,
@@ -50,7 +50,7 @@ export const emailSenderSchema = z
   .object({
     enabled: checkbox,
     address: z.preprocess(
-      (value) => (typeof value === "string" && value.trim() === "" ? null : value),
+      (value) => (typeof value === "string" ? value.trim() || null : value),
       z.email().trim().toLowerCase().nullable(),
     ),
     name: z.string().trim().min(1).max(60),

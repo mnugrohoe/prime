@@ -69,6 +69,12 @@ export async function copyLists(modelFor: ListModelFor, main: string, spreadshee
           result.unchanged++;
           continue;
         }
+        // an empty source next to a filled copy is far more likely a wrong main spreadsheet than a
+        // household that deleted every category: keep the copy and say so
+        if (!plain.length && have.some((row) => row.id)) {
+          result.failed.push({ spreadsheetId: id, table, reason: "The list is empty in the main spreadsheet; the copy was kept" });
+          continue;
+        }
         if (have.length) await copy.delete({});
         if (plain.length) await copy.importMany(plain);
         result.copied.push({ spreadsheetId: id, table, rows: plain.length });
