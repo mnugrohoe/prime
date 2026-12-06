@@ -24,7 +24,7 @@ export type DateRangeText = Messages["common"]["dateRange"];
 const loadSelector = () => import("@/components/reui/date-selector");
 const DateSelector = dynamic(() => loadSelector().then((m) => m.DateSelector), {
   ssr: false,
-  loading: () => <div className="h-72 w-full sm:w-[440px]" />,
+  loading: () => <div className="h-72 w-full sm:w-110" />,
 });
 const preload = () => void loadSelector();
 
@@ -162,7 +162,7 @@ export function DateRangeField({
       maxYear={maxYear ?? thisYear}
       i18n={i18n}
       weekStartsOn={weekStart(locale)}
-      className="sm:w-[440px]"
+      className="sm:w-110"
     />
   );
   const summary = (

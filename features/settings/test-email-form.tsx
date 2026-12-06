@@ -48,7 +48,7 @@ export function TestEmailForm({ defaultTo, t }: { defaultTo: string; t: Messages
         </p>
       )}
       {state && !state.ok && "reason" in state && (
-        <p role="alert" className="text-sm break-words text-destructive">
+        <p role="alert" className="text-sm wrap-break-word text-destructive">
           {t.failed.replace("{reason}", state.reason)}
         </p>
       )}

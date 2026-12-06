@@ -1240,7 +1240,7 @@ export function DateSelector({
     <DateSelectorContext.Provider
       value={{ i18n: mergedI18n, variant: "outline", size: "default" }}
     >
-      <div className={cn("w-full space-y-4 sm:w-[470px]", className)}>
+      <div className={cn("w-full space-y-4 sm:w-117.5", className)}>
         {(label || showFilterToggle) && (
         <div className="flex flex-wrap items-center gap-3">
           {label && (
@@ -1277,7 +1277,7 @@ export function DateSelector({
                 onClick={clearSelection}
                 className={cn(
                   // Base Styles
-                  "rounded-full absolute end-2.5 top-1/2 size-4 -translate-y-1/2 cursor-pointer",
+                  "rounded-full absolute inset-e-2.5 top-1/2 size-4 -translate-y-1/2 cursor-pointer",
                   // Visual States
                   "opacity-70 transition-opacity hover:opacity-100",
                   // Focus States
@@ -1314,7 +1314,7 @@ export function DateSelector({
           </div>
         ) : (
           <div className="-mr-3 w-full">
-            <ScrollArea key={periodType} className="h-[200px] w-full pe-3">
+            <ScrollArea key={periodType} className="h-50 w-full pe-3">
               {periodType === "month" && (
                 <DateSelectorPeriodGrid
                   years={years}

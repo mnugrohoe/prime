@@ -441,7 +441,7 @@ export function TransactionListDesktop({
           ref={fill ? box : undefined}
           className={cn(
             "rounded-xl border",
-            fill && "min-h-0 flex-1 shrink! overflow-auto overscroll-contain [&_[data-slot=table-container]]:overflow-visible",
+            fill && "min-h-0 flex-1 shrink! overflow-auto overscroll-contain **:data-[slot=table-container]:overflow-visible",
           )}
         >
           {/* table-fixed: the columns keep their width while rows come and go */}

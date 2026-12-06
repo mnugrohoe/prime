@@ -10,13 +10,13 @@ export const HistoryChart = dynamic(() => import("./account-charts").then((m) =>
   ssr: false,
   // measured 2026-12-06 (audit 007 #2): 368 px on a phone (the change line and 44 px buttons wrap),
   // 300 px from md, 332 px from lg (taller chart)
-  loading: () => <ChartPlaceholder height="h-[23rem] md:h-[18.75rem] lg:h-[20.75rem]" />,
+  loading: () => <ChartPlaceholder height="h-92 md:h-75 lg:h-83" />,
 });
 
 export const FlowChart = dynamic(() => import("./account-charts").then((m) => m.FlowChart), {
   ssr: false,
   // 296 px on a phone (the 44 px table toggle), 272 px from md
-  loading: () => <ChartPlaceholder height="h-[18.5rem] md:h-[17rem]" />,
+  loading: () => <ChartPlaceholder height="h-74 md:h-68" />,
 });
 
 export function ChartPlaceholder({ height }: { height: string }) {
