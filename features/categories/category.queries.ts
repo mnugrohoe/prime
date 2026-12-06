@@ -19,7 +19,11 @@ async function readCategories(): Promise<Category[]> {
     (await categoryKeywordModel()).findMany(),
   ]);
   const byCategory = new Map<string, string[]>();
-  for (const k of keywords) byCategory.set(k.category_app_id, [...(byCategory.get(k.category_app_id) ?? []), k.keyword]);
+  for (const k of keywords) {
+    // a keyword whose category name no longer matches has no id: it is left out until fixed in the sheet
+    if (!k.category_app_id) continue;
+    byCategory.set(k.category_app_id, [...(byCategory.get(k.category_app_id) ?? []), k.keyword]);
+  }
   return categories.map((c) => ({
     appId: c.id,
     name: c.name,

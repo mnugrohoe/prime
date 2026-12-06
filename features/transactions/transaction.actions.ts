@@ -9,6 +9,7 @@ import { listAnalyticsAccounts } from "@/features/analytics-accounts";
 import { requireSession } from "@/features/auth";
 import { listCategories } from "@/features/categories";
 import { transactionModel } from "./transaction.model";
+import { toSheetWrites } from "./transaction.sheet";
 import { findGroupRows, findTransactionRow, listTransactions, type TransactionPage } from "./transaction.queries";
 import {
   groupShape,
@@ -109,7 +110,7 @@ async function linksProblem(
 async function createRows(rows: TransactionWrite[], context: string): Promise<ActionResult<Saved>> {
   try {
     const model = await transactionModel();
-    const created = await model.createMany(rows);
+    const created = await model.createMany(await toSheetWrites(rows));
     changed();
     return ok({ appIds: created.map((row) => row.id) });
   } catch (error) {
@@ -181,7 +182,8 @@ export async function updateTransaction(
     if (problem) return problem;
     const model = await transactionModel();
     // keep the group: editing a leg never detaches it from its transfer or split
-    await model.updateById(appId, write, row.date);
+    const [sheetWrite] = await toSheetWrites([write]);
+    await model.updateById(appId, sheetWrite!, row.date);
     changed();
     return ok({ appIds: [appId] });
   } catch (error) {
@@ -222,13 +224,17 @@ async function rewriteGroup(rows: TransactionRead[], writes: { appId?: string; w
   const model = await transactionModel();
   const byId = new Map(rows.map((row) => [row.id, row]));
   const kept = new Set<string>();
-  for (const { appId, write } of writes) {
+  const sheetWrites = await toSheetWrites(writes.map((w) => w.write));
+  const added: typeof sheetWrites = [];
+  for (const [index, { appId }] of writes.entries()) {
     const row = appId ? byId.get(appId) : undefined;
-    if (!row) continue;
-    await model.updateById(row.id, write, row.date);
+    if (!row) {
+      added.push(sheetWrites[index]!);
+      continue;
+    }
+    await model.updateById(row.id, sheetWrites[index]!, row.date);
     kept.add(row.id);
   }
-  const added = writes.filter((w) => !(w.appId && byId.has(w.appId))).map((w) => w.write);
   const created = added.length ? await model.createMany(added) : [];
   const gone = rows.filter((row) => !kept.has(row.id)).map((row) => row.id);
   if (gone.length > 0) await model.delete({ id: { in: gone } });

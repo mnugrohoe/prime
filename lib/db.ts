@@ -8,6 +8,7 @@ import {
   type ShardedModel,
 } from "@mnugrohoe/gsheet-orm";
 import { serverEnv } from "./env";
+import { nameLinks } from "./sheet-formulas";
 import { newAppId } from "./id";
 import { defaultSpreadsheetId, getSheetsSetting, SheetsNotConfiguredError } from "./sheets-config";
 import type { SheetsSetting } from "./app-settings";
@@ -50,6 +51,8 @@ const modelDefaults: ModelOptions = {
   source: "table",
   create: false,
   migrate: false,
+  // The columns people read come first; the id goes last (owner, 2026-12-06). `pnpm sheets:setup` arranges them.
+  idPosition: "last",
   // Short read cache (Q P5 c). Writes always read fresh and clear it.
   cache: { ttlMs: 5_000 },
 };
@@ -66,7 +69,43 @@ export async function countLinks(table: string, column: string, value: string): 
     return await model.count({ [column]: value });
   } catch (error) {
     // the Table is missing (code SCHEMA): nothing links to the value there
-    if ((error as { code?: string } | null)?.code === "SCHEMA") return 0;
+    if (isSchemaError(error)) return 0;
+    throw error;
+  }
+}
+
+const isSchemaError = (error: unknown) => (error as { code?: string } | null)?.code === "SCHEMA";
+
+/**
+ * After a category, account or other named row is renamed: writes the new name into every column that
+ * holds the old one (`nameLinks`), so the id formulas keep finding it. A Table that does not exist is skipped.
+ */
+export async function renameLinked(table: string, from: string, to: string): Promise<void> {
+  if (from === to) return;
+  const client = await db();
+  const options = { ...modelDefaults, healIds: false, cache: undefined };
+  for (const link of nameLinks[table] ?? []) {
+    const column = { [link.column]: { type: "string" } } as const;
+    try {
+      const model =
+        link.table === "transaction"
+          ? client.model(link.table, { date: { type: "date" }, ...column }, { ...options, partitionBy: "date" })
+          : client.model(link.table, column, options);
+      await model.update({ [link.column]: from }, { [link.column]: to });
+    } catch (error) {
+      if (!isSchemaError(error)) throw error;
+    }
+  }
+}
+
+/** Names by `app_id` of a Table the app has no model for yet (recurring, debt). Empty when it is missing. */
+export async function namesById(table: string): Promise<Map<string, string>> {
+  const client = await db();
+  try {
+    const model = client.model(table, { name: { type: "string" } }, { ...modelDefaults, healIds: false });
+    return new Map((await model.findMany()).map((row) => [row.id, row.name ?? ""]));
+  } catch (error) {
+    if (isSchemaError(error)) return new Map();
     throw error;
   }
 }

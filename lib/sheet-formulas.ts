@@ -6,14 +6,19 @@ import "server-only";
 //
 // {column} is that column's cell in the same row. Separators follow the spreadsheet locale (in_ID: ";").
 // Every formula is blank while the row has no app_id, so an empty or cleared row looks empty.
-// The app never reads these values for its own results (Q44 b); they are visual aids in the sheet.
+//
+// Links (Q101, owner 2026-12-06): people pick a **name** from a dropdown (`category`, `account`, ...), and
+// the `<target>_app_id` column next to the end of the row is a formula that looks the id up from that
+// name. The app writes names and reads the ids; the other formula columns stay visual aids (Q44 b).
 
 /** `=IF(app_id="";"";body)`: `body` is written without its leading "=". */
 const guarded = (body: string) => `=IF({app_id}="";"";${body})`;
 
+/** `field` of the row in `table` whose name is in column `name`. */
+const byName = (name: string, table: string, field: string) => `XLOOKUP({${name}};${table}[name];${table}[${field}];"")`;
+
 /** Text lookup of `field` in `table` by the `app_id` in column `link`. */
-const lookup = (link: string, table: string, field: string) =>
-  `XLOOKUP({${link}};${table}[app_id];${table}[${field}];"")`;
+const byId = (link: string, table: string, field: string) => `XLOOKUP({${link}};${table}[app_id];${table}[${field}];"")`;
 
 /** 1 for INCOME, TRANSFER_IN, OFFICE_INCOME; -1 for the other types (docs/04-DATABASE.md §2). */
 const SIGN = '(2*OR({type}="INCOME";{type}="TRANSFER_IN";{type}="OFFICE_INCOME")-1)';
@@ -26,16 +31,26 @@ const text = (body: string) => ({ type: "string", formula: guarded(body) }) as c
 const number = (body: string) => ({ type: "number", formula: guarded(body) }) as const;
 const boolean = (body: string) => ({ type: "boolean", formula: guarded(body) }) as const;
 
-const transactionReadableId = text(lookup("transaction_app_id", "transaction", "readable_id"));
+/** The `app_id` of the `table` row named in column `name`; blank when no name is picked. */
+const idFromName = (name: string, table: string) => text(`IF({${name}}="";"";${byName(name, table, "app_id")})`);
+
+/** A column people fill by picking a name of `table` (gsheet-orm `dropdownFrom`). */
+export const nameOf = (table: string, required = false) =>
+  ({ type: "string", dropdownFrom: { table, column: "name" }, ...(required ? { required: true } : {}) }) as const;
+
+const transactionReadableId = text(byId("transaction_app_id", "transaction", "readable_id"));
 
 export const sheetFormulas = {
   transaction: {
     readable_id: text('TEXT({date};"yymmdd")&TEXT(ROW();"0000")'),
-    category_name: text(lookup("category_app_id", "category", "name")),
-    type: text(lookup("category_app_id", "category", "type")),
-    curr: text(lookup("account_app_id", "account", "curr")),
+    type: text(byName("category", "category", "type")),
+    curr: text(byName("account", "account", "curr")),
     amount_idr: number(`IFERROR(${SIGN}*${toIdr("{amount}")};"")`),
-    account_name: text(lookup("account_app_id", "account", "name")),
+    category_app_id: idFromName("category", "category"),
+    account_app_id: idFromName("account", "account"),
+    recurring_app_id: idFromName("recurring", "recurring"),
+    debt_app_id: idFromName("debt", "debt"),
+    analytics_account_app_id: idFromName("analytics_account", "analytics_account"),
   },
   account: {
     balance: number(
@@ -46,22 +61,55 @@ export const sheetFormulas = {
     // spending makes a card balance negative, so the limit left is limit + balance
     remaining: number('IF({type}="CREDIT_CARD";{credit_limit}+{balance};IF({type}="SAVINGS";{target}-{balance};""))'),
   },
+  category_keyword: {
+    category_app_id: idFromName("category", "category"),
+  },
+  budget: {
+    category_app_id: idFromName("category", "category"),
+  },
   debt: {
-    account_name: text(lookup("account_app_id", "account", "name")),
-    initial_transaction_readable_id: text(lookup("initial_transaction_app_id", "transaction", "readable_id")),
     payment: number(
       'SUMIFS(transaction[amount];transaction[debt_app_id];{app_id};transaction[app_id];"<>"&{initial_transaction_app_id})',
     ),
     remaining: number("{amount}-{payment}"),
     active: boolean("{remaining}>0"),
+    initial_transaction_readable_id: text(byId("initial_transaction_app_id", "transaction", "readable_id")),
+    account_app_id: idFromName("account", "account"),
   },
   analytics_account: {
     total: number("SUMIFS(transaction[amount_idr];transaction[analytics_account_app_id];{app_id})"),
   },
   recurring: {
     active: boolean('OR({end_date}="";{end_date}>=TODAY())'),
+    category_app_id: idFromName("category", "category"),
+    account_app_id: idFromName("account", "account"),
+    debt_app_id: idFromName("debt", "debt"),
   },
   asset: { transaction_readable_id: transactionReadableId },
   maintenance_log: { transaction_readable_id: transactionReadableId },
   fuel_log: { transaction_readable_id: transactionReadableId },
 } as const;
+
+/**
+ * Where each name is used: renaming a row of the key table rewrites the name in these columns
+ * (`renameLinked` in lib/links.ts), so the id formulas keep finding it.
+ */
+export const nameLinks: Record<string, { table: string; column: string }[]> = {
+  category: [
+    { table: "transaction", column: "category" },
+    { table: "category_keyword", column: "category" },
+    { table: "budget", column: "category" },
+    { table: "recurring", column: "category" },
+  ],
+  account: [
+    { table: "transaction", column: "account" },
+    { table: "recurring", column: "account" },
+    { table: "debt", column: "account" },
+  ],
+  analytics_account: [{ table: "transaction", column: "analytics_account" }],
+  recurring: [{ table: "transaction", column: "recurring" }],
+  debt: [
+    { table: "transaction", column: "debt" },
+    { table: "recurring", column: "debt" },
+  ],
+};

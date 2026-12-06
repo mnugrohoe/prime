@@ -84,5 +84,6 @@ Set up the MCP servers and the `.mcp.json` template from [12 MCP CONNECTION](12-
 
 ## 9. First run
 1. Run the migration script once on a **copy** of your legacy sheets, check the result, then run it for real: `pnpm migrate-legacy` (dry run), then `pnpm migrate-legacy --apply`. Use `--source <spreadsheetId>` when the legacy file is not the target spreadsheet. The mapping is in [4 DATABASE](04-DATABASE.md) §7.
-2. Create the first Admin user with the setup script, then add family members from the Members screen.
-3. Open the app on a phone, install it, and allow notifications.
+2. Make the links readable in Sheets (Q101), once per set of spreadsheets: `pnpm sheets:names` (a report; it stops when two categories, accounts, bills, debts or analytics accounts share a name), then `pnpm sheets:names --yes`, then `pnpm sheets:setup --yes` and `pnpm sheets:check`. To bring back the old report tabs, `pnpm sheets:reports <backup spreadsheet id>` (a report) and then with `--yes`: it copies "Account Summary", "Dashboard Monthly" and the hidden `chart_data` into the main spreadsheet and rewrites their formulas, pivot tables and charts for the new Tables. Run again, it replaces those three tabs.
+3. Create the first Admin user with the setup script, then add family members from the Members screen.
+4. Open the app on a phone, install it, and allow notifications.

@@ -1,6 +1,7 @@
 // F15: `pnpm sheets:check` compares the spreadsheets in Settings → Spreadsheets with the model
 // schemas and writes nothing. `pnpm sheets:setup` shows the same report and, with `--yes`, creates the
-// missing Tables and adds the missing columns (gsheet-orm `create` and `migrate`), then checks again.
+// missing Tables, adds the missing columns and the name dropdowns (gsheet-orm `create`, `migrate` and
+// `dropdownFrom`) and puts the columns in the models' order, id last (`arrange()`), then checks again.
 // Only the spreadsheets of the current setting are touched; there is no way to pass another id.
 //
 // Dropdowns for enum columns come with the Tables gsheet-orm creates. Number and date formats and the
@@ -59,14 +60,15 @@ function print(reports: Report[]) {
       r.missing.length ? `missing ${r.missing.join(", ")}` : "",
       r.missingComputed.length ? `formula columns missing ${r.missingComputed.join(", ")}` : "",
       r.extra.length ? `extra (kept) ${r.extra.join(", ")}` : "",
+      r.ordered ? "" : "columns out of order",
     ].filter(Boolean);
-    console.log(`${r.ok ? "✓" : "✗"} ${where} (${r.source})${parts.length ? ": " + parts.join("; ") : ""}`);
+    console.log(`${r.ok && r.ordered ? "✓" : "✗"} ${where} (${r.source})${parts.length ? ": " + parts.join("; ") : ""}`);
   }
 }
 
 const before = await checkAll();
 print(before);
-const broken = before.filter((r) => !r.ok);
+const broken = before.filter((r) => !r.ok || !r.ordered);
 
 if (mode === "check" || broken.length === 0) {
   console.log(broken.length ? `\n${broken.length} to fix. Run \`pnpm sheets:setup\` to see what it would add.` : "\nAll models match.");
@@ -80,9 +82,11 @@ if (!write) {
 const names = new Set(broken.map((r) => r.model));
 for (const spec of modelRegistry.filter((s) => names.has(s.name))) {
   console.log(`setting up ${spec.name}…`);
-  await buildFromSpec(client, spec, true).sync();
+  const model = buildFromSpec(client, spec, true);
+  await model.sync();
+  await model.arrange();
 }
 console.log("\nAfter setup:");
 const after = await checkAll();
 print(after);
-process.exit(after.every((r) => r.ok) ? 0 : 1);
+process.exit(after.every((r) => r.ok && r.ordered) ? 0 : 1);

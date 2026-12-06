@@ -25,7 +25,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { GSheetDB, type SheetMeta } from "@mnugrohoe/gsheet-orm";
 import { v7 } from "uuid";
-import { sheetFormulas } from "../lib/sheet-formulas.ts";
+import { sheetFormulas } from "./lib/legacy-sheet-formulas.ts";
 import { persons, signOf, type TransactionType } from "../lib/domain.ts";
 
 const args = process.argv.slice(2);

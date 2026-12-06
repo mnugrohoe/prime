@@ -14,12 +14,14 @@
     "make-icons": "node scripts/make-icons.mts",
     "sheets:check": "node --conditions=react-server --env-file=.env.local --import ./scripts/lib/register-app.mjs scripts/sheets.mts check",
     "sheets:setup": "node --conditions=react-server --env-file=.env.local --import ./scripts/lib/register-app.mjs scripts/sheets.mts setup",
+    "sheets:names": "node --conditions=react-server --env-file=.env.local --import ./scripts/lib/register-app.mjs scripts/sheets-names.mts",
+    "sheets:reports": "node --conditions=react-server --env-file=.env.local --import ./scripts/lib/register-app.mjs scripts/sheets-reports.mts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@mnugrohoe/gsheet-orm": "github:mnugrohoe/gsheet-orm#318c6ffe28e9d87be82e46eec453fce8fe708749",
+    "@mnugrohoe/gsheet-orm": "github:mnugrohoe/gsheet-orm#b70fd7993d3020f8d212a6bab08f0a228ff2214b",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-table": "^9.3.1",

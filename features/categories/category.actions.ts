@@ -4,7 +4,7 @@ import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { requireSession } from "@/features/auth";
 import { getLedger } from "@/features/transactions";
-import { countLinks } from "@/lib/db";
+import { countLinks, renameLinked } from "@/lib/db";
 import { categoryKeywordModel, categoryModel } from "./category.model";
 import { listCategories } from "./category.queries";
 import { fixedCategories, isFixed, normalizeKeyword } from "./category.rules";
@@ -44,7 +44,11 @@ export async function saveCategory(appId: string | null, input: CategoryInput): 
     const model = await categoryModel();
     const row = { name: data.name, type: data.type, in_reports: data.inReports, in_wealth: data.inWealth };
     const id = current ? current.appId : (await model.create({ ...row, active: true })).id;
-    if (current) await model.updateById(id, row);
+    if (current) {
+      await model.updateById(id, row);
+      // rows hold the name (Q101): a new name is written into them, so their ids keep resolving
+      await renameLinked("category", current.name, data.name);
+    }
 
     // keywords: remove the ones dropped, add the new ones
     const keywordModel = await categoryKeywordModel();
@@ -52,7 +56,7 @@ export async function saveCategory(appId: string | null, input: CategoryInput): 
     const dropped = before.filter((k) => !keywords.includes(k));
     const added = keywords.filter((k) => !before.includes(k));
     if (dropped.length) await keywordModel.delete({ category_app_id: id, keyword: { in: dropped } });
-    if (added.length) await keywordModel.createMany(added.map((keyword) => ({ keyword, category_app_id: id })));
+    if (added.length) await keywordModel.createMany(added.map((keyword) => ({ keyword, category: data.name })));
 
     sheetsChanged();
     return ok({ appId: id });

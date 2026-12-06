@@ -14,28 +14,29 @@ Items marked 🟡 are proposals, ❓ depend on an open question in [1 PRD](01-PR
 - Money is stored as a plain number. The `Rp 1.250.000` look is only a cell format. `curr` stores an ISO code (`IDR`, `USD`), and `Rp` is only for display (Q47).
 - An empty cell means no value.
 - **F** in the Formula column means the sheet shows the value as a visual aid. The app never writes it. The app computes the real value itself (Q44 b).
-- **Every tab starts with `app_id`** (Q58, Q70): a permanent **UUID v7** written by the app, never a formula. It is the only key. Short sample values such as `A01` or `7f3a..` stand for UUID v7 values.
-- **Every tab ends with `updated_at`** (datetime), set by the app on each create and change (Q70). It is not repeated in the tables below.
+- **Every tab has `app_id` in its last column** (Q58, Q70, Q101): a permanent **UUID v7** written by the app, never a formula. It is the only key. Short sample values such as `A01` or `7f3a..` stand for UUID v7 values.
+- **`updated_at`** (datetime) sits just before `app_id`, set by the app on each create and change (Q70). It is not repeated in the tables below.
+- **Column order (Q101):** the columns people read and type come first, in the order of the tables below; the `*_app_id` link columns, `updated_at` and `app_id` come last. The models give that order, and `pnpm sheets:setup --yes` puts a tab in it (gsheet-orm `arrange()`); `pnpm sheets:check` reports a tab out of order.
 - **Only `transaction` has a `readable_id`**: a formula of date plus row number for people, for example `2611231701`. It can change, so nothing links to it (Q70).
-- **Every link holds the target's `app_id`** (Q64 b), including account and category. Link columns are named `<target>_app_id`, with a helper formula column `<target>_name`, or `<target>_readable_id` for a transaction link, next to it (Q74). One-to-many links sit on the many side (Q72). Links are changed in the app, not by hand.
+- **Links to category, account, recurring, debt and analytics_account are names people pick** (Q101, owner 2026-12-06, replaces the `<target>_name` helpers of Q74). The column is named after the target (`category`, `account`, ...) and has a dropdown of that Table's `name` column (gsheet-orm `dropdownFrom`), so a row can be typed in Sheets. Next to the end of the row, `<target>_app_id` is a formula that looks the id up from the name; the app reads that id (Q64 b still holds for the app) and writes the name. So the `name` of these five Tables is unique, and renaming one in the app rewrites the name in every row that uses it (`renameLinked` in `lib/db.ts`). Links to other Tables (asset, vendor, transaction, ...) still hold the `app_id`, with a `<target>_readable_id` helper for a transaction link (Q74). One-to-many links sit on the many side (Q72).
 - `person` is a fixed enum in the app (`Suami`, `Istri`, `Bersama`, `Kids`), stored as text, not a tab (Q76).
 
 ## 2. Formula columns (visual aids only, Q44 b) ✅
 | Tab | Formula columns | Meaning |
 |---|---|---|
-| transaction | `readable_id`, `category_name`, `account_name`, `type`, `curr`, `amount_idr` | `readable_id` = date plus row number, names looked up by `app_id`, `type` from the category, `curr` from the account, `amount_idr` = signed amount x current rate |
+| transaction | `readable_id`, `type`, `curr`, `amount_idr`, the five `*_app_id` links | `readable_id` = date plus row number, `type` from the category, `curr` from the account, `amount_idr` = signed amount x current rate, each `*_app_id` looked up from the name in its link column |
+| category_keyword, budget | `category_app_id` | looked up from `category` |
+| recurring | `category_app_id`, `account_app_id`, `debt_app_id` | looked up from the names |
 | fuel_log, maintenance_log, asset | `transaction_readable_id` | lookup of the linked transaction's `readable_id` |
 | account | `balance`, `balance_idr`, `remaining` | `balance` = sum of signed transactions of the account, `balance_idr` = balance x current rate, `remaining` = limit or target minus balance |
-| debt | `payment`, `remaining`, `active` | `payment` = sum of transactions with this debt id, `remaining` = amount minus payment, `active` = remaining above 0 |
+| debt | `payment`, `remaining`, `active`, `account_app_id` | `payment` = sum of transactions with this debt id, `remaining` = amount minus payment, `active` = remaining above 0 |
 | analytics_account | `total` | sum of `amount_idr` of its transactions |
 | recurring | `active` | no end date, or end date not passed |
 | all others | none | |
 
-The app does not read these columns for its own results. It computes balances, IDR values and payment status from the raw rows.
+The app does not read these columns for its own results. It computes balances, IDR values and payment status from the raw rows. The one exception is the `*_app_id` link formulas (Q101): they are how the app learns which row a name points to.
 
-Every `*_name` helper next to a `*_app_id` link is also a formula column.
-
-**Formula definitions (Q90).** The formulas of every module are defined once, in `lib/sheet-formulas.ts`, in the Table format of the sheet: `{column}` is that column's cell in the same row, other Tables are read by structured reference (`category[name]`), and the separator is the `in_ID` `;`. A model spreads its module's entry into its schema, for example `defineModel("transaction", { ..., ...sheetFormulas.transaction })`, and gsheet-orm (0.6.0 `formula` fields) writes these formulas into every row the app adds. Every formula starts with `=IF(app_id="";"";…)`, so a row without an id shows blanks. Example, `transaction.type`: `=IF(A7="";"";XLOOKUP(E7;category[app_id];category[type];""))`. `readable_id` is `TEXT(date;"yymmdd")&TEXT(ROW();"0000")`. Account `remaining` is `credit_limit + balance` for `CREDIT_CARD` (spending makes the balance negative) and `target - balance` for `SAVINGS`.
+**Formula definitions (Q90).** The formulas of every module are defined once, in `lib/sheet-formulas.ts`, in the Table format of the sheet: `{column}` is that column's cell in the same row, other Tables are read by structured reference (`category[name]`), and the separator is the `in_ID` `;`. A model spreads its module's entry into its schema, for example `defineModel("transaction", { ..., ...sheetFormulas.transaction })`, and gsheet-orm (0.6.0 `formula` fields) writes these formulas into every row the app adds. Every formula starts with `=IF(app_id="";"";…)`, so a row without an id shows blanks. Example, `transaction.type`: `=IF(W7="";"";XLOOKUP(C7;category[name];category[type];""))`, and `transaction.category_app_id`: `=IF(W7="";"";IF(C7="";"";XLOOKUP(C7;category[name];category[app_id];"")))`. `readable_id` is `TEXT(date;"yymmdd")&TEXT(ROW();"0000")`. Account `remaining` is `credit_limit + balance` for `CREDIT_CARD` (spending makes the balance negative) and `target - balance` for `SAVINGS`.
 
 **Formula row.** Row 2 of each Table with formula columns holds the same formulas and nothing else, so a row someone adds in Sheets copies them. gsheet-orm never reads a row that holds only formula results, and never gives it an id (0.6.1). The first row the app adds to a Table fills that row (its formulas are written again from `lib/sheet-formulas.ts`), and deleting a Table's last row clears the values and keeps the formulas (0.5.5), so the formula row comes back.
 
@@ -48,31 +49,30 @@ Sign rule: `INCOME`, `TRANSFER_IN` and `OFFICE_INCOME` add. `EXPENSE`, `TRANSFER
 **transaction** (R1)
 | Column | Type | Required | Formula | Rule |
 |---|---|---|---|---|
-| app_id | text | yes | | UUID v7, written by the app |
-| readable_id | text | | F | formula date plus row number, for people only, not a key |
 | date | date | yes | | date only |
 | person | text | yes | | `Suami`, `Istri`, `Bersama`, `Kids` |
-| category_app_id | text | yes | | link to `category` |
-| category_name | text | | F | helper lookup |
+| category | text | yes | | category name, picked from a dropdown (Q101) |
 | type | text | | F | `EXPENSE`, `INCOME`, `TRANSFER_IN`, `TRANSFER_OUT`, `OFFICE_INCOME`, `OFFICE_EXPENSE` |
 | description | text | | | free text, feeds the keyword dictionary |
 | curr | text | | F | from the account |
 | amount | number | yes | | always above 0 |
 | amount_idr | number | | F | signed, at the current rate |
-| account_app_id | text | yes | | link to `account` |
-| account_name | text | | F | helper lookup |
-| recurring_app_id | text | | | link to `recurring` (many payments to one bill) |
-| debt_app_id | text | | | link to `debt` (many rows to one debt) |
-| analytics_account_app_id | text | | | link to `analytics_account` |
+| account | text | yes | | account name, dropdown |
+| recurring | text | | | recurring name, dropdown (many payments to one bill) |
+| debt | text | | | debt name, dropdown (many rows to one debt) |
+| analytics_account | text | | | analytics account name, dropdown |
+| readable_id | text | | F | formula date plus row number, for people only, not a key |
 | group_id | text | | | links legs of a transfer or split: a new UUID shared by the legs |
 | source_type | text | | | `FUEL_LOG` or `MAINTENANCE_LOG` when the row was created by that log (Q63) |
 | source_app_id | text | | | `app_id` of that log |
+| category_app_id, account_app_id, recurring_app_id, debt_app_id, analytics_account_app_id | text | | F | the id of the row named in the link column; what the app reads |
+| app_id | text | yes | | UUID v7, written by the app |
 
 Sample rows (your Q31 cash withdrawal; other formula columns left out):
 ```
-app_id | readable_id | date       | person | category_app_id | category_name | amount | account_app_id | account_name | group_id
-7f3a.. | 2611231701  | 23/11/2026 | Suami  | c0a1..          | Transfer Out  | 100000 | a001..         | Mandiri      | 5c1e..
-9b2d.. | 2611231702  | 23/11/2026 | Suami  | c0a2..          | Transfer In   | 100000 | a002..         | Cash Suami   | 5c1e..
+date       | person | category     | amount | account    | readable_id | group_id | category_app_id | account_app_id | app_id
+23/11/2026 | Suami  | Transfer Out | 100000 | Mandiri    | 2611231701  | 5c1e..   | c0a1..          | a001..         | 7f3a..
+23/11/2026 | Suami  | Transfer In  | 100000 | Cash Suami | 2611231702  | 5c1e..   | c0a2..          | a002..         | 9b2d..
 ```
 The two legs share one new UUID v7 in `group_id` 🟡. `readable_id` can change later. `app_id` and `group_id` never do.
 A transfer group may hold more than two rows (owner 2026-12-05): one or more Transfer Out rows, one or more Transfer In rows, and expense rows for fees paid for it. In one currency the out rows add up to the in rows; fees are not counted. Two currencies are one out row and one in row. Rows entered apart can be joined later (`linkRows`, which writes only `group_id`) and separated again (`unlinkGroup`).
@@ -113,7 +113,7 @@ Fixed categories 🟡: `Opening Balance` (INCOME, in_reports FALSE), `Transfer O
 Sample: `C03 | Groceries | EXPENSE | TRUE | TRUE`
 
 **category_keyword** (R1) 🟡
-`app_id | keyword | category_app_id`. Sample: `K01 | indomaret | C03`. Used before any AI fallback.
+`keyword | category | category_app_id (F) | app_id`. Sample: `indomaret | Groceries | C03 | K01`. Used before any AI fallback.
 
 **exchange_rate** (R1)
 | Column | Type | Rule |
@@ -128,7 +128,7 @@ Sample: `C03 | Groceries | EXPENSE | TRUE | TRUE`
 Sample: `USD | US Dollar | $ | 16200 | 27/11/2026 00:00`
 
 **budget** (R4)
-`app_id | category_app_id | amount_idr | start_date | end_date`. The amount is per month, and one row covers every month from `start_date` to `end_date` (Q49). Dates align to whole calendar months, an empty `end_date` is open-ended, and overlapping rows for one category resolve to the row with the latest `start_date` (Q62). Sample: `B01 | C03 | 2500000 | 01/11/2026 | 30/04/2027`
+`category | amount_idr | start_date | end_date | category_app_id (F) | app_id`. The amount is per month, and one row covers every month from `start_date` to `end_date` (Q49). Dates align to whole calendar months, an empty `end_date` is open-ended, and overlapping rows for one category resolve to the row with the latest `start_date` (Q62). Sample: `B01 | C03 | 2500000 | 01/11/2026 | 30/04/2027`
 
 **recurring** (R2)
 | Column | Type | Required | Formula | Rule |
@@ -137,17 +137,18 @@ Sample: `USD | US Dollar | $ | 16200 | 27/11/2026 00:00`
 | name | text | yes | | |
 | amount | number | yes | | expected amount, above 0 |
 | is_variable | boolean | yes | | TRUE when the real amount changes (electricity) |
-| category_app_id | text | yes | | link to `category` |
-| account_app_id | text | yes | | default account for "Pay bill" |
+| category | text | yes | | category name, dropdown |
+| account | text | yes | | default account for "Pay bill", dropdown |
 | recurring_type | text | yes | | `DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY` |
 | recurring_interval | integer | yes | | above 0, default 1 |
 | recurring_schedule | text | | | `null` (daily), 1 to 7 (weekly), 1 to 31 (monthly), `MM-DD` (yearly) |
 | start_date | date | yes | | |
 | end_date | date | | | expires after this date |
 | remind_schedule | text | | | `7,3,1` or `every:2x3` (Q86) |
-| debt_app_id | text | | | link to `debt`, for installments |
+| debt | text | | | debt name, dropdown, for installments |
 | remarks | text | | | |
 | active | boolean | | F | |
+| category_app_id, account_app_id, debt_app_id | text | | F | ids looked up from the names |
 
 No status column: `PAID`, `UNPAID`, `OVERDUE`, `SKIPPED` are computed by the app (Q54).
 Sample: `R01 | Internet | 450000 | FALSE | Internet | Mandiri | MONTHLY | 1 | 5 | 01/01/2026 | | 3,1 | | | TRUE`
@@ -161,14 +162,14 @@ Sample: `R01 | Internet | 450000 | FALSE | Internet | Mandiri | MONTHLY | 1 | 5 
 | name | text | | |
 | description | text | | |
 | amount | number | | principal |
-| account_app_id | text | | where the money came from or went |
-| account_name | text | F | helper lookup |
+| account | text | | account name, dropdown: where the money came from or went |
 | initial_transaction_app_id | text | | optional: the transaction that recorded the money borrowed or lent (Q72) |
 | initial_transaction_readable_id | text | F | helper lookup |
 | payment | number | F | sum of linked repayment rows |
 | remaining | number | F | principal minus repayments (Q66) |
 | active | boolean | F | remaining above 0 |
 | remarks | text | | |
+| account_app_id | text | F | id looked up from `account` |
 
 **analytics_account** (R1)
 `app_id | name | budget_idr (optional) | total (F) | start_date | end_date | active | remarks`. A cross-category tag for a project or event. Sample: `AN01 | Family trip | 8000000 | 3200000 | 20/12/2026 | 27/12/2026 | TRUE |`
@@ -287,7 +288,7 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 | job_runs | `id`, `job` (`MIDNIGHT`, `LUNCH`), `started_at`, `finished_at`, `status`, `details`. Feeds the "last run" line in Settings → Developer |
 | app_logs | `id`, `created_at`, `level` (`error`, `warn`, `info`), `context`, `message`. Server errors behind a `STORAGE` answer (`storageFailed`), shown in Settings → Developer. Context and error message only, never input values or personal data |
 | app_settings | `key`, `value`, `updated_at`, `updated_by`. Keys: `sheets` (the main spreadsheet id and the year spreadsheets `{spreadsheetId, years, label}`, Q98), `email_enabled`, `email_sender_address`, `email_sender_name`; later the AI provider list. Each key has a zod schema in `lib/app-settings.ts`. Secrets (App Password, service account key, API keys) stay in environment variables (Q52) |
-| mirror_* | one table per Sheets tab with the same columns plus `synced_at`, primary key `app_id`. The midnight job replaces each table in one transaction, so rows deleted in Sheets disappear in the mirror |
+| mirror_* | one table per Sheets tab with the same columns plus `synced_at`, primary key `app_id` (the link names of Q101 since migration 0012). The midnight job replaces each table in one transaction, so rows deleted in Sheets disappear in the mirror |
 
 ---
 

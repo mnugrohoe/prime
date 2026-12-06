@@ -11,8 +11,11 @@ import { mirrorTable, toMirrorRow } from "./backup.rules";
 // The registry fills as model files load, so the feature indexes are loaded here first.
 import "@/features/accounts";
 import "@/features/analytics-accounts";
+import "@/features/budgets";
 import "@/features/categories";
+import "@/features/debts";
 import "@/features/exchange-rates";
+import "@/features/recurring";
 import "@/features/transactions";
 
 export interface MirrorStepResult {

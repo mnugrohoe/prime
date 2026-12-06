@@ -2,6 +2,7 @@
 
 import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
+import { renameLinked } from "@/lib/db";
 import { requireSession } from "@/features/auth";
 import { analyticsAccountModel } from "./analytics-account.model";
 import { listAnalyticsAccounts } from "./analytics-account.queries";
@@ -31,7 +32,12 @@ export async function saveAnalyticsAccount(
     };
     const model = await analyticsAccountModel();
     const id = appId ?? (await model.create({ ...row, active: true })).id;
-    if (appId) await model.updateById(appId, row);
+    if (appId) {
+      await model.updateById(appId, row);
+      // rows hold the name (Q101): a new name is written into them, so their ids keep resolving
+      const before = all.find((a) => a.appId === appId)!.name;
+      await renameLinked("analytics_account", before, data.name);
+    }
     sheetsChanged();
     return ok({ appId: id });
   } catch (error) {
