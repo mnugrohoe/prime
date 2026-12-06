@@ -146,28 +146,33 @@ export async function ReconcileScreen({ params, searchParams }: { params: Params
   }
 
   // Desktop (owner 2026-12-06): reconcile entries | reconcile helper. From lg the page is the window under the
-  // top bar: the title and dates top left, the entries under them take the rest of the height and are the
-  // only part that scrolls, and the helper (Prime's numbers, the real balance, the Adjustment button) runs
-  // down the right, in view while the rows are fixed. Narrower, one column: title, helper, entries.
+  // top bar. Left: the title, then the entries, the only part that scrolls. Right, its own scroll: the dates,
+  // Prime's numbers, the real balance with the Adjustment button, then the list's search and filters
+  // (the list draws this layout, so its filters stay in its own state). Narrower, one column.
   return (
-    <div
-      data-ux="desktop"
-      className="grid gap-4 px-6 pt-4 pb-6 lg:h-[calc(100svh-var(--top-bar))] lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-6"
-    >
+    <div data-ux="desktop" className="flex flex-col px-6 pt-4 pb-6 lg:h-[calc(100svh-var(--top-bar))]">
       <TopBarTitle title={t.title.replace("{name}", account.name)} />
-      <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
-        {back}
-        {header}
-        {range}
-      </div>
-      <aside aria-label={t.summary} className="flex flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto">
-        {summary}
-        {helper}
-      </aside>
-      <section aria-labelledby="reconcile-entries" className="flex flex-col gap-3 lg:col-start-1 lg:row-start-2 lg:min-h-0">
-        {entriesTitle}
-        <TransactionsBoard filter={{ from, to, accountAppId: account.appId }} lockedAccountAppId={account.appId} fill />
-      </section>
+      <TransactionsBoard
+        filter={{ from, to, accountAppId: account.appId }}
+        lockedAccountAppId={account.appId}
+        fill
+        head={
+          <>
+            {back}
+            {header}
+            {entriesTitle}
+          </>
+        }
+        aside={
+          <>
+            <Card>
+              <CardContent>{range}</CardContent>
+            </Card>
+            {summary}
+            {helper}
+          </>
+        }
+      />
     </div>
   );
 }

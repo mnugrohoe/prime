@@ -680,7 +680,8 @@
       "anyCategory": "모든 카테고리",
       "anyPerson": "모든 사람",
       "open": "필터",
-      "done": "기록 보기"
+      "done": "기록 보기",
+      "find": "항목 찾기"
     },
     "density": {
       "label": "행 간격",

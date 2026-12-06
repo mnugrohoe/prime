@@ -688,7 +688,8 @@
       "anyCategory": "Semua kategori",
       "anyPerson": "Siapa saja",
       "open": "Filter",
-      "done": "Tampilkan transaksi"
+      "done": "Tampilkan transaksi",
+      "find": "Cari entri"
     },
     "density": {
       "label": "Kerapatan baris",

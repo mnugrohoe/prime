@@ -958,7 +958,7 @@ function DateSelectorPeriodGrid({
                       !isSelected &&
                       !isRangeStart &&
                       !isRangeEnd &&
-                      "bg-accent dark:bg-accent/60"
+                      "bg-primary/20 text-foreground hover:bg-primary/30 dark:bg-primary/20" // Prime: the range tint, as in the calendar
                   )}
                   onClick={() => onSelect(year, index)}
                 >
@@ -1012,7 +1012,7 @@ function DateSelectorYearList({
                 !isSelected &&
                 !isRangeStart &&
                 !isRangeEnd &&
-                "bg-accent dark:bg-accent/60"
+                "bg-primary/20 text-foreground hover:bg-primary/30 dark:bg-primary/20" // Prime: the range tint, as in the calendar
             )}
             aria-pressed={isSelected || isRangeStart || isRangeEnd || inRange}
             onClick={() => onSelect(year)}

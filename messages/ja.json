@@ -680,7 +680,8 @@
       "anyCategory": "すべてのカテゴリ",
       "anyPerson": "全員",
       "open": "フィルター",
-      "done": "記録を表示"
+      "done": "記録を表示",
+      "find": "記録を探す"
     },
     "density": {
       "label": "行の間隔",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getDevice } from "@/lib/device";
 import { getMessages } from "@/lib/i18n/dictionaries";
@@ -36,11 +37,17 @@ export async function TransactionsBoard({
   filter,
   lockedAccountAppId,
   fill = false,
+  head,
+  aside,
 }: {
   filter?: Partial<ListFilter>;
   lockedAccountAppId?: string;
   /** Desktop: fill the page's height so only the table scrolls. */
   fill?: boolean;
+  /** Desktop only: above the list, beside the side column (see TransactionListDesktop). */
+  head?: ReactNode;
+  /** Desktop only: a side column that also takes the list's search and filters (Reconcile). */
+  aside?: ReactNode;
 }) {
   const [user, messages, device] = await Promise.all([requireSession(), getMessages(), getDevice()]);
   const lookups = await loadLookups(user);
@@ -55,7 +62,7 @@ export async function TransactionsBoard({
   const props = { lookups, initialFilter, lockedAccountAppId, text: transactionsText(messages) };
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      {device === "phone" ? <TransactionListPhone {...props} /> : <TransactionListDesktop {...props} fill={fill} />}
+      {device === "phone" ? <TransactionListPhone {...props} /> : <TransactionListDesktop {...props} fill={fill} head={head} aside={aside} />}
     </HydrationBoundary>
   );
 }

@@ -693,7 +693,8 @@
       "anyCategory": "Any category",
       "anyPerson": "Anyone",
       "open": "Filters",
-      "done": "Show entries"
+      "done": "Show entries",
+      "find": "Find entries"
     },
     "density": {
       "label": "Row density",

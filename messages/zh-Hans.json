@@ -680,7 +680,8 @@
       "anyCategory": "任意分类",
       "anyPerson": "任何人",
       "open": "筛选",
-      "done": "显示记录"
+      "done": "显示记录",
+      "find": "查找记录"
     },
     "density": {
       "label": "行距",

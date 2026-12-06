@@ -136,7 +136,7 @@ export function ReconcileRange({
 
   return (
     <div className="flex flex-wrap items-end gap-3" aria-busy={pending}>
-      <Field id="reconcile-dates" label={t.dates} className="w-full sm:w-72">
+      <Field id="reconcile-dates" label={t.dates} className="w-full">
         <DateRangeField
           id="reconcile-dates"
           value={{ from, to }}

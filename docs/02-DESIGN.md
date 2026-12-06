@@ -265,11 +265,12 @@ Phone (one column):
  transactions in range (editable, can add)
 
 Desktop, from lg (owner 2026-12-06: entries | helper; one column, helper first, when narrower):
- Reconcile Mandiri                         | Prime's numbers
- Dates [ 1 – 23 Nov 2026 ]                 |  before, in, out, balance on To
- Entries in this range                     | Real balance [ 4.520.000 ]
- [search, filters, the table: the only     |  Difference +20.000
-  part that scrolls]                       |  [ Add Adjustment In ]
+ Reconcile Mandiri                         | Dates [ 1 – 23 Nov 2026 ]
+ Entries in this range                     | Prime's numbers: before, in, out, balance on To
+ Group by, density, [+ Add]                | Real balance [ 4.520.000 ]  Difference +20.000
+ [the table: the only part that scrolls]   |  [ Add Adjustment In ]
+                                           | Find entries: search, category, person, amounts
+                                           (the side column scrolls on its own when it is taller)
 ```
 **Charts (owner, 2026-12-06).** The accounts pages open like a dashboard. Wealth (every account, office funds left out, at today's rates; open debts join when debts are built, Q65) and each account's balance are lines by day, read from `wealth_day` and `account_day`, which are rebuilt in the background after every save that can move a balance (an entry, a category's wealth flag, the spreadsheets in use) and by the midnight job at the new rates; today's point comes from the live ledger, so a new entry shows at once and older days follow within seconds. Under the Wealth number one line says how it differs from the active accounts' total. Ranges 1M, 3M, 6M, 1Y and All, only those shorter than the history; 6M first; then Custom, which opens the date range picker for any span inside the history (owner, 2026-12-06). "Where the money is" is the sorted bar list R4.5 asks for instead of a donut. Every chart has a table view, and the chart code loads after the page.
 

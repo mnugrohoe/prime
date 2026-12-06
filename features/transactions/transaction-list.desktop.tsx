@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "cn";
 import {
   createColumnHelper,
@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -73,6 +74,8 @@ export function TransactionListDesktop({
   lockedAccountAppId,
   text,
   fill = false,
+  head,
+  aside,
 }: {
   lookups: Lookups;
   initialFilter: ListFilter;
@@ -81,6 +84,13 @@ export function TransactionListDesktop({
   text: TransactionsText;
   /** Fill the page's height: the toolbar stays, only the table scrolls (the Transactions page). */
   fill?: boolean;
+  /** Above the list, in its column (with `aside`). */
+  head?: ReactNode;
+  /**
+   * A side column beside the list (Reconcile, owner 2026-12-06): this content, then the list's search and
+   * filters under "Find entries". From lg it runs the full height and scrolls on its own.
+   */
+  aside?: ReactNode;
 }) {
   const { t, people } = text;
   const list = useTransactionList({ lookups, initialFilter, lockedAccountAppId, text });
@@ -308,20 +318,37 @@ export function TransactionListDesktop({
     inBox: fill,
   });
 
-  return (
-    <div data-ux="desktop" className={cn("flex flex-col gap-4", fill && "min-h-0 flex-1 *:shrink-0")}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative w-full sm:max-w-xs">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            value={list.search}
-            onChange={(e) => list.setSearch(e.target.value)}
-            placeholder={t.filters.search}
-            aria-label={t.filters.search}
-            className="pl-9"
-          />
-        </div>
+  const search = (
+    <div className={cn("relative w-full", !aside && "sm:max-w-xs")}>
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        type="search"
+        value={list.search}
+        onChange={(e) => list.setSearch(e.target.value)}
+        placeholder={t.filters.search}
+        aria-label={t.filters.search}
+        className="pl-9"
+      />
+    </div>
+  );
+  const filters = (
+    <TransactionFilters
+      list={list}
+      lookups={lookups}
+      lockedAccountAppId={lockedAccountAppId}
+      text={text}
+      // as many 160 px columns as the width holds; one column in a side column
+      className={aside ? "grid gap-2" : "grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2"}
+    />
+  );
+
+  const listColumn = (
+    <div
+      data-ux={aside ? undefined : "desktop"}
+      className={cn("flex flex-col gap-4", fill && "min-h-0 flex-1 *:shrink-0", aside && "lg:col-start-1 lg:row-start-2")}
+    >
+      <div className={cn("flex flex-wrap items-center gap-3", aside ? "justify-end" : "justify-between")}>
+        {!aside && search}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* each toggle group has a visible label (owner, 2026-12-05) */}
           <div className="flex items-center gap-2">
@@ -376,14 +403,7 @@ export function TransactionListDesktop({
         </div>
       </div>
 
-      <TransactionFilters
-        list={list}
-        lookups={lookups}
-        lockedAccountAppId={lockedAccountAppId}
-        text={text}
-        // as many 160 px columns as the list's own width holds, so a list in a narrower column (Reconcile) does not cut its fields
-        className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2"
-      />
+      {!aside && filters}
 
       {someSelected && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted/50 px-3 py-2 text-sm">
@@ -491,6 +511,36 @@ export function TransactionListDesktop({
         lookups={lookups}
         text={text}
       />
+    </div>
+  );
+
+  if (!aside) return listColumn;
+  // list | side column; narrower than lg, one column: head, side, list
+  return (
+    <div
+      data-ux="desktop"
+      className={cn(
+        "grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-6",
+        fill && "lg:min-h-0 lg:flex-1",
+      )}
+    >
+      <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">{head}</div>
+      {/* the cards keep their height (shrink-0): the column scrolls instead of cutting them */}
+      <aside className="flex flex-col gap-4 *:shrink-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto">
+        {aside}
+        <Card>
+          <CardHeader>
+            <h2 id="tx-side-find" className="font-heading text-base font-medium">
+              {t.filters.find}
+            </h2>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            {search}
+            {filters}
+          </CardContent>
+        </Card>
+      </aside>
+      {listColumn}
     </div>
   );
 }
