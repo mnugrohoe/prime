@@ -1036,7 +1036,8 @@
         "kpi": "KPI tile",
         "horizontalBar": "ChartContainer + BarChart (horizontal)",
         "meter": "Budget meter",
-        "linesFocus": "Lines and focus"
+        "linesFocus": "Lines and focus",
+        "notice": "Notice with an action"
       },
       "type": {
         "bigNumbers": "big numbers",

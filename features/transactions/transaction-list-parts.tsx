@@ -10,6 +10,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertAction, AlertTitle } from "@/components/reui/alert";
+import { TriangleAlertIcon } from "lucide-react";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { DateRangeField } from "@/components/date-range-field";
@@ -151,17 +153,27 @@ export function listBlocked(list: TransactionListState): boolean {
   return list.query.isPending || (list.query.isError && !list.query.data);
 }
 
+/** A failed read of the list, with Retry beside it (under it on a phone). */
+function ListError({ text, retry }: { text: TransactionsText; retry: () => void }) {
+  return (
+    <Alert variant="destructive">
+      <TriangleAlertIcon aria-hidden />
+      <AlertTitle>{text.errors.STORAGE}</AlertTitle>
+      <AlertAction>
+        <Button variant="outline" onClick={retry}>
+          {text.common.retry}
+        </Button>
+      </AlertAction>
+    </Alert>
+  );
+}
+
 /** The list's first load (skeleton rows in the list's own shape) or its error, the same on both devices. */
 export function ListStatus({ list, text, table = false }: { list: TransactionListState; text: TransactionsText; table?: boolean }) {
   const { query } = list;
   if (query.isError)
     return (
-      <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border px-4 py-6 text-sm">
-        <span className="text-destructive">{text.errors.STORAGE}</span>
-        <Button variant="outline" onClick={() => void query.refetch()}>
-          {text.common.retry}
-        </Button>
-      </div>
+      <ListError text={text} retry={() => void query.refetch()} />
     );
   return <ListSkeleton table={table} count={table ? 10 : 8} />;
 }
@@ -176,15 +188,7 @@ export function LoadMore({ list, text }: { list: TransactionListState; text: Tra
   if (!query.data) return null;
   if (query.isError)
     return (
-      <div role="alert" className="flex flex-wrap items-center justify-center gap-3 text-sm">
-        <span className="text-destructive">{text.errors.STORAGE}</span>
-        <Button
-          variant="outline"
-          onClick={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}
-        >
-          {text.common.retry}
-        </Button>
-      </div>
+      <ListError text={text} retry={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())} />
     );
   if (!query.hasNextPage) return null;
   return (

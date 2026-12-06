@@ -83,6 +83,7 @@ import { AmountInput } from "@/components/amount-input";
 import { PasswordInput } from "@/components/password-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { DateRangeField } from "@/components/date-range-field";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@/components/reui/number-field";
 import type { DayRange } from "@/components/date-range.rules";
 import { intlLocales } from "@/lib/i18n/config";
@@ -1048,6 +1049,18 @@ function States({ text }: { text: ShowcaseText }) {
           <Skeleton className="h-11 w-full" />
           <Skeleton className="h-11 w-full" />
         </div>
+      </Specimen>
+      <Specimen name={d.specimens.notice} file="components/reui/alert.tsx" className="block">
+        <Alert variant="destructive">
+          <TriangleAlertIcon aria-hidden />
+          <AlertTitle>{text.states.errorTitle}</AlertTitle>
+          <AlertDescription>{text.states.errorBody}</AlertDescription>
+          <AlertAction>
+            <Button variant="outline" onClick={sample}>
+              {text.states.retry}
+            </Button>
+          </AlertAction>
+        </Alert>
       </Specimen>
       <Specimen name={d.specimens.listLoading} file="components/states/page-skeletons.tsx" className="block">
         <div className="overflow-hidden rounded-xl border">

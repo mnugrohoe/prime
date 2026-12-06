@@ -2,7 +2,8 @@ import { cn } from "cn";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeftIcon, DownloadIcon } from "lucide-react";
+import { ArrowLeftIcon, DownloadIcon, TriangleAlertIcon } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/reui/alert";
 import { getDevice } from "@/lib/device";
 import { buttonVariants } from "@/components/ui/button";
 import { readAppSettings } from "@/lib/app-settings";
@@ -207,9 +208,10 @@ async function SectionBody({
       return (
         <div className="flex flex-col gap-4">
           {!sheets.spreadsheetId && sheets.shards.length === 0 && (
-            <p role="status" className="rounded-lg border border-destructive/40 px-3 py-2 text-sm">
-              {t.sheets.notSet}
-            </p>
+            <Alert variant="destructive" role="status">
+              <TriangleAlertIcon aria-hidden />
+              <AlertDescription className="text-foreground">{t.sheets.notSet}</AlertDescription>
+            </Alert>
           )}
           <SheetsForm values={sheets} serviceAccount={serviceAccountEmail()} t={t} errors={errors} />
           {(sheets.spreadsheetId || sheets.shards.length > 0) && (
