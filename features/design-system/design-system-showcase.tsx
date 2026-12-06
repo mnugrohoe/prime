@@ -85,6 +85,7 @@ import { ChoiceSelect } from "@/components/choice-select";
 import { DateRangeField } from "@/components/date-range-field";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { ColorPicker } from "@/components/reui/color-picker";
+import { Timeline, TimelineItem } from "@/components/reui/timeline";
 import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@/components/reui/number-field";
 import type { DayRange } from "@/components/date-range.rules";
 import { intlLocales } from "@/lib/i18n/config";
@@ -875,6 +876,17 @@ function Cards({ text }: { text: ShowcaseText }) {
             </li>
           ))}
         </ul>
+      </Specimen>
+      {/* components/reui/timeline.tsx: the steps of a release on the progress page */}
+      <Specimen name={d.specimens.timeline} file="components/reui/timeline.tsx" className="block">
+        <Timeline>
+          {(["done", "started", "todo"] as const).map((status) => (
+            <TimelineItem key={status} status={status}>
+              <span className="text-sm font-medium">{d.timeline[status]}</span>
+              <span className="text-sm text-muted-foreground">{d.timeline.note}</span>
+            </TimelineItem>
+          ))}
+        </Timeline>
       </Specimen>
     </div>
   );

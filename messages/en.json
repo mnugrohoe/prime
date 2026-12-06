@@ -1062,7 +1062,8 @@
         "horizontalBar": "ChartContainer + BarChart (horizontal)",
         "meter": "Budget meter",
         "linesFocus": "Lines and focus",
-        "notice": "Notice with an action"
+        "notice": "Notice with an action",
+        "timeline": "Timeline"
       },
       "type": {
         "bigNumbers": "big numbers",
@@ -1153,7 +1154,13 @@
       "topBarSample": "Sample top bar",
       "dateRange": "Date range",
       "numberField": "Number field",
-      "colorField": "Color field"
+      "colorField": "Color field",
+      "timeline": {
+        "done": "Done: a filled circle with a check",
+        "started": "Started: a teal ring",
+        "todo": "To do: a grey ring",
+        "note": "The line is teal up to the last step done. The step text names its status too."
+      }
     }
   },
   "progress": {

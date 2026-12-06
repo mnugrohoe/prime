@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { EmptyState } from "@/components/states";
+import { Timeline, TimelineItem } from "@/components/reui/timeline";
 import { ClampText } from "./clamp-text";
 import { loadPlan } from "./progress.queries";
 import { inlineParts, type PlanRelease, type PlanStep, type StepStatus } from "./progress.rules";
@@ -65,7 +66,7 @@ function StatusBadge({ status, t }: { status: StepStatus; t: Text }) {
 
 function StepRow({ step, t }: { step: PlanStep; t: Text }) {
   return (
-    <li className="flex flex-col gap-1.5 py-3">
+    <TimelineItem status={step.status}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-heading font-semibold tabular-nums">{step.id}</span>
         <StatusBadge status={step.status} t={t} />
@@ -78,7 +79,7 @@ function StepRow({ step, t }: { step: PlanStep; t: Text }) {
       <ClampText more={t.showMore} less={t.showLess} className={step.status === "done" ? "text-muted-foreground" : undefined}>
         <PlanText source={step.what} />
       </ClampText>
-    </li>
+    </TimelineItem>
   );
 }
 
@@ -144,11 +145,11 @@ function ReleaseCard({ release, current, t }: { release: PlanRelease; current: b
             <span className="hidden group-data-panel-open/steps:inline">{t.hideSteps}</span>
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <ul className="mt-2 divide-y">
+            <Timeline className="mt-4">
               {release.steps.map((step) => (
                 <StepRow key={step.id} step={step} t={t} />
               ))}
-            </ul>
+            </Timeline>
           </CollapsibleContent>
         </Collapsible>
       </CardContent>
