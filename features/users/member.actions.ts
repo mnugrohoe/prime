@@ -1,10 +1,11 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { requireAdmin } from "@/features/auth";
-import { sendResetLink } from "@/features/auth/reset-email";
+import { sendLoginDetails, sendResetLink } from "@/features/auth/reset-email";
 import { findEmailOf } from "./reset.model";
 import {
   EmailTakenError,
@@ -23,6 +24,7 @@ import {
   memberChangesSchema,
   memberPasswordSchema,
   newMemberSchema,
+  temporaryPassword,
   type MemberChangesValues,
   type NewMemberValues,
 } from "./member.rules";
@@ -52,13 +54,17 @@ async function target(id: string): Promise<{ all: Member[]; member: Member } | R
   return member ? { all, member } : fail("NOT_FOUND", "Member gone");
 }
 
-export async function createMember(input: NewMemberValues): Promise<Result> {
+/**
+ * Adds a login. With an email address, the login details go to it at once (owner 2026-12-06);
+ * `emailed` is null without an address, false when the email failed (the member exists either way).
+ */
+export async function createMember(input: NewMemberValues): Promise<ActionResult<{ emailed: boolean | null }>> {
   await requireAdmin();
   const parsed = newMemberSchema.safeParse(input);
   if (!parsed.success) return validationFailed(parsed.error);
   const data = parsed.data;
   try {
-    await insertMember({
+    const id = await insertMember({
       username: data.username,
       displayName: data.displayName,
       role: data.role,
@@ -67,9 +73,40 @@ export async function createMember(input: NewMemberValues): Promise<Result> {
       passwordHash: await bcrypt.hash(data.password, BCRYPT_COST),
     });
     changed();
+    if (!data.email) return ok({ emailed: null });
+    const user = await findEmailOf(id);
+    const sent = await sendLoginDetails(
+      { id, displayName: data.displayName, locale: user?.locale ?? "en", email: data.email, username: data.username },
+      data.password,
+    );
+    return ok({ emailed: sent.sent });
+  } catch (error) {
+    return (takenFailure(error) as ActionResult<never> | null) ?? storageFailed("members.create", error);
+  }
+}
+
+/**
+ * "Send login details" (owner 2026-12-06): the stored password is only a hash, so a new temporary one is
+ * made, emailed with the username, and only then saved. A failed email changes nothing.
+ */
+export async function sendMemberLogin(id: string): Promise<Result> {
+  await requireAdmin();
+  try {
+    const found = await target(id);
+    if ("ok" in found) return found;
+    const user = await findEmailOf(id);
+    if (!user?.email) return fail("VALIDATION", "No email", { fields: { email: ["noEmail"] } });
+    const password = temporaryPassword((size) => randomBytes(size));
+    const sent = await sendLoginDetails(
+      { id, displayName: user.displayName, locale: user.locale, email: user.email, username: found.member.username },
+      password,
+    );
+    if (!sent.sent) return fail("STORAGE", "Login email not sent");
+    await setMemberPassword(id, await bcrypt.hash(password, BCRYPT_COST));
+    changed();
     return ok(null);
   } catch (error) {
-    return takenFailure(error) ?? storageFailed("members.create", error);
+    return storageFailed("members.sendLogin", error);
   }
 }
 

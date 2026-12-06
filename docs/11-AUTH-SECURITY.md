@@ -39,6 +39,7 @@
 - Email-based (Q6 a). The link is single use and valid for 60 minutes (🟡 default). A new password needs at least 8 characters (🟡 default).
 - Members without an email use the Admin reset ("send reset" or set a new password).
 - The reset screen never says whether an email exists.
+- **Login details email** (owner, 2026-12-06): adding a member with an email sends the sign-in address, the username and the starting password, and asks them to change it in Sign-in and security. The Admin's "Send login details" (Members, after a confirmation) makes a new 12-character temporary password from letters and digits that cannot be misread, emails it with the username, and only after the email went out saves it and ends the member's sessions; a failed email changes nothing. Logged as kind `WELCOME`. The password travels in plain text by email, at the owner's request; the email asks the member to change it and delete the email.
 - Built (F7, 2026-12-05): the link carries 32 random bytes; only their SHA-256 is stored in `password_reset_tokens`. A new link cancels older unused ones. Using a link marks it used in the same update that checks it (`used_at is null`), so two submits cannot both win; the new password then raises `session_version`. The email helpers live in a server-only module, never in a `"use server"` file, so a browser cannot call them with an address of its choosing.
 
 ## 6. Lost or stolen phone ✅ (Q78)

@@ -681,10 +681,10 @@
     "person": "默认人员",
     "personHint": "在其记录中预先选中。成员必须填写。",
     "email": "邮箱",
-    "emailHint": "可选。用于重置密码和通知。",
+    "emailHint": "可选。登录信息以及之后的密码重置和提醒会发到这里。",
     "receiveEmail": "发送邮件通知",
     "password": "初始密码",
-    "passwordHint": "至少 8 个字符。请当面交给对方；对方可以在设置中更改。",
+    "passwordHint": "至少 8 个字符。如果上面填了邮箱，会连同用户名一起发邮件；成员登录后自行修改。",
     "roleHints": {
       "DEVELOPER": "管理员能做的一切，外加开发者工具。",
       "ADMIN": "管理成员、电子表格和邮件。",
@@ -714,7 +714,17 @@
       "noEmail": "此成员没有邮箱地址。"
     },
     "sendReset": "发送重置邮件",
-    "resetSent": "重置链接已发送。只能使用一次，60 分钟内有效。"
+    "resetSent": "重置链接已发送。只能使用一次，60 分钟内有效。",
+    "addedEmailed": "已添加成员。登录信息正在通过邮件发送。",
+    "addedNotEmailed": "已添加成员，但邮件发送失败。请当面告知用户名和密码，或稍后再试发送登录信息。",
+    "sendLogin": "发送登录信息",
+    "sendLoginTitle": "发送新的登录信息？",
+    "sendLoginBody": "新的临时密码将替换当前密码，并连同用户名发送到 {email}。成员会在所有设备上退出登录，登录后修改密码。",
+    "loginSent": "登录信息已发送。旧密码已失效。",
+    "loginEmail": {
+      "subject": "你的 Prime 登录信息",
+      "body": "{name}，你好：\n\n已为你创建 Prime 登录。\n\n登录地址：{link}\n用户名：{username}\n密码：{password}\n\n登录后，请在登录与安全中修改此密码：\n{security}\n\n然后删除这封邮件。"
+    }
   },
   "progress": {
     "title": "项目进度",

@@ -681,10 +681,10 @@
     "person": "預設人員",
     "personHint": "在其紀錄中預先選取。成員必須填寫。",
     "email": "電子郵件",
-    "emailHint": "選填。用於重設密碼和通知。",
+    "emailHint": "選填。登入資訊以及之後的密碼重設和提醒會寄到這裡。",
     "receiveEmail": "寄送郵件通知",
     "password": "初始密碼",
-    "passwordHint": "至少 8 個字元。請當面交給對方；對方可以在設定中變更。",
+    "passwordHint": "至少 8 個字元。如果上面填了電子郵件，會連同使用者名稱一起寄出；成員登入後自行修改。",
     "roleHints": {
       "DEVELOPER": "管理員能做的一切，再加上開發者工具。",
       "ADMIN": "管理成員、試算表和郵件。",
@@ -714,7 +714,17 @@
       "noEmail": "此成員沒有電子郵件地址。"
     },
     "sendReset": "寄送重設郵件",
-    "resetSent": "重設連結已寄出。只能使用一次，60 分鐘內有效。"
+    "resetSent": "重設連結已寄出。只能使用一次，60 分鐘內有效。",
+    "addedEmailed": "已新增成員。登入資訊正透過電子郵件寄出。",
+    "addedNotEmailed": "已新增成員，但電子郵件寄送失敗。請當面告知使用者名稱和密碼，或稍後再試寄送登入資訊。",
+    "sendLogin": "寄送登入資訊",
+    "sendLoginTitle": "寄送新的登入資訊？",
+    "sendLoginBody": "新的臨時密碼會取代目前的密碼，並連同使用者名稱寄到 {email}。成員會在所有裝置上登出，登入後修改密碼。",
+    "loginSent": "登入資訊已寄出。舊密碼已失效。",
+    "loginEmail": {
+      "subject": "你的 Prime 登入資訊",
+      "body": "{name}，你好：\n\n已為你建立 Prime 登入。\n\n登入網址：{link}\n使用者名稱：{username}\n密碼：{password}\n\n登入後，請在登入與安全中修改此密碼：\n{security}\n\n然後刪除這封郵件。"
+    }
   },
   "progress": {
     "title": "專案進度",

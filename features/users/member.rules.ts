@@ -38,6 +38,24 @@ export const memberChangesSchema = z
   .object({ ...memberFields, receiveEmail: z.boolean() })
   .refine(personForRole, { path: ["person"], message: "required" });
 
+/** Letters and digits that cannot be mistaken for each other when read from an email (no 0/O, 1/l/I). */
+const PASSWORD_ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/**
+ * A temporary password for "Send login details": 12 characters from `random` bytes (crypto in the
+ * action, fixed bytes in tests). Rejection sampling keeps every character equally likely.
+ */
+export function temporaryPassword(random: (size: number) => Uint8Array, length = 12): string {
+  const limit = 256 - (256 % PASSWORD_ALPHABET.length);
+  let out = "";
+  while (out.length < length) {
+    for (const byte of random(length * 2)) {
+      if (byte < limit && out.length < length) out += PASSWORD_ALPHABET[byte % PASSWORD_ALPHABET.length];
+    }
+  }
+  return out;
+}
+
 export const memberPasswordSchema = z.string().min(PASSWORD_MIN).max(200);
 
 export type NewMemberValues = z.input<typeof newMemberSchema>;

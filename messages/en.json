@@ -694,10 +694,10 @@
     "person": "Default person",
     "personHint": "Pre-selected on their entries. Required for a Member.",
     "email": "Email",
-    "emailHint": "Optional. For password reset and alerts.",
+    "emailHint": "Optional. The login details go here, and later password resets and alerts.",
     "receiveEmail": "Send email alerts",
     "password": "Starting password",
-    "passwordHint": "At least 8 characters. Hand it over in person; they can change it in Settings.",
+    "passwordHint": "At least 8 characters. With an email above, it is emailed with the username; they change it after signing in.",
     "roleHints": {
       "DEVELOPER": "Everything an Admin can do, plus developer tools.",
       "ADMIN": "Manages members, spreadsheets and email.",
@@ -727,7 +727,17 @@
       "noEmail": "This member has no email address."
     },
     "sendReset": "Send reset email",
-    "resetSent": "Reset link sent. It works once, for 60 minutes."
+    "resetSent": "Reset link sent. It works once, for 60 minutes.",
+    "addedEmailed": "Member added. The login details are on their way by email.",
+    "addedNotEmailed": "Member added, but the email could not be sent. Hand over the username and password in person, or try Send login details later.",
+    "sendLogin": "Send login details",
+    "sendLoginTitle": "Send new login details?",
+    "sendLoginBody": "A new temporary password replaces the current one and is emailed with the username to {email}. They are signed out everywhere and change the password after signing in.",
+    "loginSent": "Login details sent. The old password no longer works.",
+    "loginEmail": {
+      "subject": "Your Prime login",
+      "body": "Hello {name},\n\nA login for Prime was made for you.\n\nSign in at: {link}\nUsername: {username}\nPassword: {password}\n\nAfter signing in, change this password in Sign-in and security:\n{security}\n\nThen delete this email."
+    }
   },
   "designSystem": {
     "title": "Design system",

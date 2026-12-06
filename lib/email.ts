@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 // are app settings (Settings → Email sender), the App Password is the GMAIL_APP_PASSWORD env value.
 // Every send is written to notification_log, SENT or FAILED with a short reason; never a token or key.
 
-export type EmailKind = "RESET" | "UNLOCK" | "DIGEST" | "INSTANT" | "TODO" | "OVERDUE" | "DATE" | "TEST";
+export type EmailKind = "RESET" | "UNLOCK" | "DIGEST" | "INSTANT" | "TODO" | "OVERDUE" | "DATE" | "TEST" | "WELCOME";
 
 export interface Email {
   to: string;

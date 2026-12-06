@@ -689,10 +689,10 @@
     "person": "Orang bawaan",
     "personHint": "Terpilih otomatis di catatannya. Wajib untuk Anggota.",
     "email": "Email",
-    "emailHint": "Opsional. Untuk reset kata sandi dan notifikasi.",
+    "emailHint": "Opsional. Detail login dikirim ke sini, juga reset kata sandi dan pengingat nanti.",
     "receiveEmail": "Kirim notifikasi email",
     "password": "Kata sandi awal",
-    "passwordHint": "Minimal 8 karakter. Berikan langsung; mereka bisa menggantinya di Pengaturan.",
+    "passwordHint": "Minimal 8 karakter. Jika email di atas diisi, kata sandi dikirim lewat email bersama nama pengguna; anggota menggantinya setelah masuk.",
     "roleHints": {
       "DEVELOPER": "Semua yang bisa dilakukan Admin, ditambah alat developer.",
       "ADMIN": "Mengelola anggota, spreadsheet, dan email.",
@@ -722,7 +722,17 @@
       "noEmail": "Anggota ini tidak punya alamat email."
     },
     "sendReset": "Kirim email reset",
-    "resetSent": "Tautan reset terkirim. Berlaku sekali, selama 60 menit."
+    "resetSent": "Tautan reset terkirim. Berlaku sekali, selama 60 menit.",
+    "addedEmailed": "Anggota ditambahkan. Detail login sedang dikirim lewat email.",
+    "addedNotEmailed": "Anggota ditambahkan, tapi email gagal dikirim. Berikan nama pengguna dan kata sandi secara langsung, atau coba Kirim detail login nanti.",
+    "sendLogin": "Kirim detail login",
+    "sendLoginTitle": "Kirim detail login baru?",
+    "sendLoginBody": "Kata sandi sementara yang baru menggantikan kata sandi sekarang dan dikirim bersama nama pengguna ke {email}. Anggota keluar dari semua perangkat dan mengganti kata sandi setelah masuk.",
+    "loginSent": "Detail login terkirim. Kata sandi lama tidak berlaku lagi.",
+    "loginEmail": {
+      "subject": "Login Prime Anda",
+      "body": "Halo {name},\n\nLogin Prime sudah dibuat untuk Anda.\n\nMasuk di: {link}\nNama pengguna: {username}\nKata sandi: {password}\n\nSetelah masuk, ganti kata sandi ini di Masuk dan keamanan:\n{security}\n\nLalu hapus email ini."
+    }
   },
   "progress": {
     "title": "Progres proyek",

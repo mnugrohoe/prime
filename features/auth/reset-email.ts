@@ -1,6 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
-import { sendEmail } from "@/lib/email";
+import { deliverEmail, sendEmail, type EmailResult } from "@/lib/email";
 import { defaultLocale, hasLocale, localizePath } from "@/lib/i18n/config";
 import { messagesFor } from "@/lib/i18n/dictionaries";
 import { createResetToken, listManagerEmails, RESET_MINUTES } from "@/features/users";
@@ -31,6 +31,33 @@ export async function sendResetLink(user: { id: string; displayName: string; loc
       .replace("{name}", user.displayName)
       .replace("{link}", link)
       .replace("{minutes}", String(RESET_MINUTES)),
+  });
+}
+
+/**
+ * The login details of a member (owner 2026-12-06): the sign-in address, the username and a password,
+ * asking them to change it after signing in. Sent when a member with an email is added, and by the
+ * Admin's "Send login details". In the member's own language.
+ */
+export async function sendLoginDetails(
+  user: { id: string; displayName: string; locale: string; email: string; username: string },
+  password: string,
+): Promise<EmailResult> {
+  const { members } = await messagesFor(user.locale);
+  const locale = hasLocale(user.locale) ? user.locale : defaultLocale;
+  const base = await origin();
+  return deliverEmail({
+    to: user.email,
+    userId: user.id,
+    kind: "WELCOME",
+    subject: members.loginEmail.subject,
+    text: members.loginEmail.body
+      // functions, not strings: a typed password may hold "$&" or "$1", which replace() would expand
+      .replace("{name}", () => user.displayName)
+      .replace("{link}", () => `${base}${localizePath(locale, "/login")}`)
+      .replace("{username}", () => user.username)
+      .replace("{password}", () => password)
+      .replace("{security}", () => `${base}${localizePath(locale, "/settings/security")}`),
   });
 }
 

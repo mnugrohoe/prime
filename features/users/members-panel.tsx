@@ -2,6 +2,15 @@
 
 import { useState, useTransition } from "react";
 import { PlusIcon, UsersIcon } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +24,15 @@ import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import type { ActionResult } from "@/lib/action-result";
 import type { Messages } from "@/lib/i18n/messages";
 import { roles, type Role } from "@/lib/roles";
-import { createMember, endSessionsOf, resetMemberPassword, saveMember, sendMemberReset, setMemberLocked } from "./member.actions";
+import {
+  createMember,
+  endSessionsOf,
+  resetMemberPassword,
+  saveMember,
+  sendMemberLogin,
+  sendMemberReset,
+  setMemberLocked,
+} from "./member.actions";
 import { loginPersonValues, PASSWORD_MIN } from "./member.rules";
 import { EmptyState } from "@/components/states";
 import { PasswordInput } from "@/components/password-input";
@@ -128,6 +145,7 @@ function MemberForm({
   const [password, setPassword] = useState("");
   const [result, setResult] = useState<ActionResult<unknown> | null>(null);
   const [pending, startTransition] = useTransition();
+  const [confirmLogin, setConfirmLogin] = useState(false);
   const fields = fieldErrorsOf(result);
 
   const reason = (field: string) => fields[field]?.[0];
@@ -160,13 +178,20 @@ function MemberForm({
   function submit(event: React.FormEvent) {
     event.preventDefault();
     const details = { displayName, role, person, email };
-    run(
-      () =>
-        member
-          ? saveMember(member.id, { ...details, receiveEmail })
-          : createMember({ ...details, username, password }),
-      common.saved,
-    );
+    if (member) {
+      run(() => saveMember(member.id, { ...details, receiveEmail }), common.saved);
+      return;
+    }
+    // a new member with an email gets the login details at once; the toast says whether they went
+    startTransition(async () => {
+      const saved = await createMember({ ...details, username, password });
+      setResult(saved);
+      if (!saved.ok) return;
+      const { emailed } = saved.data;
+      if (emailed === false) toast.add({ title: t.addedNotEmailed, type: "warning" });
+      else toast.add({ title: emailed ? t.addedEmailed : common.saved, type: "success" });
+      onDone();
+    });
   }
 
   return (
@@ -279,6 +304,11 @@ function MemberForm({
               </Button>
             )}
             {!isSelf && member.email && (
+              <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirmLogin(true)}>
+                {t.sendLogin}
+              </Button>
+            )}
+            {!isSelf && member.email && (
               <Button type="button" variant="outline" disabled={pending} onClick={() => run(() => sendMemberReset(member.id), t.resetSent, false)}>
                 {t.sendReset}
               </Button>
@@ -316,6 +346,29 @@ function MemberForm({
               </Field>
             </div>
           )}
+          <AlertDialog open={confirmLogin} onOpenChange={(open) => !pending && setConfirmLogin(open)}>
+            <AlertDialogContent size="sm">
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t.sendLoginTitle}</AlertDialogTitle>
+                <AlertDialogDescription>{t.sendLoginBody.replace("{email}", member.email ?? "")}</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={pending}>{common.cancel}</AlertDialogCancel>
+                <Button
+                  disabled={pending}
+                  onClick={() =>
+                    run(async () => {
+                      const done = await sendMemberLogin(member.id);
+                      setConfirmLogin(false);
+                      return done;
+                    }, t.loginSent, false)
+                  }
+                >
+                  {pending ? common.saving : t.sendLogin}
+                </Button>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </SheetFooter>
       )}
     </form>
