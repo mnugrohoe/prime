@@ -30,6 +30,9 @@ export interface Lookups {
 /** The list filters as the controls hold them. `month` is `yyyy-MM`, or "" for all time. */
 export interface ListFilter {
   month: string;
+  /** A fixed date range (`yyyy-MM-dd`, both included), as on the reconcile page; kept when filters clear. */
+  from: string | null;
+  to: string | null;
   accountAppId: string | null;
   categoryAppId: string | null;
   person: Person | null;
@@ -47,10 +50,10 @@ export function pageParams() {
 }
 
 export function emptyFilter(month: string): ListFilter {
-  return { month, accountAppId: null, categoryAppId: null, person: null, text: "", minAmount: null, maxAmount: null };
+  return { month, from: null, to: null, accountAppId: null, categoryAppId: null, person: null, text: "", minAmount: null, maxAmount: null };
 }
 
-/** The query filter for the server. The month becomes its first and last day. */
+/** The query filter for the server. The month becomes its first and last day; a range narrows it further. */
 export function toQueryFilter(list: ListFilter): TransactionFilter {
   const filter: TransactionFilter = {};
   const month = list.month.match(/^(\d{4})-(\d{2})$/);
@@ -59,6 +62,10 @@ export function toQueryFilter(list: ListFilter): TransactionFilter {
     filter.from = calendarDate(year, m, 1);
     filter.to = calendarDate(year, m + 1, 0);
   }
+  const from = list.from ? parseDay(list.from) : null;
+  const to = list.to ? parseDay(list.to) : null;
+  if (from && (!filter.from || from > filter.from)) filter.from = from;
+  if (to && (!filter.to || to < filter.to)) filter.to = to;
   if (list.accountAppId) filter.accountAppIds = [list.accountAppId];
   if (list.categoryAppId) filter.categoryAppIds = [list.categoryAppId];
   if (list.person) filter.person = list.person;

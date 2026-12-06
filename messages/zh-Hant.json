@@ -518,7 +518,34 @@
     "color": "自訂顏色",
     "colorHint": "選填。Prime 會為淺色和深色模式調整顏色，讓文字清楚易讀。",
     "colorAuto": "使用品牌顏色",
-    "preview": "卡片預覽"
+    "preview": "卡片預覽",
+    "reconcile": {
+      "button": "對帳",
+      "title": "{name} 對帳",
+      "description": "把這個帳戶和真實餘額（例如銀行對帳單）比較。先修改或新增這段期間的紀錄，再填寫最後一天的真實餘額。",
+      "from": "開始",
+      "to": "結束",
+      "show": "顯示這段期間",
+      "rangeError": "開始日期必須早於或等於結束日期。",
+      "summary": "Prime 的數字",
+      "before": "{date} 之前的餘額",
+      "moneyIn": "流入",
+      "moneyOut": "流出",
+      "after": "{date} 的餘額",
+      "entries": "這段期間有 {count} 筆紀錄",
+      "real": "{date} 的真實餘額",
+      "realHint": "當天結束時銀行或錢包顯示的金額。仍有欠款的信用卡請用負數。",
+      "difference": "差額",
+      "matches": "Prime 與真實餘額一致。",
+      "addIn": "新增 {amount} 的 Adjustment In",
+      "addOut": "新增 {amount} 的 Adjustment Out",
+      "added": "已新增調整。Prime 現在與真實餘額一致。",
+      "listTitle": "這段期間的紀錄",
+      "errors": {
+        "equal": "餘額已經一致，不需要新增。",
+        "category": "缺少 {name} 類別。請在設定的類別中新增。"
+      }
+    }
   },
   "transactions": {
     "title": "交易",

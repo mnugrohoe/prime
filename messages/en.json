@@ -531,7 +531,34 @@
     "color": "Own color",
     "colorHint": "Optional. Prime adjusts it for light and dark mode so the text stays readable.",
     "colorAuto": "Use the brand color",
-    "preview": "Card preview"
+    "preview": "Card preview",
+    "reconcile": {
+      "button": "Reconcile",
+      "title": "Reconcile {name}",
+      "description": "Compare this account with its real balance, such as a bank statement. Fix or add entries in the range, then enter the real balance on the last day.",
+      "from": "From",
+      "to": "To",
+      "show": "Show range",
+      "rangeError": "From must be on or before To.",
+      "summary": "Prime's numbers",
+      "before": "Balance before {date}",
+      "moneyIn": "Money in",
+      "moneyOut": "Money out",
+      "after": "Balance on {date}",
+      "entries": "{count} entries in this range",
+      "real": "Real balance on {date}",
+      "realHint": "What the bank or wallet shows at the end of that day. Use a minus for a card you owe on.",
+      "difference": "Difference",
+      "matches": "Prime matches the real balance.",
+      "addIn": "Add Adjustment In of {amount}",
+      "addOut": "Add Adjustment Out of {amount}",
+      "added": "Adjustment added. Prime now matches the real balance.",
+      "listTitle": "Entries in this range",
+      "errors": {
+        "equal": "The balances already match. Nothing to add.",
+        "category": "The {name} category is missing. Add it in Settings, Categories."
+      }
+    }
   },
   "transactions": {
     "title": "Transactions",

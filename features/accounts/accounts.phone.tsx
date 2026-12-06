@@ -6,7 +6,7 @@ import { Money } from "@/components/money";
 import { EmptyState } from "@/components/states";
 import { localizePath } from "@/lib/i18n/config";
 import { TransactionsBoard } from "@/features/transactions";
-import { AddAccountButton, EditAccountButton } from "./account-buttons";
+import { AddAccountButton, EditAccountButton, ReconcileButton } from "./account-buttons";
 import { cardLines } from "./account-card-lines";
 import { accountsText, remainingLine } from "./accounts-parts";
 import { AccountsBody } from "./accounts-body";
@@ -58,7 +58,10 @@ export function AccountDetailPhone({ data }: { data: AccountData }) {
         >
           <ArrowLeftIcon className="size-4" /> {t.back}
         </Link>
-        <EditAccountButton account={account} hasRows={account.rowCount > 0} today={today} format={format} text={accountsText(messages)} />
+        <div className="flex gap-2">
+          <ReconcileButton href={localizePath(locale, `/accounts/${account.appId}/reconcile`)} label={t.reconcile.button} />
+          <EditAccountButton account={account} hasRows={account.rowCount > 0} today={today} format={format} text={accountsText(messages)} />
+        </div>
       </div>
       {/* the card shows the name; the heading is for screen readers and the outline */}
       <h1 className="sr-only">{account.name}</h1>

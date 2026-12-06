@@ -1,0 +1,120 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeftIcon } from "lucide-react";
+import { TopBarTitle } from "@/components/top-bar";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatDate, parseDay, toIsoDay } from "@/lib/dates";
+import { getDevice } from "@/lib/device";
+import { localizePath } from "@/lib/i18n/config";
+import { getMessages } from "@/lib/i18n/dictionaries";
+import { formatMoney } from "@/lib/money";
+import { cn } from "cn";
+import { requireSession } from "@/features/auth";
+import { TransactionsBoard } from "@/features/transactions";
+import { getAccountWithBalance } from "./account.queries";
+import { loadAccount } from "./accounts.data";
+import { ReconcilePanel, ReconcileRange } from "./reconcile-panel";
+import { getRangeSums } from "./reconcile.queries";
+
+// Reconcile (R1.8, docs/02-DESIGN.md §3.8): one account over a date range, Prime's sums next to the
+// real balance on the last day, and one button that adds the Adjustment row for the difference. The
+// range lives in the URL (?from=&to=), so a reload or a shared link shows the same range.
+
+type Params = Promise<{ id: string }>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export async function generateReconcileMetadata({ params }: { params: Params }): Promise<Metadata> {
+  await requireSession();
+  const [{ accounts: t }, account] = await Promise.all([getMessages(), getAccountWithBalance((await params).id)]);
+  return { title: account ? t.reconcile.title.replace("{name}", account.name) : t.title };
+}
+
+/** The range from the URL, or this month up to today. A reversed or broken range falls back too. */
+function rangeFrom(query: Record<string, string | string[] | undefined>, today: string): { from: string; to: string } {
+  const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : null);
+  const from = one(query.from);
+  const to = one(query.to);
+  if (from && to && parseDay(from) && parseDay(to) && from <= to) return { from, to };
+  return { from: `${today.slice(0, 8)}01`, to: today };
+}
+
+export async function ReconcileScreen({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const [data, device] = await Promise.all([loadAccount(id), getDevice()]);
+  const { messages, locale, format, today, account } = data;
+  const t = messages.accounts.reconcile;
+  const { from, to } = rangeFrom(query, today);
+  const fromDay = parseDay(from)!;
+  const toDay = parseDay(to)!;
+  const sums = await getRangeSums(account.appId, fromDay, toDay, account.currency);
+  const money = (amount: number) => formatMoney(amount, account.currency, format);
+  const accountPath = localizePath(locale, `/accounts/${account.appId}`);
+  const phone = device === "phone";
+  const lines = [
+    { label: t.before.replace("{date}", formatDate(fromDay)), value: money(sums.before) },
+    { label: t.moneyIn, value: money(sums.moneyIn) },
+    { label: t.moneyOut, value: money(sums.moneyOut) },
+  ];
+
+  return (
+    <div data-ux={device} className={cn("flex flex-col", phone ? "gap-5 p-4" : "gap-6 px-6 pt-4 pb-8")}>
+      <TopBarTitle title={t.title.replace("{name}", account.name)} />
+      <Link
+        href={accountPath}
+        className="-ml-2 flex min-h-11 items-center gap-1.5 self-start rounded-md px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <ArrowLeftIcon className="size-4" /> {account.name}
+      </Link>
+      <header className="flex max-w-2xl flex-col gap-2">
+        <h1 className="font-heading text-xl font-semibold">{t.title.replace("{name}", account.name)}</h1>
+        <p className="text-sm text-muted-foreground">{t.description}</p>
+      </header>
+      <ReconcileRange key={`${from}_${to}`} from={from} to={to} path={`${accountPath}/reconcile`} t={t} />
+      <div className="grid max-w-4xl gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>{t.summary}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="flex flex-col gap-2 text-sm">
+              {lines.map((line) => (
+                <div key={line.label} className="flex items-baseline justify-between gap-4">
+                  <dt className="text-muted-foreground">{line.label}</dt>
+                  <dd className="tabular-nums">{line.value}</dd>
+                </div>
+              ))}
+              <div className="flex items-baseline justify-between gap-4 border-t pt-2">
+                <dt className="font-medium">{t.after.replace("{date}", formatDate(toDay))}</dt>
+                <dd className="font-heading text-lg font-semibold tabular-nums">{money(sums.after)}</dd>
+              </div>
+            </dl>
+            <p className="mt-3 text-xs text-muted-foreground">{t.entries.replace("{count}", String(sums.count))}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent>
+            {/* keyed by the range and Prime's balance: a new range or a saved adjustment starts it empty */}
+            <ReconcilePanel
+              key={`${to}_${sums.after}`}
+              accountAppId={account.appId}
+              currency={account.currency}
+              to={toIsoDay(toDay)}
+              toLabel={formatDate(toDay)}
+              after={sums.after}
+              format={format}
+              t={t}
+              common={messages.common}
+              errors={messages.errors}
+            />
+          </CardContent>
+        </Card>
+      </div>
+      <section aria-labelledby="reconcile-entries" className="flex flex-col gap-3">
+        <h2 id="reconcile-entries" className={phone ? "font-heading text-base font-semibold" : "text-sm font-medium"}>
+          {t.listTitle}
+        </h2>
+        <TransactionsBoard filter={{ month: "", from, to, accountAppId: account.appId }} lockedAccountAppId={account.appId} />
+      </section>
+    </div>
+  );
+}

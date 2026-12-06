@@ -5,7 +5,8 @@ import { Money } from "@/components/money";
 import { EmptyState } from "@/components/states";
 import { formatMoney } from "@/lib/money";
 import { TransactionsBoard } from "@/features/transactions";
-import { AddAccountButton, EditAccountButton } from "./account-buttons";
+import { localizePath } from "@/lib/i18n/config";
+import { AddAccountButton, EditAccountButton, ReconcileButton } from "./account-buttons";
 import { accountsText, remainingLine } from "./accounts-parts";
 import { AccountsBody } from "./accounts-body";
 import type { AccountData, AccountsData } from "./accounts.data";
@@ -44,7 +45,7 @@ export function AccountsDesktop({ data }: { data: AccountsData }) {
 }
 
 export function AccountDetailDesktop({ data }: { data: AccountData }) {
-  const { messages, format, today, debug, account } = data;
+  const { messages, locale, format, today, debug, account } = data;
   const t = messages.accounts;
   const remaining = remainingLine(account, t, format);
   return (
@@ -69,7 +70,10 @@ export function AccountDetailDesktop({ data }: { data: AccountData }) {
             {debug && <code className="text-xs break-all text-muted-foreground">app_id {account.appId}</code>}
           </div>
         </div>
-        <EditAccountButton account={account} hasRows={account.rowCount > 0} today={today} format={format} text={accountsText(messages)} />
+        <div className="flex gap-2">
+          <ReconcileButton href={localizePath(locale, `/accounts/${account.appId}/reconcile`)} label={t.reconcile.button} />
+          <EditAccountButton account={account} hasRows={account.rowCount > 0} today={today} format={format} text={accountsText(messages)} />
+        </div>
       </header>
       <section aria-labelledby="account-transactions" className="flex flex-col gap-3">
         <h2 id="account-transactions" className="text-sm font-medium">

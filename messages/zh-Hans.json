@@ -518,7 +518,34 @@
     "color": "自定义颜色",
     "colorHint": "可选。Prime 会为浅色和深色模式调整颜色，确保文字清晰可读。",
     "colorAuto": "使用品牌颜色",
-    "preview": "卡片预览"
+    "preview": "卡片预览",
+    "reconcile": {
+      "button": "对账",
+      "title": "{name} 对账",
+      "description": "把这个账户和真实余额（比如银行对账单）对比。先修改或添加这段时间的记录，再填写最后一天的真实余额。",
+      "from": "开始",
+      "to": "结束",
+      "show": "显示这段时间",
+      "rangeError": "开始日期必须早于或等于结束日期。",
+      "summary": "Prime 的数字",
+      "before": "{date} 之前的余额",
+      "moneyIn": "流入",
+      "moneyOut": "流出",
+      "after": "{date} 的余额",
+      "entries": "这段时间有 {count} 条记录",
+      "real": "{date} 的真实余额",
+      "realHint": "当天结束时银行或钱包显示的金额。还欠款的信用卡请用负数。",
+      "difference": "差额",
+      "matches": "Prime 与真实余额一致。",
+      "addIn": "添加 {amount} 的 Adjustment In",
+      "addOut": "添加 {amount} 的 Adjustment Out",
+      "added": "已添加调整。Prime 现在与真实余额一致。",
+      "listTitle": "这段时间的记录",
+      "errors": {
+        "equal": "余额已经一致，无需添加。",
+        "category": "缺少 {name} 类别。请在设置的类别中添加。"
+      }
+    }
   },
   "transactions": {
     "title": "交易",

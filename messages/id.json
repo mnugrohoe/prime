@@ -526,7 +526,34 @@
     "color": "Warna sendiri",
     "colorHint": "Opsional. Prime menyesuaikannya untuk mode terang dan gelap agar teks tetap terbaca.",
     "colorAuto": "Pakai warna brand",
-    "preview": "Pratinjau kartu"
+    "preview": "Pratinjau kartu",
+    "reconcile": {
+      "button": "Rekonsiliasi",
+      "title": "Rekonsiliasi {name}",
+      "description": "Bandingkan akun ini dengan saldo sebenarnya, misalnya rekening koran. Perbaiki atau tambah transaksi di rentang ini, lalu isi saldo sebenarnya pada hari terakhir.",
+      "from": "Dari",
+      "to": "Sampai",
+      "show": "Tampilkan rentang",
+      "rangeError": "Tanggal Dari harus sama atau sebelum tanggal Sampai.",
+      "summary": "Angka di Prime",
+      "before": "Saldo sebelum {date}",
+      "moneyIn": "Uang masuk",
+      "moneyOut": "Uang keluar",
+      "after": "Saldo pada {date}",
+      "entries": "{count} transaksi di rentang ini",
+      "real": "Saldo sebenarnya pada {date}",
+      "realHint": "Saldo yang ditunjukkan bank atau dompet di akhir hari itu. Pakai tanda minus untuk kartu yang masih berutang.",
+      "difference": "Selisih",
+      "matches": "Prime sudah sama dengan saldo sebenarnya.",
+      "addIn": "Tambah Adjustment In sebesar {amount}",
+      "addOut": "Tambah Adjustment Out sebesar {amount}",
+      "added": "Penyesuaian ditambahkan. Prime kini sama dengan saldo sebenarnya.",
+      "listTitle": "Transaksi di rentang ini",
+      "errors": {
+        "equal": "Saldo sudah sama. Tidak ada yang perlu ditambah.",
+        "category": "Kategori {name} tidak ada. Tambahkan di Pengaturan, Kategori."
+      }
+    }
   },
   "transactions": {
     "title": "Transaksi",

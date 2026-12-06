@@ -9,7 +9,7 @@ import { AccountDetailPhone, AccountsPhone } from "./accounts.phone";
 
 // Accounts (R1.4, docs/02-DESIGN.md §3.8): every account with its balance summed from its rows, and
 // one account's page with its transactions. One data loader, one layout per device (DESIGN.md §5).
-// Reconcile arrives with R1.8.
+// Reconcile (R1.8) is in reconcile-screen.tsx.
 
 export async function generateMetadata(): Promise<Metadata> {
   const { accounts } = await getMessages();

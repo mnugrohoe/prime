@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { PencilIcon, PlusIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { PencilIcon, PlusIcon, ScaleIcon } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { NumberFormat } from "@/lib/money";
 import { AccountSheet, type AccountsText } from "./account-form";
 import type { Account } from "./account.rules";
@@ -42,5 +43,15 @@ export function EditAccountButton({
       </Button>
       <AccountSheet open={open} onOpenChange={setOpen} account={account} hasRows={hasRows} today={today} format={format} text={text} />
     </>
+  );
+}
+
+/** Opens reconcile (R1.8) for one account. */
+export function ReconcileButton({ href, label }: { href: string; label: string }) {
+  return (
+    // a link, not a button: it opens a page
+    <Link href={href} className={buttonVariants({ variant: "outline" })}>
+      <ScaleIcon /> {label}
+    </Link>
   );
 }

@@ -351,7 +351,7 @@ export function useTransactionList({
 
   function clearFilters() {
     setSearch("");
-    setFilter({ ...emptyFilter(filter.month), accountAppId: lockedAccountAppId ?? null });
+    setFilter({ ...emptyFilter(filter.month), from: filter.from, to: filter.to, accountAppId: lockedAccountAppId ?? null });
   }
 
   return {

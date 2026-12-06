@@ -518,7 +518,34 @@
     "color": "独自の色",
     "colorHint": "任意。文字が読みやすいように、Prime がライトとダークモードに合わせて調整します。",
     "colorAuto": "ブランドの色を使う",
-    "preview": "カードのプレビュー"
+    "preview": "カードのプレビュー",
+    "reconcile": {
+      "button": "残高を照合",
+      "title": "{name} の残高照合",
+      "description": "この口座を銀行の明細などの実際の残高と比べます。期間内の取引を直すか追加してから、最終日の実際の残高を入力してください。",
+      "from": "開始",
+      "to": "終了",
+      "show": "期間を表示",
+      "rangeError": "開始日は終了日と同じか、それより前にしてください。",
+      "summary": "Prime の数字",
+      "before": "{date} より前の残高",
+      "moneyIn": "入金",
+      "moneyOut": "出金",
+      "after": "{date} の残高",
+      "entries": "この期間の取引 {count} 件",
+      "real": "{date} の実際の残高",
+      "realHint": "その日の終わりに銀行や財布が示す金額です。支払いが残るカードはマイナスで入力してください。",
+      "difference": "差額",
+      "matches": "Prime は実際の残高と一致しています。",
+      "addIn": "{amount} の Adjustment In を追加",
+      "addOut": "{amount} の Adjustment Out を追加",
+      "added": "調整を追加しました。Prime は実際の残高と一致しています。",
+      "listTitle": "この期間の取引",
+      "errors": {
+        "equal": "残高はすでに一致しています。追加するものはありません。",
+        "category": "カテゴリ {name} がありません。設定のカテゴリで追加してください。"
+      }
+    }
   },
   "transactions": {
     "title": "取引",
