@@ -245,17 +245,30 @@ export interface Ledger {
   analytics: Record<string, Record<string, number>>;
   /** Income and expense in the account currency, by month ("2026-12") and account. Transfers are left out. */
   months: Record<string, Record<string, { income: number; expense: number }>>;
+  /**
+   * Every row by month ("2026-12") and account, in the account currency: what came in and went out
+   * (transfers included, both positive) and the signed sum of the rows that count towards wealth.
+   */
+  flows: Record<string, Record<string, MonthFlow>>;
+}
+
+export interface MonthFlow {
+  in: number;
+  out: number;
+  wealth: number;
 }
 
 /**
  * Sums the rows by the sign of their category's type (docs/04-DATABASE.md §5). A row whose category
- * is unknown is counted with the expense sign, as the sheet formula does, so balances match the sheet.
+ * is unknown is counted with the expense sign, as the sheet formula does, so balances match the sheet,
+ * and it counts towards wealth, as it counts in the balance.
  */
 export function summarize(
   rows: Pick<TransactionRead, "date" | "account_app_id" | "category_app_id" | "amount" | "analytics_account_app_id">[],
   typeOf: (categoryAppId: string) => TransactionType | undefined,
+  inWealth: (categoryAppId: string) => boolean | undefined = () => true,
 ): Ledger {
-  const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {}, months: {} };
+  const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {}, months: {}, flows: {} };
   for (const row of rows) {
     const type = typeOf(row.category_app_id);
     const signed = (type ? signOf(type) : -1) * row.amount;
@@ -267,9 +280,14 @@ export function summarize(
       const byAccount = (ledger.analytics[row.analytics_account_app_id] ??= {});
       byAccount[row.account_app_id] = (byAccount[row.account_app_id] ?? 0) + signed;
     }
+    // calendar dates are stored at UTC midnight, as lib/dates.ts monthRange reads them
+    const monthKey = row.date.toISOString().slice(0, 7);
+    const flow = ((ledger.flows[monthKey] ??= {})[row.account_app_id] ??= { in: 0, out: 0, wealth: 0 });
+    if (signed >= 0) flow.in += signed;
+    else flow.out -= signed;
+    if (inWealth(row.category_app_id) ?? true) flow.wealth += signed;
     if (type === "INCOME" || type === "EXPENSE") {
-      // calendar dates are stored at UTC midnight, as lib/dates.ts monthRange reads them
-      const month = (ledger.months[row.date.toISOString().slice(0, 7)] ??= {});
+      const month = (ledger.months[monthKey] ??= {});
       const sums = (month[row.account_app_id] ??= { income: 0, expense: 0 });
       if (type === "INCOME") sums.income += row.amount;
       else sums.expense += row.amount;

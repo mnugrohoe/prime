@@ -87,7 +87,7 @@ export const allTransactionRows = cache(async (): Promise<TransactionRead[]> => 
   return (await model.findMany()) as TransactionRead[];
 });
 
-/** Balances per account, use counts per category, analytics sums and month totals, from all rows. Cached. */
+/** Balances per account, use counts per category, analytics sums, month totals and flows, from all rows. Cached. */
 // an arrow: the cached function below is only defined once the module has run
 export const getLedger = cache(() => readLedger());
 
@@ -96,7 +96,11 @@ async function readLedger(): Promise<Ledger> {
   sheetsCacheEntry();
   return loggedRead("transactions.ledger", async () => {
     const [rows, categories] = await Promise.all([allTransactionRows(), listCategories()]);
-    const types = new Map(categories.map((c) => [c.appId, c.type]));
-    return summarize(rows, (id) => types.get(id));
+    const byId = new Map(categories.map((c) => [c.appId, c]));
+    return summarize(
+      rows,
+      (id) => byId.get(id)?.type,
+      (id) => byId.get(id)?.inWealth,
+    );
   });
 }

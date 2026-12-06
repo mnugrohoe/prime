@@ -16,7 +16,7 @@ export {
   listTransactions,
   type TransactionPage,
 } from "./transaction.queries";
-export { type Ledger, type Transaction } from "./transaction.rules";
+export { type Ledger, type MonthFlow, type Transaction } from "./transaction.rules";
 export {
   splitInputSchema,
   transactionFilterSchema,

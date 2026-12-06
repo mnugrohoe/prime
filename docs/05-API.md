@@ -97,7 +97,7 @@ Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_t
 | `/api/push/subscribe` | POST, DELETE | Save or remove a push subscription | session |
 | `/api/export/data` | GET | Download non-secret Supabase data (Q51 d) | Admin |
 | `/api/reports/pdf` | GET | Server-generated PDF (R4) | session |
-| `/api/cron/midnight` | GET | Mirror, exchange rates, reminder rows | cron secret |
+| `/api/cron/midnight` | GET | Mirror, exchange rates, reminder rows, balance and wealth by day | cron secret |
 | `/api/cron/lunch` | GET | Send the daily digest | cron secret |
 
 Password reset and unlock pages are normal pages that call the actions above.
@@ -108,5 +108,5 @@ Password reset and unlock pages are normal pages that call the actions above.
 - Both endpoints require the header `Authorization: Bearer <CRON_SECRET>`. Vercel sends it when the `CRON_SECRET` environment variable exists (verify in the Vercel docs at setup).
 - They are safe to run twice. Reminder rows are unique per source and due date.
 - Each run writes a row to `job_runs` (start, end, status, details). Settings shows the last run.
-- Midnight job order: assign missing `app_id` values (UUID v7), update exchange rates, create reminder rows, mirror to Supabase, then copy the lists into the older year spreadsheets (`lib/sheet-lists.ts`, Q101). A failed step is recorded and does not stop the later steps.
+- Midnight job order: assign missing `app_id` values (UUID v7), update exchange rates, create reminder rows, mirror to Supabase, then copy the lists into the older year spreadsheets (`lib/sheet-lists.ts`, Q101), then expire the spreadsheet cache and rebuild balance and wealth by day (`account_day`, `wealth_day`, `features/accounts/account-history.job.ts`) from every row at the new rates, in one transaction (`history_replace`). A failed step is recorded and does not stop the later steps.
 - Lunch job: build one digest per user who has push or email on, send, and write `notification_log`.

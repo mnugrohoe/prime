@@ -6,4 +6,5 @@ export { cardLines } from "./account-card-lines";
 export { accountInputSchema, type AccountInput } from "./account.schema";
 export { AccountDetailScreen, AccountsScreen, generateDetailMetadata, generateMetadata } from "./accounts-screen";
 export { addAdjustment } from "./reconcile.actions";
+export { rebuildHistory } from "./account-history.job";
 export { generateReconcileMetadata, ReconcileScreen } from "./reconcile-screen";
