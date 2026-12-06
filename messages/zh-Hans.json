@@ -436,7 +436,16 @@
       "nextMonth": "下个月"
     },
     "lowerField": "减小{field}",
-    "raiseField": "增大{field}"
+    "raiseField": "增大{field}",
+    "colorPicker": {
+      "dialog": "选择颜色",
+      "area": "饱和度和亮度",
+      "saturation": "饱和度",
+      "brightness": "亮度",
+      "hue": "色相",
+      "hex": "十六进制",
+      "swatches": "推荐颜色"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "支出",
@@ -641,6 +650,18 @@
       "rangeName": "{short}（{long}）",
       "custom": "自定义",
       "customEmpty": "此范围内的天数太少，无法画线。"
+    },
+    "colorSwatches": {
+      "blue": "蓝色",
+      "navy": "藏青",
+      "teal": "青色",
+      "green": "绿色",
+      "purple": "紫色",
+      "red": "红色",
+      "brown": "棕色",
+      "orange": "橙色",
+      "yellow": "黄色",
+      "slate": "石板灰"
     }
   },
   "transactions": {

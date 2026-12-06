@@ -84,6 +84,7 @@ import { PasswordInput } from "@/components/password-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { DateRangeField } from "@/components/date-range-field";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
+import { ColorPicker } from "@/components/reui/color-picker";
 import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@/components/reui/number-field";
 import type { DayRange } from "@/components/date-range.rules";
 import { intlLocales } from "@/lib/i18n/config";
@@ -644,6 +645,7 @@ function Menus({ text }: { text: ShowcaseText }) {
 
 function Inputs({ text }: { text: ShowcaseText }) {
   const d = text.t.demo;
+  const [color, setColor] = useState("");
   const [range, setRange] = useState<DayRange | null>({ from: "2026-11-01", to: "2026-11-30" });
   return (
     <Specimen name={d.specimens.inputInField} file="components/form-field.tsx" className="grid items-start gap-4 sm:grid-cols-3">
@@ -674,6 +676,23 @@ function Inputs({ text }: { text: ShowcaseText }) {
             <NumberFieldIncrement aria-label={text.common.raiseField.replace("{field}", d.numberField)} />
           </NumberFieldGroup>
         </NumberField>
+      </Field>
+      {/* components/reui/color-picker.tsx: square, hue, hex and suggestions (an account's card color) */}
+      <Field id="ds-color" label={d.colorField}>
+        <ColorPicker
+          id="ds-color"
+          value={color}
+          fallback="#0060AF"
+          onChange={setColor}
+          swatches={[
+            { value: "#0060AF", label: "Blue" },
+            { value: "#0B6B6E", label: "Teal" },
+            { value: "#B5121B", label: "Red" },
+            { value: "#FDB813", label: "Yellow" },
+          ]}
+          text={text.common.colorPicker}
+          className="w-36"
+        />
       </Field>
       <Field id="ds-err" label={d.username} error={d.usernameTaken}>
         <Input id="ds-err" defaultValue="admin" {...describedBy("ds-err", d.usernameTaken)} />

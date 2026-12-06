@@ -436,7 +436,16 @@
       "nextMonth": "次の月"
     },
     "lowerField": "{field}を下げる",
-    "raiseField": "{field}を上げる"
+    "raiseField": "{field}を上げる",
+    "colorPicker": {
+      "dialog": "色を選ぶ",
+      "area": "彩度と明るさ",
+      "saturation": "彩度",
+      "brightness": "明るさ",
+      "hue": "色相",
+      "hex": "16進",
+      "swatches": "おすすめの色"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "支出",
@@ -641,6 +650,18 @@
       "rangeName": "{short}、{long}",
       "custom": "期間指定",
       "customEmpty": "この期間は日数が少なく、線を描けません。"
+    },
+    "colorSwatches": {
+      "blue": "青",
+      "navy": "紺",
+      "teal": "青緑",
+      "green": "緑",
+      "purple": "紫",
+      "red": "赤",
+      "brown": "茶",
+      "orange": "オレンジ",
+      "yellow": "黄",
+      "slate": "スレート"
     }
   },
   "transactions": {

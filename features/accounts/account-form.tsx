@@ -9,6 +9,7 @@ import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@
 import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
 import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@/components/reui/number-field";
+import { ColorPicker } from "@/components/reui/color-picker";
 import { ChoiceSelect } from "@/components/choice-select";
 import { accountBrandIds, accountBrands, cardLook, formatLogo, parseLogo } from "@/lib/account-brands";
 import { AccountCard } from "@/components/account-card";
@@ -69,6 +70,20 @@ export function AccountSheet({
     </Sheet>
   );
 }
+
+/** The picker's suggestions: ten card colors, most from the bank and wallet brands in lib/account-brands.ts. */
+const cardSwatches = {
+  blue: "#0060AF",
+  navy: "#003D79",
+  teal: "#0B6B6E",
+  green: "#00744C",
+  purple: "#4C3494",
+  red: "#B5121B",
+  brown: "#9E4A07",
+  orange: "#E8590C",
+  yellow: "#FDB813",
+  slate: "#475569",
+} as const;
 
 /** The brand list's last item: opens the search for any other bank or wallet. */
 const OTHER_BRAND = "__other";
@@ -303,14 +318,16 @@ function AccountForm({
 
         <Field id="acc-color" label={t.color} hint={t.colorHint}>
           <div className="flex flex-wrap items-center gap-2">
-            {/* the native picker; the card never shows this color raw, it is tuned per theme */}
-            <input
+            {/* the card never shows this color raw: it is tuned per theme (lib/card-color.ts) */}
+            <ColorPicker
               id="acc-color"
-              type="color"
-              value={color || cardLook({ name, type, logo: formatLogo(brand, null) }).source}
-              onChange={(e) => setColor(e.target.value)}
-              aria-describedby="acc-color-hint"
-              className="h-11 w-16 cursor-pointer rounded-lg border bg-background p-1 md:h-9"
+              value={color}
+              fallback={cardLook({ name, type, logo: formatLogo(brand, null) }).source}
+              onChange={setColor}
+              swatches={Object.entries(cardSwatches).map(([key, value]) => ({ value, label: t.colorSwatches[key as keyof typeof cardSwatches] }))}
+              text={common.colorPicker}
+              describedBy="acc-color-hint"
+              className="w-36"
             />
             <Button type="button" variant="outline" disabled={!color} onClick={() => setColor("")}>
               {t.colorAuto}

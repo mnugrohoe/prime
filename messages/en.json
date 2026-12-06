@@ -449,7 +449,16 @@
       "nextMonth": "Next month"
     },
     "lowerField": "Lower {field}",
-    "raiseField": "Raise {field}"
+    "raiseField": "Raise {field}",
+    "colorPicker": {
+      "dialog": "Pick a color",
+      "area": "Saturation and brightness",
+      "saturation": "Saturation",
+      "brightness": "Brightness",
+      "hue": "Hue",
+      "hex": "Hex",
+      "swatches": "Suggested colors"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "Expense",
@@ -654,6 +663,18 @@
       "rangeName": "{short}, {long}",
       "custom": "Custom",
       "customEmpty": "This range has too few days to draw a line."
+    },
+    "colorSwatches": {
+      "blue": "Blue",
+      "navy": "Navy",
+      "teal": "Teal",
+      "green": "Green",
+      "purple": "Purple",
+      "red": "Red",
+      "brown": "Brown",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "slate": "Slate"
     }
   },
   "transactions": {
@@ -1127,7 +1148,8 @@
       "tabBarSample": "Tab bar sample",
       "topBarSample": "Sample top bar",
       "dateRange": "Date range",
-      "numberField": "Number field"
+      "numberField": "Number field",
+      "colorField": "Color field"
     }
   },
   "progress": {

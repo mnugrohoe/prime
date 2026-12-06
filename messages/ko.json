@@ -436,7 +436,16 @@
       "nextMonth": "다음 달"
     },
     "lowerField": "{field} 낮추기",
-    "raiseField": "{field} 높이기"
+    "raiseField": "{field} 높이기",
+    "colorPicker": {
+      "dialog": "색상 선택",
+      "area": "채도와 밝기",
+      "saturation": "채도",
+      "brightness": "밝기",
+      "hue": "색조",
+      "hex": "16진수",
+      "swatches": "추천 색상"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "지출",
@@ -641,6 +650,18 @@
       "rangeName": "{short}, {long}",
       "custom": "직접 선택",
       "customEmpty": "이 기간은 날짜가 너무 적어 선을 그릴 수 없습니다."
+    },
+    "colorSwatches": {
+      "blue": "파랑",
+      "navy": "남색",
+      "teal": "청록",
+      "green": "초록",
+      "purple": "보라",
+      "red": "빨강",
+      "brown": "갈색",
+      "orange": "주황",
+      "yellow": "노랑",
+      "slate": "슬레이트"
     }
   },
   "transactions": {

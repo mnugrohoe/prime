@@ -444,7 +444,16 @@
       "nextMonth": "Bulan berikutnya"
     },
     "lowerField": "Turunkan {field}",
-    "raiseField": "Naikkan {field}"
+    "raiseField": "Naikkan {field}",
+    "colorPicker": {
+      "dialog": "Pilih warna",
+      "area": "Saturasi dan kecerahan",
+      "saturation": "Saturasi",
+      "brightness": "Kecerahan",
+      "hue": "Rona",
+      "hex": "Hex",
+      "swatches": "Warna saran"
+    }
   },
   "transactionTypes": {
     "EXPENSE": "Pengeluaran",
@@ -649,6 +658,18 @@
       "rangeName": "{short}, {long}",
       "custom": "Pilih sendiri",
       "customEmpty": "Rentang ini terlalu sedikit harinya untuk digambar."
+    },
+    "colorSwatches": {
+      "blue": "Biru",
+      "navy": "Biru tua",
+      "teal": "Hijau kebiruan",
+      "green": "Hijau",
+      "purple": "Ungu",
+      "red": "Merah",
+      "brown": "Cokelat",
+      "orange": "Oranye",
+      "yellow": "Kuning",
+      "slate": "Abu-abu kebiruan"
     }
   },
   "transactions": {
