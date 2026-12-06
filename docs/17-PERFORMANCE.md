@@ -14,7 +14,7 @@ Mobile, at the 75th percentile (web.dev/articles/vitals):
 
 ## 2. Rules for every change
 
-1. **Measure first, then change, then measure again.** Report the numbers before and after. A change that does not move a number is not kept for speed's sake.
+1. **Measure at release time.** `pnpm perf` runs when the owner asks for a push to `master` (owner, 2026-12-06), on the pages the release changes, and the numbers go with the push. A change made for speed alone is still measured before and after, and is not kept if no number moves.
 2. **No new service** (Redis, queues, load balancers) unless a measurement shows the need. The shared cache is `use cache: remote` (Q100).
 3. **The first screen comes from the server.** A list that windows its rows gives the server a first screen to draw (`initialRect` in `use-virtual-rows.ts`); data a page shows is prefetched and hydrated (docs/06-AGENTS.md §2).
 4. **A plain save shows at once.** A new or edited plain entry goes into the list before the server answers (`saveInBackground` in `use-transaction-list.ts`), dimmed and `aria-busy` until it is saved. If the save fails, the list goes back and the form opens again with what was typed. Transfers and splits still wait for the server: their rows are worked out there.
