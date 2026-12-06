@@ -381,7 +381,8 @@ export function TransactionListDesktop({
         lookups={lookups}
         lockedAccountAppId={lockedAccountAppId}
         text={text}
-        className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
+        // as many 160 px columns as the list's own width holds, so a list in a narrower column (Reconcile) does not cut its fields
+        className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2"
       />
 
       {someSelected && (

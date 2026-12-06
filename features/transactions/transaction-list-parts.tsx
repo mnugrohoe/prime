@@ -49,6 +49,8 @@ export function TransactionFilters({
   const activeAccounts = lookups.accounts.filter((a) => a.active || a.appId === filter.accountAppId);
   return (
     <div className={className}>
+      {/* a list with a fixed range (Reconcile) has its dates set by the page */}
+      {!filter.from && !filter.to && (
       <DateRangeField
         id="filter-period"
         aria-label={t.filters.period}
@@ -61,6 +63,7 @@ export function TransactionFilters({
         maxYear={Number(lookups.today.slice(0, 4))}
         clearLabel={t.filters.allTime}
       />
+      )}
       {!lockedAccountAppId && (
         <ChoiceSelect<string | null>
           id="filter-account"

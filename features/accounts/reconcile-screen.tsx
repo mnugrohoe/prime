@@ -8,7 +8,6 @@ import { getDevice } from "@/lib/device";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/dictionaries";
 import { formatMoney } from "@/lib/money";
-import { cn } from "cn";
 import { requireSession } from "@/features/auth";
 import { TransactionsBoard } from "@/features/transactions";
 import { getAccountWithBalance } from "./account.queries";
@@ -56,73 +55,118 @@ export async function ReconcileScreen({ params, searchParams }: { params: Params
     { label: t.moneyOut, value: money(sums.moneyOut) },
   ];
 
-  return (
-    <div data-ux={device} className={cn("flex flex-col", phone ? "gap-5 p-4" : "gap-6 px-6 pt-4 pb-8")}>
-      <TopBarTitle title={t.title.replace("{name}", account.name)} />
-      <Link
-        href={accountPath}
-        className="-ml-2 flex min-h-11 items-center gap-1.5 self-start rounded-md px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <ArrowLeftIcon className="size-4" /> {account.name}
-      </Link>
-      <header className="flex max-w-2xl flex-col gap-2">
-        <h1 className="font-heading text-xl font-semibold">{t.title.replace("{name}", account.name)}</h1>
-        <p className="text-sm text-muted-foreground">{t.description}</p>
-      </header>
-      <ReconcileRange
-        key={`${from}_${to}`}
-        from={from}
-        to={to}
-        path={`${accountPath}/reconcile`}
-        locale={intlLocales[locale]}
-        maxYear={Number(today.slice(0, 4))}
-        t={t}
-        common={messages.common}
-      />
-      <div className="grid max-w-4xl gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.summary}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <dl className="flex flex-col gap-2 text-sm">
-              {lines.map((line) => (
-                <div key={line.label} className="flex items-baseline justify-between gap-4">
-                  <dt className="text-muted-foreground">{line.label}</dt>
-                  <dd className="tabular-nums">{line.value}</dd>
-                </div>
-              ))}
-              <div className="flex items-baseline justify-between gap-4 border-t pt-2">
-                <dt className="font-medium">{t.after.replace("{date}", formatDate(toDay))}</dt>
-                <dd className="font-heading text-lg font-semibold tabular-nums">{money(sums.after)}</dd>
-              </div>
-            </dl>
-            <p className="mt-3 text-xs text-muted-foreground">{t.entries.replace("{count}", String(sums.count))}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent>
-            {/* keyed by the range and Prime's balance: a new range or a saved adjustment starts it empty */}
-            <ReconcilePanel
-              key={`${to}_${sums.after}`}
-              accountAppId={account.appId}
-              currency={account.currency}
-              to={toIsoDay(toDay)}
-              toLabel={formatDate(toDay)}
-              after={sums.after}
-              format={format}
-              t={t}
-              common={messages.common}
-              errors={messages.errors}
-            />
-          </CardContent>
-        </Card>
+  const back = (
+    <Link
+      href={accountPath}
+      className="-ml-2 flex min-h-11 items-center gap-1.5 self-start rounded-md px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:min-h-9"
+    >
+      <ArrowLeftIcon className="size-4" /> {account.name}
+    </Link>
+  );
+  const header = (
+    <header className="flex max-w-2xl flex-col gap-2">
+      <h1 className="font-heading text-xl font-semibold">{t.title.replace("{name}", account.name)}</h1>
+      <p className="text-sm text-muted-foreground">{t.description}</p>
+    </header>
+  );
+  const range = (
+    <ReconcileRange
+      key={`${from}_${to}`}
+      from={from}
+      to={to}
+      path={`${accountPath}/reconcile`}
+      locale={intlLocales[locale]}
+      maxYear={Number(today.slice(0, 4))}
+      t={t}
+      common={messages.common}
+    />
+  );
+  const summary = (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t.summary}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <dl className="flex flex-col gap-2 text-sm">
+          {lines.map((line) => (
+            <div key={line.label} className="flex items-baseline justify-between gap-4">
+              <dt className="text-muted-foreground">{line.label}</dt>
+              <dd className="tabular-nums">{line.value}</dd>
+            </div>
+          ))}
+          <div className="flex items-baseline justify-between gap-4 border-t pt-2">
+            <dt className="font-medium">{t.after.replace("{date}", formatDate(toDay))}</dt>
+            <dd className="font-heading text-lg font-semibold tabular-nums">{money(sums.after)}</dd>
+          </div>
+        </dl>
+        <p className="mt-3 text-xs text-muted-foreground">{t.entries.replace("{count}", String(sums.count))}</p>
+      </CardContent>
+    </Card>
+  );
+  const helper = (
+    <Card>
+      <CardContent>
+        {/* keyed by the range and Prime's balance: a new range or a saved adjustment starts it empty */}
+        <ReconcilePanel
+          key={`${to}_${sums.after}`}
+          accountAppId={account.appId}
+          currency={account.currency}
+          to={toIsoDay(toDay)}
+          toLabel={formatDate(toDay)}
+          after={sums.after}
+          format={format}
+          t={t}
+          common={messages.common}
+          errors={messages.errors}
+        />
+      </CardContent>
+    </Card>
+  );
+  const entriesTitle = (
+    <h2 id="reconcile-entries" className="shrink-0 font-heading text-base font-semibold">
+      {t.listTitle}
+    </h2>
+  );
+
+  if (phone) {
+    return (
+      <div data-ux="phone" className="flex flex-col gap-5 p-4">
+        <TopBarTitle title={t.title.replace("{name}", account.name)} />
+        {back}
+        {header}
+        {range}
+        {summary}
+        {helper}
+        <section aria-labelledby="reconcile-entries" className="flex flex-col gap-3">
+          {entriesTitle}
+          <TransactionsBoard filter={{ from, to, accountAppId: account.appId }} lockedAccountAppId={account.appId} />
+        </section>
       </div>
-      <section aria-labelledby="reconcile-entries" className="flex flex-col gap-3">
-        <h2 id="reconcile-entries" className="font-heading text-base font-semibold">
-          {t.listTitle}
-        </h2>
-        <TransactionsBoard filter={{ from, to, accountAppId: account.appId }} lockedAccountAppId={account.appId} />
+    );
+  }
+
+  // Desktop (owner 2026-12-06): reconcile entries | reconcile helper. From lg the page is the window under the
+  // top bar: the title and dates top left, the entries under them take the rest of the height and are the
+  // only part that scrolls, and the helper (Prime's numbers, the real balance, the Adjustment button) runs
+  // down the right, in view while the rows are fixed. Narrower, one column: title, helper, entries.
+  return (
+    <div
+      data-ux="desktop"
+      className="grid gap-4 px-6 pt-4 pb-6 lg:h-[calc(100svh-var(--top-bar))] lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-6"
+    >
+      <TopBarTitle title={t.title.replace("{name}", account.name)} />
+      <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
+        {back}
+        {header}
+        {range}
+      </div>
+      <aside aria-label={t.summary} className="flex flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto">
+        {summary}
+        {helper}
+      </aside>
+      <section aria-labelledby="reconcile-entries" className="flex flex-col gap-3 lg:col-start-1 lg:row-start-2 lg:min-h-0">
+        {entriesTitle}
+        <TransactionsBoard filter={{ from, to, accountAppId: account.appId }} lockedAccountAppId={account.appId} fill />
       </section>
     </div>
   );
