@@ -445,6 +445,10 @@
       "hue": "色相",
       "hex": "16進",
       "swatches": "おすすめの色"
+    },
+    "listSearch": {
+      "placeholder": "検索",
+      "empty": "一致するものはありません。"
     }
   },
   "transactionTypes": {

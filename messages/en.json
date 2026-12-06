@@ -458,6 +458,10 @@
       "hue": "Hue",
       "hex": "Hex",
       "swatches": "Suggested colors"
+    },
+    "listSearch": {
+      "placeholder": "Search",
+      "empty": "Nothing matches."
     }
   },
   "transactionTypes": {

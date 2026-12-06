@@ -445,6 +445,10 @@
       "hue": "色相",
       "hex": "十六进制",
       "swatches": "推荐颜色"
+    },
+    "listSearch": {
+      "placeholder": "搜索",
+      "empty": "没有匹配的项。"
     }
   },
   "transactionTypes": {

@@ -220,6 +220,7 @@ export function TransferFields({
               <div className="flex items-start gap-2">
                 <ChoiceSelect<string | null>
                   id={accountId}
+                  search={common.listSearch}
                   aria-label={`${lineName}: ${t.account}`}
                   aria-invalid={accountProblem ? true : undefined}
                   aria-describedby={accountProblem ? errorId : undefined}
@@ -327,6 +328,7 @@ export function TransferFields({
               <div className="grid grid-cols-2 gap-2">
                 <ChoiceSelect<string | null>
                   id={`tx-fee-${fee.key}-category`}
+                  search={common.listSearch}
                   aria-label={`${name}: ${t.category}`}
                   {...invalid(categoryProblem)}
                   value={fee.categoryAppId}
@@ -336,6 +338,7 @@ export function TransferFields({
                 />
                 <ChoiceSelect<string | null>
                   id={`tx-fee-${fee.key}-account`}
+                  search={common.listSearch}
                   aria-label={`${name}: ${t.feeAccount}`}
                   {...invalid(accountProblem)}
                   value={fee.accountAppId}

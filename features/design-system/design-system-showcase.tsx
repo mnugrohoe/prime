@@ -720,6 +720,7 @@ function Selects({ text }: { text: ShowcaseText }) {
   const d = text.t.demo;
   const [account, setAccount] = useState<string | null>("mandiri");
   const [person, setPerson] = useState<string | null>(null);
+  const [category, setCategory] = useState<string | null>(null);
   return (
     <Specimen name="ChoiceSelect" file="components/choice-select.tsx" className="grid items-start gap-4 sm:grid-cols-3">
       <Field id="ds-account" label={text.tx.account}>
@@ -742,6 +743,19 @@ function Selects({ text }: { text: ShowcaseText }) {
           choices={[
             { value: null, label: text.tx.filters.anyPerson },
             ...(["Suami", "Istri", "Bersama", "Kids"] as const).map((p) => ({ value: p, label: text.people[p] })),
+          ]}
+        />
+      </Field>
+      {/* ten choices or more, with search text: a search box on top (components/ui/combobox.tsx) */}
+      <Field id="ds-category" label={text.tx.category}>
+        <ChoiceSelect
+          id="ds-category"
+          value={category}
+          onValueChange={setCategory}
+          search={text.common.listSearch}
+          choices={[
+            { value: null, label: text.tx.filters.anyCategory },
+            ...["Belanja", "Makan", "Bensin", "Listrik", "Air", "Internet", "Pulsa", "Parkir", "Sekolah", "Obat", "Gaji"].map((n) => ({ value: n, label: n })),
           ]}
         />
       </Field>

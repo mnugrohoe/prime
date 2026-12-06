@@ -69,6 +69,7 @@ export function TransactionFilters({
       {!lockedAccountAppId && (
         <ChoiceSelect<string | null>
           id="filter-account"
+          search={common.listSearch}
           aria-label={t.filters.account}
           value={filter.accountAppId}
           onValueChange={(accountAppId) => setFilter((f) => ({ ...f, accountAppId }))}
@@ -80,6 +81,7 @@ export function TransactionFilters({
       )}
       <ChoiceSelect<string | null>
         id="filter-category"
+        search={common.listSearch}
         aria-label={t.filters.category}
         value={filter.categoryAppId}
         onValueChange={(categoryAppId) => setFilter((f) => ({ ...f, categoryAppId }))}

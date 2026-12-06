@@ -445,6 +445,10 @@
       "hue": "色相",
       "hex": "十六進位",
       "swatches": "推薦顏色"
+    },
+    "listSearch": {
+      "placeholder": "搜尋",
+      "empty": "沒有相符的項目。"
     }
   },
   "transactionTypes": {

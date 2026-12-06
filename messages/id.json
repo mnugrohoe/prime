@@ -453,6 +453,10 @@
       "hue": "Rona",
       "hex": "Hex",
       "swatches": "Warna saran"
+    },
+    "listSearch": {
+      "placeholder": "Cari",
+      "empty": "Tidak ada yang cocok."
     }
   },
   "transactionTypes": {

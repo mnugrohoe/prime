@@ -496,6 +496,7 @@ function TransactionForm({
   const categorySelect = (id: string, value: string | null, onChange: (v: string | null) => void, error?: string) => (
     <ChoiceSelect<string | null>
       id={id}
+      search={common.listSearch}
       value={value}
       onValueChange={onChange}
       disabled={linked}
@@ -627,6 +628,7 @@ function TransactionForm({
                     )}
                     <ChoiceSelect<string | null>
                       id={`line-${line.key}-account`}
+                      search={common.listSearch}
                       aria-label={t.account}
                       value={line.accountAppId}
                       onValueChange={(v) => updateLine(line.key, { accountAppId: v })}
@@ -697,6 +699,7 @@ function TransactionForm({
             <Field id="tx-account" label={t.account} error={errorFor("accountAppId")}>
               <ChoiceSelect<string | null>
                 id="tx-account"
+                search={common.listSearch}
                 value={accountAppId}
                 onValueChange={setAccountAppId}
                 disabled={linked}
@@ -750,6 +753,7 @@ function TransactionForm({
           <Field id="tx-analytics" label={t.analytics} error={errorFor("analyticsAccountAppId")}>
             <ChoiceSelect<string | null>
               id="tx-analytics"
+              search={common.listSearch}
               value={analyticsAppId}
               onValueChange={setAnalyticsAppId}
               disabled={linked}
