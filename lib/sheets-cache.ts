@@ -3,13 +3,15 @@ import { cacheLife, cacheTag, revalidatePath, updateTag } from "next/cache";
 import { after } from "next/server";
 import { recordLog } from "./app-log";
 import { copyListsToYearFiles } from "./sheet-lists";
+import { dataMaster } from "./data-store";
 
 // The server cache of the spreadsheet reads (owner 2026-12-06, docs/03-ARCHITECTURE.md "Cache").
 // Each read that pages show is a `'use cache: remote'` function: on Vercel its result is shared by every
 // server instance, so a page view rarely reaches Google Sheets (about 60 reads a minute for the whole
-// household). Every write to the spreadsheets is a server action that calls `sheetsChanged()`, which
-// expires the tag everywhere at once, so a save always shows on the next view. A hand edit in the sheet
-// shows within a minute (`cacheLife` profile "sheets" in next.config.ts).
+// household). Every write is a server action that calls `sheetsChanged()`, which expires the tag
+// everywhere at once, so a save always shows on the next view. Since Supabase first (lib/data-store.ts)
+// the reads come from Supabase, and a hand edit in a spreadsheet arrives with the nightly sync or
+// Settings → Spreadsheets → Sync now; before the switch it shows within a minute (`cacheLife` "sheets").
 // Never cached: the raw rows (they grow with the years) and the reads a write checks before writing.
 
 export const SHEETS_TAG = "sheets";
@@ -34,6 +36,8 @@ export function sheetsChanged(): void {
 export function listsChanged(): void {
   after(async () => {
     try {
+      // Supabase first: the copy follows the push of the lists (lib/sheet-sync.ts), not this save
+      if ((await dataMaster()) === "supabase") return;
       const result = await copyListsToYearFiles();
       for (const f of result.failed) await recordLog("sheets.lists", `${f.table} → ${f.spreadsheetId}: ${f.reason}`);
     } catch (error) {

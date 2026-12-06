@@ -20,6 +20,9 @@ import { sheetsChanged } from "@/lib/sheets-cache";
 import { createSession, readSessionCookie } from "@/lib/session";
 import { requireAdmin, requireDeveloper, requireSession } from "@/features/auth";
 import { historyChanged } from "@/features/accounts";
+import { forgetSheetCopies, runSync } from "@/features/sync";
+import { dataMaster } from "@/lib/data-store";
+import { after } from "next/server";
 import { clearLogs } from "@/lib/app-log";
 import { deliverEmail } from "@/lib/email";
 import { messagesFor } from "@/lib/i18n/dictionaries";
@@ -214,6 +217,18 @@ export async function saveSheets(_prev: SettingsState, formData: FormData): Prom
     return storageFailed("settings.saveSheets", error);
   }
   clearSheetsSettingCache();
+  if ((await dataMaster()) === "supabase") {
+    // Supabase keeps the data: the new spreadsheets get all of it with the next sync, run now
+    try {
+      await forgetSheetCopies();
+    } catch (error) {
+      return storageFailed("settings.saveSheets.forget", error);
+    }
+    after(async () => {
+      await runSync().catch(() => undefined);
+    });
+    return ok(null);
+  }
   // other spreadsheets: every cached read is of the old ones, and the history is of their rows
   sheetsChanged();
   historyChanged();

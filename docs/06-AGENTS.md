@@ -25,6 +25,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 - Every element returned from a loop (`map`, `flatMap`, `Array.from`) has a stable `key`, with no exception for fragments: write `<Fragment key={...}>`, never `<>` inside a loop (owner rule, 2026-12-04). Lint enforces it (`react/jsx-key` with `checkFragmentShorthand` in `eslint.config.mjs`). Use an id, not the index, when the list can change order.
 
 ## 3. Data safety rules (never break)
+- **Supabase first (owner, 2026-12-06).** The household data lives in the `data_<tab>` tables; the spreadsheets are kept in step (docs/03-ARCHITECTURE.md §5). Features read and write through their models only: never write a `data_*` table or a spreadsheet tab directly, or the sync loses track of the change. A script that changes data goes through the models too, then runs the sync.
 - **Never write or overwrite a formula column.** The app computes derived values itself and leaves formula columns untouched.
 - Every row has a permanent `app_id` (UUID v7). Every link, including account and category, stores `app_id`, never a row number, a name or the transaction `readable_id`.
 - Set `updated_at` on every write.

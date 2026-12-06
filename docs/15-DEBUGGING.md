@@ -33,6 +33,6 @@
 | Mirror is out of date | The midnight job failed | Read the last `job_runs` row, run the job again (safe to repeat) |
 
 ## Recovery
-- **Sheet damaged:** use the sheet's version history. The nightly mirror in Supabase is the second copy.
-- **Supabase lost:** users are recreated by the setup script, members use the email reset. The mirror is rebuilt by the next midnight job.
+- **Sheet damaged:** use the sheet's version history, or let the sync write it again: Supabase keeps the data. A spreadsheet that suddenly misses many rows deletes nothing (Settings → Spreadsheets says so).
+- **Supabase lost:** users are recreated by the setup script, members use the email reset. Set `data_master` back to 'sheets' and run Sync now: the spreadsheets are imported again.
 - **Wrong data from a bad import:** restore from version history and rerun the migration on the copy first.

@@ -37,6 +37,7 @@ import { DeviceChoice } from "./device-choice";
 import { getDevicePreference } from "@/lib/device";
 import { SecurityForm } from "./security-form";
 import { SheetsForm } from "./sheets-form";
+import { getSyncStatus, SyncPanel } from "@/features/sync";
 
 // Settings (F9, docs/02-DESIGN.md §3.4): one page per section, listed in the sidebar while in
 // Settings. Your account for everyone; household data for members, its management for Admins;
@@ -202,7 +203,7 @@ async function SectionBody({
       );
     }
     case "spreadsheets": {
-      const { sheets } = await readAppSettings(["sheets"]);
+      const [{ sheets }, sync] = await Promise.all([readAppSettings(["sheets"]), getSyncStatus()]);
       return (
         <div className="flex flex-col gap-4">
           {!sheets.spreadsheetId && sheets.shards.length === 0 && (
@@ -211,6 +212,9 @@ async function SectionBody({
             </p>
           )}
           <SheetsForm values={sheets} serviceAccount={serviceAccountEmail()} t={t} errors={errors} />
+          {(sheets.spreadsheetId || sheets.shards.length > 0) && (
+            <SyncPanel status={sync} locale={intlLocales[await getLocale()]} t={t.sync} errors={errors} />
+          )}
         </div>
       );
     }

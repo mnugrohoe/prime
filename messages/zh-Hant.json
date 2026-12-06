@@ -204,7 +204,7 @@
     },
     "sheets": {
       "title": "試算表",
-      "description": "Prime 讀寫家庭資料的位置。",
+      "description": "家庭的試算表，與 Prime 保持一致。",
       "share": "將每個試算表以編輯者身分共用給此服務帳戶：",
       "useLatest": "使用最新年份的試算表",
       "useLatestHint": "帳戶、類別等清單儲存在「至」為空的年份試算表中。關閉後可放在單獨的試算表中。",
@@ -234,6 +234,25 @@
       "blocked": "無法開啟：",
       "checking": "正在檢查存取權…",
       "open": "在 Google 試算表中開啟"
+    },
+    "sync": {
+      "title": "與試算表同步",
+      "masterSupabase": "資料由 Prime 保存。每次變更會在幾秒內複製到試算表；在試算表中所做的編輯每晚零點回到 Prime，或按「立即同步」馬上回來。同一列兩邊都改過時，保留較新的變更；試算表中的編輯除非調高了 updated_at，否則視為較舊。",
+      "masterSheets": "資料仍在試算表中。第一次同步（今晚零點或現在）會把每個分頁複製到 Prime；此後由 Prime 保存資料，試算表跟隨。",
+      "lastRun": "上次同步：{time}",
+      "lastImport": "首次匯入：{time}",
+      "never": "尚未同步。",
+      "waiting": "{count} 項變更等待寫入試算表。",
+      "upToDate": "試算表已包含所有變更。",
+      "handEdits": "從試算表收到 {count} 項編輯。",
+      "conflicts": "{count} 列在兩邊都有變更，已保留較新的變更。",
+      "dropsSkipped": "一次缺少的列太多，因此保留了試算表中缺少的 {count} 列。請檢查設定的試算表是否正確。",
+      "failedTabs": "未同步：{tabs}。原因見 設定 → 開發者。",
+      "lastError": "上次錯誤：{error}",
+      "now": "立即同步",
+      "running": "正在同步…",
+      "done": "已同步。",
+      "nowHint": "會讀取每個試算表，可能需要一分鐘。"
     },
     "email": {
       "title": "郵件寄件者",

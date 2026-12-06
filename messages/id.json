@@ -212,7 +212,7 @@
     },
     "sheets": {
       "title": "Spreadsheet",
-      "description": "Tempat Prime membaca dan menulis data rumah tangga.",
+      "description": "Spreadsheet keluarga, selalu diselaraskan dengan Prime.",
       "share": "Bagikan setiap spreadsheet ke service account ini sebagai Editor:",
       "useLatest": "Pakai spreadsheet tahun terbaru",
       "useLatestHint": "Akun, kategori, dan daftar lainnya disimpan di spreadsheet tahun yang kolom “sampai”-nya kosong. Matikan untuk menyimpannya di spreadsheet tersendiri.",
@@ -242,6 +242,25 @@
       "blocked": "Tidak bisa dibuka:",
       "checking": "Memeriksa akses…",
       "open": "Buka di Google Sheets"
+    },
+    "sync": {
+      "title": "Sinkron dengan spreadsheet",
+      "masterSupabase": "Prime menyimpan datanya. Setiap perubahan disalin ke spreadsheet dalam hitungan detik, dan editan di spreadsheet masuk kembali setiap tengah malam, atau sekarang lewat Sinkronkan sekarang. Bila satu baris berubah di kedua sisi, perubahan yang lebih baru yang dipakai; editan di spreadsheet dianggap lebih lama kecuali updated_at-nya dinaikkan.",
+      "masterSheets": "Data masih tersimpan di spreadsheet. Sinkron pertama, malam ini pukul 00.00 atau sekarang, menyalin setiap tab ke Prime; sesudah itu Prime menyimpan datanya dan spreadsheet mengikuti.",
+      "lastRun": "Sinkron terakhir: {time}",
+      "lastImport": "Impor pertama: {time}",
+      "never": "Belum pernah sinkron.",
+      "waiting": "{count} perubahan menunggu dikirim ke spreadsheet.",
+      "upToDate": "Spreadsheet sudah memuat semua perubahan.",
+      "handEdits": "{count} editan masuk dari spreadsheet.",
+      "conflicts": "{count} baris berubah di kedua sisi; perubahan yang lebih baru disimpan.",
+      "dropsSkipped": "{count} baris yang hilang dari spreadsheet tetap disimpan, karena terlalu banyak yang hilang sekaligus. Periksa apakah spreadsheet yang dipasang sudah benar.",
+      "failedTabs": "Belum tersinkron: {tabs}. Alasannya ada di Pengaturan → Developer.",
+      "lastError": "Galat terakhir: {error}",
+      "now": "Sinkronkan sekarang",
+      "running": "Menyinkronkan…",
+      "done": "Tersinkron.",
+      "nowHint": "Membaca setiap spreadsheet, jadi bisa makan waktu semenit."
     },
     "email": {
       "title": "Pengirim email",

@@ -10,7 +10,7 @@
 | Service | Used for | Release | Failure behavior |
 |---|---|---|---|
 | Google Sheets | Domain data | Foundation | Show a short error, log it, never lose a half-saved form |
-| Supabase | Users, reminders, mirror | Foundation | Login fails clearly; the midnight job records a failed run |
+| Supabase | The household data (`data_<tab>`, Supabase first), users, reminders | Foundation | Login and pages fail clearly; the midnight job records a failed run |
 | Vercel | Hosting and two daily schedules | Foundation | Failed run is shown in Settings |
 | Gmail SMTP | Password reset, unlock, alerts | Foundation | Log, and retry on the next job; push still works |
 | Web Push | Digest, alerts and instant notice | R2 | Remove expired subscriptions, email as the fallback |
@@ -35,7 +35,7 @@
 - Up to 100 cron jobs per project, each at most once a day, with timing precision of about ±59 minutes, in UTC.
 - Cron Jobs are described as a legacy feature that is being moved to "Schedules". Check that Schedules work on Hobby before relying on timezones.
 - Plan: 17:00 UTC (midnight WIB) and 05:00 UTC (12:00 WIB).
-- Check function time limits for the mirror job on the free plan. If the job gets close, split it by tab.
+- Check function time limits for the sync step of the midnight job on the free plan (about 40 s for every tab of the dev copy, 1 725 transactions). If it gets close, split it by tab.
 
 ## 5. Gmail SMTP
 - Needs a dedicated account with 2-Step Verification and an App Password kept in an environment variable. Sender address, name and toggles are Admin app settings.

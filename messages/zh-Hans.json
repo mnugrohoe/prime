@@ -204,7 +204,7 @@
     },
     "sheets": {
       "title": "电子表格",
-      "description": "Prime 读写家庭数据的位置。",
+      "description": "家庭的电子表格，与 Prime 保持一致。",
       "share": "将每个电子表格以编辑者身份共享给此服务账号：",
       "useLatest": "使用最新年份的电子表格",
       "useLatestHint": "账户、类别等列表保存在“至”为空的年份电子表格中。关闭后可放在单独的电子表格中。",
@@ -234,6 +234,25 @@
       "blocked": "无法打开：",
       "checking": "正在检查访问权限…",
       "open": "在 Google 表格中打开"
+    },
+    "sync": {
+      "title": "与电子表格同步",
+      "masterSupabase": "数据由 Prime 保存。每次更改会在几秒内复制到电子表格；在电子表格中所做的编辑每晚零点回到 Prime，或点“立即同步”马上回来。同一行两边都改过时，保留较新的更改；电子表格中的编辑除非调高了 updated_at，否则视为较旧。",
+      "masterSheets": "数据仍在电子表格中。第一次同步（今晚零点或现在）会把每个标签页复制到 Prime；此后由 Prime 保存数据，电子表格跟随。",
+      "lastRun": "上次同步：{time}",
+      "lastImport": "首次导入：{time}",
+      "never": "尚未同步。",
+      "waiting": "{count} 项更改等待写入电子表格。",
+      "upToDate": "电子表格已包含所有更改。",
+      "handEdits": "从电子表格收到 {count} 项编辑。",
+      "conflicts": "{count} 行在两边都有更改，已保留较新的更改。",
+      "dropsSkipped": "一次缺失的行太多，因此保留了电子表格中缺失的 {count} 行。请检查设置的电子表格是否正确。",
+      "failedTabs": "未同步：{tabs}。原因见 设置 → 开发者。",
+      "lastError": "上次错误：{error}",
+      "now": "立即同步",
+      "running": "正在同步…",
+      "done": "已同步。",
+      "nowHint": "会读取每个电子表格，可能需要一分钟。"
     },
     "email": {
       "title": "邮件发件人",

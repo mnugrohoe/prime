@@ -12,9 +12,15 @@ import { nameLinks } from "./sheet-formulas";
 import { newAppId } from "./id";
 import { defaultSpreadsheetId, getSheetsSetting, SheetsNotConfiguredError } from "./sheets-config";
 import type { SheetsSetting } from "./app-settings";
+import { dataMaster, queueSheetWrites, SupabaseModel, type ShardedStoreModel, type StoreModel } from "./data-store";
+import { dataTable } from "./data-store.rules";
+import { supabase } from "./supabase";
 
-// Only changed cells are written, so formula columns (declared `computed: true`) are never
-// overwritten; hand-typed rows get an `app_id` when read (Q70).
+// The models. Supabase first (owner, 2026-12-06): once the first import has run, a model reads and writes
+// its `data_<tab>` table (lib/data-store.ts) and the spreadsheets follow (lib/sheet-sync.ts); before
+// that, and for the sync itself, it is a gsheet-orm model on the spreadsheet.
+// On the spreadsheet only changed cells are written, so formula columns are never overwritten, and
+// hand-typed rows get an `app_id` when read (Q70).
 // The spreadsheets come from Settings (Supabase `sheets`); the service account from the environment.
 
 let current: { key: string; db: GSheetDB } | undefined;
@@ -65,6 +71,11 @@ const modelDefaults: ModelOptions = {
  * A spreadsheet without the Table counts as none. Not registered: the sheet scripts never see it.
  */
 export async function countLinks(table: string, column: string, value: string): Promise<number> {
+  if ((await dataMaster()) === "supabase") {
+    const { count, error } = await supabase().from(dataTable(table)).select("app_id", { count: "exact", head: true }).eq(column, value);
+    if (error) throw new Error(error.message);
+    return count ?? 0;
+  }
   const client = await db();
   try {
     const model = client.model(table, { [column]: { type: "string" } }, { ...modelDefaults, healIds: false, cache: undefined });
@@ -84,7 +95,36 @@ const isSchemaError = (error: unknown) => (error as { code?: string } | null)?.c
  */
 export async function renameLinked(table: string, from: string, to: string): Promise<void> {
   if (from === to) return;
-  const client = await db();
+  if ((await dataMaster()) === "supabase") return renameInSupabase(table, from, to);
+  await renameInSheets(await db(), table, from, to);
+}
+
+/**
+ * The rename in Supabase: every column that holds the old name gets the new one. Ids do not change, so
+ * the rows keep `updated_at`; `sheet_hash` is cleared, so the sync compares them with the spreadsheet by
+ * value. The spreadsheets get the same rename in one write per Table (`renameInSheets`, queued).
+ */
+async function renameInSupabase(table: string, from: string, to: string): Promise<void> {
+  const done: { table: string; column: string }[] = [];
+  const rewrite = async (link: { table: string; column: string }, a: string, b: string) => {
+    const { error } = await supabase().from(dataTable(link.table)).update({ [link.column]: b, sheet_hash: null }).eq(link.column, a);
+    if (error) throw new Error(error.message);
+  };
+  try {
+    for (const link of nameLinks[table] ?? []) {
+      await rewrite(link, from, to);
+      done.push(link);
+    }
+  } catch (error) {
+    for (const link of done.reverse()) await rewrite(link, to, from).catch(() => undefined);
+    throw error;
+  }
+  await queueSheetWrites([{ tab: table, op: "rename", payload: { from, to } }]);
+}
+
+/** The rename in the spreadsheets: every column that holds the old name, one read and write per Table. */
+export async function renameInSheets(client: GSheetDB, table: string, from: string, to: string): Promise<void> {
+  if (from === to) return;
   const options = { ...modelDefaults, healIds: false, cache: undefined };
   const rewrite = async (link: { table: string; column: string }, a: string, b: string) => {
     const column = { [link.column]: { type: "string" } } as const;
@@ -126,6 +166,11 @@ export async function renameKeyRow(table: string, from: string, to: string, reve
 
 /** Names by `app_id` of a Table the app has no model for yet (recurring, debt). Empty when it is missing. */
 export async function namesById(table: string): Promise<Map<string, string>> {
+  if ((await dataMaster()) === "supabase") {
+    const { data, error } = await supabase().from(dataTable(table)).select("app_id, name");
+    if (error) throw new Error(error.message);
+    return new Map((data as { app_id: string; name: string | null }[]).map((r) => [r.app_id, r.name ?? ""]));
+  }
   const client = await db();
   try {
     const model = client.model(table, { name: { type: "string" } }, { ...modelDefaults, healIds: false });
@@ -177,14 +222,12 @@ export function defineModel<const S extends Schema>(
   name: string,
   schema: S,
   options: ModelOptions = {},
-): () => Promise<Model<PrimeSchema<S>>> {
-  modelRegistry.push({ name, schema: { ...schema, updated_at: updatedAt }, options });
-  return memo((client) =>
-    client.model(name, { ...schema, updated_at: updatedAt } as PrimeSchema<S>, {
-      ...modelDefaults,
-      ...options,
-    }),
-  );
+): () => Promise<StoreModel<PrimeSchema<S>>> {
+  const full = { ...schema, updated_at: updatedAt } as PrimeSchema<S>;
+  modelRegistry.push({ name, schema: full, options });
+  const onSheets = memo((client) => client.model(name, full, { ...modelDefaults, ...options }));
+  const onSupabase = new SupabaseModel(name, full);
+  return async () => ((await dataMaster()) === "supabase" ? onSupabase : onSheets());
 }
 
 /**
@@ -196,13 +239,10 @@ export function defineShardedModel<const S extends Schema>(
   schema: S,
   partitionBy: keyof S & string,
   options: Omit<PartitionedModelOptions, "partitionBy"> = {},
-): () => Promise<ShardedModel<PrimeSchema<S>>> {
-  modelRegistry.push({ name, schema: { ...schema, updated_at: updatedAt }, options, partitionBy });
-  return memo((client) =>
-    client.model(name, { ...schema, updated_at: updatedAt } as PrimeSchema<S>, {
-      ...modelDefaults,
-      ...options,
-      partitionBy,
-    }),
-  );
+): () => Promise<ShardedStoreModel<PrimeSchema<S>>> {
+  const full = { ...schema, updated_at: updatedAt } as PrimeSchema<S>;
+  modelRegistry.push({ name, schema: full, options, partitionBy });
+  const onSheets = memo((client) => client.model(name, full, { ...modelDefaults, ...options, partitionBy }));
+  const onSupabase = new SupabaseModel(name, full, partitionBy);
+  return async () => ((await dataMaster()) === "supabase" ? onSupabase : onSheets());
 }

@@ -34,6 +34,8 @@ Three layers, as the Next.js testing guide recommends (`node_modules/next/dist/d
 | `lib/sheets-config.test.ts` | Spreadsheet settings: year overlaps, reversed years, open year not last, a file used twice; spreadsheet links |
 | `lib/card-color.test.ts` | Card colors keep text at 4.5:1 in both themes for dark, light and saturated picks |
 | `features/progress/progress.rules.test.ts` | The plan parser, on a sample and on the real [8 IMPLEMENTATION](08-IMPLEMENTATION.md) |
+| `lib/data-store.rules.test.ts` | Supabase first: table rows to model rows and back (days, numbers, empty text), `where` to filters (operators, null, escaped text search), the link columns filled from names, defaults and required fields before a write |
+| `lib/sheet-sync.rules.test.ts` | The sync with the spreadsheets: what counts as a hand edit, who wins when both sides changed (newer wins, a raised `updated_at` cell), hand deletes, rows never copied, and the guard against a spreadsheet that lost too much |
 | `components/date-range.rules.test.ts` | Date range field rules: picks to days, the tab an empty field opens on, the range in words in every locale |
 | `components/date-range-field.test.tsx` (component) | The date range field: the range in words, picks wait for Apply, months in order whichever end comes first, Cancel changes nothing, the named empty choice, Apply off until a pick, focus on the hint |
 | `e2e/date-range.spec.ts` (end to end) | Transactions: a month picked in the Period popover names the filter. Reconcile on a phone: the dates drawer and its Apply fit the screen, focus on the hint, Escape closes |

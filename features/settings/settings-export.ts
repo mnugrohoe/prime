@@ -3,7 +3,8 @@ import { supabase } from "@/lib/supabase";
 
 // Admin download of the non-secret Supabase data (10: 3.1 #12, Q51 d). The free plan has no
 // automatic backup, so this file is the backup. Left out on purpose: password hashes, reset tokens,
-// push subscription keys and passkeys (secrets), and the mirror tables (a copy of the spreadsheets).
+// push subscription keys and passkeys (secrets), and the data_* tables (the household data, which the
+// spreadsheets hold too).
 
 const tables: Record<string, string> = {
   users:

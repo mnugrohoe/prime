@@ -216,7 +216,7 @@
     },
     "sheets": {
       "title": "Spreadsheets",
-      "description": "Where Prime reads and writes the household data.",
+      "description": "The family's spreadsheets, kept in step with Prime.",
       "share": "Share every spreadsheet with this service account as Editor:",
       "useLatest": "Use the latest year spreadsheet",
       "useLatestHint": "Accounts, categories and the other lists live in the year spreadsheet with an empty “to”. Turn off to keep them in a spreadsheet of their own.",
@@ -246,6 +246,25 @@
       "blocked": "Cannot open:",
       "checking": "Checking access…",
       "open": "Open in Google Sheets"
+    },
+    "sync": {
+      "title": "Sync with the spreadsheets",
+      "masterSupabase": "Prime keeps the data. Every change is copied to the spreadsheets within seconds, and edits made in a spreadsheet come back every night at midnight, or now with Sync now. When a row changed on both sides, the newer change wins; an edit in a spreadsheet counts as older unless its updated_at was raised.",
+      "masterSheets": "The data still lives in the spreadsheets. The first sync, tonight at midnight or now, copies every tab into Prime; from then on Prime keeps the data and the spreadsheets follow.",
+      "lastRun": "Last sync: {time}",
+      "lastImport": "First import: {time}",
+      "never": "No sync yet.",
+      "waiting": "{count} changes waiting for the spreadsheets.",
+      "upToDate": "The spreadsheets have every change.",
+      "handEdits": "{count} edits came in from the spreadsheets.",
+      "conflicts": "{count} rows had changed on both sides; the newer change was kept.",
+      "dropsSkipped": "{count} rows missing from a spreadsheet were kept, because too many were missing at once. Check that the right spreadsheets are set.",
+      "failedTabs": "Not synced: {tabs}. The reason is in Settings → Developer.",
+      "lastError": "Last error: {error}",
+      "now": "Sync now",
+      "running": "Syncing…",
+      "done": "Synced.",
+      "nowHint": "Reads every spreadsheet, so it can take a minute."
     },
     "email": {
       "title": "Email sender",
