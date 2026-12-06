@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@mnugrohoe/gsheet-orm": "github:mnugrohoe/gsheet-orm#claude",
+    "@mnugrohoe/gsheet-orm": "github:mnugrohoe/gsheet-orm#318c6ffe28e9d87be82e46eec453fce8fe708749",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-table": "^9.3.1",

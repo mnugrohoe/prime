@@ -170,7 +170,7 @@ importers:
         specifier: ^1.9.0
         version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@mnugrohoe/gsheet-orm':
-        specifier: github:mnugrohoe/gsheet-orm#claude
+        specifier: github:mnugrohoe/gsheet-orm#318c6ffe28e9d87be82e46eec453fce8fe708749
         version: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/318c6ffe28e9d87be82e46eec453fce8fe708749(supports-color@7.2.0)
       '@supabase/supabase-js':
         specifier: ^2.120.0

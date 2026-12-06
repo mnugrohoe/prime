@@ -61,8 +61,16 @@ Copy `.env.example` to `.env.local` and fill it in. `lib/env.ts` checks each gro
 Never prefix a secret with `NEXT_PUBLIC_`.
 
 ## 7. Vercel
-1. Import the GitHub repo, add the variables, set the Node version.
-2. Add the two daily schedules: 17:00 UTC (midnight WIB) and 05:00 UTC (12:00 WIB). Check the current Hobby limits and whether Schedules replace Cron Jobs ([13 INTEGRATIONS](13-INTEGRATIONS.md)).
+Checked on 2026-12-06: `pnpm build` passes with the production environment, and the plan file reaches the `/progress` route.
+
+1. **Import.** vercel.com → Add New → Project → import `mnugrohoe/prime` from GitHub. Framework: Next.js (found by itself). Leave the build and install commands empty: Vercel reads `pnpm-lock.yaml` and `packageManager`.
+2. **Before the first deploy, Settings:**
+   - Build and Deployment → Node.js version: 22.x or newer (`engines`).
+   - Git → Production Branch: `master`. Code is pushed to `master` only when the owner asks ([6 AGENTS](06-AGENTS.md) §7), so a release is that push.
+   - Functions → Region: comes from `vercel.json` (`hnd1`, Tokyo, next to the production Supabase in `ap-northeast-1`).
+3. **Environment variables**, scope **Production only**: Settings → Environment Variables → paste the contents of `.env.vercel` (made from `.env.production`, git ignores it). It holds the variables of section 6 that Vercel needs, plus `ENABLE_EXPERIMENTAL_COREPACK=1` so Vercel uses the pnpm version in `packageManager`. `SUPABASE_DB_URL`, `SUPABASE_DB_PASS` and the spreadsheet ids stay off Vercel: the app reads the spreadsheets from Settings → Spreadsheets. Keep Preview without these variables, or turn preview deployments off: a preview of the `claude` branch must never write to the family's real data.
+4. **Deploy** (Deployments → Redeploy, or the push to `master`). Open the `*.vercel.app` address, sign in with one of the logins copied from development, and check Settings → Spreadsheets lists the 2025 and 2026 files.
+5. **Schedules**, when R1.2 adds the cron routes: 17:00 UTC (midnight WIB) and 05:00 UTC (12:00 WIB), protected by `CRON_SECRET`. Check the current Hobby limits and whether Schedules replace Cron Jobs ([13 INTEGRATIONS](13-INTEGRATIONS.md)).
 
 ## 8. Development tools
 Set up the MCP servers and the `.mcp.json` template from [12 MCP CONNECTION](12-MCP-CONNECTION.md). Keep a **copy** of the spreadsheet (one copy per shard, or one open-ended shard such as `"years":[2026,null]`) and a separate development Supabase project for development.
