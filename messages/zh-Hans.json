@@ -161,8 +161,12 @@
       "useDevice": "使用此设备的时区",
       "language": "语言",
       "languageHint": "尚未翻译的文字以英文显示。",
-      "numberFormat": "金额",
-      "dateNote": "日期一律显示为 dd/MM/yyyy。"
+      "numberFormat": "数字格式",
+      "numberFormatHint": "所有页面中金额和数字的写法（千位分隔符和小数点）。日期一律显示为 dd/MM/yyyy。",
+      "numberFormatCaptions": {
+        "id": "千位用点，小数用逗号",
+        "en": "千位用逗号，小数用点"
+      }
     },
     "alerts": {
       "title": "通知",
@@ -202,6 +206,10 @@
       "title": "电子表格",
       "description": "Prime 读写家庭数据的位置。",
       "share": "将每个电子表格以编辑者身份共享给此服务账号：",
+      "useLatest": "使用最新年份的电子表格",
+      "useLatestHint": "账户、类别等列表保存在“至”为空的年份电子表格中。关闭后可放在单独的电子表格中。",
+      "latestNow": "当前：{name}",
+      "latestNone": "请在下方添加一个“至”为空的年份电子表格，或关闭此项并粘贴主电子表格。",
       "main": "主电子表格",
       "mainHint": "粘贴链接或 ID。存放不按年份拆分的标签页，如账户和分类。",
       "years": "年度电子表格",
@@ -220,7 +228,8 @@
         "YEARS_OVERLAP": "年份与另一行重叠。",
         "OPEN_NOT_LAST": "只有最后一行可以将“结束年份”留空。",
         "DUPLICATE_ID": "同一个电子表格用了两次。",
-        "INVALID": "请检查链接和年份。"
+        "INVALID": "请检查链接和年份。",
+        "NO_LISTS": "新的主电子表格还没有账户和类别，Prime 会因此丢失它们。请继续使用当前的主电子表格（关闭“使用最新年份的电子表格”并粘贴它），或先在新表格中建好列表。"
       },
       "blocked": "无法打开：",
       "checking": "正在检查访问权限…",

@@ -161,8 +161,12 @@
       "useDevice": "使用此裝置的時區",
       "language": "語言",
       "languageHint": "尚未翻譯的文字會以英文顯示。",
-      "numberFormat": "金額",
-      "dateNote": "日期一律顯示為 dd/MM/yyyy。"
+      "numberFormat": "數字格式",
+      "numberFormatHint": "所有頁面中金額和數字的寫法（千位分隔符號和小數點）。日期一律顯示為 dd/MM/yyyy。",
+      "numberFormatCaptions": {
+        "id": "千位用點，小數用逗號",
+        "en": "千位用逗號，小數用點"
+      }
     },
     "alerts": {
       "title": "通知",
@@ -202,6 +206,10 @@
       "title": "試算表",
       "description": "Prime 讀寫家庭資料的位置。",
       "share": "將每個試算表以編輯者身分共用給此服務帳戶：",
+      "useLatest": "使用最新年份的試算表",
+      "useLatestHint": "帳戶、類別等清單儲存在「至」為空的年份試算表中。關閉後可放在單獨的試算表中。",
+      "latestNow": "目前：{name}",
+      "latestNone": "請在下方新增一個「至」為空的年份試算表，或關閉此項並貼上主試算表。",
       "main": "主要試算表",
       "mainHint": "貼上連結或 ID。存放不按年份拆分的分頁，例如帳戶和分類。",
       "years": "年度試算表",
@@ -220,7 +228,8 @@
         "YEARS_OVERLAP": "年份與另一列重疊。",
         "OPEN_NOT_LAST": "只有最後一列可以將「結束年份」留空。",
         "DUPLICATE_ID": "同一個試算表用了兩次。",
-        "INVALID": "請檢查連結和年份。"
+        "INVALID": "請檢查連結和年份。",
+        "NO_LISTS": "新的主試算表還沒有帳戶和類別，Prime 會因此遺失它們。請繼續使用目前的主試算表（關閉「使用最新年份的試算表」並貼上它），或先在新試算表中建立清單。"
       },
       "blocked": "無法開啟：",
       "checking": "正在檢查存取權…",

@@ -9,7 +9,13 @@ import { DEVICE_COOKIE, isDevice } from "@/lib/device-detect";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { writeAppSettings, sheetsSettingSchema, type SheetsSetting } from "@/lib/app-settings";
 import { sheetsClient } from "@/lib/db";
-import { clearSheetsSettingCache, sheetsProblems, spreadsheetIdFrom } from "@/lib/sheets-config";
+import {
+  clearSheetsSettingCache,
+  defaultSpreadsheetId,
+  getSheetsSetting,
+  sheetsProblems,
+  spreadsheetIdFrom,
+} from "@/lib/sheets-config";
 import { sheetsChanged } from "@/lib/sheets-cache";
 import { createSession, readSessionCookie } from "@/lib/session";
 import { requireAdmin, requireDeveloper, requireSession } from "@/features/auth";
@@ -158,6 +164,30 @@ async function unreachable(setting: SheetsSetting): Promise<string[]> {
   return results.filter((id): id is string => id !== null);
 }
 
+/** The Tables the app cannot run without, which live in the main spreadsheet. */
+const coreLists = ["account", "category"];
+
+/**
+ * True when the main spreadsheet would move (a new year spreadsheet under "use the latest", or another
+ * override) from one that holds the accounts and categories to one that does not: the app would lose them.
+ * A first setup, where no spreadsheet holds them yet, is not stopped (`pnpm sheets:setup` creates them).
+ */
+async function listsLeftBehind(before: SheetsSetting, after: SheetsSetting): Promise<boolean> {
+  const from = defaultSpreadsheetId(before);
+  const to = defaultSpreadsheetId(after);
+  if (!from || !to || from === to) return false;
+  const client = sheetsClient(after);
+  const tables = async (id: string) =>
+    new Set((await client.apiFor(id).listSheets()).flatMap((s) => s.tables.map((t) => t.name)));
+  const has = (names: Set<string>) => coreLists.every((name) => names.has(name));
+  try {
+    const [old, next] = await Promise.all([tables(from), tables(to)]);
+    return has(old) && !has(next);
+  } catch {
+    return false; // the old one may be gone; the access check above covered the new ones
+  }
+}
+
 export async function saveSheets(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const admin = await requireAdmin();
   let draft: SheetsDraft;
@@ -173,6 +203,9 @@ export async function saveSheets(_prev: SettingsState, formData: FormData): Prom
 
   const blocked = await unreachable(parsed.data);
   if (blocked.length > 0) return fail("SHEETS_ACCESS", "Spreadsheet not shared", { spreadsheets: blocked });
+  if (await listsLeftBehind(await getSheetsSetting(), parsed.data)) {
+    return fail("VALIDATION", "The new main spreadsheet has no lists", { problems: [{ kind: "NO_LISTS" }] });
+  }
 
   try {
     await writeAppSettings({ sheets: parsed.data }, admin.id);
@@ -215,7 +248,7 @@ export type TestEmailState = { ok: true; to: string } | { ok: false; invalid: tr
 /** Developer: sends a test email to any address, to check the Gmail sender (F7). */
 export async function sendTestEmail(_prev: TestEmailState, formData: FormData): Promise<TestEmailState> {
   const developer = await requireDeveloper();
-  const parsed = z.email().trim().toLowerCase().safeParse(formData.get("to"));
+  const parsed = z.string().trim().toLowerCase().pipe(z.email()).safeParse(formData.get("to"));
   if (!parsed.success) return { ok: false, invalid: true };
   const { settings } = await messagesFor(developer.locale);
   const time = new Intl.DateTimeFormat("en-GB", {

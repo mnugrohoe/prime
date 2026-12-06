@@ -6,6 +6,7 @@ import { looksLikeSpreadsheet, spreadsheetUrl } from "@/lib/sheets-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import type { Messages } from "@/lib/i18n/messages";
 import { saveSheets, type SettingsState } from "./settings.actions";
 import { Field, FormStatus } from "./form-parts";
@@ -57,6 +58,8 @@ export function SheetsForm({
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSheets, null);
   const nextId = useRef(values.shards.length);
   const [spreadsheet, setSpreadsheet] = useState(values.spreadsheetId ?? "");
+  // default (owner, 2026-12-06): the main spreadsheet is the latest year one, unless overridden here
+  const [useLatest, setUseLatest] = useState(!values.spreadsheetId && values.shards.length > 0);
   const [rows, setRows] = useState<Row[]>(() =>
     values.shards.map((shard, id) => ({
       id,
@@ -68,8 +71,10 @@ export function SheetsForm({
   );
   const s = t.sheets;
 
+  // the spreadsheet the app falls back to without a main one: the open-ended range, else the last range
+  const latest = rows.find((row) => !row.to.trim()) ?? [...rows].sort((a, b) => Number(a.from) - Number(b.from)).at(-1);
   const draft: SheetsDraft = {
-    spreadsheet,
+    spreadsheet: useLatest ? "" : spreadsheet,
     shards: rows.map(({ label, from, to, spreadsheet: link }) => ({ label, from, to, spreadsheet: link })),
   };
   const details = state && !state.ok ? state.error.details : undefined;
@@ -90,17 +95,45 @@ export function SheetsForm({
         <code className="font-mono text-xs break-all select-all">{serviceAccount}</code>
       </div>
 
-      <Field id="mainSpreadsheet" label={s.main} hint={s.mainHint}>
-        <Input
-          id="mainSpreadsheet"
-          value={spreadsheet}
-          onChange={(event) => setSpreadsheet(event.target.value)}
-          spellCheck={false}
-          autoComplete="off"
-          aria-describedby="mainSpreadsheet-hint"
-        />
-        <OpenSheet value={spreadsheet} label={`${s.open}: ${s.main}`} text={s.open} />
-      </Field>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-0.5">
+            <label htmlFor="useLatest" className="text-sm font-medium">
+              {s.useLatest}
+            </label>
+            <p id="useLatest-hint" className="text-xs text-muted-foreground">
+              {s.useLatestHint}
+            </p>
+          </div>
+          <Switch id="useLatest" checked={useLatest} onCheckedChange={setUseLatest} aria-describedby="useLatest-hint" />
+        </div>
+        {useLatest ? (
+          <div className="flex flex-col gap-1 rounded-lg border px-3 py-2 text-sm">
+            {latest?.spreadsheet.trim() ? (
+              <>
+                <span>
+                  {s.latestNow.replace("{name}", latest.label.trim() || `${latest.from}${latest.to ? `–${latest.to}` : "+"}`)}
+                </span>
+                <OpenSheet value={latest.spreadsheet} label={`${s.open}: ${s.main}`} text={s.open} />
+              </>
+            ) : (
+              <span className="text-muted-foreground">{s.latestNone}</span>
+            )}
+          </div>
+        ) : (
+          <Field id="mainSpreadsheet" label={s.main} hint={s.mainHint}>
+            <Input
+              id="mainSpreadsheet"
+              value={spreadsheet}
+              onChange={(event) => setSpreadsheet(event.target.value)}
+              spellCheck={false}
+              autoComplete="off"
+              aria-describedby="mainSpreadsheet-hint"
+            />
+            <OpenSheet value={spreadsheet} label={`${s.open}: ${s.main}`} text={s.open} />
+          </Field>
+        )}
+      </div>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="text-sm font-medium">{s.years}</legend>

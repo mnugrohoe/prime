@@ -103,7 +103,7 @@ export function ProfileForm({
         </Select>
       </Field>
 
-      <Field id="numberFormat" label={p.numberFormat} hint={p.dateNote}>
+      <Field id="numberFormat" label={p.numberFormat} hint={p.numberFormatHint}>
         <Select
           name="numberFormat"
           defaultValue={values.numberFormat}
@@ -115,7 +115,10 @@ export function ProfileForm({
           <SelectContent>
             {numberFormats.map((format) => (
               <SelectItem key={format} value={format}>
-                <span className="tabular-nums">{p.numberFormats[format]}</span>
+                <span className="flex flex-col">
+                  <span className="tabular-nums">{p.numberFormats[format]}</span>
+                  <span className="text-xs text-muted-foreground">{p.numberFormatCaptions[format]}</span>
+                </span>
               </SelectItem>
             ))}
           </SelectContent>

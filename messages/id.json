@@ -161,8 +161,12 @@
       "useDevice": "Pakai zona waktu perangkat ini",
       "language": "Bahasa",
       "languageHint": "Teks yang belum diterjemahkan tampil dalam bahasa Inggris.",
-      "numberFormat": "Nominal",
-      "dateNote": "Tanggal selalu ditampilkan sebagai dd/MM/yyyy.",
+      "numberFormat": "Format angka",
+      "numberFormatHint": "Cara Prime menulis uang dan angka lain di semua halaman: tanda pemisah ribuan dan tanda desimal. Tanggal selalu ditampilkan sebagai dd/MM/yyyy.",
+      "numberFormatCaptions": {
+        "id": "Titik untuk ribuan, koma untuk desimal",
+        "en": "Koma untuk ribuan, titik untuk desimal"
+      },
       "languages": {
         "en": "English",
         "id": "Bahasa Indonesia",
@@ -210,6 +214,10 @@
       "title": "Spreadsheet",
       "description": "Tempat Prime membaca dan menulis data rumah tangga.",
       "share": "Bagikan setiap spreadsheet ke service account ini sebagai Editor:",
+      "useLatest": "Pakai spreadsheet tahun terbaru",
+      "useLatestHint": "Akun, kategori, dan daftar lainnya disimpan di spreadsheet tahun yang kolom “sampai”-nya kosong. Matikan untuk menyimpannya di spreadsheet tersendiri.",
+      "latestNow": "Sekarang: {name}",
+      "latestNone": "Tambahkan spreadsheet tahun di bawah dengan “sampai” kosong, atau matikan ini dan tempel spreadsheet utama.",
       "main": "Spreadsheet utama",
       "mainHint": "Tempel tautan atau ID-nya. Berisi tab yang tidak dibagi per tahun, seperti rekening dan kategori.",
       "years": "Spreadsheet per tahun",
@@ -228,7 +236,8 @@
         "YEARS_OVERLAP": "Tahunnya bertumpuk dengan baris lain.",
         "OPEN_NOT_LAST": "Hanya baris terakhir yang boleh mengosongkan “sampai”.",
         "DUPLICATE_ID": "Spreadsheet yang sama dipakai dua kali.",
-        "INVALID": "Periksa tautan dan tahunnya."
+        "INVALID": "Periksa tautan dan tahunnya.",
+        "NO_LISTS": "Spreadsheet utama yang baru belum punya akun dan kategori, jadi Prime akan kehilangan keduanya. Tetap pakai spreadsheet utama sekarang (matikan “Pakai spreadsheet tahun terbaru” lalu tempel spreadsheet itu), atau siapkan daftarnya di spreadsheet baru lebih dulu."
       },
       "blocked": "Tidak bisa dibuka:",
       "checking": "Memeriksa akses…",

@@ -161,12 +161,16 @@
       "useDevice": "Use this device’s time zone",
       "language": "Language",
       "languageHint": "Text that is not translated yet shows in English.",
-      "numberFormat": "Amounts",
+      "numberFormat": "Number format",
+      "numberFormatHint": "How Prime writes money and other numbers on every page: the mark between thousands and the mark before decimals. Dates always show as dd/MM/yyyy.",
+      "numberFormatCaptions": {
+        "id": "Dots for thousands, comma for decimals",
+        "en": "Commas for thousands, dot for decimals"
+      },
       "numberFormats": {
         "id": "Rp 1.250.000,50",
         "en": "Rp 1,250,000.50"
       },
-      "dateNote": "Dates are always shown as dd/MM/yyyy.",
       "languages": {
         "en": "English",
         "id": "Bahasa Indonesia",
@@ -214,6 +218,10 @@
       "title": "Spreadsheets",
       "description": "Where Prime reads and writes the household data.",
       "share": "Share every spreadsheet with this service account as Editor:",
+      "useLatest": "Use the latest year spreadsheet",
+      "useLatestHint": "Accounts, categories and the other lists live in the year spreadsheet with an empty “to”. Turn off to keep them in a spreadsheet of their own.",
+      "latestNow": "Now: {name}",
+      "latestNone": "Add a year spreadsheet below with an empty “to”, or turn this off and paste a main spreadsheet.",
       "main": "Main spreadsheet",
       "mainHint": "Paste its link or ID. Holds the tabs that are not split by year, such as accounts and categories.",
       "years": "Year spreadsheets",
@@ -232,7 +240,8 @@
         "YEARS_OVERLAP": "Its years overlap with another row.",
         "OPEN_NOT_LAST": "Only the latest row may leave “to” empty.",
         "DUPLICATE_ID": "The same spreadsheet is used twice.",
-        "INVALID": "Check the link and the years."
+        "INVALID": "Check the link and the years.",
+        "NO_LISTS": "The new main spreadsheet has no accounts or categories yet, so Prime would lose them. Keep the current main spreadsheet (turn off “Use the latest year spreadsheet” and paste it), or set up the lists in the new one first."
       },
       "blocked": "Cannot open:",
       "checking": "Checking access…",
