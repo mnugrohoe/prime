@@ -1,6 +1,6 @@
 "use server";
 
-import { sheetsChanged } from "@/lib/sheets-cache";
+import { listsChanged, sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { requireSession } from "@/features/auth";
 import { getLedger } from "@/features/transactions";
@@ -59,6 +59,7 @@ export async function saveCategory(appId: string | null, input: CategoryInput): 
     if (added.length) await keywordModel.createMany(added.map((keyword) => ({ keyword, category: data.name })));
 
     sheetsChanged();
+    listsChanged();
     return ok({ appId: id });
   } catch (error) {
     return storageFailed("categories.save", error);
@@ -102,6 +103,7 @@ export async function deleteCategory(appId: string): Promise<ActionResult<null>>
     await (await categoryKeywordModel()).delete({ category_app_id: appId });
     await (await categoryModel()).deleteById(appId);
     sheetsChanged();
+    listsChanged();
     return ok(null);
   } catch (error) {
     return storageFailed("categories.delete", error);

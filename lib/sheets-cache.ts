@@ -1,6 +1,8 @@
 import "server-only";
 import { cacheLife, cacheTag, revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
 import { recordLog } from "./app-log";
+import { copyListsToYearFiles } from "./sheet-lists";
 
 // The server cache of the spreadsheet reads (owner 2026-12-06, docs/03-ARCHITECTURE.md "Cache").
 // Each read that pages show is a `'use cache: remote'` function: on Vercel its result is shared by every
@@ -22,6 +24,22 @@ export function sheetsCacheEntry(): void {
 export function sheetsChanged(): void {
   updateTag(SHEETS_TAG);
   revalidatePath("/", "layout");
+}
+
+/**
+ * Server actions only, after a list changes (category, account, analytics account): the older year
+ * spreadsheets get the new copy once the response is sent (lib/sheet-lists.ts), so a 2025 row can use a
+ * category added today. A failure is logged; the midnight job copies again.
+ */
+export function listsChanged(): void {
+  after(async () => {
+    try {
+      const result = await copyListsToYearFiles();
+      for (const f of result.failed) await recordLog("sheets.lists", `${f.table} → ${f.spreadsheetId}: ${f.reason}`);
+    } catch (error) {
+      await recordLog("sheets.lists", error instanceof Error ? `${error.name}: ${error.message}` : String(error));
+    }
+  });
 }
 
 /**

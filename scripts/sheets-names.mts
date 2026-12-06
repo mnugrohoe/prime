@@ -2,8 +2,9 @@
 // as formulas that look the ids up, and the columns in the models' order (the id last).
 // `pnpm sheets:names` reports what it would change and writes nothing. `pnpm sheets:names --yes`, per
 // spreadsheet of Settings → Spreadsheets:
-//   1. stops when a name used as a key (category, account, analytics_account, recurring, debt) is
-//      duplicated, because a lookup by name would pick the wrong row;
+//   1. stops when a name used as a key (category, account, analytics_account, recurring, debt) of the
+//      main spreadsheet is duplicated, because a lookup by name would pick the wrong row; then copies the
+//      lists into the older year spreadsheets (lib/sheet-lists.ts), which look names up there;
 //   2. renames the `<target>_name` helper columns to `<target>` (transaction, debt);
 //   3. lets gsheet-orm add the missing name columns and their dropdowns (sync, migrate on);
 //   4. fills each name column from the id the row holds now;
@@ -27,6 +28,7 @@ for (const dir of readdirSync(features)) {
 }
 const { modelRegistry, buildFromSpec, sheetsClient } = await import("../lib/db.ts");
 const { getSheetsSetting, defaultSpreadsheetId } = await import("../lib/sheets-config.ts");
+const { copyListsToYearFiles } = await import("../lib/sheet-lists.ts");
 
 /** Name column, id column, target table, and the old helper column that becomes the name column. */
 type Link = { name: string; id: string; target: string; helper?: string };
@@ -87,14 +89,15 @@ function render(template: string, header: string[], startColumn: number, row: nu
   });
 }
 
+// 1. names used as keys must be unique. The lists live in the main spreadsheet; an older year spreadsheet
+//    gets a copy (lib/sheet-lists.ts), so every spreadsheet looks names up in the main one's lists.
 let problems = 0;
-for (const id of ids) {
-  const api = client.apiFor(id);
+const main = defaultSpreadsheetId(setting);
+if (!main) throw new Error("No main spreadsheet in Settings → Spreadsheets.");
+const names = new Map<string, Map<string, string>>();
+{
+  const api = client.apiFor(main);
   const sheets = await api.listSheets();
-  console.log(`\n== spreadsheet ${id}`);
-
-  // 1. names used as keys must be unique in this spreadsheet
-  const names = new Map<string, Map<string, string>>();
   for (const table of keyTables) {
     const t = await load(api, sheets, table);
     if (!t) continue;
@@ -116,7 +119,22 @@ for (const id of ids) {
     }
     names.set(table, byId);
   }
-  if (problems) continue;
+}
+
+// the older spreadsheets need the lists before their dropdowns and id formulas can work
+if (write && !problems) {
+  const copy = await copyListsToYearFiles();
+  for (const c of copy.copied) console.log(`lists: ${c.table} copied into ${c.spreadsheetId} (${c.rows} rows)`);
+  for (const f of copy.failed) {
+    problems++;
+    console.log(`✗ lists: ${f.table} into ${f.spreadsheetId}: ${f.reason}`);
+  }
+}
+
+for (const id of problems ? [] : ids) {
+  const api = client.apiFor(id);
+  const sheets = await api.listSheets();
+  console.log(`\n== spreadsheet ${id}`);
 
   for (const [table, links] of Object.entries(plan)) {
     const spec = modelRegistry.find((s) => s.name === table);
@@ -186,7 +204,7 @@ for (const id of ids) {
   }
 }
 if (problems) {
-  console.log(`\n${problems} to fix in the sheet first. Nothing was changed.`);
+  console.log(`\n${problems} to fix first. The spreadsheets were not converted.`);
   process.exit(1);
 }
 console.log(write ? "\nDone. Run `pnpm sheets:check` to compare with the models." : "\nNothing written. `pnpm sheets:names --yes` makes these changes.");

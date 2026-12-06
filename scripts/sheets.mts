@@ -79,6 +79,12 @@ if (!write) {
   process.exit(1);
 }
 
+// the older year spreadsheets read the lists from a copy: it comes first, so their dropdowns can point at it
+const { copyListsToYearFiles } = await import("../lib/sheet-lists.ts");
+const lists = await copyListsToYearFiles();
+for (const c of lists.copied) console.log(`lists: ${c.table} copied into ${c.spreadsheetId} (${c.rows} rows)`);
+for (const f of lists.failed) console.log(`✗ lists: ${f.table} into ${f.spreadsheetId}: ${f.reason}`);
+
 const names = new Set(broken.map((r) => r.model));
 for (const spec of modelRegistry.filter((s) => names.has(s.name))) {
   console.log(`setting up ${spec.name}…`);

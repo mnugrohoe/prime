@@ -1,6 +1,6 @@
 "use server";
 
-import { sheetsChanged } from "@/lib/sheets-cache";
+import { listsChanged, sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { renameLinked } from "@/lib/db";
 import { requireSession } from "@/features/auth";
@@ -39,6 +39,7 @@ export async function saveAnalyticsAccount(
       await renameLinked("analytics_account", before, data.name);
     }
     sheetsChanged();
+    listsChanged();
     return ok({ appId: id });
   } catch (error) {
     return storageFailed("analyticsAccounts.save", error);

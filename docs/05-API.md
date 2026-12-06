@@ -108,5 +108,5 @@ Password reset and unlock pages are normal pages that call the actions above.
 - Both endpoints require the header `Authorization: Bearer <CRON_SECRET>`. Vercel sends it when the `CRON_SECRET` environment variable exists (verify in the Vercel docs at setup).
 - They are safe to run twice. Reminder rows are unique per source and due date.
 - Each run writes a row to `job_runs` (start, end, status, details). Settings shows the last run.
-- Midnight job order: assign missing `app_id` values (UUID v7), update exchange rates, create reminder rows, mirror to Supabase. A failed step is recorded and does not stop the later steps.
+- Midnight job order: assign missing `app_id` values (UUID v7), update exchange rates, create reminder rows, mirror to Supabase, then copy the lists into the older year spreadsheets (`lib/sheet-lists.ts`, Q101). A failed step is recorded and does not stop the later steps.
 - Lunch job: build one digest per user who has push or email on, send, and write `notification_log`.

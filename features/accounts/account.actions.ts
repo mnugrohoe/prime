@@ -1,6 +1,6 @@
 "use server";
 
-import { sheetsChanged } from "@/lib/sheets-cache";
+import { listsChanged, sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { todayIn } from "@/lib/dates";
 import { renameLinked } from "@/lib/db";
@@ -51,6 +51,7 @@ export async function saveAccount(appId: string | null, input: AccountInput): Pr
       // rows hold the name (Q101): a new name is written into them, so their ids keep resolving
       await renameLinked("account", current.name, data.name);
       sheetsChanged();
+      listsChanged();
       return ok({ appId: current.appId });
     }
 
@@ -72,6 +73,7 @@ export async function saveAccount(appId: string | null, input: AccountInput): Pr
       if (!opening.ok) return opening;
     }
     sheetsChanged();
+    listsChanged();
     return ok({ appId: created.id });
   } catch (error) {
     return storageFailed("accounts.save", error);
