@@ -37,6 +37,11 @@ async function db(): Promise<GSheetDB> {
   return current.db;
 }
 
+/** The shared client, for jobs that walk every model of the registry (the nightly mirror). */
+export function currentSheetsClient(): Promise<GSheetDB> {
+  return db();
+}
+
 const modelDefaults: ModelOptions = {
   idColumn: "app_id",
   healIds: true,

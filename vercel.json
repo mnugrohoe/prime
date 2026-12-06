@@ -1,10 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["hnd1"],
+  "regions": [
+    "hnd1"
+  ],
   "git": {
     "deploymentEnabled": {
       "claude": false,
       "figmake": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/midnight",
+      "schedule": "0 17 * * *"
+    }
+  ]
 }

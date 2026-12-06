@@ -19,6 +19,22 @@ interface JobRunRow {
   status: JobRun["status"];
 }
 
+/** Records the start of a run; returns its id for `finishJobRun`. */
+export async function startJobRun(job: JobRun["job"]): Promise<string> {
+  const { data, error } = await supabase().from("job_runs").insert({ job }).select("id").single<{ id: string }>();
+  if (error) throw error;
+  return data.id;
+}
+
+/** Records the end of a run with the result of each step (no secrets, no personal data). */
+export async function finishJobRun(id: string, status: "SUCCESS" | "FAILED", details: Record<string, unknown>): Promise<void> {
+  const { error } = await supabase()
+    .from("job_runs")
+    .update({ status, details, finished_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw error;
+}
+
 /** The latest run of each job, or null for a job that never ran (10: 3.1 #11). */
 export async function latestJobRuns(): Promise<Record<JobRun["job"], JobRun | null>> {
   const entries = await Promise.all(

@@ -48,7 +48,7 @@
 - Two kinds of push: the daily digest (lunch job) and the **instant notice** sent right after a transaction is saved, to other members with `instant_push` on (Q71). The instant notice does not use the cron schedules.
 
 ## 7. Exchange rates (Q67 approved)
-- Provider: **Frankfurter** (verified): free, no API key, based on European Central Bank reference rates, updated once per working day, covers USD and IDR. A weekend date returns the last working day. Check the current endpoint version on its site before coding.
+- Provider: **Frankfurter** (verified): free, no API key, based on European Central Bank reference rates, updated once per working day, covers USD and IDR. A weekend date returns the last working day. **v2** (checked 2026-12-06; v1 is deprecated but stays): `GET https://api.frankfurter.dev/v2/rate/usd/idr` returns `{ date, base, quote, rate }`. The midnight job asks for every currency in the `exchange_rate` tab except IDR.
 - Rules: the midnight job updates `IDR` (always 1) and `USD`. On any error, keep the old rate and its `updated_at`, and record the failure. No rate history table (Q60 a).
 
 ## 8. OpenStreetMap (Q55)
