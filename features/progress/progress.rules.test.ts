@@ -60,6 +60,9 @@ describe("parsePlan", () => {
     const real = parsePlan(readFileSync("docs/08-IMPLEMENTATION.md", "utf8"));
     expect(real.releases.length).toBeGreaterThan(1);
     expect(real.releases[0]!.steps.length).toBeGreaterThan(5);
+    // the Owner and Coding labels must stay on lines of their own, or the Next up card goes empty
+    expect(real.next.owner.length).toBeGreaterThan(0);
+    expect(real.next.coding.length).toBeGreaterThan(0);
   });
 });
 

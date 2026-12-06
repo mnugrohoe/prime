@@ -30,7 +30,14 @@ import {
 import { groupShape, type Transaction } from "./transaction.rules";
 import type { Lookups } from "./transaction.view";
 import type { TransactionsText } from "./transaction-list-parts";
-import { effectiveTransfer, transferCheck, TransferFields, type FeeLine, type MoneyLine } from "./transfer-fields";
+import {
+  effectiveTransfer,
+  transferCheck,
+  TransferFields,
+  TransferSummary,
+  type FeeLine,
+  type MoneyLine,
+} from "./transfer-fields";
 
 // The transaction form in a sheet (R1.6, R1.7, docs/02-DESIGN.md §3.7). The type comes from the category;
 // the tabs only narrow which categories are offered. Transfer writes one row per source, destination
@@ -522,7 +529,6 @@ function TransactionForm({
             currencyOf={currencyOf}
             check={transfer}
             showAll={tried}
-            serverError={errorFor}
             lookups={lookups}
             text={text}
           />
@@ -696,6 +702,20 @@ function TransactionForm({
           <Button type="button" variant="outline" className="self-start" onClick={startSplit}>
             <PlusIcon /> {t.startSplit}
           </Button>
+        )}
+
+        {mode === "TRANSFER" && !editing && (
+          <TransferSummary
+            from={fromLines}
+            to={toLines}
+            fees={fees}
+            check={transfer}
+            showAll={tried}
+            currencyOf={currencyOf}
+            serverError={errorFor}
+            lookups={lookups}
+            text={text}
+          />
         )}
 
         {result && !result.ok && !result.error.details?.fields && (
