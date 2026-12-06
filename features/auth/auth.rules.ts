@@ -22,6 +22,11 @@ export function safeNextPath(next: unknown): string {
   return isPublicPath(path) ? HOME_PATH : next;
 }
 
+/** The sign-in field takes a username or an email (owner 2026-12-06): an "@" means an email. */
+export function loginKind(text: string): "email" | "username" {
+  return text.includes("@") ? "email" : "username";
+}
+
 /** A password reset, an Admin lock or "End sessions" raises the version and ends older sessions (Q78). */
 export function sessionStillValid(tokenVersion: number, currentVersion: number, locked: boolean): boolean {
   return !locked && tokenVersion >= currentVersion;

@@ -8,7 +8,7 @@
     "login": {
       "title": "登录",
       "description": "使用家庭账号登录。",
-      "username": "用户名",
+      "username": "用户名或邮箱",
       "password": "密码",
       "submit": "登录",
       "submitting": "正在登录…",
@@ -25,22 +25,22 @@
       }
     },
     "errors": {
-      "INVALID_CREDENTIALS": "用户名或密码错误。",
+      "INVALID_CREDENTIALS": "用户名、邮箱或密码错误。",
       "LOCKED": "登录失败次数过多，此账号已被锁定。",
       "STORAGE": "现在无法登录，请重试。"
     },
     "reset": {
-      "address": "邮箱地址",
+      "address": "用户名或邮箱",
       "forgotLink": "忘记密码？",
       "forgotTitle": "忘记密码",
-      "forgotDescription": "输入账号的邮箱地址，我们会发送设置新密码的链接。",
+      "forgotDescription": "输入你的用户名或登录所用的邮箱地址。我们会发送一个设置新密码的链接。",
       "email": {
         "subject": "设置新的 Prime 密码",
         "body": "{name}，你好：\n\n打开此链接为 Prime 设置新密码：\n{link}\n\n链接只能使用一次，{minutes} 分钟内有效。如果不是你申请的，请忽略此邮件，密码不会改变。"
       },
-      "send": "发送链接",
+      "send": "发送重置链接",
       "sending": "正在发送…",
-      "sent": "如果这个地址属于某个账号，链接已经发出。只能使用一次，60 分钟内有效。没收到邮件？请让管理员设置新密码。",
+      "sent": "如果这个登录有邮箱地址，设置新密码的链接正在发送。链接只能使用一次，有效 60 分钟。没有邮箱？请联系管理员。",
       "backToLogin": "返回登录",
       "resetTitle": "设置新密码",
       "resetDescription": "这会让你在所有设备上退出登录，之后请用新密码登录。",
@@ -50,13 +50,18 @@
       "save": "保存密码",
       "saving": "正在保存…",
       "askAgain": "申请新链接",
-      "done": "密码已更改，请用新密码登录。",
+      "done": "{username} 现在可以用新密码登录。所有设备都已退出登录。",
       "errors": {
         "short": "请至少使用 8 个字符。",
         "mismatch": "两次输入的密码不一致。",
-        "invalid": "此链接已使用或已超过 60 分钟。",
+        "invalid": "链接已被使用，或已超过 60 分钟。请重新申请链接。",
         "storage": "密码未能保存，请重试。"
-      }
+      },
+      "sentTitle": "请查看邮箱",
+      "account": "登录",
+      "invalidTitle": "这个链接已失效",
+      "doneTitle": "密码已修改",
+      "signIn": "登录"
     }
   },
   "nav": {

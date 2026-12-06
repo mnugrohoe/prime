@@ -8,7 +8,7 @@
     "login": {
       "title": "Sign in",
       "description": "Sign in with your household login.",
-      "username": "Username",
+      "username": "Username or email",
       "password": "Password",
       "submit": "Sign in",
       "submitting": "Signing in…",
@@ -25,22 +25,22 @@
       }
     },
     "errors": {
-      "INVALID_CREDENTIALS": "Wrong username or password.",
+      "INVALID_CREDENTIALS": "Wrong username, email or password.",
       "LOCKED": "This account is locked after too many failed attempts.",
       "STORAGE": "Signing in is not possible right now. Please try again."
     },
     "reset": {
-      "address": "Email address",
+      "address": "Username or email",
       "forgotLink": "Forgot password?",
       "forgotTitle": "Forgot password",
-      "forgotDescription": "Enter the email address of your login. We send a link to set a new password.",
+      "forgotDescription": "Enter your username or the email address of your login. We email you a link to set a new password.",
       "email": {
         "subject": "Set a new Prime password",
         "body": "Hello {name},\n\nOpen this link to set a new password for Prime:\n{link}\n\nThe link works once, for {minutes} minutes. If you did not ask for it, ignore this email; your password stays as it is."
       },
-      "send": "Send link",
+      "send": "Send reset link",
       "sending": "Sending…",
-      "sent": "If this address belongs to a login, a link is on its way. It works once, for 60 minutes. No email? Ask the Admin to set a new password.",
+      "sent": "If this login has an email address, a link to set a new password is on its way. It works once, for 60 minutes. No email? Ask the Admin.",
       "backToLogin": "Back to sign in",
       "resetTitle": "Set a new password",
       "resetDescription": "This signs you out on every device. Then sign in with the new password.",
@@ -50,13 +50,18 @@
       "save": "Save password",
       "saving": "Saving…",
       "askAgain": "Ask for a new link",
-      "done": "Password changed. Sign in with the new one.",
+      "done": "{username} can now sign in with the new password. Every device was signed out.",
       "errors": {
         "short": "Use at least 8 characters.",
         "mismatch": "The two passwords differ.",
-        "invalid": "This link is used up or more than 60 minutes old.",
+        "invalid": "It was already used, or it is more than 60 minutes old. Ask for a new link.",
         "storage": "The password could not be saved. Please try again."
-      }
+      },
+      "sentTitle": "Check your email",
+      "account": "Login",
+      "invalidTitle": "This link no longer works",
+      "doneTitle": "Password changed",
+      "signIn": "Sign in"
     }
   },
   "nav": {

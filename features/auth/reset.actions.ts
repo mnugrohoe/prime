@@ -1,11 +1,8 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { redirect } from "next/navigation";
-import { z } from "zod";
 import { recordLog } from "@/lib/app-log";
-import { defaultLocale, hasLocale, localizePath, type Locale } from "@/lib/i18n/config";
-import { findUserByEmail, resetPasswordWithToken } from "@/features/users";
+import { findResetTarget, resetPasswordWithToken } from "@/features/users";
 import { sendResetLink } from "./reset-email";
 
 // Forgot password and reset (F7, docs/11-AUTH-SECURITY.md §5). The request answers the same whether
@@ -13,19 +10,15 @@ import { sendResetLink } from "./reset-email";
 
 const BCRYPT_COST = 12;
 
-function localeFrom(value: FormDataEntryValue | null): Locale {
-  const v = typeof value === "string" ? value : undefined;
-  return hasLocale(v) ? v : defaultLocale;
-}
-
 export type ForgotState = "SENT" | null;
 
 export async function requestPasswordReset(_prev: ForgotState, formData: FormData): Promise<ForgotState> {
-  const parsed = z.email().max(200).safeParse(String(formData.get("email") ?? "").trim());
-  if (!parsed.success) return "SENT";
+  // a username or an email (owner 2026-12-06); the link goes to the login's own address
+  const login = String(formData.get("login") ?? "").trim().slice(0, 200);
+  if (!login) return "SENT";
   try {
-    const user = await findUserByEmail(parsed.data);
-    if (user) await sendResetLink({ ...user, email: parsed.data });
+    const user = await findResetTarget(login);
+    if (user) await sendResetLink(user);
   } catch (error) {
     // the answer stays the same, so a storage error cannot reveal whether the address exists
     await recordLog("auth.forgot", error instanceof Error ? error.message : String(error));
@@ -34,7 +27,8 @@ export async function requestPasswordReset(_prev: ForgotState, formData: FormDat
 }
 
 export type ResetError = "short" | "mismatch" | "invalid" | "storage";
-export type ResetState = { error: ResetError } | null;
+/** After a save: the error, or the username whose password changed, for the success screen. */
+export type ResetState = { error: ResetError } | { done: string } | null;
 
 export async function resetPassword(_prev: ResetState, formData: FormData): Promise<ResetState> {
   const token = String(formData.get("token") ?? "");
@@ -42,7 +36,7 @@ export async function resetPassword(_prev: ResetState, formData: FormData): Prom
   if (password.length < 8 || password.length > 200) return { error: "short" };
   if (password !== formData.get("confirm")) return { error: "mismatch" };
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return { error: "invalid" };
-  let done: boolean;
+  let done: string | null;
   try {
     done = await resetPasswordWithToken(token, await bcrypt.hash(password, BCRYPT_COST));
   } catch (error) {
@@ -50,5 +44,6 @@ export async function resetPassword(_prev: ResetState, formData: FormData): Prom
     return { error: "storage" };
   }
   if (!done) return { error: "invalid" };
-  redirect(`${localizePath(localeFrom(formData.get("locale")), "/login")}?reset=1`);
+  // no redirect: the page says it worked, for which login, and offers Sign in (owner 2026-12-06)
+  return { done };
 }

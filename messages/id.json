@@ -8,7 +8,7 @@
     "login": {
       "title": "Masuk",
       "description": "Masuk dengan akun rumah tangga Anda.",
-      "username": "Nama pengguna",
+      "username": "Nama pengguna atau email",
       "password": "Kata sandi",
       "submit": "Masuk",
       "submitting": "Sedang masuk…",
@@ -25,22 +25,22 @@
       }
     },
     "errors": {
-      "INVALID_CREDENTIALS": "Nama pengguna atau kata sandi salah.",
+      "INVALID_CREDENTIALS": "Nama pengguna, email, atau kata sandi salah.",
       "LOCKED": "Akun ini terkunci karena terlalu banyak percobaan gagal.",
       "STORAGE": "Saat ini belum bisa masuk. Coba lagi."
     },
     "reset": {
-      "address": "Alamat email",
+      "address": "Nama pengguna atau email",
       "forgotLink": "Lupa kata sandi?",
       "forgotTitle": "Lupa kata sandi",
-      "forgotDescription": "Masukkan alamat email akun Anda. Kami kirim tautan untuk membuat kata sandi baru.",
+      "forgotDescription": "Masukkan nama pengguna atau alamat email login Anda. Kami kirim tautan untuk membuat kata sandi baru.",
       "email": {
         "subject": "Buat kata sandi Prime yang baru",
         "body": "Halo {name},\n\nBuka tautan ini untuk membuat kata sandi Prime yang baru:\n{link}\n\nTautan berlaku sekali, selama {minutes} menit. Jika Anda tidak memintanya, abaikan email ini; kata sandi Anda tetap."
       },
-      "send": "Kirim tautan",
+      "send": "Kirim tautan reset",
       "sending": "Mengirim…",
-      "sent": "Jika alamat ini milik sebuah akun, tautannya sedang dikirim. Berlaku sekali, selama 60 menit. Tidak ada email? Minta Admin mengatur kata sandi baru.",
+      "sent": "Jika login ini punya alamat email, tautan untuk membuat kata sandi baru sedang dikirim. Tautan hanya bisa dipakai sekali, selama 60 menit. Tidak ada email? Hubungi Admin.",
       "backToLogin": "Kembali ke halaman masuk",
       "resetTitle": "Buat kata sandi baru",
       "resetDescription": "Ini mengeluarkan Anda dari semua perangkat. Lalu masuk dengan kata sandi baru.",
@@ -50,13 +50,18 @@
       "save": "Simpan kata sandi",
       "saving": "Menyimpan…",
       "askAgain": "Minta tautan baru",
-      "done": "Kata sandi diganti. Masuk dengan yang baru.",
+      "done": "{username} sekarang bisa masuk dengan kata sandi baru. Semua perangkat sudah dikeluarkan.",
       "errors": {
         "short": "Gunakan minimal 8 karakter.",
         "mismatch": "Kedua kata sandi berbeda.",
-        "invalid": "Tautan ini sudah dipakai atau lebih dari 60 menit.",
+        "invalid": "Tautan sudah dipakai, atau sudah lebih dari 60 menit. Minta tautan baru.",
         "storage": "Kata sandi gagal disimpan. Coba lagi."
-      }
+      },
+      "sentTitle": "Cek email Anda",
+      "account": "Login",
+      "invalidTitle": "Tautan ini sudah tidak berlaku",
+      "doneTitle": "Kata sandi diganti",
+      "signIn": "Masuk"
     }
   },
   "nav": {

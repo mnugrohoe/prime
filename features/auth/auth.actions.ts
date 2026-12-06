@@ -7,10 +7,9 @@ import { createSession, deleteSession } from "@/lib/session";
 import { defaultLocale, hasLocale, localizePath, type Locale } from "@/lib/i18n/config";
 import {
   createUnlockRequest,
-  findCredentialsByUsername,
+  findCredentialsByLogin,
   recordLoginFailure,
   recordLoginSuccess,
-  usernameSchema,
 } from "@/features/users";
 import { MAX_FAILED_ATTEMPTS, safeNextPath } from "./auth.rules";
 import { emailUnlockRequest } from "./reset-email";
@@ -23,8 +22,9 @@ export type LoginError = "INVALID_CREDENTIALS" | "LOCKED" | "STORAGE";
 /** State of the login form between submissions. The password is never sent back. */
 export type LoginState = { error: LoginError; username: string } | null;
 
+// the field takes a username or an email (owner 2026-12-06); findCredentialsByLogin tells them apart
 const loginSchema = z.object({
-  username: usernameSchema,
+  username: z.string().trim().min(1).max(200),
   password: z.string().min(1).max(200),
 });
 
@@ -37,15 +37,15 @@ function localeFrom(value: FormDataEntryValue | null): Locale {
 }
 
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const rawUsername = String(formData.get("username") ?? "").slice(0, 64);
+  const rawUsername = String(formData.get("username") ?? "").slice(0, 200);
   const parsed = loginSchema.safeParse({ username: rawUsername, password: formData.get("password") });
   // a malformed username or an empty password gets the same generic answer (10: 3.1 #1)
   if (!parsed.success) return { error: "INVALID_CREDENTIALS", username: rawUsername };
   const { username, password } = parsed.data;
 
-  let user: Awaited<ReturnType<typeof findCredentialsByUsername>>;
+  let user: Awaited<ReturnType<typeof findCredentialsByLogin>>;
   try {
-    user = await findCredentialsByUsername(username);
+    user = await findCredentialsByLogin(username);
   } catch (error) {
     console.error(`[auth] login lookup failed: ${error instanceof Error ? error.message : String(error)}`);
     return { error: "STORAGE", username };
@@ -88,11 +88,11 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 export type UnlockState = "SENT" | "STORAGE" | null;
 
 export async function requestUnlock(_prev: UnlockState, formData: FormData): Promise<UnlockState> {
-  const parsed = usernameSchema.safeParse(String(formData.get("username") ?? "").slice(0, 64));
+  const login = String(formData.get("username") ?? "").trim().slice(0, 200);
   // the same answer for unknown, unlocked or malformed names, so the form cannot probe accounts
-  if (!parsed.success) return "SENT";
+  if (!login) return "SENT";
   try {
-    const user = await findCredentialsByUsername(parsed.data);
+    const user = await findCredentialsByLogin(login);
     if (user?.locked) {
       await createUnlockRequest(user.id);
       // a failed email is logged by sendEmail; the request itself is stored and shows in Members

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME_PATH, isPublicPath, safeNextPath, sessionStillValid } from "./auth.rules";
+import { HOME_PATH, isPublicPath, loginKind, safeNextPath, sessionStillValid } from "./auth.rules";
 
 describe("isPublicPath", () => {
   it("knows the sign-in and reset pages", () => {
@@ -21,4 +21,11 @@ describe("sessionStillValid", () => {
   it("holds while the version is current and the login is open", () => expect(sessionStillValid(3, 3, false)).toBe(true));
   it("ends when the version was raised", () => expect(sessionStillValid(2, 3, false)).toBe(false));
   it("ends when the login is locked", () => expect(sessionStillValid(3, 3, true)).toBe(false));
+});
+
+describe("loginKind", () => {
+  it("reads an @ as an email, anything else as a username", () => {
+    expect(loginKind("eko_sa")).toBe("username");
+    expect(loginKind("Eko@Example.com")).toBe("email");
+  });
 });

@@ -88,6 +88,26 @@ export async function findCredentialsByUsername(username: string): Promise<UserC
   return { ...toAppUser(data), passwordHash: data.password_hash, failedAttempts: data.failed_attempts };
 }
 
+/**
+ * Credentials by what was typed in the sign-in field (owner 2026-12-06): an email (any case; emails are
+ * unique by lower(email)) or a username. Null when nothing matches.
+ */
+export async function findCredentialsByLogin(login: string): Promise<UserCredentials | null> {
+  const text = login.trim();
+  if (!text.includes("@")) {
+    const username = usernameSchema.safeParse(text);
+    return username.success ? findCredentialsByUsername(username.data) : null;
+  }
+  const { data, error } = await supabase()
+    .from("users")
+    .select(`${columns}, password_hash, failed_attempts`)
+    .ilike("email", text.replace(/[\\%_]/g, (c) => `\\${c}`))
+    .maybeSingle<UserRow & { password_hash: string; failed_attempts: number }>();
+  if (error) throw error;
+  if (!data) return null;
+  return { ...toAppUser(data), passwordHash: data.password_hash, failedAttempts: data.failed_attempts };
+}
+
 /** After a correct password: reset the failure counter and stamp the login time. */
 export async function recordLoginSuccess(id: string): Promise<void> {
   const { error } = await supabase()

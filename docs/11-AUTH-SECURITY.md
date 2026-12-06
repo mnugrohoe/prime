@@ -24,6 +24,7 @@
 - No session means a redirect to login. A session on `/login` redirects to the dashboard.
 - Passkey or fingerprint app lock comes after R2 (Q8 b).
 - Built in F5: HttpOnly, SameSite Lax cookie (Secure in production), 30-day expiry, bcrypt cost 12 (`bcryptjs`). The login answer is the same for an unknown user, a malformed username and a wrong password, and an unknown username is checked against a placeholder hash so the timing does not tell them apart. A locked account gets the locked message. After login the user returns to the page they asked for (`?next=`, local paths only).
+- **Username or email** (owner, 2026-12-06): the sign-in field takes either; an `@` means an email, matched without case (emails are unique by `lower(email)`). The answer stays the same for every miss. "Request unlock" and "Forgot password?" take either too.
 
 ## 4. Lockout and unlock ✅ (numbers 🟡)
 - After 5 failed logins in a row (🟡 default) the account is locked. A successful login resets the counter.
@@ -39,6 +40,7 @@
 - Email-based (Q6 a). The link is single use and valid for 60 minutes (🟡 default). A new password needs at least 8 characters (🟡 default).
 - Members without an email use the Admin reset ("send reset" or set a new password).
 - The reset screen never says whether an email exists.
+- **Reset screens** (owner, 2026-12-06): the reset page checks the link as it opens and names the login (name and `@username`) above the fields; a used or expired link says so at once, with "Ask for a new link". After saving, the page itself says "Password changed" for that `@username` and offers Sign in, which opens the login with the username filled in. Each result is the card's title.
 - **Login details email** (owner, 2026-12-06): adding a member with an email sends the sign-in address, the username and the starting password, and asks them to change it in Sign-in and security. The Admin's "Send login details" (Members, after a confirmation) makes a new 12-character temporary password from letters and digits that cannot be misread, emails it with the username, and only after the email went out saves it and ends the member's sessions; a failed email changes nothing. Logged as kind `WELCOME`. The password travels in plain text by email, at the owner's request; the email asks the member to change it and delete the email.
 - Built (F7, 2026-12-05): the link carries 32 random bytes; only their SHA-256 is stored in `password_reset_tokens`. A new link cancels older unused ones. Using a link marks it used in the same update that checks it (`used_at is null`), so two submits cannot both win; the new password then raises `session_version`. The email helpers live in a server-only module, never in a `"use server"` file, so a browser cannot call them with an address of its choosing.
 

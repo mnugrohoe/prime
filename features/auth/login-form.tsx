@@ -26,7 +26,8 @@ export function LoginForm({
   // where the proxy sent the user from; checked again on the server (safeNextPath)
   const params = useSearchParams();
   const next = params.get("next") ?? "";
-  const afterReset = params.get("reset") === "1";
+  // after a password reset the Sign in button passes the username along (owner 2026-12-06)
+  const known = params.get("username") ?? "";
   const t = messages.login;
 
   return (
@@ -44,7 +45,7 @@ export function LoginForm({
             autoCapitalize="none"
             spellCheck={false}
             required
-            defaultValue={state?.username}
+            defaultValue={state?.username ?? known}
             aria-invalid={state?.error === "INVALID_CREDENTIALS" || undefined}
             aria-describedby={state ? "login-error" : undefined}
           />
@@ -63,12 +64,6 @@ export function LoginForm({
             aria-describedby={state ? "login-error" : undefined}
           />
         </div>
-
-        {afterReset && !state && (
-          <p role="status" className="text-sm">
-            {messages.reset.done}
-          </p>
-        )}
 
         {state && (
           <p id="login-error" role="alert" className="text-sm text-destructive">

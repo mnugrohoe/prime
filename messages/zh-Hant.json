@@ -8,7 +8,7 @@
     "login": {
       "title": "登入",
       "description": "使用家庭帳號登入。",
-      "username": "使用者名稱",
+      "username": "使用者名稱或電子郵件",
       "password": "密碼",
       "submit": "登入",
       "submitting": "正在登入…",
@@ -25,22 +25,22 @@
       }
     },
     "errors": {
-      "INVALID_CREDENTIALS": "使用者名稱或密碼錯誤。",
+      "INVALID_CREDENTIALS": "使用者名稱、電子郵件或密碼錯誤。",
       "LOCKED": "登入失敗次數過多，此帳號已被鎖定。",
       "STORAGE": "現在無法登入，請再試一次。"
     },
     "reset": {
-      "address": "電子郵件地址",
+      "address": "使用者名稱或電子郵件",
       "forgotLink": "忘記密碼？",
       "forgotTitle": "忘記密碼",
-      "forgotDescription": "輸入帳號的電子郵件地址，我們會寄送設定新密碼的連結。",
+      "forgotDescription": "輸入你的使用者名稱或登入所用的電子郵件地址。我們會寄送設定新密碼的連結。",
       "email": {
         "subject": "設定新的 Prime 密碼",
         "body": "{name}，你好：\n\n開啟此連結為 Prime 設定新密碼：\n{link}\n\n連結只能使用一次，{minutes} 分鐘內有效。如果不是你申請的，請忽略此郵件，密碼不會改變。"
       },
-      "send": "寄送連結",
+      "send": "寄送重設連結",
       "sending": "正在寄送…",
-      "sent": "如果這個地址屬於某個帳號，連結已經寄出。只能使用一次，60 分鐘內有效。沒收到郵件？請管理員設定新密碼。",
+      "sent": "如果這個登入有電子郵件地址，設定新密碼的連結正在寄出。連結只能使用一次，有效 60 分鐘。沒有電子郵件？請聯絡管理員。",
       "backToLogin": "返回登入",
       "resetTitle": "設定新密碼",
       "resetDescription": "這會讓你在所有裝置上登出，之後請用新密碼登入。",
@@ -50,13 +50,18 @@
       "save": "儲存密碼",
       "saving": "正在儲存…",
       "askAgain": "申請新連結",
-      "done": "密碼已變更，請用新密碼登入。",
+      "done": "{username} 現在可以用新密碼登入。所有裝置都已登出。",
       "errors": {
         "short": "請至少使用 8 個字元。",
         "mismatch": "兩次輸入的密碼不一致。",
-        "invalid": "此連結已使用或已超過 60 分鐘。",
+        "invalid": "連結已被使用，或已超過 60 分鐘。請重新申請連結。",
         "storage": "密碼無法儲存，請再試一次。"
-      }
+      },
+      "sentTitle": "請查看電子郵件",
+      "account": "登入",
+      "invalidTitle": "這個連結已失效",
+      "doneTitle": "密碼已變更",
+      "signIn": "登入"
     }
   },
   "nav": {

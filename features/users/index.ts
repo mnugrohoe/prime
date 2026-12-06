@@ -19,6 +19,7 @@ export {
   updateProfile,
   type NumberFormat,
   type UserSettings,
+  findCredentialsByLogin,
   findCredentialsByUsername,
   findUserById,
   loginPersons,
@@ -36,8 +37,8 @@ export { MembersPanel, type MemberView, type MembersText } from "./members-panel
 export {
   createResetToken,
   findEmailOf,
-  findUserByEmail,
-  isResetTokenValid,
+  findResetTarget,
+  findResetTokenOwner,
   listManagerEmails,
   resetPasswordWithToken,
   RESET_MINUTES,
