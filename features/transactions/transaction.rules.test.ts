@@ -167,6 +167,14 @@ describe("filterParts", () => {
     expect(matches(row({ account_app_id: "bri" }))).toBe(false);
     expect(matches(row({ amount: 50001 }))).toBe(false);
   });
+  it("takes several people and leaves out the is-not picks", () => {
+    const { matches } = filterParts({ persons: ["Suami", "Istri"], notCategoryAppIds: ["move"], notAccountAppIds: ["cash"] });
+    expect(matches(row({}))).toBe(true);
+    expect(matches(row({ person: "Kids" }))).toBe(false);
+    expect(matches(row({ category_app_id: "move" }))).toBe(false);
+    expect(matches(row({ account_app_id: "cash" }))).toBe(false);
+    expect(filterParts({ notPersons: ["Suami"] }).matches(row({}))).toBe(false);
+  });
 });
 
 describe("summarize", () => {

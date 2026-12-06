@@ -106,7 +106,11 @@ export const transactionFilterSchema = z.object({
   to: day.optional(),
   categoryAppIds: z.array(appIdSchema).optional(),
   accountAppIds: z.array(appIdSchema).optional(),
-  person: z.enum(persons).optional(),
+  persons: z.array(z.enum(persons)).optional(),
+  /** Rows with none of these ("category is not Transfer"). */
+  notCategoryAppIds: z.array(appIdSchema).optional(),
+  notAccountAppIds: z.array(appIdSchema).optional(),
+  notPersons: z.array(z.enum(persons)).optional(),
   text: z.string().trim().max(100).optional(),
   minAmount: z.number().nonnegative().optional(),
   maxAmount: z.number().nonnegative().optional(),

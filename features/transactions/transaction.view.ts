@@ -31,14 +31,23 @@ export interface Lookups {
 }
 
 /** The list filters as the controls hold them. `period` is the days the person picked, or null for all time. */
+/** The picks of one filter chip: rows with any of `ids`, or with none of them when `not`. */
+export interface Pick<T extends string = string> {
+  not: boolean;
+  ids: T[];
+}
+
 export interface ListFilter {
   period: DayRange | null;
   /** A fixed date range (`yyyy-MM-dd`, both included), as on the reconcile page; kept when filters clear. */
   from: string | null;
   to: string | null;
+  /** The account a page shows (an account, Reconcile); kept when filters clear. */
   accountAppId: string | null;
-  categoryAppId: string | null;
-  person: Person | null;
+  /** The filter chips (components/reui/filters): some accounts, categories, people, or all but them. */
+  accounts: Pick | null;
+  categories: Pick | null;
+  persons: Pick<Person> | null;
   text: string;
   minAmount: number | null;
   maxAmount: number | null;
@@ -53,7 +62,7 @@ export function pageParams() {
 }
 
 export function emptyFilter(period: DayRange | null = null): ListFilter {
-  return { period, from: null, to: null, accountAppId: null, categoryAppId: null, person: null, text: "", minAmount: null, maxAmount: null };
+  return { period, from: null, to: null, accountAppId: null, accounts: null, categories: null, persons: null, text: "", minAmount: null, maxAmount: null };
 }
 
 /** The query filter for the server: the picked period, narrowed further by a fixed range. */
@@ -68,8 +77,9 @@ export function toQueryFilter(list: ListFilter): TransactionFilter {
   if (from && (!filter.from || from > filter.from)) filter.from = from;
   if (to && (!filter.to || to < filter.to)) filter.to = to;
   if (list.accountAppId) filter.accountAppIds = [list.accountAppId];
-  if (list.categoryAppId) filter.categoryAppIds = [list.categoryAppId];
-  if (list.person) filter.person = list.person;
+  else if (list.accounts?.ids.length) filter[list.accounts.not ? "notAccountAppIds" : "accountAppIds"] = list.accounts.ids;
+  if (list.categories?.ids.length) filter[list.categories.not ? "notCategoryAppIds" : "categoryAppIds"] = list.categories.ids;
+  if (list.persons?.ids.length) filter[list.persons.not ? "notPersons" : "persons"] = list.persons.ids;
   if (list.text.trim()) filter.text = list.text.trim();
   if (list.minAmount !== null) filter.minAmount = list.minAmount;
   if (list.maxAmount !== null) filter.maxAmount = list.maxAmount;
@@ -186,6 +196,11 @@ export function toListRows(
   return list;
 }
 
+function fitsPick<T extends string>(pick: Pick<T> | null, value: T): boolean {
+  if (!pick?.ids.length) return true;
+  return pick.ids.includes(value) !== pick.not;
+}
+
 /** Whether a plain row belongs in a list with this filter (a text search never takes an unsaved row). */
 export function fitsFilter(row: Transaction, filter: ListFilter): boolean {
   const day = toIsoDay(row.date);
@@ -193,8 +208,9 @@ export function fitsFilter(row: Transaction, filter: ListFilter): boolean {
   if (filter.from && day < filter.from) return false;
   if (filter.to && day > filter.to) return false;
   if (filter.accountAppId && row.accountAppId !== filter.accountAppId) return false;
-  if (filter.categoryAppId && row.categoryAppId !== filter.categoryAppId) return false;
-  if (filter.person && row.person !== filter.person) return false;
+  if (!filter.accountAppId && !fitsPick(filter.accounts, row.accountAppId)) return false;
+  if (!fitsPick(filter.categories, row.categoryAppId)) return false;
+  if (!fitsPick(filter.persons, row.person)) return false;
   if (filter.text.trim()) return false;
   if (filter.minAmount !== null && row.amount < filter.minAmount) return false;
   if (filter.maxAmount !== null && row.amount > filter.maxAmount) return false;

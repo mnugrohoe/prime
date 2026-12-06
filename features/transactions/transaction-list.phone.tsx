@@ -222,7 +222,7 @@ export function TransactionListPhone({
               lookups={lookups}
               lockedAccountAppId={lockedAccountAppId}
               text={text}
-              className="grid gap-2 sm:grid-cols-2"
+              className="flex flex-col gap-3"
             />
           </div>
           <SheetFooter className="flex-row justify-between">

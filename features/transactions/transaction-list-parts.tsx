@@ -12,13 +12,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Alert, AlertAction, AlertTitle } from "@/components/reui/alert";
 import { TriangleAlertIcon } from "lucide-react";
-import { AmountInput } from "@/components/amount-input";
-import { ChoiceSelect } from "@/components/choice-select";
+import { useState } from "react";
+import { CoinsIcon, TagIcon, UserIcon, WalletIcon } from "lucide-react";
+import { Filters } from "@/components/reui/filters/filters";
+import type { FilterField, FilterLabels, FilterOperator, FilterQuery } from "@/components/reui/filters/filters-types";
 import { DateRangeField } from "@/components/date-range-field";
-import { persons, type Person } from "@/lib/domain";
+import { persons } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { ListSkeleton } from "@/components/states";
 import type { Lookups } from "./transaction.view";
+import { AT_LEAST, AT_MOST, BETWEEN, chipsOf, chipsToQuery, IS, IS_NOT, queryToChips, sameChips } from "./transaction-filter-chips";
 import type { TransactionListState } from "./use-transaction-list";
 
 // What the phone list and the desktop table both show (DESIGN.md §5): the filter fields and the
@@ -32,7 +35,61 @@ export interface TransactionsText {
   errors: Messages["errors"];
 }
 
-/** Period, account, category, person and the amount range. `className` lays them out. */
+/** ReUI's filter labels from the messages (components/reui/filters/filters-i18n.tsx keeps English for the rest). */
+export function chipLabels(c: Messages["transactions"]["filters"]["chips"]): Partial<FilterLabels> {
+  const fill = (text: string, values: Record<string, string | number>) =>
+    Object.entries(values).reduce((out, [k, v]) => out.replace(`{${k}}`, String(v)), text);
+  return {
+    addFilter: c.add,
+    addCondition: c.add,
+    clearAll: c.clearAll,
+    searchFields: c.searchFields,
+    searchOptions: c.searchOptions,
+    searchOperators: c.searchOptions,
+    back: c.back,
+    clear: c.clear,
+    apply: c.apply,
+    discard: c.discard,
+    empty: c.empty,
+    loading: c.loading,
+    loadingMore: c.loadingMore,
+    loadMore: c.loadMore,
+    error: c.error,
+    retry: c.retry,
+    remove: c.remove,
+    chipMenu: (field) => fill(c.chipMenu, { field }),
+    filtersLabel: c.filters,
+    fieldsLabel: c.fields,
+    actionsLabel: c.actions,
+    valuePlaceholder: c.valuePlaceholder,
+    selectPlaceholder: c.selectPlaceholder,
+    noValue: c.noValue,
+    selectCondition: c.selectCondition,
+    incomplete: c.incomplete,
+    valueCount: (count) => fill(c.valueCount, { count }),
+    valueRange: (from, to) => fill(c.valueRange, { from, to }),
+    rangeFrom: (field) => fill(c.rangeFrom, { field }),
+    rangeTo: (field) => fill(c.rangeTo, { field }),
+    rangeSeparator: c.rangeSeparator,
+    negated: (operator) => fill(c.negated, { operator }),
+    negate: c.negate,
+    duplicate: c.duplicate,
+    issueOperator: c.issueOperator,
+    issueValue: c.issueValue,
+    issueRange: c.issueRange,
+    issueRangeOrder: c.issueRangeOrder,
+    countAnnouncement: (count) => (count === 1 ? c.countOne : fill(c.countOther, { count })),
+    resultsAnnouncement: (count) => (count === 1 ? c.resultsOne : fill(c.resultsOther, { count })),
+    itemCount: (count) => fill(c.itemCount, { count }),
+    branchAffordance: c.branch,
+    readOnly: c.readOnly,
+  };
+}
+
+/**
+ * The period, then the filter chips (ReUI filters, the chip row): account, category and person "is" or
+ * "is not" some picks, the amount at least, at most or between. `className` lays them out.
+ */
 export function TransactionFilters({
   list,
   lookups,
@@ -46,82 +103,105 @@ export function TransactionFilters({
   text: TransactionsText;
   className?: string;
 }) {
-  const { t, common, people } = text;
+  const { t, common, people, types } = text;
+  const c = t.filters.chips;
   const { filter, setFilter } = list;
-  const activeAccounts = lookups.accounts.filter((a) => a.active || a.appId === filter.accountAppId);
+  const chips = chipsOf(filter);
+  const [query, setQuery] = useState<FilterQuery>(() => chipsToQuery(chips));
+  // a change from outside (Clear filters, the phone's sheet opened again) rebuilds the chips
+  if (!sameChips(queryToChips(query), chips)) setQuery(chipsToQuery(chips));
+
+  const picked = (pick: { ids: string[] } | null, id: string) => pick?.ids.includes(id) ?? false;
+  const amount = new Intl.NumberFormat(lookups.locale, { maximumFractionDigits: 2 });
+  const pickOperators: FilterOperator[] = [
+    { value: IS, label: c.is, arity: "many", inverse: IS_NOT },
+    { value: IS_NOT, label: c.isNot, arity: "many", inverse: IS },
+  ];
+  const fields: FilterField[] = [
+    ...(lockedAccountAppId
+      ? []
+      : [
+          {
+            id: "account",
+            label: t.filters.account,
+            icon: <WalletIcon />,
+            type: "select" as const,
+            operators: pickOperators,
+            className: "w-72",
+            options: lookups.accounts
+              .filter((a) => a.active || picked(filter.accounts, a.appId))
+              .map((a) => ({ value: a.appId, label: a.name, description: a.currency })),
+          },
+        ]),
+    {
+      id: "category",
+      label: t.filters.category,
+      icon: <TagIcon />,
+      type: "select",
+      operators: pickOperators,
+      className: "w-72",
+      options: lookups.categories
+        .filter((cat) => cat.active || picked(filter.categories, cat.appId))
+        .map((cat) => ({ value: cat.appId, label: cat.name, description: types[cat.type] })),
+    },
+    {
+      id: "person",
+      label: t.filters.person,
+      icon: <UserIcon />,
+      type: "select",
+      operators: pickOperators,
+      searchable: false,
+      options: persons.map((p) => ({ value: p, label: people[p] })),
+    },
+    {
+      id: "amount",
+      label: t.filters.amount,
+      icon: <CoinsIcon />,
+      type: "number",
+      operators: [
+        { value: AT_LEAST, label: c.atLeast, arity: "one" },
+        { value: AT_MOST, label: c.atMost, arity: "one" },
+        { value: BETWEEN, label: c.between, arity: "range" },
+      ],
+      valueText: ({ values, labels }) => {
+        const shown = values.map((v) => (typeof v === "number" ? amount.format(v) : "…"));
+        return shown.length === 2 ? labels.valueRange(shown[0], shown[1]) : (shown[0] ?? "");
+      },
+      renderValue: ({ values, labels }) => {
+        const shown = values.map((v) => (typeof v === "number" ? amount.format(v) : "…"));
+        return <span className="tabular-nums">{shown.length === 2 ? labels.valueRange(shown[0], shown[1]) : shown[0]}</span>;
+      },
+    },
+  ];
+
   return (
     <div className={className}>
       {/* a list with a fixed range (Reconcile) has its dates set by the page */}
       {!filter.from && !filter.to && (
-      <DateRangeField
-        id="filter-period"
-        aria-label={t.filters.period}
-        value={filter.period}
-        onChange={(period) => setFilter((f) => ({ ...f, period }))}
-        locale={lookups.locale}
-        text={common.dateRange}
-        cancelText={common.cancel}
-        periods={["month", "day", "quarter", "year"]}
-        maxYear={Number(lookups.today.slice(0, 4))}
-        clearLabel={t.filters.allTime}
-      />
-      )}
-      {!lockedAccountAppId && (
-        <ChoiceSelect<string | null>
-          id="filter-account"
-          search={common.listSearch}
-          aria-label={t.filters.account}
-          value={filter.accountAppId}
-          onValueChange={(accountAppId) => setFilter((f) => ({ ...f, accountAppId }))}
-          choices={[
-            { value: null, label: t.filters.anyAccount },
-            ...activeAccounts.map((a) => ({ value: a.appId, label: a.name, detail: a.currency })),
-          ]}
+        <DateRangeField
+          id="filter-period"
+          aria-label={t.filters.period}
+          value={filter.period}
+          onChange={(period) => setFilter((f) => ({ ...f, period }))}
+          locale={lookups.locale}
+          text={common.dateRange}
+          cancelText={common.cancel}
+          periods={["month", "day", "quarter", "year"]}
+          maxYear={Number(lookups.today.slice(0, 4))}
+          clearLabel={t.filters.allTime}
+          className="w-auto min-w-44"
         />
       )}
-      <ChoiceSelect<string | null>
-        id="filter-category"
-        search={common.listSearch}
-        aria-label={t.filters.category}
-        value={filter.categoryAppId}
-        onValueChange={(categoryAppId) => setFilter((f) => ({ ...f, categoryAppId }))}
-        choices={[
-          { value: null, label: t.filters.anyCategory },
-          ...lookups.categories
-            .filter((c) => c.active || c.appId === filter.categoryAppId)
-            .map((c) => ({ value: c.appId, label: c.name, detail: text.types[c.type] })),
-        ]}
-      />
-      <ChoiceSelect<Person | null>
-        id="filter-person"
-        aria-label={t.filters.person}
-        value={filter.person}
-        onValueChange={(person) => setFilter((f) => ({ ...f, person }))}
-        choices={[{ value: null, label: t.filters.anyPerson }, ...persons.map((p) => ({ value: p, label: people[p] }))]}
-      />
-      <AmountInput
-        id="filter-min"
-        aria-label={t.filters.minAmount}
-        placeholder={t.filters.minAmount}
-        value={filter.minAmount}
-        onValueChange={(minAmount) => setFilter((f) => ({ ...f, minAmount }))}
-        currency="IDR"
-        format={lookups.format}
-        invalidText={common.calculatorInvalid}
-        resultText={common.calculatorResult}
-        calculator={common.calculator}
-      />
-      <AmountInput
-        id="filter-max"
-        aria-label={t.filters.maxAmount}
-        placeholder={t.filters.maxAmount}
-        value={filter.maxAmount}
-        onValueChange={(maxAmount) => setFilter((f) => ({ ...f, maxAmount }))}
-        currency="IDR"
-        format={lookups.format}
-        invalidText={common.calculatorInvalid}
-        resultText={common.calculatorResult}
-        calculator={common.calculator}
+      <Filters
+        fields={fields}
+        query={query}
+        onQueryChange={(next) => {
+          setQuery(next);
+          const nextChips = queryToChips(next);
+          if (!sameChips(nextChips, chips)) setFilter((f) => ({ ...f, ...nextChips }));
+        }}
+        labels={chipLabels(c)}
+        className="min-w-0 flex-1"
       />
     </div>
   );

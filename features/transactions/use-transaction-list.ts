@@ -382,11 +382,11 @@ export function useTransactionList({
 
   // the period is not a narrowing filter: clearing keeps it, and an empty list under it is plain empty
   const narrowing = [
-    filter.accountAppId !== (lockedAccountAppId ?? null),
-    filter.categoryAppId !== null,
-    filter.person !== null,
-    filter.minAmount !== null,
-    filter.maxAmount !== null,
+    // one per chip: the amount's two ends are one chip
+    filter.accounts !== null,
+    filter.categories !== null,
+    filter.persons !== null,
+    filter.minAmount !== null || filter.maxAmount !== null,
   ].filter(Boolean).length;
   /** Filters set beyond the search, for the phone's Filters button. */
   const filterCount = narrowing + (sameRange(filter.period, initialFilter.period) ? 0 : 1);

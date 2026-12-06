@@ -21,6 +21,8 @@ import {
   TriangleAlertIcon,
   WalletIcon,
   WrenchIcon,
+  CoinsIcon,
+  UserIcon,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -85,6 +87,9 @@ import { ChoiceSelect } from "@/components/choice-select";
 import { DateRangeField } from "@/components/date-range-field";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { ColorPicker } from "@/components/reui/color-picker";
+import { Filters } from "@/components/reui/filters/filters";
+import type { FilterQuery } from "@/components/reui/filters/filters-types";
+import { chipLabels } from "@/features/transactions/transaction-list-parts";
 import { Timeline, TimelineItem } from "@/components/reui/timeline";
 import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@/components/reui/number-field";
 import type { DayRange } from "@/components/date-range.rules";
@@ -722,7 +727,19 @@ function Selects({ text }: { text: ShowcaseText }) {
   const [account, setAccount] = useState<string | null>("mandiri");
   const [person, setPerson] = useState<string | null>(null);
   const [category, setCategory] = useState<string | null>(null);
+  const [chips, setChips] = useState<FilterQuery>({
+    id: "root",
+    type: "group",
+    combinator: "and",
+    rules: [{ id: "person", type: "rule", path: ["person"], operator: "is_none_of", value: ["Kids"] }],
+  });
+  const c = text.tx.filters.chips;
+  const pickOperators = [
+    { value: "is_any_of", label: c.is, arity: "many" as const, inverse: "is_none_of" },
+    { value: "is_none_of", label: c.isNot, arity: "many" as const, inverse: "is_any_of" },
+  ];
   return (
+    <>
     <Specimen name="ChoiceSelect" file="components/choice-select.tsx" className="grid items-start gap-4 sm:grid-cols-3">
       <Field id="ds-account" label={text.tx.account}>
         <ChoiceSelect
@@ -764,6 +781,19 @@ function Selects({ text }: { text: ShowcaseText }) {
         <ChoiceSelect id="ds-select-off" value="IDR" onValueChange={() => {}} disabled choices={[{ value: "IDR", label: "IDR" }]} />
       </Field>
     </Specimen>
+    {/* components/reui/filters: the Transactions filter chips (features/transactions/transaction-list-parts.tsx) */}
+    <Specimen name={d.specimens.filterChips} file="components/reui/filters/filters.tsx" className="block">
+      <Filters
+        fields={[
+          { id: "person", label: text.tx.filters.person, icon: <UserIcon />, type: "select", searchable: false, operators: pickOperators, options: (["Suami", "Istri", "Bersama", "Kids"] as const).map((p) => ({ value: p, label: text.people[p] })) },
+          { id: "amount", label: text.tx.filters.amount, icon: <CoinsIcon />, type: "number", operators: [{ value: "gte", label: c.atLeast }, { value: "lte", label: c.atMost }, { value: "between", label: c.between, arity: "range" }] },
+        ]}
+        query={chips}
+        onQueryChange={setChips}
+        labels={chipLabels(c)}
+      />
+    </Specimen>
+    </>
   );
 }
 

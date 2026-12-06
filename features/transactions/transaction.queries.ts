@@ -22,7 +22,10 @@ function hasRowFilters(filter: TransactionFilter): boolean {
   return Boolean(
     filter.categoryAppIds?.length ||
       filter.accountAppIds?.length ||
-      filter.person ||
+      filter.persons?.length ||
+      filter.notCategoryAppIds?.length ||
+      filter.notAccountAppIds?.length ||
+      filter.notPersons?.length ||
       filter.text ||
       filter.minAmount !== undefined ||
       filter.maxAmount !== undefined,

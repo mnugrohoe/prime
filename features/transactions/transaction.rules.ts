@@ -230,7 +230,10 @@ export function filterParts(filter: TransactionFilter): {
   const matches = (row: TransactionRead) =>
     (!filter.categoryAppIds?.length || filter.categoryAppIds.includes(row.category_app_id)) &&
     (!filter.accountAppIds?.length || filter.accountAppIds.includes(row.account_app_id)) &&
-    (!filter.person || row.person === filter.person) &&
+    (!filter.persons?.length || filter.persons.includes(row.person)) &&
+    !filter.notCategoryAppIds?.includes(row.category_app_id) &&
+    !filter.notAccountAppIds?.includes(row.account_app_id) &&
+    !filter.notPersons?.includes(row.person) &&
     (filter.minAmount === undefined || row.amount >= filter.minAmount) &&
     (filter.maxAmount === undefined || row.amount <= filter.maxAmount) &&
     (!text || (row.description ?? "").toLowerCase().includes(text));

@@ -337,8 +337,8 @@ export function TransactionListDesktop({
       lookups={lookups}
       lockedAccountAppId={lockedAccountAppId}
       text={text}
-      // as many 160 px columns as the width holds; one column in a side column
-      className={aside ? "grid gap-2" : "grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2"}
+      // the period, then the chips, wrapping
+      className="flex flex-wrap items-start gap-2"
     />
   );
 

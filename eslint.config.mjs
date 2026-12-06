@@ -14,6 +14,12 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // ReUI's cascader and filters, vendored as they ship: their effects sync state on purpose and
+    // read refs during render; the React Compiler rules that flag that stay on everywhere else.
+    files: ["components/reui/cascader/**", "components/reui/filters/**"],
+    rules: { "react-hooks/set-state-in-effect": "off", "react-hooks/refs": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
