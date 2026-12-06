@@ -92,7 +92,7 @@ A transfer group may hold more than two rows (owner 2026-12-05): one or more Tra
 | due_day | integer | | | 1 to 31, only `CREDIT_CARD` |
 | target | number | | | only `SAVINGS` (goal or emergency fund) |
 | remaining | number | | F | limit or target minus balance |
-| logo | text | | | card brand and network: empty (match the name), `<brand>` or `<brand>/<network>`, ids in `lib/account-brands.ts` and `lib/card-networks.ts` (2026-12-05) |
+| logo | text | | | card brand and network: empty (match the name), `<brand>`, another bank's website such as `bsi.co.id` (2026-12-06), each optionally followed by `/<network>`, or `/<network>` alone; ids in `lib/account-brands.ts` and `lib/card-networks.ts` (2026-12-05) |
 | color | text | | | the owner's card color `#rrggbb`, empty for the brand's; tuned per theme before use, never drawn raw (2026-12-05). Added with `pnpm sheets:setup --yes` |
 | remarks | text | | | |
 | active | boolean | yes | | default TRUE |

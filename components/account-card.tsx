@@ -1,9 +1,9 @@
 import { Fragment } from "react";
-import Image from "next/image";
 import { cn } from "cn";
 import { Money } from "@/components/money";
 import { accountBrands, cardLook } from "@/lib/account-brands";
-import { accountLogos } from "@/lib/account-logos";
+import { logoSources } from "@/lib/account-logos";
+import { BrandLogo } from "@/components/brand-logo";
 import { cardNetworks } from "@/lib/card-networks";
 import type { Currency } from "@/lib/domain";
 import type { NumberFormat } from "@/lib/money";
@@ -86,7 +86,6 @@ export function AccountCard({
 }) {
   const look = cardLook(account);
   const network = look.network ? cardNetworks[look.network] : null;
-  const logo = look.brand ? accountLogos[look.brand] : undefined;
   return (
     <div
       className={cn(
@@ -118,22 +117,15 @@ export function AccountCard({
           />
           {converted && <span className="truncate text-xs font-medium tabular-nums">{converted}</span>}
         </div>
-        {logo && look.brand ? (
-          // the logos are drawn for a light page, so each sits on its own white plate, in both themes
-          <span className="flex h-9 shrink-0 items-center rounded-lg bg-white px-2 shadow-sm">
-            <Image
-              src={logo.src}
-              width={logo.width}
-              height={logo.height}
-              alt={accountBrands[look.brand].label}
-              className={cn("w-auto max-w-20 object-contain", logo.width / logo.height < 2 ? "h-7" : "h-5")}
-            />
-          </span>
-        ) : (
-          <span className="shrink-0 font-heading text-base font-bold tracking-tight">
-            {look.brand ? accountBrands[look.brand].short : typeLabel}
-          </span>
-        )}
+        <BrandLogo
+          sources={logoSources(look)}
+          alt={look.brand ? accountBrands[look.brand].label : (look.domain ?? typeLabel)}
+          fallback={
+            <span className="shrink-0 font-heading text-base font-bold tracking-tight">
+              {look.brand ? accountBrands[look.brand].short : typeLabel}
+            </span>
+          }
+        />
       </div>
       {progress && (
         <div className="flex flex-col gap-1">

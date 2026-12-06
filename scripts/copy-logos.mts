@@ -3,7 +3,8 @@
 // `pnpm copy-logos` after updating the package or adding a brand; the output is committed.
 //
 // The package's built SVGs (2.5.0) carry no xmlns, and a browser draws no SVG file without it, so it is
-// added here. Nothing else in the artwork is changed.
+// added here, with a width and height from the viewBox. Nothing else in the artwork is changed. Any
+// other bank or wallet needs no entry here: its logo comes from Brandfetch (lib/account-logos.ts).
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 
@@ -38,6 +39,8 @@ for (const [brand, slug] of Object.entries(slugs)) {
   const viewBox = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
   if (!viewBox) throw new Error(`${slug}.svg has no viewBox`);
   if (!/^<svg[^>]*\sxmlns=/.test(svg)) svg = svg.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+  // a size of its own, so the browser reports a loaded logo as wider than 0 (components/brand-logo.tsx)
+  if (!/^<svg[^>]*\swidth=/.test(svg)) svg = svg.replace(/^<svg/, `<svg width="${viewBox[1]}" height="${viewBox[2]}"`);
   await writeFile(`${OUT}/${slug}.svg`, `${svg}\n`);
   logos[brand] = { src: `/logos/${slug}.svg`, width: Number(viewBox[1]), height: Number(viewBox[2]) };
 }

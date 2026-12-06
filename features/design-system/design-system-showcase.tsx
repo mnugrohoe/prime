@@ -261,6 +261,8 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
               { appId: "s5", name: "Tabungan Rumah", type: "SAVINGS", logo: "", color: "#8b5cf6", currency: "IDR", balance: 14147389 },
               { appId: "s6", name: "Dompet Liburan", type: "EWALLET", logo: "", color: "#f59e0b", currency: "IDR", balance: 750000 },
               { appId: "s7", name: "CIMB USD", type: "BANK", logo: "cimb", currency: "USD", balance: 152 },
+              // another bank by its website: Brandfetch's logo, or "Bank" without a client id
+              { appId: "s8", name: "BSI Haji", type: "SAVINGS", logo: "bankbsi.co.id", color: "#00a39d", currency: "IDR", balance: 3500000 },
             ] as const
           ).map((account) => (
             <AccountCard

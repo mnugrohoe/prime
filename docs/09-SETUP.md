@@ -56,9 +56,17 @@ Copy `.env.example` to `.env.local` and fill it in. `lib/env.ts` checks each gro
 | `GMAIL_APP_PASSWORD` | local, Vercel | SMTP sender password |
 | `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY` | local, Vercel | Web Push |
 | `CRON_SECRET` | Vercel | Protects the cron endpoints |
+| `NEXT_PUBLIC_BRANDFETCH_CLIENT_ID` | local, Vercel, optional | Bank and wallet logos for any account, and the "Another bank or wallet" search (below) |
 | AI provider keys | Vercel, later | Chatbot, only when it is built |
 
-Never prefix a secret with `NEXT_PUBLIC_`.
+Never prefix a secret with `NEXT_PUBLIC_`. The Brandfetch client id is not a secret: Brandfetch makes it for use in the browser.
+
+### Brandfetch (optional, owner)
+Account cards show logos for the common Indonesian banks and wallets from files in `public/logos`. Any other bank or wallet, and Bibit and Pluang, get their logo from Brandfetch by their website (DESIGN.md §9 "Account cards").
+1. Sign up free at https://developers.brandfetch.com and copy the **client id** from the dashboard (Logo API; 1,000,000 logo and 500,000 search requests a month free).
+2. Put it in `.env.local` as `NEXT_PUBLIC_BRANDFETCH_CLIENT_ID=...` and restart `pnpm dev`.
+3. Add the same variable in Vercel and **redeploy**: a `NEXT_PUBLIC_` value is built into the page, so a running deployment does not see a new one.
+Without it, the cards still show the local logos and a short name for the rest, and the account form takes a typed website without searching.
 
 ## 7. Vercel
 Checked on 2026-12-06: `pnpm build` passes with the production environment, and the plan file reaches the `/progress` route.

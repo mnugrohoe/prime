@@ -41,4 +41,5 @@ Rules for AI assistants: [6 AGENTS](docs/06-AGENTS.md).
 
 ## Credits
 - Bank and e-wallet logos: [idn-finlogos](https://github.com/hafidznoor/idn-finlogos) by Hafidz Noor Fauzi, artwork under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Used unchanged, non-commercially. The marks belong to their owners.
+- Logos of other banks and wallets: [Brandfetch](https://brandfetch.com), loaded from its CDN, never stored.
 - Card network marks: [Simple Icons](https://simpleicons.org), CC0-1.0.

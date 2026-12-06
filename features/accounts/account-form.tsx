@@ -9,7 +9,7 @@ import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@
 import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
-import { accountBrandIds, accountBrands, cardLook, formatLogo, parseLogo, type AccountBrandId } from "@/lib/account-brands";
+import { accountBrandIds, accountBrands, cardLook, formatLogo, parseLogo } from "@/lib/account-brands";
 import { AccountCard } from "@/components/account-card";
 import { cardNetworkIds, cardNetworks, type CardNetwork } from "@/lib/card-networks";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
@@ -18,6 +18,7 @@ import { currencies, persons, type Currency, type Person } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import type { NumberFormat } from "@/lib/money";
 import { saveAccount, setAccountActive } from "./account.actions";
+import { BrandSearch } from "./brand-search";
 import { accountTypes, type Account, type AccountType } from "./account.rules";
 
 // The account form in a sheet (R1.4, docs/02-DESIGN.md §3.8). Card fields show for credit cards, the
@@ -68,6 +69,9 @@ export function AccountSheet({
   );
 }
 
+/** The brand list's last item: opens the search for any other bank or wallet. */
+const OTHER_BRAND = "__other";
+
 function numberOrNull(value: string): number | null {
   const n = Number(value);
   return value.trim() === "" || !Number.isFinite(n) ? null : n;
@@ -99,7 +103,12 @@ function AccountForm({
   const [dueDay, setDueDay] = useState(account?.dueDay?.toString() ?? "");
   const [target, setTarget] = useState<number | null>(account?.target ?? null);
   const [remarks, setRemarks] = useState(account?.remarks ?? "");
-  const [brand, setBrand] = useState<AccountBrandId | null>(parseLogo(account?.logo).brand);
+  // a brand id, another bank's website, or null to match the name
+  const [brand, setBrand] = useState<string | null>(() => {
+    const picked = parseLogo(account?.logo);
+    return picked.brand ?? picked.domain;
+  });
+  const [findingBrand, setFindingBrand] = useState(false);
   const [network, setNetwork] = useState<CardNetwork | null>(parseLogo(account?.logo).network);
   const [color, setColor] = useState(account?.color ?? "");
   const [openingBalance, setOpeningBalance] = useState<number | null>(null);
@@ -247,14 +256,20 @@ function AccountForm({
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="acc-brand" label={t.brand} hint={t.brandHint}>
-            <ChoiceSelect
+          <Field id="acc-brand" label={t.brand} hint={brand && parseLogo(brand).domain ? t.brandWebsiteHint : t.brandHint}>
+            <ChoiceSelect<string | null>
               id="acc-brand"
-              value={brand}
-              onValueChange={setBrand}
+              value={findingBrand ? OTHER_BRAND : brand}
+              onValueChange={(value) => {
+                setFindingBrand(value === OTHER_BRAND);
+                if (value !== OTHER_BRAND) setBrand(value);
+              }}
               choices={[
                 { value: null, label: t.brandAuto },
                 ...accountBrandIds.map((id) => ({ value: id, label: accountBrands[id].label })),
+                // another bank picked earlier, by its website
+                ...(brand && parseLogo(brand).domain ? [{ value: brand, label: brand }] : []),
+                { value: OTHER_BRAND, label: t.brandOther },
               ]}
               aria-describedby="acc-brand-hint"
             />
@@ -270,6 +285,18 @@ function AccountForm({
             </Field>
           )}
         </div>
+
+        {findingBrand && (
+          <BrandSearch
+            t={t}
+            cancelLabel={common.cancel}
+            onPick={(domain) => {
+              setBrand(domain);
+              setFindingBrand(false);
+            }}
+            onCancel={() => setFindingBrand(false)}
+          />
+        )}
 
         <Field id="acc-color" label={t.color} hint={t.colorHint}>
           <div className="flex flex-wrap items-center gap-2">

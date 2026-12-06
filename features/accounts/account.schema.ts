@@ -18,12 +18,13 @@ export const accountInputSchema = z.object({
   dueDay: dayOfMonth,
   target: money,
   remarks: z.string().trim().max(200).default(""),
-  /** Card brand and network, as `formatLogo` writes it. */
+  /** Card brand or another bank's website, and network, as `formatLogo` writes it. */
   logo: z
     .string()
     .trim()
-    .max(40)
-    .regex(/^[a-z0-9]*(\/[a-z0-9]+)?$/)
+    .toLowerCase()
+    .max(80)
+    .regex(/^([a-z0-9]+|[a-z0-9-]+(\.[a-z0-9-]+)+)?(\/[a-z0-9]+)?$/)
     .default(""),
   /** The owner's card color, or "" for the brand's. */
   color: z
