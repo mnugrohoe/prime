@@ -1,0 +1,87 @@
+{
+  "bca": {
+    "src": "/logos/bca.svg",
+    "width": 80,
+    "height": 26
+  },
+  "mandiri": {
+    "src": "/logos/mandiri.svg",
+    "width": 80,
+    "height": 25
+  },
+  "bri": {
+    "src": "/logos/bri.svg",
+    "width": 80,
+    "height": 41
+  },
+  "bni": {
+    "src": "/logos/bni.svg",
+    "width": 80,
+    "height": 24
+  },
+  "btn": {
+    "src": "/logos/btn.svg",
+    "width": 80,
+    "height": 45
+  },
+  "cimb": {
+    "src": "/logos/cimb-niaga.svg",
+    "width": 62,
+    "height": 60
+  },
+  "permata": {
+    "src": "/logos/permata.svg",
+    "width": 80,
+    "height": 20
+  },
+  "danamon": {
+    "src": "/logos/danamon.svg",
+    "width": 80,
+    "height": 21
+  },
+  "ocbc": {
+    "src": "/logos/ocbc-nisp.svg",
+    "width": 62,
+    "height": 60
+  },
+  "jago": {
+    "src": "/logos/jago.svg",
+    "width": 80,
+    "height": 26
+  },
+  "jenius": {
+    "src": "/logos/jenius.svg",
+    "width": 80,
+    "height": 18
+  },
+  "seabank": {
+    "src": "/logos/seabank.svg",
+    "width": 80,
+    "height": 26
+  },
+  "gopay": {
+    "src": "/logos/gopay.svg",
+    "width": 80,
+    "height": 18
+  },
+  "ovo": {
+    "src": "/logos/ovo.svg",
+    "width": 64,
+    "height": 65
+  },
+  "dana": {
+    "src": "/logos/dana.svg",
+    "width": 80,
+    "height": 23
+  },
+  "shopeepay": {
+    "src": "/logos/shopeepay.svg",
+    "width": 80,
+    "height": 36
+  },
+  "linkaja": {
+    "src": "/logos/linkaja.svg",
+    "width": 68,
+    "height": 60
+  }
+}

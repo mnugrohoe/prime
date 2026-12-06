@@ -3,14 +3,15 @@ import { cardNetworkIds, type CardNetwork } from "./card-networks";
 
 // Account card brands (owner request 2026-12-05, DESIGN.md §9 "Account cards"): each card takes its
 // bank's or wallet's color. The colors are the brands' own, darkened where white text would fall
-// below 4.5:1 (checked on the plain card and under the darker shapes). Prime draws no bank logos: a
-// card shows the brand's short name as text. Card network marks are in lib/card-networks.ts.
+// below 4.5:1 (checked on the plain card and under the darker shapes). Bank and wallet logos are in
+// lib/account-logos.ts; a brand without one shows its short name as text. Card network marks are in
+// lib/card-networks.ts.
 //
 // The account's `logo` column holds the choice: "" (match the name), "<brand>" or "<brand>/<network>".
 
 export interface AccountBrand {
   label: string;
-  /** Short name on the card, in place of a logo. */
+  /** Short name on the card when lib/account-logos.ts has no logo for the brand. */
   short: string;
   /** Card background. */
   color: string;

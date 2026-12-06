@@ -38,3 +38,7 @@ pnpm exec intent list    # agent skills shipped by the dependencies
 | What does (Q30) or (Q P5 c) mean? | [16 Q&A LOG](docs/16-QA-LOG.md) |
 
 Rules for AI assistants: [6 AGENTS](docs/06-AGENTS.md).
+
+## Credits
+- Bank and e-wallet logos: [idn-finlogos](https://github.com/hafidznoor/idn-finlogos) by Hafidz Noor Fauzi, artwork under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Used unchanged, non-commercially. The marks belong to their owners.
+- Card network marks: [Simple Icons](https://simpleicons.org), CC0-1.0.
