@@ -168,7 +168,7 @@ export const planCategories: PlanCategory[] = [
     type: "EXPENSE",
     parent: "Transportation",
     remarks: "Petrol and diesel for the household's vehicles. The fuel log writes here. Ride-hailing and parking go elsewhere in Transportation.",
-    keywords: ["bensin", "isi bensin", "pertamax", "pertalite", "pertamina", "shell", "spbu", "bbm", "solar", "dexlite", "bp vario", "bp beat", "bensin beat", "bensin vario"],
+    keywords: ["bensin", "isi bensin", "pertamax", "pertalite", "pertamina", "shell", "spbu", "bbm", "solar", "dexlite", "bp vario", "bp beat", "bensin beat", "bensin vario", "mobil vario", "mobil beat", "exxonmobil"],
   },
   {
     name: "Parking & Tolls",
@@ -497,6 +497,8 @@ export const planMoves: MoveRule[] = [
     from: "Ride-hailing & Transit",
     to: ["Fuel", "Parking & Tolls", "Vehicle Service & Parts", "Vehicle Tax & Insurance", "Travel & Holidays"],
     extra: {
+      // Mobil is a fuel station brand (owner, 2026-12-08); "servis mobil" and the like are longer and win
+      Fuel: ["mobil"],
       "Parking & Tolls": ["tol", "toll"],
       "Vehicle Service & Parts": ["oli", "ban", "aki", "servis", "service"],
       "Travel & Holidays": ["kai", "kereta", "tiket"],
