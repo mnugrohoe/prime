@@ -14,7 +14,7 @@ Mobile, at the 75th percentile (web.dev/articles/vitals):
 
 ## 2. Rules for every change
 
-1. **Measure at release time.** `pnpm perf` runs when the owner asks for a push to `master` (owner, 2026-12-06), on the pages the release changes, and the numbers go with the push. A change made for speed alone is still measured before and after, and is not kept if no number moves.
+1. **Measure when the owner asks.** `pnpm perf` runs only on the owner's request (owner, 2026-12-07; it ran before every `master` push from 2026-12-06), on the pages they name. A `master` push reminds the owner of the last measurement in §4 (date and numbers) instead of measuring. Compare against the commit before, built and measured on the same machine in the same sitting: older numbers from another day vary with the machine's load. A change made for speed alone is still measured before and after, and is not kept if no number moves.
 2. **No new service** (Redis, queues, load balancers) unless a measurement shows the need. The shared cache is `use cache: remote` (Q100).
 3. **The first screen comes from the server.** A list that windows its rows gives the server a first screen to draw (`initialRect` in `use-virtual-rows.ts`); data a page shows is prefetched and hydrated (docs/06-AGENTS.md §2).
 4. **A plain save shows at once.** A new or edited plain entry goes into the list before the server answers (`saveInBackground` in `use-transaction-list.ts`), dimmed and `aria-busy` until it is saved. If the save fails, the list goes back and the form opens again with what was typed. Transfers and splits still wait for the server: their rows are worked out there.
@@ -48,6 +48,8 @@ Baseline v0.1.2 and v0.1.3 after the changes in §5. Local production build, dev
 | Login (live) | 1.8 s | | 50 ms | | 471 KB | |
 
 Check before the master push of 2026-12-07 (ReUI components and filter chips, Supabase first), same method, the commit before (4066862) against the new one: Dashboard LCP 2.5–2.7 s → 2.3–2.6 s, TBT 206–316 → 285–296 ms, 583 → 645 KB; Transactions LCP 2.3–2.4 s, TBT 343–354 ms, 622 KB; Accounts LCP 2.5–3.5 s → 2.3–2.6 s, TBT 680–770 → 670–681 ms, 751 → 824 KB. No slower page; about 60–70 KB more per page (the filter chips and the pickers). Accounts' TBT has been about 700 ms since its charts (2026-12-06), not since this push; a lead for later.
+
+Last measurement, 2026-12-07 (v0.1.4, import from Excel), cut short by the owner: Transactions only, the commit before (1d2bccf) against the new one, alternating on one busy machine: LCP 2.41–2.49 s → 2.45–2.72 s, TBT 505–548 → 580–633 ms, 622 → 624 KB. The import panel loads only when opened; the gap is within this machine's run-to-run spread, but it was not measured further.
 
 CLS stays at 0.011 to 0.022 everywhere. A plain save: the row shows **0.1 s** after Save; the server answers after about **4 s** (Google Sheets).
 
