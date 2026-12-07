@@ -86,6 +86,9 @@ Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_t
 | budgets | `listBudgets`, `createBudget`, `updateBudget`, `deleteBudget` |
 | reports | `cashFlowSummary`, `categoryVsBudget`, `accountsReport`, `analyticsReport`, `monthComparison`, `wealth` (baseline included, debt netting, Q65), `exportReportPdf(params)` |
 
+### REST API (2026-12-07)
+`createApiKey`, `revokeApiKey` (Settings → API keys, every user for themselves); for the API: `createTransactions` (bulk, all or none), `saveBudget`/`deleteBudget`, `saveRecurring`/`deleteRecurring`, `saveDebt`/`deleteDebt`, `saveExchangeRate`/`deleteExchangeRate` (Admin). The API runs these and the actions above as the key's user ([18 REST API](18-REST-API.md) §5).
+
 ### Later
 `chatbot.send`, `chatbot.readReceipt`, `calendarSync.run`.
 
@@ -100,6 +103,8 @@ Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_t
 | `/api/reports/pdf` | GET | Server-generated PDF (R4) | session |
 | `/api/cron/midnight` | GET | Mirror, exchange rates, reminder rows, balance and wealth by day | cron secret |
 | `/api/cron/lunch` | GET | Send the daily digest | cron secret |
+| `/api/v1/{resource}`, `/api/v1/{resource}/{appId}` | GET, POST, PATCH, PUT, DELETE | The REST API for scripts and other apps: every feature, one item or up to 200, lists with filters ([18 REST API](18-REST-API.md)) | API key |
+| `/api/v1/openapi.json` | GET | OpenAPI 3.1 description of the REST API | public |
 
 Password reset and unlock pages are normal pages that call the actions above.
 

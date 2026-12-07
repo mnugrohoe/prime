@@ -32,6 +32,7 @@ pnpm exec intent list    # agent skills shipped by the dependencies
 | How is the code organized? | [3 ARCHITECTURE](docs/03-ARCHITECTURE.md) |
 | What are the sheet columns and tables? | [4 DATABASE](docs/04-DATABASE.md) |
 | Which actions and routes exist? | [5 API](docs/05-API.md) |
+| How do scripts and other apps use Prime? | [18 REST API](docs/18-REST-API.md), agent skill [skills/prime-api](skills/prime-api/SKILL.md) |
 | How do I set up my machine and accounts? | [9 SETUP](docs/09-SETUP.md) |
 | How do I build a feature? | [10 FEATURE DEVELOPMENT](docs/10-FEATURE-DEVELOPMENT.md) |
 | Something broke | [15 DEBUGGING](docs/15-DEBUGGING.md) |

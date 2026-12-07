@@ -58,3 +58,15 @@ The version is raised by a password reset (self or Admin), an Admin lock, and th
 
 ## 8. Rate limiting (Q83)
 - No IP-wide rate limit for now. The lockout after 5 failures per account is the only limit. Revisit if logs show guessing across accounts.
+- The REST API has its own limit: 120 requests a minute per key (§9).
+
+## 9. API keys (2026-12-07) ✅
+Details in [18 REST API](18-REST-API.md) §2 and §3.
+- **Who makes keys:** every user, for themselves, in Settings → API keys. A key signs in to the REST API only, as its maker, like a password the API alone accepts. The role is the maker's or lower, and the access is read only or read and write. The expiry is chosen when the key is made: 5 minutes to 10 years, or never.
+- **Role on each request:** the lower of the key's role and the maker's current role. A locked or deleted maker's keys stop working.
+- **Storage:** only the SHA-256 and the first 12 characters are stored. The key is shown once, and 40 random base62 characters give about 238 bits. The hash lookup is a single unique-index read, so no timing comparison is involved.
+- **Answers:** one 401 for a missing, wrong, revoked or expired key, so an answer never tells which. A read-only key gets 403 on writes.
+- **Limits:** 120 requests a minute per key (429 with Retry-After), bodies of at most 1 MB, and JSON only.
+- **Browser use:** no CORS, so pages on other sites cannot call the API from a browser. Every answer is `no-store` and `nosniff`.
+- **Revoking:** your own keys; Admins and Developers can also revoke any key at or below their role. It takes effect at once.
+- **Audit:** every write (method, path, status, item count) is kept for 90 days in `api_requests`. Making and revoking keys is in the server log.

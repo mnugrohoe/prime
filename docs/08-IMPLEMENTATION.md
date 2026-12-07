@@ -1,7 +1,7 @@
 # 8. IMPLEMENTATION: plan, build steps and to-do list
 
 **Status:** DRAFT. Estimates are rough and count 2-hour sessions. Revise after each release.
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-07
 **Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [5 API](05-API.md) · [9 SETUP](09-SETUP.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md)
 
 This is the single plan of record (the former 17 V1 PLAN is merged in here). Section 1 is the short list of what to do next. The sections after it cut every release into steps of about one session, each ending in one or a few small commits on `claude`. "Closes" names the acceptance criteria a step meets: "10: 3.1 #4" is criterion 4 of section 3.1 in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md). Every feature step follows the build steps in section 1 of that document.
@@ -33,6 +33,7 @@ Settled: production keeps the development service account and Gmail App Password
 3. Fix whatever owner steps 2 to 4 find, and mark F7, F14 and F16 done. Ready on 2026-12-06: unit tests (Q99), production email, the F14 automated check (also covers audit 004 #9), the deploy setup.
 4. Then R1 from R1.1.
 5. **Supabase first, the spreadsheets kept in step: built (owner, 2026-12-06: "run supabase-first as master, gsheet keep sync in bg"; hand edits two-way, newer wins; the sheets follow in seconds with a nightly catch-up).** Pages read and write the `data_<tab>` tables (lib/data-store.ts), every save queues its rows and they reach the spreadsheets seconds later (lib/sheet-sync.ts, gsheet-orm 0.11.0 `saveMany`), and the midnight job or Settings → Spreadsheets → Sync now brings hand edits back. Migration 0015 switches nothing by itself: the first sync imports every tab and then makes Supabase the master. Tried on the development project: import (1 725 transactions, 33 s), a no-op sync, create, year move, hand edit, delete, rename both ways, a save from the app reaching the sheet in seconds. Details in [3 ARCHITECTURE](03-ARCHITECTURE.md) §5. **Owner step for production:** after the next push to `master` (migration 0015 applies itself), open Settings → Spreadsheets and press Sync now once, or wait for midnight.
+6. **REST API: built (owner, 2026-12-07)**, v0.1.6. Every user makes API keys in Settings → API keys: a key signs in as its maker, with their role or a lower one, read only or read and write, and expires after any time from 5 minutes, or never. `/api/v1` covers every feature: one item or up to 200, and lists with filters. There is an OpenAPI description at `/api/v1/openapi.json` and an agent skill `skills/prime-api`. Migration 0016 adds `api_keys`, `api_rate` and `api_requests`, and is applied on development. Tried live on the development project. Details in [18 REST API](18-REST-API.md). **Owner step for production:** after the next push to `master`, migration 0016 is applied with the other migrations.
 
 ---
 
