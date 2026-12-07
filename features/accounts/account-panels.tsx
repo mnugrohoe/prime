@@ -177,14 +177,13 @@ export function MonthPanel({ data, className }: { data: AccountData; className?:
   );
 }
 
-/** Money in against money out over the last months: fewer on a phone, so the bar labels stay apart. */
-export function FlowPanel({ data, months, className }: { data: AccountData; months: number; className?: string }) {
+/** Inflow against outflow by month: the chart shows as many of the last months as its width holds. */
+export function FlowPanel({ data, className }: { data: AccountData; className?: string }) {
   const { messages, format, locale, account } = data;
   const t = messages.accounts.charts;
-  const points = data.flows.slice(-months);
   return (
-    <Panel id="account-flows" title={t.flows} hint={t.flowsHint.replace("{count}", String(points.length))} className={className}>
-      <FlowChart points={points} currency={account.currency} format={format} locale={intlLocales[locale]} text={t} />
+    <Panel id="account-flows" title={t.flows} hint={t.flowsHint} className={className}>
+      <FlowChart points={data.flows} currency={account.currency} format={format} locale={intlLocales[locale]} text={t} />
     </Panel>
   );
 }

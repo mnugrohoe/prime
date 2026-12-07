@@ -23,7 +23,9 @@ import {
   cardsOwed,
   cashFlow,
   monthEnds,
+  runningNet,
   spendingThisMonth,
+  wealthTrend,
   type ToIdr,
 } from "./dashboard.rules";
 import type { AttentionItem, SpendRow } from "./dashboard-cards";
@@ -31,12 +33,12 @@ import type { AttentionItem, SpendRow } from "./dashboard-cards";
 // Home's data (R1.9), read once for both the phone and the desktop layout (DESIGN.md §5): this
 // month's income and expense, the active accounts and the latest entries, all from cached rows; for
 // Admins, a notice when the sync with the spreadsheets needs them (features/sync/sync.rules.ts).
-// Owner 2026-12-07, more cards: net worth, card payments, bills and budgets as stat tiles, six months
+// Owner 2026-12-07, more cards: net worth, card payments, bills and budgets as stat tiles, the months
 // of cash flow, this month's spending by category, and what needs attention (dashboard.rules.ts).
 
 const RECENT = 6;
-/** Months in the cash flow chart and the net worth line. */
-const MONTHS = 6;
+/** Months the cash flow chart can show; it shows as many as its width holds. */
+const FLOW_MONTHS = 12;
 /** Bills and card payments this many days ahead count as due soon. */
 const SOON_DAYS = 7;
 /** Categories named in the spending card before the rest fold into "Other". */
@@ -108,7 +110,8 @@ export async function loadDashboard() {
   const spending = spendingThisMonth(ledger.spending, budgetsFor(budgets, today), toIdrOrNull, today);
   const bills = billsDue(billRows, ledger.payments, today, SOON_DAYS);
   const cards = cardDues(accounts, today);
-  const points = series ? monthEnds(series, today, MONTHS) : [];
+  // last month's end, for the change this month
+  const ends = series ? monthEnds(series, today, 2) : [];
   const top = spending.filter((s) => s.spent > 0 || s.budget !== null);
   const named = top.slice(0, TOP_CATEGORIES);
   const other = top.slice(TOP_CATEGORIES).reduce((sum, s) => sum + s.spent, 0);
@@ -128,8 +131,11 @@ export async function loadDashboard() {
     latest,
     syncNotice: (sync ? syncNotice(sync, new Date()) : null) as SyncNotice | null,
     // the change this month is against last month's end, when the history reaches it
-    wealth: { now: wealthNow, points, change: points.length >= 2 ? wealthNow - points[points.length - 2]! : null },
-    cashFlow: cashFlow(ledger.months, toIdrOrNull, today, MONTHS),
+    wealth: { now: wealthNow, points: series ? wealthTrend(series) : [], change: ends.length >= 2 ? wealthNow - ends[0]! : null },
+    cashFlow: cashFlow(ledger.months, toIdrOrNull, today, FLOW_MONTHS),
+    running: runningNet(ledger.days, toIdrOrNull, today),
+    daysInMonth: new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0)).getUTCDate(),
+    dayOfMonth: today.getUTCDate(),
     // every card that owes counts, also one without a due day; the next payment needs one
     cards: { owed: cardsOwed(accounts), next: cards[0] ?? null },
     bills: {

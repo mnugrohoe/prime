@@ -134,7 +134,7 @@
   "dashboard": {
     "title": "首页",
     "greeting": "你好，{name}",
-    "netOf": "{month}净额",
+    "netOf": "{month}净现金流",
     "income": "收入",
     "expense": "支出",
     "shortcuts": "快捷入口",
@@ -168,10 +168,11 @@
       "billsNone": "未来 7 天没有到期款项",
       "budget": "预算使用",
       "budgetOf": "{budget} 中已用 {spent}",
-      "budgetNone": "本月没有预算"
+      "budgetNone": "本月没有预算",
+      "budgetPace": "第 {day} 天，共 {days} 天"
     },
     "cashFlow": "现金流",
-    "cashFlowHint": "收入与支出，最近 6 个月",
+    "cashFlowHint": "每月收入与支出，不含转账",
     "spending": {
       "title": "按类别支出",
       "of": "预算 {budget}",
@@ -190,7 +191,9 @@
       "over": "超出预算：{budget} 中已用 {spent}",
       "missed": "{count} 期未付",
       "more": "另有 {count} 项"
-    }
+    },
+    "running": "逐日累计净额",
+    "runningDay": "日期"
   },
   "settings": {
     "title": "设置",
@@ -681,8 +684,8 @@
       "showTable": "以表格显示",
       "day": "日期",
       "month": "月份",
-      "flows": "收入与支出",
-      "flowsHint": "最近 {count} 个月，含转账。",
+      "flows": "资金流入与流出",
+      "flowsHint": "按月，含转账。",
       "flowsEmpty": "这几个月没有资金进出。",
       "moneyIn": "流入",
       "moneyOut": "流出",

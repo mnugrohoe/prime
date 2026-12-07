@@ -12,7 +12,7 @@ import { accountSeries, liveWealth, monthFlows, shares, wealthSeries } from "./a
 /** Accounts named in the share list before the rest fold into one line. */
 const SHARE_LIMIT = 6;
 /** Months in an account's money in and out chart. */
-const FLOW_MONTHS = 6;
+const FLOW_MONTHS = 12;
 
 export async function loadAccounts() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)

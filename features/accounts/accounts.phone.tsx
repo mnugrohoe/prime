@@ -89,7 +89,7 @@ export function AccountDetailPhone({ data }: { data: AccountData }) {
       )}
       <BalancePanel data={data} />
       <MonthPanel data={data} />
-      <FlowPanel data={data} months={4} />
+      <FlowPanel data={data} />
       <section aria-labelledby="account-transactions" className="flex flex-col gap-3">
         <h2 id="account-transactions" className="font-heading text-base font-semibold">
           {t.transactions}

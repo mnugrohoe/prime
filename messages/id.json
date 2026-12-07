@@ -134,9 +134,9 @@
   "dashboard": {
     "title": "Beranda",
     "greeting": "Halo, {name}",
-    "netOf": "Selisih {month}",
-    "income": "Uang masuk",
-    "expense": "Uang keluar",
+    "netOf": "Arus kas bersih {month}",
+    "income": "Pemasukan",
+    "expense": "Pengeluaran",
     "shortcuts": "Pintasan",
     "addExpense": "Catat pengeluaran",
     "transfer": "Transfer",
@@ -168,10 +168,11 @@
       "billsNone": "Tidak ada yang jatuh tempo 7 hari ke depan",
       "budget": "Anggaran terpakai",
       "budgetOf": "{spent} dari {budget}",
-      "budgetNone": "Belum ada anggaran bulan ini"
+      "budgetNone": "Belum ada anggaran bulan ini",
+      "budgetPace": "hari ke-{day} dari {days}"
     },
     "cashFlow": "Arus kas",
-    "cashFlowHint": "Uang masuk dan keluar, 6 bulan terakhir",
+    "cashFlowHint": "Pemasukan dan pengeluaran per bulan, tanpa transfer",
     "spending": {
       "title": "Pengeluaran per kategori",
       "of": "dari {budget}",
@@ -190,7 +191,9 @@
       "over": "Melebihi anggaran: {spent} dari {budget}",
       "missed": "{count} belum dibayar",
       "more": "{count} lainnya"
-    }
+    },
+    "running": "Selisih berjalan, per hari",
+    "runningDay": "Tanggal"
   },
   "settings": {
     "title": "Pengaturan",
@@ -689,11 +692,11 @@
       "showTable": "Tampilkan sebagai tabel",
       "day": "Tanggal",
       "month": "Bulan",
-      "flows": "Uang masuk dan keluar",
-      "flowsHint": "{count} bulan terakhir, termasuk transfer.",
-      "flowsEmpty": "Tidak ada uang masuk atau keluar di bulan-bulan ini.",
-      "moneyIn": "Masuk",
-      "moneyOut": "Keluar",
+      "flows": "Arus masuk dan keluar",
+      "flowsHint": "Per bulan, termasuk transfer.",
+      "flowsEmpty": "Tidak ada arus masuk atau keluar di bulan-bulan ini.",
+      "moneyIn": "Arus masuk",
+      "moneyOut": "Arus keluar",
       "net": "Perubahan",
       "thisMonth": "Bulan ini",
       "shares": "Letak uangnya",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -173,60 +173,100 @@ export function HistoryChart({
   );
 }
 
-/** Money in against money out by month: two series, so a legend and labels on the bars. */
+/** Width of one month in the flow chart: two 14 px bars, the 2 px gap between them, and air around. */
+const MONTH_SLOT = 48;
+const BAR = 14;
+
+/**
+ * Two series by month, in against out: a legend, the value on each bar and a table. The chart shows as
+ * many of the latest months as its width holds (owner 2026-12-07), at least three. The bars keep a fixed
+ * width side by side; the values stand upright above them, so close amounts never run into each other.
+ */
 export function FlowChart({
   points,
   currency,
   format,
   locale,
   text,
+  labels,
 }: {
   points: { month: string; in: number; out: number }[];
   currency: Currency;
   format: NumberFormat;
   locale: string;
   text: ChartText;
+  /** The two series' names; by default the account's inflow and outflow (transfers included). */
+  labels?: { in: string; out: string };
 }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const node = frame.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry!.contentRect.width));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   const money = (value: number) => formatMoney(value, currency, format);
   const month = monthFormat(locale);
+  const names = labels ?? { in: text.moneyIn, out: text.moneyOut };
   const config = {
-    in: { label: text.moneyIn, color: "var(--chart-1)" },
-    out: { label: text.moneyOut, color: "var(--chart-2)" },
+    in: { label: names.in, color: "var(--chart-1)" },
+    out: { label: names.out, color: "var(--chart-2)" },
   } satisfies ChartConfig;
-  const data = points.map((p) => ({ ...p, label: month.format(utc(p.month)) }));
+  const all = points.map((p) => ({ ...p, label: month.format(utc(p.month)) }));
+  const fits = width === 0 ? 6 : Math.max(3, Math.floor(width / MONTH_SLOT));
+  const data = all.slice(-fits);
   if (points.every((p) => p.in === 0 && p.out === 0)) {
     return <p className="py-10 text-center text-sm text-muted-foreground">{text.flowsEmpty}</p>;
   }
   return (
-    <div className="flex flex-col gap-3">
-      <ChartContainer config={config} className="aspect-auto h-60 w-full">
-        <BarChart data={data} barGap={2} margin={{ top: 20, left: 4, right: 4 }}>
-          <CartesianGrid vertical={false} strokeOpacity={0.5} />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={axisTick} />
-          <YAxis tickLine={false} axisLine={false} tick={axisTick} tickFormatter={(v: number) => compactNumber(v, locale)} width={52} />
+    <div ref={frame} className="flex flex-col gap-3">
+      <ChartContainer config={config} className="aspect-auto h-72 w-full">
+        {/* no y axis: every bar carries its value, so a scale would only repeat them */}
+        <BarChart data={data} barGap={2} margin={{ top: 64, left: 4, right: 4 }}>
+          <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--border)" }} tick={axisTick} interval={0} />
+          <YAxis hide domain={[0, "dataMax"]} />
           <ChartTooltip
             cursor={{ fill: "var(--muted)", opacity: 0.6 }}
             content={<ChartTooltipContent formatter={(value, name) => `${config[name as keyof typeof config].label} ${money(Number(value))}`} />}
           />
           <ChartLegend content={<ChartLegendContent />} />
           {(["in", "out"] as const).map((key) => (
-            <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false}>
-              <LabelList
-                dataKey={key}
-                position="top"
-                formatter={(v: unknown) => (Number(v) === 0 ? "" : compactNumber(Number(v), locale))}
-                style={valueLabel}
-              />
+            <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={[4, 4, 0, 0]} barSize={BAR} isAnimationActive={false}>
+              <LabelList dataKey={key} content={(props) => <UprightValue {...(props as UprightProps)} locale={locale} />} />
             </Bar>
           ))}
         </BarChart>
       </ChartContainer>
       <ChartTable
         label={text.showTable}
-        columns={[text.month, text.moneyIn, text.moneyOut]}
-        rows={[...data].reverse().map((p) => [p.label, p.in, p.out])}
+        columns={[text.month, names.in, names.out]}
+        rows={[...all].reverse().map((p) => [p.label, p.in, p.out])}
         format={money}
       />
     </div>
+  );
+}
+
+interface UprightProps {
+  x?: number | string;
+  y?: number | string;
+  width?: number | string;
+  value?: number | string;
+  locale: string;
+}
+
+/** A bar's value read bottom to top, starting just above the bar: one column per bar, so labels never collide. */
+function UprightValue({ x, y, width, value, locale }: UprightProps) {
+  const amount = Number(value);
+  if (!amount) return null;
+  const cx = Number(x) + Number(width) / 2;
+  const top = Number(y) - 6;
+  return (
+    <text x={cx} y={top} transform={`rotate(-90 ${cx} ${top})`} textAnchor="start" dominantBaseline="central" style={valueLabel}>
+      {compactNumber(amount, locale)}
+    </text>
   );
 }

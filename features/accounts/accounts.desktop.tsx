@@ -78,7 +78,7 @@ export function AccountDetailDesktop({ data }: { data: AccountData }) {
       <div className="grid grid-cols-12 gap-4">
         <BalancePanel data={data} className="col-span-12 lg:col-span-8" />
         <MonthPanel data={data} className="col-span-12 lg:col-span-4" />
-        <FlowPanel data={data} months={6} className="col-span-12" />
+        <FlowPanel data={data} className="col-span-12" />
       </div>
       <section aria-labelledby="account-transactions" className="flex flex-col gap-3">
         <h2 id="account-transactions" className="font-heading text-base font-semibold">

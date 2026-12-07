@@ -11,7 +11,9 @@ import {
   cashFlow,
   lastMonths,
   monthEnds,
+  runningNet,
   spendingThisMonth,
+  wealthTrend,
   type CardAccount,
 } from "./dashboard.rules";
 
@@ -41,6 +43,20 @@ describe("months", () => {
     // 1 Nov to 7 Dec: 37 values, the value is the day number from the start
     const series = { start: "2026-11-01", values: Array.from({ length: 37 }, (_, i) => i) };
     expect(monthEnds(series, today, 3)).toEqual([29, 36]);
+  });
+});
+
+describe("running net and trend", () => {
+  it("adds the days up in IDR, through today or the last day with entries", () => {
+    const run = runningNet({ "2026-12-02": { bca: 100 }, "2026-12-09": { usd: -0.01, jpy: 5 }, "2026-11-30": { bca: 9 } }, toIdr, today);
+    expect(run).toHaveLength(9);
+    expect(run[0]).toEqual({ day: "2026-12-01", value: 0 });
+    expect(run[1]!.value).toBe(100);
+    expect(run.at(-1)).toEqual({ day: "2026-12-09", value: -60 });
+  });
+  it("samples net worth every step days, today last", () => {
+    expect(wealthTrend({ start: "2026-01-01", values: [1, 2, 3, 4, 5, 6, 7, 8] }, 6, 3)).toEqual([5, 8]);
+    expect(wealthTrend({ start: "2026-01-01", values: [1, 2, 3] }, 30, 2)).toEqual([1, 3]);
   });
 });
 

@@ -134,7 +134,7 @@
   "dashboard": {
     "title": "首頁",
     "greeting": "你好，{name}",
-    "netOf": "{month}淨額",
+    "netOf": "{month}淨現金流",
     "income": "收入",
     "expense": "支出",
     "shortcuts": "捷徑",
@@ -168,10 +168,11 @@
       "billsNone": "未來 7 天沒有到期款項",
       "budget": "預算使用",
       "budgetOf": "{budget} 中已用 {spent}",
-      "budgetNone": "本月沒有預算"
+      "budgetNone": "本月沒有預算",
+      "budgetPace": "第 {day} 天，共 {days} 天"
     },
     "cashFlow": "現金流",
-    "cashFlowHint": "收入與支出，最近 6 個月",
+    "cashFlowHint": "每月收入與支出，不含轉帳",
     "spending": {
       "title": "按類別支出",
       "of": "預算 {budget}",
@@ -190,7 +191,9 @@
       "over": "超出預算：{budget} 中已用 {spent}",
       "missed": "{count} 期未付",
       "more": "另有 {count} 項"
-    }
+    },
+    "running": "逐日累計淨額",
+    "runningDay": "日期"
   },
   "settings": {
     "title": "設定",
@@ -681,8 +684,8 @@
       "showTable": "以表格顯示",
       "day": "日期",
       "month": "月份",
-      "flows": "收入與支出",
-      "flowsHint": "最近 {count} 個月，含轉帳。",
+      "flows": "資金流入與流出",
+      "flowsHint": "按月，含轉帳。",
       "flowsEmpty": "這幾個月沒有資金進出。",
       "moneyIn": "流入",
       "moneyOut": "流出",

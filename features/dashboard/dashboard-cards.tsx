@@ -14,27 +14,71 @@ import { cn } from "cn";
 
 type DashboardText = Messages["dashboard"];
 
-/** A few points as a small line, oldest first. Decoration: the tile's number and line say it in words. */
+/**
+ * A trend as a small line with a flat fill, oldest first, the full width of its tile. The range runs
+ * from the lowest to the highest point, so a small change still shows its shape. Decoration: the
+ * tile's number and line say it in words.
+ */
 export function Sparkline({ points, className }: { points: number[]; className?: string }) {
   if (points.length < 2) return null;
   const min = Math.min(...points);
   const span = Math.max(...points) - min || 1;
   const step = 100 / (points.length - 1);
-  const path = points.map((v, i) => `${(i * step).toFixed(2)},${(28 - ((v - min) / span) * 24).toFixed(2)}`).join(" ");
+  const line = points.map((v, i) => `${(i * step).toFixed(2)},${(30 - ((v - min) / span) * 26).toFixed(2)}`).join(" ");
   return (
-    <svg aria-hidden viewBox="0 0 100 30" preserveAspectRatio="none" className={cn("h-8 w-12 shrink-0 overflow-visible sm:w-20", className)}>
-      <polyline points={path} fill="none" stroke="var(--chart-1)" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+    <svg aria-hidden viewBox="0 0 100 32" preserveAspectRatio="none" className={cn("h-10 w-full overflow-visible", className)}>
+      <polygon points={`0,32 ${line} 100,32`} fill="var(--chart-1)" fillOpacity={0.12} />
+      <polyline points={line} fill="none" stroke="var(--chart-1)" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   );
 }
 
-/** One figure with its label and one line of context; red only when the line is a problem (DESIGN.md §3 "Status"). */
+/**
+ * What the month's budgets allow, as one bar: the part spent, and a mark for how far the month is.
+ * Spending ahead of the mark is ahead of pace; the bar turns red only past the budget.
+ */
+export function BudgetMeter({
+  spent,
+  budget,
+  day,
+  days,
+  label,
+  valueText,
+}: {
+  spent: number;
+  budget: number;
+  day: number;
+  days: number;
+  label: string;
+  valueText: string;
+}) {
+  const over = spent > budget;
+  return (
+    <div
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={budget}
+      aria-valuenow={Math.min(spent, budget)}
+      aria-valuetext={valueText}
+      className="relative my-4 h-2 rounded-full bg-muted"
+    >
+      <div className={cn("h-full rounded-full", over ? "bg-destructive" : "bg-primary")} style={{ width: `${Math.min(1, spent / budget) * 100}%` }} />
+      <span aria-hidden className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-foreground/70" style={{ left: `calc(${(day / days) * 100}% - 1px)` }} />
+    </div>
+  );
+}
+
+/**
+ * One figure with its label, an optional small chart under it, and one line of context at the foot, so
+ * the lines of tiles in a row line up. Red only when the line is a problem (DESIGN.md §3 "Status").
+ */
 export function StatTile({
   label,
   value,
   detail,
   problem = false,
-  points,
+  chart,
   href,
   className,
 }: {
@@ -42,18 +86,17 @@ export function StatTile({
   value: React.ReactNode;
   detail: React.ReactNode;
   problem?: boolean;
-  points?: number[];
+  /** A sparkline or a meter, the tile's width. */
+  chart?: React.ReactNode;
   href?: string;
   className?: string;
 }) {
   const body = (
     <>
-      <span className="flex items-start justify-between gap-3">
-        <span className="min-w-0 truncate text-sm text-muted-foreground">{label}</span>
-        {points && <Sparkline points={points} className="-mt-1" />}
-      </span>
+      <span className="min-w-0 truncate text-sm text-muted-foreground">{label}</span>
       <span className="font-heading text-2xl leading-tight font-semibold tabular-nums">{value}</span>
-      <span className={cn("text-xs", problem ? "text-destructive" : "text-muted-foreground")}>{detail}</span>
+      {chart}
+      <span className={cn("mt-auto text-xs", problem ? "text-destructive" : "text-muted-foreground")}>{detail}</span>
     </>
   );
   const frame = cn("flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-4", problem && "border-destructive/40", className);

@@ -134,9 +134,9 @@
   "dashboard": {
     "title": "Home",
     "greeting": "Hello, {name}",
-    "netOf": "Net in {month}",
-    "income": "Money in",
-    "expense": "Money out",
+    "netOf": "Net cash flow in {month}",
+    "income": "Income",
+    "expense": "Expenses",
     "shortcuts": "Shortcuts",
     "addExpense": "Add expense",
     "transfer": "Transfer",
@@ -168,10 +168,11 @@
       "billsNone": "Nothing due in the next 7 days",
       "budget": "Budget used",
       "budgetOf": "{spent} of {budget}",
-      "budgetNone": "No budget for this month"
+      "budgetNone": "No budget for this month",
+      "budgetPace": "day {day} of {days}"
     },
     "cashFlow": "Cash flow",
-    "cashFlowHint": "Money in and out, last 6 months",
+    "cashFlowHint": "Income and expenses by month, transfers left out",
     "spending": {
       "title": "Spending by category",
       "of": "of {budget}",
@@ -190,7 +191,9 @@
       "over": "Over budget: {spent} of {budget}",
       "missed": "{count} unpaid",
       "more": "{count} more"
-    }
+    },
+    "running": "Running net, day by day",
+    "runningDay": "Day"
   },
   "settings": {
     "title": "Settings",
@@ -694,11 +697,11 @@
       "showTable": "Show as a table",
       "day": "Date",
       "month": "Month",
-      "flows": "Money in and out",
-      "flowsHint": "The last {count} months, transfers included.",
-      "flowsEmpty": "No money in or out in these months.",
-      "moneyIn": "In",
-      "moneyOut": "Out",
+      "flows": "Inflows and outflows",
+      "flowsHint": "By month, transfers included.",
+      "flowsEmpty": "No inflow or outflow in these months.",
+      "moneyIn": "Inflow",
+      "moneyOut": "Outflow",
       "net": "Change",
       "thisMonth": "This month",
       "shares": "Where the money is",

@@ -248,6 +248,8 @@ export interface Ledger {
   analytics: Record<string, Record<string, number>>;
   /** Income and expense in the account currency, by month ("2026-12") and account. Transfers are left out. */
   months: Record<string, Record<string, { income: number; expense: number }>>;
+  /** Income less expense in the account currency, by day ("2026-12-07") and account: Home's running net. */
+  days: Record<string, Record<string, number>>;
   /**
    * Every row by month ("2026-12") and account, in the account currency: what came in and went out
    * (transfers included, both positive) and the signed sum of the rows that count towards wealth.
@@ -276,7 +278,7 @@ export function summarize(
   typeOf: (categoryAppId: string) => TransactionType | undefined,
   inWealth: (categoryAppId: string) => boolean | undefined = () => true,
 ): Ledger {
-  const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {}, months: {}, flows: {}, spending: {}, payments: {} };
+  const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {}, months: {}, days: {}, flows: {}, spending: {}, payments: {} };
   for (const row of rows) {
     const type = typeOf(row.category_app_id);
     const signed = (type ? signOf(type) : -1) * row.amount;
@@ -297,6 +299,8 @@ export function summarize(
     if (type === "INCOME" || type === "EXPENSE") {
       const month = (ledger.months[monthKey] ??= {});
       const sums = (month[row.account_app_id] ??= { income: 0, expense: 0 });
+      const day = (ledger.days[row.date.toISOString().slice(0, 10)] ??= {});
+      day[row.account_app_id] = (day[row.account_app_id] ?? 0) + (type === "INCOME" ? row.amount : -row.amount);
       if (type === "INCOME") sums.income += row.amount;
       else {
         sums.expense += row.amount;

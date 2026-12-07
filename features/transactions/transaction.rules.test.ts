@@ -196,6 +196,7 @@ describe("summarize", () => {
   });
   it("totals income and expense by month and account, leaving out transfers and unknown categories", () =>
     expect(ledger.months).toEqual({ "2026-12": { bca: { income: 1000, expense: 300 } } }));
+  it("nets income and expense by day and account", () => expect(ledger.days).toEqual({ "2026-12-31": { bca: 700 } }));
   it("splits every row by month into in and out, transfers included", () =>
     expect(ledger.flows).toEqual({
       "2026-12": { bca: { in: 1000, out: 300, wealth: 700 } },

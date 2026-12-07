@@ -3,8 +3,6 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
 import {
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
@@ -14,7 +12,9 @@ import { axisTick, ChartTable, valueLabel } from "@/components/chart-parts";
 import { Money } from "@/components/money";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney } from "@/lib/money";
-import { AttentionList, SpendingList, StatTile } from "@/features/dashboard/dashboard-cards";
+import { AttentionList, BudgetMeter as BudgetBar, SpendingList, Sparkline, StatTile } from "@/features/dashboard/dashboard-cards";
+import { RunningNetChart } from "@/features/dashboard/running-net-chart";
+import { FlowChart, type ChartText } from "@/features/accounts/account-charts";
 
 // Chart and dashboard specimens (dataviz method): the form fits the job, color is assigned by job
 // (chart-1 teal for the main series and chart-2 amber for the one it is compared with; chart-3 to
@@ -56,7 +56,7 @@ export function KpiTiles({ t, dash, locale }: { t: T; dash: Dash; locale: string
           label={s.netWorth}
           value={<Money amount={184_250_000} currency="IDR" format="id" />}
           detail={s.thisMonth.replace("{amount}", `+${idr(3_420_000)}`)}
-          points={[171_000_000, 174_500_000, 173_200_000, 178_900_000, 180_830_000, 184_250_000]}
+          chart={<Sparkline points={[171_000_000, 172_400_000, 174_500_000, 173_200_000, 175_100_000, 178_900_000, 177_600_000, 180_830_000, 182_100_000, 184_250_000]} />}
         />
         <StatTile
           label={s.cardDebt}
@@ -67,7 +67,8 @@ export function KpiTiles({ t, dash, locale }: { t: T; dash: Dash; locale: string
         <StatTile
           label={s.budget}
           value={new Intl.NumberFormat(locale, { style: "percent" }).format(0.86)}
-          detail={s.budgetOf.replace("{spent}", idr(4_810_000)).replace("{budget}", idr(5_700_000))}
+          chart={<BudgetBar spent={4_810_000} budget={5_700_000} day={22} days={31} label={s.budget} valueText={s.budgetOf.replace("{spent}", idr(4_810_000)).replace("{budget}", idr(5_700_000))} />}
+          detail={`${s.budgetOf.replace("{spent}", idr(4_810_000)).replace("{budget}", idr(5_700_000))} · ${s.budgetPace.replace("{day}", "22").replace("{days}", "31")}`}
         />
       </div>
     </div>
@@ -76,50 +77,27 @@ export function KpiTiles({ t, dash, locale }: { t: T; dash: Dash; locale: string
 
 // ---------------------------------------------------------------- income and expense by month
 
-/** `m` is the month index, 0 = January. */
-const months = [
-  { m: 5, income: 11_800_000, expense: 8_100_000 },
-  { m: 6, income: 12_500_000, expense: 9_450_000 },
-  { m: 7, income: 12_500_000, expense: 7_900_000 },
-  { m: 8, income: 13_100_000, expense: 10_200_000 },
-  { m: 9, income: 12_000_000, expense: 7_800_000 },
-  { m: 10, income: 12_500_000, expense: 7_320_000 },
-];
+/** January to December: income against expenses, some months close on purpose, to show the labels stay apart. */
+const flowMonths = [
+  [11_800_000, 8_100_000], [12_500_000, 12_350_000], [12_500_000, 7_900_000], [13_100_000, 10_200_000],
+  [12_000_000, 11_900_000], [12_500_000, 7_320_000], [12_800_000, 9_100_000], [12_500_000, 12_400_000],
+  [13_400_000, 8_750_000], [12_500_000, 9_980_000], [12_900_000, 10_400_000], [18_500_000, 14_200_000],
+] as const;
 
-const flowSeries = ["income", "expense"] as const;
-
-export function IncomeExpenseChart({ t }: { t: T }) {
+// The real chart (features/accounts/account-charts.tsx) with sample numbers: fixed bars side by side,
+// as many months as the width holds, the values upright above the bars.
+export function IncomeExpenseChart({ t, charts, locale }: { t: T; charts: ChartText; locale: string }) {
   const d = t.demo;
-  const config = {
-    income: { label: d.income, color: "var(--chart-1)" },
-    expense: { label: d.expense, color: "var(--chart-2)" },
-  } satisfies ChartConfig;
-  const data = months.map((row) => ({ ...row, month: d.months[row.m] }));
   return (
     <div className="flex flex-col gap-3">
       <SampleTag text={t.sample} />
-      <ChartContainer config={config} className="aspect-auto h-64 w-full">
-        <BarChart data={data} barGap={2} margin={{ top: 20, left: 4, right: 4 }}>
-          <CartesianGrid vertical={false} strokeOpacity={0.5} />
-          <XAxis dataKey="month" tickLine={false} axisLine={false} tick={axisTick} />
-          <YAxis tickLine={false} axisLine={false} tick={axisTick} tickFormatter={shortIdr} width={48} />
-          <ChartTooltip
-            cursor={{ fill: "var(--muted)", opacity: 0.6 }}
-            content={<ChartTooltipContent formatter={(value, name) => `${config[name as keyof typeof config].label} ${idr(Number(value))}`} />}
-          />
-          <ChartLegend content={<ChartLegendContent />} />
-          {flowSeries.map((key) => (
-            <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={[4, 4, 0, 0]} maxBarSize={28}>
-              <LabelList dataKey={key} position="top" formatter={(v: unknown) => shortIdr(Number(v))} style={valueLabel} />
-            </Bar>
-          ))}
-        </BarChart>
-      </ChartContainer>
-      <ChartTable
-        format={idr}
-        label={t.showTable}
-        columns={[d.month, d.income, d.expense]}
-        rows={data.map((row) => [row.month, row.income, row.expense])}
+      <FlowChart
+        points={flowMonths.map(([income, expense], i) => ({ month: `2026-${String(i + 1).padStart(2, "0")}`, in: income, out: expense }))}
+        currency="IDR"
+        format="id"
+        locale={locale}
+        text={charts}
+        labels={{ in: d.income, out: d.expense }}
       />
     </div>
   );
@@ -133,35 +111,55 @@ const balance = [
   61_050_000, 65_250_000, 70_430_000,
 ];
 
-export function AreaChartSpecimen({ t }: { t: T }) {
+/** A month's net day by day: salary early, spending after, the last week still to come. */
+const running = [0, 0, 18_500_000, 17_900_000, 17_200_000, 16_850_000, 15_100_000, 14_600_000, 14_200_000, 13_050_000, 12_700_000, 12_100_000, 11_400_000, 10_950_000, 10_300_000, 9_400_000, 9_100_000, 8_200_000, 7_650_000, 7_100_000, 6_480_000, 5_900_000, 5_400_000, 4_300_000].map(
+  (value, i) => ({ day: `2026-12-${String(i + 1).padStart(2, "0")}`, value }),
+);
+
+export function AreaChartSpecimen({ t, dash, charts, locale }: { t: T; dash: Dash; charts: ChartText; locale: string }) {
   const d = t.demo;
   const config = { value: { label: d.balance, color: "var(--chart-1)" } } satisfies ChartConfig;
   const data = balance.map((value, i) => ({ month: d.months[(i + 11) % 12], value }));
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
       <SampleTag text={t.sample} />
-      <ChartContainer config={config} className="aspect-auto h-56 w-full">
-        <AreaChart data={data} margin={{ left: 4, right: 12 }}>
-          <CartesianGrid vertical={false} strokeOpacity={0.5} />
-          <XAxis dataKey="month" tickLine={false} axisLine={false} tick={axisTick} />
-          <YAxis tickLine={false} axisLine={false} tick={axisTick} tickFormatter={shortIdr} width={48} domain={["dataMin - 5000000", "auto"]} />
-          <ChartTooltip
-            cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "3 3" }}
-            content={<ChartTooltipContent hideIndicator formatter={(value) => idr(Number(value))} />}
-          />
-          {/* Flat fill (DESIGN.md §9): the line carries the reading, the fill only ties it to the axis. */}
-          <Area
-            dataKey="value"
-            type="monotone"
-            stroke="var(--color-value)"
-            strokeWidth={2}
-            fill="var(--color-value)"
-            fillOpacity={0.12}
-            activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--background)" }}
-          />
-        </AreaChart>
-      </ChartContainer>
-      <ChartTable format={idr} label={t.showTable} columns={[d.month, d.balance]} rows={data.map((b) => [b.month, b.value])} />
+      <div className="flex flex-col gap-3">
+        <ChartContainer config={config} className="aspect-auto h-56 w-full">
+          <AreaChart data={data} margin={{ left: 4, right: 12 }}>
+            <CartesianGrid vertical={false} strokeOpacity={0.5} />
+            <XAxis dataKey="month" tickLine={false} axisLine={false} tick={axisTick} />
+            <YAxis tickLine={false} axisLine={false} tick={axisTick} tickFormatter={shortIdr} width={48} domain={["dataMin - 5000000", "auto"]} />
+            <ChartTooltip
+              cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "3 3" }}
+              content={<ChartTooltipContent hideIndicator formatter={(value) => idr(Number(value))} />}
+            />
+            {/* Flat fill (DESIGN.md §9): the line carries the reading, the fill only ties it to the axis.
+                Straight between points, as on Accounts: a smoothed curve shows values no month had. */}
+            <Area
+              dataKey="value"
+              type="linear"
+              stroke="var(--color-value)"
+              strokeWidth={2}
+              fill="var(--color-value)"
+              fillOpacity={0.12}
+              activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--background)" }}
+            />
+          </AreaChart>
+        </ChartContainer>
+        <ChartTable format={idr} label={t.showTable} columns={[d.month, d.balance]} rows={data.map((b) => [b.month, b.value])} />
+      </div>
+      {/* Home's net panel chart (features/dashboard/running-net-chart.tsx), on the panel's surface */}
+      <div className="flex h-64 flex-col rounded-2xl bg-secondary p-5 text-secondary-foreground">
+        <RunningNetChart
+          points={running}
+          days={31}
+          format="id"
+          locale={locale}
+          label={dash.running}
+          dayLabel={dash.runningDay}
+          tableLabel={charts.showTable}
+        />
+      </div>
     </div>
   );
 }

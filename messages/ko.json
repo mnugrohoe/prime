@@ -134,9 +134,9 @@
   "dashboard": {
     "title": "홈",
     "greeting": "안녕하세요, {name} 님",
-    "netOf": "{month} 순액",
-    "income": "들어온 돈",
-    "expense": "나간 돈",
+    "netOf": "{month} 순현금흐름",
+    "income": "수입",
+    "expense": "지출",
     "shortcuts": "바로가기",
     "addExpense": "지출 추가",
     "transfer": "이체",
@@ -168,10 +168,11 @@
       "billsNone": "7일 안에 낼 것이 없습니다",
       "budget": "예산 사용",
       "budgetOf": "{budget} 중 {spent}",
-      "budgetNone": "이번 달 예산이 없습니다"
+      "budgetNone": "이번 달 예산이 없습니다",
+      "budgetPace": "{days}일 중 {day}일째"
     },
     "cashFlow": "현금 흐름",
-    "cashFlowHint": "들어온 돈과 나간 돈, 최근 6개월",
+    "cashFlowHint": "월별 수입과 지출, 이체 제외",
     "spending": {
       "title": "카테고리별 지출",
       "of": "예산 {budget}",
@@ -190,7 +191,9 @@
       "over": "예산 초과: {budget} 중 {spent}",
       "missed": "미납 {count}회",
       "more": "외 {count}건"
-    }
+    },
+    "running": "일별 누적 순액",
+    "runningDay": "날짜"
   },
   "settings": {
     "title": "설정",
@@ -681,9 +684,9 @@
       "showTable": "표로 보기",
       "day": "날짜",
       "month": "월",
-      "flows": "들어온 돈과 나간 돈",
-      "flowsHint": "최근 {count}개월, 이체 포함.",
-      "flowsEmpty": "이 기간에 들어오거나 나간 돈이 없습니다.",
+      "flows": "입금과 출금",
+      "flowsHint": "월별, 이체 포함.",
+      "flowsEmpty": "이 기간에 입금이나 출금이 없습니다.",
       "moneyIn": "입금",
       "moneyOut": "출금",
       "net": "변동",

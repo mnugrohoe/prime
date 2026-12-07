@@ -20,8 +20,8 @@ import {
 } from "./dashboard-parts";
 
 // Home on a computer (DESIGN.md §5): one 12-column grid of cards, after the owner's draft (owner
-// 2026-12-07), no shortcuts (the sidebar has the pages). Row by row: the month's net (4) beside six
-// months of cash flow (8); four stat tiles (3 each); what needs attention (4) beside spending by
+// 2026-12-07), no shortcuts (the sidebar has the pages). Row by row: the month's net with its running
+// line (4) beside the cash flow, as many months as the card is wide (8); four stat tiles (3 each); what needs attention (4) beside spending by
 // category (8); the accounts (4) beside the latest entries (8). A list card keeps its header and
 // scrolls inside when it overflows. Below lg the cards stack, the stat tiles two by two.
 

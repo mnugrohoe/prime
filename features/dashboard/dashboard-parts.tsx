@@ -14,7 +14,8 @@ import { formatMoney } from "@/lib/money";
 import { intlLocales } from "@/lib/i18n/config";
 import { FlowChart } from "@/features/accounts/account-charts-lazy";
 import type { DashboardData, RecentEntry } from "./dashboard.data";
-import { AttentionList, SpendingList, StatTile } from "./dashboard-cards";
+import { AttentionList, BudgetMeter, SpendingList, Sparkline, StatTile } from "./dashboard-cards";
+import { RunningNetChart } from "./running-net-chart";
 
 // The pieces Home's phone and desktop layouts share (DESIGN.md §5). Server components only.
 
@@ -77,6 +78,19 @@ export function NetPanel({ data, className }: { data: DashboardData; className?:
         />
         {data.income === 0 && data.expense === 0 && <p className="text-xs text-muted-foreground">{t.monthEmpty}</p>}
       </div>
+      {(data.income !== 0 || data.expense !== 0) && (
+        <RunningNetChart
+          points={data.running}
+          days={data.daysInMonth}
+          today={data.dayOfMonth}
+          todayLabel={data.messages.transactions.today}
+          format={data.format}
+          locale={intlLocales[data.locale]}
+          label={t.running}
+          dayLabel={t.runningDay}
+          tableLabel={data.messages.accounts.charts.showTable}
+        />
+      )}
       <dl className="grid grid-cols-2 gap-3 border-t border-foreground/10 pt-4">
         <div className="flex flex-col gap-0.5">
           <dt className="text-xs text-muted-foreground">{t.income}</dt>
@@ -273,6 +287,8 @@ export function StatTiles({ data, className }: { data: DashboardData; className?
   const { wealth, cards, bills, budget } = data;
   const day = new Intl.DateTimeFormat(intlLocales[data.locale], { day: "numeric", month: "short", timeZone: "UTC" });
   const share = budget && budget.budget > 0 ? budget.spent / budget.budget : null;
+  // the meter's mark: how far the month is
+  const pace = t.budgetPace.replace("{day}", String(data.dayOfMonth)).replace("{days}", String(data.daysInMonth));
   return (
     <>
       <StatTile
@@ -280,7 +296,7 @@ export function StatTiles({ data, className }: { data: DashboardData; className?
         label={t.netWorth}
         value={<Money amount={wealth.now} currency="IDR" format={data.format} />}
         detail={wealth.change === null ? "" : t.thisMonth.replace("{amount}", `${wealth.change > 0 ? "+" : ""}${formatMoney(wealth.change, "IDR", data.format)}`)}
-        points={wealth.points}
+        chart={<Sparkline points={wealth.points} />}
         href={localizePath(data.locale, "/accounts")}
       />
       <StatTile
@@ -302,7 +318,27 @@ export function StatTiles({ data, className }: { data: DashboardData; className?
         label={t.budget}
         value={share === null ? "–" : new Intl.NumberFormat(intlLocales[data.locale], { style: "percent" }).format(share)}
         problem={share !== null && share > 1}
-        detail={budget ? t.budgetOf.replace("{spent}", idr(budget.spent)).replace("{budget}", idr(budget.budget)) : t.budgetNone}
+        chart={
+          budget && budget.budget > 0 ? (
+            <BudgetMeter
+              spent={budget.spent}
+              budget={budget.budget}
+              day={data.dayOfMonth}
+              days={data.daysInMonth}
+              label={t.budget}
+              valueText={`${t.budgetOf.replace("{spent}", idr(budget.spent)).replace("{budget}", idr(budget.budget))}, ${pace}`}
+            />
+          ) : undefined
+        }
+        detail={
+          budget ? (
+            <>
+              {t.budgetOf.replace("{spent}", idr(budget.spent)).replace("{budget}", idr(budget.budget))} · <span className="whitespace-nowrap">{pace}</span>
+            </>
+          ) : (
+            t.budgetNone
+          )
+        }
       />
     </>
   );
@@ -317,7 +353,7 @@ export function CashFlowHeader({ data }: { data: DashboardData }) {
   );
 }
 
-/** Six months of money in and out in IDR: the accounts' month chart, loaded after the page. */
+/** Income against expenses in IDR by month, as many months as the card is wide: the accounts' month chart, loaded after the page. */
 export function CashFlowChart({ data }: { data: DashboardData }) {
   return (
     <FlowChart
@@ -326,6 +362,7 @@ export function CashFlowChart({ data }: { data: DashboardData }) {
       format={data.format}
       locale={intlLocales[data.locale]}
       text={data.messages.accounts.charts}
+      labels={{ in: data.messages.dashboard.income, out: data.messages.dashboard.expense }}
     />
   );
 }

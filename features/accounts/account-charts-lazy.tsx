@@ -15,8 +15,8 @@ export const HistoryChart = dynamic(() => import("./account-charts").then((m) =>
 
 export const FlowChart = dynamic(() => import("./account-charts").then((m) => m.FlowChart), {
   ssr: false,
-  // 296 px on a phone (the 44 px table toggle), 272 px from md
-  loading: () => <ChartPlaceholder height="h-74 md:h-68" />,
+  // 344 px on a phone (the 44 px table toggle), 320 px from md
+  loading: () => <ChartPlaceholder height="h-86 md:h-80" />,
 });
 
 export function ChartPlaceholder({ height }: { height: string }) {

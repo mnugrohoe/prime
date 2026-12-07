@@ -134,9 +134,9 @@
   "dashboard": {
     "title": "ホーム",
     "greeting": "こんにちは、{name} さん",
-    "netOf": "{month}の収支",
-    "income": "入ったお金",
-    "expense": "出たお金",
+    "netOf": "{month}の純キャッシュフロー",
+    "income": "収入",
+    "expense": "支出",
     "shortcuts": "ショートカット",
     "addExpense": "支出を追加",
     "transfer": "振替",
@@ -168,10 +168,11 @@
       "billsNone": "7 日以内の支払いはありません",
       "budget": "予算の使用",
       "budgetOf": "{budget} のうち {spent}",
-      "budgetNone": "今月の予算はありません"
+      "budgetNone": "今月の予算はありません",
+      "budgetPace": "{days}日中{day}日目"
     },
     "cashFlow": "キャッシュフロー",
-    "cashFlowHint": "入ったお金と出たお金、過去 6 か月",
+    "cashFlowHint": "月ごとの収入と支出（振替を除く）",
     "spending": {
       "title": "カテゴリ別の支出",
       "of": "予算 {budget}",
@@ -190,7 +191,9 @@
       "over": "予算超過: {budget} のうち {spent}",
       "missed": "未払い {count} 回",
       "more": "ほか {count} 件"
-    }
+    },
+    "running": "日ごとの累計収支",
+    "runningDay": "日付"
   },
   "settings": {
     "title": "設定",
@@ -682,7 +685,7 @@
       "day": "日付",
       "month": "月",
       "flows": "入金と出金",
-      "flowsHint": "直近{count}か月、振替を含む。",
+      "flowsHint": "月ごと、振替を含む。",
       "flowsEmpty": "この期間に入金も出金もありません。",
       "moneyIn": "入金",
       "moneyOut": "出金",

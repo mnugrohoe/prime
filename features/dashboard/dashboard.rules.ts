@@ -53,6 +53,32 @@ export function monthEnds(series: Series, today: Date, count = 6): number[] {
   return points;
 }
 
+/**
+ * This month's net (income less expense, in IDR) added up day by day, from the 1st to today or to the
+ * last day with entries, whichever is later: the line under Home's net, ending at the month's net.
+ */
+export function runningNet(days: Ledger["days"], toIdr: ToIdr, today: Date): { day: string; value: number }[] {
+  const y = today.getUTCFullYear();
+  const m = today.getUTCMonth() + 1;
+  const prefix = monthKey(today);
+  let last = today.getUTCDate();
+  for (const key of Object.keys(days)) if (key.startsWith(prefix)) last = Math.max(last, Number(key.slice(8, 10)));
+  let sum = 0;
+  return Array.from({ length: last }, (_, i) => {
+    const day = toIsoDay(calendarDate(y, m, i + 1));
+    for (const [accountAppId, amount] of Object.entries(days[day] ?? {})) sum += toIdr(accountAppId, amount) ?? 0;
+    return { day, value: roundMoney(sum, "IDR") };
+  });
+}
+
+/** Net worth every `step` days over the last `span` days, today last: the stat tile's line, smoother than month ends. */
+export function wealthTrend(series: Series, span = 182, step = 7): number[] {
+  const end = series.values.length - 1;
+  const points: number[] = [];
+  for (let i = end; i >= 0 && i > end - span; i -= step) points.unshift(series.values[i]!);
+  return points;
+}
+
 export interface CategorySpend {
   categoryAppId: string;
   spent: number;

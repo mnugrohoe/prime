@@ -408,14 +408,14 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
       );
     case "barChart":
       return (
-        <Specimen name="ChartContainer + BarChart" file="components/ui/chart.tsx" className="block">
-          <IncomeExpenseChart t={text.t} />
+        <Specimen name="FlowChart" file="features/accounts/account-charts.tsx" className="block">
+          <IncomeExpenseChart t={text.t} charts={text.accounts.charts} locale={intlLocales[text.tabBar.locale]} />
         </Specimen>
       );
     case "areaChart":
       return (
         <Specimen name="ChartContainer + AreaChart" file="components/ui/chart.tsx" className="block">
-          <AreaChartSpecimen t={text.t} />
+          <AreaChartSpecimen t={text.t} dash={text.dashboard} charts={text.accounts.charts} locale={intlLocales[text.tabBar.locale]} />
         </Specimen>
       );
     case "categoryChart":
