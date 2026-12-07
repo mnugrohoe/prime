@@ -95,3 +95,33 @@ Pages: dashboard, transactions, accounts, more, progress, design system, design 
 **Not fixed, on purpose:** `/design/draft` is the Figma draft kept as a reference copy for Developers (Q97). Its inline-styled buttons have no names, some of its text fails contrast and it logs a hydration error. It is not the product and is not deployed to members.
 
 **Left for the owner (needs a real device):** install the PWA on the Android phone and open it from the home screen; pin a Layout in Settings → Profile and see the frame switch; open a bottom sheet, the filter sheet and a toast and check they clear the tab bar and the home indicator.
+
+## 6. R1 check (R1.11, 2026-12-07)
+Each criterion of [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) §3.2 against what shows it. "Browser" is a one-off check on a production build (`pnpm start`) of the development project, Supabase first: it saved entries marked `R1CHECK`, read them back in the list, on Home and in `data_transaction`, then deleted them through the app (none left).
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | Add an expense | ✅ | Browser: saved from the form, stored as 20.000 (positive), the type from the category |
+| 2 | Calculator | ✅ | Browser: `12.500+7.500` shows `= 20.000` and saves 20.000; `lib/money.test.ts` |
+| 3 | Category help | ✅ | Browser: "indomaret" picks Groceries & Household Supplies (a keyword of the development data), often-used chips shown, another chip overrides it; `category.rules.test.ts` |
+| 4 | Person | ✅ | The login's person, else Shared (`transaction.lookups.ts`); the Developer login has none and gets Shared |
+| 5 | Transfer, same currency | ✅ | Browser: BCA → Mandiri 1.000 made Transfer Out and Transfer In with one `group_id` |
+| 6 | Transfer, two currencies | 🟡 | `transferBalance` tests (one to one, both amounts); in the browser on 2026-12-05, before Supabase first. Owner: one real transfer to CIMB USD |
+| 7 | Split payment | ✅ | Browser: 15.000 Food & Beverage + 5.000 Groceries, two rows, one `group_id` |
+| 8 | Balances | ✅ | `summarize` tests; equal to the sheet's formula (R1.4); CIMB USD shows $152,00 with its IDR value |
+| 9 | Opening balance | ✅ | Made with a new account (R1.8); its category is out of the reports |
+| 10 | Reconcile | ✅ | R1.8 in the browser; `e2e/reconcile.spec.ts`, `e2e/date-range.spec.ts` |
+| 11 | List | ✅ | Browser: the text filter finds the entry; `transaction-filter-chips.test.ts`; 1,955 rows in the development list. The ★ first-screen time is measured by `pnpm perf` when the owner asks |
+| 12 | Edit and delete | ✅ | Browser: the amount edited (Home follows), a delete after its confirmation, a transfer and a split deleted as a whole |
+| 13 | Past months | ✅ | No month is locked in the actions; the 2025 rows edit like any other |
+| 14 | Exchange rates | ✅ | The midnight job (R1.2): a failed currency keeps its rate, the run shows in Settings |
+| 15 | Dashboard | ✅ | Browser: Home's expense rose by the 20.000 saved, by 5.000 more after the edit, and fell back after the delete |
+| 16 | Never overwrite formulas | ✅ | gsheet-orm partial writes and `saveMany` (its tests); the push writes app rows only |
+| 17 | Two members at once | ✅ | A save is its own insert in Supabase, no read-modify-write; the push queues each row |
+| 18 | Language | ✅ | Every text in six languages, in the same change |
+| 19 | Permanent ids | ✅ | UUID v7 on create; a hand-typed row gets its `app_id` when the sync pulls it |
+| 20 | Links by id | ✅ | `*_app_id` columns; a rename rewrites the name columns only (`renameLinked`) |
+
+Also seen: one save sends 8 requests to Google a few seconds later (lib/sheets-usage.ts counted it), and no page reads Google ([3 ARCHITECTURE](03-ARCHITECTURE.md) §5 "Read budget"). Fixed on the way: a page closed during a slow Sync now made the history rebuild log an error (Next refused to expire the cache tag); the cache now refreshes within a minute instead (`account-history.job.ts`).
+
+**Left for the owner:** a transfer between two currencies on the phone (#6), then real expenses for a week.

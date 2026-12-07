@@ -38,7 +38,14 @@ export async function rebuildHistory(): Promise<{ accountDays: number; wealthDay
     .rpc("history_replace", { p_account_days: accountDays, p_wealth_days: wealthDays, p_started_at: startedAt })
     .abortSignal(AbortSignal.timeout(60_000));
   if (error) throw new Error(error.message);
-  revalidateTag(HISTORY_TAG, { expire: 0 });
+  try {
+    revalidateTag(HISTORY_TAG, { expire: 0 });
+  } catch (refused) {
+    // Next refuses when the page closed during a long action (a slow Sync now): the request is back in
+    // its render phase while this runs after it. The new days are stored; the cached reads refresh
+    // within a minute (cacheLife "sheets", revalidate 60), so this is not an error (R1.11 check 2026-12-07).
+    console.warn(`[history] cache not expired: ${refused instanceof Error ? refused.message.split("\n")[0] : String(refused)}`);
+  }
   return { accountDays: accountDays.length, wealthDays: wealthDays.length, skipped: data === -1 };
 }
 
