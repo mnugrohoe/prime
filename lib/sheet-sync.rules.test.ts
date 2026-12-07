@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decide, dropsLookSafe, sheetHash, type DbSide } from "./sheet-sync.rules";
+import { decide, dropsLookSafe, renamePending, sheetHash, type DbSide } from "./sheet-sync.rules";
 import type { SchemaSpec } from "./data-store.rules";
 
 const schema: SchemaSpec = {
@@ -77,5 +77,15 @@ describe("dropsLookSafe", () => {
   it("stops a spreadsheet that reads empty or loses too much at once", () => {
     expect(dropsLookSafe(10, 10)).toBe(false);
     expect(dropsLookSafe(30, 100)).toBe(false);
+  });
+});
+
+describe("a queued rename", () => {
+  const links = { category: [{ table: "transaction" }, { table: "budget" }], account: [{ table: "transaction" }] };
+  it("holds the pull of every tab that holds the name, until it reaches the spreadsheet", () => {
+    expect(renamePending("transaction", ["category"], links)).toBe(true);
+    expect(renamePending("category", ["category"], links)).toBe(true);
+    expect(renamePending("budget", ["account"], links)).toBe(false);
+    expect(renamePending("transaction", [], links)).toBe(false);
   });
 });

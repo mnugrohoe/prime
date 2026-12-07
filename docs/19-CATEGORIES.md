@@ -1,6 +1,6 @@
 # 19. CATEGORIES: groups, what each category is for, keywords, and the restructure
 
-**Status:** Built 2026-12-07 (owner request), v0.1.6. Applied on the development copy on 2026-12-07; production runs after the next `master` push (§6).
+**Status:** Built 2026-12-07 (owner request), v0.1.6. Applied on the development copy on 2026-12-07 and on production on 2026-12-08 (§6).
 **Source of truth:** [`features/categories/category.plan.ts`](../features/categories/category.plan.ts). The tables below are generated from it; the keyword lists (about 750 words) live only there.
 **Based on:** every production transaction (3,087 rows, Jun 2025 to Dec 2026, read only on 2026-12-07), the development copy, and the plans in [1 PRD](01-PRD.md), [4 DATABASE](04-DATABASE.md) and [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md).
 **Related:** [18 REST API](18-REST-API.md) · the chatbot (PRD "Later": keyword dictionary first, AI only as a fallback)
@@ -201,4 +201,19 @@ For production, run each with `--env-file=.env.production`; the script's header 
 - rows and totals per type unchanged;
 - a second run changes nothing.
 
-**Production:** read only on 2026-12-07; expect about 600 rows to move. Run it after the next `master` push, together with migration 0017.
+**Production, 2026-12-08** (v0.1.6; 3,087 rows):
+- 19 renames, 1 merge, 26 added, 3 archived, 771 keywords;
+- 640 rows moved, the largest: 213 Dining Out → Groceries, 115 → Fuel (with "Mobil", a fuel station, owner), 69 → Parking & Tolls, 37 → Subscriptions, 18 → Mortgage & Rent;
+- rows and totals per type unchanged.
+
+Owner answers on the unclear rows (2026-12-08):
+- e-wallet top-ups stay where they are (GoPay and OVO are not accounts in Prime);
+- pengajian funds and jimpitan go to Charity & Religious;
+- "Shopee/Tokopedia (need confirm)" stays in Groceries;
+- "Cicilan BRI + Wifi Rumah" stays in Installments.
+
+**What went wrong, and the fix.** The apply ran at midnight WIB, while the midnight job was syncing. One rename was still queued for the spreadsheet, and the job's pull brought the old names back:
+- 427 transactions and 10 bills, in 12 renamed categories;
+- the rows had no category id, but the totals were unchanged.
+
+They were repaired the same night through the models: the new names, newer `updated_at`, and saves queued for the spreadsheet. Cause: a rename in Supabase keeps each row's `updated_at`, so a pull before the rename reaches the spreadsheet takes the old name for a hand edit. The pull now skips a tab while a rename that touches it is queued (`renamePending`, `lib/sheet-sync.rules.ts`); it reaches production with the next `master` push. **Until then, do not run the restructure near midnight WIB (17:00 UTC).**

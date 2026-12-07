@@ -57,6 +57,15 @@ export type SyncAction =
  * - Gone from the spreadsheet after a match: deleted by hand, unless the app changed it since (then it
  *   goes out again, the app's change being the newer).
  */
+/**
+ * True while a queued rename still has to reach this tab in the spreadsheet. A rename in Supabase keeps
+ * each row's updated_at, so until the spreadsheet has the new name a pull would read the old one as a
+ * hand edit and bring it back (production, 2026-12-08). The tab waits for the next run instead.
+ */
+export function renamePending(tab: string, queuedRenames: string[], links: Record<string, { table: string }[]>): boolean {
+  return queuedRenames.some((key) => key === tab || (links[key] ?? []).some((l) => l.table === tab));
+}
+
 export function decide(db: DbSide | null, sheet: SheetSide | null, waiting: boolean): SyncAction {
   if (waiting) return { do: "wait" };
   if (!db && !sheet) return { do: "none" };

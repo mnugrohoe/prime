@@ -4,7 +4,7 @@ import { recordLog } from "./app-log";
 import { buildFromSpec, currentSheetsClient, modelRegistry, renameInSheets, type ModelSpec } from "./db";
 import { dataTable, editableFields, fromDbRow, isSheetComputed, fieldOf, toDbRow, type SchemaSpec } from "./data-store.rules";
 import { queueSheetWrites } from "./data-store";
-import { decide, dropsLookSafe, sheetHash, type DbSide } from "./sheet-sync.rules";
+import { decide, dropsLookSafe, renamePending, sheetHash, type DbSide } from "./sheet-sync.rules";
 import { copyListsToYearFiles } from "./sheet-lists";
 import { nameLinks } from "./sheet-formulas";
 import { supabase } from "./supabase";
@@ -263,6 +263,10 @@ export async function pullTab(spec: ModelSpec): Promise<TabPull> {
   const dbRows = await allDbRows(table);
   const { data: queued, error } = await supabase().from("sync_outbox").select("app_id").eq("tab", spec.name);
   if (error) throw new Error(error.message);
+  const { data: renames, error: renameError } = await supabase().from("sync_outbox").select("tab").eq("op", "rename");
+  if (renameError) throw new Error(renameError.message);
+  if (renamePending(spec.name, (renames as { tab: string }[]).map((r) => r.tab), nameLinks))
+    return { tab: spec.name, pulled: 0, pushed: 0, dropped: 0, dropsSkipped: 0, conflicts: [] };
   const waiting = new Set((queued as { app_id: string | null }[]).map((q) => q.app_id));
 
   const sheetById = new Map(sheetRows.filter((r) => r.id).map((r) => [r.id as string, r]));

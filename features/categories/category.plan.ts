@@ -80,7 +80,7 @@ export const planCategories: PlanCategory[] = [
       "makan", "makan siang", "makan malam", "sarapan", "jajan", "snack", "gofood", "grabfood", "shopeefood", "kopi", "coffee",
       "kopi kenangan", "janji jiwa", "starbucks", "chatime", "mixue", "boba", "es teh", "gacoan", "mcd", "mcdonald", "kfc", "richeese",
       "wingstop", "pizza", "hokben", "solaria", "yoshinoya", "bakso", "mie ayam", "sate", "bubur ayam", "martabak", "nasi padang",
-      "warteg", "warung makan", "penyet", "steak", "ramen", "sushi", "bukber", "dimsum", "roti", "kebab", "seblak", "gorengan", "es buah", "jus", "naspad", "cilok", "batagor",
+      "warteg", "warung makan", "penyet", "steak", "ramen", "sushi", "bukber", "dimsum", "roti", "kebab", "seblak", "gorengan", "es buah", "jus", "naspad", "cilok", "batagor", "restoran", "resto", "jajan indomaret", "jajan alfamart",
     ],
   },
 
@@ -292,7 +292,7 @@ export const planCategories: PlanCategory[] = [
     remarks: "Skincare, make-up, perfume, salon, barber, massage. Everyday soap and shampoo go to Groceries.",
     keywords: [
       "skincare", "sabun muka", "facial wash", "serum", "sunscreen", "moisturizer", "toner", "makeup", "make up", "kosmetik", "lipstik",
-      "parfum", "salon", "potong rambut", "barber", "cukur", "creambath", "pijat", "massage", "sociolla", "soco", "watsons", "guardian",
+      "parfum", "salon", "potong rambut", "barber", "cukur", "creambath", "pijat", "massage", "sociolla", "sociola", "soco", "watsons", "guardian",
     ],
   },
   {
@@ -343,10 +343,10 @@ export const planCategories: PlanCategory[] = [
     name: "Charity & Religious",
     type: "EXPENSE",
     parent: "Giving",
-    remarks: "Zakat, fidyah, infaq, sedekah, qurban, aqiqah, wakaf, an honorarium for an ustadz, donations.",
+    remarks: "Zakat, fidyah, infaq, sedekah, qurban, aqiqah, wakaf, an honorarium for an ustadz, donations, pengajian funds and jimpitan.",
     keywords: [
       "zakat", "zakat fitrah", "zakat mal", "fidyah", "infaq", "infak", "sedekah", "shodaqoh", "wakaf", "qurban", "kurban", "aqiqah",
-      "bisyaroh", "donasi", "kitabisa", "masjid", "sumbangan masjid", "panti asuhan", "yatim", "baznas", "dompet dhuafa", "kotak amal",
+      "bisyaroh", "donasi", "kitabisa", "masjid", "sumbangan masjid", "panti asuhan", "yatim", "baznas", "dompet dhuafa", "kotak amal", "pengajian", "kas pengajian", "jimpitan",
     ],
   },
 
@@ -489,7 +489,8 @@ export const planMoves: MoveRule[] = [
   {
     from: "Renovation",
     to: ["Mortgage & Rent", "Home Maintenance & Repairs", "Furniture & Appliances", "Utilities"],
-    extra: { "Mortgage & Rent": ["kos"] },
+    // the house installment is "cicilan ke-20/180": in Renovation that is the mortgage, not a credit purchase
+    extra: { "Mortgage & Rent": ["kos", "cicilan"] },
   },
   { from: "Utilities", to: ["Internet & Phone"] },
   { from: "Internet & Phone", to: ["Subscriptions"] },
