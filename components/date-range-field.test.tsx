@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
@@ -84,5 +84,36 @@ describe("DateRangeField", () => {
     const { user } = setup({ from: "2026-11-01", to: "2026-11-30" }, "All time");
     await open(user);
     await waitFor(() => expect(document.activeElement?.textContent).toBe(en.common.dateRange.hint));
+  });
+  it("takes days in the order tapped, and shows only each month's own days", async () => {
+    const { onChange, user } = setup();
+    await open(user);
+    await user.click(screen.getByRole("tab", { name: "Day" }));
+    // an empty field opens on last month and this one: work in last month
+    await screen.findAllByRole("grid", {}, { timeout: 5000 });
+    const now = new Date();
+    const month = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    const dayButtons = () => within(screen.getAllByRole("grid")[0]).getAllByRole("button");
+    expect(dayButtons()).toHaveLength(days);
+    // a real click: pointer down, up, then click on the same button (a grid rebuilt on press lost it)
+    const tap = (n: number) => user.click(dayButtons().find((b) => b.textContent === String(n))!);
+    const iso = (n: number) => `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
+
+    // end first, then the start
+    await tap(20);
+    await tap(5);
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onChange).toHaveBeenLastCalledWith({ from: iso(5), to: iso(20) });
+
+    // a tap inside a finished range starts a new one; the next tap ends it
+    await open(user);
+    await user.click(screen.getByRole("tab", { name: "Day" }));
+    await tap(3);
+    await tap(12);
+    await tap(8);
+    await tap(10);
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onChange).toHaveBeenLastCalledWith({ from: iso(8), to: iso(10) });
   });
 });

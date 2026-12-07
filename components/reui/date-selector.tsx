@@ -790,24 +790,15 @@ function DateSelectorDayPicker({
         : undefined
     : selectedDate
 
-  const handleSelect = (date: Date | DateRange | undefined) => {
-    if (!date) {
-      return
-    }
-
-    if (isRange && "from" in date) {
-      // For range mode
-      if (date.from && !date.to) {
-        // First click - set start date
-        onDayClick(date.from)
-      } else if (date.from && date.to) {
-        // Range selected - set end date
-        onDayClick(date.to)
-      }
-    } else if (!isRange && date instanceof Date) {
-      onDayClick(date)
-    }
+  // Prime: a tap goes to handleDayClick as the day tapped. react-day-picker's own range rules (its
+  // onSelect) answered a tap before the start, or inside a finished range, with a different day, so on a
+  // phone (no hover) the second tap set the wrong end. handleDayClick already does it: first tap starts,
+  // second ends, swapped when earlier; a third starts again.
+  const handleDayTap = (day: Date, modifiers: { disabled?: boolean }) => {
+    if (!modifiers.disabled) onDayClick(day)
   }
+  // Prime: showOutsideDays is off, so a month shows only its own days; owner 2026-12-07: a range that
+  // ends in December read as if it reached into November and January.
 
   // Create custom DayButton component with hover support
   const CustomDayButton = useCallback(
@@ -854,9 +845,9 @@ function DateSelectorDayPicker({
           month={currentMonth}
           mode="range"
           selected={selected as DateRange | undefined}
-          onSelect={handleSelect as (range: DateRange | undefined) => void}
+          onDayClick={handleDayTap}
           numberOfMonths={isMobile ? 1 : showTwoMonths ? 2 : 1}
-          showOutsideDays={true}
+          showOutsideDays={false}
           weekStartsOn={weekStartsOn}
           formatters={formatters}
           className="w-full shrink-0 p-0"
@@ -874,9 +865,9 @@ function DateSelectorDayPicker({
           month={currentMonth}
           mode="single"
           selected={selected as Date | undefined}
-          onSelect={handleSelect as (date: Date | undefined) => void}
+          onDayClick={handleDayTap}
           numberOfMonths={isMobile ? 1 : showTwoMonths ? 2 : 1}
-          showOutsideDays={true}
+          showOutsideDays={false}
           weekStartsOn={weekStartsOn}
           formatters={formatters}
           className="w-full shrink-0 p-0"

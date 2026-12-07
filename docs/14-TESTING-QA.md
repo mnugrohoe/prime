@@ -41,7 +41,7 @@ Three layers, as the Next.js testing guide recommends (`node_modules/next/dist/d
 | `components/date-range.rules.test.ts` | Date range field rules: picks to days, the tab an empty field opens on, the range in words in every locale |
 | `features/transactions/transaction-filter-chips.test.ts` | The filter chips and the list filter both ways: is and is not, several picks, the three amount shapes, unfinished chips ignored, a later chip wins, the picks sent to the server, a page's own account kept, an unsaved row placed by its picks |
 | `components/choice-select.test.tsx` (component) | The picker: a short list stays a plain select, a long one gets a search box that narrows it and reports the pick, the empty message, no search without its texts |
-| `components/date-range-field.test.tsx` (component) | The date range field: the range in words, picks wait for Apply, months in order whichever end comes first, Cancel changes nothing, the named empty choice, Apply off until a pick, focus on the hint |
+| `components/date-range-field.test.tsx` (component) | The date range field: the range in words, picks wait for Apply, months in order whichever end comes first, days in the order tapped (end before start, a new range after a finished one), only the month's own days, Cancel changes nothing, the named empty choice, Apply off until a pick, focus on the hint |
 | `e2e/date-range.spec.ts` (end to end) | Transactions: a month picked in the Period popover names the filter. Reconcile on a phone: the dates drawer and its Apply fit the screen, focus on the hint, Escape closes |
 | `e2e/reconcile.spec.ts` (end to end) | Reconcile on a computer: the helper column right of the entries, the page one screen high, no sideways scroll, no helper card cut short |
 
