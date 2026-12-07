@@ -86,11 +86,17 @@
   --border: oklch(0.915 0.008 205);
   --input: oklch(0.915 0.008 205);
   --ring: oklch(0.600 0.100 198);
-  --chart-1: oklch(0.480 0.079 198.3);
-  --chart-2: oklch(0.640 0.140 60);
-  --chart-3: oklch(0.651 0.109 198.8);
-  --chart-4: oklch(0.270 0.041 205.3);
-  --chart-5: oklch(0.600 0.040 220);
+  /* Chart series: the brand hue turned by 360°/5 for each further color, at one lightness and chroma
+     so the set stays in the theme (owner, 2026-12-07; DESIGN.md §3 Charts). Teal sits 0.02 lighter in
+     light mode, where it runs out of chroma at 0.58. The order keeps neighbors apart for color-blind
+     readers: teal, amber (+3 steps), blue (+1), green (+4), rose (+2). */
+  --chart-hue: 198.3;
+  --chart-step: 72;
+  --chart-1: oklch(0.600 0.110 var(--chart-hue));
+  --chart-2: oklch(0.580 0.130 calc(var(--chart-hue) + 3 * var(--chart-step)));
+  --chart-3: oklch(0.580 0.130 calc(var(--chart-hue) + 1 * var(--chart-step)));
+  --chart-4: oklch(0.580 0.130 calc(var(--chart-hue) + 4 * var(--chart-step)));
+  --chart-5: oklch(0.580 0.130 calc(var(--chart-hue) + 2 * var(--chart-step)));
   --radius: 0.45rem;
   --sidebar: oklch(0.970 0.008 198);
   --sidebar-foreground: oklch(0.220 0.020 210);
@@ -127,11 +133,11 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 10%);
   --ring: oklch(0.651 0.109 198.8);
-  --chart-1: oklch(0.787 0.129 186.7);
-  --chart-2: oklch(0.780 0.150 70);
-  --chart-3: oklch(0.651 0.109 198.8);
-  --chart-4: oklch(0.877 0.100 189.2);
-  --chart-5: oklch(0.960 0.035 187.7);
+  --chart-1: oklch(0.690 0.120 var(--chart-hue));
+  --chart-2: oklch(0.690 0.130 calc(var(--chart-hue) + 3 * var(--chart-step)));
+  --chart-3: oklch(0.690 0.130 calc(var(--chart-hue) + 1 * var(--chart-step)));
+  --chart-4: oklch(0.690 0.130 calc(var(--chart-hue) + 4 * var(--chart-step)));
+  --chart-5: oklch(0.690 0.130 calc(var(--chart-hue) + 2 * var(--chart-step)));
   --sidebar: oklch(0.190 0.017 210);
   --sidebar-foreground: oklch(0.965 0.010 195);
   --sidebar-primary: oklch(0.787 0.129 186.7);

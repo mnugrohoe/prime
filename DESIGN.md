@@ -108,7 +108,7 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 1 (DS7)
 | `border`, `input`, `ring` | | | Dividers, control outlines, focus ring (`#0fa3a8` family) |
 | `sidebar-*` | | | The sidebar and the phone tab bar only |
 | `sidebar-active`, `sidebar-active-foreground` | light teal fill, teal text (5.97:1) | deep teal fill, `#2ed4c7` text (7.11:1) | The active navigation item only |
-| `chart-1` to `chart-5` | teal, amber, light teal, deep teal, slate | bright teal, amber, teal, light teal, mint | Chart series only, in that order |
+| `chart-1` to `chart-5` | teal, amber, blue, green, rose at lightness 0.58 (teal 0.60) | the same hues at 0.69 | Chart series only, in that order. Built from `--chart-hue` (the brand's 198.3) and `--chart-step` (72°, 360° / 5) |
 
 Every text pair meets WCAG AA (4.5:1) and the ring and chart colors meet 3:1 against their surface, in both themes (checked 2026-12-04).
 
@@ -122,8 +122,9 @@ Every text pair meets WCAG AA (4.5:1) and the ring and chart colors meet 3:1 aga
 
 **People.** Avatars keep the color made from the name (DS14), drawn as a soft three-stop gradient (`getColorByString` in `lib/utils/color.ts`). Kept on purpose (audit 002 #11): it is the one place where each family member gets a color of their own, and the gradient makes the small circle read as a person rather than a status dot. Rules: avatars only; oklch stops at lightness 0.52 to 0.44 with white initials, at least 5:1 for every hue.
 
-**Charts.** Teal series with amber as the one contrasting hue, which stays apart under the common color blindness types. (DS15) Rules from antislop audit 003 (owner decision 2026-12-05):
-- **At most two colored series per chart: `chart-1` teal and `chart-2` amber.** The palette validator fails `chart-3` to `chart-5` in both themes: they are teal shades that differ only in lightness, too close to tell apart. The tokens stay for now; a chart that needs a third series folds it into "Other", uses small multiples, or comes back to the owner.
+**Charts.** (DS15) Five series colors made from the brand hue by turning it 360° / 5 = 72° each time (owner, 2026-12-07): teal 198°, then amber +216°, blue +72°, green +288°, rose +144°. All five share one lightness and chroma per theme, so they read as one family in the theme's key, and changing `--chart-hue` moves the whole set with the brand. The order keeps each neighbor apart for color-blind readers: the dataviz palette validator passes all its checks in both themes (worst neighbor pair 12.9 for deuteranopia, target 8; checked 2026-12-07). Teal and rose, three slots apart, look the same under deuteranopia (1.1), so a chart with four or five series has a legend and direct labels and never relies on color alone.
+- **60/30/10 inside a chart (owner, 2026-12-07; this is the main rule).** The chart's ink follows the screen's split: `chart-1` teal carries the main series and most of the colored marks (about 60 %), `chart-2` amber the one series it is compared with (about 30 %), and `chart-3` to `chart-5` are small accents that share the last 10 %. A chart where blue, green or rose fills more space than teal has its series in the wrong slots. Use as few colors as the data needs: one series is teal alone, two are teal and amber, and the rest fold into "Other" (`muted-foreground`) before a fifth color is used. Color follows the series, not its rank: a filter that hides a series does not repaint the others.
+- Rules from antislop audit 003 (owner decision 2026-12-05), still in force:
 - **Income against expense in a chart uses `chart-1` and `chart-2`, never `income` green beside `expense` rose.** The two money colors are only 5.8 apart for deuteranopia (the floor is 6). They stay for amounts, where the + or − sign carries the meaning too.
 - Two-series charts have a legend and value labels on the marks; every chart has a table view.
 - Area charts use a flat fill (`fillOpacity` about 0.12), not a gradient: the line carries the reading, the fill only ties it to the axis.

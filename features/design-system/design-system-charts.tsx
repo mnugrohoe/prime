@@ -17,8 +17,8 @@ import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney } from "@/lib/money";
 
 // Chart and dashboard specimens (dataviz method): the form fits the job, color is assigned by job
-// (chart-1 teal and chart-2 amber are the one series pair that stays apart for color-blind readers,
-// DESIGN.md §9), thin marks with 4 px rounded data ends, a recessive grid, a hover tooltip, a legend
+// (chart-1 teal for the main series and chart-2 amber for the one it is compared with; chart-3 to
+// chart-5 are small accents, the 60/30/10 split of DESIGN.md §3 Charts), thin marks with 4 px rounded data ends, a recessive grid, a hover tooltip, a legend
 // and value labels for two series, and a table view for every chart. All values are sample data.
 
 type T = Messages["designSystem"];
