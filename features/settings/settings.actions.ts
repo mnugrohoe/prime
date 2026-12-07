@@ -9,6 +9,7 @@ import { DEVICE_COOKIE, isDevice } from "@/lib/device-detect";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { writeAppSettings, sheetsSettingSchema, type SheetsSetting } from "@/lib/app-settings";
 import { sheetsClient } from "@/lib/db";
+import { isSheetsQuota } from "@/lib/sheets-usage";
 import {
   clearSheetsSettingCache,
   defaultSpreadsheetId,
@@ -148,12 +149,16 @@ function toSheetsSetting(draft: SheetsDraft): unknown {
   };
 }
 
-/** Spreadsheets the service account cannot open, each tested once. */
-async function unreachable(setting: SheetsSetting): Promise<string[]> {
+/**
+ * Spreadsheets the service account cannot open, each tested once. "busy" when Google's quota stopped
+ * the test even after gsheet-orm's retries: that says nothing about sharing.
+ */
+async function unreachable(setting: SheetsSetting): Promise<string[] | "busy"> {
   const client = sheetsClient(setting);
   const ids = [...new Set([setting.spreadsheetId, ...setting.shards.map((s) => s.spreadsheetId)])].filter(
     (id): id is string => id !== null,
   );
+  let busy = false;
   const results = await Promise.all(
     ids.map(async (id) => {
       try {
@@ -161,10 +166,12 @@ async function unreachable(setting: SheetsSetting): Promise<string[]> {
         return null;
       } catch (error) {
         console.error(`[settings] spreadsheet check failed: ${error instanceof Error ? error.message : String(error)}`);
+        if (isSheetsQuota(error)) busy = true;
         return id;
       }
     }),
   );
+  if (busy) return "busy";
   return results.filter((id): id is string => id !== null);
 }
 
@@ -206,6 +213,7 @@ export async function saveSheets(_prev: SettingsState, formData: FormData): Prom
   if (problems.length > 0) return fail("VALIDATION", "Sheets setting rejected", { problems });
 
   const blocked = await unreachable(parsed.data);
+  if (blocked === "busy") return fail("SHEETS_BUSY", "Google Sheets quota");
   if (blocked.length > 0) return fail("SHEETS_ACCESS", "Spreadsheet not shared", { spreadsheets: blocked });
   if (await listsLeftBehind(await getSheetsSetting(), parsed.data)) {
     return fail("VALIDATION", "The new main spreadsheet has no lists", { problems: [{ kind: "NO_LISTS" }] });

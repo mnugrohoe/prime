@@ -25,6 +25,7 @@
 | `LINKED` | The row belongs to a fuel or maintenance log, `details` holds the source so the screen opens that form (Q63) |
 | `RATE_MISSING` | No exchange rate stored for a currency |
 | `LOCKED` | Account locked after failed logins |
+| `SHEETS_BUSY` | Google's per-minute quota still refused after gsheet-orm's retries (Settings → Spreadsheets save and Sync now only); nothing is lost, try again in a minute |
 | `STORAGE` | Sheets or Supabase failed, logged, no raw error shown |
 
 ---

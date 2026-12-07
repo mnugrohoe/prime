@@ -15,6 +15,7 @@ import type { SheetsSetting } from "./app-settings";
 import { dataMaster, queueSheetWrites, SupabaseModel, type ShardedStoreModel, type StoreModel } from "./data-store";
 import { dataTable } from "./data-store.rules";
 import { supabase } from "./supabase";
+import { onSheetsRequest } from "./sheets-usage";
 
 // The models. Supabase first (owner, 2026-12-06): once the first import has run, a model reads and writes
 // its `data_<tab>` table (lib/data-store.ts) and the spreadsheets follow (lib/sheet-sync.ts); before
@@ -34,6 +35,11 @@ export function sheetsClient(setting: SheetsSetting): GSheetDB {
     credentials: { clientEmail: env.GOOGLE_SERVICE_ACCOUNT_EMAIL, privateKey: env.GOOGLE_PRIVATE_KEY },
     // a stuck Google request fails the save instead of spinning until the function limit (docs/17-PERFORMANCE.md #3)
     timeoutMs: 25_000,
+    // counts the read budget and logs a 429 (lib/sheets-usage.ts, R1.10)
+    onRequest: onSheetsRequest,
+    // the layout (tabs and Tables) is read before every Table read: reused for 10 s, forgotten after any
+    // write of ours. The sync reads every tab one after the other, and spent half its quota on it (R1.10)
+    metaTtlMs: 10_000,
   });
 }
 

@@ -426,7 +426,8 @@
     "RATE_MISSING": "No exchange rate is stored for this currency yet.",
     "LOCKED": "This account is locked.",
     "STORAGE": "Something went wrong while saving or loading. Please try again.",
-    "SHEETS_ACCESS": "Prime cannot open one of the spreadsheets. Share it with the service account as Editor."
+    "SHEETS_ACCESS": "Prime cannot open one of the spreadsheets. Share it with the service account as Editor.",
+    "SHEETS_BUSY": "Google Sheets is busy for a minute: Prime reached its limit of requests. Nothing is lost. Try again in a minute."
   },
   "states": {
     "loading": "Loading this page",

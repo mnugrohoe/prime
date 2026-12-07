@@ -422,7 +422,8 @@
     "RATE_MISSING": "Belum ada kurs untuk mata uang ini.",
     "LOCKED": "Akun ini terkunci.",
     "STORAGE": "Terjadi kesalahan saat menyimpan atau memuat. Coba lagi.",
-    "SHEETS_ACCESS": "Prime tidak bisa membuka salah satu spreadsheet. Bagikan ke service account sebagai Editor."
+    "SHEETS_ACCESS": "Prime tidak bisa membuka salah satu spreadsheet. Bagikan ke service account sebagai Editor.",
+    "SHEETS_BUSY": "Google Sheets sedang sibuk sebentar: Prime mencapai batas permintaan. Tidak ada yang hilang. Coba lagi dalam semenit."
   },
   "states": {
     "loading": "Memuat halaman ini",

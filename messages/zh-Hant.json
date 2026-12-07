@@ -414,7 +414,8 @@
     "RATE_MISSING": "這種貨幣還沒有儲存匯率。",
     "LOCKED": "此帳號已被鎖定。",
     "STORAGE": "儲存或載入時發生了一些問題，請再試一次。",
-    "SHEETS_ACCESS": "Prime 無法開啟其中一個試算表。請以編輯者身分共用給服務帳戶。"
+    "SHEETS_ACCESS": "Prime 無法開啟其中一個試算表。請以編輯者身分共用給服務帳戶。",
+    "SHEETS_BUSY": "Google 試算表暫時忙碌：Prime 已達請求上限。沒有遺失任何內容。請一分鐘後再試。"
   },
   "states": {
     "loading": "正在載入此頁面",

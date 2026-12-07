@@ -414,7 +414,8 @@
     "RATE_MISSING": "这种货币还没有保存汇率。",
     "LOCKED": "此账号已被锁定。",
     "STORAGE": "保存或加载时出了点问题，请重试。",
-    "SHEETS_ACCESS": "Prime 无法打开其中一个电子表格。请以编辑者身份共享给服务账号。"
+    "SHEETS_ACCESS": "Prime 无法打开其中一个电子表格。请以编辑者身份共享给服务账号。",
+    "SHEETS_BUSY": "Google 表格暂时繁忙：Prime 达到了请求上限。没有丢失任何内容。请一分钟后再试。"
   },
   "states": {
     "loading": "正在加载此页面",

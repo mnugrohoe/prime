@@ -16,6 +16,7 @@ export type ErrorCode =
   | "RATE_MISSING"
   | "LOCKED"
   | "SHEETS_ACCESS"
+  | "SHEETS_BUSY"
   | "STORAGE";
 
 export interface ActionError {
