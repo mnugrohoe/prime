@@ -1,9 +1,10 @@
 import "server-only";
-import { cacheLife, cacheTag, revalidatePath, updateTag } from "next/cache";
+import { cacheLife, cacheTag, revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { after } from "next/server";
 import { recordLog } from "./app-log";
 import { copyListsToYearFiles } from "./sheet-lists";
 import { dataMaster } from "./data-store";
+import { inApiRequest, onceAfterResponse } from "./api-context";
 
 // The server cache of the spreadsheet reads (owner 2026-12-06, docs/03-ARCHITECTURE.md "Cache").
 // Each read that pages show is a `'use cache: remote'` function: on Vercel its result is shared by every
@@ -22,9 +23,11 @@ export function sheetsCacheEntry(): void {
   cacheLife("sheets");
 }
 
-/** Server actions only: after any write to the spreadsheets, or a change of which spreadsheets are used. */
+/** After any write to the spreadsheets, or a change of which spreadsheets are used: in a server action or an API request. */
 export function sheetsChanged(): void {
-  updateTag(SHEETS_TAG);
+  // updateTag works only in a server action; a route handler expires the tag at once the other way
+  if (inApiRequest()) revalidateTag(SHEETS_TAG, { expire: 0 });
+  else updateTag(SHEETS_TAG);
   revalidatePath("/", "layout");
 }
 
@@ -34,6 +37,7 @@ export function sheetsChanged(): void {
  * category added today. A failure is logged; the midnight job copies again.
  */
 export function listsChanged(): void {
+  if (!onceAfterResponse("lists")) return;
   after(async () => {
     try {
       // Supabase first: the copy follows the push of the lists (lib/sheet-sync.ts), not this save

@@ -21,3 +21,27 @@ async function readRates(): Promise<Rates> {
   return rates;
   });
 }
+
+export interface ExchangeRate {
+  appId: string;
+  code: string;
+  name: string | null;
+  symbol: string | null;
+  /** IDR for 1 unit. */
+  rate: number;
+}
+
+/** The rows of the tab, for the REST API. */
+export async function listExchangeRates(): Promise<ExchangeRate[]> {
+  "use cache: remote";
+  sheetsCacheEntry();
+  return loggedRead("rates.rows", async () =>
+    (await (await exchangeRateModel()).findMany({ orderBy: { field: "code", dir: "asc" } })).map((row) => ({
+      appId: row.id,
+      code: row.code.toUpperCase(),
+      name: row.name ?? null,
+      symbol: row.symbol ?? null,
+      rate: row.rate,
+    })),
+  );
+}

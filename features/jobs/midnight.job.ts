@@ -7,6 +7,7 @@ import { refreshRates } from "@/features/exchange-rates";
 import { copyListsToYearFiles } from "@/lib/sheet-lists";
 import { rebuildHistory } from "@/features/accounts";
 import { finishJobRun, startJobRun } from "@/features/settings";
+import { pruneApiWrites } from "@/features/api-keys";
 
 // The midnight job (R1.2, docs/05-API.md §4): 17:00 UTC, midnight WIB. Steps in order, each recorded,
 // a failed step never stopping the next: rates first (queued for the spreadsheets like any save), then
@@ -46,6 +47,11 @@ export async function runMidnightJob(): Promise<{ status: "SUCCESS" | "FAILED"; 
   revalidateTag(SHEETS_TAG, { expire: 0 });
   // after the expiry, so it sums the rows at the new rates; then the charts read the new days
   steps.history = await run("history", async () => ({ ...(await rebuildHistory()) }));
+  // the REST API's write log keeps 90 days (docs/18-REST-API.md §5)
+  steps.apiLog = await run("apiLog", async () => {
+    await pruneApiWrites();
+    return {};
+  });
   revalidateTag(SHEETS_TAG, { expire: 0 });
   const status = Object.values(steps).every((s) => s.ok) ? "SUCCESS" : "FAILED";
   await finishJobRun(id, status, steps);

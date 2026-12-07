@@ -7,6 +7,7 @@ import { getLocale } from "@/lib/i18n/dictionaries";
 import { findUserById, type AppUser } from "@/features/users";
 import { sessionStillValid } from "./auth.rules";
 import { canAccess, type Access } from "@/lib/roles";
+import { apiUser } from "@/lib/api-context";
 
 // The real session check (the proxy only verifies the signature): one Supabase read per request.
 
@@ -24,6 +25,9 @@ export interface CurrentUser {
 
 /** Null for a missing, bad or expired token, a deleted or locked user, or a raised session_version (Q78). */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  // a REST API request: the key's user, already checked (features/api/api.handler.ts)
+  const fromKey = apiUser();
+  if (fromKey) return fromKey as CurrentUser;
   const session = await readSessionCookie();
   if (!session) return null;
   const user = await findUserById(session.userId);

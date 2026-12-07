@@ -1,14 +1,13 @@
 import "server-only";
 import { defineModel } from "@/lib/db";
 import { nameOf, sheetFormulas } from "@/lib/sheet-formulas";
+import { debtTypes } from "./debt.rules";
 
 // The `debt` tab (docs/04-DATABASE.md §3): money borrowed or lent. Defined ahead of its screens so the
 // sheet scripts arrange it and the midnight job backs it up. `account` is a name picked from a dropdown,
 // with `account_app_id` as a formula at the end (Q101).
 
 const f = sheetFormulas.debt;
-
-export const debtTypes = ["BORROWED", "LENT"] as const;
 
 export const debtModel = defineModel("debt", {
   date: { type: "date", required: true },

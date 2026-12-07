@@ -140,6 +140,34 @@ export async function createTransaction(input: TransactionValues): Promise<Actio
   return (await safeLinksProblem(rows, "single")) ?? createRows(rows, "transactions.create");
 }
 
+/**
+ * Many plain transactions in one write (the REST API's bulk create, docs/18-REST-API.md): all or none.
+ * Every row is checked first; a bad one fails the request with its position, `details.index`.
+ */
+export async function createTransactions(inputs: TransactionValues[]): Promise<ActionResult<Saved>> {
+  await requireSession();
+  if (!Array.isArray(inputs) || inputs.length === 0 || inputs.length > 200) return fail("VALIDATION", "Send 1 to 200 rows");
+  const rows: TransactionWrite[] = [];
+  for (const [index, input] of inputs.entries()) {
+    const parsed = transactionInputSchema.safeParse(input);
+    if (!parsed.success) {
+      const failed = validationFailed(parsed.error);
+      return failed.ok ? failed : fail("VALIDATION", `Row ${index} rejected`, { ...failed.error.details, index });
+    }
+    rows.push(toWrite(parsed.data));
+  }
+  // the lists are cached reads, so checking row by row costs no more than checking them together
+  for (const [index, row] of rows.entries()) {
+    const problem = await safeLinksProblem([row], "single");
+    if (problem && !problem.ok) {
+      return problem.error.code === "VALIDATION"
+        ? fail("VALIDATION", `Row ${index} rejected`, { ...problem.error.details, index })
+        : problem;
+    }
+  }
+  return createRows(rows, "transactions.createMany");
+}
+
 export async function createTransfer(input: TransferValues): Promise<ActionResult<Saved>> {
   await requireSession();
   const parsed = transferInputSchema.safeParse(input);

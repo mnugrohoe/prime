@@ -101,6 +101,7 @@ export async function queueSheetWrites(entries: OutboxEntry[]): Promise<void> {
   try {
     // loaded here, not at the top: the sheet scripts load this file outside Next.js
     const { after } = await import("next/server");
+    if (!(await import("./api-context")).onceAfterResponse("outbox")) return;
     after(async () => (await import("./sheet-sync")).drainOutbox());
   } catch {
     // outside a request (a script): the next save or the midnight job copies them

@@ -18,6 +18,9 @@ export interface Recurring {
   schedule: string | null;
   startDate: Date;
   endDate: Date | null;
+  remindSchedule: string | null;
+  debtAppId: string | null;
+  remarks: string | null;
   active: boolean;
 }
 
@@ -41,6 +44,9 @@ async function readRecurring(): Promise<Recurring[]> {
       schedule: row.recurring_schedule ?? null,
       startDate: row.start_date,
       endDate: row.end_date ?? null,
+      remindSchedule: row.remind_schedule ?? null,
+      debtAppId: row.debt_app_id ?? null,
+      remarks: row.remarks ?? null,
       // a formula column (end date empty or today or later); empty until the sheet has worked it out
       active: row.active ?? (row.end_date == null || row.end_date >= new Date()),
     }));

@@ -150,6 +150,9 @@ describe("bills", () => {
     schedule: "10",
     startDate: calendarDate(2026, 1, 1),
     endDate: null,
+    remindSchedule: null,
+    debtAppId: null,
+    remarks: null,
     active: true,
     ...over,
   });

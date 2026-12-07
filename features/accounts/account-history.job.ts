@@ -3,6 +3,7 @@ import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { recordLog } from "@/lib/app-log";
+import { onceAfterResponse } from "@/lib/api-context";
 import { toIsoDay, todayIn } from "@/lib/dates";
 import { listCategories } from "@/features/categories";
 import { getRates } from "@/features/exchange-rates";
@@ -55,6 +56,7 @@ export async function rebuildHistory(): Promise<{ accountDays: number; wealthDay
  * is logged; the midnight job rebuilds again.
  */
 export function historyChanged(): void {
+  if (!onceAfterResponse("history")) return;
   after(async () => {
     try {
       await rebuildHistory();
