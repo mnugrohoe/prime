@@ -34,6 +34,18 @@ const schemas = {
   email_enabled: z.boolean(),
   email_sender_address: z.email().nullable(),
   email_sender_name: z.string().trim().min(1).max(60),
+  /** Files imported on Transactions (owner, 2026-12-07): the same file is never imported twice. Newest first. */
+  transaction_imports: z
+    .array(
+      z.object({
+        sha256: z.string().regex(/^[0-9a-f]{64}$/),
+        at: z.iso.datetime(),
+        by: z.string(),
+        rows: z.number().int().nonnegative(),
+      }),
+    )
+    .max(200)
+    .default([]),
 };
 
 export type AppSettingKey = keyof typeof schemas;

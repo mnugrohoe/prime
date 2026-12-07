@@ -16,6 +16,7 @@ import {
   ArrowLeftRightIcon,
   ChevronRightIcon,
   CopyIcon,
+  FileUpIcon,
   Link2Icon,
   ListTreeIcon,
   Unlink2Icon,
@@ -54,6 +55,8 @@ import { groupByValues, useTransactionList, type DeletePick, type GroupBy } from
 
 // the form loads when the list is on screen, not with the first page (docs/17-PERFORMANCE.md #4)
 const TransactionSheet = dynamic(() => import("./transaction-form").then((m) => m.TransactionSheet), { ssr: false });
+// the import panel loads when it is opened
+const TransactionImportSheet = dynamic(() => import("./transaction-import").then((m) => m.TransactionImportSheet), { ssr: false });
 
 // The transactions table on a computer (R1.5, docs/02-DESIGN.md §3.6, DESIGN.md §5): filters in a row,
 // rows under group headers, transfers and splits collapsed into one line that expands, checkboxes for
@@ -97,6 +100,7 @@ export function TransactionListDesktop({
   const { selected, selectedRows, allSelected, groupBy } = list;
   const someSelected = selectedRows.length > 0;
   const [density, setDensity] = useState<Density>("comfortable");
+  const [importing, setImporting] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem(DENSITY_KEY);
@@ -397,6 +401,9 @@ export function TransactionListDesktop({
               ))}
             </ToggleGroup>
           </div>
+          <Button variant="outline" onClick={() => setImporting(true)}>
+            <FileUpIcon /> {t.import.open}
+          </Button>
           <Button onClick={list.newEntry}>
             <PlusIcon /> {t.add}
           </Button>
@@ -511,6 +518,9 @@ export function TransactionListDesktop({
         lookups={lookups}
         text={text}
       />
+      {importing && (
+        <TransactionImportSheet open onClose={() => setImporting(false)} onImported={list.saved} lookups={lookups} text={text} />
+      )}
     </div>
   );
 

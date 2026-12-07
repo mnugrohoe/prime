@@ -151,7 +151,7 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
 ---
 
 ## 5. Out of scope for v1
-Bank sync, SMS or e-statement import, WhatsApp reminders, native app, multiple households per user, investment tracking, private entries, full CSV export, offline use, permanent document and photo storage.
+Bank sync, SMS or e-statement import (the xlsx template import is in, 2026-12-07), WhatsApp reminders, native app, multiple households per user, investment tracking, private entries, full CSV export, offline use, permanent document and photo storage.
 
 ---
 
@@ -278,3 +278,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-06: Supabase first (owner): Prime reads and writes its own copy of the household data in Supabase, so pages no longer wait for Google. Every save reaches the spreadsheets within seconds; edits made in a spreadsheet come back every night or with Settings → Spreadsheets → Sync now, and when a row changed on both sides the newer change wins. The first sync imports the spreadsheets and makes the switch. Also: Tailwind class names in their canonical form (46).
 - 2026-12-07: ReUI where it does more than shadcn (owner): a number field with − and + for a card's statement and due day, notices with their action beside them, a color picker with suggestions for a card, a search box in pickers of ten choices or more, a timeline for the steps on the progress page, and filter chips on Transactions: account, category or person "is" or "is not" one or more picks, and the amount at least, at most or between. ReUI's data grid was compared and not taken.
 - 2026-12-07: Home tells Admins when the sync with the spreadsheets needs them (not imported yet, a failed run, stuck saves, hand deletes kept, no run for 36 hours), with the way to Settings → Spreadsheets.
+- 2026-12-07: Import from Excel on Transactions (owner): a downloaded `.xlsx` template in the person's language (an Import sheet with dropdowns for person, account, category and To account, a Guide sheet, a Lists sheet), dropped or picked on desktop Transactions → Import. Every row is checked and shown first (its problems, and possible duplicates: same date, account, amount and direction as a saved row); nothing is written while a row has a problem, and duplicates are left out unless ticked. The file is sent again on Import with the SHA-256 the preview returned and refused when the bytes differ; a file imported once is refused again (`app_settings.transaction_imports`). An entry or a transfer between two own accounts in one currency per row, at most 500 rows and 900 KB, checked to be a real xlsx that does not unpack past 20 MB. Bank statements (PDF, SMS) are still not read (§5): they are copied into the template. Phones keep the form only.

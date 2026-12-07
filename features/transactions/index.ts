@@ -32,4 +32,5 @@ export {
 } from "./transaction.schema";
 export { generateMetadata, TransactionsBoard, TransactionsScreen } from "./transactions-screen";
 export { loadLookups } from "./transaction.lookups";
+export { importTemplateResponse } from "./transaction-import.template";
 export { dayLabel, toneOf } from "./transaction.view";
