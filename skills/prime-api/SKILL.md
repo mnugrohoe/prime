@@ -82,7 +82,7 @@ POST /transactions
 ## Rules that save mistakes
 - An account is never deleted: `PATCH /accounts/{appId}` with `{ "active": false }`. Categories and analytics accounts can be deactivated the same way.
 - The fixed categories (transfers, opening balance, adjustments) keep their name and type.
-- A category in use cannot be deleted (LINKED): deactivate it instead.
+- A category is never deleted: archive it with `PATCH /categories/{appId}` and `{ "active": false }`. To pick a category, read its note and keywords; `docs/19-CATEGORIES.md` says what each one is for.
 - `openingBalance` on `POST /accounts` adds the opening row. Do not add one by hand as well.
 - Before a bulk write, show the user what you will send (counts, totals, a few rows) and confirm. Afterwards, report what the answer says was done.
 - On VALIDATION, read `details.fields`, fix the input and retry once. Do not loop.

@@ -549,9 +549,6 @@
     "no": "否",
     "menu": "{name} 的操作",
     "actions": "操作",
-    "deleteTitle": "删除 {name}？",
-    "deleteBody": "将永久删除该类别及其关键词。没有记录使用它，所以不会改变任何记录。",
-    "inUse": "{name} 仍被 {entries} 条记录、{bills} 个账单和 {budgets} 个预算使用。请改为停用：旧记录保留它，新记录无法再选择。",
     "inUseShort": "被 {count} 条记录使用。请改为停用。",
     "errors": {
       "taken": "已有同名分类。",

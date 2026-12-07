@@ -557,9 +557,6 @@
     "no": "Tidak",
     "menu": "Aksi untuk {name}",
     "actions": "Aksi",
-    "deleteTitle": "Hapus {name}?",
-    "deleteBody": "Kategori dan kata kuncinya dihapus permanen. Tidak ada yang memakainya, jadi tidak ada entri yang berubah.",
-    "inUse": "{name} masih dipakai {entries} entri, {bills} tagihan, dan {budgets} anggaran. Nonaktifkan saja: entri lama tetap memakainya dan entri baru tidak bisa memilihnya.",
     "inUseShort": "Dipakai {count} entri. Nonaktifkan saja.",
     "errors": {
       "taken": "Nama ini sudah dipakai kategori lain.",

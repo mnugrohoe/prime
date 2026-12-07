@@ -562,9 +562,6 @@
     "no": "No",
     "menu": "Actions for {name}",
     "actions": "Actions",
-    "deleteTitle": "Delete {name}?",
-    "deleteBody": "This removes the category and its keywords for good. Nothing uses it, so no entry changes.",
-    "inUse": "{name} is still used by {entries} entries, {bills} bills and {budgets} budgets. Deactivate it instead: old entries keep it and new ones cannot pick it.",
     "inUseShort": "Used by {count} entries. Deactivate it instead.",
     "errors": {
       "taken": "Another category already has this name.",

@@ -71,28 +71,6 @@ const modelDefaults: ModelOptions = {
   cache: { ttlMs: 5_000 },
 };
 
-/**
- * How many rows of a Table hold `value` in `column`, for Tables the app has no model for yet (recurring
- * and budget until R2 and R4 point at categories). Reads only that column; never heals ids or writes.
- * A spreadsheet without the Table counts as none. Not registered: the sheet scripts never see it.
- */
-export async function countLinks(table: string, column: string, value: string): Promise<number> {
-  if ((await dataMaster()) === "supabase") {
-    const { count, error } = await supabase().from(dataTable(table)).select("app_id", { count: "exact", head: true }).eq(column, value);
-    if (error) throw new Error(error.message);
-    return count ?? 0;
-  }
-  const client = await db();
-  try {
-    const model = client.model(table, { [column]: { type: "string" } }, { ...modelDefaults, healIds: false, cache: undefined });
-    return await model.count({ [column]: value });
-  } catch (error) {
-    // the Table is missing (code SCHEMA): nothing links to the value there
-    if (isSchemaError(error)) return 0;
-    throw error;
-  }
-}
-
 const isSchemaError = (error: unknown) => (error as { code?: string } | null)?.code === "SCHEMA";
 
 /**

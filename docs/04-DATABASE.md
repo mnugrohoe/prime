@@ -107,9 +107,11 @@ Sample: `A01 | Mandiri | IDR | BANK | 4500000 | 4500000 | | | | | | landmark | |
 | type | text | yes | | the six types of Q46 |
 | in_reports | boolean | yes | | FALSE for opening balance, transfers and office categories. TRUE for adjustments (Q48) and loan categories (Q61) |
 | in_wealth | boolean | yes | | FALSE only for office categories. TRUE for Opening Balance (initial baseline), transfers, adjustments and loans (Q65) |
-| active | boolean | yes | | default TRUE |
+| active | boolean | yes | | default TRUE. FALSE is archived: a category is never deleted, so old rows keep it (owner, 2026-12-07) |
 
-Fixed categories 🟡: `Opening Balance` (INCOME, in_reports FALSE), `Transfer Out`, `Transfer In` (in_reports FALSE), `Adjustment In` (INCOME) and `Adjustment Out` (EXPENSE) (in_reports TRUE), `Loan Income` (INCOME) and `Loan Expense` (EXPENSE) (in_reports TRUE), `Office Income` (OFFICE_INCOME) and `Office Expense` (OFFICE_EXPENSE) (both flags FALSE), `Transportation/Travel` (EXPENSE, used by the fuel log).
+The target set of categories, what each is for and its keywords: [19 CATEGORIES](19-CATEGORIES.md). A `remarks` column (what the category is for) is planned there (§5).
+
+Fixed categories 🟡: `Opening Balance` (INCOME, in_reports FALSE), `Transfer Out`, `Transfer In` (in_reports FALSE), `Adjustment In` (INCOME) and `Adjustment Out` (EXPENSE) (in_reports TRUE), `Loan Income` (INCOME) and `Loan Expense` (EXPENSE) (in_reports TRUE), `Office Income` (OFFICE_INCOME) and `Office Expense` (OFFICE_EXPENSE) (both flags FALSE), `Transportation/Travel` (EXPENSE, used by the fuel log). Planned ([19 CATEGORIES](19-CATEGORIES.md) §3): the fuel log writes to a fixed `Fuel` instead, and Transportation/Travel becomes the ordinary `Transport`.
 Sample: `C03 | Groceries | EXPENSE | TRUE | TRUE`
 
 **category_keyword** (R1) 🟡

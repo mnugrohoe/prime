@@ -13,17 +13,9 @@ import {
   PlusIcon,
   SearchIcon,
   TagsIcon,
-  Trash2Icon,
 } from "lucide-react";
 import { cn } from "cn";
 import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,7 +24,6 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -46,15 +37,15 @@ import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import type { ActionResult } from "@/lib/action-result";
 import { transactionTypes, type TransactionType } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
-import { deleteCategory, saveCategory, setCategoryActive } from "./category.actions";
+import { saveCategory, setCategoryActive } from "./category.actions";
 import { defaultFlags, isFixed, normalizeKeyword, type Category } from "./category.rules";
 import { EmptyState } from "@/components/states";
 
 // Settings → Categories (docs/02-DESIGN.md §3.9, Q96). On a computer a table (owner, 2026-12-05): name,
 // type, keywords, the two report switches and how many entries use it, sortable, with a search and a
-// type filter, and a ⋯ menu per row (edit, deactivate, delete). On a phone the list grouped by type; a
-// tap opens the same sheet, which also has deactivate and delete. Delete is offered only for a category
-// no entry uses; the server also checks bills and budgets and answers LINKED.
+// type filter, and a ⋯ menu per row (edit, deactivate). On a phone the list grouped by type; a tap opens
+// the same sheet, which also has deactivate. A category is never deleted, only archived (made inactive), so
+// old entries, bills and budgets keep it (owner, 2026-12-07).
 
 export interface CategoriesText {
   t: Messages["categories"];
@@ -81,13 +72,9 @@ export function CategoriesPanel({
   const { t, common } = text;
   const phone = useDevice() === "phone";
   const [editing, setEditing] = useState<Category | "new" | null>(null);
-  const [toDelete, setToDelete] = useState<Category | null>(null);
   const [showInactive, setShowInactive] = useState(false);
-  // deleted rows leave at once; the page's fresh list follows a moment later
-  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
-  const present = categories.filter((c) => !gone.has(c.appId));
-  const inactiveCount = present.filter((c) => !c.active).length;
-  const shown = present.filter((c) => showInactive || c.active);
+  const inactiveCount = categories.filter((c) => !c.active).length;
+  const shown = categories.filter((c) => showInactive || c.active);
   const used = (c: Category) => usage[c.appId] ?? 0;
 
   const inactiveSwitch = inactiveCount > 0 && (
@@ -109,7 +96,7 @@ export function CategoriesPanel({
         </Button>
       </header>
 
-      {present.length === 0 ? (
+      {categories.length === 0 ? (
         <EmptyState icon={<TagsIcon />} caption={t.empty} />
       ) : phone ? (
         <>
@@ -123,7 +110,6 @@ export function CategoriesPanel({
           text={text}
           inactiveSwitch={inactiveSwitch}
           onOpen={setEditing}
-          onDelete={setToDelete}
         />
       )}
 
@@ -136,22 +122,10 @@ export function CategoriesPanel({
               used={editing === "new" ? 0 : used(editing)}
               text={text}
               onDone={() => setEditing(null)}
-              onDelete={(category) => {
-                setEditing(null);
-                setToDelete(category);
-              }}
             />
           )}
         </FormSheetContent>
       </Sheet>
-
-      <DeleteCategory
-        key={toDelete?.appId ?? "none"}
-        category={toDelete}
-        text={text}
-        onClose={() => setToDelete(null)}
-        onDeleted={(appId) => setGone((before) => new Set(before).add(appId))}
-      />
     </div>
   );
 }
@@ -258,14 +232,12 @@ function CategoryTable({
   text,
   inactiveSwitch,
   onOpen,
-  onDelete,
 }: {
   categories: Category[];
   used: (c: Category) => number;
   text: CategoriesText;
   inactiveSwitch: React.ReactNode;
   onOpen: (c: Category) => void;
-  onDelete: (c: Category) => void;
 }) {
   const { t, common, types, errors } = text;
   const [search, setSearch] = useState("");
@@ -403,16 +375,6 @@ function CategoryTable({
                                 </DropdownMenuItem>
                               )}
                             </DropdownMenuGroup>
-                            {!fixed && (
-                              <>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuGroup>
-                                  <DropdownMenuItem variant="destructive" disabled={count > 0} onClick={() => onDelete(category)}>
-                                    <Trash2Icon /> {common.delete}
-                                  </DropdownMenuItem>
-                                </DropdownMenuGroup>
-                              </>
-                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </span>
@@ -428,81 +390,17 @@ function CategoryTable({
   );
 }
 
-/** Asks before deleting. A LINKED answer (an entry, a bill or a budget uses it) says what to do instead. */
-function DeleteCategory({
-  category,
-  text,
-  onClose,
-  onDeleted,
-}: {
-  category: Category | null;
-  text: CategoriesText;
-  onClose: () => void;
-  onDeleted: (appId: string) => void;
-}) {
-  const { t, common, errors } = text;
-  const [pending, startTransition] = useTransition();
-  const [problem, setProblem] = useState<string | null>(null);
-
-  function run() {
-    if (!category) return;
-    startTransition(async () => {
-      const result = await deleteCategory(category.appId);
-      if (result.ok) {
-        toast.add({ title: common.deleted, type: "success" });
-        onDeleted(category.appId);
-        onClose();
-        return;
-      }
-      const links = result.error.details as { entries?: number; bills?: number; budgets?: number } | undefined;
-      setProblem(
-        result.error.code === "LINKED" && links
-          ? t.inUse
-              .replace("{name}", category.name)
-              .replace("{entries}", String(links.entries ?? 0))
-              .replace("{bills}", String(links.bills ?? 0))
-              .replace("{budgets}", String(links.budgets ?? 0))
-          : (errors[result.error.code] ?? errors.STORAGE),
-      );
-    });
-  }
-
-  return (
-    <AlertDialog open={category !== null} onOpenChange={(open) => !open && !pending && onClose()}>
-      <AlertDialogContent size="sm">
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t.deleteTitle.replace("{name}", category?.name ?? "")}</AlertDialogTitle>
-          <AlertDialogDescription>{t.deleteBody}</AlertDialogDescription>
-        </AlertDialogHeader>
-        {problem && (
-          <p role="alert" className="text-sm text-destructive">
-            {problem}
-          </p>
-        )}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>{common.cancel}</AlertDialogCancel>
-          <Button variant="destructive" disabled={pending || problem !== null} onClick={run}>
-            {pending ? common.deleting : common.delete}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-
 function CategoryForm({
   category,
   used,
   text,
   onDone,
-  onDelete,
 }: {
   category: Category | null;
-  /** Entries that use it: delete is offered only at 0. */
+  /** Entries that use it, shown under the buttons. */
   used: number;
   text: CategoriesText;
   onDone: () => void;
-  onDelete: (category: Category) => void;
 }) {
   const { t, common, types, errors } = text;
   const fixed = category !== null && isFixed(category.name);
@@ -624,16 +522,9 @@ function CategoryForm({
           {pending ? common.saving : common.save}
         </Button>
         {category && !fixed && (
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" disabled={pending} onClick={toggleActive}>
-              {category.active ? common.deactivate : common.activate}
-            </Button>
-            {used === 0 && (
-              <Button type="button" variant="outline" disabled={pending} onClick={() => onDelete(category)}>
-                <Trash2Icon /> {common.delete}
-              </Button>
-            )}
-          </div>
+          <Button type="button" variant="outline" disabled={pending} onClick={toggleActive}>
+            {category.active ? common.deactivate : common.activate}
+          </Button>
         )}
         {category && !fixed && used > 0 && (
           <p className="w-full text-xs text-muted-foreground">{t.inUseShort.replace("{count}", String(used))}</p>

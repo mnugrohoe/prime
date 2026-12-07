@@ -549,9 +549,6 @@
     "no": "否",
     "menu": "{name} 的操作",
     "actions": "操作",
-    "deleteTitle": "刪除 {name}？",
-    "deleteBody": "將永久刪除此類別及其關鍵字。沒有紀錄使用它，所以不會改變任何紀錄。",
-    "inUse": "{name} 仍被 {entries} 筆紀錄、{bills} 筆帳單和 {budgets} 筆預算使用。請改為停用：舊紀錄保留它，新紀錄無法再選擇。",
     "inUseShort": "被 {count} 筆紀錄使用。請改為停用。",
     "errors": {
       "taken": "已有同名分類。",

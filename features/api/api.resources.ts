@@ -10,7 +10,7 @@ import {
   setAnalyticsAccountActive,
 } from "@/features/analytics-accounts";
 import { budgetInputSchema, deleteBudget, listBudgets, saveBudget } from "@/features/budgets";
-import { categoryInputSchema, deleteCategory, listCategories, saveCategory, setCategoryActive } from "@/features/categories";
+import { categoryInputSchema, listCategories, saveCategory, setCategoryActive } from "@/features/categories";
 import { debtInputSchema, deleteDebt, listDebts, saveDebt } from "@/features/debts";
 import { deleteExchangeRate, exchangeRateInputSchema, listExchangeRates, saveExchangeRate } from "@/features/exchange-rates";
 import { deleteRecurring, listRecurring, recurringInputSchema, saveRecurring } from "@/features/recurring";
@@ -232,14 +232,16 @@ const categories = listResource({
   read: "member",
   write: "member",
   input: categoryInputSchema,
-  notes: ["The categories the app relies on (transfers, opening balance, adjustments) keep their name and type and cannot be deactivated or deleted.", "DELETE answers LINKED when rows use the category: deactivate it instead."],
+  notes: [
+    "A category is never deleted, only archived: PATCH `active: false` (owner, 2026-12-07). Old entries, bills and budgets keep it.",
+    "The categories the app relies on (transfers, opening balance, adjustments, loans, office) keep their name and type and cannot be archived.",
+  ],
   all: listCategories,
   filter: byActive,
   filters: [activeFilter],
   toInput: (c) => ({ name: c.name, type: c.type, inReports: c.inReports, inWealth: c.inWealth, keywords: c.keywords }),
   save: saveCategory,
   setActive: setCategoryActive,
-  remove: deleteCategory,
 });
 
 const analyticsAccounts = listResource({
