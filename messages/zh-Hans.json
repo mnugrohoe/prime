@@ -103,7 +103,8 @@
       "developer": "开发者工具",
       "members": "成员",
       "designSystem": "设计系统",
-      "progress": "项目进度"
+      "progress": "项目进度",
+      "apiKeys": "API 密钥"
     },
     "toggleSidebar": "显示或隐藏菜单",
     "topBar": "当前位置",
@@ -397,6 +398,10 @@
       "phone": "手机",
       "desktop": "电脑",
       "saved": "布局已更改"
+    },
+    "apiKeys": {
+      "title": "API 密钥",
+      "description": "让你的脚本和其他应用以你的身份使用 Prime REST API，代替密码。密钥只能用于 API。"
     }
   },
   "designDraft": {
@@ -1066,6 +1071,75 @@
     "loginEmail": {
       "subject": "你的 Prime 登录信息",
       "body": "{name}，你好：\n\n已为你创建 Prime 登录。\n\n登录地址：{link}\n用户名：{username}\n密码：{password}\n\n登录后，请在登录与安全中修改此密码：\n{security}\n\n然后删除这封邮件。"
+    }
+  },
+  "apiKeys": {
+    "usage": "以“Authorization: Bearer <密钥>”发送到 /api/v1。所有端点、字段和筛选条件见",
+    "openapi": "OpenAPI 说明",
+    "add": "创建 API 密钥",
+    "addHint": "密钥以你的身份登录 API，角色为你在此选择的角色：你的角色或更低。",
+    "empty": "还没有 API 密钥。",
+    "name": "名称",
+    "nameHint": "使用此密钥的程序，例如“预算脚本”。",
+    "role": "角色",
+    "roleHints": {
+      "DEVELOPER": "Admin 密钥能做的一切。",
+      "ADMIN": "还能更改汇率和开始同步。",
+      "MEMBER": "读取和更改交易、账户、类别、预算、账单和债务。"
+    },
+    "access": "权限",
+    "accessRead": "只读",
+    "accessWrite": "读写",
+    "accessReadHint": "只能列出和读取，不能添加、更改或删除。",
+    "accessWriteHint": "可以列出、读取、添加、更改和删除。",
+    "lifetime": "到期",
+    "lifetimes": {
+      "1h": "1 小时后",
+      "1d": "1 天后",
+      "7d": "7 天后",
+      "30d": "30 天后",
+      "90d": "90 天后",
+      "365d": "一年后",
+      "never": "永不",
+      "custom": "自定义…"
+    },
+    "customAmount": "有效期",
+    "customUnit": "单位",
+    "customHint": "5 分钟到 10 年。",
+    "units": {
+      "minutes": "分钟",
+      "hours": "小时",
+      "days": "天"
+    },
+    "neverHint": "永不到期的密钥会一直有效，直到有人撤销它。",
+    "make": "创建密钥",
+    "making": "正在创建…",
+    "key": "你的新密钥",
+    "shownOnceTitle": "现在复制密钥",
+    "shownOnceBody": "Prime 只显示这一次，并且只保存它的指纹。请存入密码管理器。",
+    "copy": "复制",
+    "copied": "已复制",
+    "stored": "我已保存",
+    "made": "创建于 {date}",
+    "madeBy": "{name} 于 {date} 创建",
+    "lastUsed": "最后使用 {time}",
+    "neverUsed": "尚未使用",
+    "expires": "{date} 到期",
+    "noExpiry": "永不到期",
+    "state": {
+      "active": "有效",
+      "expired": "已到期",
+      "revoked": "已撤销"
+    },
+    "revoke": "撤销",
+    "revokeTitle": "撤销 {name}？",
+    "revokeBody": "使用此密钥的请求会立即失效。撤销的密钥无法恢复，请改为创建新密钥。",
+    "revoked": "密钥已撤销",
+    "errors": {
+      "name": "请输入名称。",
+      "above": "不能给密钥高于你自己的角色。",
+      "short": "至少 5 分钟。",
+      "long": "最多 10 年。"
     }
   },
   "progress": {

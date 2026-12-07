@@ -9,6 +9,7 @@ export const settingsSections = [
   { key: "profile", group: "account", access: "member" },
   { key: "alerts", group: "account", access: "member" },
   { key: "security", group: "account", access: "member" },
+  { key: "apiKeys", group: "account", access: "member" },
   { key: "categories", group: "household", access: "member" },
   { key: "analyticsAccounts", group: "household", access: "member" },
   { key: "members", group: "household", access: "admin" },

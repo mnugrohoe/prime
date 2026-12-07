@@ -103,7 +103,8 @@
       "developer": "Alat developer",
       "members": "Anggota",
       "designSystem": "Sistem desain",
-      "progress": "Progres proyek"
+      "progress": "Progres proyek",
+      "apiKeys": "Kunci API"
     },
     "toggleSidebar": "Tampilkan atau sembunyikan menu",
     "topBar": "Lokasi halaman",
@@ -405,6 +406,10 @@
         "sheets": "Spreadsheet",
         "rendered": "Dirender"
       }
+    },
+    "apiKeys": {
+      "title": "Kunci API",
+      "description": "Kunci agar skrip dan aplikasi lain Anda memakai REST API Prime atas nama Anda, sebagai ganti kata sandi. Kunci hanya berlaku di API."
     }
   },
   "designDraft": {
@@ -1074,6 +1079,75 @@
     "loginEmail": {
       "subject": "Login Prime Anda",
       "body": "Halo {name},\n\nLogin Prime sudah dibuat untuk Anda.\n\nMasuk di: {link}\nNama pengguna: {username}\nKata sandi: {password}\n\nSetelah masuk, ganti kata sandi ini di Masuk dan keamanan:\n{security}\n\nLalu hapus email ini."
+    }
+  },
+  "apiKeys": {
+    "usage": "Kirim kunci sebagai “Authorization: Bearer <kunci>” ke /api/v1. Setiap endpoint, kolom, dan filter ada di",
+    "openapi": "deskripsi OpenAPI",
+    "add": "Buat kunci API",
+    "addHint": "Kunci masuk ke API sebagai Anda, dengan peran yang Anda pilih di sini: peran Anda atau yang lebih rendah.",
+    "empty": "Belum ada kunci API.",
+    "name": "Nama",
+    "nameHint": "Apa yang memakai kunci ini, misalnya “Skrip anggaran”.",
+    "role": "Peran",
+    "roleHints": {
+      "DEVELOPER": "Semua yang bisa dilakukan kunci Admin.",
+      "ADMIN": "Juga mengubah kurs dan memulai sinkronisasi.",
+      "MEMBER": "Membaca dan mengubah transaksi, akun, kategori, anggaran, tagihan, dan utang."
+    },
+    "access": "Akses",
+    "accessRead": "Hanya baca",
+    "accessWrite": "Baca dan tulis",
+    "accessReadHint": "Melihat daftar dan data; tidak bisa menambah, mengubah, atau menghapus.",
+    "accessWriteHint": "Melihat, menambah, mengubah, dan menghapus.",
+    "lifetime": "Kedaluwarsa",
+    "lifetimes": {
+      "1h": "Dalam 1 jam",
+      "1d": "Dalam 1 hari",
+      "7d": "Dalam 7 hari",
+      "30d": "Dalam 30 hari",
+      "90d": "Dalam 90 hari",
+      "365d": "Dalam setahun",
+      "never": "Tidak pernah",
+      "custom": "Atur sendiri…"
+    },
+    "customAmount": "Kedaluwarsa dalam",
+    "customUnit": "Satuan",
+    "customHint": "Dari 5 menit sampai 10 tahun.",
+    "units": {
+      "minutes": "menit",
+      "hours": "jam",
+      "days": "hari"
+    },
+    "neverHint": "Kunci tanpa kedaluwarsa berlaku sampai ada yang mencabutnya.",
+    "make": "Buat kunci",
+    "making": "Membuat…",
+    "key": "Kunci baru Anda",
+    "shownOnceTitle": "Salin kunci sekarang",
+    "shownOnceBody": "Prime hanya menampilkannya sekali ini dan hanya menyimpan sidik jarinya. Simpan di pengelola kata sandi.",
+    "copy": "Salin",
+    "copied": "Tersalin",
+    "stored": "Sudah saya simpan",
+    "made": "Dibuat pada {date}",
+    "madeBy": "Dibuat oleh {name} pada {date}",
+    "lastUsed": "terakhir dipakai {time}",
+    "neverUsed": "belum pernah dipakai",
+    "expires": "kedaluwarsa {date}",
+    "noExpiry": "tidak kedaluwarsa",
+    "state": {
+      "active": "Aktif",
+      "expired": "Kedaluwarsa",
+      "revoked": "Dicabut"
+    },
+    "revoke": "Cabut",
+    "revokeTitle": "Cabut {name}?",
+    "revokeBody": "Permintaan dengan kunci ini langsung berhenti berfungsi. Kunci yang dicabut tidak bisa diaktifkan lagi; buat kunci baru saja.",
+    "revoked": "Kunci dicabut",
+    "errors": {
+      "name": "Isi nama.",
+      "above": "Anda tidak bisa memberi kunci peran di atas peran Anda.",
+      "short": "Isi paling sedikit 5 menit.",
+      "long": "Isi paling lama 10 tahun."
     }
   },
   "progress": {

@@ -39,6 +39,7 @@ import { getDevicePreference } from "@/lib/device";
 import { SecurityForm } from "./security-form";
 import { SheetsForm } from "./sheets-form";
 import { getSyncStatus, SyncPanel } from "@/features/sync";
+import { ApiKeysPanel, canRevoke, grantableRoles, keyState, listKeys, seesAllKeys } from "@/features/api-keys";
 
 // Settings (F9, docs/02-DESIGN.md §3.4): one page per section, listed in the sidebar while in
 // Settings. Your account for everyone; household data for members, its management for Admins;
@@ -261,6 +262,34 @@ async function SectionBody({
           <p className="text-xs text-muted-foreground">{t.data.downloadHint}</p>
         </div>
       );
+    case "apiKeys": {
+      // your own keys; an Admin or Developer sees every key, to revoke one that leaked
+      const keys = await listKeys(seesAllKeys(user.role) ? undefined : user.id);
+      const grantable = grantableRoles(user.role);
+      const now = new Date();
+      const day = (date: Date) => formatDateTime(date.toISOString(), user.timezone).slice(0, 10);
+      return (
+        <ApiKeysPanel
+          grantable={grantable}
+          docsPath="/api/v1/openapi.json"
+          keys={keys.map((key) => ({
+            id: key.id,
+            name: key.name,
+            prefix: key.prefix,
+            role: key.role,
+            access: key.access,
+            state: keyState(key, now),
+            createdBy: key.createdByName,
+            created: day(key.createdAt),
+            lastUsed: key.lastUsedAt ? formatDateTime(key.lastUsedAt.toISOString(), user.timezone) : null,
+            expires: key.expiresAt ? formatDateTime(key.expiresAt.toISOString(), user.timezone) : null,
+            mine: key.createdBy === user.id,
+            revocable: canRevoke(user, key),
+          }))}
+          text={{ t: messages.apiKeys, common: messages.common, roles: messages.roles, errors }}
+        />
+      );
+    }
     case "developer": {
       const [runs, logs, own] = await Promise.all([latestJobRuns(), latestLogs(), findUserById(user.id)]);
       return (

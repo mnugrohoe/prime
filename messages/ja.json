@@ -103,7 +103,8 @@
       "developer": "開発者ツール",
       "members": "メンバー",
       "designSystem": "デザインシステム",
-      "progress": "プロジェクトの進捗"
+      "progress": "プロジェクトの進捗",
+      "apiKeys": "APIキー"
     },
     "toggleSidebar": "メニューの表示/非表示",
     "topBar": "現在地",
@@ -397,6 +398,10 @@
       "phone": "スマートフォン",
       "desktop": "パソコン",
       "saved": "レイアウトを変更しました"
+    },
+    "apiKeys": {
+      "title": "APIキー",
+      "description": "スクリプトや他のアプリが、パスワードの代わりにあなたとして Prime の REST API を使うためのキーです。キーは API でのみ使えます。"
     }
   },
   "designDraft": {
@@ -1066,6 +1071,75 @@
     "loginEmail": {
       "subject": "Prime のログイン情報",
       "body": "{name} さん\n\nPrime のログインが作成されました。\n\nサインイン先: {link}\nユーザー名: {username}\nパスワード: {password}\n\nサインイン後、サインインとセキュリティでこのパスワードを変更してください:\n{security}\n\nその後、このメールを削除してください。"
+    }
+  },
+  "apiKeys": {
+    "usage": "キーは「Authorization: Bearer <キー>」として /api/v1 に送ります。すべてのエンドポイント、項目、フィルターは",
+    "openapi": "OpenAPI の説明",
+    "add": "APIキーを作成",
+    "addHint": "キーはあなたとして API にサインインします。ロールはここで選んだもの（あなたのロールかそれより下）です。",
+    "empty": "APIキーはまだありません。",
+    "name": "名前",
+    "nameHint": "キーを使うもの。例:「予算スクリプト」。",
+    "role": "ロール",
+    "roleHints": {
+      "DEVELOPER": "Admin キーができることすべて。",
+      "ADMIN": "為替レートの変更と同期の開始もできます。",
+      "MEMBER": "取引、口座、カテゴリ、予算、請求、借入の読み取りと変更。"
+    },
+    "access": "アクセス",
+    "accessRead": "読み取りのみ",
+    "accessWrite": "読み取りと書き込み",
+    "accessReadHint": "一覧と取得のみ。追加、変更、削除はできません。",
+    "accessWriteHint": "一覧、取得、追加、変更、削除ができます。",
+    "lifetime": "有効期限",
+    "lifetimes": {
+      "1h": "1時間後",
+      "1d": "1日後",
+      "7d": "7日後",
+      "30d": "30日後",
+      "90d": "90日後",
+      "365d": "1年後",
+      "never": "なし",
+      "custom": "指定…"
+    },
+    "customAmount": "有効期間",
+    "customUnit": "単位",
+    "customHint": "5分から10年まで。",
+    "units": {
+      "minutes": "分",
+      "hours": "時間",
+      "days": "日"
+    },
+    "neverHint": "期限のないキーは、誰かが無効にするまで使えます。",
+    "make": "キーを作成",
+    "making": "作成中…",
+    "key": "新しいキー",
+    "shownOnceTitle": "今すぐキーをコピー",
+    "shownOnceBody": "Prime がキーを表示するのはこの一度だけで、保存するのは指紋だけです。パスワードマネージャーに保存してください。",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "stored": "保存しました",
+    "made": "{date} に作成",
+    "madeBy": "{name} が {date} に作成",
+    "lastUsed": "最終使用 {time}",
+    "neverUsed": "未使用",
+    "expires": "{date} に期限切れ",
+    "noExpiry": "期限なし",
+    "state": {
+      "active": "有効",
+      "expired": "期限切れ",
+      "revoked": "無効化済み"
+    },
+    "revoke": "無効にする",
+    "revokeTitle": "{name} を無効にしますか?",
+    "revokeBody": "このキーを使うリクエストはすぐに使えなくなります。無効にしたキーは元に戻せないため、新しいキーを作成してください。",
+    "revoked": "キーを無効にしました",
+    "errors": {
+      "name": "名前を入力してください。",
+      "above": "自分より上のロールをキーに与えることはできません。",
+      "short": "5分以上を入力してください。",
+      "long": "10年以内で入力してください。"
     }
   },
   "progress": {

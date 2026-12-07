@@ -103,7 +103,8 @@
       "developer": "開發者工具",
       "members": "成員",
       "designSystem": "設計系統",
-      "progress": "專案進度"
+      "progress": "專案進度",
+      "apiKeys": "API 金鑰"
     },
     "toggleSidebar": "顯示或隱藏選單",
     "topBar": "目前位置",
@@ -397,6 +398,10 @@
       "phone": "手機",
       "desktop": "電腦",
       "saved": "版面已變更"
+    },
+    "apiKeys": {
+      "title": "API 金鑰",
+      "description": "讓你的指令碼和其他應用程式以你的身分使用 Prime REST API，代替密碼。金鑰只能用於 API。"
     }
   },
   "designDraft": {
@@ -1066,6 +1071,75 @@
     "loginEmail": {
       "subject": "你的 Prime 登入資訊",
       "body": "{name}，你好：\n\n已為你建立 Prime 登入。\n\n登入網址：{link}\n使用者名稱：{username}\n密碼：{password}\n\n登入後，請在登入與安全中修改此密碼：\n{security}\n\n然後刪除這封郵件。"
+    }
+  },
+  "apiKeys": {
+    "usage": "以「Authorization: Bearer <金鑰>」傳送到 /api/v1。所有端點、欄位和篩選條件見",
+    "openapi": "OpenAPI 說明",
+    "add": "建立 API 金鑰",
+    "addHint": "金鑰以你的身分登入 API，角色為你在此選擇的角色：你的角色或更低。",
+    "empty": "還沒有 API 金鑰。",
+    "name": "名稱",
+    "nameHint": "使用此金鑰的程式，例如「預算指令碼」。",
+    "role": "角色",
+    "roleHints": {
+      "DEVELOPER": "Admin 金鑰能做的一切。",
+      "ADMIN": "還能變更匯率和開始同步。",
+      "MEMBER": "讀取和變更交易、帳戶、類別、預算、帳單和債務。"
+    },
+    "access": "權限",
+    "accessRead": "唯讀",
+    "accessWrite": "讀寫",
+    "accessReadHint": "只能列出和讀取，不能新增、變更或刪除。",
+    "accessWriteHint": "可以列出、讀取、新增、變更和刪除。",
+    "lifetime": "到期",
+    "lifetimes": {
+      "1h": "1 小時後",
+      "1d": "1 天後",
+      "7d": "7 天後",
+      "30d": "30 天後",
+      "90d": "90 天後",
+      "365d": "一年後",
+      "never": "永不",
+      "custom": "自訂…"
+    },
+    "customAmount": "有效期",
+    "customUnit": "單位",
+    "customHint": "5 分鐘到 10 年。",
+    "units": {
+      "minutes": "分鐘",
+      "hours": "小時",
+      "days": "天"
+    },
+    "neverHint": "永不到期的金鑰會一直有效，直到有人撤銷它。",
+    "make": "建立金鑰",
+    "making": "正在建立…",
+    "key": "你的新金鑰",
+    "shownOnceTitle": "現在複製金鑰",
+    "shownOnceBody": "Prime 只顯示這一次，並且只保存它的指紋。請存入密碼管理工具。",
+    "copy": "複製",
+    "copied": "已複製",
+    "stored": "我已保存",
+    "made": "建立於 {date}",
+    "madeBy": "{name} 於 {date} 建立",
+    "lastUsed": "最後使用 {time}",
+    "neverUsed": "尚未使用",
+    "expires": "{date} 到期",
+    "noExpiry": "永不到期",
+    "state": {
+      "active": "有效",
+      "expired": "已到期",
+      "revoked": "已撤銷"
+    },
+    "revoke": "撤銷",
+    "revokeTitle": "撤銷 {name}？",
+    "revokeBody": "使用此金鑰的請求會立即失效。撤銷的金鑰無法恢復，請改為建立新金鑰。",
+    "revoked": "金鑰已撤銷",
+    "errors": {
+      "name": "請輸入名稱。",
+      "above": "不能給金鑰高於你自己的角色。",
+      "short": "至少 5 分鐘。",
+      "long": "最多 10 年。"
     }
   },
   "progress": {

@@ -19,6 +19,7 @@ import {
   SheetIcon,
   MailIcon,
   DatabaseIcon,
+  KeySquareIcon,
   TagsIcon,
   FolderKanbanIcon,
   BugIcon,
@@ -119,6 +120,7 @@ const settingsIcons: Record<SettingsSection, React.ReactNode> = {
   spreadsheets: <SheetIcon />,
   emailSender: <MailIcon />,
   data: <DatabaseIcon />,
+  apiKeys: <KeySquareIcon />,
 };
 
 const settingsItem = (section: (typeof settingsSections)[number]): NavItem => ({

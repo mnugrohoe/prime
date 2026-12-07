@@ -103,7 +103,8 @@
       "developer": "Developer tools",
       "members": "Members",
       "designSystem": "Design system",
-      "progress": "Project progress"
+      "progress": "Project progress",
+      "apiKeys": "API keys"
     },
     "toggleSidebar": "Show or hide the menu",
     "topBar": "Where you are",
@@ -409,6 +410,10 @@
       "phone": "Phone",
       "desktop": "Computer",
       "saved": "Layout changed"
+    },
+    "apiKeys": {
+      "title": "API keys",
+      "description": "Keys that let your scripts and other apps use Prime's REST API as you, in place of your password. A key works only on the API."
     }
   },
   "designDraft": {
@@ -1079,6 +1084,75 @@
     "loginEmail": {
       "subject": "Your Prime login",
       "body": "Hello {name},\n\nA login for Prime was made for you.\n\nSign in at: {link}\nUsername: {username}\nPassword: {password}\n\nAfter signing in, change this password in Sign-in and security:\n{security}\n\nThen delete this email."
+    }
+  },
+  "apiKeys": {
+    "usage": "Send a key as “Authorization: Bearer <key>” to /api/v1. Every endpoint, field and filter is in the",
+    "openapi": "OpenAPI description",
+    "add": "Make an API key",
+    "addHint": "The key signs in to the API as you, with the role you pick here: yours or a lower one.",
+    "empty": "No API keys yet.",
+    "name": "Name",
+    "nameHint": "What uses the key, such as “Budget script”.",
+    "role": "Role",
+    "roleHints": {
+      "DEVELOPER": "Everything an Admin key can do.",
+      "ADMIN": "Also changes exchange rates and starts a sync.",
+      "MEMBER": "Reads and changes transactions, accounts, categories, budgets, bills and debts."
+    },
+    "access": "Access",
+    "accessRead": "Read only",
+    "accessWrite": "Read and write",
+    "accessReadHint": "Lists and fetches; cannot add, change or delete.",
+    "accessWriteHint": "Lists, fetches, adds, changes and deletes.",
+    "lifetime": "Expires",
+    "lifetimes": {
+      "1h": "In 1 hour",
+      "1d": "In 1 day",
+      "7d": "In 7 days",
+      "30d": "In 30 days",
+      "90d": "In 90 days",
+      "365d": "In a year",
+      "never": "Never",
+      "custom": "Custom…"
+    },
+    "customAmount": "Expires in",
+    "customUnit": "Unit",
+    "customHint": "From 5 minutes to 10 years.",
+    "units": {
+      "minutes": "minutes",
+      "hours": "hours",
+      "days": "days"
+    },
+    "neverHint": "A key that never expires works until someone revokes it.",
+    "make": "Make key",
+    "making": "Making…",
+    "key": "Your new key",
+    "shownOnceTitle": "Copy your key now",
+    "shownOnceBody": "Prime shows it only this once and keeps only a fingerprint of it. Store it in a password manager.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "stored": "I stored it",
+    "made": "Made on {date}",
+    "madeBy": "Made by {name} on {date}",
+    "lastUsed": "last used {time}",
+    "neverUsed": "not used yet",
+    "expires": "expires {date}",
+    "noExpiry": "does not expire",
+    "state": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke {name}?",
+    "revokeBody": "Requests with this key stop working at once. A revoked key cannot be turned back on; make a new one instead.",
+    "revoked": "Key revoked",
+    "errors": {
+      "name": "Enter a name.",
+      "above": "You cannot give a key a role above your own.",
+      "short": "Enter at least 5 minutes.",
+      "long": "Enter at most 10 years."
     }
   },
   "designSystem": {
