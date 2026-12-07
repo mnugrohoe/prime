@@ -155,6 +155,41 @@
       "dropsSkipped": "由于一次缺失的行太多,保留了电子表格中缺失的 {count} 行。",
       "stale": "上次与电子表格同步是在 {hours} 小时前。",
       "open": "打开电子表格"
+    },
+    "stats": {
+      "netWorth": "净资产",
+      "thisMonth": "本月 {amount}",
+      "cardDebt": "信用卡欠款",
+      "cardNext": "{date} 到期 · {name}",
+      "cardNone": "没有信用卡欠款",
+      "bills": "本周账单",
+      "billsOverdue": "{count} 笔逾期",
+      "billsTotal": "共 {amount}",
+      "billsNone": "未来 7 天没有到期款项",
+      "budget": "预算使用",
+      "budgetOf": "{budget} 中已用 {spent}",
+      "budgetNone": "本月没有预算"
+    },
+    "cashFlow": "现金流",
+    "cashFlowHint": "收入与支出，最近 6 个月",
+    "spending": {
+      "title": "按类别支出",
+      "of": "预算 {budget}",
+      "other": "其他",
+      "empty": "本月还没有支出。",
+      "meter": "预算 {budget} 中已用 {spent}"
+    },
+    "attention": {
+      "title": "需要注意",
+      "clear": "一切正常",
+      "clearText": "没有逾期账单、本周到期的付款或超支的预算。",
+      "due": "{when}到期",
+      "overdue": "已逾期：{when}",
+      "card": "信用卡还款{when}到期",
+      "owes": "欠款 {amount}",
+      "over": "超出预算：{budget} 中已用 {spent}",
+      "missed": "{count} 期未付",
+      "more": "另有 {count} 项"
     }
   },
   "settings": {

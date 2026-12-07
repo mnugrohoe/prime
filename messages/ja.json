@@ -155,6 +155,41 @@
       "dropsSkipped": "一度に多くの行が消えていたため、スプレッドシートにない{count}行を残しました。",
       "stale": "スプレッドシートとの最後の同期は{hours}時間前です。",
       "open": "スプレッドシートを開く"
+    },
+    "stats": {
+      "netWorth": "純資産",
+      "thisMonth": "今月 {amount}",
+      "cardDebt": "カードの残高",
+      "cardNext": "{date} 期限 · {name}",
+      "cardNone": "支払いのあるカードはありません",
+      "bills": "今週の請求",
+      "billsOverdue": "{count} 件が期限切れ",
+      "billsTotal": "合計 {amount}",
+      "billsNone": "7 日以内の支払いはありません",
+      "budget": "予算の使用",
+      "budgetOf": "{budget} のうち {spent}",
+      "budgetNone": "今月の予算はありません"
+    },
+    "cashFlow": "キャッシュフロー",
+    "cashFlowHint": "入ったお金と出たお金、過去 6 か月",
+    "spending": {
+      "title": "カテゴリ別の支出",
+      "of": "予算 {budget}",
+      "other": "その他",
+      "empty": "今月の支出はまだありません。",
+      "meter": "予算 {budget} のうち {spent}"
+    },
+    "attention": {
+      "title": "確認が必要",
+      "clear": "問題なし",
+      "clearText": "期限切れの請求、今週の支払い、超過した予算はありません。",
+      "due": "期限: {when}",
+      "overdue": "期限切れ: {when}",
+      "card": "カードの支払い期限: {when}",
+      "owes": "残高 {amount}",
+      "over": "予算超過: {budget} のうち {spent}",
+      "missed": "未払い {count} 回",
+      "more": "ほか {count} 件"
     }
   },
   "settings": {

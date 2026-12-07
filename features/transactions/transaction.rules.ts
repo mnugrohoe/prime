@@ -253,6 +253,10 @@ export interface Ledger {
    * (transfers included, both positive) and the signed sum of the rows that count towards wealth.
    */
   flows: Record<string, Record<string, MonthFlow>>;
+  /** Expense in the account currency, by month ("2026-12"), category and account: Home's spending and budgets. */
+  spending: Record<string, Record<string, Record<string, number>>>;
+  /** The rows that pay a recurring bill, by bill: day ("2026-12-07") and amount, for the bill's rules. */
+  payments: Record<string, { day: string; amount: number }[]>;
 }
 
 export interface MonthFlow {
@@ -267,11 +271,12 @@ export interface MonthFlow {
  * and it counts towards wealth, as it counts in the balance.
  */
 export function summarize(
-  rows: Pick<TransactionRead, "date" | "account_app_id" | "category_app_id" | "amount" | "analytics_account_app_id">[],
+  rows: (Pick<TransactionRead, "date" | "account_app_id" | "category_app_id" | "amount" | "analytics_account_app_id"> &
+    Partial<Pick<TransactionRead, "recurring_app_id">>)[],
   typeOf: (categoryAppId: string) => TransactionType | undefined,
   inWealth: (categoryAppId: string) => boolean | undefined = () => true,
 ): Ledger {
-  const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {}, months: {}, flows: {} };
+  const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {}, months: {}, flows: {}, spending: {}, payments: {} };
   for (const row of rows) {
     const type = typeOf(row.category_app_id);
     const signed = (type ? signOf(type) : -1) * row.amount;
@@ -293,7 +298,14 @@ export function summarize(
       const month = (ledger.months[monthKey] ??= {});
       const sums = (month[row.account_app_id] ??= { income: 0, expense: 0 });
       if (type === "INCOME") sums.income += row.amount;
-      else sums.expense += row.amount;
+      else {
+        sums.expense += row.amount;
+        const byAccount = ((ledger.spending[monthKey] ??= {})[row.category_app_id] ??= {});
+        byAccount[row.account_app_id] = (byAccount[row.account_app_id] ?? 0) + row.amount;
+      }
+    }
+    if (row.recurring_app_id) {
+      (ledger.payments[row.recurring_app_id] ??= []).push({ day: row.date.toISOString().slice(0, 10), amount: row.amount });
     }
   }
   return ledger;

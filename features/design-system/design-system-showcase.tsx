@@ -99,7 +99,7 @@ import { Money } from "@/components/money";
 import type { Messages } from "@/lib/i18n/messages";
 import { getColorByString } from "@/lib/utils/color";
 import { cn } from "cn";
-import { AreaChartSpecimen, BudgetMeter, CategoryChartSpecimen, IncomeExpenseChart, KpiTiles } from "./design-system-charts";
+import { AreaChartSpecimen, AttentionSpecimen, BudgetMeter, CategoryChartSpecimen, IncomeExpenseChart, KpiTiles } from "./design-system-charts";
 import { designGroups, type DesignSection } from "./design-system.sections";
 import { EmptyState, ListSkeleton, TransactionsSkeleton } from "@/components/states";
 
@@ -118,6 +118,7 @@ export interface ShowcaseText {
   nav: Messages["nav"]["items"];
   accounts: Messages["accounts"];
   accountTypes: Messages["accountTypes"];
+  dashboard: Messages["dashboard"];
   tabBar: Messages["nav"]["tabs"] & { locale: Locale };
 }
 
@@ -401,8 +402,8 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
       );
     case "kpi":
       return (
-        <Specimen name={d.specimens.kpi} file="features/design-system/design-system-charts.tsx" className="block">
-          <KpiTiles t={text.t} />
+        <Specimen name={d.specimens.kpi} file="features/dashboard/dashboard-cards.tsx" className="block">
+          <KpiTiles t={text.t} dash={text.dashboard} locale={intlLocales[text.tabBar.locale]} />
         </Specimen>
       );
     case "barChart":
@@ -425,8 +426,8 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
       );
     case "meter":
       return (
-        <Specimen name={d.specimens.meter} className="block">
-          <BudgetMeter t={text.t} />
+        <Specimen name={d.specimens.meter} file="features/dashboard/dashboard-cards.tsx" className="block">
+          <BudgetMeter t={text.t} dash={text.dashboard} />
         </Specimen>
       );
   }
@@ -1136,6 +1137,9 @@ function States({ text }: { text: ShowcaseText }) {
             </Button>
           </AlertAction>
         </Alert>
+      </Specimen>
+      <Specimen name={text.dashboard.attention.title} file="features/dashboard/dashboard-cards.tsx" className="block">
+        <AttentionSpecimen t={text.t} dash={text.dashboard} locale={intlLocales[text.tabBar.locale]} />
       </Specimen>
       <Specimen name={d.specimens.listLoading} file="components/states/page-skeletons.tsx" className="block">
         <div className="overflow-hidden rounded-xl border">

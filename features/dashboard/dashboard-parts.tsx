@@ -10,7 +10,11 @@ import { localizePath } from "@/lib/i18n/config";
 import { getColorByString } from "@/lib/utils/color";
 import { cardLines, type AccountWithBalance } from "@/features/accounts";
 import { dayLabel, toneOf } from "@/features/transactions";
+import { formatMoney } from "@/lib/money";
+import { intlLocales } from "@/lib/i18n/config";
+import { FlowChart } from "@/features/accounts/account-charts-lazy";
 import type { DashboardData, RecentEntry } from "./dashboard.data";
+import { AttentionList, SpendingList, StatTile } from "./dashboard-cards";
 
 // The pieces Home's phone and desktop layouts share (DESIGN.md §5). Server components only.
 
@@ -131,8 +135,9 @@ export function SectionHeader({
 }: {
   id: string;
   title: string;
-  href: string;
-  more: string;
+  /** "See all" and where it goes; a card whose page is not built yet has none. */
+  href?: string;
+  more?: string;
   children?: React.ReactNode;
 }) {
   return (
@@ -143,13 +148,15 @@ export function SectionHeader({
         </h2>
         {children}
       </div>
-      <Link
-        href={href}
-        className="-my-2 flex min-h-11 items-center gap-0.5 rounded-lg px-2 text-sm text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {more}
-        <ChevronRightIcon className="size-4" />
-      </Link>
+      {href && (
+        <Link
+          href={href}
+          className="-my-2 flex min-h-11 items-center gap-0.5 rounded-lg px-2 text-sm text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {more}
+          <ChevronRightIcon className="size-4" />
+        </Link>
+      )}
     </div>
   );
 }
@@ -257,4 +264,92 @@ function RecentRow({ item, data }: { item: RecentEntry; data: DashboardData }) {
       </Link>
     </li>
   );
+}
+
+/** The four stat tiles (owner 2026-12-07, the draft's KPI row): net worth, card debt, bills this week, budget used. */
+export function StatTiles({ data, className }: { data: DashboardData; className?: string }) {
+  const t = data.messages.dashboard.stats;
+  const idr = (amount: number) => formatMoney(amount, "IDR", data.format);
+  const { wealth, cards, bills, budget } = data;
+  const day = new Intl.DateTimeFormat(intlLocales[data.locale], { day: "numeric", month: "short", timeZone: "UTC" });
+  const share = budget && budget.budget > 0 ? budget.spent / budget.budget : null;
+  return (
+    <>
+      <StatTile
+        className={className}
+        label={t.netWorth}
+        value={<Money amount={wealth.now} currency="IDR" format={data.format} />}
+        detail={wealth.change === null ? "" : t.thisMonth.replace("{amount}", `${wealth.change > 0 ? "+" : ""}${formatMoney(wealth.change, "IDR", data.format)}`)}
+        points={wealth.points}
+        href={localizePath(data.locale, "/accounts")}
+      />
+      <StatTile
+        className={className}
+        label={t.cardDebt}
+        value={<Money amount={cards.owed} currency="IDR" format={data.format} />}
+        detail={cards.next ? t.cardNext.replace("{date}", day.format(new Date(`${cards.next.due}T00:00:00Z`))).replace("{name}", cards.next.name) : t.cardNone}
+        href={localizePath(data.locale, "/accounts")}
+      />
+      <StatTile
+        className={className}
+        label={t.bills}
+        value={bills.count}
+        problem={bills.overdue > 0}
+        detail={bills.overdue > 0 ? t.billsOverdue.replace("{count}", String(bills.overdue)) : bills.count > 0 ? t.billsTotal.replace("{amount}", idr(bills.amount)) : t.billsNone}
+      />
+      <StatTile
+        className={className}
+        label={t.budget}
+        value={share === null ? "–" : new Intl.NumberFormat(intlLocales[data.locale], { style: "percent" }).format(share)}
+        problem={share !== null && share > 1}
+        detail={budget ? t.budgetOf.replace("{spent}", idr(budget.spent)).replace("{budget}", idr(budget.budget)) : t.budgetNone}
+      />
+    </>
+  );
+}
+
+export function CashFlowHeader({ data }: { data: DashboardData }) {
+  const t = data.messages.dashboard;
+  return (
+    <SectionHeader id="dash-flow" title={t.cashFlow} href={localizePath(data.locale, "/transactions")} more={t.seeAll}>
+      <p className="text-xs text-muted-foreground">{t.cashFlowHint}</p>
+    </SectionHeader>
+  );
+}
+
+/** Six months of money in and out in IDR: the accounts' month chart, loaded after the page. */
+export function CashFlowChart({ data }: { data: DashboardData }) {
+  return (
+    <FlowChart
+      points={data.cashFlow}
+      currency="IDR"
+      format={data.format}
+      locale={intlLocales[data.locale]}
+      text={data.messages.accounts.charts}
+    />
+  );
+}
+
+export function SpendingHeader({ data }: { data: DashboardData }) {
+  const t = data.messages.dashboard;
+  return (
+    <SectionHeader id="dash-spending" title={t.spending.title} href={localizePath(data.locale, "/transactions")} more={t.seeAll}>
+      <Money amount={data.spending.total} currency="IDR" format={data.format} className="text-xs text-muted-foreground" />
+    </SectionHeader>
+  );
+}
+
+export function Spending({ data }: { data: DashboardData }) {
+  const t = data.messages.dashboard.spending;
+  if (data.spending.rows.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">{t.empty}</p>;
+  return <SpendingList rows={data.spending.rows} other={data.spending.other} format={data.format} text={t} />;
+}
+
+/** Needs attention has no page of its own yet: no "See all". */
+export function AttentionHeader({ data }: { data: DashboardData }) {
+  return <SectionHeader id="dash-attention" title={data.messages.dashboard.attention.title} />;
+}
+
+export function Attention({ data }: { data: DashboardData }) {
+  return <AttentionList items={data.attention} format={data.format} locale={intlLocales[data.locale]} text={data.messages.dashboard.attention} />;
 }

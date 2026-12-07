@@ -155,6 +155,41 @@
       "dropsSkipped": "由於一次缺少的列太多,保留了試算表中缺少的 {count} 列。",
       "stale": "上次與試算表同步是在 {hours} 小時前。",
       "open": "開啟試算表"
+    },
+    "stats": {
+      "netWorth": "淨資產",
+      "thisMonth": "本月 {amount}",
+      "cardDebt": "信用卡欠款",
+      "cardNext": "{date} 到期 · {name}",
+      "cardNone": "沒有信用卡欠款",
+      "bills": "本週帳單",
+      "billsOverdue": "{count} 筆逾期",
+      "billsTotal": "共 {amount}",
+      "billsNone": "未來 7 天沒有到期款項",
+      "budget": "預算使用",
+      "budgetOf": "{budget} 中已用 {spent}",
+      "budgetNone": "本月沒有預算"
+    },
+    "cashFlow": "現金流",
+    "cashFlowHint": "收入與支出，最近 6 個月",
+    "spending": {
+      "title": "按類別支出",
+      "of": "預算 {budget}",
+      "other": "其他",
+      "empty": "本月還沒有支出。",
+      "meter": "預算 {budget} 中已用 {spent}"
+    },
+    "attention": {
+      "title": "需要注意",
+      "clear": "一切正常",
+      "clearText": "沒有逾期帳單、本週到期的付款或超支的預算。",
+      "due": "{when}到期",
+      "overdue": "已逾期：{when}",
+      "card": "信用卡還款{when}到期",
+      "owes": "欠款 {amount}",
+      "over": "超出預算：{budget} 中已用 {spent}",
+      "missed": "{count} 期未付",
+      "more": "另有 {count} 項"
     }
   },
   "settings": {

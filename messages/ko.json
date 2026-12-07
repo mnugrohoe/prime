@@ -155,6 +155,41 @@
       "dropsSkipped": "한 번에 너무 많은 행이 사라져서 스프레드시트에 없는 {count}개 행을 유지했습니다.",
       "stale": "스프레드시트와 마지막으로 동기화한 지 {hours}시간이 지났습니다.",
       "open": "스프레드시트 열기"
+    },
+    "stats": {
+      "netWorth": "순자산",
+      "thisMonth": "이번 달 {amount}",
+      "cardDebt": "카드 대금",
+      "cardNext": "{date} 납부 · {name}",
+      "cardNone": "갚을 카드 대금이 없습니다",
+      "bills": "이번 주 청구서",
+      "billsOverdue": "{count}건 연체",
+      "billsTotal": "합계 {amount}",
+      "billsNone": "7일 안에 낼 것이 없습니다",
+      "budget": "예산 사용",
+      "budgetOf": "{budget} 중 {spent}",
+      "budgetNone": "이번 달 예산이 없습니다"
+    },
+    "cashFlow": "현금 흐름",
+    "cashFlowHint": "들어온 돈과 나간 돈, 최근 6개월",
+    "spending": {
+      "title": "카테고리별 지출",
+      "of": "예산 {budget}",
+      "other": "기타",
+      "empty": "이번 달 지출이 아직 없습니다.",
+      "meter": "예산 {budget} 중 {spent}"
+    },
+    "attention": {
+      "title": "확인 필요",
+      "clear": "모두 정상",
+      "clearText": "연체된 청구서, 이번 주 납부, 초과한 예산이 없습니다.",
+      "due": "납부 {when}",
+      "overdue": "납부일 지남: {when}",
+      "card": "카드 대금 납부 {when}",
+      "owes": "잔액 {amount}",
+      "over": "예산 초과: {budget} 중 {spent}",
+      "missed": "미납 {count}회",
+      "more": "외 {count}건"
     }
   },
   "settings": {

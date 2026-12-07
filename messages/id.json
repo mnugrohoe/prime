@@ -155,6 +155,41 @@
       "dropsSkipped": "{count} baris yang hilang dari spreadsheet tetap disimpan, karena terlalu banyak yang hilang sekaligus.",
       "stale": "Sinkron terakhir dengan spreadsheet {hours} jam yang lalu.",
       "open": "Buka Spreadsheet"
+    },
+    "stats": {
+      "netWorth": "Kekayaan bersih",
+      "thisMonth": "{amount} bulan ini",
+      "cardDebt": "Utang kartu",
+      "cardNext": "Jatuh tempo {date} · {name}",
+      "cardNone": "Tidak ada kartu yang berutang",
+      "bills": "Tagihan minggu ini",
+      "billsOverdue": "{count} terlambat",
+      "billsTotal": "Total {amount}",
+      "billsNone": "Tidak ada yang jatuh tempo 7 hari ke depan",
+      "budget": "Anggaran terpakai",
+      "budgetOf": "{spent} dari {budget}",
+      "budgetNone": "Belum ada anggaran bulan ini"
+    },
+    "cashFlow": "Arus kas",
+    "cashFlowHint": "Uang masuk dan keluar, 6 bulan terakhir",
+    "spending": {
+      "title": "Pengeluaran per kategori",
+      "of": "dari {budget}",
+      "other": "Lainnya",
+      "empty": "Belum ada pengeluaran bulan ini.",
+      "meter": "{spent} dari anggaran {budget}"
+    },
+    "attention": {
+      "title": "Perlu perhatian",
+      "clear": "Semua beres",
+      "clearText": "Tidak ada tagihan terlambat, pembayaran minggu ini, atau anggaran yang terlampaui.",
+      "due": "Jatuh tempo {when}",
+      "overdue": "Seharusnya dibayar {when}",
+      "card": "Pembayaran kartu jatuh tempo {when}",
+      "owes": "utang {amount}",
+      "over": "Melebihi anggaran: {spent} dari {budget}",
+      "missed": "{count} belum dibayar",
+      "more": "{count} lainnya"
     }
   },
   "settings": {

@@ -10,18 +10,42 @@ import { getLedger, listTransactions } from "@/features/transactions";
 import { findUserSettings } from "@/features/users";
 import { getSyncStatus, syncNotice, type SyncNotice } from "@/features/sync";
 import { canAccess } from "@/lib/roles";
+import { listBudgets } from "@/features/budgets";
+import { listRecurring } from "@/features/recurring";
+import { readWealthDays } from "@/features/accounts/account-history.queries";
+import { liveWealth, wealthSeries } from "@/features/accounts/account-history.rules";
+import {
+  attention,
+  billsDue,
+  budgetTotal,
+  budgetsFor,
+  cardDues,
+  cashFlow,
+  monthEnds,
+  spendingThisMonth,
+  type ToIdr,
+} from "./dashboard.rules";
+import type { AttentionItem, SpendRow } from "./dashboard-cards";
 
 // Home's data (R1.9), read once for both the phone and the desktop layout (DESIGN.md §5): this
 // month's income and expense, the active accounts and the latest entries, all from cached rows; for
 // Admins, a notice when the sync with the spreadsheets needs them (features/sync/sync.rules.ts).
+// Owner 2026-12-07, more cards: net worth, card payments, bills and budgets as stat tiles, six months
+// of cash flow, this month's spending by category, and what needs attention (dashboard.rules.ts).
 
 const RECENT = 6;
+/** Months in the cash flow chart and the net worth line. */
+const MONTHS = 6;
+/** Bills and card payments this many days ahead count as due soon. */
+const SOON_DAYS = 7;
+/** Categories named in the spending card before the rest fold into "Other". */
+const TOP_CATEGORIES = 5;
 
 export async function loadDashboard() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
-  const [accounts, categories, ledger, rates, recent, sync] = await Promise.all([
+  const [accounts, categories, ledger, rates, recent, sync, billRows, budgets, wealthDays] = await Promise.all([
     listAccountsWithBalances(),
     listCategories(),
     getLedger(),
@@ -29,6 +53,9 @@ export async function loadDashboard() {
     listTransactions({}, null, RECENT * 3),
     // a failed status read hides the notice; Settings → Spreadsheets still shows the state
     canAccess(user.role, "admin") ? getSyncStatus().catch(() => null) : null,
+    listRecurring(),
+    listBudgets(),
+    readWealthDays(),
   ]);
   const format = (settings?.numberFormat ?? "id") as NumberFormat;
   const today = todayIn(user.timezone);
@@ -40,6 +67,12 @@ export async function loadDashboard() {
   const toIdr = (accountAppId: string, amount: number) => {
     const currency = currencyOf.get(accountAppId) ?? "IDR";
     return amount * (currency === "IDR" ? 1 : (rates[currency] ?? 0));
+  };
+  const toIdrOrNull: ToIdr = (accountAppId, amount) => {
+    const currency = currencyOf.get(accountAppId) ?? "IDR";
+    if (currency === "IDR") return amount;
+    const rate = rates[currency];
+    return rate === undefined ? null : amount * rate;
   };
   let income = 0;
   let expense = 0;
@@ -68,6 +101,17 @@ export async function loadDashboard() {
       accountName: accounts.find((a) => a.appId === entry.accountAppId)?.name ?? "",
     }));
 
+  const todayIso = toIsoDay(today);
+  const wealthNow = liveWealth(ledger.flows, accounts, rates, todayIso.slice(0, 7));
+  const series = wealthDays ? wealthSeries(wealthDays, todayIso, wealthNow) : null;
+  const spending = spendingThisMonth(ledger.spending, budgetsFor(budgets, today), toIdrOrNull, today);
+  const bills = billsDue(billRows, ledger.payments, today, SOON_DAYS);
+  const cards = cardDues(accounts, today);
+  const points = series ? monthEnds(series, today, MONTHS) : [];
+  const top = spending.filter((s) => s.spent > 0 || s.budget !== null);
+  const named = top.slice(0, TOP_CATEGORIES);
+  const other = top.slice(TOP_CATEGORIES).reduce((sum, s) => sum + s.spent, 0);
+
   return {
     messages,
     locale,
@@ -82,6 +126,28 @@ export async function loadDashboard() {
     total: active.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0),
     latest,
     syncNotice: (sync ? syncNotice(sync, new Date()) : null) as SyncNotice | null,
+    // the change this month is against last month's end, when the history reaches it
+    wealth: { now: wealthNow, points, change: points.length >= 2 ? wealthNow - points[points.length - 2]! : null },
+    cashFlow: cashFlow(ledger.months, toIdrOrNull, today, MONTHS),
+    cards: { owed: cards.reduce((sum, c) => sum + c.owed, 0), next: cards[0] ?? null },
+    bills: {
+      // bills, not payments: a bill overdue and due again this week counts once
+      count: new Set(bills.map((b) => b.appId)).size,
+      overdue: bills.filter((b) => b.overdue).length,
+      amount: bills.reduce((sum, b) => sum + (toIdrOrNull(b.accountAppId, b.amount) ?? 0), 0),
+    },
+    budget: budgetTotal(spending),
+    spending: {
+      rows: named.map((s): SpendRow => ({ key: s.categoryAppId, name: category.get(s.categoryAppId)?.name ?? "?", spent: s.spent, budget: s.budget })),
+      other,
+      total: spending.reduce((sum, s) => sum + s.spent, 0),
+    },
+    attention: attention(bills, cards, spending, SOON_DAYS).map((item): AttentionItem => {
+      if (item.kind === "budget") return { kind: "budget", key: item.key, name: category.get(item.categoryAppId)?.name ?? "?", spent: item.spent, budget: item.budget };
+      if (item.kind === "card") return { kind: "card", key: item.key, name: item.name, amount: item.amount, days: item.days };
+      const { accountAppId, ...bill } = item;
+      return { ...bill, currency: currencyOf.get(accountAppId) ?? "IDR" };
+    }),
   };
 }
 

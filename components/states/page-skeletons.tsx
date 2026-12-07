@@ -92,6 +92,11 @@ export function DashboardSkeleton() {
               </div>
             ))}
           </div>
+          <div className="grid grid-cols-2 gap-3">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-28 rounded-xl" />
+            ))}
+          </div>
           <div className="-mx-4 flex gap-3 overflow-hidden px-4">
             <Skeleton className="aspect-[1.586] w-[min(18rem,80vw)] shrink-0 rounded-2xl" />
             <Skeleton className="aspect-[1.586] w-[min(18rem,80vw)] shrink-0 rounded-2xl" />
@@ -100,9 +105,16 @@ export function DashboardSkeleton() {
         </>
       ) : (
         <div className="grid grid-cols-12 gap-4">
+          {/* Home's rows (features/dashboard/dashboard.desktop.tsx): net and cash flow, four stat tiles, attention and spending, accounts and entries */}
           <NetPanel className="col-span-12 lg:col-span-4" />
-          <Tile rows={4} className="col-span-12 lg:col-span-4 lg:row-start-2" />
-          <Tile rows={7} className="col-span-12 lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1" />
+          <Skeleton className="col-span-12 h-80 rounded-xl lg:col-span-8" />
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="col-span-12 h-28 rounded-xl sm:col-span-6 lg:col-span-3" />
+          ))}
+          <Tile rows={4} className="col-span-12 lg:col-span-4" />
+          <Tile rows={4} className="col-span-12 lg:col-span-8" />
+          <Tile rows={4} className="col-span-12 lg:col-span-4" />
+          <Tile rows={4} className="col-span-12 lg:col-span-8" />
         </div>
       )}
     </Frame>

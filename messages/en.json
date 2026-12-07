@@ -155,6 +155,41 @@
       "dropsSkipped": "{count} rows missing from a spreadsheet were kept, because too many were missing at once.",
       "stale": "The last sync with the spreadsheets was {hours} hours ago.",
       "open": "Open Spreadsheets"
+    },
+    "stats": {
+      "netWorth": "Net worth",
+      "thisMonth": "{amount} this month",
+      "cardDebt": "Card debt",
+      "cardNext": "Due {date} · {name}",
+      "cardNone": "No card owes money",
+      "bills": "Bills this week",
+      "billsOverdue": "{count} overdue",
+      "billsTotal": "{amount} in total",
+      "billsNone": "Nothing due in the next 7 days",
+      "budget": "Budget used",
+      "budgetOf": "{spent} of {budget}",
+      "budgetNone": "No budget for this month"
+    },
+    "cashFlow": "Cash flow",
+    "cashFlowHint": "Money in and out, last 6 months",
+    "spending": {
+      "title": "Spending by category",
+      "of": "of {budget}",
+      "other": "Other",
+      "empty": "Nothing spent this month yet.",
+      "meter": "{spent} of the {budget} budget"
+    },
+    "attention": {
+      "title": "Needs attention",
+      "clear": "All clear",
+      "clearText": "No overdue bills, no payments due this week, no budget gone over.",
+      "due": "Due {when}",
+      "overdue": "Was due {when}",
+      "card": "Card payment due {when}",
+      "owes": "owes {amount}",
+      "over": "Over budget: {spent} of {budget}",
+      "missed": "{count} unpaid",
+      "more": "{count} more"
     }
   },
   "settings": {

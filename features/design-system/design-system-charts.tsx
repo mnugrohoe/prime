@@ -1,7 +1,6 @@
 "use client";
 
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
-import { ArrowDownRightIcon, ArrowUpRightIcon } from "lucide-react";
 import {
   ChartContainer,
   ChartLegend,
@@ -15,6 +14,7 @@ import { axisTick, ChartTable, valueLabel } from "@/components/chart-parts";
 import { Money } from "@/components/money";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney } from "@/lib/money";
+import { AttentionList, SpendingList, StatTile } from "@/features/dashboard/dashboard-cards";
 
 // Chart and dashboard specimens (dataviz method): the form fits the job, color is assigned by job
 // (chart-1 teal for the main series and chart-2 amber for the one it is compared with; chart-3 to
@@ -22,6 +22,7 @@ import { formatMoney } from "@/lib/money";
 // and value labels for two series, and a table view for every chart. All values are sample data.
 
 type T = Messages["designSystem"];
+type Dash = Messages["dashboard"];
 
 /** `12,5 jt` style axis labels: short, in the mono face. */
 function shortIdr(value: number): string {
@@ -41,41 +42,33 @@ function SampleTag({ text }: { text: string }) {
   );
 }
 
-// ---------------------------------------------------------------- KPI tiles
+// ---------------------------------------------------------------- stat tiles
 
-const kpis = [
-  { key: "income", value: 12_500_000, change: 4.2, tone: "income" },
-  { key: "expense", value: -7_320_000, change: -6.1, tone: "expense" },
-  { key: "net", value: 5_180_000, change: 21.0, tone: "plain" },
-] as const;
-
-export function KpiTiles({ t }: { t: T }) {
-  const d = t.demo;
+// Home's stat tiles (features/dashboard/dashboard-cards.tsx) with sample numbers. No tile links anywhere
+// here: on Home, net worth and card debt open Accounts.
+export function KpiTiles({ t, dash, locale }: { t: T; dash: Dash; locale: string }) {
+  const s = dash.stats;
   return (
     <div className="flex flex-col gap-3">
       <SampleTag text={t.sample} />
-      <div className="grid gap-3 sm:grid-cols-3">
-        {kpis.map((kpi) => {
-          const up = kpi.change >= 0;
-          const Arrow = up ? ArrowUpRightIcon : ArrowDownRightIcon;
-          return (
-            <div key={kpi.key} className="flex flex-col gap-1 rounded-xl border p-4">
-              <span className="text-sm text-muted-foreground">{d.kpiLabel.replace("{label}", d[kpi.key])}</span>
-              <Money
-                amount={kpi.value}
-                currency="IDR"
-                format="id"
-                tone={kpi.tone}
-                signed={kpi.tone !== "plain"}
-                className="font-heading text-[28px] font-semibold"
-              />
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Arrow className="size-3.5" aria-hidden />
-                {(up ? d.up : d.down).replace("{value}", Math.abs(kpi.change).toLocaleString("id-ID"))}
-              </span>
-            </div>
-          );
-        })}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatTile
+          label={s.netWorth}
+          value={<Money amount={184_250_000} currency="IDR" format="id" />}
+          detail={s.thisMonth.replace("{amount}", `+${idr(3_420_000)}`)}
+          points={[171_000_000, 174_500_000, 173_200_000, 178_900_000, 180_830_000, 184_250_000]}
+        />
+        <StatTile
+          label={s.cardDebt}
+          value={<Money amount={4_870_000} currency="IDR" format="id" />}
+          detail={s.cardNext.replace("{date}", new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(Date.UTC(2026, 11, 15))).replace("{name}", "Visa")}
+        />
+        <StatTile label={s.bills} value={3} problem detail={s.billsOverdue.replace("{count}", "1")} />
+        <StatTile
+          label={s.budget}
+          value={new Intl.NumberFormat(locale, { style: "percent" }).format(0.86)}
+          detail={s.budgetOf.replace("{spent}", idr(4_810_000)).replace("{budget}", idr(5_700_000))}
+        />
       </div>
     </div>
   );
@@ -216,49 +209,50 @@ export function CategoryChartSpecimen({ t }: { t: T }) {
   );
 }
 
-// ---------------------------------------------------------------- budget meter
+// ---------------------------------------------------------------- spending against budgets
 
-const budgets = [
-  { key: "groceries", used: 2_480_000, budget: 3_000_000 },
-  { key: "foodBeverage", used: 1_350_000, budget: 1_200_000 },
-  { key: "transportation", used: 980_000, budget: 1_500_000 },
-] as const;
-
-export function BudgetMeter({ t }: { t: T }) {
-  const d = t.demo;
+// Home's spending by category (features/dashboard/dashboard-cards.tsx): one scale for every bar, a mark
+// where a budget ends, red past it.
+export function BudgetMeter({ t, dash }: { t: T; dash: Dash }) {
+  const c = t.demo.categories;
   return (
     <div className="flex flex-col gap-3">
       <SampleTag text={t.sample} />
-      <ul className="flex flex-col gap-4">
-        {budgets.map((b) => {
-          const share = b.used / b.budget;
-          const over = share > 1;
-          const percent = Math.round(share * 100);
-          const name = d.categories[b.key];
-          const usedOf = d.usedOf.replace("{used}", idr(b.used)).replace("{budget}", idr(b.budget));
-          return (
-            <li key={b.key} className="flex flex-col gap-1.5">
-              <span className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                <span className="font-medium">{name}</span>
-                <span className={`text-xs tabular-nums ${over ? "text-destructive" : "text-muted-foreground"}`}>
-                  {usedOf} · {over ? d.overBy.replace("{amount}", idr(b.used - b.budget)) : `${percent}%`}
-                </span>
-              </span>
-              <div
-                role="meter"
-                aria-label={name}
-                aria-valuemin={0}
-                aria-valuemax={b.budget}
-                aria-valuenow={b.used}
-                aria-valuetext={d.meterText.replace("{used}", idr(b.used)).replace("{budget}", idr(b.budget)).replace("{percent}", String(percent))}
-                className="h-2 overflow-hidden rounded-full bg-muted"
-              >
-                <div className={`h-full rounded-full ${over ? "bg-destructive" : "bg-primary"}`} style={{ width: `${Math.min(share, 1) * 100}%` }} />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <SpendingList
+        rows={[
+          { key: "groceries", name: c.groceries, spent: 2_480_000, budget: 3_000_000 },
+          { key: "foodBeverage", name: c.foodBeverage, spent: 1_350_000, budget: 1_200_000 },
+          { key: "transportation", name: c.transportation, spent: 980_000, budget: 1_500_000 },
+          { key: "electricity", name: c.electricity, spent: 640_000, budget: null },
+        ]}
+        other={410_000}
+        format="id"
+        text={dash.spending}
+      />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- needs attention
+
+/** Home's attention list with sample items: an overdue bill and a budget gone over in red, payments coming due plain. */
+export function AttentionSpecimen({ t, dash, locale }: { t: T; dash: Dash; locale: string }) {
+  const c = t.demo.categories;
+  return (
+    <div className="flex flex-col gap-3">
+      <SampleTag text={t.sample} />
+      <AttentionList
+        items={[
+          { kind: "bill", key: "water", name: "PDAM", amount: 185_000, currency: "IDR", days: -3, overdue: true, missed: 2 },
+          { kind: "card", key: "visa", name: "Visa", amount: 4_870_000, days: 1 },
+          { kind: "bill", key: "net", name: c.mobileInternet, amount: 350_000, currency: "IDR", days: 4, overdue: false, missed: 0 },
+          { kind: "budget", key: "food", name: c.foodBeverage, spent: 1_350_000, budget: 1_200_000 },
+        ]}
+        format="id"
+        locale={locale}
+        text={dash.attention}
+      />
+      <AttentionList items={[]} format="id" locale={locale} text={dash.attention} />
     </div>
   );
 }

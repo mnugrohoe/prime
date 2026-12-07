@@ -201,6 +201,14 @@ describe("summarize", () => {
       "2026-12": { bca: { in: 1000, out: 300, wealth: 700 } },
       "2026-11": { bca: { in: 0, out: 200, wealth: -200 }, cash: { in: 0, out: 50, wealth: -50 } },
     }));
+  it("sums expense by month, category and account, and keeps the rows that pay a bill", () => {
+    const paid = summarize(
+      [...rows, { date: dec, account_app_id: "cash", category_app_id: "food", amount: 20, analytics_account_app_id: null, recurring_app_id: "net" }],
+      (id) => types[id],
+    );
+    expect(paid.spending).toEqual({ "2026-12": { food: { bca: 300, cash: 20 } } });
+    expect(paid.payments).toEqual({ net: [{ day: "2026-12-31", amount: 20 }] });
+  });
   it("leaves the rows of a category outside wealth out of the wealth sum only", () => {
     const office = summarize(rows, (id) => types[id], (id) => (id === "salary" ? false : undefined));
     expect(office.flows["2026-12"]!.bca).toEqual({ in: 1000, out: 300, wealth: -300 });

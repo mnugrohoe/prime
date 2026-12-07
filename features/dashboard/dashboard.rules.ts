@@ -1,0 +1,186 @@
+import { calendarDate, toIsoDay } from "@/lib/dates";
+import { roundMoney } from "@/lib/money";
+import type { Ledger } from "@/features/transactions";
+import type { Series } from "@/features/accounts/account-history.rules";
+import { billState } from "@/features/recurring/recurring.rules";
+import type { Recurring } from "@/features/recurring";
+import type { Budget } from "@/features/budgets";
+
+// Home's numbers beyond the month's net (owner 2026-12-07: more cards, in the draft's grid): the cash
+// flow of the last months, net worth at each month's end, this month's spending by category against
+// the budgets, card payments and bills coming due, and the one list of what needs attention. Pure:
+// the loader passes the rows, rates and today (a calendar date at UTC midnight).
+
+/** Amount in IDR, or null when the currency has no rate yet. */
+export type ToIdr = (accountAppId: string, amount: number) => number | null;
+
+const DAY = 86_400_000;
+const monthKey = (date: Date) => toIsoDay(date).slice(0, 7);
+const shiftMonth = (date: Date, by: number) => calendarDate(date.getUTCFullYear(), date.getUTCMonth() + 1 + by, 1);
+const daysIn = (year: number, month: number) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+const daysFrom = (today: Date, day: Date) => Math.round((day.getTime() - today.getTime()) / DAY);
+
+/** The month keys ("2026-07") of the last `count` months, this one last. */
+export function lastMonths(today: Date, count: number): string[] {
+  return Array.from({ length: count }, (_, i) => monthKey(shiftMonth(today, i - count + 1)));
+}
+
+/** Income and expense in IDR per month, oldest first, this month last. Transfers are left out. */
+export function cashFlow(months: Ledger["months"], toIdr: ToIdr, today: Date, count = 6) {
+  return lastMonths(today, count).map((month) => {
+    let income = 0;
+    let expense = 0;
+    for (const [accountAppId, sums] of Object.entries(months[month] ?? {})) {
+      income += toIdr(accountAppId, sums.income) ?? 0;
+      expense += toIdr(accountAppId, sums.expense) ?? 0;
+    }
+    return { month, in: roundMoney(income, "IDR"), out: roundMoney(expense, "IDR") };
+  });
+}
+
+/**
+ * Net worth at the end of each of the last `count` months, this month's being today's: the points of
+ * the tile's small line. A month before the history starts is left out.
+ */
+export function monthEnds(series: Series, today: Date, count = 6): number[] {
+  const start = new Date(`${series.start}T00:00:00Z`);
+  const points: number[] = [];
+  for (const month of lastMonths(today, count)) {
+    const next = shiftMonth(new Date(`${month}-01T00:00:00Z`), 1);
+    const end = Math.min(daysFrom(start, next) - 1, series.values.length - 1);
+    if (end >= 0) points.push(series.values[end]!);
+  }
+  return points;
+}
+
+export interface CategorySpend {
+  categoryAppId: string;
+  spent: number;
+  /** This month's budget for the category, or null when it has none. */
+  budget: number | null;
+}
+
+/** The budgets that cover a month, summed per category (a budget runs from its start to its end date). */
+export function budgetsFor(budgets: Budget[], today: Date): Map<string, number> {
+  const first = shiftMonth(today, 0);
+  const last = calendarDate(first.getUTCFullYear(), first.getUTCMonth() + 1, daysIn(first.getUTCFullYear(), first.getUTCMonth() + 1));
+  const byCategory = new Map<string, number>();
+  for (const b of budgets) {
+    if (!b.categoryAppId || b.startDate > last || (b.endDate && b.endDate < first)) continue;
+    byCategory.set(b.categoryAppId, (byCategory.get(b.categoryAppId) ?? 0) + b.amountIdr);
+  }
+  return byCategory;
+}
+
+/** This month's expense per category in IDR, largest first, with each category's budget; budgeted categories with nothing spent too. */
+export function spendingThisMonth(spending: Ledger["spending"], budgets: Map<string, number>, toIdr: ToIdr, today: Date): CategorySpend[] {
+  const spent = new Map<string, number>();
+  for (const [categoryAppId, byAccount] of Object.entries(spending[monthKey(today)] ?? {})) {
+    let sum = 0;
+    for (const [accountAppId, amount] of Object.entries(byAccount)) sum += toIdr(accountAppId, amount) ?? 0;
+    spent.set(categoryAppId, roundMoney(sum, "IDR"));
+  }
+  for (const categoryAppId of budgets.keys()) if (!spent.has(categoryAppId)) spent.set(categoryAppId, 0);
+  return [...spent]
+    .map(([categoryAppId, value]) => ({ categoryAppId, spent: value, budget: budgets.get(categoryAppId) ?? null }))
+    .sort((a, b) => b.spent - a.spent || a.categoryAppId.localeCompare(b.categoryAppId));
+}
+
+/** The month's budgets together: what they allow and what their categories spent. Null without budgets. */
+export function budgetTotal(rows: CategorySpend[]): { budget: number; spent: number } | null {
+  const budgeted = rows.filter((r) => r.budget !== null);
+  if (budgeted.length === 0) return null;
+  return { budget: budgeted.reduce((s, r) => s + r.budget!, 0), spent: budgeted.reduce((s, r) => s + r.spent, 0) };
+}
+
+export interface CardAccount {
+  appId: string;
+  name: string;
+  type: string;
+  active: boolean;
+  dueDay: number | null;
+  balance: number;
+  balanceIdr: number | null;
+}
+
+export interface CardDue {
+  appId: string;
+  name: string;
+  /** What the card owes, in IDR (a card's balance below zero). */
+  owed: number;
+  due: string;
+  days: number;
+}
+
+/** The next payment day of each active card that owes money, soonest first. A day the month lacks is its last. */
+export function cardDues(accounts: CardAccount[], today: Date): CardDue[] {
+  const y = today.getUTCFullYear();
+  const m = today.getUTCMonth() + 1;
+  return accounts
+    .filter((a) => a.active && a.type === "CREDIT_CARD" && a.dueDay !== null && a.balance < 0)
+    .map((a) => {
+      let due = calendarDate(y, m, Math.min(a.dueDay!, daysIn(y, m)));
+      if (due < today) due = calendarDate(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, Math.min(a.dueDay!, daysIn(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1)));
+      return { appId: a.appId, name: a.name, owed: -(a.balanceIdr ?? 0), due: toIsoDay(due), days: daysFrom(today, due) };
+    })
+    .sort((a, b) => a.days - b.days || a.name.localeCompare(b.name));
+}
+
+export interface BillDue {
+  appId: string;
+  name: string;
+  /** The bill's amount; a variable bill shows its latest payment when it has one. */
+  amount: number;
+  accountAppId: string;
+  due: string;
+  /** Days from today; below zero when overdue. */
+  days: number;
+  overdue: boolean;
+  /** Overdue: how many periods are unpaid; `due` is the latest of them. 0 for a payment coming due. */
+  missed: number;
+}
+
+/**
+ * Bills overdue, once per bill however many periods it missed (the latest of them, with the count: a
+ * bill whose payments stopped being linked would otherwise fill the list), and the next unpaid ones due
+ * within `horizon` days (today included). Soonest first.
+ */
+export function billsDue(bills: Recurring[], payments: Ledger["payments"], today: Date, horizon = 7): BillDue[] {
+  const out: BillDue[] = [];
+  for (const bill of bills) {
+    if (!bill.active) continue;
+    const paid = (payments[bill.appId] ?? []).map((p) => ({ date: new Date(`${p.day}T00:00:00Z`), amount: p.amount }));
+    const state = billState(
+      { type: bill.type, interval: bill.interval, schedule: bill.schedule, startDate: bill.startDate, endDate: bill.endDate },
+      paid,
+      today,
+    );
+    const amount = bill.isVariable ? (state.lastPaidAmount ?? bill.amount) : bill.amount;
+    const base = { appId: bill.appId, name: bill.name, amount, accountAppId: bill.accountAppId };
+    const latest = state.overdue.at(-1);
+    if (latest) out.push({ ...base, due: toIsoDay(latest.due), days: daysFrom(today, latest.due), overdue: true, missed: state.overdue.length });
+    if (state.next && daysFrom(today, state.next.due) <= horizon) {
+      out.push({ ...base, due: toIsoDay(state.next.due), days: daysFrom(today, state.next.due), overdue: false, missed: 0 });
+    }
+  }
+  return out.sort((a, b) => a.days - b.days || a.name.localeCompare(b.name));
+}
+
+export type Attention =
+  | { kind: "bill"; key: string; name: string; amount: number; accountAppId: string; days: number; overdue: boolean; missed: number }
+  | { kind: "card"; key: string; name: string; amount: number; days: number; overdue: false }
+  | { kind: "budget"; key: string; categoryAppId: string; spent: number; budget: number };
+
+/** What needs a look, worst first: overdue bills, then bills and card payments by due day, then budgets gone over. */
+export function attention(bills: BillDue[], cards: CardDue[], spending: CategorySpend[], horizon = 7): Attention[] {
+  const dated: Attention[] = [
+    ...bills.map((b) => ({ kind: "bill" as const, key: `bill-${b.appId}-${b.due}`, name: b.name, amount: b.amount, accountAppId: b.accountAppId, days: b.days, overdue: b.overdue, missed: b.missed })),
+    ...cards
+      .filter((c) => c.days <= horizon)
+      .map((c) => ({ kind: "card" as const, key: `card-${c.appId}`, name: c.name, amount: c.owed, days: c.days, overdue: false as const })),
+  ].sort((a, b) => Number(b.overdue) - Number(a.overdue) || a.days - b.days);
+  const over: Attention[] = spending
+    .filter((s) => s.budget !== null && s.spent > s.budget)
+    .map((s) => ({ kind: "budget" as const, key: `budget-${s.categoryAppId}`, categoryAppId: s.categoryAppId, spent: s.spent, budget: s.budget! }));
+  return [...dated, ...over];
+}
