@@ -20,6 +20,7 @@ import {
   budgetTotal,
   budgetsFor,
   cardDues,
+  cardsOwed,
   cashFlow,
   monthEnds,
   spendingThisMonth,
@@ -129,7 +130,8 @@ export async function loadDashboard() {
     // the change this month is against last month's end, when the history reaches it
     wealth: { now: wealthNow, points, change: points.length >= 2 ? wealthNow - points[points.length - 2]! : null },
     cashFlow: cashFlow(ledger.months, toIdrOrNull, today, MONTHS),
-    cards: { owed: cards.reduce((sum, c) => sum + c.owed, 0), next: cards[0] ?? null },
+    // every card that owes counts, also one without a due day; the next payment needs one
+    cards: { owed: cardsOwed(accounts), next: cards[0] ?? null },
     bills: {
       // bills, not payments: a bill overdue and due again this week counts once
       count: new Set(bills.map((b) => b.appId)).size,

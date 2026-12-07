@@ -72,7 +72,7 @@ export function budgetsFor(budgets: Budget[], today: Date): Map<string, number> 
   return byCategory;
 }
 
-/** This month's expense per category in IDR, largest first, with each category's budget; budgeted categories with nothing spent too. */
+/** This month's expense per category in IDR, largest first, with each category's budget; budgeted categories with nothing spent too, larger budgets first. */
 export function spendingThisMonth(spending: Ledger["spending"], budgets: Map<string, number>, toIdr: ToIdr, today: Date): CategorySpend[] {
   const spent = new Map<string, number>();
   for (const [categoryAppId, byAccount] of Object.entries(spending[monthKey(today)] ?? {})) {
@@ -83,7 +83,8 @@ export function spendingThisMonth(spending: Ledger["spending"], budgets: Map<str
   for (const categoryAppId of budgets.keys()) if (!spent.has(categoryAppId)) spent.set(categoryAppId, 0);
   return [...spent]
     .map(([categoryAppId, value]) => ({ categoryAppId, spent: value, budget: budgets.get(categoryAppId) ?? null }))
-    .sort((a, b) => b.spent - a.spent || a.categoryAppId.localeCompare(b.categoryAppId));
+    // early in a month most budgeted categories are still at zero: the larger budgets first
+    .sort((a, b) => b.spent - a.spent || (b.budget ?? 0) - (a.budget ?? 0) || a.categoryAppId.localeCompare(b.categoryAppId));
 }
 
 /** The month's budgets together: what they allow and what their categories spent. Null without budgets. */
@@ -110,6 +111,13 @@ export interface CardDue {
   owed: number;
   due: string;
   days: number;
+}
+
+/** What the active cards owe together, in IDR, with a due day or not (a card paid ahead owes nothing). */
+export function cardsOwed(accounts: CardAccount[]): number {
+  return accounts
+    .filter((a) => a.active && a.type === "CREDIT_CARD" && a.balance < 0)
+    .reduce((sum, a) => sum - (a.balanceIdr ?? 0), 0);
 }
 
 /** The next payment day of each active card that owes money, soonest first. A day the month lacks is its last. */

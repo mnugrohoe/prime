@@ -7,6 +7,7 @@ import {
   budgetTotal,
   budgetsFor,
   cardDues,
+  cardsOwed,
   cashFlow,
   lastMonths,
   monthEnds,
@@ -109,6 +110,10 @@ describe("cards", () => {
       ["b", "2026-12-31", 24, 100],
       ["a", "2027-01-05", 29, 100],
     ]);
+  });
+
+  it("counts what every active card owes, with a due day or not", () => {
+    expect(cardsOwed([card({ dueDay: null }), card({ balance: -50, balanceIdr: -50 }), card({ balance: 20, balanceIdr: 20 }), card({ active: false })])).toBe(150);
   });
 
   it("moves a day the month lacks to its last", () => {
