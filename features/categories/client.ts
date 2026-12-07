@@ -2,7 +2,12 @@
 // components of other features (the transaction form) can import it (docs/03-ARCHITECTURE.md §1).
 export {
   entryModes,
+  fullName,
   isFixed,
+  isGroup,
+  pickable,
+  rollUp,
+  treeOrder,
   modeOf,
   mostUsed,
   suggestCategory,

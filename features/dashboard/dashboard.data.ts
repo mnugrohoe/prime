@@ -25,6 +25,7 @@ import {
   monthEnds,
   runningNet,
   spendingThisMonth,
+  groupSpending,
   wealthTrend,
   type ToIdr,
 } from "./dashboard.rules";
@@ -112,7 +113,12 @@ export async function loadDashboard() {
   const cards = cardDues(accounts, today);
   // last month's end, for the change this month
   const ends = series ? monthEnds(series, today, 2) : [];
-  const top = spending.filter((s) => s.spent > 0 || s.budget !== null);
+  // each group with its children (docs/19-CATEGORIES.md); a parent no longer listed counts as top level
+  const parentOf = (id: string) => {
+    const parent = category.get(id)?.parentAppId;
+    return parent && category.has(parent) ? parent : null;
+  };
+  const top = groupSpending(spending, parentOf).filter((s) => s.spent > 0 || s.budget !== null);
   const named = top.slice(0, TOP_CATEGORIES);
   const other = top.slice(TOP_CATEGORIES).reduce((sum, s) => sum + s.spent, 0);
 
@@ -146,7 +152,19 @@ export async function loadDashboard() {
     },
     budget: budgetTotal(spending),
     spending: {
-      rows: named.map((s): SpendRow => ({ key: s.categoryAppId, name: category.get(s.categoryAppId)?.name ?? "?", spent: s.spent, budget: s.budget })),
+      rows: named.map(
+        (s): SpendRow => ({
+          key: s.categoryAppId,
+          name: category.get(s.categoryAppId)?.name ?? "?",
+          spent: s.spent,
+          budget: s.budget,
+          // the children, when the row is a group; a group's own rows show under its name
+          parts:
+            s.parts.length > 1 || s.parts[0]?.categoryAppId !== s.categoryAppId
+              ? s.parts.filter((p) => p.spent > 0).map((p) => ({ key: p.categoryAppId, name: category.get(p.categoryAppId)?.name ?? "?", spent: p.spent }))
+              : [],
+        }),
+      ),
       other,
       total: spending.reduce((sum, s) => sum + s.spent, 0),
     },

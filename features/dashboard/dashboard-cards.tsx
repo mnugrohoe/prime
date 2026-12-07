@@ -113,6 +113,8 @@ export interface SpendRow {
   name: string;
   spent: number;
   budget: number | null;
+  /** A group's children with what each spent, largest first; empty for a category without children. */
+  parts?: { key: string; name: string; spent: number }[];
 }
 
 /**
@@ -132,7 +134,7 @@ export function SpendingList({
 }) {
   const idr = (amount: number) => formatMoney(amount, "IDR", format);
   const max = Math.max(1, other, ...rows.map((r) => Math.max(r.spent, r.budget ?? 0)));
-  const all = other > 0 ? [...rows, { key: "other", name: text.other, spent: other, budget: null }] : rows;
+  const all: SpendRow[] = other > 0 ? [...rows, { key: "other", name: text.other, spent: other, budget: null }] : rows;
   return (
     <ul className="flex flex-col gap-4">
       {all.map((row) => {
@@ -167,6 +169,16 @@ export function SpendingList({
                 <span aria-hidden className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-foreground/70" style={{ left: `calc(${(row.budget / max) * 100}% - 1px)` }} />
               )}
             </div>
+            {row.parts && row.parts.length > 0 && (
+              // the group's detail: each child and what it spent, as one quiet line that wraps
+              <ul aria-label={text.partsOf.replace("{name}", row.name)} className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                {row.parts.map((part) => (
+                  <li key={part.key} className="tabular-nums">
+                    {part.key === row.key ? text.direct : part.name} <span className="text-foreground/80">{idr(part.spent)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         );
       })}

@@ -179,7 +179,9 @@
       "of": "of {budget}",
       "other": "Other",
       "empty": "Nothing spent this month yet.",
-      "meter": "{spent} of the {budget} budget"
+      "meter": "{spent} of the {budget} budget",
+      "partsOf": "What makes up {name}",
+      "direct": "Not in a subcategory"
     },
     "attention": {
       "title": "Needs attention",
@@ -562,11 +564,27 @@
     "no": "No",
     "menu": "Actions for {name}",
     "actions": "Actions",
-    "inUseShort": "Used by {count} entries. Deactivate it instead.",
+    "inUseShort": "Used by {count} entries.",
+    "parent": "Group",
+    "parentHint": "Put it under a group of the same type, such as Fuel under Transportation. Reports add a group's categories together.",
+    "noParent": "None (top level)",
+    "remarks": "What it is for",
+    "remarksHint": "A sentence on what goes here and what does not. The chatbot reads it too.",
+    "group": "Group",
+    "inGroup": "in {name}",
     "errors": {
       "taken": "Another category already has this name.",
       "fixed": "This category is fixed.",
-      "keywordTaken": "“{keyword}” already points to {category}."
+      "keywordTaken": "“{keyword}” already points to {category}.",
+      "parent": {
+        "missing": "Pick an active group.",
+        "self": "A category cannot be its own group.",
+        "type": "Pick a group of the same type.",
+        "nested": "That category is itself inside a group. Groups go one level deep.",
+        "hasChildren": "This category is a group itself, so it cannot go under another.",
+        "fixed": "A fixed category cannot be a group."
+      },
+      "children": "Archive the categories in this group first."
     }
   },
   "analyticsAccounts": {
@@ -876,7 +894,8 @@
       "pickAccount": "Choose an account.",
       "pickCategory": "Choose a category.",
       "inFrom": "This account is already in From. Money cannot arrive where it leaves.",
-      "twice": "This account is already on this side. Put its amounts on one line."
+      "twice": "This account is already on this side. Put its amounts on one line.",
+      "group": "This is a group: pick one of its categories."
     },
     "saved": "Transaction saved",
     "deleted": "Transaction deleted",

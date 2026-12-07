@@ -179,7 +179,9 @@
       "of": "預算 {budget}",
       "other": "其他",
       "empty": "本月還沒有支出。",
-      "meter": "預算 {budget} 中已用 {spent}"
+      "meter": "預算 {budget} 中已用 {spent}",
+      "partsOf": "{name}明細",
+      "direct": "不在子分類中"
     },
     "attention": {
       "title": "需要注意",
@@ -549,11 +551,27 @@
     "no": "否",
     "menu": "{name} 的操作",
     "actions": "操作",
-    "inUseShort": "被 {count} 筆紀錄使用。請改為停用。",
+    "inUseShort": "已有 {count} 筆記錄使用。",
+    "parent": "群組",
+    "parentHint": "放在同類型的群組下,例如 Transportation 下的 Fuel。報表會把群組內的分類加總。",
+    "noParent": "無(頂層)",
+    "remarks": "用途",
+    "remarksHint": "用一句話說明哪些放這裡、哪些不放。聊天機器人也會讀。",
+    "group": "群組",
+    "inGroup": "在{name}中",
     "errors": {
       "taken": "已有同名分類。",
       "fixed": "此分類是固定的。",
-      "keywordTaken": "「{keyword}」已指向 {category}。"
+      "keywordTaken": "「{keyword}」已指向 {category}。",
+      "parent": {
+        "missing": "請選擇一個啟用的群組。",
+        "self": "分類不能作為自己的群組。",
+        "type": "請選擇同類型的群組。",
+        "nested": "該分類本身已在群組中。群組只有一層。",
+        "hasChildren": "此分類本身是群組,不能放入其他群組。",
+        "fixed": "固定分類不能作為群組。"
+      },
+      "children": "請先封存此群組中的分類。"
     }
   },
   "analyticsAccounts": {
@@ -863,7 +881,8 @@
       "pickAccount": "請選擇帳戶。",
       "pickCategory": "請選擇分類。",
       "inFrom": "這個帳戶已在轉出方。錢不能轉回轉出的帳戶。",
-      "twice": "這個帳戶已在這一方。請把金額合併為一行。"
+      "twice": "這個帳戶已在這一方。請把金額合併為一行。",
+      "group": "這是一個群組:請選擇其中的分類。"
     },
     "saved": "交易已儲存",
     "deleted": "交易已刪除",

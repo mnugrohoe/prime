@@ -20,6 +20,7 @@ import { DateRangeField } from "@/components/date-range-field";
 import { persons } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { ListSkeleton } from "@/components/states";
+import { fullName, treeOrder } from "@/features/categories/client";
 import type { Lookups } from "./transaction.view";
 import { AT_LEAST, AT_MOST, BETWEEN, chipsOf, chipsToQuery, IS, IS_NOT, queryToChips, sameChips } from "./transaction-filter-chips";
 import type { TransactionListState } from "./use-transaction-list";
@@ -140,9 +141,12 @@ export function TransactionFilters({
       type: "select",
       operators: pickOperators,
       className: "w-72",
-      options: lookups.categories
-        .filter((cat) => cat.active || picked(filter.categories, cat.appId))
-        .map((cat) => ({ value: cat.appId, label: cat.name, description: types[cat.type] })),
+      // a group is listed before its children and finds their rows too (docs/19-CATEGORIES.md)
+      options: treeOrder(lookups.categories.filter((cat) => cat.active || picked(filter.categories, cat.appId))).map((cat) => ({
+        value: cat.appId,
+        label: fullName(cat, lookups.categories),
+        description: types[cat.type],
+      })),
     },
     {
       id: "person",

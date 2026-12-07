@@ -113,6 +113,30 @@ export function spendingThisMonth(spending: Ledger["spending"], budgets: Map<str
     .sort((a, b) => b.spent - a.spent || (b.budget ?? 0) - (a.budget ?? 0) || a.categoryAppId.localeCompare(b.categoryAppId));
 }
 
+export interface GroupSpend extends CategorySpend {
+  /** What the group's total is made of, largest first: each child, and the group's own rows under its own id. */
+  parts: CategorySpend[];
+}
+
+/**
+ * The spending per category rolled up to each top-level category (a group, or a category without one),
+ * largest first; a group's budget is its own and its children's together (owner, 2026-12-07).
+ */
+export function groupSpending(rows: CategorySpend[], parentOf: (categoryAppId: string) => string | null): GroupSpend[] {
+  const groups = new Map<string, GroupSpend>();
+  for (const row of rows) {
+    const top = parentOf(row.categoryAppId) ?? row.categoryAppId;
+    const group = groups.get(top) ?? { categoryAppId: top, spent: 0, budget: null, parts: [] };
+    group.spent = roundMoney(group.spent + row.spent, "IDR");
+    if (row.budget !== null) group.budget = (group.budget ?? 0) + row.budget;
+    group.parts.push(row);
+    groups.set(top, group);
+  }
+  return [...groups.values()].sort(
+    (a, b) => b.spent - a.spent || (b.budget ?? 0) - (a.budget ?? 0) || a.categoryAppId.localeCompare(b.categoryAppId),
+  );
+}
+
 /** The month's budgets together: what they allow and what their categories spent. Null without budgets. */
 export function budgetTotal(rows: CategorySpend[]): { budget: number; spent: number } | null {
   const budgeted = rows.filter((r) => r.budget !== null);

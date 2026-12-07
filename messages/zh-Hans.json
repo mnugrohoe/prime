@@ -179,7 +179,9 @@
       "of": "预算 {budget}",
       "other": "其他",
       "empty": "本月还没有支出。",
-      "meter": "预算 {budget} 中已用 {spent}"
+      "meter": "预算 {budget} 中已用 {spent}",
+      "partsOf": "{name}明细",
+      "direct": "不在子分类中"
     },
     "attention": {
       "title": "需要注意",
@@ -549,11 +551,27 @@
     "no": "否",
     "menu": "{name} 的操作",
     "actions": "操作",
-    "inUseShort": "被 {count} 条记录使用。请改为停用。",
+    "inUseShort": "已有 {count} 条记录使用。",
+    "parent": "分组",
+    "parentHint": "放在同类型的分组下,例如 Transportation 下的 Fuel。报表会把分组内的分类加总。",
+    "noParent": "无(顶层)",
+    "remarks": "用途",
+    "remarksHint": "用一句话说明哪些放这里、哪些不放。聊天机器人也会读。",
+    "group": "分组",
+    "inGroup": "在{name}中",
     "errors": {
       "taken": "已有同名分类。",
       "fixed": "此分类是固定的。",
-      "keywordTaken": "“{keyword}”已指向 {category}。"
+      "keywordTaken": "“{keyword}”已指向 {category}。",
+      "parent": {
+        "missing": "请选择一个启用的分组。",
+        "self": "分类不能作为自己的分组。",
+        "type": "请选择同类型的分组。",
+        "nested": "该分类本身已在分组中。分组只有一层。",
+        "hasChildren": "此分类本身是分组,不能放入其他分组。",
+        "fixed": "固定分类不能作为分组。"
+      },
+      "children": "请先归档此分组中的分类。"
     }
   },
   "analyticsAccounts": {
@@ -863,7 +881,8 @@
       "pickAccount": "请选择账户。",
       "pickCategory": "请选择分类。",
       "inFrom": "这个账户已在转出方。钱不能转回转出的账户。",
-      "twice": "这个账户已在这一方。请把金额合并为一行。"
+      "twice": "这个账户已在这一方。请把金额合并为一行。",
+      "group": "这是一个分组:请选择其中的分类。"
     },
     "saved": "交易已保存",
     "deleted": "交易已删除",

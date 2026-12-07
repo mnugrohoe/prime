@@ -47,12 +47,12 @@ const cents = (n: number) => Math.round(n * 100);
 const total = (lines: MoneyLine[]) => lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
 
 /**
- * The category a new fee starts with (owner 2026-12-06): the active expense named like "Service & Admin
+ * The category a new fee starts with (owner 2026-12-06): the active expense named like "Bank & Admin
  * Fee", else the first whose name has "fee" or "admin". Null when there is none; the owner picks one.
  */
 export function defaultFeeCategory(categories: Pick<Category, "appId" | "name" | "active">[]): string | null {
   const active = categories.filter((c) => c.active);
-  const service = active.find((c) => /service/i.test(c.name) && /fee/i.test(c.name));
+  const service = active.find((c) => /admin/i.test(c.name) && /fee/i.test(c.name));
   return (service ?? active.find((c) => /fee|admin/i.test(c.name)))?.appId ?? null;
 }
 

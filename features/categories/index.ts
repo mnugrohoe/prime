@@ -2,8 +2,17 @@
 export { saveCategory, setCategoryActive } from "./category.actions";
 export { findCategoryByName, listCategories } from "./category.queries";
 export {
+  childrenOf,
   defaultFlags,
   entryModes,
+  fullName,
+  isGroup,
+  parentProblem,
+  pickable,
+  rollUp,
+  treeOrder,
+  withChildren,
+  type GroupTotal,
   fixedCategories,
   isFixed,
   modeOf,

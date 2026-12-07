@@ -79,7 +79,7 @@ Members read and write everything below except where the table says otherwise. E
 | `/transfers` | Member | Member | get, create, PUT, delete (by `groupId`) | Same body as the transfer form: `from`, `to`, optional `fees` |
 | `/splits` | Member | Member | get, create, PUT, delete (by `groupId`) | `lines`: 2 to 20 |
 | `/accounts` | Member | Member | list (`active`), get, create, PATCH | With `balance`, `balanceIdr`, `remaining`. Never deleted: PATCH `active: false`. `openingBalance` works on create only |
-| `/categories` | Member | Member | list (`active`), get, create, PATCH | `keywords` included. Never deleted: PATCH `active: false` archives it |
+| `/categories` | Member | Member | list (`active`), get, create, PATCH | `parentAppId` (its group), `remarks` (what it is for) and `keywords`. Never deleted: PATCH `active: false` archives it. A group is not picked for transactions (422 `group`); filtering transactions by a group includes its children |
 | `/analytics-accounts` | Member | Member | list (`active`), get, create, PATCH | Deactivate instead of delete |
 | `/budgets` | Member | Member | list, get, create, PATCH, delete | `amountIdr` a month, `startDate`, `endDate` |
 | `/recurring` | Member | Member | list (`active`), get, create, PATCH, delete | `schedule`: weekday 1–7, day 1–31 or `MM-DD` by `type`. Delete answers LINKED when payments point to it: set `endDate` |

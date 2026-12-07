@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { listCategories } from "@/features/categories";
+import { listCategories, withChildren } from "@/features/categories";
 import { transactionModel } from "./transaction.model";
 import { filterParts, fromRead, summarize, type Ledger, type Transaction, type TransactionRead } from "./transaction.rules";
 import type { TransactionFilter } from "./transaction.schema";
@@ -32,6 +32,17 @@ function hasRowFilters(filter: TransactionFilter): boolean {
   );
 }
 
+/** A group in a category filter stands for itself and its children (docs/19-CATEGORIES.md). */
+async function expandGroups(filter: TransactionFilter): Promise<TransactionFilter> {
+  if (!filter.categoryAppIds?.length && !filter.notCategoryAppIds?.length) return filter;
+  const categories = await listCategories();
+  return {
+    ...filter,
+    ...(filter.categoryAppIds?.length ? { categoryAppIds: withChildren(filter.categoryAppIds, categories) } : {}),
+    ...(filter.notCategoryAppIds?.length ? { notCategoryAppIds: withChildren(filter.notCategoryAppIds, categories) } : {}),
+  };
+}
+
 /** Newest first, `date` then `app_id` (UUID v7, so later saves sort later on the same day). */
 function newestFirst(a: TransactionRead, b: TransactionRead): number {
   return b.date.getTime() - a.date.getTime() || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0);
@@ -48,8 +59,9 @@ export async function listTransactions(
   return loggedRead("transactions.list", () => readPage(filter, cursor, pageSize));
 }
 
-async function readPage(filter: TransactionFilter, cursor: string | null, pageSize: number): Promise<TransactionPage> {
+async function readPage(asked: TransactionFilter, cursor: string | null, pageSize: number): Promise<TransactionPage> {
   const model = await transactionModel();
+  const filter = await expandGroups(asked);
   const { dateWhere, matches } = filterParts(filter);
   const where = dateWhere ? { date: dateWhere } : {};
 

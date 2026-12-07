@@ -12,6 +12,7 @@ import {
   lastMonths,
   monthEnds,
   runningNet,
+  groupSpending,
   spendingThisMonth,
   wealthTrend,
   type CardAccount,
@@ -93,6 +94,24 @@ describe("spending and budgets", () => {
     ]);
     expect(budgetTotal(rows)).toEqual({ budget: 670, spent: 650 });
     expect(budgetTotal(rows.filter((r) => r.budget === null))).toBeNull();
+  });
+
+  it("rolls categories up to their group, budgets summed, children largest first", () => {
+    const parent: Record<string, string> = { food: "living", fuel: "transport" };
+    const groups = groupSpending(
+      [
+        { categoryAppId: "food", spent: 650, budget: 600 },
+        { categoryAppId: "fuel", spent: 160, budget: null },
+        { categoryAppId: "living", spent: 100, budget: 200 },
+        { categoryAppId: "gift", spent: 0, budget: 70 },
+      ],
+      (id) => parent[id] ?? null,
+    );
+    expect(groups.map((g) => [g.categoryAppId, g.spent, g.budget, g.parts.map((p) => p.categoryAppId)])).toEqual([
+      ["living", 750, 800, ["food", "living"]],
+      ["transport", 160, null, ["fuel"]],
+      ["gift", 0, 70, ["gift"]],
+    ]);
   });
 });
 

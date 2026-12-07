@@ -7,11 +7,12 @@ import { historyChanged } from "@/features/accounts";
 import { renameKeyRow } from "@/lib/db";
 import { categoryKeywordModel, categoryModel } from "./category.model";
 import { listCategories } from "./category.queries";
-import { fixedCategories, isFixed, normalizeKeyword } from "./category.rules";
+import { fixedCategories, isFixed, normalizeKeyword, parentProblem } from "./category.rules";
 import { categoryInputSchema, type CategoryInput } from "./category.schema";
 
 // Categories are household data: any member may add or change them (Settings → Categories, Q96).
 // Fixed categories keep their name and stay active (category.rules.ts). No category changes its type.
+// A category may sit under a parent of its type: two levels only (docs/19-CATEGORIES.md §1).
 
 /** Adds a category, or changes the one with `appId`, and replaces its keywords. */
 export async function saveCategory(appId: string | null, input: CategoryInput): Promise<ActionResult<{ appId: string }>> {
@@ -33,7 +34,12 @@ export async function saveCategory(appId: string | null, input: CategoryInput): 
       return fail("VALIDATION", "Fixed name", { fields: { type: ["fixed"] } });
     if (all.some((c) => c.appId !== appId && c.name.toLowerCase() === data.name.toLowerCase()))
       return fail("VALIDATION", "Name taken", { fields: { name: ["taken"] } });
-    const clash = all.find((c) => c.appId !== appId && c.keywords.some((k) => keywords.includes(k)));
+    const parentIssue = parentProblem({ appId, name: data.name, type: data.type }, data.parentAppId, all);
+    // an archived parent that already holds it may stay
+    if (parentIssue && !(parentIssue === "missing" && current?.parentAppId === data.parentAppId && all.some((c) => c.appId === data.parentAppId)))
+      return fail("VALIDATION", "Parent refused", { fields: { parentAppId: [parentIssue] } });
+    // one keyword, one category per type: an expense and an income may share a word (the form suggests within a type)
+    const clash = all.find((c) => c.appId !== appId && c.type === data.type && c.keywords.some((k) => keywords.includes(k)));
     if (clash)
       return fail("VALIDATION", "Keyword taken", {
         fields: { keywords: ["taken"] },
@@ -42,7 +48,15 @@ export async function saveCategory(appId: string | null, input: CategoryInput): 
       });
 
     const model = await categoryModel();
-    const row = { name: data.name, type: data.type, in_reports: data.inReports, in_wealth: data.inWealth };
+    const parentName = data.parentAppId ? (all.find((c) => c.appId === data.parentAppId)?.name ?? null) : null;
+    const row = {
+      name: data.name,
+      type: data.type,
+      in_reports: data.inReports,
+      in_wealth: data.inWealth,
+      parent: parentName,
+      remarks: data.remarks || null,
+    };
     const id = current ? current.appId : (await model.create({ ...row, active: true })).id;
     if (current) {
       await model.updateById(id, row);
@@ -75,6 +89,9 @@ export async function setCategoryActive(appId: string, active: boolean): Promise
     const current = (await listCategories()).find((c) => c.appId === appId);
     if (!current) return fail("NOT_FOUND", "Category gone");
     if (!active && isFixed(current.name)) return fail("VALIDATION", "Fixed category", { fields: { active: ["fixed"] } });
+    // a group is archived after its children, so no active category sits under an archived one
+    if (!active && (await listCategories()).some((c) => c.parentAppId === appId && c.active))
+      return fail("VALIDATION", "Children active", { fields: { active: ["children"] } });
     await (await categoryModel()).updateById(appId, { active });
     sheetsChanged();
     return ok(null);

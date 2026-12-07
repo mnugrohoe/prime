@@ -31,6 +31,8 @@ async function readCategories(): Promise<Category[]> {
     inReports: c.in_reports,
     inWealth: c.in_wealth,
     active: c.active,
+    parentAppId: c.parent_app_id ?? null,
+    remarks: c.remarks ?? "",
     keywords: (byCategory.get(c.id) ?? []).sort(),
   }));
   });

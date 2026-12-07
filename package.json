@@ -17,6 +17,7 @@
     "sheets:setup": "node --conditions=react-server --env-file=.env.local --import ./scripts/lib/register-app.mjs scripts/sheets.mts setup",
     "sheets:names": "node --conditions=react-server --env-file=.env.local --import ./scripts/lib/register-app.mjs scripts/sheets-names.mts",
     "sheets:reports": "node --conditions=react-server --env-file=.env.local --import ./scripts/lib/register-app.mjs scripts/sheets-reports.mts",
+    "categories:restructure": "node --conditions=react-server --env-file=.env.local --import ./scripts/lib/register-app.mjs scripts/categories-restructure.mts",
     "perf": "node scripts/perf.mjs",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -56,7 +56,7 @@ This is where the references in the other docs point. `(Q30)`, `(Q P5 c)` or `(Q
 | C8 | Currency value over time | History at the transaction's rate, current value at today's rate | ↪ Q2, Q30 (current rate everywhere) |
 | C9 | What `Debt ID` is | Link to the `Debt` table for payments and remaining balance | ✅ |
 | C10 | What `Analytics Account` is | A cross-category tag (project or event) to track total spent | ✅ |
-| C11 | Categories | Flat. "Most used" suggestions, keyword dictionary first, AI as fallback | ✅ |
+| C11 | Categories | ~~Flat~~ Groups one level deep (owner, 2026-12-07, [19](19-CATEGORIES.md)). "Most used" suggestions, keyword dictionary first, AI as fallback | ✅ |
 | C12 | Person | `Suami`, `Istri`, `Bersama`, `Kids`, used in reports | ✅ (fixed enum, Q76) |
 | C13 | Fast entry | Calculator on the amount is required. Chatbot later, dictionary first | ✅ |
 

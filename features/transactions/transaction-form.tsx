@@ -16,7 +16,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { parseDay, toIsoDay } from "@/lib/dates";
 import { isTransfer, persons, type Currency, type Person, type TransactionType } from "@/lib/domain";
 import { formatMoney } from "@/lib/money";
-import { entryModes, modeOf, mostUsed, suggestCategory, type Category, type EntryMode } from "@/features/categories/client";
+import { entryModes, isGroup, modeOf, mostUsed, suggestCategory, treeOrder, type Category, type EntryMode } from "@/features/categories/client";
 import {
   createSplit,
   createTransaction,
@@ -240,16 +240,19 @@ function TransactionForm({
   // a transfer leg keeps its type; a plain row picks from its mode's types
   const modeTypes: readonly TransactionType[] =
     editingType && isTransfer(editingType) ? [editingType] : entryModes[mode];
-  const categoryChoices = lookups.categories.filter(
-    (c) => modeTypes.includes(c.type) && (c.active || c.appId === source?.categoryAppId || groupCategories.has(c.appId)),
+  // a row keeps the category it has; a new pick is an active one that is not a group (its children are offered)
+  const kept = (c: Category) => c.appId === source?.categoryAppId || groupCategories.has(c.appId);
+  const categoryChoices = treeOrder(
+    lookups.categories.filter((c) => modeTypes.includes(c.type) && (kept(c) || (c.active && !isGroup(c, lookups.categories)))),
   );
+  const parentName = (c: Category) => (c.parentAppId ? categoryById.get(c.parentAppId)?.name : undefined);
   const suggestion = suggestCategory(description, lookups.categories, modeTypes);
   const often = mostUsed(lookups.categories, lookups.useCount, modeTypes);
   const currency: Currency = (accountAppId && accountById.get(accountAppId)?.currency) || "IDR";
   const currencyOf = (id: string | null) => (id ? accountById.get(id)?.currency : undefined);
   /** Categories a transfer fee may take: active expenses, and the ones its fees already have. */
-  const feeCategories = lookups.categories.filter(
-    (c) => c.type === "EXPENSE" && (c.active || groupCategories.has(c.appId)),
+  const feeCategories = treeOrder(
+    lookups.categories.filter((c) => c.type === "EXPENSE" && (groupCategories.has(c.appId) || (c.active && !isGroup(c, lookups.categories)))),
   );
 
   function pickCategory(id: string | null) {
@@ -504,7 +507,8 @@ function TransactionForm({
       choices={categoryChoices.map((c) => ({
         value: c.appId,
         label: c.name,
-        detail: modeTypes.length > 1 ? types[c.type] : undefined,
+        // the group it sits under, so "Fuel" reads as Transportation's
+        detail: modeTypes.length > 1 ? types[c.type] : parentName(c),
       }))}
       {...describedBy(id, error)}
     />

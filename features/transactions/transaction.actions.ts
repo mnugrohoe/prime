@@ -85,6 +85,9 @@ async function linksProblem(
     const category = categories.find((c) => c.appId === row.category_app_id);
     if (!category || (!category.active && !before.category_app_id.has(category.appId)))
       return linkFailed("categoryAppId", "missing");
+    // a group holds its children: an entry picks one of them (docs/19-CATEGORIES.md)
+    if (!before.category_app_id.has(category.appId) && categories.some((c) => c.parentAppId === category.appId))
+      return linkFailed("categoryAppId", "group");
     if (kind === "single" && isTransfer(category.type)) return linkFailed("categoryAppId", "transfer");
     if (typeof kind === "object" && "transfer" in kind && transferRoleOf(category.type) !== kind.transfer[index])
       return linkFailed("categoryAppId", kind.transfer[index] === "fee" ? "transfer" : "notTransfer");

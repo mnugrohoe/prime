@@ -179,7 +179,9 @@
       "of": "dari {budget}",
       "other": "Lainnya",
       "empty": "Belum ada pengeluaran bulan ini.",
-      "meter": "{spent} dari anggaran {budget}"
+      "meter": "{spent} dari anggaran {budget}",
+      "partsOf": "Rincian {name}",
+      "direct": "Tanpa subkategori"
     },
     "attention": {
       "title": "Perlu perhatian",
@@ -557,11 +559,27 @@
     "no": "Tidak",
     "menu": "Aksi untuk {name}",
     "actions": "Aksi",
-    "inUseShort": "Dipakai {count} entri. Nonaktifkan saja.",
+    "inUseShort": "Dipakai {count} entri.",
+    "parent": "Grup",
+    "parentHint": "Letakkan di bawah grup dengan jenis yang sama, misalnya Fuel di bawah Transportation. Laporan menjumlahkan kategori dalam satu grup.",
+    "noParent": "Tidak ada (tingkat atas)",
+    "remarks": "Kegunaan",
+    "remarksHint": "Satu kalimat tentang apa yang masuk ke sini dan apa yang tidak. Chatbot juga membacanya.",
+    "group": "Grup",
+    "inGroup": "di {name}",
     "errors": {
       "taken": "Nama ini sudah dipakai kategori lain.",
       "fixed": "Kategori ini tetap.",
-      "keywordTaken": "“{keyword}” sudah mengarah ke {category}."
+      "keywordTaken": "“{keyword}” sudah mengarah ke {category}.",
+      "parent": {
+        "missing": "Pilih grup yang aktif.",
+        "self": "Kategori tidak bisa menjadi grupnya sendiri.",
+        "type": "Pilih grup dengan jenis yang sama.",
+        "nested": "Kategori itu sudah berada di dalam grup. Grup hanya satu tingkat.",
+        "hasChildren": "Kategori ini sendiri adalah grup, jadi tidak bisa masuk ke grup lain.",
+        "fixed": "Kategori tetap tidak bisa menjadi grup."
+      },
+      "children": "Arsipkan dulu kategori di dalam grup ini."
     }
   },
   "analyticsAccounts": {
@@ -871,7 +889,8 @@
       "pickAccount": "Pilih rekening.",
       "pickCategory": "Pilih kategori.",
       "inFrom": "Rekening ini sudah ada di Dari. Uang tidak bisa masuk ke tempat asalnya.",
-      "twice": "Rekening ini sudah ada di sisi ini. Gabungkan jumlahnya dalam satu baris."
+      "twice": "Rekening ini sudah ada di sisi ini. Gabungkan jumlahnya dalam satu baris.",
+      "group": "Ini grup: pilih salah satu kategorinya."
     },
     "saved": "Transaksi tersimpan",
     "deleted": "Transaksi terhapus",

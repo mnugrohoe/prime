@@ -234,12 +234,14 @@ const categories = listResource({
   input: categoryInputSchema,
   notes: [
     "A category is never deleted, only archived: PATCH `active: false` (owner, 2026-12-07). Old entries, bills and budgets keep it.",
-    "The categories the app relies on (transfers, opening balance, adjustments, loans, office) keep their name and type and cannot be archived.",
+    "The categories the app relies on (transfers, opening balance, adjustments, loans, office, fuel) keep their name and type and cannot be archived.",
+    "`parentAppId` puts a category under a group of its type (two levels only). A group is not picked for entries: its children are. Archive a group after its children.",
+    "`remarks` says what the category is for: read it to pick the right one.",
   ],
   all: listCategories,
   filter: byActive,
   filters: [activeFilter],
-  toInput: (c) => ({ name: c.name, type: c.type, inReports: c.inReports, inWealth: c.inWealth, keywords: c.keywords }),
+  toInput: (c) => ({ name: c.name, type: c.type, inReports: c.inReports, inWealth: c.inWealth, parentAppId: c.parentAppId, remarks: c.remarks, keywords: c.keywords }),
   save: saveCategory,
   setActive: setCategoryActive,
 });

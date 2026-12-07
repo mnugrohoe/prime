@@ -103,15 +103,18 @@ Sample: `A01 | Mandiri | IDR | BANK | 4500000 | 4500000 | | | | | | landmark | |
 | Column | Type | Required | Formula | Rule |
 |---|---|---|---|---|
 | app_id | text | yes | | UUID v7 |
-| name | text | yes | | unique, flat (no parent) |
+| name | text | yes | | unique |
 | type | text | yes | | the six types of Q46 |
 | in_reports | boolean | yes | | FALSE for opening balance, transfers and office categories. TRUE for adjustments (Q48) and loan categories (Q61) |
 | in_wealth | boolean | yes | | FALSE only for office categories. TRUE for Opening Balance (initial baseline), transfers, adjustments and loans (Q65) |
-| active | boolean | yes | | default TRUE. FALSE is archived: a category is never deleted, so old rows keep it (owner, 2026-12-07) |
+| parent | text | | | the group's name, a dropdown of category names (Q101). Same type, top level, not fixed; one level deep (owner, 2026-12-07) |
+| remarks | text | | | what it is for, at most 300 characters |
+| active | boolean | yes | | default TRUE. FALSE is archived: a category is never deleted, so old rows keep it (owner, 2026-12-07). A group is archived after its children |
+| parent_app_id | text | | F | `parent`'s id, looked up by name |
 
-The target set of categories, what each is for and its keywords: [19 CATEGORIES](19-CATEGORIES.md). A `remarks` column (what the category is for) is planned there (§5).
+Migration 0017 adds `parent`, `remarks` and `parent_app_id` to `data_category`; `pnpm sheets:setup --yes` adds them to the Table. Renaming a group rewrites its children's `parent` (`nameLinks`). The target set, what each is for and its keywords: [19 CATEGORIES](19-CATEGORIES.md), from `features/categories/category.plan.ts`.
 
-Fixed categories 🟡: `Opening Balance` (INCOME, in_reports FALSE), `Transfer Out`, `Transfer In` (in_reports FALSE), `Adjustment In` (INCOME) and `Adjustment Out` (EXPENSE) (in_reports TRUE), `Loan Income` (INCOME) and `Loan Expense` (EXPENSE) (in_reports TRUE), `Office Income` (OFFICE_INCOME) and `Office Expense` (OFFICE_EXPENSE) (both flags FALSE), `Transportation/Travel` (EXPENSE, used by the fuel log). Planned ([19 CATEGORIES](19-CATEGORIES.md) §3): the fuel log writes to a fixed `Fuel` instead, and Transportation/Travel becomes the ordinary `Transport`.
+Fixed categories 🟡: `Opening Balance` (INCOME, in_reports FALSE), `Transfer Out`, `Transfer In` (in_reports FALSE), `Adjustment In` (INCOME) and `Adjustment Out` (EXPENSE) (in_reports TRUE), `Loan Income` (INCOME) and `Loan Expense` (EXPENSE) (in_reports TRUE), `Office Income` (OFFICE_INCOME) and `Office Expense` (OFFICE_EXPENSE) (both flags FALSE), `Fuel` (EXPENSE, the fuel log writes here; it replaced Transportation/Travel on 2026-12-07, which became the ordinary Ride-hailing & Transit). A fixed category is never a group.
 Sample: `C03 | Groceries | EXPENSE | TRUE | TRUE`
 
 **category_keyword** (R1) 🟡

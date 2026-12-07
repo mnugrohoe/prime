@@ -1,255 +1,204 @@
-# 19. CATEGORIES: the target set, what each is for, keywords, and how to move the rows
+# 19. CATEGORIES: groups, what each category is for, keywords, and the restructure
 
-**Status:** PROPOSAL (owner request 2026-12-07). Nothing is changed yet. The restructure runs later, while there are still few transactions (§6).
+**Status:** Built 2026-12-07 (owner request), v0.1.6. Applied on the development copy on 2026-12-07; production runs after the next `master` push (§6).
+**Source of truth:** [`features/categories/category.plan.ts`](../features/categories/category.plan.ts). The tables below are generated from it; the keyword lists (about 750 words) live only there.
 **Based on:** every production transaction (3,087 rows, Jun 2025 to Dec 2026, read only on 2026-12-07), the development copy, and the plans in [1 PRD](01-PRD.md), [4 DATABASE](04-DATABASE.md) and [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md).
-**Related:** [18 REST API](18-REST-API.md) (the restructure can run through it) · the chatbot (PRD "Later": keyword dictionary first, AI only as a fallback)
+**Related:** [18 REST API](18-REST-API.md) · the chatbot (PRD "Later": keyword dictionary first, AI only as a fallback)
 
 ---
 
-## 1. Rules for the set
-1. **One purpose per category.** The note in §2 says what goes in and, where people get it wrong, what does not.
-2. **Categories stay flat** (PRD, Q C11). The *Group* column below is only for reading this table. A `group` field could be added later if reports need it.
-3. **Events are analytics accounts, not categories.** Examples: a renovation, the birth, an aqiqah, a trip. The rows keep their normal category and get the event's analytics account. Prime already has 7 analytics accounts, with 79 rows tagged.
-4. **Planned for what is coming:**
-   - a child: Baby & Kids, Education, Household Staff;
+## 1. Rules
+1. **Groups, one level deep** (owner, 2026-12-07; replaces "categories are flat", Q C11). A category can sit under a parent of the same type. Reports and the Home card show each group's total with its categories under it.
+   - A parent is top level. A category that has children cannot go under another one.
+   - A **group** is a category with children. New entries never pick a group, only one of its children. Old rows on it keep it, and they show as "Not in a subcategory".
+   - A fixed category is never a group.
+   - Filtering transactions by a group finds the rows of its children too.
+   - A budget can be set on a child or on the group. The group's budget on Home is its own budget plus its children's.
+2. **One purpose per category.** Its note (`remarks`) says what goes in and, where people get it wrong, what does not.
+3. **Archive, never delete** (owner, 2026-12-07). A category is either active or archived (inactive). An archived category keeps its rows, bills and budgets, but new entries can't pick it. A group is archived only after its children. Neither Settings nor the API can delete a category. When the restructure empties a category, it archives it.
+4. **Events are analytics accounts, not categories.** Examples: a renovation, the birth, an aqiqah, a trip. The rows keep their normal category and get the event's analytics account.
+5. **Ready for what is coming:**
+   - the child: Baby & Kids, Education, Household Staff (maid, nanny);
    - the R3 fuel and maintenance logs: Fuel, Vehicle Service & Parts, Home Maintenance & Repairs;
-   - the R3 vehicle presets (PKB tax, STNK, insurance): Vehicle Tax & Insurance;
+   - the R3 vehicle presets: Vehicle Tax & Insurance;
    - R4 budgets: each category is something a budget can be set on.
-5. **Names in English**, short and unique (the app's data is English; the screens translate, the names do not).
-6. **Every category gets a note** (a new `remarks` field, §5) and **keywords** (§4) for the entry form and the chatbot.
-7. **Archive, never delete** (owner, 2026-12-07). A category is active or archived (inactive). Archived ones keep their rows, bills and budgets and are not offered for new entries. There is no Delete in Settings or the API. A category the restructure empties is archived, not removed.
+6. **Names in English**, short and unique. The app's data is English: the screens translate, the names do not.
+7. **Keywords** suggest the category from a description, in the entry form now and in the chatbot later:
+   - each category has up to 100;
+   - one keyword belongs to one category per type, so an expense and an income may share a word.
 
 ---
 
-## 2. The target categories
-
+## 2. The target set
 ### Expenses
-| Group | Category | What it is for (becomes the note) | Not this | Comes from today |
-|---|---|---|---|---|
-| Food | **Groceries & Household** | Food to cook at home and daily household supplies: vegetables, fruit, rice, eggs, drinking water, soap, detergent, tissue. Supermarket and minimarket runs | Ready-to-eat food (Dining Out), baby supplies (Baby & Kids) | Groceries & Household Supplies; grocery rows of Food & Beverage (235 rows, 17.9M) |
-| Food | **Dining Out** | Meals, snacks and drinks bought ready to eat: restaurants, warung, coffee, food delivery, jajan | Groceries | Food & Beverage (the rest) |
-| Home | **Mortgage & Rent** | The monthly home payment: KPR installments, rent, kos, contract | Renovation, utilities | BTN/KPR and kos rows of House & Renovation (21 rows, 24.2M) |
-| Home | **Utilities** | Electricity (PLN token or bill), water (PDAM), cooking gas, estate fees (IPL, security, garbage) | Internet and phone | Electricity; gas and water rows |
-| Home | **Internet & Phone** | Home internet, phone credit and data packages | Streaming apps (Subscriptions) | Mobile & Internet |
-| Home | **Household Staff** | Pay for people who work for the household: maid (ART), nanny or babysitter, their THR, a driver, gardener, laundry and ironing service, cleaning service | Daycare (Education) | new |
-| Home | **Home Maintenance & Repairs** | Keeping the house and its appliances working: plumber, AC service, leaks, small repairs and their parts. The R3 maintenance log writes appliance services here | Big projects (Renovation), new appliances | parts of House & Renovation and Home Equipment |
-| Home | **Renovation** | Building work and its materials: contractor terms, cement, tiles, paint for a renovation. Tag the project's analytics account | Repairs, furniture | House & Renovation (the rest) |
-| Home | **Furniture & Appliances** | Things bought for the house: fridge, washing machine, stove, AC unit, fan, bed, table, kitchenware, home gadgets | Repairs, renovation materials | Home Equipment, Kitchen Equipment |
-| Transport | **Fuel** ⚙ | Petrol and diesel for the household's vehicles. The R3 fuel log writes here | Ride-hailing, parking | fuel rows of Transportation/Travel (74 rows, 4.1M) |
-| Transport | **Transport** | Getting around without your own fuel: Grab, Gojek, taxi, train, KRL/MRT, bus, parking, tolls | Fuel, trips away (Travel & Holidays) | Transportation/Travel (the rest) |
-| Transport | **Vehicle Service & Parts** | Keeping vehicles running: service, oil, tyres, battery, spare parts, washing. The R3 maintenance log writes vehicle services here | Vehicle tax, installments | service rows of Transportation/Travel and of Service & Admin Fee |
-| Transport | **Vehicle Tax & Insurance** | PKB tax, STNK and plate renewal, driving licence (SIM), vehicle insurance, traffic fines. Matches the R3 vehicle presets | Vehicle installments (Installments) | tax rows of Transportation/Travel |
-| Family | **Baby & Kids** | Day-to-day needs of the children: diapers, formula, baby food (MPASI), clothes, toys, stroller, breast-pump supplies | School (Education), doctor (Health & Medical) | newborn rows of Fashion & Beauty and Home Equipment |
-| Family | **Education** | Learning for anyone in the family: daycare, PAUD, TK, school fees (SPP, registration, re-registration), uniforms, school books and supplies, courses, tutoring, Quran lessons | Toys (Baby & Kids) | Book & Stationary |
-| Family | **Family Support – Husband's Side** | Money given to the husband's parents and relatives | Gifts for an occasion (Gifts & Social), installments paid for them (Installments) | Husband's Family Support |
-| Family | **Family Support – Wife's Side** | The same for the wife's side | as above | Wife's Family Support |
-| Health | **Health & Medical** | Doctor, hospital, clinic, pharmacy, medicine, vitamins, lab tests, pregnancy check-ups, childbirth, immunisation. Tag the birth's analytics account | Insurance premiums | Health & Medicine |
-| Health | **Insurance** | Health and life insurance premiums: BPJS Kesehatan, private health or life cover | Vehicle insurance | new |
-| Personal | **Clothing & Accessories** | Clothes, shoes, bags, hijab, glasses, jewellery, watches | Baby clothes (Baby & Kids) | Fashion & Beauty |
-| Personal | **Personal Care & Beauty** | Skincare, make-up, perfume, salon, barber, massage | Everyday soap and shampoo (Groceries & Household) | Fashion & Beauty |
-| Personal | **Entertainment & Hobbies** | Concerts, cinema, games, hobby gear, fandom and merch, sport and gym | Streaming (Subscriptions) | Entertaiment |
-| Personal | **Subscriptions** | Apps and services paid every month or year: Netflix, YouTube Premium, Spotify, iCloud, Google One | Internet, phone credit | streaming rows of Entertaiment (29 rows, 2.8M) |
-| Personal | **Travel & Holidays** | Trips away from home: flights, trains and buses out of town, hotels, tours. Tag the trip's analytics account | Daily transport | ticket rows of Transportation/Travel |
-| Giving | **Gifts & Social** | Gifts and social occasions for others: wedding and birth gifts, kondangan, tilik bayi, oleh-oleh, Lebaran money for others, treating others, the 7-month ceremony | Zakat and donations | Gift Given |
-| Giving | **Charity & Religious** | Zakat, fidyah, infaq, sedekah, qurban, aqiqah, wakaf, honorarium for an ustadz, donations | Gifts | zakat rows of Gift Given (11 rows, 1.1M) |
-| Finance | **Bank & Admin Fees** | Bank monthly fees, transfer fees, notification charges, card annual fees, late fees | Taxes | Service & Admin Fee (without vehicle service and PBB) |
-| Finance | **Taxes & Documents** | Income tax, PBB, BPHTB, notary, ID cards, family card, birth certificate, passport, visa, stamps | Vehicle tax | Tax & Document; PBB and dukcapil rows |
-| Finance | **Installments** | Paying for something bought on credit when the purchase itself was not entered: motorbike leasing (Adira, FIF), bank instalment loans, paylater | The house (Mortgage & Rent), personal loans tracked in Debts (Loan Expense) | installment rows of both Family Support categories (13 rows, 10.9M) |
-| Finance | **Investment Loss** | A realised loss on an investment | | Investasi - Loss |
-| Business | **Side Business Expense** | Costs of a side business: stock, ads, packing, platform fees | Household spending | Shop Expense (renamed) |
-| Other | **Other Expense** | Only what fits nowhere else. Keep it under 2% of spending; if a kind repeats, give it a category | | new |
+| Group | Category | What it is for (its note) | Takes over |
+|---|---|---|---|
+| **Food & Dining** | | Everything eaten or drunk: food cooked at home and food bought ready. | |
+| | Groceries | Food to cook at home and daily household supplies: rice, vegetables, eggs, drinking water, soap, detergent, tissue. Supermarket, minimarket and market runs. Not ready-to-eat food (Dining Out) or baby supplies (Baby & Kids). | Groceries & Household Supplies |
+| | Dining Out | Meals, snacks and drinks bought ready to eat: restaurants, warung, coffee, food delivery, jajan. Not groceries to cook at home. | Food & Beverage |
+| **Home** | | The house: paying for it, running it, keeping it in shape, the people who help in it, and what is in it. | |
+| | Mortgage & Rent | The monthly payment for the home: KPR installments, rent, a boarding room. Not renovation or utilities. | new |
+| | Utilities | Electricity (PLN token or bill), water (PDAM), cooking gas, and estate fees (IPL, security, garbage). Not internet or phone. | Electricity |
+| | Internet & Phone | Home internet, phone credit and data packages. Streaming apps go to Subscriptions. | Mobile & Internet |
+| | Household Staff | Pay for people who work for the household: the maid (ART) and her THR, a nanny or babysitter, a driver, a gardener, laundry and ironing, cleaning service. Daycare goes to Education. | new |
+| | Home Maintenance & Repairs | Keeping the house and its appliances working: a plumber, AC service, leaks, small repairs and their parts. The maintenance log writes appliance services here. Big building work goes to Renovation. | new |
+| | Renovation | Building work and its materials: contractor terms, cement, tiles, paint for a renovation. Tag the project's analytics account. Small repairs go to Home Maintenance & Repairs. | House & Renovation |
+| | Furniture & Appliances | Things bought for the house: fridge, washing machine, stove, AC unit, fan, bed, table, kitchenware, lamps, home gadgets. Repairs go to Home Maintenance & Repairs. | Home Equipment, Kitchen Equipment |
+| **Transportation** | | Getting around: the household's own vehicles and paid rides. | |
+| | Fuel ⚙ | Petrol and diesel for the household's vehicles. The fuel log writes here. Ride-hailing and parking go elsewhere in Transportation. | new |
+| | Parking & Tolls | Parking, toll roads and e-toll top-ups for the household's vehicles. | new |
+| | Ride-hailing & Transit | Getting around without your own vehicle: Grab, Gojek, taxi, train, KRL and MRT, bus, angkot, sending parcels by courier. Trips out of town go to Travel & Holidays. | Transportation/Travel |
+| | Vehicle Service & Parts | Keeping vehicles running: service, oil, tyres, battery, spare parts, washing. The maintenance log writes vehicle services here. Tax and insurance have their own category. | new |
+| | Vehicle Tax & Insurance | PKB tax, STNK and plate renewal, the driving licence (SIM), vehicle insurance, traffic fines. Vehicle installments go to Installments. | new |
+| **Family & Kids** | | The children's needs and schooling, and money for the wider family. | |
+| | Baby & Kids | Day-to-day needs of the children: diapers, formula, baby food, clothes, toys, stroller, breast-pump supplies. School goes to Education, the doctor to Medical & Pharmacy. | new |
+| | Education | Learning for anyone in the family: daycare, PAUD, kindergarten, school fees (SPP, registration), uniforms, books and stationery, courses, tutoring, Quran lessons. | Book & Stationary |
+| | Husband's Family Support | Money given to the husband's parents and relatives. Gifts for an occasion go to Gifts & Social, installments paid for them to Installments. | itself |
+| | Wife's Family Support | Money given to the wife's parents and relatives. Gifts for an occasion go to Gifts & Social, installments paid for them to Installments. | itself |
+| **Health** | | Staying well: medical care and health or life cover. | |
+| | Medical & Pharmacy | Doctor, hospital, clinic, pharmacy, medicine, vitamins, lab tests, pregnancy check-ups, childbirth, immunisation. Tag the birth's analytics account. Premiums go to Health & Life Insurance. | Health & Medicine |
+| | Health & Life Insurance | Health and life insurance premiums: BPJS Kesehatan, private health or life cover. Vehicle insurance goes to Vehicle Tax & Insurance. | new |
+| **Lifestyle** | | Personal spending: what you wear, how you look, what you enjoy, apps you subscribe to, and trips. | |
+| | Clothing & Accessories | Clothes, shoes, bags, hijab, glasses, jewellery, watches. Baby clothes go to Baby & Kids, skincare to Personal Care & Beauty. | Fashion & Beauty |
+| | Personal Care & Beauty | Skincare, make-up, perfume, salon, barber, massage. Everyday soap and shampoo go to Groceries. | new |
+| | Entertainment & Hobbies | Going out and hobbies: cinema, concerts, games, hobby gear, fandom and merch, sport and gym. Monthly apps go to Subscriptions. | Entertaiment |
+| | Subscriptions | Apps and services paid every month or year: Netflix, YouTube Premium, Spotify, iCloud, Google One. Internet and phone credit go to Internet & Phone. | new |
+| | Travel & Holidays | Trips away from home: flights, trains and buses out of town, hotels, tours, going home for Lebaran. Tag the trip's analytics account. Daily rides go to Ride-hailing & Transit. | new |
+| **Giving** | | Money given to people outside the family support: gifts, social occasions, charity and religious giving. | |
+| | Gifts & Social | Gifts and social occasions for others: wedding and birth gifts, kondangan, visiting a new baby, oleh-oleh, Lebaran money for others, treating others. Zakat and donations go to Charity & Religious. | Gift Given |
+| | Charity & Religious | Zakat, fidyah, infaq, sedekah, qurban, aqiqah, wakaf, an honorarium for an ustadz, donations. | new |
+| **Finance** | | The cost of money: bank fees, taxes and documents, installments and investment losses. | |
+| | Bank & Admin Fees | Bank monthly fees, transfer fees, notification charges, card annual fees, late fees and card interest. Taxes go to Taxes & Documents. | Service & Admin Fee |
+| | Taxes & Documents | Income tax, property tax (PBB, BPHTB), notary, ID card, family card, birth certificate, passport, visa, police record. Vehicle tax goes to Vehicle Tax & Insurance. | Tax & Document |
+| | Installments | Paying off something bought on credit when the purchase itself was not entered: motorbike leasing, bank installment loans, paylater. The house goes to Mortgage & Rent, personal loans tracked in Debts to Loan Expense. | new |
+| | Investment Loss | A realised loss on an investment. | Investasi - Loss |
+| (none) | Side Business Expense | Costs of a side business: stock, ads, packing, platform fees. Household spending stays in its own category. | Shop Expense |
+| (none) | Other Expense | Only what fits nowhere else. Keep it small: when a kind of spending repeats, give it a category. | new |
 
-⚙ fixed: the app finds it by name (see §3).
-
-### Income
-| Category | What it is for (becomes the note) | Comes from today |
+### Income (no groups)
+| Category | What it is for (its note) | Takes over |
 |---|---|---|
-| **Salary** | Regular pay from an employer | Salary |
-| **Bonus & Allowances** | THR, bonuses, incentives, allowances (birth, meals, overtime), back pay | bonus/THR rows of Other Income (4 rows, 14M); "tunjangan lahir" of Gift Received |
-| **Side Income & Fees** | Pay for work outside the job: freelance, fees, commissions, honoraria | fee rows of Other Income |
-| **Side Business Income** | Sales of the side business | Shop Income (renamed) |
-| **Investment Income** | Interest, dividends, coupons and realised gains | Investasi - Gain; interest rows of Other Income |
-| **Gifts Received** | Money given to the household: wedding and birth gifts, angpao | Gift Received |
-| **Reimbursements** | Money paid back for something you paid first: office claims, trip advances and settlements, refunds from friends or shops. Not new income | reimbursement rows of Other Income |
-| **Other Income** | Only what fits nowhere else: selling used things, dowry money moved in | Other Income (the rest) |
+| Salary | Regular pay from an employer. | itself |
+| Bonus & Allowances | THR, bonuses, incentives, allowances (birth, meals, overtime), back pay. | new |
+| Side Income & Fees | Pay for work outside the job: freelance, fees, commissions, honoraria. | new |
+| Side Business Income | Sales of the side business. | Shop Income |
+| Investment Income | Interest, dividends, coupons and realised gains. | Investasi - Gain |
+| Gifts Received | Money given to the household: wedding and birth gifts, angpao. | Gift Received |
+| Reimbursements | Money paid back for something paid first: office claims, trip advances and settlements, refunds from friends or shops. Not new income. | new |
+| Other Income | Only what fits nowhere else: selling used things, dowry money moved in. | itself |
 
-### Fixed: the app relies on them by name (unchanged)
-| Category | What it is for |
+### Fixed: the app finds them by name (⚙)
+| Category | Its note |
 |---|---|
-| Opening Balance / Opening Balance Out | The money already in an account when it is added. Made by the account form. Not in reports |
-| Adjustment In / Adjustment Out | The difference found by Reconcile. Made by Reconcile only. **4 production rows named "opening balance" (26.5M) sit in Adjustment In and move to Opening Balance** |
-| Loan Income / Loan Expense | Repayments of a personal loan tracked in Debts (Hutang / Piutang): what is paid back or lent out (Q66) |
-| Transfer In / Transfer Out | Moving money between your own accounts. Made by the transfer form |
-| Office Income / Office Expense | Office or held funds: in account balances, not in wealth or reports (Q59) |
-| Cancelled Income Transaction / Cancelled Expense Transaction | Legacy, 2 rows. Archive |
+| Opening Balance | The money already in an account when it is added. Made by the account form. Not in reports. |
+| Opening Balance Out | A negative starting balance, such as a credit card that already owes. Made by the account form. Not in reports. |
+| Adjustment In | A difference found by Reconcile that adds money. Made by Reconcile only. |
+| Adjustment Out | A difference found by Reconcile that takes money away. Made by Reconcile only. |
+| Loan Income | A personal loan tracked in Debts: money paid back to you, or money you borrow. |
+| Loan Expense | A personal loan tracked in Debts: money you lend, or your repayment. |
+| Transfer In | Money arriving from another of your own accounts. Made by the transfer form. |
+| Transfer Out | Money leaving for another of your own accounts. Made by the transfer form. |
+| Office Income | Office or held money coming in: in account balances, not in wealth or reports. |
+| Office Expense | Office or held money going out: in account balances, not in wealth or reports. |
+| Fuel | See Transportation above |
+
+Archived: Cancelled Income Transaction, Cancelled Expense Transaction.
+
+### Move rules
+| Rows of | May move to | Whole words that also count |
+|---|---|---|
+| Dining Out | Groceries, Baby & Kids |  |
+| Groceries | Baby & Kids, Utilities, Home Maintenance & Repairs | Utilities: gas |
+| Renovation | Mortgage & Rent, Home Maintenance & Repairs, Furniture & Appliances, Utilities | Mortgage & Rent: kos |
+| Utilities | Internet & Phone |  |
+| Internet & Phone | Subscriptions |  |
+| Ride-hailing & Transit | Fuel, Parking & Tolls, Vehicle Service & Parts, Vehicle Tax & Insurance, Travel & Holidays | Parking & Tolls: tol, toll; Vehicle Service & Parts: oli, ban, aki, servis, service; Travel & Holidays: kai, kereta, tiket |
+| Husband's Family Support | Installments |  |
+| Wife's Family Support | Installments |  |
+| Gifts & Social | Charity & Religious |  |
+| Entertainment & Hobbies | Subscriptions, Travel & Holidays |  |
+| Clothing & Accessories | Personal Care & Beauty, Baby & Kids |  |
+| Medical & Pharmacy | Health & Life Insurance, Baby & Kids |  |
+| Bank & Admin Fees | Vehicle Service & Parts, Vehicle Tax & Insurance, Taxes & Documents, Installments | Vehicle Service & Parts: servis, service, oli |
+| Furniture & Appliances | Taxes & Documents, Baby & Kids, Home Maintenance & Repairs, Renovation, Utilities | Utilities: keamanan |
+| Other Income | Bonus & Allowances, Reimbursements, Investment Income, Side Income & Fees, Salary |  |
+| Gifts Received | Bonus & Allowances | Bonus & Allowances: tunjangan lahir |
+| Adjustment In | Opening Balance | Opening Balance: opening balance, saldo awal |
 
 ---
 
-## 3. Two decisions for the code
-1. **Fuel becomes the fixed category, not Transportation/Travel.**
-   - Today `fixedCategories` (`features/categories/category.rules.ts`) protects `Transportation/Travel`, because the R3 fuel log writes there (Q55).
-   - With fuel in its own category, the fuel log should write to **Fuel**, and Transportation/Travel can be renamed **Transport**.
-   - R3 is not built, so this is a one-line change, made in the same step as the rename (the rename action refuses fixed names).
-2. **The R3 maintenance log writes to two categories:** vehicles to **Vehicle Service & Parts**, appliances to **Home Maintenance & Repairs**. Record this in R3.
+## 3. Decisions in the code
+1. **Fuel is the fixed category, not Transportation/Travel** (`fixedCategories`, `features/categories/category.rules.ts`). The R3 fuel log writes to Fuel. The old Transportation/Travel became Ride-hailing & Transit, an ordinary category.
+2. **The R3 maintenance log writes to two categories:** vehicles go to Vehicle Service & Parts, appliances to Home Maintenance & Repairs.
+3. **The columns** ([4 DATABASE](04-DATABASE.md) §3, migration 0017):
+   - `parent` is the parent's name, picked from a dropdown like every link (Q101);
+   - `parent_app_id` is the id, looked up from `parent` (a formula in the spreadsheet);
+   - `remarks` holds the note, at most 300 characters.
+
+   Renaming a group rewrites the `parent` cell of its children.
 
 ---
 
-## 4. Keyword dictionary
-How Prime matches today (`suggestCategory`):
-- The description is lowercased and searched for each keyword **anywhere in the text**.
-- **The longest keyword found wins.**
-- Only the categories of the entry's type count: an expense never suggests an income category.
+## 4. Keywords
+They are in `category.plan.ts`, about 750 words. How Prime matches (`suggestCategory`):
+- the description is lowercased and searched for each keyword **anywhere in the text**;
+- **the longest keyword found wins**;
+- only active categories of the entry's type count, and never a group.
 
-So:
-- **Avoid short keywords that sit inside other words.**
-  - "tri" is inside listrik and istri.
-  - "oli" is inside poliklinik.
-  - "ac" is inside macet and facial.
-  - "art" is inside martabak.
-  - "tol" is inside botol.
-  - "ban" is inside bantal and bank.
-  - "sim" is inside simpan.
-  - "rs" is inside kursus.
-  - "les" is inside sales.
-  - "tas" is inside fasilitas.
-  - "asi" is inside nasi.
-  - "air" is inside airbnb.
-  - "gas" is inside petugas.
+So **a short word that sits inside other words is written as a longer phrase:**
+- "tri" is inside listrik and istri, so the list has "pulsa tri";
+- "oli" is inside poliklinik, so "ganti oli";
+- "tol" is inside botol, so "bayar tol";
+- "kos" is inside ongkos, so "bayar kos" and "kost";
+- "kai" is inside pakai, so "kereta api";
+- "main" is inside maintenance and "bata" inside batal, so neither is used;
+- "spa" is inside spare part, so "pijat" and "massage".
 
-  Each of these is written as a longer phrase below ("ganti oli", "bayar tol", "pompa asi").
-- **Longer phrases beat short ones:** "adm btn" (bank fee) beats "btn" (mortgage), "token listrik" beats "listrik", "tiket konser" beats "tiket", "asuransi mobil" beats "asuransi".
-- A category holds **at most 50 keywords** today (`categoryInputSchema`). The lists below keep to that. Raise the limit if the chatbot needs more.
-- Owner-specific words (people, places) are marked *(own)*: they come from production rows.
+**Longer phrases beat short ones:**
+- "adm btn" (a bank fee) beats "btn" (the mortgage);
+- "adm cicilan" (a fee) beats "cicilan" (an installment);
+- "kompor listrik" (an appliance) beats "listrik" (a utility).
 
-| Category | Keywords |
-|---|---|
-| Groceries & Household | indomaret, alfamart, alfamidi, superindo, hypermart, lottemart, transmart, giant, hero, ranch market, farmers market, sayurbox, sayur box, segari, astro, happyfresh, hyfresh, belanja bulanan, belanja sayur, belanja dapur, sayur, buah, pasar, tukang sayur, sembako, beras, telur, minyak goreng, gula, bumbu, galon, air galon, aqua galon, le minerale, deterjen, sabun cuci, sunlight, rinso, so klin, molto, pewangi, tisu, tissue, sabun mandi, sikat gigi, odol, shampoo, plastik sampah |
-| Dining Out | makan, makan siang, makan malam, sarapan, jajan, snack, gofood, grabfood, shopeefood, kopi, coffee, fore, kopken, kopi kenangan, janji jiwa, starbucks, chatime, mixue, haus, boba, es teh, gacoan, mcd, mcdonald, kfc, richeese, wingstop, phd, pizza, hokben, solaria, yoshinoya, bakso, mie ayam, sate, bubur, martabak, nasi padang, warteg, warung makan, penyet, steak, ramen, sushi, noodle, bukber, dimsum, roti, chadol, kebab |
-| Mortgage & Rent | kpr, cicilan rumah, cicilan btn, angsuran rumah, btn, psb n21 *(own)*, kos, kost, kontrakan, sewa rumah, sewa kamar, bayar kontrakan |
-| Utilities | listrik, token listrik, token pln, pln, tagihan listrik, pdam, air pdam, tagihan air, gas lpg, isi gas, tabung gas, elpiji, ipl, iuran rt, iuran keamanan, iuran sampah, iuran lingkungan, sampah |
-| Internet & Phone | wifi, indihome, biznet, first media, myrepublic, iconnect, internet rumah, pulsa, paket data, kuota, telkomsel, tsel, indosat, im3, xl, axis, smartfren, by.u, pulsa tri, kartu tri |
-| Household Staff | gaji art, gaji mbak, thr art, thr mbak, pembantu, asisten rumah tangga, infal, nanny, baby sitter, babysitter, suster anak, pengasuh, supir, sopir, tukang kebun, laundry, laundri, cuci gosok, jasa setrika, cleaning service |
-| Home Maintenance & Repairs | tukang, servis ac, service ac, cuci ac, isi freon, ledeng, tukang ledeng, pipa, keran, kran, pompa air, perbaikan, benerin, bocor, sedot wc, sedot septic, saringan, paralon, pressure control, ganti lampu, bohlam |
-| Renovation | renov, renovasi, termin renov, pelunasan renov, kontraktor, material, material bangunan, material listrik, semen, pasir bangunan, bata, keramik, granit, besi, baja ringan, kanopi, bikin tangga, cat tembok, beli cat |
-| Furniture & Appliances | kulkas, mesin cuci, kompor, kompor listrik, ac split, unit ac, televisi, smart tv, kipas, rice cooker, magic com, blender, microwave, oven, setrika, vacuum, air purifier, dispenser, water heater, shower, lemari, kasur, sofa, meja, kursi, rak sepatu, rak buku, karpet, gorden, sprei, bantal, panci, wajan, piring, mangkok, gelas, sendok, alat makan, kotak storage, ikea, informa, ace hardware, smart switch, lampu, alat rumah tangga, digital scale |
-| Fuel | bensin, isi bensin, pertamax, pertalite, shell, spbu, bbm, solar, dexlite, bp vario *(own)*, bp beat *(own)*, bensin beat *(own)*, bensin vario *(own)* |
-| Transport | grab, grab car, grabbike, gojek, gocar, goride, gosend, maxim, indrive, ojek, ojol, taksi, bluebird, krl, mrt, lrt, transjakarta, busway, angkot, parkir, parkee, bayar tol, e-toll, etoll, top up etoll |
-| Vehicle Service & Parts | servis motor, service motor, servis mobil, service mobil, servis vario *(own)*, service vario *(own)*, servis beat *(own)*, service beat *(own)*, bengkel, ahass, ganti oli, oli mesin, oli motor, ganti ban, ban motor, ban dalam, tambal ban, ganti aki, aki motor, spare part, sparepart, kampas rem, drive pulley, tune up, cuci motor, cuci mobil |
-| Vehicle Tax & Insurance | pajak motor, pajak mobil, pajak vario *(own)*, pajak beat *(own)*, pkb, stnk, perpanjang stnk, samsat, ganti plat, plat nomor, perpanjang sim, bikin sim, asuransi mobil, asuransi motor, tilang |
-| Baby & Kids | popok, diapers, pampers, mamypoko, merries, sweety, tisu basah, susu formula, sufor, mpasi, bubur bayi, perlengkapan bayi, perlengkapan newborn, baju bayi, baju anak, baju adek, mainan, stroller, car seat, gendongan, botol susu, dot bayi, pompa asi, kantong asi, pumping, bantal bumil, vit dedek *(own)* |
-| Education | spp, uang sekolah, biaya sekolah, uang pangkal, daftar ulang, uang gedung, seragam, buku pelajaran, buku tulis, alat tulis, atk, stationery, gramedia, daycare, paud, playgroup, biaya tk, sekolah, les privat, biaya les, kursus, bimbel, tpa, mengaji, ngaji, buku, study tour |
-| Family Support – Husband's Side | listrik pamutih *(own)*, riska *(own)* |
-| Family Support – Wife's Side | ngasih ibu *(own)*, sangu alfan *(own)*, alfan *(own)* |
-| Health & Medical | dokter, rumah sakit, kontrol rs, klinik, puskesmas, apotek, apotik, kimia farma, k24, obat, vitamin, kontrol, periksa, cek kandungan, kontrol hamil, usg, bidan, lahiran, persalinan, homecare, imunisasi, vaksin, lab, cek darah, gigi, dental, halodoc, alodokter, hermina, siloam, mitra keluarga |
-| Insurance | bpjs, bpjs kesehatan, asuransi, premi, prudential, allianz, axa, manulife, sinarmas, aia |
-| Clothing & Accessories | baju, kaos, celana, kemeja, rok, dress, jaket, sepatu, sandal, beli tas, hijab, kerudung, gamis, mukena, jam tangan, kacamata, optik, optic, perhiasan, anting, earring, cincin, kalung, helm, uniqlo, zara, h&m, erigo, zalora, celana bumil |
-| Personal Care & Beauty | skincare, sabun muka, facial wash, serum, sunscreen, moisturizer, toner, makeup, make up, lipstik, parfum, salon, potong rambut, barber, cukur, creambath, pijat, spa, sociolla, soco, watsons, guardian |
-| Entertainment & Hobbies | nonton, bioskop, xxi, cgv, cinepolis, konser, tiket konser, karaoke, game, steam, playstation, top up game, hobi, figure, merch, album, lightstick, lampu suju *(own)*, weverse, membership, gym, futsal, badminton, renang, sepeda, main |
-| Subscriptions | netflix, youtube, youtube premium, youtube music, spotify, disney, vidio, prime video, viu, wetv, icloud, google one, google storage, chatgpt, canva, apple music, langganan |
-| Travel & Holidays | tiket pesawat, pesawat, tiket kereta, kereta, kai, whoosh, redbus, bus malam, travel, hotel, penginapan, villa, airbnb, traveloka, tiket.com, agoda, liburan, wisata, tour, mudik |
-| Gifts & Social | kado, hadiah, gift, kondangan, nikahan, amplop, angpao, angpau, thr, tilik bayi, jenguk, oleh-oleh, oleh oleh, hampers, parsel, traktir, 7 bulanan, tujuh bulanan, sumbangan, tuker uang, buat anaknya |
-| Charity & Religious | zakat, zakat fitrah, zakat mal, fidyah, infaq, infak, sedekah, shodaqoh, wakaf, qurban, kurban, aqiqah, bisyaroh, donasi, kitabisa, masjid, sumbangan masjid, panti asuhan, yatim, baznas, dompet dhuafa, kotak amal |
-| Bank & Admin Fees | adm, adm bca, adm btn, adm bri, adm mandiri, adm cimb, biaya admin, admin bank, admin fee, biaya transfer, fee tf, fee transfer, bi fast, trx notification charge, notifikasi, iuran tahunan, annual fee, biaya kartu, denda keterlambatan, bunga kartu kredit |
-| Taxes & Documents | pajak, pph, spt, lapor spt, pbb, bphtb, notaris, dukcapil, ktp, kartu keluarga, akta, akta lahir, paspor, passport, visa, materai, legalisir, skck |
-| Installments | cicilan, cicilan beat, cicilan motor, cicilan hp, cicilan bri, angsuran, angsuran motor, adira, fif, wom finance, leasing, kredivo, akulaku, spaylater, shopee paylater, gopaylater, home credit, kredit plus |
-| Investment Loss | rugi, loss, cut loss, rugi saham, rugi reksadana |
-| Side Business Expense | dropship, dropshipper, iklan shopee, saldo iklan, packing, kardus, bahan jualan, modal jualan, stok jualan, ongkir jualan |
-| Other Expense | lain-lain, lainnya, misc |
-| Loan Expense ⚙ | kasih pinjam, pinjamkan, pinjemin, powercash *(own)*, power cash *(own)* |
-| Office Expense ⚙ | kantor, office, dinas, reimburse kantor |
-| **Income** | |
-| Salary | gaji, gaji bulanan, gaji awal, salary, payroll, penghasilan |
-| Bonus & Allowances | thr, tambahan thr, bonus, insentif, incentive, tunjangan, tunjangan lahir, uang makan, uang lembur, lembur, rapel, jasa produksi |
-| Side Income & Fees | fee, fee notaris, jasa, honor, honorarium, komisi, freelance, project, endorse, service fee, lapor spt |
-| Side Business Income | penjualan, jualan, omzet, pencairan shopee, pencairan tokopedia |
-| Investment Income | bunga, bunga deposito, interest, dividen, dividend, gain, profit, bibit, reksadana, saham, kupon, kupon ori, sukuk, sbn |
-| Gifts Received | hadiah, kado, angpao, angpau, sumbangan, kondangan, buat adek |
-| Reimbursements | reimburse, reimbursement, klaim, claim, refund, ganti uang, umpd, uang muka dinas, perjalanan dinas, deklarasi, pengembalian dana |
-| Other Income | jual barang bekas, barang bekas, preloved, mahar, lain-lain |
-| Loan Income ⚙ | balikin uang, bayar hutang, bayar utang, cicilan dari, pelunasan pinjaman, dayat *(own)* |
+Words from this household's own entries (people, places, the vehicles Beat and Vario) are marked "own" in the file.
 
 ---
 
-## 5. The notes field (`remarks`)
-Categories get a `remarks` text field (at most 300 characters). It holds the text in the "What it is for" column, and the "Not this" column where people get it wrong. It changes:
-- the `category` sheet column;
-- the `data_category` column (a migration);
-- the model and the schema (`categoryInputSchema`);
-- Settings → Categories: the form, and the table on a computer as a second line under the name;
-- the REST API (follows the schema by itself);
-- the Excel import's Lists sheet.
+## 5. The notes
+Every category has a note, shown in:
+- Settings → Categories (a second line under the name; the form's "What it is for");
+- the REST API (`remarks`).
 
 The chatbot reads it to explain or pick a category.
 
 ---
 
-## 6. The restructure (later, owner's go)
-Run it on the development copy first, show the counts and the rows no rule placed, then production. Through the REST API or a script with a dry run by default (`--apply` to write).
+## 6. The restructure: `pnpm categories:restructure`
+`scripts/categories-restructure.mts` brings a database to the plan. It is a dry run unless `--apply` is given, and it can run again at any time: what is already done is left alone.
+1. **Renames** an old category the plan takes over (`from`). Its rows, budgets, bills and keywords follow by name.
+2. **Merges** a second old category into the same target: its rows, budgets and bills move, then it is archived (Kitchen Equipment into Furniture & Appliances).
+3. **Adds** the groups and the missing categories.
+4. **Sets** each category's group and note, and **adds** its keywords. A keyword the plan gives to another category of the same type leaves the old one. Keywords people added themselves stay.
+5. **Moves rows** by the move rules (§2). For each row of the source:
+   - the longest keyword in the description wins;
+   - the source's own keywords compete too, and a tie stays;
+   - so "Es buah" stays in Dining Out while "Belanja sayur" goes to Groceries.
+6. **Archives** what the plan retires.
+7. **Checks** that every type still has the same number of rows and the same total, before writing and again after. The dry run stops if they would change.
+8. **Copies** the changes to the spreadsheets (the queue, `lib/sheet-sync.ts`).
 
-1. **Code:** `remarks` on categories (§5), and Fuel as the fixed category (§3).
-2. **Rename, where a category keeps all its rows** (renaming keeps the rows; the sheets follow by name, Q101):
-   - Food & Beverage → Dining Out
-   - Groceries & Household Supplies → Groceries & Household
-   - House & Renovation → Renovation
-   - Home Equipment → Furniture & Appliances
-   - Mobile & Internet → Internet & Phone
-   - Electricity → Utilities
-   - Health & Medicine → Health & Medical
-   - Entertaiment → Entertainment & Hobbies
-   - Book & Stationary → Education
-   - Gift Given → Gifts & Social
-   - Gift Received → Gifts Received
-   - Husband's / Wife's Family Support → Family Support – Husband's / Wife's Side
-   - Service & Admin Fee → Bank & Admin Fees
-   - Tax & Document → Taxes & Documents
-   - Investasi - Gain → Investment Income
-   - Investasi - Loss → Investment Loss
-   - Shop Expense / Income → Side Business Expense / Income
-   - Fashion & Beauty → Clothing & Accessories
-   - Transportation/Travel → Transport (after §3)
-3. **Add** the new ones:
-   - Groceries split: none (grocery rows move into the renamed category)
-   - Mortgage & Rent
-   - Household Staff
-   - Home Maintenance & Repairs
-   - Fuel
-   - Vehicle Service & Parts
-   - Vehicle Tax & Insurance
-   - Baby & Kids
-   - Insurance
-   - Personal Care & Beauty
-   - Subscriptions
-   - Travel & Holidays
-   - Charity & Religious
-   - Installments
-   - Other Expense
-   - Bonus & Allowances
-   - Side Income & Fees
-   - Reimbursements
-4. **Move rows by description** (production counts on 2026-12-07; the keywords of §4 are the rules, longest match first):
+The dry run prints every change with sample descriptions, and the most frequent descriptions that stayed in each source. Read those for misses, add a keyword to the plan, and run it again.
 
-| From | To | Rows | Amount |
-|---|---|---|---|
-| Dining Out (was Food & Beverage) | Groceries & Household | 235 | 17.9M |
-| Renovation (was House & Renovation) | Mortgage & Rent | 21 | 24.2M |
-| Renovation | Home Maintenance & Repairs, Furniture & Appliances | about 6 | about 8M |
-| Transport (was Transportation/Travel) | Fuel | 74 | 4.1M |
-| Transport | Vehicle Service & Parts, Vehicle Tax & Insurance | 11 | 4.1M |
-| Transport | Travel & Holidays | 4 | 1.4M |
-| Family Support (both sides) | Installments | 13 | 10.9M |
-| Gifts & Social | Charity & Religious | 11 | 1.1M |
-| Entertainment & Hobbies | Subscriptions | 29 | 2.8M |
-| Clothing & Accessories | Personal Care & Beauty, Baby & Kids | about 12 | about 4M |
-| Bank & Admin Fees | Vehicle Service & Parts, Taxes & Documents | 4 | 1.3M |
-| Furniture & Appliances | Taxes & Documents ("dukcapil kk"), Baby & Kids ("pumping", "bantal bumil") | 3 | about 1.7M |
-| Other Income | Bonus & Allowances, Reimbursements, Investment Income, Side Income & Fees | about 35 | about 20M |
-| Gifts Received | Bonus & Allowances ("tunjangan lahir") | 1 | 6.0M |
-| Adjustment In | Opening Balance ("opening balance") | 4 | 26.5M |
+**Order for a database** (development first, then production after a `master` push):
+1. `pnpm db:migrate` (migration 0017);
+2. `pnpm sheets:setup` then `pnpm sheets:setup --yes` (adds `parent`, `remarks`, `parent_app_id` to the `category` Table);
+3. `pnpm categories:restructure`, read it, then `--apply`.
 
-5. **Tag events** with analytics accounts: renovation terms, the birth (lahiran, kontrol hamil, homecare newborn), aqiqah, 7 bulanan.
-6. **Keywords and notes** from §2 and §4 on every category; archive the two Cancelled categories and any category left empty (§1 rule 7).
-7. **Check:**
-   - every account balance is unchanged;
-   - the totals per month are unchanged;
-   - Other Expense is under 2%;
-   - the list of rows that matched no rule is read by the owner.
+For production, run each with `--env-file=.env.production`; the script's header has the full command.
+
+**Development copy, 2026-12-07** (1,955 rows):
+- 19 renames, 1 merge, 26 added, 3 archived, 748 keywords;
+- 392 rows moved, the largest: 135 Dining Out → Groceries, 73 → Fuel, 42 → Parking & Tolls, 26 → Subscriptions, 12 → Mortgage & Rent;
+- rows and totals per type unchanged;
+- a second run changes nothing.
+
+**Production:** read only on 2026-12-07; expect about 600 rows to move. Run it after the next `master` push, together with migration 0017.

@@ -15,8 +15,6 @@ import {
   TagsIcon,
 } from "lucide-react";
 import { cn } from "cn";
-import {
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,13 +36,14 @@ import type { ActionResult } from "@/lib/action-result";
 import { transactionTypes, type TransactionType } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { saveCategory, setCategoryActive } from "./category.actions";
-import { defaultFlags, isFixed, normalizeKeyword, type Category } from "./category.rules";
+import { defaultFlags, isFixed, isGroup, normalizeKeyword, treeOrder, type Category } from "./category.rules";
 import { EmptyState } from "@/components/states";
 
 // Settings → Categories (docs/02-DESIGN.md §3.9, Q96). On a computer a table (owner, 2026-12-05): name,
 // type, keywords, the two report switches and how many entries use it, sortable, with a search and a
 // type filter, and a ⋯ menu per row (edit, deactivate). On a phone the list grouped by type; a tap opens
-// the same sheet, which also has deactivate. A category is never deleted, only archived (made inactive), so
+// the same sheet, which also has deactivate. A category may sit in a group of its type, one level deep:
+// the children follow their group, indented, and the note says what each is for (docs/19-CATEGORIES.md). A category is never deleted, only archived (made inactive), so
 // old entries, bills and budgets keep it (owner, 2026-12-07).
 
 export interface CategoriesText {
@@ -120,6 +119,7 @@ export function CategoriesPanel({
               key={editing === "new" ? "new" : editing.appId}
               category={editing === "new" ? null : editing}
               used={editing === "new" ? 0 : used(editing)}
+              all={categories}
               text={text}
               onDone={() => setEditing(null)}
             />
@@ -146,7 +146,7 @@ function GroupedList({
   return (
     <div className="flex flex-col gap-6">
       {transactionTypes.map((type) => {
-        const ofType = categories.filter((c) => c.type === type);
+        const ofType = treeOrder(categories.filter((c) => c.type === type));
         if (ofType.length === 0) return null;
         return (
           <section key={type} className="flex flex-col gap-2" aria-labelledby={`type-${type}`}>
@@ -155,7 +155,7 @@ function GroupedList({
             </h2>
             <ul className="flex flex-col divide-y rounded-xl border">
               {ofType.map((category) => (
-                <li key={category.appId}>
+                <li key={category.appId} className={cn(category.parentAppId && "pl-4")}>
                   <button
                     type="button"
                     onClick={() => onOpen(category)}
@@ -164,9 +164,11 @@ function GroupedList({
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="flex flex-wrap items-center gap-2 text-sm">
                         <span className={category.active ? "" : "text-muted-foreground"}>{category.name}</span>
+                        {isGroup(category, categories) && <Badge variant="outline">{t.group}</Badge>}
                         {isFixed(category.name) && <Badge variant="outline">{t.fixed}</Badge>}
                         {!category.active && <Badge variant="secondary">{common.inactive}</Badge>}
                       </span>
+                      {category.remarks && <span className="line-clamp-2 text-xs text-muted-foreground">{category.remarks}</span>}
                       {category.keywords.length > 0 && (
                         <span className="truncate text-xs text-muted-foreground">
                           {t.keywordsLabel} {category.keywords.join(", ")}
@@ -240,6 +242,7 @@ function CategoryTable({
   onOpen: (c: Category) => void;
 }) {
   const { t, common, types, errors } = text;
+  const byId = useMemo(() => new Map(categories.map((c) => [c.appId, c])), [categories]);
   const [search, setSearch] = useState("");
   const [type, setType] = useState<TransactionType | null>(null);
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "type", dir: "asc" });
@@ -249,12 +252,20 @@ function CategoryTable({
     const needle = search.trim().toLowerCase();
     const order = (c: Category) => transactionTypes.indexOf(c.type);
     const sign = sort.dir === "asc" ? 1 : -1;
-    return categories
-      .filter(
-        (c) =>
-          (type === null || c.type === type) &&
-          (needle === "" || c.name.toLowerCase().includes(needle) || c.keywords.some((k) => k.includes(needle))),
-      )
+    const found = categories.filter(
+      (c) =>
+        (type === null || c.type === type) &&
+        (needle === "" ||
+          c.name.toLowerCase().includes(needle) ||
+          c.remarks.toLowerCase().includes(needle) ||
+          c.keywords.some((k) => k.includes(needle))),
+    );
+    // by type: each group followed by its children
+    if (sort.key === "type") {
+      const types = sort.dir === "asc" ? transactionTypes : transactionTypes.toReversed();
+      return types.flatMap((t) => treeOrder(found.filter((c) => c.type === t)));
+    }
+    return found
       .sort((a, b) => {
         const byName = a.name.localeCompare(b.name);
         if (sort.key === "name") return sign * byName;
@@ -273,7 +284,7 @@ function CategoryTable({
       toast.add(
         result.ok
           ? { title: common.saved, type: "success" }
-          : { title: errors[result.error.code] ?? errors.STORAGE, type: "error" },
+          : { title: activeError(result.error.details?.fields, text) ?? errors[result.error.code] ?? errors.STORAGE, type: "error" },
       );
     });
   }
@@ -325,14 +336,24 @@ function CategoryTable({
               {rows.map((category) => {
                 const fixed = isFixed(category.name);
                 const count = used(category);
+                const parent = category.parentAppId ? byId.get(category.parentAppId) : undefined;
+                // in the type order a child sits under its group, indented; sorted otherwise, it names the group
+                const nested = parent !== undefined && sort.key === "type";
                 return (
                   <TableRow key={category.appId} className="cursor-pointer" onClick={() => onOpen(category)}>
-                    <TableCell>
+                    <TableCell className={cn("max-w-96 whitespace-normal", nested && "pl-8")}>
                       <span className="flex flex-wrap items-center gap-2">
                         <span className={cn("font-medium", !category.active && "text-muted-foreground")}>{category.name}</span>
+                        {parent && !nested && <span className="text-xs text-muted-foreground">{t.inGroup.replace("{name}", parent.name)}</span>}
+                        {isGroup(category, categories) && <Badge variant="outline">{t.group}</Badge>}
                         {fixed && <Badge variant="outline">{t.fixed}</Badge>}
                         {!category.active && <Badge variant="secondary">{common.inactive}</Badge>}
                       </span>
+                      {category.remarks && (
+                        <span className="mt-0.5 line-clamp-1 text-xs text-muted-foreground" title={category.remarks}>
+                          {category.remarks}
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell className="text-muted-foreground">{types[category.type]}</TableCell>
                     <TableCell className="hidden max-w-64 xl:table-cell">
@@ -390,15 +411,26 @@ function CategoryTable({
   );
 }
 
+/** The reason a category cannot be archived, in words; undefined when the reason is not one of these. */
+function activeError(details: unknown, text: CategoriesText): string | undefined {
+  const fields = (details as { active?: string[] } | undefined);
+  if (fields?.active?.includes("children")) return text.t.errors.children;
+  if (fields?.active?.includes("fixed")) return text.t.errors.fixed;
+  return undefined;
+}
+
 function CategoryForm({
   category,
   used,
+  all,
   text,
   onDone,
 }: {
   category: Category | null;
   /** Entries that use it, shown under the buttons. */
   used: number;
+  /** Every category: the groups it can go under. */
+  all: Category[];
   text: CategoriesText;
   onDone: () => void;
 }) {
@@ -410,6 +442,20 @@ function CategoryForm({
     category ? { inReports: category.inReports, inWealth: category.inWealth } : defaultFlags("EXPENSE"),
   );
   const [keywords, setKeywords] = useState(category?.keywords.join(", ") ?? "");
+  const [parentAppId, setParentAppId] = useState<string | null>(category?.parentAppId ?? null);
+  const [remarks, setRemarks] = useState(category?.remarks ?? "");
+  // a group stays top level; the others may go under a top-level, unfixed category of their type
+  const hasChildren = category !== null && isGroup(category, all);
+  const groups = all
+    .filter(
+      (c) =>
+        c.type === type &&
+        c.appId !== category?.appId &&
+        !c.parentAppId &&
+        !isFixed(c.name) &&
+        (c.active || c.appId === category?.parentAppId),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name));
   const [result, setResult] = useState<ActionResult<unknown> | null>(null);
   const [pending, startTransition] = useTransition();
   const fields = fieldErrorsOf(result);
@@ -421,6 +467,8 @@ function CategoryForm({
       : fields.name
         ? errors.VALIDATION
         : undefined;
+  const parentReason = fields.parentAppId?.[0] as keyof typeof t.errors.parent | undefined;
+  const parentError = parentReason ? (t.errors.parent[parentReason] ?? errors.VALIDATION) : undefined;
   const clash = result && !result.ok ? (result.error.details as { category?: string; keyword?: string } | undefined) : undefined;
   const keywordError = fields.keywords
     ? clash?.category && clash.keyword
@@ -435,7 +483,7 @@ function CategoryForm({
       .map(normalizeKeyword)
       .filter((k) => k.length > 0);
     startTransition(async () => {
-      const saved = await saveCategory(category?.appId ?? null, { name, type, ...flags, keywords: list });
+      const saved = await saveCategory(category?.appId ?? null, { name, type, ...flags, parentAppId, remarks, keywords: list });
       setResult(saved);
       if (saved.ok) {
         toast.add({ title: common.saved, type: "success" });
@@ -482,10 +530,30 @@ function CategoryForm({
             disabled={fixed || category !== null}
             onValueChange={(next) => {
               setType(next);
+              setParentAppId(null);
               if (!category) setFlags(defaultFlags(next));
             }}
             choices={transactionTypes.map((value) => ({ value, label: types[value] }))}
             aria-describedby="category-type-hint"
+          />
+        </Field>
+        <Field id="category-parent" label={t.parent} hint={t.parentHint} error={parentError}>
+          <ChoiceSelect<string | null>
+            id="category-parent"
+            value={parentAppId}
+            disabled={hasChildren}
+            onValueChange={setParentAppId}
+            choices={[{ value: null, label: t.noParent }, ...groups.map((g) => ({ value: g.appId, label: g.name }))]}
+            {...describedBy("category-parent", parentError, t.parentHint)}
+          />
+        </Field>
+        <Field id="category-remarks" label={t.remarks} hint={t.remarksHint}>
+          <Input
+            id="category-remarks"
+            value={remarks}
+            onChange={(e) => setRemarks(e.target.value)}
+            maxLength={300}
+            {...describedBy("category-remarks", undefined, t.remarksHint)}
           />
         </Field>
         <SwitchRow
@@ -514,6 +582,11 @@ function CategoryForm({
         {result && !result.ok && !result.error.details?.fields && (
           <p role="alert" className="text-sm text-destructive">
             {errors[result.error.code] ?? errors.STORAGE}
+          </p>
+        )}
+        {result && !result.ok && activeError(result.error.details?.fields, text) && (
+          <p role="alert" className="text-sm text-destructive">
+            {activeError(result.error.details?.fields, text)}
           </p>
         )}
       </div>

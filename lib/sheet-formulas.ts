@@ -61,6 +61,9 @@ export const sheetFormulas = {
     // spending makes a card balance negative, so the limit left is limit + balance
     remaining: number('IF({type}="CREDIT_CARD";{credit_limit}+{balance};IF({type}="SAVINGS";{target}-{balance};""))'),
   },
+  category: {
+    parent_app_id: idFromName("parent", "category"),
+  },
   category_keyword: {
     category_app_id: idFromName("category", "category"),
   },
@@ -100,6 +103,7 @@ export const nameLinks: Record<string, { table: string; column: string }[]> = {
     { table: "category_keyword", column: "category" },
     { table: "budget", column: "category" },
     { table: "recurring", column: "category" },
+    { table: "category", column: "parent" },
   ],
   account: [
     { table: "transaction", column: "account" },

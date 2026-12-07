@@ -9,6 +9,10 @@ export interface Category {
   inReports: boolean;
   inWealth: boolean;
   active: boolean;
+  /** The parent category (a group), or null for a top-level one. Two levels only (owner, 2026-12-07). */
+  parentAppId: string | null;
+  /** What the category is for, shown in Settings and read by the chatbot. */
+  remarks: string;
   /** Lowercase words that suggest this category from a description. */
   keywords: string[];
 }
@@ -29,7 +33,8 @@ export const fixedCategories: Record<string, TransactionType> = {
   "Loan Expense": "EXPENSE",
   "Office Income": "OFFICE_INCOME",
   "Office Expense": "OFFICE_EXPENSE",
-  "Transportation/Travel": "EXPENSE",
+  // the R3 fuel log writes here (Q55; docs/19-CATEGORIES.md §3)
+  Fuel: "EXPENSE",
 };
 
 export function isFixed(name: string): boolean {
@@ -66,7 +71,8 @@ export function normalizeKeyword(word: string): string {
 
 /**
  * The category whose keyword appears in the description (10: 3.2 #3). The longest keyword wins, so
- * "indomaret point" beats "indomaret". Only active categories of the given types are considered.
+ * "indomaret point" beats "indomaret". Only active categories of the given types are considered, and
+ * never a group (its children are picked instead).
  */
 export function suggestCategory(
   description: string,
@@ -77,7 +83,7 @@ export function suggestCategory(
   if (text.trim() === "") return null;
   let best: { category: Category; length: number } | null = null;
   for (const category of categories) {
-    if (!category.active || !types.includes(category.type)) continue;
+    if (!category.active || !types.includes(category.type) || isGroup(category, categories)) continue;
     for (const keyword of category.keywords) {
       if (keyword && text.includes(keyword) && (!best || keyword.length > best.length))
         best = { category, length: keyword.length };
@@ -94,7 +100,93 @@ export function mostUsed(
   limit = 4,
 ): Category[] {
   return categories
-    .filter((c) => c.active && types.includes(c.type) && (useCount[c.appId] ?? 0) > 0)
+    .filter((c) => c.active && types.includes(c.type) && (useCount[c.appId] ?? 0) > 0 && !isGroup(c, categories))
     .sort((a, b) => (useCount[b.appId] ?? 0) - (useCount[a.appId] ?? 0) || a.name.localeCompare(b.name))
     .slice(0, limit);
+}
+
+/* ------------------------------ parents (docs/19-CATEGORIES.md §1) ------------------------------ */
+
+/** The categories whose parent is `appId`. */
+export function childrenOf(appId: string, categories: Category[]): Category[] {
+  return categories.filter((c) => c.parentAppId === appId);
+}
+
+/** A group: a category other categories sit under. New entries pick one of its children instead. */
+export function isGroup(category: Category, categories: Category[]): boolean {
+  return categories.some((c) => c.parentAppId === category.appId);
+}
+
+/** Why `parentAppId` cannot be the parent of `category` (null when it can). A new category has no appId yet. */
+export function parentProblem(
+  category: { appId: string | null; name: string; type: TransactionType },
+  parentAppId: string | null,
+  categories: Category[],
+): "missing" | "self" | "type" | "nested" | "hasChildren" | "fixed" | null {
+  if (!parentAppId) return null;
+  const parent = categories.find((c) => c.appId === parentAppId);
+  if (!parent || !parent.active) return "missing";
+  if (parent.appId === category.appId) return "self";
+  if (parent.type !== category.type) return "type";
+  // two levels: a parent is top level, and a category with children cannot move under another
+  if (parent.parentAppId) return "nested";
+  if (category.appId && categories.some((c) => c.parentAppId === category.appId)) return "hasChildren";
+  // the app writes rows to a fixed category by name, so it never becomes a group
+  if (isFixed(parent.name)) return "fixed";
+  return null;
+}
+
+/** The categories new entries can pick: active, of the given types, and not a group. */
+export function pickable(categories: Category[], types: readonly TransactionType[]): Category[] {
+  return categories.filter((c) => c.active && types.includes(c.type) && !isGroup(c, categories));
+}
+
+/** The ids, each group with its children: filtering by a group finds the rows of everything in it. */
+export function withChildren(ids: readonly string[], categories: Category[]): string[] {
+  const set = new Set(ids);
+  for (const c of categories) if (c.parentAppId && set.has(c.parentAppId)) set.add(c.appId);
+  return [...set];
+}
+
+/** "Parent › Child" for a child, the name alone otherwise. */
+export function fullName(category: Category, categories: Category[]): string {
+  const parent = category.parentAppId ? categories.find((c) => c.appId === category.parentAppId) : undefined;
+  return parent ? `${parent.name} › ${category.name}` : category.name;
+}
+
+/** The order to list categories in: each top-level one, then its children, by name. */
+export function treeOrder(categories: Category[]): Category[] {
+  const byName = (a: Category, b: Category) => a.name.localeCompare(b.name);
+  const ids = new Set(categories.map((c) => c.appId));
+  // a child whose parent is not in the list stands on its own
+  const top = categories.filter((c) => !c.parentAppId || !ids.has(c.parentAppId)).sort(byName);
+  return top.flatMap((c) => [c, ...categories.filter((k) => k.parentAppId === c.appId).sort(byName)]);
+}
+
+export interface GroupTotal {
+  /** The top-level category: a group, or a category without a parent. */
+  appId: string;
+  total: number;
+  /** The amounts that make up the total, largest first: each child, and the group's own rows (its own appId). */
+  parts: { appId: string; amount: number }[];
+}
+
+/**
+ * Amounts per category rolled up to their top-level category, largest first (reports: a group's
+ * spending and its children, owner 2026-12-07). Amounts of an unknown category stand on their own.
+ */
+export function rollUp(amounts: Map<string, number>, categories: Category[]): GroupTotal[] {
+  const byId = new Map(categories.map((c) => [c.appId, c]));
+  const groups = new Map<string, GroupTotal>();
+  for (const [appId, amount] of amounts) {
+    const parentId = byId.get(appId)?.parentAppId;
+    const top = parentId && byId.has(parentId) ? parentId : appId;
+    const group = groups.get(top) ?? { appId: top, total: 0, parts: [] };
+    group.total += amount;
+    group.parts.push({ appId, amount });
+    groups.set(top, group);
+  }
+  return [...groups.values()]
+    .map((g) => ({ ...g, parts: g.parts.sort((a, b) => b.amount - a.amount || a.appId.localeCompare(b.appId)) }))
+    .sort((a, b) => b.total - a.total || a.appId.localeCompare(b.appId));
 }
