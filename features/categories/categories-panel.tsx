@@ -90,17 +90,19 @@ export function CategoriesPanel({
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex items-start justify-between gap-4">
+      {/* one header: title, then Add and the view switch in one row (audit 009 #5) */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="font-heading text-xl font-semibold">{heading.title}</h1>
-          <p className="text-sm text-muted-foreground">{heading.description}</p>
+          <p className="max-w-prose text-sm text-muted-foreground">{heading.description}</p>
         </div>
-        <Button onClick={() => setEditing("new")} className="shrink-0">
-          <PlusIcon /> {t.add}
-        </Button>
+        <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
+          <Button onClick={() => setEditing("new")}>
+            <PlusIcon /> {t.add}
+          </Button>
+          {categories.length > 0 && <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} />}
+        </div>
       </header>
-
-      {categories.length > 0 && <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} className="-mt-2 self-end" />}
       {categories.length === 0 ? (
         <EmptyState icon={<TagsIcon />} caption={t.empty} />
       ) : view === "cards" ? (

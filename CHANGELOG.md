@@ -4,6 +4,17 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.8 · 2026-12-08
+
+### Changed
+- Home on a phone is built from cards: each section has its title and See all inside, like on a computer. Net worth and Card debt take the full width so a balance with sen fits.
+- A chart's "Show as a table" opens in a sheet (from the bottom on a phone, the right on a computer) with the chart again above the numbers, instead of unfolding under the chart.
+- List pages have one header row: Add and the view switch side by side.
+- Budget's total leads with what was spent; the budget is the smaller line beside it.
+- Debts' totals on a phone are one row each, so a large sum never breaks.
+- About: the version leads its card, and the sections read as sections.
+- Long explanations stop at a comfortable line length; bill amounts stay beside their names.
+
 ## 0.1.7 · 2026-12-08
 
 ### Added

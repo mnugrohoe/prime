@@ -130,31 +130,35 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
 
   return (
     <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      {/* one header: title, then Add and the view switch in one row (audit 009 #5) */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.description}</p>
+          <p className="max-w-prose text-sm text-muted-foreground">{t.description}</p>
         </div>
-        <Button onClick={() => setEditing("new")}>
-          <PlusIcon /> {t.add}
-        </Button>
+        <div className="flex items-center justify-between gap-2 sm:justify-end">
+          <Button onClick={() => setEditing("new")}>
+            <PlusIcon /> {t.add}
+          </Button>
+          {debts.length > 0 && <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} />}
+        </div>
       </header>
 
       {debts.length === 0 ? (
         <EmptyState icon={<HandCoinsIcon />} caption={t.empty} />
       ) : (
         <>
-          <dl className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1 rounded-xl border p-4">
+          {/* phone: one row per total, label and amount side by side, so a large sum never splits (audit 009 #3) */}
+          <dl className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+            <div className="flex items-baseline justify-between gap-4 rounded-xl border p-4 sm:flex-col sm:justify-start sm:gap-1">
               <dt className="text-sm text-muted-foreground">{t.youOwe}</dt>
-              <dd className="font-heading text-2xl font-semibold tabular-nums">{formatMoney(owe, "IDR", lookups.format)}</dd>
+              <dd className="font-heading text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl">{formatMoney(owe, "IDR", lookups.format)}</dd>
             </div>
-            <div className="flex flex-col gap-1 rounded-xl border p-4">
+            <div className="flex items-baseline justify-between gap-4 rounded-xl border p-4 sm:flex-col sm:justify-start sm:gap-1">
               <dt className="text-sm text-muted-foreground">{t.owedToYou}</dt>
-              <dd className="font-heading text-2xl font-semibold tabular-nums">{formatMoney(owed, "IDR", lookups.format)}</dd>
+              <dd className="font-heading text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl">{formatMoney(owed, "IDR", lookups.format)}</dd>
             </div>
           </dl>
-          <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} className="self-end" />
           {view === "cards" && <DebtCards groups={groups} text={text} money={money} onOpen={setOpen} />}
           {view === "graph" && <DebtGraph debts={open_} text={text} money={money} onOpen={setOpen} />}
           {view === "list" && groups.map(({ key, label, rows }) =>

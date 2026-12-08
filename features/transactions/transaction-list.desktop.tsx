@@ -557,7 +557,7 @@ export function TransactionListDesktop({
         {aside}
         <Card>
           <CardHeader>
-            <h2 id="tx-side-find" className="font-heading text-base font-medium">
+            <h2 id="tx-side-find" className="font-heading text-base font-semibold">
               {t.filters.find}
             </h2>
           </CardHeader>

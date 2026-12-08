@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import Link from "next/link";
 import { ArrowLeftRightIcon, ChevronRightIcon, ListIcon, ReceiptTextIcon, RefreshCwIcon, TriangleAlertIcon, WalletIcon } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
@@ -189,7 +190,7 @@ export function AccountsHeader({ data }: { data: DashboardData }) {
 export function AccountStrip({ data }: { data: DashboardData }) {
   const { messages } = data;
   return (
-    <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
+    <ul className="flex scroll-px-4 snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
       {data.active.map((account) => (
         <li key={account.appId} className="w-[min(18rem,80vw)] shrink-0 snap-start">
           <Link
@@ -280,8 +281,12 @@ function RecentRow({ item, data }: { item: RecentEntry; data: DashboardData }) {
   );
 }
 
-/** The four stat tiles (owner 2026-12-07, the draft's KPI row): net worth, card debt, bills this week, budget used. */
-export function StatTiles({ data, className }: { data: DashboardData; className?: string }) {
+/**
+ * The four stat tiles (owner 2026-12-07, the draft's KPI row): net worth, card debt, bills this week, budget
+ * used. `moneyClassName` goes to the two money tiles only: on a phone they take the full width, because a
+ * balance with sen does not fit half of it, and the count and the percentage share a row (audit 009 #1).
+ */
+export function StatTiles({ data, className, moneyClassName }: { data: DashboardData; className?: string; moneyClassName?: string }) {
   const t = data.messages.dashboard.stats;
   const idr = (amount: number) => formatMoney(amount, "IDR", data.format);
   const { wealth, cards, bills, budget } = data;
@@ -292,7 +297,7 @@ export function StatTiles({ data, className }: { data: DashboardData; className?
   return (
     <>
       <StatTile
-        className={className}
+        className={cn(className, moneyClassName)}
         label={t.netWorth}
         value={<Money amount={wealth.now} currency="IDR" format={data.format} />}
         detail={wealth.change === null ? "" : t.thisMonth.replace("{amount}", `${wealth.change > 0 ? "+" : ""}${formatMoney(wealth.change, "IDR", data.format)}`)}
@@ -300,7 +305,7 @@ export function StatTiles({ data, className }: { data: DashboardData; className?
         href={localizePath(data.locale, "/accounts")}
       />
       <StatTile
-        className={className}
+        className={cn(className, moneyClassName)}
         label={t.cardDebt}
         value={<Money amount={cards.owed} currency="IDR" format={data.format} />}
         detail={cards.next ? t.cardNext.replace("{date}", day.format(new Date(`${cards.next.due}T00:00:00Z`))).replace("{name}", cards.next.name) : t.cardNone}

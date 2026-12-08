@@ -111,7 +111,7 @@ export function BudgetBoard({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.description}</p>
+          <p className="max-w-prose text-sm text-muted-foreground">{t.description}</p>
         </div>
         <Button onClick={() => setEditing("new")}>
           <PlusIcon /> {t.add}
@@ -157,9 +157,24 @@ export function BudgetBoard({
           </h2>
           <div className="flex flex-col gap-1 rounded-xl border p-4">
             <span className="text-sm text-muted-foreground">{t.total}</span>
-            <span className="font-heading text-2xl font-semibold tabular-nums">
-              {t.spentOf.replace("{spent}", money(total.spent)).replace("{budget}", money(total.budget))}
-            </span>
+            {/* what was spent leads; the budget is its context, in the language's own order (audit 009 #4) */}
+            <p className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
+              {t.spentOf.split(/({spent}|{budget})/).map((part, i) =>
+                part === "{spent}" ? (
+                  <span key={i} className="font-heading text-2xl font-semibold whitespace-nowrap">
+                    {money(total.spent)}
+                  </span>
+                ) : part === "{budget}" ? (
+                  <span key={i} className="text-sm whitespace-nowrap text-muted-foreground">
+                    {money(total.budget)}
+                  </span>
+                ) : part.trim() ? (
+                  <span key={i} className="text-sm text-muted-foreground">
+                    {part.trim()}
+                  </span>
+                ) : null,
+              )}
+            </p>
             <Meter spent={total.spent} budget={total.budget} pace={pace} label={t.total} valueText={usedText(t, total)} />
             <span className={cn("text-sm tabular-nums", total.spent > total.budget ? "text-destructive" : "text-muted-foreground")}>
               {total.spent > total.budget ? t.overBy.replace("{amount}", money(total.spent - total.budget)) : t.left.replace("{amount}", money(total.budget - total.spent))}
@@ -220,7 +235,7 @@ export function BudgetBoard({
         <h2 id="budget-lines" className="font-heading text-base font-semibold">
           {t.lines}
         </h2>
-        <p className="text-sm text-muted-foreground">{t.linesHint}</p>
+        <p className="max-w-prose text-sm text-muted-foreground">{t.linesHint}</p>
         {lines.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t.noLines}</p>
         ) : (

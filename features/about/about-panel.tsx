@@ -30,20 +30,21 @@ export async function AboutPanel({ t, appName, locale }: { t: AboutText; appName
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="about-app" className="flex flex-col gap-1 rounded-xl border p-4">
-        <h2 id="about-app" className="font-heading text-lg font-semibold">
+        {/* the version is the card's one number; the app's name is its label (DESIGN.md §4, audit 009 #6) */}
+        <h2 id="about-app" className="text-sm text-muted-foreground">
           {appName}
         </h2>
         {latest && (
-          <p className="text-sm">
-            {t.version.replace("{version}", latest.version)}
-            <span className="text-muted-foreground"> · {t.released.replace("{date}", day(latest.date, locale))}</span>
-          </p>
+          <>
+            <p className="font-heading text-xl font-semibold tabular-nums">{t.version.replace("{version}", latest.version)}</p>
+            <p className="text-sm text-muted-foreground">{t.released.replace("{date}", day(latest.date, locale))}</p>
+          </>
         )}
         {commit && <p className="font-mono text-xs text-muted-foreground">{t.build.replace("{commit}", commit)}</p>}
       </section>
 
       <section aria-labelledby="about-changes" className="flex flex-col gap-3">
-        <h2 id="about-changes" className="text-sm font-medium">
+        <h2 id="about-changes" className="font-heading text-base font-semibold">
           {t.whatsNew}
         </h2>
         {!latest ? (
@@ -74,17 +75,17 @@ export async function AboutPanel({ t, appName, locale }: { t: AboutText; appName
 
       <section aria-labelledby="about-features" className="flex flex-col gap-3 border-t pt-6">
         <div className="flex flex-col gap-1">
-          <h2 id="about-features" className="text-sm font-medium">
+          <h2 id="about-features" className="font-heading text-base font-semibold">
             {t.features}
           </h2>
-          <p className="text-sm text-muted-foreground">{t.featuresHint}</p>
+          <p className="max-w-prose text-sm text-muted-foreground">{t.featuresHint}</p>
         </div>
         {categories.map((category) => {
           const items = featureManifests.filter((m) => m.category === category);
           if (items.length === 0) return null;
           return (
             <Fragment key={category}>
-              <h3 className="pt-2 text-xs text-muted-foreground">{t.categories[category]}</h3>
+              <h3 className="pt-2 text-sm font-medium">{t.categories[category]}</h3>
               <ul className="flex flex-col divide-y rounded-xl border">
                 {items.map((m) => (
                   <li key={m.key} className="flex flex-col gap-1 p-3">
@@ -93,7 +94,7 @@ export async function AboutPanel({ t, appName, locale }: { t: AboutText; appName
                       <Badge variant={m.status === "stable" ? "outline" : "secondary"}>{t.status[m.status]}</Badge>
                       <span className="ml-auto text-xs text-muted-foreground tabular-nums">{t.since.replace("{version}", m.since)}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">{m.summary}</p>
+                    <p className="max-w-prose text-sm text-muted-foreground">{m.summary}</p>
                     <p className="text-xs text-muted-foreground">
                       {m.depends.length === 0 ? t.needsNothing : `${t.needs}: ${m.depends.map((key) => names.get(key) ?? key).join(", ")}`}
                     </p>

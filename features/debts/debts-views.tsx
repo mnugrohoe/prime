@@ -104,6 +104,7 @@ export function DebtGraph({ debts, text, money, onOpen }: { debts: DebtItem[]; t
       </ul>
       <ChartTable
         label={t.graph.showTable}
+        title={t.title}
         columns={[t.name, t.graph.repaid, t.graph.open]}
         rows={sorted.map((d) => [d.name, Math.min(d.repaid, d.principal), d.remaining])}
         format={(value) => money(sorted[0]!, value)}

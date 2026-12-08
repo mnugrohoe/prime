@@ -140,7 +140,7 @@ export function RecurringBoard({
               <button
                 type="button"
                 onClick={() => setOpen(bill)}
-                className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 pl-4 text-left outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring rounded-l-xl"
+                className="flex min-h-11 min-w-0 flex-1 items-start justify-between gap-4 py-2.5 pl-4 text-left outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring rounded-l-xl"
               >
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className={cn("truncate text-sm font-medium", section === "ended" && "text-muted-foreground")}>{bill.name}</span>
@@ -153,7 +153,8 @@ export function RecurringBoard({
                     <span>· {accountName(bill.accountAppId)}</span>
                   </span>
                 </span>
-                <span className={cn("text-sm tabular-nums", section === "paid" || section === "ended" ? "text-muted-foreground" : "")}>
+                {/* the amount stays beside the name; the dates wrap under it (audit 009 #8) */}
+                <span className={cn("shrink-0 text-sm whitespace-nowrap tabular-nums", section === "paid" || section === "ended" ? "text-muted-foreground" : "")}>
                   {money(bill, bill.amount)}
                 </span>
               </button>
@@ -171,21 +172,24 @@ export function RecurringBoard({
 
   return (
     <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      {/* one header: title, then Add and the view switch in one row (audit 009 #5) */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.description}</p>
+          <p className="max-w-prose text-sm text-muted-foreground">{t.description}</p>
         </div>
-        <Button onClick={() => setEditing("new")}>
-          <PlusIcon /> {t.add}
-        </Button>
+        <div className="flex items-center justify-between gap-2 sm:justify-end">
+          <Button onClick={() => setEditing("new")}>
+            <PlusIcon /> {t.add}
+          </Button>
+          {bills.length > 0 && <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} />}
+        </div>
       </header>
 
       {bills.length === 0 ? (
         <EmptyState icon={<RefreshCwIcon />} caption={t.empty} />
       ) : (
         <>
-          <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} className="self-end" />
           {view === "list" && groups.map(({ section, rows }) => listSection(section, rows))}
           {view === "cards" && (
             <BillCards

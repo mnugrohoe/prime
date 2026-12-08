@@ -106,6 +106,7 @@ export function RunningNetChart({
       </div>
       <ChartTable
         label={tableLabel}
+        title={label}
         columns={[dayLabel, label]}
         rows={[...points].reverse().map((p) => [long.format(utc(p.day)), p.value])}
         format={money}

@@ -36,7 +36,7 @@ export function SyncPanel({
 
   return (
     <section aria-labelledby="sync-title" className="flex flex-col gap-3 rounded-xl border p-4">
-      <h2 id="sync-title" className="font-heading text-base font-medium">
+      <h2 id="sync-title" className="font-heading text-base font-semibold">
         {t.title}
       </h2>
       <p className="text-sm text-muted-foreground">{status.master === "supabase" ? t.masterSupabase : t.masterSheets}</p>

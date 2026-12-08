@@ -66,6 +66,53 @@ export function HistoryChart({
   const last = points.at(-1);
   const change = first && last ? last.value - first.value : 0;
 
+  // drawn once, shown in the card and again above the table in its sheet
+  const drawn = (
+    <ChartContainer config={config} className="aspect-auto h-56 w-full lg:h-64">
+      <AreaChart data={points} margin={{ left: 4, right: 12, top: 4 }}>
+        <CartesianGrid vertical={false} strokeOpacity={0.5} />
+        <XAxis
+          dataKey="day"
+          tickLine={false}
+          axisLine={false}
+          tick={axisTick}
+          minTickGap={24}
+          ticks={ticks}
+          tickFormatter={(day: string) => tick.format(utc(day))}
+        />
+        <YAxis
+          tickLine={false}
+          axisLine={false}
+          tick={axisTick}
+          tickFormatter={(v: number) => compactNumber(v, locale)}
+          width={52}
+          domain={["auto", "auto"]}
+        />
+        <ChartTooltip
+          cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "3 3" }}
+          content={
+            <ChartTooltipContent
+              hideIndicator
+              labelFormatter={(_, payload) => fullDay.format(utc(String(payload?.[0]?.payload?.day ?? "")))}
+              formatter={(value) => money(Number(value))}
+            />
+          }
+        />
+        {/* Flat fill (DESIGN.md §9): the line carries the reading, the fill only ties it to the axis. */}
+        <Area
+          dataKey="value"
+          // straight between points: a smoothed curve would show values no day had
+          type="linear"
+          stroke="var(--color-value)"
+          strokeWidth={2}
+          fill="var(--color-value)"
+          fillOpacity={0.12}
+          isAnimationActive={false}
+          activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--background)" }}
+        />
+      </AreaChart>
+    </ChartContainer>
+  );
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -117,52 +164,11 @@ export function HistoryChart({
         <p className="flex h-56 items-center justify-center text-center text-sm text-muted-foreground lg:h-64">{text.customEmpty}</p>
       ) : (
         <>
-      <ChartContainer config={config} className="aspect-auto h-56 w-full lg:h-64">
-        <AreaChart data={points} margin={{ left: 4, right: 12, top: 4 }}>
-          <CartesianGrid vertical={false} strokeOpacity={0.5} />
-          <XAxis
-            dataKey="day"
-            tickLine={false}
-            axisLine={false}
-            tick={axisTick}
-            minTickGap={24}
-            ticks={ticks}
-            tickFormatter={(day: string) => tick.format(utc(day))}
-          />
-          <YAxis
-            tickLine={false}
-            axisLine={false}
-            tick={axisTick}
-            tickFormatter={(v: number) => compactNumber(v, locale)}
-            width={52}
-            domain={["auto", "auto"]}
-          />
-          <ChartTooltip
-            cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "3 3" }}
-            content={
-              <ChartTooltipContent
-                hideIndicator
-                labelFormatter={(_, payload) => fullDay.format(utc(String(payload?.[0]?.payload?.day ?? "")))}
-                formatter={(value) => money(Number(value))}
-              />
-            }
-          />
-          {/* Flat fill (DESIGN.md §9): the line carries the reading, the fill only ties it to the axis. */}
-          <Area
-            dataKey="value"
-            // straight between points: a smoothed curve would show values no day had
-            type="linear"
-            stroke="var(--color-value)"
-            strokeWidth={2}
-            fill="var(--color-value)"
-            fillOpacity={0.12}
-            isAnimationActive={false}
-            activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--background)" }}
-          />
-        </AreaChart>
-      </ChartContainer>
+      {drawn}
       <ChartTable
         label={text.showTable}
+        title={label}
+        chart={drawn}
         columns={[text.day, label]}
         rows={[...points].reverse().map((p) => [fullDay.format(utc(p.day)), p.value])}
         format={money}
@@ -221,27 +227,33 @@ export function FlowChart({
   if (points.every((p) => p.in === 0 && p.out === 0)) {
     return <p className="py-10 text-center text-sm text-muted-foreground">{text.flowsEmpty}</p>;
   }
+  // drawn once, shown in the card and again above the table in its sheet
+  const drawn = (
+    <ChartContainer config={config} className="aspect-auto h-72 w-full">
+      {/* no y axis: every bar carries its value, so a scale would only repeat them */}
+      <BarChart data={data} barGap={2} margin={{ top: 64, left: 4, right: 4 }}>
+        <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--border)" }} tick={axisTick} interval={0} />
+        <YAxis hide domain={[0, "dataMax"]} />
+        <ChartTooltip
+          cursor={{ fill: "var(--muted)", opacity: 0.6 }}
+          content={<ChartTooltipContent formatter={(value, name) => `${config[name as keyof typeof config].label} ${money(Number(value))}`} />}
+        />
+        <ChartLegend content={<ChartLegendContent />} />
+        {(["in", "out"] as const).map((key) => (
+          <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={[4, 4, 0, 0]} barSize={BAR} isAnimationActive={false}>
+            <LabelList dataKey={key} content={(props) => <UprightValue {...(props as UprightProps)} locale={locale} />} />
+          </Bar>
+        ))}
+      </BarChart>
+    </ChartContainer>
+  );
   return (
     <div ref={frame} className="flex flex-col gap-3">
-      <ChartContainer config={config} className="aspect-auto h-72 w-full">
-        {/* no y axis: every bar carries its value, so a scale would only repeat them */}
-        <BarChart data={data} barGap={2} margin={{ top: 64, left: 4, right: 4 }}>
-          <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--border)" }} tick={axisTick} interval={0} />
-          <YAxis hide domain={[0, "dataMax"]} />
-          <ChartTooltip
-            cursor={{ fill: "var(--muted)", opacity: 0.6 }}
-            content={<ChartTooltipContent formatter={(value, name) => `${config[name as keyof typeof config].label} ${money(Number(value))}`} />}
-          />
-          <ChartLegend content={<ChartLegendContent />} />
-          {(["in", "out"] as const).map((key) => (
-            <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={[4, 4, 0, 0]} barSize={BAR} isAnimationActive={false}>
-              <LabelList dataKey={key} content={(props) => <UprightValue {...(props as UprightProps)} locale={locale} />} />
-            </Bar>
-          ))}
-        </BarChart>
-      </ChartContainer>
+      {drawn}
       <ChartTable
         label={text.showTable}
+        title={`${names.in} · ${names.out}`}
+        chart={drawn}
         columns={[text.month, names.in, names.out]}
         rows={[...all].reverse().map((p) => [p.label, p.in, p.out])}
         format={money}
