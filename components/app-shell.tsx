@@ -43,6 +43,13 @@ async function DeviceShell({
   const device = await getDevice();
   const phone = device === "phone";
   const homeHref = localizePath(locale, HOME_PATH);
+  const tabText = {
+    dashboard: messages.nav.tabs.home,
+    transactions: messages.nav.items.transactions,
+    accounts: messages.nav.items.accounts,
+    more: messages.nav.tabs.more,
+    label: messages.nav.tabs.label,
+  };
   const sidebar = {
     locale,
     homeHref,
@@ -84,16 +91,9 @@ async function DeviceShell({
         {phone && (
           <>
             <InstallGuideOnce t={messages.settings.install} />
-            <TabBar
-              locale={locale}
-              text={{
-                dashboard: messages.nav.tabs.home,
-                transactions: messages.nav.items.transactions,
-                accounts: messages.nav.items.accounts,
-                more: messages.nav.tabs.more,
-                label: messages.nav.tabs.label,
-              }}
-            />
+            <Suspense fallback={<TabBar locale={locale} text={tabText} />}>
+              <SessionTabBar locale={locale} text={tabText} />
+            </Suspense>
           </>
         )}
         <Suspense fallback={null}>
@@ -118,4 +118,10 @@ async function SessionSidebar({
     role: labels.roles[current.role],
   };
   return <AppSidebar {...props} user={user} role={current.role} />;
+}
+
+/** The tab bar with your avatar on Profile; the plain bar shows while the session is read. */
+async function SessionTabBar(props: Omit<React.ComponentProps<typeof TabBar>, "userName">) {
+  const current = await requireSession();
+  return <TabBar {...props} userName={current.name} />;
 }

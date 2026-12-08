@@ -1,0 +1,100 @@
+"use client";
+
+import Link from "next/link";
+import {
+  ArrowLeftRightIcon,
+  ChevronRightIcon,
+  HandCoinsIcon,
+  ListIcon,
+  PiggyBankIcon,
+  ReceiptTextIcon,
+  RepeatIcon,
+  ShapesIcon,
+  TagsIcon,
+  TrendingUpIcon,
+  WalletIcon,
+} from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { localizePath, type Locale } from "@/lib/i18n/config";
+
+// Home's shortcuts on a phone (owner 2026-12-05, audit 004 #6): the card is titled (owner 2026-12-08,
+// audit 011: "what button is this") and its See more opens every shortcut in a centered pop-up, not a
+// sheet from the bottom. The first four stay on the card.
+
+export interface ShortcutsText {
+  title: string;
+  seeMore: string;
+  close: string;
+  labels: Record<ShortcutKey, string>;
+}
+
+type ShortcutKey =
+  | "expense"
+  | "income"
+  | "transfer"
+  | "transactions"
+  | "accounts"
+  | "budget"
+  | "recurring"
+  | "debts"
+  | "categories"
+  | "analytics";
+
+const items: { key: ShortcutKey; url: string; icon: React.ReactNode }[] = [
+  { key: "expense", url: "/transactions?add=EXPENSE", icon: <ReceiptTextIcon /> },
+  { key: "transfer", url: "/transactions?add=TRANSFER", icon: <ArrowLeftRightIcon /> },
+  { key: "transactions", url: "/transactions", icon: <ListIcon /> },
+  { key: "accounts", url: "/accounts", icon: <WalletIcon /> },
+  { key: "income", url: "/transactions?add=INCOME", icon: <TrendingUpIcon /> },
+  { key: "budget", url: "/budget", icon: <PiggyBankIcon /> },
+  { key: "recurring", url: "/recurring", icon: <RepeatIcon /> },
+  { key: "debts", url: "/debts", icon: <HandCoinsIcon /> },
+  { key: "categories", url: "/categories", icon: <TagsIcon /> },
+  { key: "analytics", url: "/analytics-accounts", icon: <ShapesIcon /> },
+];
+
+const ON_CARD = 4;
+
+export function Shortcuts({ locale, text }: { locale: Locale; text: ShortcutsText }) {
+  const href = (url: string) => localizePath(locale, url);
+  return (
+    <section aria-labelledby="dash-shortcuts" className="flex flex-col gap-2 rounded-xl border bg-card px-2 pt-2 pb-3">
+      <div className="flex items-center justify-between gap-2 pl-2">
+        <h2 id="dash-shortcuts" className="font-heading text-base font-semibold">
+          {text.title}
+        </h2>
+        <Dialog>
+          <DialogTrigger className="flex min-h-11 items-center gap-0.5 rounded-lg px-2 text-sm text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+            {text.seeMore}
+            <ChevronRightIcon className="size-4" />
+          </DialogTrigger>
+          <DialogContent closeLabel={text.close}>
+            <DialogTitle>{text.title}</DialogTitle>
+            <Grid list={items} href={href} text={text} />
+          </DialogContent>
+        </Dialog>
+      </div>
+      <Grid list={items.slice(0, ON_CARD)} href={href} text={text} />
+    </section>
+  );
+}
+
+function Grid({ list, href, text }: { list: typeof items; href: (url: string) => string; text: ShortcutsText }) {
+  return (
+    <ul className="grid grid-cols-4 gap-2">
+      {list.map((item) => (
+        <li key={item.key}>
+          <Link
+            href={href(item.url)}
+            className="group/short flex flex-col items-center gap-1.5 rounded-xl py-1 text-center text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary transition-colors group-hover/short:bg-accent [&_svg]:size-5">
+              {item.icon}
+            </span>
+            <span className="line-clamp-2">{text.labels[item.key]}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

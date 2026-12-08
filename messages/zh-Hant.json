@@ -140,7 +140,7 @@
     "netOf": "{month}淨現金流",
     "income": "收入",
     "expense": "支出",
-    "shortcuts": "捷徑",
+    "shortcuts": "快捷操作",
     "addExpense": "記一筆支出",
     "transfer": "轉帳",
     "accounts": "帳戶",
@@ -198,7 +198,11 @@
       "more": "另有 {count} 項"
     },
     "running": "逐日累計淨額",
-    "runningDay": "日期"
+    "runningDay": "日期",
+    "seeMore": "查看更多",
+    "addIncome": "新增收入",
+    "soon": "即將推出",
+    "ofWealth": "{name}占總資產的比例"
   },
   "settings": {
     "title": "設定",
@@ -523,7 +527,8 @@
       "thisMonth": "本月",
       "emptyDay": "這一天沒有紀錄。"
     },
-    "aboutTip": "關於{title}"
+    "aboutTip": "關於{title}",
+    "moreOptions": "{name}的更多選項"
   },
   "transactionTypes": {
     "EXPENSE": "支出",
@@ -715,7 +720,7 @@
       },
       "notEnough": "有了第二天的記錄後圖表才會開始。",
       "loadFailed": "暫時無法載入歷史記錄。本頁的餘額是最新的。",
-      "showTable": "以表格顯示",
+      "showTable": "查看詳情",
       "day": "日期",
       "month": "月份",
       "flows": "資金流入與流出",
@@ -1406,7 +1411,7 @@
     "graph": {
       "repaid": "已還",
       "open": "未結清",
-      "showTable": "以表格顯示"
+      "showTable": "查看詳情"
     }
   },
   "about": {

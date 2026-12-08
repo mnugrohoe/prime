@@ -140,7 +140,7 @@
     "netOf": "{month}の純キャッシュフロー",
     "income": "収入",
     "expense": "支出",
-    "shortcuts": "ショートカット",
+    "shortcuts": "クイック操作",
     "addExpense": "支出を追加",
     "transfer": "振替",
     "accounts": "口座",
@@ -198,7 +198,11 @@
       "more": "ほか {count} 件"
     },
     "running": "日ごとの累計収支",
-    "runningDay": "日付"
+    "runningDay": "日付",
+    "seeMore": "もっと見る",
+    "addIncome": "収入を追加",
+    "soon": "近日公開",
+    "ofWealth": "{name}、資産に占める割合"
   },
   "settings": {
     "title": "設定",
@@ -523,7 +527,8 @@
       "thisMonth": "今月",
       "emptyDay": "この日は何もありません。"
     },
-    "aboutTip": "{title} について"
+    "aboutTip": "{title} について",
+    "moreOptions": "{name}のその他"
   },
   "transactionTypes": {
     "EXPENSE": "支出",
@@ -715,7 +720,7 @@
       },
       "notEnough": "2日目の記録ができるとグラフが始まります。",
       "loadFailed": "履歴を今は読み込めません。このページの残高は最新です。",
-      "showTable": "表で表示",
+      "showTable": "詳細を表示",
       "day": "日付",
       "month": "月",
       "flows": "入金と出金",
@@ -1406,7 +1411,7 @@
     "graph": {
       "repaid": "返済済み",
       "open": "残り",
-      "showTable": "表で表示"
+      "showTable": "詳細を表示"
     }
   },
   "about": {

@@ -140,7 +140,7 @@
     "netOf": "Net cash flow in {month}",
     "income": "Income",
     "expense": "Expenses",
-    "shortcuts": "Shortcuts",
+    "shortcuts": "Quick actions",
     "addExpense": "Add expense",
     "transfer": "Transfer",
     "accounts": "Accounts",
@@ -198,7 +198,11 @@
       "more": "{count} more"
     },
     "running": "Running net, day by day",
-    "runningDay": "Day"
+    "runningDay": "Day",
+    "seeMore": "See more",
+    "addIncome": "Add income",
+    "soon": "Coming soon",
+    "ofWealth": "{name}, share of Wealth"
   },
   "settings": {
     "title": "Settings",
@@ -536,7 +540,8 @@
       "thisMonth": "This month",
       "emptyDay": "Nothing on this day."
     },
-    "aboutTip": "About {title}"
+    "aboutTip": "About {title}",
+    "moreOptions": "More for {name}"
   },
   "transactionTypes": {
     "EXPENSE": "Expense",
@@ -728,7 +733,7 @@
       },
       "notEnough": "The chart starts once there is a second day of history.",
       "loadFailed": "The history could not be loaded right now. The balances on this page are up to date.",
-      "showTable": "Show as a table",
+      "showTable": "Show details",
       "day": "Date",
       "month": "Month",
       "flows": "Inflows and outflows",
@@ -1208,7 +1213,7 @@
     "description": "Every component Prime uses, with its variants, on the real tokens. Change a component here first, then in the screens. Developers only. All amounts, names and figures on this page are sample data.",
     "contents": "On this page",
     "sample": "Sample data",
-    "showTable": "Show as table",
+    "showTable": "Show details",
     "file": "File",
     "groups": {
       "foundations": "Foundations",
@@ -1347,6 +1352,10 @@
       "meter": {
         "title": "Budget meter",
         "note": "Used against the monthly budget. Over budget turns destructive and says so in words."
+      },
+      "dialog": {
+        "title": "Pop-up",
+        "note": "Dialog: a centered pop-up for a short list that does not belong in a sheet, such as Home's See more of the quick actions. Closes with ×, Escape or a click outside."
       }
     },
     "themeNote": "The swatches show the theme that is on now. Switch the theme to see the dark values.",
@@ -1690,7 +1699,7 @@
     "graph": {
       "repaid": "Paid back",
       "open": "Still open",
-      "showTable": "Show as a table"
+      "showTable": "Show details"
     }
   },
   "about": {

@@ -51,6 +51,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -302,6 +303,7 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
         <Specimen name="TabBar" file="components/tabbar/tab-bar.tsx">
           <TabBarPreview
             locale={text.tabBar.locale}
+            userName="Prime Sample"
             text={{
               dashboard: text.nav.dashboard,
               transactions: text.nav.transactions,
@@ -367,6 +369,18 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
+        </Specimen>
+      );
+    case "dialog":
+      return (
+        <Specimen name="Dialog" file="components/ui/dialog.tsx">
+          <Dialog>
+            <DialogTrigger render={<Button variant="outline" />}>{text.t.sections.dialog.title}</DialogTrigger>
+            <DialogContent closeLabel={text.common.close}>
+              <DialogTitle>{text.t.sections.dialog.title}</DialogTitle>
+              <p className="text-sm text-muted-foreground">{text.t.sections.dialog.note}</p>
+            </DialogContent>
+          </Dialog>
         </Specimen>
       );
     case "popover":

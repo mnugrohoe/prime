@@ -140,7 +140,7 @@
     "netOf": "Arus kas bersih {month}",
     "income": "Pemasukan",
     "expense": "Pengeluaran",
-    "shortcuts": "Pintasan",
+    "shortcuts": "Aksi cepat",
     "addExpense": "Catat pengeluaran",
     "transfer": "Transfer",
     "accounts": "Rekening",
@@ -198,7 +198,11 @@
       "more": "{count} lainnya"
     },
     "running": "Selisih berjalan, per hari",
-    "runningDay": "Tanggal"
+    "runningDay": "Tanggal",
+    "seeMore": "Lihat lainnya",
+    "addIncome": "Tambah pemasukan",
+    "soon": "Segera hadir",
+    "ofWealth": "{name}, porsi dari Kekayaan"
   },
   "settings": {
     "title": "Pengaturan",
@@ -531,7 +535,8 @@
       "thisMonth": "Bulan ini",
       "emptyDay": "Tidak ada apa-apa di hari ini."
     },
-    "aboutTip": "Tentang {title}"
+    "aboutTip": "Tentang {title}",
+    "moreOptions": "Lainnya untuk {name}"
   },
   "transactionTypes": {
     "EXPENSE": "Pengeluaran",
@@ -723,7 +728,7 @@
       },
       "notEnough": "Grafik muncul setelah ada riwayat hari kedua.",
       "loadFailed": "Riwayat belum bisa dimuat. Saldo di halaman ini tetap terbaru.",
-      "showTable": "Tampilkan sebagai tabel",
+      "showTable": "Lihat detail",
       "day": "Tanggal",
       "month": "Bulan",
       "flows": "Arus masuk dan keluar",
@@ -1414,7 +1419,7 @@
     "graph": {
       "repaid": "Sudah dibayar",
       "open": "Masih terbuka",
-      "showTable": "Tampilkan sebagai tabel"
+      "showTable": "Lihat detail"
     }
   },
   "about": {

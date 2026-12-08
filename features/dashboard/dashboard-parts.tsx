@@ -1,7 +1,7 @@
 import { TitleWithTip } from "@/components/info-tip";
 import { cn } from "cn";
 import Link from "next/link";
-import { ArrowLeftRightIcon, ChevronRightIcon, ListIcon, ReceiptTextIcon, RefreshCwIcon, TriangleAlertIcon, WalletIcon } from "lucide-react";
+import { ChevronRightIcon, RefreshCwIcon, TrendingDownIcon, TrendingUpIcon, TriangleAlertIcon } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Money } from "@/components/money";
@@ -16,7 +16,8 @@ import { intlLocales } from "@/lib/i18n/config";
 import { FlowChart } from "@/features/accounts/account-charts-lazy";
 import type { DashboardData, RecentEntry } from "./dashboard.data";
 import { AttentionList, BudgetMeter, SpendingList, Sparkline, StatTile } from "./dashboard-cards";
-import { RunningNetChart } from "./running-net-chart";
+import { RunningNetChart, RunningNetDetails } from "./running-net-chart";
+import { Shortcuts as ShortcutsCard } from "./shortcuts";
 
 // The pieces Home's phone and desktop layouts share (DESIGN.md §5). Server components only.
 
@@ -87,12 +88,11 @@ export function NetPanel({ data, className }: { data: DashboardData; className?:
           todayLabel={data.messages.transactions.today}
           format={data.format}
           locale={intlLocales[data.locale]}
-          label={t.running}
-          dayLabel={t.runningDay}
-          tableLabel={data.messages.accounts.charts.showTable}
         />
       )}
-      <dl className="grid grid-cols-2 gap-3 border-t border-foreground/10 pt-4">
+      {/* the day-by-day numbers wait in the ⋮ after the two totals (owner 2026-12-08, audit 011) */}
+      <div className="flex items-start gap-2 border-t border-foreground/10 pt-4">
+      <dl className="grid flex-1 grid-cols-2 gap-3">
         <div className="flex flex-col gap-0.5">
           <dt className="text-xs text-muted-foreground">{t.income}</dt>
           <dd>
@@ -106,38 +106,46 @@ export function NetPanel({ data, className }: { data: DashboardData; className?:
           </dd>
         </div>
       </dl>
+      {(data.income !== 0 || data.expense !== 0) && (
+        <RunningNetDetails
+          points={data.running}
+          format={data.format}
+          locale={intlLocales[data.locale]}
+          title={t.running}
+          dayLabel={t.runningDay}
+          label={data.messages.accounts.charts.showTable}
+          menuLabel={data.messages.common.moreOptions.replace("{name}", t.netOf.replace("{month}", data.month))}
+        />
+      )}
+      </div>
     </section>
   );
 }
 
-/** Phone only: four big shortcuts, as a banking app's home has: two actions that open the form on
- *  Transactions (antislop audit 004 #6, owner 2026-12-05), then two pages. The desktop has the sidebar. */
+/** Phone only: the shortcuts card with its title and See more (features/dashboard/shortcuts.tsx). */
 export function Shortcuts({ data }: { data: DashboardData }) {
-  const { messages, locale } = data;
-  const items = [
-    { key: "expense", url: "/transactions?add=EXPENSE", icon: <ReceiptTextIcon />, label: messages.dashboard.addExpense },
-    { key: "transfer", url: "/transactions?add=TRANSFER", icon: <ArrowLeftRightIcon />, label: messages.dashboard.transfer },
-    { key: "transactions", url: "/transactions", icon: <ListIcon />, label: messages.nav.items.transactions },
-    { key: "accounts", url: "/accounts", icon: <WalletIcon />, label: messages.nav.items.accounts },
-  ];
+  const { messages: m } = data;
   return (
-    <nav aria-label={messages.dashboard.shortcuts} className="rounded-xl border bg-card px-2 py-3">
-      <ul className="grid grid-cols-4 gap-2">
-        {items.map((item) => (
-          <li key={item.key}>
-            <Link
-              href={localizePath(locale, item.url)}
-              className="group/short flex flex-col items-center gap-1.5 rounded-xl py-1 text-center text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary transition-colors group-hover/short:bg-accent [&_svg]:size-5">
-                {item.icon}
-              </span>
-              <span className="line-clamp-2">{item.label}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <ShortcutsCard
+      locale={data.locale}
+      text={{
+        title: m.dashboard.shortcuts,
+        seeMore: m.dashboard.seeMore,
+        close: m.common.close,
+        labels: {
+          expense: m.dashboard.addExpense,
+          income: m.dashboard.addIncome,
+          transfer: m.dashboard.transfer,
+          transactions: m.nav.items.transactions,
+          accounts: m.nav.items.accounts,
+          budget: m.nav.items.budget,
+          recurring: m.nav.items.recurring,
+          debts: m.nav.items.debts,
+          categories: m.nav.items.categories,
+          analytics: m.nav.items.analyticsAccounts,
+        },
+      }}
+    />
   );
 }
 
@@ -149,6 +157,7 @@ export function SectionHeader({
   children,
   tip,
   aboutLabel,
+  soon,
 }: {
   id: string;
   title: string;
@@ -159,6 +168,8 @@ export function SectionHeader({
   /** An explanation, in an info tip after the title (Clean screens, DESIGN.md §5). */
   tip?: string;
   aboutLabel?: string;
+  /** A See all whose page is not built yet: shown, disabled, with this reason. */
+  soon?: string;
 }) {
   return (
     <div className="flex items-end justify-between gap-4">
@@ -166,6 +177,13 @@ export function SectionHeader({
         <TitleWithTip as="h2" id={id} title={title} tip={tip} aboutLabel={aboutLabel ?? title} className="font-heading text-base font-semibold" />
         {children}
       </div>
+      {!href && soon && more && (
+        <span aria-disabled="true" title={soon} className="-my-2 flex min-h-11 cursor-not-allowed items-center gap-0.5 px-2 text-sm text-muted-foreground">
+          {more}
+          <span className="sr-only">({soon})</span>
+          <ChevronRightIcon className="size-4" />
+        </span>
+      )}
       {href && (
         <Link
           href={href}
@@ -198,18 +216,40 @@ export function AccountList({ data, framed = true, limit = 5 }: { data: Dashboar
   );
 }
 
+/** Each row's bar is its share of Wealth; the list has no "Other" row (owner 2026-12-08, audit 011). */
 function AccountRow({ account, data }: { account: AccountWithBalance; data: DashboardData }) {
+  const wealth = data.wealth.now;
+  const share = wealth > 0 && account.balanceIdr !== null && account.balanceIdr > 0 ? account.balanceIdr / wealth : 0;
+  const percent = new Intl.NumberFormat(intlLocales[data.locale], { style: "percent", maximumFractionDigits: 1 }).format(share);
   return (
     <li>
       <Link
         href={localizePath(data.locale, `/accounts/${account.appId}`)}
-        className="flex min-h-11 items-center justify-between gap-4 px-3 py-2.5 outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring first:rounded-t-xl last:rounded-b-xl"
+        className="flex min-h-11 flex-col gap-1.5 px-3 py-2.5 outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring first:rounded-t-xl last:rounded-b-xl"
       >
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-sm font-medium">{account.name}</span>
-          <span className="truncate text-xs text-muted-foreground">{data.messages.accountTypes[account.type]}</span>
+        <span className="flex items-center justify-between gap-4">
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="truncate text-sm font-medium">{account.name}</span>
+            <span className="truncate text-xs text-muted-foreground">{data.messages.accountTypes[account.type]}</span>
+          </span>
+          <Money amount={account.balance} currency={account.currency} format={data.format} className="text-sm" />
         </span>
-        <Money amount={account.balance} currency={account.currency} format={data.format} className="text-sm" />
+        <span className="flex items-center gap-2">
+          <span
+            role="meter"
+            aria-label={data.messages.dashboard.ofWealth.replace("{name}", account.name)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(share * 100)}
+            aria-valuetext={percent}
+            className="block h-1.5 flex-1 rounded-full bg-muted"
+          >
+            <span className="block h-full rounded-full bg-primary" style={{ width: `${share * 100}%` }} />
+          </span>
+          <span aria-hidden className="w-12 text-right text-xs text-muted-foreground tabular-nums">
+            {percent}
+          </span>
+        </span>
       </Link>
     </li>
   );
@@ -276,7 +316,7 @@ export function StatTiles({ data, className, moneyClassName }: { data: Dashboard
         className={cn(className, moneyClassName)}
         label={t.netWorth}
         value={<Money amount={wealth.now} currency="IDR" format={data.format} />}
-        detail={wealth.change === null ? "" : t.thisMonth.replace("{amount}", `${wealth.change > 0 ? "+" : ""}${formatMoney(wealth.change, "IDR", data.format)}`)}
+        detail={wealth.change === null ? "" : <Trend change={wealth.change} now={wealth.now} data={data} />}
         chart={<Sparkline points={wealth.points} />}
         href={localizePath(data.locale, "/accounts")}
       />
@@ -358,14 +398,35 @@ export function SpendingHeader({ data }: { data: DashboardData }) {
 export function Spending({ data }: { data: DashboardData }) {
   const t = data.messages.dashboard.spending;
   if (data.spending.rows.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">{t.empty}</p>;
-  return <SpendingList rows={data.spending.rows} other={data.spending.other} format={data.format} text={t} />;
+  return <SpendingList rows={data.spending.rows} other={data.spending.other} format={data.format} locale={intlLocales[data.locale]} text={t} />;
 }
 
-/** Needs attention has no page of its own yet: no "See all". */
+/** Needs attention's See all goes to the notifications page, not built yet: shown as coming soon (owner 2026-12-08). */
 export function AttentionHeader({ data }: { data: DashboardData }) {
-  return <SectionHeader id="dash-attention" title={data.messages.dashboard.attention.title} />;
+  const t = data.messages.dashboard;
+  return <SectionHeader id="dash-attention" title={t.attention.title} more={t.seeAll} soon={t.soon} />;
 }
 
 export function Attention({ data }: { data: DashboardData }) {
   return <AttentionList items={data.attention} format={data.format} locale={intlLocales[data.locale]} text={data.messages.dashboard.attention} />;
+}
+
+/**
+ * Net worth against the month's start: an arrow and the percentage; the amount waits in the tooltip and for
+ * screen readers (owner 2026-12-08, audit 011).
+ */
+function Trend({ change, now, data }: { change: number; now: number; data: DashboardData }) {
+  const t = data.messages.dashboard.stats;
+  const start = now - change;
+  const ratio = start !== 0 ? change / Math.abs(start) : 0;
+  const percent = new Intl.NumberFormat(intlLocales[data.locale], { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(ratio);
+  const amount = t.thisMonth.replace("{amount}", `${change > 0 ? "+" : ""}${formatMoney(change, "IDR", data.format)}`);
+  const Icon = change < 0 ? TrendingDownIcon : TrendingUpIcon;
+  return (
+    <span title={amount} className="inline-flex items-center gap-1">
+      <Icon aria-hidden className="size-4" />
+      <span className="tabular-nums">{percent}</span>
+      <span className="sr-only">{amount}</span>
+    </span>
+  );
 }

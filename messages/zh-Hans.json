@@ -140,7 +140,7 @@
     "netOf": "{month}净现金流",
     "income": "收入",
     "expense": "支出",
-    "shortcuts": "快捷入口",
+    "shortcuts": "快捷操作",
     "addExpense": "记一笔支出",
     "transfer": "转账",
     "accounts": "账户",
@@ -198,7 +198,11 @@
       "more": "另有 {count} 项"
     },
     "running": "逐日累计净额",
-    "runningDay": "日期"
+    "runningDay": "日期",
+    "seeMore": "查看更多",
+    "addIncome": "添加收入",
+    "soon": "即将推出",
+    "ofWealth": "{name}占总资产的比例"
   },
   "settings": {
     "title": "设置",
@@ -523,7 +527,8 @@
       "thisMonth": "本月",
       "emptyDay": "这一天没有记录。"
     },
-    "aboutTip": "关于{title}"
+    "aboutTip": "关于{title}",
+    "moreOptions": "{name}的更多选项"
   },
   "transactionTypes": {
     "EXPENSE": "支出",
@@ -715,7 +720,7 @@
       },
       "notEnough": "有了第二天的记录后图表才会开始。",
       "loadFailed": "暂时无法加载历史记录。本页的余额是最新的。",
-      "showTable": "以表格显示",
+      "showTable": "查看详情",
       "day": "日期",
       "month": "月份",
       "flows": "资金流入与流出",
@@ -1406,7 +1411,7 @@
     "graph": {
       "repaid": "已还",
       "open": "未结清",
-      "showTable": "以表格显示"
+      "showTable": "查看详情"
     }
   },
   "about": {

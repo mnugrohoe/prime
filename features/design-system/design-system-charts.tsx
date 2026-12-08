@@ -13,7 +13,7 @@ import { Money } from "@/components/money";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney } from "@/lib/money";
 import { AttentionList, BudgetMeter as BudgetBar, SpendingList, Sparkline, StatTile } from "@/features/dashboard/dashboard-cards";
-import { RunningNetChart } from "@/features/dashboard/running-net-chart";
+import { RunningNetChart, RunningNetDetails } from "@/features/dashboard/running-net-chart";
 import { FlowChart, type ChartText } from "@/features/accounts/account-charts";
 
 // Chart and dashboard specimens (dataviz method): the form fits the job, color is assigned by job
@@ -150,15 +150,11 @@ export function AreaChartSpecimen({ t, dash, charts, locale }: { t: T; dash: Das
       </div>
       {/* Home's net panel chart (features/dashboard/running-net-chart.tsx), on the panel's surface */}
       <div className="flex h-64 flex-col rounded-2xl bg-secondary p-5 text-secondary-foreground">
-        <RunningNetChart
-          points={running}
-          days={31}
-          format="id"
-          locale={locale}
-          label={dash.running}
-          dayLabel={dash.runningDay}
-          tableLabel={charts.showTable}
-        />
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-sm">{dash.running}</span>
+          <RunningNetDetails points={running} format="id" locale={locale} title={dash.running} dayLabel={dash.runningDay} label={charts.showTable} menuLabel={charts.showTable} />
+        </div>
+        <RunningNetChart points={running} days={31} format="id" locale={locale} />
       </div>
     </div>
   );
@@ -216,7 +212,7 @@ export function BudgetMeter({ t, dash }: { t: T; dash: Dash }) {
   return (
     <div className="flex flex-col gap-3">
       <SampleTag text={t.sample} />
-      <SpendingList
+      <SpendingList locale="en-US"
         rows={[
           { key: "groceries", name: c.groceries, spent: 2_480_000, budget: 3_000_000 },
           { key: "foodBeverage", name: c.foodBeverage, spent: 1_350_000, budget: 1_200_000 },

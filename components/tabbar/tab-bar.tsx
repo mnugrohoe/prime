@@ -5,12 +5,15 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeftRightIcon, CircleUserRoundIcon, HouseIcon, WalletIcon } from "lucide-react";
 import { cn } from "cn";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { getColorByString, getInitials } from "@/lib/utils";
 import { localizePath, stripLocale, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 
 // The phone tab bar (F10, docs/02-DESIGN.md §3.1): the pages used every day, and More for the rest,
 // a page with every page, your settings and the account actions (features/more; the phone has no sidebar). Only built pages
-// are tabs (DESIGN.md §9); Bills and Assets join when their pages ship.
+// are tabs (DESIGN.md §9); Bills and Assets join when their pages ship. Owner 2026-12-08 (audit 011): a
+// larger icon over a small caption, and Profile shows your avatar.
 
 export type TabBarText = Pick<Messages["nav"]["items"], "dashboard" | "transactions" | "accounts"> & {
   more: string;
@@ -26,12 +29,14 @@ const tabs = [
 ] as const;
 
 const itemClass =
-  "group/tab flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "group/tab flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 // the icon sits in a pill that fills for the active tab, like the sidebar's active item
 const pillClass =
-  "flex h-8 w-14 items-center justify-center rounded-full transition-colors [&_svg]:size-5 group-hover/tab:bg-sidebar-accent group-aria-[current=page]/tab:bg-sidebar-active group-aria-[current=page]/tab:text-sidebar-active-foreground";
+  "flex h-8 w-14 items-center justify-center rounded-full transition-colors [&_svg]:size-6 group-hover/tab:bg-sidebar-accent group-aria-[current=page]/tab:bg-sidebar-active group-aria-[current=page]/tab:text-sidebar-active-foreground";
 
-export function TabBar(props: { locale: Locale; text: TabBarText }) {
+type TabBarProps = { locale: Locale; text: TabBarText; /** Your name, for the Profile tab's avatar. */ userName?: string };
+
+export function TabBar(props: TabBarProps) {
   return (
     <Suspense fallback={<Tabs {...props} route="" fixed />}>
       <RoutedTabs {...props} />
@@ -39,24 +44,26 @@ export function TabBar(props: { locale: Locale; text: TabBarText }) {
   );
 }
 
-function RoutedTabs(props: { locale: Locale; text: TabBarText }) {
+function RoutedTabs(props: TabBarProps) {
   return <Tabs {...props} route={stripLocale(usePathname())} fixed />;
 }
 
 /** The bar in place, for the design system page: not fixed, Home active. */
-export function TabBarPreview({ locale, text }: { locale: Locale; text: TabBarText }) {
-  return <Tabs locale={locale} text={text} route="/dashboard" className="static w-full rounded-xl border" />;
+export function TabBarPreview({ locale, text, userName }: TabBarProps) {
+  return <Tabs locale={locale} text={text} userName={userName} route="/dashboard" className="static w-full rounded-xl border" />;
 }
 
 function Tabs({
   locale,
   text,
+  userName,
   route,
   fixed,
   className,
 }: {
   locale: Locale;
   text: TabBarText;
+  userName?: string;
   route: string;
   /** The real bar: marked so globals.css can lift toasts above it. */
   fixed?: boolean;
@@ -82,7 +89,17 @@ function Tabs({
                 aria-current={active ? "page" : undefined}
                 className={cn(itemClass, active && "font-medium text-sidebar-active-foreground")}
               >
-                <span className={pillClass}>{tab.icon}</span>
+                <span className={pillClass}>
+                  {tab.key === "more" && userName ? (
+                    <Avatar className={cn("size-7", active && "ring-2 ring-sidebar-active-foreground")}>
+                      <AvatarFallback className="text-xs" style={getColorByString(userName).style}>
+                        {getInitials(userName)}
+                      </AvatarFallback>
+                    </Avatar>
+                  ) : (
+                    tab.icon
+                  )}
+                </span>
                 <span className="max-w-full truncate px-0.5">{text[tab.key]}</span>
               </Link>
             </li>

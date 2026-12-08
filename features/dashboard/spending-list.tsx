@@ -12,12 +12,28 @@ import type { SpendRow } from "./dashboard-cards";
 // Spending by category, clean (owner 2026-12-08, DESIGN.md §5 Clean screens): a row is the name, what was
 // spent and one bar; the budget's end is the mark on the bar. A row with more to say (a budget, or the
 // subcategories it adds up) is a button that opens that detail in a sheet, bottom on a phone, right on a
-// computer, instead of printing it under every row.
+// computer, instead of printing it under every row. Owner 2026-12-08 (audit 011): each row shows its share
+// of the month's spending, and in the sheet each subcategory its share of the group.
 
 type SpendingText = Messages["dashboard"]["spending"];
 
-export function SpendingList({ rows, other, format, text }: { rows: SpendRow[]; other: number; format: NumberFormat; text: SpendingText }) {
+export function SpendingList({
+  rows,
+  other,
+  format,
+  locale,
+  text,
+}: {
+  rows: SpendRow[];
+  other: number;
+  format: NumberFormat;
+  locale: string;
+  text: SpendingText;
+}) {
   const [open, setOpen] = useState<SpendRow | null>(null);
+  const total = rows.reduce((sum, r) => sum + r.spent, 0) + other;
+  const pct = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+  const share = (part: number, whole: number) => pct.format(whole > 0 ? part / whole : 0);
   const idr = (amount: number) => formatMoney(amount, "IDR", format);
   const max = Math.max(1, other, ...rows.map((r) => Math.max(r.spent, r.budget ?? 0)));
   const all: SpendRow[] = other > 0 ? [...rows, { key: "other", name: text.other, spent: other, budget: null }] : rows;
@@ -33,6 +49,7 @@ export function SpendingList({ rows, other, format, text }: { rows: SpendRow[]; 
                 <span className={cn("min-w-0 truncate font-medium", row.key === "other" && "text-muted-foreground")}>{row.name}</span>
                 <span className="flex shrink-0 items-center gap-1">
                   <span className={cn("whitespace-nowrap tabular-nums", over && "text-destructive")}>{idr(row.spent)}</span>
+                  <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">{share(row.spent, total)}</span>
                   {detail && <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />}
                 </span>
               </span>
@@ -96,7 +113,10 @@ export function SpendingList({ rows, other, format, text }: { rows: SpendRow[]; 
                     {open.parts.map((part) => (
                       <li key={part.key} className="flex min-h-11 items-center justify-between gap-4 px-3 py-2 text-sm">
                         <span className="min-w-0 truncate">{part.key === open.key ? text.direct : part.name}</span>
-                        <span className="whitespace-nowrap tabular-nums">{idr(part.spent)}</span>
+                        <span className="flex items-center gap-2">
+                          <span className="whitespace-nowrap tabular-nums">{idr(part.spent)}</span>
+                          <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">{share(part.spent, open.spent)}</span>
+                        </span>
                       </li>
                     ))}
                   </ul>

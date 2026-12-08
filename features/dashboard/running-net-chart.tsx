@@ -7,7 +7,8 @@ import { formatMoney, type NumberFormat } from "@/lib/money";
 // Under Home's net (owner 2026-12-07: the panel felt empty beside the cash flow chart): the month's
 // net added up day by day, as one teal line with a flat fill to zero (DESIGN.md §9). The x axis is the
 // whole month, so the line stops where the entries stop. Plain SVG, no chart library: the panel is on
-// the phone's first screen too. Hover or touch shows the day; the table has every day in words.
+// the phone's first screen too. Hover or touch shows the day. No caption line over it (owner 2026-12-08,
+// audit 011); every day in words waits in RunningNetDetails, the ⋮ after Home's two totals.
 
 const utc = (day: string) => new Date(`${day}T00:00:00Z`);
 
@@ -18,9 +19,6 @@ export function RunningNetChart({
   todayLabel,
   format,
   locale,
-  label,
-  dayLabel,
-  tableLabel,
 }: {
   points: { day: string; value: number }[];
   /** Days in the month: the x axis runs from the 1st to the last. */
@@ -30,9 +28,6 @@ export function RunningNetChart({
   todayLabel?: string;
   format: NumberFormat;
   locale: string;
-  label: string;
-  dayLabel: string;
-  tableLabel: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   if (points.length === 0) return null;
@@ -47,20 +42,16 @@ export function RunningNetChart({
   const zero = y(0);
   const area = `${x(0)},${zero} ${line} ${x(points.length - 1).toFixed(2)},${zero}`;
   const short = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
-  const long = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
   const money = (v: number) => `${v > 0 ? "+" : ""}${formatMoney(v, "IDR", format)}`;
   const shown = hover === null ? null : points[hover]!;
   const lastDay = new Date(Date.UTC(utc(points[0]!.day).getUTCFullYear(), utc(points[0]!.day).getUTCMonth(), days));
 
   return (
     <figure className="flex min-h-0 flex-1 flex-col gap-1.5">
-      <figcaption className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
-        <span>{label}</span>
-        {/* the hovered day in words; it stays empty until then, so nothing jumps */}
-        <span className="font-mono text-foreground tabular-nums">
-          {shown ? `${short.format(utc(shown.day))} · ${money(shown.value)}` : ""}
-        </span>
-      </figcaption>
+      {/* the hovered day in words; the line keeps its height, so nothing jumps */}
+      <p aria-hidden className="min-h-4 text-right font-mono text-xs text-foreground tabular-nums">
+        {shown ? `${short.format(utc(shown.day))} · ${money(shown.value)}` : ""}
+      </p>
       <div
         className="relative min-h-24 flex-1 touch-pan-y"
         onPointerMove={(e) => {
@@ -104,13 +95,41 @@ export function RunningNetChart({
         <span>{short.format(utc(points[0]!.day))}</span>
         <span>{short.format(lastDay)}</span>
       </div>
-      <ChartTable
-        label={tableLabel}
-        title={label}
-        columns={[dayLabel, label]}
-        rows={[...points].reverse().map((p) => [long.format(utc(p.day)), p.value])}
-        format={money}
-      />
     </figure>
+  );
+}
+
+/** The month's net day by day, as a table, from a ⋮ menu. */
+export function RunningNetDetails({
+  points,
+  format,
+  locale,
+  title,
+  dayLabel,
+  label,
+  menuLabel,
+}: {
+  points: { day: string; value: number }[];
+  format: NumberFormat;
+  locale: string;
+  /** The sheet's title and the value column. */
+  title: string;
+  dayLabel: string;
+  /** The menu item, "Show details". */
+  label: string;
+  menuLabel: string;
+}) {
+  const long = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
+  const money = (v: number) => `${v > 0 ? "+" : ""}${formatMoney(v, "IDR", format)}`;
+  return (
+    <ChartTable
+      label={label}
+      menuLabel={menuLabel}
+      title={title}
+      columns={[dayLabel, title]}
+      rows={[...points].reverse().map((p) => [long.format(utc(p.day)), p.value])}
+      format={money}
+      className="-mt-2 -mr-2"
+    />
   );
 }
