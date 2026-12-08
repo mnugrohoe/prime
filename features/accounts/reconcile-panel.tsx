@@ -7,7 +7,8 @@ import { AmountInput } from "@/components/amount-input";
 import { DateRangeField } from "@/components/date-range-field";
 import { describedBy, Field } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { InfoTip } from "@/components/info-tip";
 import { toast } from "@/components/ui/toast";
 import { formatDate, parseDay } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
@@ -16,101 +17,29 @@ import { addAdjustment } from "./reconcile.actions";
 import { adjustmentFor } from "./reconcile.rules";
 import { useReconcile } from "./reconcile-state";
 
-// The parts of Reconcile (R1.8) that change on the page: the range, Prime's sums, and the real balance
-// with its one button. All of them read the page's state (reconcile-state.tsx); none keeps a copy.
+// The part of Reconcile (R1.8) that changes on the page: the period, the statement balance with its one
+// button, and the book balance. It reads the page's state (reconcile-state.tsx) and keeps no copy.
 
 type ReconcileText = Messages["accounts"]["reconcile"];
 
-/** The range. Applying one changes the page's range at once: the sums and the list follow it. */
-export function ReconcileRange({
+/**
+ * Reconcile in one row (owner 2026-12-08, audit 011): the statement period, the statement balance typed in,
+ * and the book balance Prime works out, side by side on a computer, stacked on a phone. Under them the
+ * unreconciled difference and the one button that posts the adjustment. The book balance's breakdown
+ * (opening balance, inflows, outflows) waits in its info tip. The typed balance is the page's state, so it
+ * stays through a new range or a save; the server sums again before it writes.
+ */
+export function ReconcileBar({
   locale,
   maxYear,
+  format,
   t,
   common,
+  errors,
 }: {
   /** Intl locale. */
   locale: string;
   maxYear: number;
-  t: ReconcileText;
-  common: Messages["common"];
-}) {
-  const { range, setRange } = useReconcile();
-  return (
-    <Field id="reconcile-dates" label={t.dates} className="w-full">
-      <DateRangeField
-        id="reconcile-dates"
-        value={range}
-        onChange={(next) => next && setRange(next)}
-        locale={locale}
-        text={common.dateRange}
-        cancelText={common.cancel}
-        maxYear={maxYear}
-      />
-    </Field>
-  );
-}
-
-/** Prime's numbers for the range. While a new range loads, the last numbers stay, dimmed. */
-export function ReconcileSummary({
-  format,
-  t,
-  common,
-  errors,
-}: {
-  format: NumberFormat;
-  t: ReconcileText;
-  common: Messages["common"];
-  errors: Messages["errors"];
-}) {
-  const { range, sums, currency, loadingSums, sumsFailed } = useReconcile();
-  const money = (amount: number) => formatMoney(amount, currency, format);
-  const lines = [
-    { label: t.before.replace("{date}", formatDate(parseDay(range.from)!)), value: money(sums.before) },
-    { label: t.moneyIn, value: money(sums.moneyIn) },
-    { label: t.moneyOut, value: money(sums.moneyOut) },
-  ];
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t.summary}</CardTitle>
-      </CardHeader>
-      <CardContent aria-busy={loadingSums}>
-        <dl className={`flex flex-col gap-2 text-sm transition-opacity ${loadingSums ? "opacity-60" : ""}`}>
-          {lines.map((line) => (
-            <div key={line.label} className="flex items-baseline justify-between gap-4">
-              <dt className="text-muted-foreground">{line.label}</dt>
-              <dd className="tabular-nums">{line.value}</dd>
-            </div>
-          ))}
-          <div className="flex items-baseline justify-between gap-4 border-t pt-2">
-            <dt className="font-medium">{t.after.replace("{date}", formatDate(parseDay(range.to)!))}</dt>
-            <dd className="font-heading text-lg font-semibold tabular-nums">{money(sums.after)}</dd>
-          </div>
-        </dl>
-        <p className="mt-3 text-xs text-muted-foreground">
-          {loadingSums ? common.loading : t.entries.replace("{count}", String(sums.count))}
-        </p>
-        {sumsFailed && (
-          <p role="alert" className="mt-2 text-sm text-destructive">
-            {errors.STORAGE}
-          </p>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-/**
- * The real balance and the one button. The typed balance is the page's state, so it stays through a new
- * range, a save or a change in the list; the difference is worked out again from the sums of the moment.
- * The server sums again before it writes.
- */
-export function ReconcilePanel({
-  format,
-  t,
-  common,
-  errors,
-}: {
   format: NumberFormat;
   t: ReconcileText;
   common: Messages["common"];
@@ -118,7 +47,7 @@ export function ReconcilePanel({
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { accountAppId, currency, range, sums, loadingSums, real, setReal } = useReconcile();
+  const { accountAppId, currency, range, setRange, sums, loadingSums, sumsFailed, real, setReal } = useReconcile();
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
   // no button while the sums belong to another range: the difference would be against the wrong day
@@ -150,45 +79,91 @@ export function ReconcilePanel({
     });
   }
 
+  const breakdown = (
+    <dl className="flex flex-col gap-1.5 text-sm">
+      {[
+        { label: t.before.replace("{date}", formatDate(parseDay(range.from)!)), value: money(sums.before) },
+        { label: t.moneyIn, value: money(sums.moneyIn) },
+        { label: t.moneyOut, value: money(sums.moneyOut) },
+        { label: t.after.replace("{date}", toLabel), value: money(sums.after) },
+      ].map((line) => (
+        <div key={line.label} className="flex items-baseline justify-between gap-4">
+          <dt className="text-muted-foreground">{line.label}</dt>
+          <dd className="tabular-nums">{line.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+
   return (
     <Card>
       <CardContent className="flex flex-col gap-4">
-        <Field id="reconcile-real" label={t.real.replace("{date}", toLabel)} hint={t.realHint} error={error ?? undefined}>
-          <AmountInput
-            id="reconcile-real"
-            value={real}
-            onValueChange={(value) => {
-              setReal(value);
-              setError(null);
-            }}
-            currency={currency}
-            format={format}
-            allowNegative
-            invalidText={common.calculatorInvalid}
-            resultText={common.calculatorResult}
-            calculator={common.calculator}
-            {...describedBy("reconcile-real", error ?? undefined, t.realHint)}
-          />
-        </Field>
-        {real !== null && !loadingSums && (
-          <p role="status" className="text-sm tabular-nums">
-            {adjustment ? (
-              <>
-                {t.difference}{" "}
-                <span className="font-semibold">
-                  {adjustment.difference > 0 ? "+" : "−"}
-                  {money(adjustment.amount)}
-                </span>
-              </>
-            ) : (
-              t.matches
-            )}
+        <div className="grid gap-4 md:grid-cols-3 md:items-start">
+          <Field id="reconcile-dates" label={t.dates}>
+            <DateRangeField
+              id="reconcile-dates"
+              value={range}
+              onChange={(next) => next && setRange(next)}
+              locale={locale}
+              text={common.dateRange}
+              cancelText={common.cancel}
+              maxYear={maxYear}
+            />
+          </Field>
+          <Field id="reconcile-real" label={t.real} error={error ?? undefined}>
+            <AmountInput
+              id="reconcile-real"
+              aria-label={t.real}
+              value={real}
+              onValueChange={(value) => {
+                setReal(value);
+                setError(null);
+              }}
+              currency={currency}
+              format={format}
+              allowNegative
+              invalidText={common.calculatorInvalid}
+              resultText={common.calculatorResult}
+              calculator={common.calculator}
+              {...describedBy("reconcile-real", error ?? undefined)}
+            />
+          </Field>
+          <div className="flex flex-col gap-2" aria-busy={loadingSums}>
+            <span className="flex items-center gap-1 text-sm font-medium">
+              {t.summary}
+              <InfoTip label={common.aboutTip.replace("{title}", t.summary)}>{breakdown}</InfoTip>
+            </span>
+            <span className={`flex h-9 items-center font-heading text-lg font-semibold tabular-nums transition-opacity ${loadingSums ? "opacity-60" : ""}`}>
+              {money(sums.after)}
+            </span>
+          </div>
+        </div>
+        {sumsFailed && (
+          <p role="alert" className="text-sm text-destructive">
+            {errors.STORAGE}
           </p>
         )}
-        {adjustment && (
-          <Button onClick={save} disabled={saving} className="self-start">
-            {(adjustment.difference > 0 ? t.addIn : t.addOut).replace("{amount}", money(adjustment.amount))}
-          </Button>
+        {real !== null && !loadingSums && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+            <p role="status" className="text-sm tabular-nums">
+              {adjustment ? (
+                <>
+                  {t.difference}{" "}
+                  <span className="font-semibold">
+                    {adjustment.difference > 0 ? "+" : "−"}
+                    {money(adjustment.amount)}
+                  </span>
+                </>
+              ) : (
+                t.matches
+              )}
+            </p>
+            {adjustment && (
+              <Button onClick={save} disabled={saving}>
+                {(adjustment.difference > 0 ? t.addIn : t.addOut).replace("{amount}", money(adjustment.amount))}
+              </Button>
+            )}
+          </div>
         )}
       </CardContent>
     </Card>

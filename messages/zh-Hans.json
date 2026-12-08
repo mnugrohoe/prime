@@ -677,26 +677,23 @@
     "reconcile": {
       "button": "对账",
       "title": "{name} 对账",
-      "description": "把这个账户和真实余额（比如银行对账单）对比。先修改或添加这段时间的记录，再填写最后一天的真实余额。",
-      "summary": "Prime 的数字",
-      "before": "{date} 之前的余额",
+      "description": "将本账户的账面余额与对账单核对。选择对账期间，输入对账单期末余额，剩余差额记一笔调整。",
+      "summary": "账面余额",
+      "before": "期初余额，{date}",
       "moneyIn": "流入",
       "moneyOut": "流出",
-      "after": "{date} 的余额",
-      "entries": "这段时间有 {count} 条记录",
-      "real": "{date} 的真实余额",
-      "realHint": "当天结束时银行或钱包显示的金额。还欠款的信用卡请用负数。",
-      "difference": "差额",
-      "matches": "Prime 与真实余额一致。",
-      "addIn": "添加 {amount} 的 Adjustment In",
-      "addOut": "添加 {amount} 的 Adjustment Out",
-      "added": "已添加调整。Prime 现在与真实余额一致。",
-      "listTitle": "这段时间的记录",
+      "after": "账面余额，{date}",
+      "real": "对账单余额",
+      "difference": "未调节差额",
+      "matches": "已核对：账面余额与对账单余额一致。",
+      "addIn": "记调整 +{amount}",
+      "addOut": "记调整 −{amount}",
+      "added": "已记调整，账户已核对。",
       "errors": {
         "equal": "余额已经一致，无需添加。",
         "category": "缺少 {name} 类别。请在类别中添加。"
       },
-      "dates": "日期"
+      "dates": "对账期间"
     },
     "charts": {
       "wealth": "财富",

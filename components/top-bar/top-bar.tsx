@@ -26,11 +26,17 @@ export interface TopBarText {
   label: string;
 }
 
-const TitleContext = createContext<((title: string | null) => void) | null>(null);
-const CurrentTitle = createContext<string | null>(null);
+/** The page's own name, and the crumb between its section and it (Accounts › BCA › Reconcile). */
+interface PageTitle {
+  title: string;
+  parent?: Crumb;
+}
+
+const TitleContext = createContext<((title: PageTitle | null) => void) | null>(null);
+const CurrentTitle = createContext<PageTitle | null>(null);
 
 export function TopBarProvider({ children }: { children: React.ReactNode }) {
-  const [title, setTitle] = useState<string | null>(null);
+  const [title, setTitle] = useState<PageTitle | null>(null);
   return (
     <TitleContext value={setTitle}>
       <CurrentTitle value={title}>{children}</CurrentTitle>
@@ -39,12 +45,14 @@ export function TopBarProvider({ children }: { children: React.ReactNode }) {
 }
 
 /** Names the current page in the top bar, for a path the bar cannot name (an account's page). */
-export function TopBarTitle({ title }: { title: string }) {
+export function TopBarTitle({ title, parent }: { title: string; /** A crumb between the section and this page. */ parent?: Crumb }) {
   const set = use(TitleContext);
+  const parentLabel = parent?.label;
+  const parentHref = parent?.href;
   useEffect(() => {
-    set?.(title);
+    set?.({ title, parent: parentLabel ? { label: parentLabel, href: parentHref } : undefined });
     return () => set?.(null);
-  }, [set, title]);
+  }, [set, title, parentLabel, parentHref]);
   return null;
 }
 
@@ -53,7 +61,8 @@ export interface Crumb {
   href?: string;
 }
 
-function crumbsFor(route: string, text: TopBarText, title: string | null): Crumb[] {
+function crumbsFor(route: string, text: TopBarText, page: PageTitle | null): Crumb[] {
+  const title = page?.title ?? null;
   const [first, second] = route.split("/").filter(Boolean);
   if (first === "settings") {
     const section = second ? sectionFromSlug(second) : undefined;
@@ -66,7 +75,8 @@ function crumbsFor(route: string, text: TopBarText, title: string | null): Crumb
   const top = key && key in text.items ? text.items[key as keyof TopBarText["items"]] : null;
   if (!top) return [];
   if (!second) return [{ label: top }];
-  return title ? [{ label: top, href: `/${first}` }, { label: title }] : [{ label: top, href: `/${first}` }];
+  if (!title) return [{ label: top, href: `/${first}` }];
+  return [{ label: top, href: `/${first}` }, ...(page?.parent ? [page.parent] : []), { label: title }];
 }
 
 const barClass = "flex h-12 shrink-0 items-center gap-4 border-b bg-background px-6";
@@ -96,7 +106,8 @@ function Crumbs({ locale, text }: { locale: Locale; text: TopBarText }) {
   return <CrumbList locale={locale} crumbs={crumbs} label={text.label} />;
 }
 
-function CrumbList({ locale, crumbs, label }: { locale: Locale; crumbs: Crumb[]; label: string }) {
+/** A trail of crumbs; also the phone's in-page breadcrumb, where there is no top bar (Reconcile). */
+export function CrumbList({ locale, crumbs, label }: { locale: Locale; crumbs: Crumb[]; label: string }) {
   if (crumbs.length === 0) return null;
   return (
     <Breadcrumb aria-label={label} className="min-w-0">

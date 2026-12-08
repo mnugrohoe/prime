@@ -677,26 +677,23 @@
     "reconcile": {
       "button": "對帳",
       "title": "{name} 對帳",
-      "description": "把這個帳戶和真實餘額（例如銀行對帳單）比較。先修改或新增這段期間的紀錄，再填寫最後一天的真實餘額。",
-      "summary": "Prime 的數字",
-      "before": "{date} 之前的餘額",
+      "description": "將本帳戶的帳面餘額與對帳單核對。選擇對帳期間，輸入對帳單期末餘額，剩餘差額記一筆調整。",
+      "summary": "帳面餘額",
+      "before": "期初餘額，{date}",
       "moneyIn": "流入",
       "moneyOut": "流出",
-      "after": "{date} 的餘額",
-      "entries": "這段期間有 {count} 筆紀錄",
-      "real": "{date} 的真實餘額",
-      "realHint": "當天結束時銀行或錢包顯示的金額。仍有欠款的信用卡請用負數。",
-      "difference": "差額",
-      "matches": "Prime 與真實餘額一致。",
-      "addIn": "新增 {amount} 的 Adjustment In",
-      "addOut": "新增 {amount} 的 Adjustment Out",
-      "added": "已新增調整。Prime 現在與真實餘額一致。",
-      "listTitle": "這段期間的紀錄",
+      "after": "帳面餘額，{date}",
+      "real": "對帳單餘額",
+      "difference": "未調節差額",
+      "matches": "已核對：帳面餘額與對帳單餘額一致。",
+      "addIn": "記調整 +{amount}",
+      "addOut": "記調整 −{amount}",
+      "added": "已記調整，帳戶已核對。",
       "errors": {
         "equal": "餘額已經一致，不需要新增。",
         "category": "缺少 {name} 類別。請在類別中新增。"
       },
-      "dates": "日期"
+      "dates": "對帳期間"
     },
     "charts": {
       "wealth": "財富",

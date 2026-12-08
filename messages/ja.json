@@ -677,26 +677,23 @@
     "reconcile": {
       "button": "残高を照合",
       "title": "{name} の残高照合",
-      "description": "この口座を銀行の明細などの実際の残高と比べます。期間内の取引を直すか追加してから、最終日の実際の残高を入力してください。",
-      "summary": "Prime の数字",
-      "before": "{date} より前の残高",
+      "description": "この口座の帳簿残高を明細と照合します。明細の期間を選び、期末残高を入力して、残った差額は調整として記帳します。",
+      "summary": "帳簿残高",
+      "before": "期首残高、{date}",
       "moneyIn": "入金",
       "moneyOut": "出金",
-      "after": "{date} の残高",
-      "entries": "この期間の取引 {count} 件",
-      "real": "{date} の実際の残高",
-      "realHint": "その日の終わりに銀行や財布が示す金額です。支払いが残るカードはマイナスで入力してください。",
-      "difference": "差額",
-      "matches": "Prime は実際の残高と一致しています。",
-      "addIn": "{amount} の Adjustment In を追加",
-      "addOut": "{amount} の Adjustment Out を追加",
-      "added": "調整を追加しました。Prime は実際の残高と一致しています。",
-      "listTitle": "この期間の取引",
+      "after": "帳簿残高、{date}",
+      "real": "明細残高",
+      "difference": "未照合の差額",
+      "matches": "照合済み：帳簿残高と明細残高が一致しています。",
+      "addIn": "調整を記帳 +{amount}",
+      "addOut": "調整を記帳 −{amount}",
+      "added": "調整を記帳しました。口座は照合済みです。",
       "errors": {
         "equal": "残高はすでに一致しています。追加するものはありません。",
         "category": "カテゴリ {name} がありません。カテゴリで追加してください。"
       },
-      "dates": "日付"
+      "dates": "明細の期間"
     },
     "charts": {
       "wealth": "資産",

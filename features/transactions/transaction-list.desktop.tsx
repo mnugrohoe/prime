@@ -91,7 +91,7 @@ export function TransactionListDesktop({
   text: TransactionsText;
   /** Fill the page's height: the toolbar stays, only the table scrolls (the Transactions page). */
   fill?: boolean;
-  /** Above the list, in its column (with `aside`). */
+  /** Above the list: in its column with `aside`, else across the width. */
   head?: ReactNode;
   /**
    * A side column beside the list (Reconcile, owner 2026-12-06): this content, then the list's search and
@@ -356,7 +356,7 @@ export function TransactionListDesktop({
 
   const listColumn = (
     <div
-      data-ux={aside ? undefined : "desktop"}
+      data-ux={aside || head ? undefined : "desktop"}
       className={cn("flex flex-col gap-4", fill && "min-h-0 flex-1 *:shrink-0", aside && "lg:col-start-1 lg:row-start-2")}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -565,7 +565,15 @@ export function TransactionListDesktop({
     </div>
   );
 
-  if (!aside) return listColumn;
+  if (!aside && !head) return listColumn;
+  // a head without a side column (Reconcile, audit 011): the head, then the list, which fills what is left
+  if (!aside)
+    return (
+      <div data-ux="desktop" className={cn("flex flex-col gap-4", fill && "min-h-0 flex-1")}>
+        <div className="flex shrink-0 flex-col gap-4">{head}</div>
+        {listColumn}
+      </div>
+    );
   // list | side column; narrower than lg, one column: head, side, list
   return (
     <div
