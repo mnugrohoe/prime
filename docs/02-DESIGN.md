@@ -269,21 +269,16 @@ Account: Mandiri
  [Money in and out: last 6 months (4 on a phone), bars with a legend               ]
  Transactions of this account ...
 
-Reconcile
-Phone (one column):
- Dates [ 1 – 23 Nov 2026 ]      (the date range picker; Apply loads the range)
- [Prime's numbers]  [Real balance [ 4.520.000 ]  Difference +20.000  [ Add Adjustment In ]]
- transactions in range (editable, can add)
-
-Desktop, from lg (owner 2026-12-06: entries | helper; one column, helper first, when narrower):
- Reconcile Mandiri                         | Dates [ 1 – 23 Nov 2026 ]
- Entries in this range                     | Prime's numbers: before, in, out, balance on To
- Group by, density, [+ Add]                | Real balance [ 4.520.000 ]  Difference +20.000
- [the table: the only part that scrolls]   |  [ Add Adjustment In ]
-                                           | Find entries: search, category, person, amounts
-                                           (the side column scrolls on its own when it is taller)
+Reconcile (owner 2026-12-08, audit 011: a breadcrumb, one row, finance terms)
+ Accounts › Mandiri › Reconcile
+ ┌ Statement period          Statement balance       Book balance ⓘ ┐   (one column on a phone)
+ │ [ 1 – 23 Nov 2026 ]       [ 4.520.000 ]           4.500.000       │   ⓘ: opening balance, inflows,
+ │ Unreconciled difference +20.000            [ Post adjustment +20.000 ]   outflows
+ └──────────────────────────────────────────────────────────────────┘
+ Transactions: the same table as the Transactions page, with its search, filters and
+ Group by, limited to the account and the period (the only part that scrolls)
 ```
-**Charts (owner, 2026-12-06).** The accounts pages open like a dashboard. Wealth (every account, office funds left out, at today's rates; open debts join when debts are built, Q65) and each account's balance are lines by day, read from `wealth_day` and `account_day`, which are rebuilt in the background after every save that can move a balance (an entry, a category's wealth flag, the spreadsheets in use) and by the midnight job at the new rates; today's point comes from the live ledger, so a new entry shows at once and older days follow within seconds. Under the Wealth number one line says how it differs from the active accounts' total. Ranges 1M, 3M, 6M, 1Y and All, only those shorter than the history; 6M first; then Custom, which opens the date range picker for any span inside the history (owner, 2026-12-06). "Where the money is" is the sorted bar list R4.5 asks for instead of a donut. Every chart has a table view, and the chart code loads after the page.
+**Charts (owner, 2026-12-06).** The accounts pages open like a dashboard. Wealth (every account, office funds left out, at today's rates; open debts join when debts are built, Q65) and each account's balance are lines by day, read from `wealth_day` and `account_day`, which are rebuilt in the background after every save that can move a balance (an entry, a category's wealth flag, the spreadsheets in use) and by the midnight job at the new rates; today's point comes from the live ledger, so a new entry shows at once and older days follow within seconds. Under the Wealth number one line says how it differs from the active accounts' total. Ranges 1M, 3M, 6M, 1Y and All, only those shorter than the history; 6M first; then Custom, which opens the date range picker for any span inside the history (owner, 2026-12-06). "Where the money is" is the sorted bar list R4.5 asks for instead of a donut. Every chart has a table view, and the chart code loads after the page. Since audit 011 (owner 2026-12-08) the table is Show details in the chart's ⋮ menu; a change shows an up or down arrow; Balance over time is a clean area with no grid or y axis; Month by month is a six-month table, and a savings account shows its gain or loss over 12 months (the growth less deposits).
 
 ### 3.9 Categories (R1)
 Its own page in the sidebar's Finance group, next to Analytics accounts (owner, 2026-12-08; it was a Settings section, Q96). `/settings/categories` and `/settings/analytics-accounts` redirect to `/categories` and `/analytics-accounts`.

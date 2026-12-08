@@ -7,10 +7,27 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ## 0.1.8 · 2026-12-08
 
 ### Added
-- Transactions search like Odoo: one bar holds the text, the filters and the grouping as facets; its panel has Filters beside Group by. Group by Date, Month, Person, Account or Category, up to two levels; each group folds and shows its count and total.
-- An Actions menu on Transactions with Import, and Export shown as coming soon.
+- Pay on Home: a bill in Needs attention opens its payment on Recurring, dated today.
+- A full-screen calculator for amounts on a phone, with the sum worked out as you type.
+- A floating Add button on the phone's Transactions while the page's own Add is scrolled away.
+- Account rows and cards have a menu with Edit account and Reconcile (right-click or long-press on a card).
+- A savings account shows its gain or loss over 12 months: the growth less what was deposited.
+- Category groups fold.
+- Debts: Link to an asset, shown as coming soon.
+- Each Transactions group folds and shows its count and total.
 
 ### Changed
+- Transactions is back to its search box and filters (the Odoo-style search bar is gone), Group by Date, Person or Account, and the List view only.
+- The transaction form asks amount, description, category (suggested from the description), account, then date and person; the analytics account and Split are under More.
+- The phone's tab bar has larger icons, smaller captions, and your avatar on Profile.
+- Home: Quick actions has a title and See more opens all ten in a dialog; the month's net has no caption and its day-by-day table is behind ⋮; Net worth's change is an arrow and a percent; each account row shows its share of Wealth; spending rows show their percent.
+- Charts: Show details sits in a ⋮ menu instead of a button under the chart; a change has an up or down arrow.
+- Accounts: Where the money is is a grid of name, amount and percent; bank marks are larger; Edit is Edit account; Month by month is a table of six months.
+- Reconcile: a breadcrumb instead of a back arrow, statement period, statement balance and book balance in one row, finance terms, and the Transactions table under it.
+- Budget: past 100 % a line fills in bands that darken each further 100 %; lines are in columns on a computer; Add is on the Budget lines header.
+- Recurring: a bill's sheet has Pay and Edit before its history, which scrolls; only open debts can be linked.
+- Debts: cards in a grid; the actions come before the entries, which scroll; buttons read Post repayment and Increase principal.
+- Categories take the full width on a computer; form explanations are in info tips.
 - Explanations under titles moved into an ⓘ tip beside the title on every page, so screens show names and numbers.
 - The phone's More tab is now Profile.
 - Accounts shows one total, Wealth: the Total in IDR and the active accounts total are gone, and so is the sum on Home's accounts.
