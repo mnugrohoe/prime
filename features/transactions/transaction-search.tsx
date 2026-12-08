@@ -106,7 +106,7 @@ export function TransactionSearch({
   return (
     <div
       className={cn(
-        "flex min-h-11 w-full min-w-0 flex-wrap items-center gap-1 rounded-lg border bg-background py-1 pr-1 pl-3 focus-within:ring-2 focus-within:ring-ring md:min-h-9",
+        "flex min-h-11 w-full min-w-0 items-center gap-1 rounded-lg border bg-background md:flex-wrap py-1 pr-1 pl-3 focus-within:ring-2 focus-within:ring-ring md:min-h-9",
         className,
       )}
     >
@@ -126,7 +126,7 @@ export function TransactionSearch({
         }}
         placeholder={t.filters.search}
         aria-label={t.filters.search}
-        className="h-8 min-w-24 flex-1 bg-transparent px-1 text-base outline-none placeholder:text-muted-foreground md:text-sm"
+        className="h-8 w-0 min-w-12 flex-1 bg-transparent px-1 text-base outline-none placeholder:text-muted-foreground md:text-sm"
       />
       {phone ? (
         <>
@@ -169,7 +169,7 @@ export function TransactionSearch({
 
 function Facet({ icon, label, removeLabel, onRemove }: { icon: React.ReactNode; label: string; removeLabel: string; onRemove: () => void }) {
   return (
-    <span className="flex h-7 max-w-full min-w-0 items-center gap-1 rounded-md bg-secondary pl-2 text-sm text-secondary-foreground [&>svg]:size-3.5 [&>svg]:shrink-0">
+    <span className="flex h-7 max-w-[60%] min-w-0 shrink-0 items-center gap-1 rounded-md bg-secondary pl-2 text-sm text-secondary-foreground [&>svg]:size-3.5 [&>svg]:shrink-0">
       {icon}
       <span className="truncate">{label}</span>
       <button
