@@ -1,0 +1,2 @@
+# Prisma checksums applied migrations: keep their bytes the same on every machine
+prisma/migrations/** text eol=lf

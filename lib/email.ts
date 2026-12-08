@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 import { readAppSettings } from "@/lib/app-settings";
 import { recordLog } from "@/lib/app-log";
 import { serverEnv } from "@/lib/env";
-import { supabase } from "@/lib/supabase";
+import { prisma } from "@/lib/prisma";
 
 // Email through Gmail SMTP (F7, docs/13-INTEGRATIONS.md): the sender address, name and on/off switch
 // are app settings (Settings → Email sender), the App Password is the GMAIL_APP_PASSWORD env value.
@@ -21,10 +21,11 @@ export interface Email {
 }
 
 async function log(email: Email, status: "SENT" | "FAILED", error: string | null) {
-  const { error: insertError } = await supabase()
-    .from("notification_log")
-    .insert({ user_id: email.userId, channel: "EMAIL", kind: email.kind, status, error });
-  if (insertError) await recordLog("email.log", insertError.message);
+  try {
+    await prisma().notification_log.create({ data: { user_id: email.userId, channel: "EMAIL", kind: email.kind, status, error } });
+  } catch (insertError) {
+    await recordLog("email.log", insertError instanceof Error ? insertError.message : String(insertError));
+  }
 }
 
 export type EmailResult = { sent: true } | { sent: false; reason: string };

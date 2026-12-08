@@ -12,7 +12,8 @@ import {
   type Where,
 } from "@mnugrohoe/gsheet-orm";
 import { newAppId } from "./id";
-import { supabase } from "./supabase";
+import { prisma } from "./prisma";
+import { dbRow, filtersToWhere, orderOf, plainRows, selectOf } from "./prisma-rows";
 import {
   checkNewRow,
   checkValues,
@@ -65,18 +66,25 @@ let master: { value: DataMaster; at: number } | undefined;
  */
 export async function dataMaster(): Promise<DataMaster> {
   if (master && (master.value === "supabase" || Date.now() - master.at < 30_000)) return master.value;
-  const { data, error } = await supabase().from("app_settings").select("value").eq("key", "data_master").maybeSingle();
-  const value: DataMaster = !error && data?.value === "supabase" ? "supabase" : "sheets";
+  let value: DataMaster = "sheets";
+  try {
+    const row = await prisma().app_settings.findUnique({ where: { key: "data_master" }, select: { value: true } });
+    if (row?.value === "supabase") value = "supabase";
+  } catch {
+    // unreadable: the spreadsheets, as before the first import
+  }
   master = { value, at: Date.now() };
   return value;
 }
 
 /** After the first import: Supabase is the master from now on. */
 export async function becomeSupabaseFirst(): Promise<void> {
-  const { error } = await supabase()
-    .from("app_settings")
-    .upsert({ key: "data_master", value: "supabase", updated_at: new Date().toISOString() }, { onConflict: "key" });
-  if (error) throw error;
+  const now = new Date();
+  await prisma().app_settings.upsert({
+    where: { key: "data_master" },
+    create: { key: "data_master", value: "supabase", updated_at: now },
+    update: { value: "supabase", updated_at: now },
+  });
   master = { value: "supabase", at: Date.now() };
 }
 
@@ -95,8 +103,7 @@ export interface OutboxEntry {
 export async function queueSheetWrites(entries: OutboxEntry[]): Promise<void> {
   if (!entries.length) return;
   for (let i = 0; i < entries.length; i += 500) {
-    const { error } = await supabase().from("sync_outbox").insert(entries.slice(i, i + 500));
-    if (error) throw error;
+    await prisma().sync_outbox.createMany({ data: entries.slice(i, i + 500).map((e) => dbRow("sync_outbox", { ...e })) as never });
   }
   try {
     // loaded here, not at the top: the sheet scripts load this file outside Next.js
@@ -110,27 +117,35 @@ export async function queueSheetWrites(entries: OutboxEntry[]): Promise<void> {
 
 /* ------------------------------ queries ------------------------------ */
 
-const PAGE = 1000; // Supabase returns at most this many rows per request
+const PAGE = 1000; // rows per read, so a large table never comes back in one answer
 
-// the query builder's types are too deep to name here; filters only call its filter methods
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Query = any;
-
-function applyFilters(query: Query, filters: DbFilter[]): Query {
-  let q = query;
-  for (const f of filters) {
-    if (f.op === "in") q = q.in(f.column, f.value);
-    else if (f.op === "notIn") q = q.not(f.column, "in", `(${f.value.map((v) => JSON.stringify(String(v))).join(",")})`);
-    else if (f.op === "is") q = q.is(f.column, null);
-    else q = q[f.op](f.column, f.value);
-  }
-  return q;
+/** The Prisma methods the data store calls on a `data_<tab>` model, whatever the tab. */
+interface TableDelegate {
+  findMany(args: Rec): Promise<Rec[]>;
+  findUnique(args: Rec): Promise<Rec | null>;
+  findFirst(args: Rec): Promise<Rec | null>;
+  count(args: Rec): Promise<number>;
+  createManyAndReturn(args: Rec): Promise<Rec[]>;
+  updateManyAndReturn(args: Rec): Promise<Rec[]>;
+  deleteMany(args: Rec): Promise<{ count: number }>;
 }
+
+/** The Prisma model of a table named at run time (`data_transaction`). */
+const tableOf = (table: string): TableDelegate => (prisma() as unknown as Record<string, TableDelegate>)[table]!;
 
 const chunks = <T>(items: T[], size = 200): T[][] =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, i * size + size));
 
-const storage = (error: { message: string }) => new GSheetError("API", `Supabase: ${error.message}`);
+const storage = (error: unknown) => new GSheetError("API", `Database: ${error instanceof Error ? error.message.split("\n").at(-1) : String(error)}`);
+
+/** A database call, its failure as the API error the models throw. */
+async function run<T>(call: Promise<T>): Promise<T> {
+  try {
+    return await call;
+  } catch (error) {
+    throw storage(error);
+  }
+}
 const invalid = (name: string, error: unknown) =>
   new GSheetError("VALIDATION", `[${name}] ${error instanceof Error ? error.message : String(error)}`);
 
@@ -159,12 +174,16 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
     const out: Rec[] = [];
     for (let from = 0; upTo === undefined || from < upTo; from += PAGE) {
       const size = upTo === undefined ? PAGE : Math.min(PAGE, upTo - from);
-      let q = applyFilters(supabase().from(this.table).select(columns), filters);
-      for (const o of orderBy) q = q.order(o.field === "id" ? "app_id" : o.field, { ascending: o.dir !== "desc", nullsFirst: false });
-      q = q.order("app_id", { ascending: true }).range(from, from + size - 1);
-      const { data, error } = await q;
-      if (error) throw storage(error);
-      out.push(...(data as Rec[]));
+      const data = await run(
+        tableOf(this.table).findMany({
+          where: filtersToWhere(this.table, filters),
+          select: selectOf(columns),
+          orderBy: [...orderBy.map((o) => orderOf(this.table, o.field === "id" ? "app_id" : String(o.field), o.dir !== "desc")), { app_id: "asc" }],
+          skip: from,
+          take: size,
+        }),
+      );
+      out.push(...plainRows(this.table, data));
       if (data.length < size) return out;
     }
     return out;
@@ -184,16 +203,12 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
   }
 
   async findById(id: string): Promise<Row<S> | null> {
-    const { data, error } = await supabase().from(this.table).select("*").eq("app_id", id).maybeSingle();
-    if (error) throw storage(error);
-    return data ? this.rows([data])[0]! : null;
+    const data = await run(tableOf(this.table).findUnique({ where: { app_id: id } }));
+    return data ? this.rows(plainRows(this.table, [data]))[0]! : null;
   }
 
   async count(where?: Where<Row<S>>): Promise<number> {
-    const q = applyFilters(supabase().from(this.table).select("app_id", { count: "exact", head: true }), this.filters(where));
-    const { count, error } = await q;
-    if (error) throw storage(error);
-    return count ?? 0;
+    return run(tableOf(this.table).count({ where: filtersToWhere(this.table, this.filters(where)) }));
   }
 
   /** Newest first by the partition date, then by id; the cursor is the position. */
@@ -201,12 +216,13 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
     const size = opts.pageSize ?? 20;
     const offset = opts.cursor ? Number(opts.cursor) || 0 : 0;
     const ascending = opts.order === "asc";
-    let q = applyFilters(supabase().from(this.table).select("*"), this.filters(opts.where));
-    if (this.partitionBy) q = q.order(this.partitionBy, { ascending, nullsFirst: false });
-    q = q.order("app_id", { ascending }).range(offset, offset + size); // one more row: is there a next page?
-    const { data, error } = await q;
-    if (error) throw storage(error);
-    const rows = this.rows((data as Rec[]).slice(0, size));
+    const orderBy = [...(this.partitionBy ? [orderOf(this.table, this.partitionBy, ascending)] : []), orderOf(this.table, "app_id", ascending)];
+    // one more row: is there a next page?
+    const data = plainRows(
+      this.table,
+      await run(tableOf(this.table).findMany({ where: filtersToWhere(this.table, this.filters(opts.where)), orderBy, skip: offset, take: size + 1 })),
+    );
+    const rows = this.rows(data.slice(0, size));
     const hasMore = data.length > size;
     return { rows, cursor: hasMore ? String(offset + size) : null, hasMore };
   }
@@ -219,8 +235,7 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
       const names = [...new Set(rows.map((r) => r[link.field]).filter((v): v is string => typeof v === "string" && v !== ""))];
       const ids = new Map<string, string>();
       if (names.length) {
-        const { data, error } = await supabase().from(dataTable(link.table)).select("app_id, name").in("name", names);
-        if (error) throw storage(error);
+        const data = await run(tableOf(dataTable(link.table)).findMany({ where: { name: { in: names } }, select: { app_id: true, name: true } }));
         for (const r of data as { app_id: string; name: string }[]) if (!ids.has(r.name)) ids.set(r.name, r.app_id);
       }
       for (const r of rows) {
@@ -239,11 +254,13 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
       if (!values.length) continue;
       if (new Set(values.map(String)).size < values.length) throw new GSheetError("UNIQUE", `[${this.name}] "${key}" must be unique`);
       const ids = rows.map((r) => r.id).filter(Boolean) as string[];
-      let q = supabase().from(this.table).select("app_id").in(key, values as string[]);
-      if (ids.length) q = q.not("app_id", "in", `(${ids.map((id) => JSON.stringify(id)).join(",")})`);
-      const { data, error } = await q.limit(1);
-      if (error) throw storage(error);
-      if (data.length) throw new GSheetError("UNIQUE", `[${this.name}] "${key}" must be unique (duplicate: ${String(values[0])})`);
+      const clash = await run(
+        tableOf(this.table).findFirst({
+          where: { [key]: { in: values.map((v) => dbRow(this.table, { [key]: v })[key]) }, ...(ids.length ? { app_id: { notIn: ids } } : {}) },
+          select: { app_id: true },
+        }),
+      );
+      if (clash) throw new GSheetError("UNIQUE", `[${this.name}] "${key}" must be unique (duplicate: ${String(values[0])})`);
     }
   }
 
@@ -273,11 +290,10 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
     });
     await this.fillLinks(rows);
     await this.checkUnique(rows);
-    const { data, error } = await supabase()
-      .from(this.table)
-      .insert(rows.map((r) => ({ ...toDbRow(r, this.spec), updated_at: now.toISOString() })))
-      .select("*");
-    if (error) throw storage(error);
+    const data = plainRows(
+      this.table,
+      await run(tableOf(this.table).createManyAndReturn({ data: rows.map((r) => dbRow(this.table, { ...toDbRow(r, this.spec), updated_at: now.toISOString() })) })),
+    );
     await queueSheetWrites(rows.map((r) => ({ tab: this.name, app_id: r.id as string, op: "save", hint: null })));
     const byId = new Map((data as Rec[]).map((r) => [r.app_id, r]));
     return this.rows(rows.map((r) => byId.get(r.id)!));
@@ -300,13 +316,10 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
     const now = new Date().toISOString();
     const updated: Rec[] = [];
     for (const part of chunks(targets.map((t) => t.app_id as string))) {
-      const { data: rows, error } = await supabase()
-        .from(this.table)
-        .update({ ...toDbRow(patch, this.spec), updated_at: now })
-        .in("app_id", part)
-        .select("*");
-      if (error) throw storage(error);
-      updated.push(...(rows as Rec[]));
+      const rows = await run(
+        tableOf(this.table).updateManyAndReturn({ where: { app_id: { in: part } }, data: dbRow(this.table, { ...toDbRow(patch, this.spec), updated_at: now }) }),
+      );
+      updated.push(...plainRows(this.table, rows));
     }
     await queueSheetWrites(
       targets.map((t) => ({ tab: this.name, app_id: t.app_id as string, op: "save", hint: this.hintOf(fromDbRow(t, this.spec)) })),
@@ -322,8 +335,7 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
     const columns = this.partitionBy ? `app_id, ${this.partitionBy}` : "app_id";
     const targets = await this.selectAll(this.filters(where), [], columns);
     for (const part of chunks(targets.map((t) => t.app_id as string))) {
-      const { error } = await supabase().from(this.table).delete().in("app_id", part);
-      if (error) throw storage(error);
+      await run(tableOf(this.table).deleteMany({ where: { app_id: { in: part } } }));
     }
     await queueSheetWrites(
       targets.map((t) => ({ tab: this.name, app_id: t.app_id as string, op: "delete", hint: this.hintOf(fromDbRow(t, this.spec)) })),

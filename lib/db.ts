@@ -14,7 +14,7 @@ import { defaultSpreadsheetId, getSheetsSetting, SheetsNotConfiguredError } from
 import type { SheetsSetting } from "./app-settings";
 import { dataMaster, queueSheetWrites, SupabaseModel, type ShardedStoreModel, type StoreModel } from "./data-store";
 import { dataTable } from "./data-store.rules";
-import { supabase } from "./supabase";
+import { prisma } from "./prisma";
 import { onSheetsRequest } from "./sheets-usage";
 
 // The models. Supabase first (owner, 2026-12-06): once the first import has run, a model reads and writes
@@ -91,8 +91,8 @@ export async function renameLinked(table: string, from: string, to: string): Pro
 async function renameInSupabase(table: string, from: string, to: string): Promise<void> {
   const done: { table: string; column: string }[] = [];
   const rewrite = async (link: { table: string; column: string }, a: string, b: string) => {
-    const { error } = await supabase().from(dataTable(link.table)).update({ [link.column]: b, sheet_hash: null }).eq(link.column, a);
-    if (error) throw new Error(error.message);
+    const table = (prisma() as unknown as Record<string, { updateMany(args: object): Promise<unknown> }>)[dataTable(link.table)]!;
+    await table.updateMany({ where: { [link.column]: a }, data: { [link.column]: b, sheet_hash: null } });
   };
   try {
     for (const link of nameLinks[table] ?? []) {
@@ -151,8 +151,8 @@ export async function renameKeyRow(table: string, from: string, to: string, reve
 /** Names by `app_id` of a Table the app has no model for yet (recurring, debt). Empty when it is missing. */
 export async function namesById(table: string): Promise<Map<string, string>> {
   if ((await dataMaster()) === "supabase") {
-    const { data, error } = await supabase().from(dataTable(table)).select("app_id, name");
-    if (error) throw new Error(error.message);
+    const model = (prisma() as unknown as Record<string, { findMany(args: object): Promise<unknown[]> }>)[dataTable(table)]!;
+    const data = await model.findMany({ select: { app_id: true, name: true } });
     return new Map((data as { app_id: string; name: string | null }[]).map((r) => [r.app_id, r.name ?? ""]));
   }
   const client = await db();

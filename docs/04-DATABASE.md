@@ -288,7 +288,7 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 | reminders | `id`, `source_type` (`RECURRING`, `MAINTENANCE`, `IMPORTANT_DATE`), `source_id`, `due_date`, `title`, `status` (`PENDING`, `DONE`, `SKIPPED`), `done_by`, `done_at`, `created_at`. Unique on `source_type` + `source_id` + `due_date` so a job can run twice safely |
 | reminder_reads | `reminder_id`, `user_id`, `read_at` |
 | webauthn_credentials | `id`, `user_id`, `credential_id` (unique), `public_key`, `counter`, `transports`, `device_name`, `created_at`, `last_used_at`. App lock passkeys (L1) |
-| schema_migrations | `name`, `applied_at`: written by `pnpm db:migrate` |
+| schema_migrations | `name`, `applied_at`: written by the old migration runner up to 0017; kept as the record. Prisma's `_prisma_migrations` (row security on) took over on 2026-12-08 (§8) |
 | notification_log | `id`, `user_id`, `channel` (`PUSH`, `EMAIL`), `kind` (`DIGEST`, `INSTANT`, `TODO`, `RESET`, `UNLOCK`, `OVERDUE`, `DATE`, `TEST` from migration 0009, `WELCOME` from migration 0010), `sent_at`, `status`, `error` |
 | job_runs | `id`, `job` (`MIDNIGHT`, `LUNCH`), `started_at`, `finished_at`, `status`, `details`. Feeds the "last run" line in Settings → Developer |
 | app_logs | `id`, `created_at`, `level` (`error`, `warn`, `info`), `context`, `message`. Server errors behind a `STORAGE` answer (`storageFailed`), shown in Settings → Developer. Context and error message only, never input values or personal data |
@@ -369,3 +369,12 @@ None. Settled on 2026-12-04:
 | Person tab | none | A fixed list in the app (Q76) |
 
 Open for production: the legacy 2025 and 2026 files are separate spreadsheets, and the 2026 file opens with `Opening Ballance` bridge rows that repeat the 2025 closing balance. Running both into one set of Tables needs those bridge rows dropped ([3 ARCHITECTURE](03-ARCHITECTURE.md) "One-time migration"); the script handles one legacy file today.
+
+## 8. Prisma (owner, 2026-12-08)
+The app reads and writes Supabase through Prisma 7 (`@prisma/client` with `@prisma/adapter-pg`), and Prisma owns the migrations.
+- **Schema.** `prisma/schema.prisma` was pulled from the development database (`prisma db pull`); one model per table, named as the table. Expression indexes (`users_email_key` on `lower(email)`), check constraints, row security and the database functions are not in it: they live in the migrations' SQL.
+- **Migrations.** `prisma/migrations/0000_baseline` is the 17 earlier SQL migrations unchanged; `0001_prisma_migrations_rls` turns row security on for `_prisma_migrations`. How to add one: [9 SETUP](09-SETUP.md) §3. A new table always gets `enable row level security` without policies.
+- **Client.** `lib/prisma.ts` (server-only) connects as the database owner through the pooler: `DATABASE_URL`, or `SUPABASE_DB_URL` on a computer. It is generated into `lib/generated/prisma` (not committed; `postinstall` and `pnpm db:generate` write it) with `.ts` imports, so the node scripts load it too (`scripts/script-db.mts`).
+- **Plain rows.** Prisma returns Dates, `Decimal` and `BigInt`; the code reads days as `yyyy-MM-dd`, times as ISO text and numbers as numbers, as supabase-js gave them. `lib/prisma-rows.ts` converts both ways with the column kinds of `lib/prisma-fields.ts`, written from the schema by `pnpm db:generate` (a test fails when it is older than the schema). It also turns the data store's filters into a Prisma `where`, and orders put nulls last only on columns that can be empty.
+- **Data tables.** `lib/data-store.ts` reaches a `data_<tab>` model by name. The sheet pull's insert-or-update of many rows is one SQL statement (`lib/prisma-sql.ts`, `jsonb_populate_recordset`, identifiers checked); the functions `history_replace`, `data_replace`, `sync_claim`, `sync_mark`, `api_hit` and `record_login_failure` are called with `$queryRaw` and bound values.
+- A JSON column set to null on a write is left out (Prisma takes no bare null there); every JSON column the app writes has a value.

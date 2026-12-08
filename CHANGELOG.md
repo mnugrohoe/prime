@@ -17,6 +17,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Each Transactions group folds and shows its count and total.
 
 ### Changed
+- The database is read and written through Prisma, which also runs the migrations (`pnpm db:migrate`). The server needs `DATABASE_URL` (Supabase's Transaction pooler); the Supabase URL and service key are no longer used.
 - Transactions is back to its search box and filters (the Odoo-style search bar is gone), Group by Date, Person or Account, and the List view only.
 - The transaction form asks amount, description, category (suggested from the description), account, then date and person; the analytics account and Split are under More.
 - The phone's tab bar has larger icons, smaller captions, and your avatar on Profile.

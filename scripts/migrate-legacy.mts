@@ -22,7 +22,7 @@
 // Refuses to write into Tables that already hold rows, so it cannot run twice.
 // Prints names and counts only, never secrets.
 
-import { createClient } from "@supabase/supabase-js";
+import { scriptDb } from "./script-db.mts";
 import { GSheetDB, type SheetMeta } from "@mnugrohoe/gsheet-orm";
 import { v7 } from "uuid";
 import { sheetFormulas } from "./lib/legacy-sheet-formulas.ts";
@@ -47,12 +47,13 @@ type Shard = { spreadsheetId: string; years: [number, number | null]; label?: st
 type Sheets = { spreadsheetId: string | null; shards: Shard[] };
 
 async function settingFromSupabase(): Promise<Sheets> {
-  const supabase = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data, error } = await supabase.from("app_settings").select("value").eq("key", "sheets").single();
-  if (error) throw error;
-  return data.value as Sheets;
+  const db = scriptDb();
+  try {
+    const row = await db.app_settings.findUniqueOrThrow({ where: { key: "sheets" }, select: { value: true } });
+    return row.value as unknown as Sheets;
+  } finally {
+    await db.$disconnect();
+  }
 }
 const sheets: Sheets = FROM_ENV
   ? { spreadsheetId: null, shards: JSON.parse(env("GSHEET_SPREADSHEET_SHARDS")) as Shard[] }

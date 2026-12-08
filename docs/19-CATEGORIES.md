@@ -189,7 +189,7 @@ The chatbot reads it to explain or pick a category.
 The dry run prints every change with sample descriptions, and the most frequent descriptions that stayed in each source. Read those for misses, add a keyword to the plan, and run it again.
 
 **Order for a database** (development first, then production after a `master` push):
-1. `pnpm db:migrate` (migration 0017);
+1. `pnpm db:migrate` (migration 0017, now inside `prisma/migrations/0000_baseline`);
 2. `pnpm sheets:setup` then `pnpm sheets:setup --yes` (adds `parent`, `remarks`, `parent_app_id` to the `category` Table);
 3. `pnpm categories:restructure`, read it, then `--apply`.
 

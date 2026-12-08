@@ -1,7 +1,7 @@
 import "server-only";
 import { dataTable } from "@/lib/data-store.rules";
 import { syncSpecs } from "@/lib/sheet-sync";
-import { supabase } from "@/lib/supabase";
+import { prisma } from "@/lib/prisma";
 import "./sync.job"; // registers every model
 
 /**
@@ -11,9 +11,8 @@ import "./sync.job"; // registers every model
  */
 export async function forgetSheetCopies(): Promise<void> {
   for (const spec of syncSpecs()) {
-    const { error } = await supabase().from(dataTable(spec.name)).update({ synced_at: null, sheet_hash: null }).not("app_id", "is", null);
-    if (error) throw new Error(error.message);
+    const table = (prisma() as unknown as Record<string, { updateMany(args: object): Promise<unknown> }>)[dataTable(spec.name)]!;
+    await table.updateMany({ data: { synced_at: null, sheet_hash: null } });
   }
-  const { error } = await supabase().from("sync_outbox").delete().gte("id", 0);
-  if (error) throw new Error(error.message);
+  await prisma().sync_outbox.deleteMany({});
 }

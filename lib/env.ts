@@ -9,10 +9,12 @@ const groups = {
   auth: z.object({
     AUTH_SECRET: z.string().min(32),
   }),
-  supabase: z.object({
-    SUPABASE_URL: z.url(),
-    SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  }),
+  // Prisma's runtime connection (lib/prisma.ts): on Vercel DATABASE_URL, the transaction pooler (port 6543);
+  // on a computer the migrations' SUPABASE_DB_URL (session pooler) does when DATABASE_URL is not set.
+  database: z
+    .object({ DATABASE_URL: z.string().min(1).optional(), SUPABASE_DB_URL: z.string().min(1).optional() })
+    .refine((env) => env.DATABASE_URL ?? env.SUPABASE_DB_URL, { path: ["DATABASE_URL"] })
+    .transform((env) => ({ url: (env.DATABASE_URL ?? env.SUPABASE_DB_URL)! })),
   // The service account only; which spreadsheets to use is an app setting (lib/sheets-config.ts).
   sheets: z.object({
     GOOGLE_SERVICE_ACCOUNT_EMAIL: z.email(),

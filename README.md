@@ -18,7 +18,8 @@ pnpm dev
 pnpm build
 pnpm lint
 pnpm exec tsc --noEmit   # type check
-pnpm db:migrate          # apply supabase/migrations (needs SUPABASE_DB_URL)
+pnpm db:migrate          # apply prisma/migrations (needs SUPABASE_DB_URL)
+pnpm db:generate         # after a schema change: Prisma client and lib/prisma-fields.ts
 pnpm create-admin        # first Admin, once
 pnpm exec intent list    # agent skills shipped by the dependencies
 ```

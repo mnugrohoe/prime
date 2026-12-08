@@ -1,28 +1,31 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
+import pg from "pg";
 import type { FullConfig } from "@playwright/test";
-import { SESSION_COOKIE, signSession } from "../lib/session-token";
+import { SESSION_COOKIE, signSession, type SessionPayload } from "../lib/session-token";
 
 // Signs a session for the Developer login `dev` and saves it as Playwright's storage state, with the
 // install guide marked as seen so it never covers a page. Reads .env.local: the development Supabase
 // project only (docs/06-AGENTS.md §5). The token stays on this machine (e2e/.auth is not committed).
 export default async function globalSetup(config: FullConfig) {
   process.loadEnvFile(".env.local");
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("e2e: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in .env.local");
-
-  const { data: user, error } = await createClient(url, key, { auth: { persistSession: false } })
-    .from("users")
-    .select("id, role, person, timezone, session_version")
-    .eq("username", "dev")
-    .maybeSingle();
-  if (error || !user) throw new Error("e2e: no `dev` login in the development project (docs/09-SETUP.md)");
+  // plain pg: Playwright loads this file as CommonJS, which the generated Prisma client is not
+  const url = process.env.DATABASE_URL ?? process.env.SUPABASE_DB_URL;
+  if (!url) throw new Error("e2e: DATABASE_URL or SUPABASE_DB_URL must be set in .env.local");
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  const user = await db
+    .query<{ id: string; role: string; person: string | null; timezone: string; session_version: number }>(
+      "select id, role, person, timezone, session_version from public.users where username = $1",
+      ["dev"],
+    )
+    .then((r) => r.rows[0])
+    .finally(() => db.end());
+  if (!user) throw new Error("e2e: no `dev` login in the development project (docs/09-SETUP.md)");
 
   const token = await signSession({
     userId: user.id,
-    role: user.role,
-    person: user.person,
+    role: user.role as SessionPayload["role"],
+    person: user.person as SessionPayload["person"],
     timezone: user.timezone,
     locale: "en",
     sessionVersion: user.session_version,

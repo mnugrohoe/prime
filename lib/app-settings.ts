@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { supabase } from "./supabase";
+import { prisma } from "./prisma";
+import { dbRow } from "./prisma-rows";
 
 // Admin settings that are not secret, one row per key in Supabase `app_settings` (Q52).
 // Each key has a schema here, so a value is checked on the way in and on the way out.
@@ -55,11 +56,7 @@ export type AppSettingValue<K extends AppSettingKey> = z.infer<(typeof schemas)[
 export async function readAppSettings<const K extends AppSettingKey>(
   keys: readonly K[],
 ): Promise<{ [P in K]: AppSettingValue<P> }> {
-  const { data, error } = await supabase()
-    .from("app_settings")
-    .select("key, value")
-    .in("key", keys as readonly string[]);
-  if (error) throw error;
+  const data = await prisma().app_settings.findMany({ where: { key: { in: [...keys] } }, select: { key: true, value: true } });
   const out: Record<string, unknown> = {};
   for (const key of keys) {
     const row = data?.find((r) => r.key === key);
@@ -82,6 +79,13 @@ export async function writeAppSettings(
     updated_at: now,
     updated_by: updatedBy,
   }));
-  const { error } = await supabase().from("app_settings").upsert(rows, { onConflict: "key" });
-  if (error) throw error;
+  await prisma().$transaction(
+    rows.map((row) =>
+      prisma().app_settings.upsert({
+        where: { key: row.key },
+        create: dbRow("app_settings", row) as never,
+        update: dbRow("app_settings", row) as never,
+      }),
+    ),
+  );
 }

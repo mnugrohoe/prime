@@ -3,16 +3,9 @@
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import bcrypt from "bcryptjs";
-import { createClient } from "@supabase/supabase-js";
+import { scriptDb } from "./script-db.mts";
 
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !key) {
-  console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY. Fill .env.local first.");
-  process.exit(1);
-}
-
-const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+const db = scriptDb();
 
 /** Reads a line without echoing what is typed. */
 async function askHidden(question: string): Promise<string> {
@@ -27,10 +20,10 @@ async function askHidden(question: string): Promise<string> {
 }
 
 async function main() {
-  // Not a HEAD count: HEAD answers 204 even when the table is missing.
-  const { data: admins, error: readError } = await supabase.from("users").select("id").eq("role", "ADMIN").limit(1);
-  if (readError) throw new Error(`Cannot read users (did you run the migration?): ${readError.message}`);
-  if (admins.length) {
+  const admin = await db.users.findFirst({ where: { role: "ADMIN" }, select: { id: true } }).catch((error: unknown) => {
+    throw new Error(`Cannot read users (did you run the migrations?): ${error instanceof Error ? error.message.split("\n").at(-1) : String(error)}`);
+  });
+  if (admin) {
     throw new Error("An Admin already exists. Add other members from the Members screen.");
   }
 
@@ -47,21 +40,24 @@ async function main() {
   if (password.length < 8) throw new Error("The password needs at least 8 characters.");
   if ((await askHidden("Repeat the password: ")) !== password) throw new Error("The passwords do not match.");
 
-  const { error } = await supabase.from("users").insert({
-    username,
-    display_name: displayName,
-    password_hash: await bcrypt.hash(password, 12),
-    role: "ADMIN",
-    person: null,
-    email,
-    receive_email: Boolean(email),
+  await db.users.create({
+    data: {
+      username,
+      display_name: displayName,
+      password_hash: await bcrypt.hash(password, 12),
+      role: "ADMIN",
+      person: null,
+      email,
+      receive_email: Boolean(email),
+    },
   });
-  if (error) throw new Error(`Could not create the Admin: ${error.message}`);
   console.log(`Admin "${username}" created.`);
 }
 
-main().catch((err: unknown) => {
-  console.error(err instanceof Error ? err.message : String(err));
-  // exitCode, not process.exit(): exiting while a fetch handle closes crashes libuv on Windows
-  process.exitCode = 1;
-});
+main()
+  .catch((err: unknown) => {
+    console.error(err instanceof Error ? err.message : String(err));
+    // exitCode, not process.exit(): exiting while a handle closes crashes libuv on Windows
+    process.exitCode = 1;
+  })
+  .finally(() => db.$disconnect());

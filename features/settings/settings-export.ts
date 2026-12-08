@@ -1,5 +1,6 @@
 import "server-only";
-import { supabase } from "@/lib/supabase";
+import { prisma } from "@/lib/prisma";
+import { plainRows, selectOf } from "@/lib/prisma-rows";
 
 // Admin download of the non-secret Supabase data (10: 3.1 #12, Q51 d). The free plan has no
 // automatic backup, so this file is the backup. Left out on purpose: password hashes, reset tokens,
@@ -20,9 +21,8 @@ const tables: Record<string, string> = {
 export async function exportData(): Promise<Record<string, unknown>> {
   const out: Record<string, unknown> = { exportedAt: new Date().toISOString() };
   for (const [table, columns] of Object.entries(tables)) {
-    const { data, error } = await supabase().from(table).select(columns);
-    if (error) throw error;
-    out[table] = data;
+    const model = (prisma() as unknown as Record<string, { findMany(args: object): Promise<Record<string, unknown>[]> }>)[table]!;
+    out[table] = plainRows(table, await model.findMany({ select: selectOf(columns) }));
   }
   return out;
 }

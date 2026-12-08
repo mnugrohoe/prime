@@ -173,7 +173,7 @@ Done:
 ---
 
 ## 8. Current codebase (updated 2026-12-04, after the template cleanup)
-**Stack:** Next.js 16.5.0 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on, and `agentFeedback` makes `next dev` keep a managed block in the root `AGENTS.md` (committed). pnpm. Alias `@/*` points to the project root. TanStack Query 5, `@supabase/supabase-js`, `uuid` (v7 ids) and `server-only` are installed (F3). gsheet-orm (0.6.1) is installed from `github:mnugrohoe/gsheet-orm#claude`; `lib/db.ts` gives `defineModel` with the Prime defaults (`app_id`, UUID v7, id healing, `updated_at`, Tables only, no structure changes, 5-second read cache) and `defineShardedModel` for tabs split by year over the year spreadsheets (Q89); both are async getters, and the spreadsheets come from the Supabase `sheets` setting (Q98, `lib/sheets-config.ts`), and `lib/sheet-formulas.ts` holds the formula columns of each module (Q90). Node 22 or newer (`engines`). `sonner` and `dnd-kit` were removed with the demo files.
+**Stack:** Next.js 16.5.0 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on, and `agentFeedback` makes `next dev` keep a managed block in the root `AGENTS.md` (committed). pnpm. Alias `@/*` points to the project root. TanStack Query 5, `uuid` (v7 ids) and `server-only` are installed (F3); Prisma 7 replaced `@supabase/supabase-js` on 2026-12-08 (docs/04-DATABASE.md §8). gsheet-orm (0.6.1) is installed from `github:mnugrohoe/gsheet-orm#claude`; `lib/db.ts` gives `defineModel` with the Prime defaults (`app_id`, UUID v7, id healing, `updated_at`, Tables only, no structure changes, 5-second read cache) and `defineShardedModel` for tabs split by year over the year spreadsheets (Q89); both are async getters, and the spreadsheets come from the Supabase `sheets` setting (Q98, `lib/sheets-config.ts`), and `lib/sheet-formulas.ts` holds the formula columns of each module (Q90). Node 22 or newer (`engines`). `sonner` and `dnd-kit` were removed with the demo files.
 
 **Current structure**
 ```
@@ -192,7 +192,7 @@ components/
 features/dashboard/, features/settings/
 hooks/use-mobile.ts
 lib/env.ts                      checked server env, per group
-lib/supabase.ts                 server-only service client
+lib/prisma.ts                   server-only Prisma client (docs/04-DATABASE.md §8; supabase-js until 2026-12-08)
 lib/id.ts                       newAppId() (UUID v7), appIdSchema
 lib/action-result.ts            { ok, data } / { ok, error } and error codes
 lib/query/                      TanStack Query client (browser) and per-request server client

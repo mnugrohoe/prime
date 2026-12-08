@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { supabase } from "@/lib/supabase";
+import { prisma } from "@/lib/prisma";
+import { isUniqueViolation } from "@/lib/prisma-rows";
 
 // Credentials stay in Supabase, never the spreadsheet (Q5); password_hash never leaves users and auth.
 
@@ -38,20 +39,32 @@ export const usernameSchema = z
   .toLowerCase()
   .regex(/^[a-z0-9._-]{3,32}$/);
 
-const columns =
-  "id, username, display_name, role, person, email, timezone, locale, session_version, locked_at, debug_mode";
+const columns = {
+  id: true,
+  username: true,
+  display_name: true,
+  role: true,
+  person: true,
+  email: true,
+  timezone: true,
+  locale: true,
+  session_version: true,
+  locked_at: true,
+  debug_mode: true,
+} as const;
+const credentialColumns = { ...columns, password_hash: true, failed_attempts: true } as const;
 
 interface UserRow {
   id: string;
   username: string;
   display_name: string;
-  role: Role;
-  person: LoginPerson | null;
+  role: string;
+  person: string | null;
   email: string | null;
   timezone: string;
   locale: string;
   session_version: number;
-  locked_at: string | null;
+  locked_at: Date | null;
   debug_mode: boolean;
 }
 
@@ -60,8 +73,8 @@ function toAppUser(row: UserRow): AppUser {
     id: row.id,
     username: row.username,
     displayName: row.display_name,
-    role: row.role,
-    person: row.person,
+    role: row.role as Role,
+    person: row.person as LoginPerson | null,
     email: row.email,
     timezone: row.timezone,
     locale: row.locale,
@@ -72,18 +85,12 @@ function toAppUser(row: UserRow): AppUser {
 }
 
 export async function findUserById(id: string): Promise<AppUser | null> {
-  const { data, error } = await supabase().from("users").select(columns).eq("id", id).maybeSingle<UserRow>();
-  if (error) throw error;
+  const data = await prisma().users.findUnique({ where: { id }, select: columns });
   return data ? toAppUser(data) : null;
 }
 
 export async function findCredentialsByUsername(username: string): Promise<UserCredentials | null> {
-  const { data, error } = await supabase()
-    .from("users")
-    .select(`${columns}, password_hash, failed_attempts`)
-    .eq("username", username)
-    .maybeSingle<UserRow & { password_hash: string; failed_attempts: number }>();
-  if (error) throw error;
+  const data = await prisma().users.findUnique({ where: { username }, select: credentialColumns });
   if (!data) return null;
   return { ...toAppUser(data), passwordHash: data.password_hash, failedAttempts: data.failed_attempts };
 }
@@ -98,37 +105,30 @@ export async function findCredentialsByLogin(login: string): Promise<UserCredent
     const username = usernameSchema.safeParse(text);
     return username.success ? findCredentialsByUsername(username.data) : null;
   }
-  const { data, error } = await supabase()
-    .from("users")
-    .select(`${columns}, password_hash, failed_attempts`)
-    .ilike("email", text.replace(/[\\%_]/g, (c) => `\\${c}`))
-    .maybeSingle<UserRow & { password_hash: string; failed_attempts: number }>();
-  if (error) throw error;
+  const data = await prisma().users.findFirst({ where: { email: { equals: text, mode: "insensitive" } }, select: credentialColumns });
   if (!data) return null;
   return { ...toAppUser(data), passwordHash: data.password_hash, failedAttempts: data.failed_attempts };
 }
 
 /** After a correct password: reset the failure counter and stamp the login time. */
 export async function recordLoginSuccess(id: string): Promise<void> {
-  const { error } = await supabase()
-    .from("users")
-    .update({ failed_attempts: 0, last_login_at: new Date().toISOString() })
-    .eq("id", id);
-  if (error) throw error;
+  await prisma().users.update({ where: { id }, data: { failed_attempts: 0, last_login_at: new Date() } });
 }
 
 /** After a wrong password: count it in the database and lock at `max` (migration 0005). True when now locked. */
 export async function recordLoginFailure(id: string, max: number): Promise<boolean> {
-  const { data, error } = await supabase().rpc("record_login_failure", { p_user_id: id, p_max: max });
-  if (error) throw error;
-  return data === true;
+  const [{ locked }] = await prisma().$queryRaw<{ locked: boolean }[]>`select public.record_login_failure(${id}::uuid, ${max}::integer) as locked`;
+  return locked === true;
 }
 
 /** Records an unlock request for a locked user. A second one while the first is open adds nothing. */
 export async function createUnlockRequest(userId: string): Promise<void> {
-  const { error } = await supabase().from("unlock_requests").insert({ user_id: userId });
-  // 23505: the open request already exists (unlock_requests_one_open_idx)
-  if (error && error.code !== "23505") throw error;
+  try {
+    await prisma().unlock_requests.create({ data: { user_id: userId } });
+  } catch (error) {
+    // the open request already exists (unlock_requests_one_open_idx)
+    if (!isUniqueViolation(error)) throw error;
+  }
 }
 
 // ---------------------------------------------------------------- own settings (F9)
@@ -149,31 +149,17 @@ export interface UserSettings {
   todoPush: boolean;
 }
 
-interface UserSettingsRow {
-  display_name: string;
-  timezone: string;
-  locale: string;
-  number_format: NumberFormat;
-  email: string | null;
-  receive_email: boolean;
-  receive_push: boolean;
-  instant_push: boolean;
-  todo_push: boolean;
-}
-
 export async function findUserSettings(id: string): Promise<UserSettings | null> {
-  const { data, error } = await supabase()
-    .from("users")
-    .select("display_name, timezone, locale, number_format, email, receive_email, receive_push, instant_push, todo_push")
-    .eq("id", id)
-    .maybeSingle<UserSettingsRow>();
-  if (error) throw error;
+  const data = await prisma().users.findUnique({
+    where: { id },
+    select: { display_name: true, timezone: true, locale: true, number_format: true, email: true, receive_email: true, receive_push: true, instant_push: true, todo_push: true },
+  });
   if (!data) return null;
   return {
     displayName: data.display_name,
     timezone: data.timezone,
     locale: data.locale,
-    numberFormat: data.number_format,
+    numberFormat: data.number_format as NumberFormat,
     email: data.email,
     receiveEmail: data.receive_email,
     receivePush: data.receive_push,
@@ -186,16 +172,10 @@ export async function updateProfile(
   id: string,
   profile: Pick<UserSettings, "displayName" | "timezone" | "locale" | "numberFormat">,
 ): Promise<void> {
-  const { error } = await supabase()
-    .from("users")
-    .update({
-      display_name: profile.displayName,
-      timezone: profile.timezone,
-      locale: profile.locale,
-      number_format: profile.numberFormat,
-    })
-    .eq("id", id);
-  if (error) throw error;
+  await prisma().users.update({
+    where: { id },
+    data: { display_name: profile.displayName, timezone: profile.timezone, locale: profile.locale, number_format: profile.numberFormat },
+  });
 }
 
 /** Thrown when the email is already used by another login (users_email_key). */
@@ -210,27 +190,25 @@ export async function updateAlerts(
   id: string,
   alerts: Pick<UserSettings, "email" | "receiveEmail" | "receivePush" | "instantPush" | "todoPush">,
 ): Promise<void> {
-  const { error } = await supabase()
-    .from("users")
-    .update({
-      email: alerts.email,
-      receive_email: alerts.receiveEmail,
-      receive_push: alerts.receivePush,
-      instant_push: alerts.instantPush,
-      todo_push: alerts.todoPush,
-    })
-    .eq("id", id);
-  if (error?.code === "23505") throw new EmailTakenError();
-  if (error) throw error;
+  try {
+    await prisma().users.update({
+      where: { id },
+      data: {
+        email: alerts.email,
+        receive_email: alerts.receiveEmail,
+        receive_push: alerts.receivePush,
+        instant_push: alerts.instantPush,
+        todo_push: alerts.todoPush,
+      },
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) throw new EmailTakenError();
+    throw error;
+  }
 }
 
 export async function findPasswordHash(id: string): Promise<string | null> {
-  const { data, error } = await supabase()
-    .from("users")
-    .select("password_hash")
-    .eq("id", id)
-    .maybeSingle<{ password_hash: string }>();
-  if (error) throw error;
+  const data = await prisma().users.findUnique({ where: { id }, select: { password_hash: true } });
   return data?.password_hash ?? null;
 }
 
@@ -245,20 +223,16 @@ export async function raiseSessionVersion(
   passwordHash?: string,
 ): Promise<number | null> {
   const next = fromVersion + 1;
-  const { data, error } = await supabase()
-    .from("users")
-    .update({ session_version: next, ...(passwordHash ? { password_hash: passwordHash } : {}) })
-    .eq("id", id)
-    .eq("session_version", fromVersion)
-    .select("id");
-  if (error) throw error;
-  return data && data.length > 0 ? next : null;
+  const { count } = await prisma().users.updateMany({
+    where: { id, session_version: fromVersion },
+    data: { session_version: next, ...(passwordHash ? { password_hash: passwordHash } : {}) },
+  });
+  return count > 0 ? next : null;
 }
 
 /** Turns a Developer's debug mode on or off. */
 export async function setDebugMode(id: string, on: boolean): Promise<void> {
-  const { error } = await supabase().from("users").update({ debug_mode: on }).eq("id", id);
-  if (error) throw error;
+  await prisma().users.update({ where: { id }, data: { debug_mode: on } });
 }
 
 // ---------------------------------------------------------------- members (F8, Admin)
@@ -280,44 +254,39 @@ export interface Member {
   unlockRequested: boolean;
 }
 
-interface MemberRow {
-  id: string;
-  username: string;
-  display_name: string;
-  role: Role;
-  person: LoginPerson | null;
-  email: string | null;
-  receive_email: boolean;
-  locked_at: string | null;
-  failed_attempts: number;
-  last_login_at: string | null;
-  created_at: string;
-}
-
 export async function listMembers(): Promise<Member[]> {
   const [users, requests] = await Promise.all([
-    supabase()
-      .from("users")
-      .select("id, username, display_name, role, person, email, receive_email, locked_at, failed_attempts, last_login_at, created_at")
-      .order("created_at", { ascending: true })
-      .returns<MemberRow[]>(),
-    supabase().from("unlock_requests").select("user_id").is("handled_at", null).returns<{ user_id: string }[]>(),
+    prisma().users.findMany({
+      select: {
+        id: true,
+        username: true,
+        display_name: true,
+        role: true,
+        person: true,
+        email: true,
+        receive_email: true,
+        locked_at: true,
+        failed_attempts: true,
+        last_login_at: true,
+        created_at: true,
+      },
+      orderBy: { created_at: "asc" },
+    }),
+    prisma().unlock_requests.findMany({ where: { handled_at: null }, select: { user_id: true } }),
   ]);
-  if (users.error) throw users.error;
-  if (requests.error) throw requests.error;
-  const open = new Set((requests.data ?? []).map((r) => r.user_id));
-  return (users.data ?? []).map((row) => ({
+  const open = new Set(requests.map((r) => r.user_id));
+  return users.map((row) => ({
     id: row.id,
     username: row.username,
     displayName: row.display_name,
-    role: row.role,
-    person: row.person,
+    role: row.role as Role,
+    person: row.person as LoginPerson | null,
     email: row.email,
     receiveEmail: row.receive_email,
     locked: row.locked_at !== null,
     failedAttempts: row.failed_attempts,
-    lastLoginAt: row.last_login_at,
-    createdAt: row.created_at,
+    lastLoginAt: row.last_login_at?.toISOString() ?? null,
+    createdAt: row.created_at.toISOString(),
     unlockRequested: open.has(row.id),
   }));
 }
@@ -330,9 +299,9 @@ export class UsernameTakenError extends Error {
   }
 }
 
-function uniqueViolation(error: { code?: string; message?: string }): Error {
-  if (error.code === "23505") return error.message?.includes("email") ? new EmailTakenError() : new UsernameTakenError();
-  return error as Error;
+function uniqueViolation(error: unknown): unknown {
+  if (!isUniqueViolation(error)) return error;
+  return isUniqueViolation(error, "email") ? new EmailTakenError() : new UsernameTakenError();
 }
 
 export async function insertMember(member: {
@@ -343,21 +312,23 @@ export async function insertMember(member: {
   email: string | null;
   passwordHash: string;
 }): Promise<string> {
-  const { data, error } = await supabase()
-    .from("users")
-    .insert({
-      username: member.username,
-      display_name: member.displayName,
-      role: member.role,
-      person: member.person,
-      email: member.email,
-      receive_email: Boolean(member.email),
-      password_hash: member.passwordHash,
-    })
-    .select("id")
-    .single<{ id: string }>();
-  if (error) throw uniqueViolation(error);
-  return data.id;
+  try {
+    const data = await prisma().users.create({
+      data: {
+        username: member.username,
+        display_name: member.displayName,
+        role: member.role,
+        person: member.person,
+        email: member.email,
+        receive_email: Boolean(member.email),
+        password_hash: member.passwordHash,
+      },
+      select: { id: true },
+    });
+    return data.id;
+  } catch (error) {
+    throw uniqueViolation(error);
+  }
 }
 
 /** Changes a login's details. A changed role also raises session_version, so the new role applies at once. */
@@ -366,7 +337,7 @@ export async function updateMember(
   changes: { displayName: string; role: Role; person: LoginPerson | null; email: string | null; receiveEmail: boolean },
   roleChanged: boolean,
 ): Promise<void> {
-  const update: Record<string, unknown> = {
+  const update: { display_name: string; role: Role; person: LoginPerson | null; email: string | null; receive_email: boolean; session_version?: number } = {
     display_name: changes.displayName,
     role: changes.role,
     person: changes.person,
@@ -374,45 +345,40 @@ export async function updateMember(
     receive_email: changes.receiveEmail && changes.email !== null,
   };
   if (roleChanged) {
-    const { data, error } = await supabase().from("users").select("session_version").eq("id", id).single<{ session_version: number }>();
-    if (error) throw error;
+    const data = await prisma().users.findUniqueOrThrow({ where: { id }, select: { session_version: true } });
     update.session_version = data.session_version + 1;
   }
-  const { error } = await supabase().from("users").update(update).eq("id", id);
-  if (error) throw uniqueViolation(error);
+  try {
+    await prisma().users.update({ where: { id }, data: update });
+  } catch (error) {
+    throw uniqueViolation(error);
+  }
 }
 
 /** Locks a login now and ends its sessions. */
 export async function lockMember(id: string): Promise<void> {
-  const { error } = await supabase().from("users").update({ locked_at: new Date().toISOString() }).eq("id", id);
-  if (error) throw error;
+  await prisma().users.update({ where: { id }, data: { locked_at: new Date() } });
   await endMemberSessions(id);
 }
 
 /** Unlocks a login, resets its failure count and closes its open unlock requests. */
 export async function unlockMember(id: string, handledBy: string): Promise<void> {
-  const { error } = await supabase().from("users").update({ locked_at: null, failed_attempts: 0 }).eq("id", id);
-  if (error) throw error;
-  const { error: requestError } = await supabase()
-    .from("unlock_requests")
-    .update({ handled_by: handledBy, handled_at: new Date().toISOString() })
-    .eq("user_id", id)
-    .is("handled_at", null);
-  if (requestError) throw requestError;
+  await prisma().$transaction([
+    prisma().users.update({ where: { id }, data: { locked_at: null, failed_attempts: 0 } }),
+    prisma().unlock_requests.updateMany({ where: { user_id: id, handled_at: null }, data: { handled_by: handledBy, handled_at: new Date() } }),
+  ]);
 }
 
 /** A new password set by an Admin: ends the login's sessions and clears a lock from failed attempts. */
 export async function setMemberPassword(id: string, passwordHash: string): Promise<void> {
-  const { error } = await supabase().from("users").update({ password_hash: passwordHash, failed_attempts: 0 }).eq("id", id);
-  if (error) throw error;
+  await prisma().users.update({ where: { id }, data: { password_hash: passwordHash, failed_attempts: 0 } });
   await endMemberSessions(id);
 }
 
 /** Ends every session of a login (Q78): raises session_version, retrying once if another change won. */
 export async function endMemberSessions(id: string): Promise<void> {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const { data, error } = await supabase().from("users").select("session_version").eq("id", id).single<{ session_version: number }>();
-    if (error) throw error;
+    const data = await prisma().users.findUniqueOrThrow({ where: { id }, select: { session_version: true } });
     if ((await raiseSessionVersion(id, data.session_version)) !== null) return;
   }
 }

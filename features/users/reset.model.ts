@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { supabase } from "@/lib/supabase";
+import { prisma } from "@/lib/prisma";
 import { endMemberSessions, usernameSchema } from "./user.model";
 
 // Password reset tokens (F7, docs/11-AUTH-SECURITY.md §5): 32 random bytes in the link, only their
@@ -18,60 +18,43 @@ export async function findResetTarget(
   login: string,
 ): Promise<{ id: string; displayName: string; locale: string; email: string } | null> {
   const text = login.trim();
-  const query = supabase().from("users").select("id, display_name, locale, email");
-  let found;
+  const select = { id: true, display_name: true, locale: true, email: true } as const;
+  let data;
   if (text.includes("@")) {
-    found = query.ilike("email", text.replace(/[\\%_]/g, (c) => `\\${c}`));
+    // emails are unique whatever their case (users_email_key on lower(email))
+    data = await prisma().users.findFirst({ where: { email: { equals: text, mode: "insensitive" } }, select });
   } else {
     const username = usernameSchema.safeParse(text);
     if (!username.success) return null;
-    found = query.eq("username", username.data);
+    data = await prisma().users.findUnique({ where: { username: username.data }, select });
   }
-  const { data, error } = await found.maybeSingle<{ id: string; display_name: string; locale: string; email: string | null }>();
-  if (error) throw error;
   return data?.email ? { id: data.id, displayName: data.display_name, locale: data.locale, email: data.email } : null;
 }
 
 /** A user's email and name, for an Admin's "send reset email". */
 export async function findEmailOf(id: string): Promise<{ email: string | null; displayName: string; locale: string } | null> {
-  const { data, error } = await supabase()
-    .from("users")
-    .select("email, display_name, locale")
-    .eq("id", id)
-    .maybeSingle<{ email: string | null; display_name: string; locale: string }>();
-  if (error) throw error;
+  const data = await prisma().users.findUnique({ where: { id }, select: { email: true, display_name: true, locale: true } });
   return data ? { email: data.email, displayName: data.display_name, locale: data.locale } : null;
 }
 
 /** Admins and Developers with an email and email alerts allowed, for the unlock request email (Q79). */
 export async function listManagerEmails(): Promise<{ id: string; email: string; locale: string }[]> {
-  const { data, error } = await supabase()
-    .from("users")
-    .select("id, email, locale")
-    .in("role", ["ADMIN", "DEVELOPER"])
-    .is("locked_at", null)
-    .not("email", "is", null)
-    .returns<{ id: string; email: string; locale: string }[]>();
-  if (error) throw error;
-  return data ?? [];
+  const data = await prisma().users.findMany({
+    where: { role: { in: ["ADMIN", "DEVELOPER"] }, locked_at: null, email: { not: null } },
+    select: { id: true, email: true, locale: true },
+  });
+  return data.map((u) => ({ id: u.id, email: u.email!, locale: u.locale }));
 }
 
 /** A new token for the user; older unused ones stop working. Returns the token for the link only. */
 export async function createResetToken(userId: string): Promise<string> {
-  const db = supabase();
-  const { error: oldError } = await db
-    .from("password_reset_tokens")
-    .update({ used_at: new Date().toISOString() })
-    .eq("user_id", userId)
-    .is("used_at", null);
-  if (oldError) throw oldError;
   const token = randomBytes(32).toString("base64url");
-  const { error } = await db.from("password_reset_tokens").insert({
-    user_id: userId,
-    token_hash: hash(token),
-    expires_at: new Date(Date.now() + RESET_MINUTES * 60_000).toISOString(),
-  });
-  if (error) throw error;
+  await prisma().$transaction([
+    prisma().password_reset_tokens.updateMany({ where: { user_id: userId, used_at: null }, data: { used_at: new Date() } }),
+    prisma().password_reset_tokens.create({
+      data: { user_id: userId, token_hash: hash(token), expires_at: new Date(Date.now() + RESET_MINUTES * 60_000) },
+    }),
+  ]);
   return token;
 }
 
@@ -80,23 +63,11 @@ export async function createResetToken(userId: string): Promise<string> {
  * The reset page shows it, so nobody wonders which login they are changing (owner 2026-12-06).
  */
 export async function findResetTokenOwner(token: string): Promise<{ username: string; displayName: string } | null> {
-  const db = supabase();
-  const { data, error } = await db
-    .from("password_reset_tokens")
-    .select("user_id")
-    .eq("token_hash", hash(token))
-    .is("used_at", null)
-    .gt("expires_at", new Date().toISOString())
-    .maybeSingle<{ user_id: string }>();
-  if (error) throw error;
-  if (!data) return null;
-  const { data: user, error: userError } = await db
-    .from("users")
-    .select("username, display_name")
-    .eq("id", data.user_id)
-    .maybeSingle<{ username: string; display_name: string }>();
-  if (userError) throw userError;
-  return user ? { username: user.username, displayName: user.display_name } : null;
+  const data = await prisma().password_reset_tokens.findFirst({
+    where: { token_hash: hash(token), used_at: null, expires_at: { gt: new Date() } },
+    select: { users: { select: { username: true, display_name: true } } },
+  });
+  return data ? { username: data.users.username, displayName: data.users.display_name } : null;
 }
 
 /**
@@ -105,24 +76,17 @@ export async function findResetTokenOwner(token: string): Promise<{ username: st
  * The login's username, or null when the token is unknown, used or expired.
  */
 export async function resetPasswordWithToken(token: string, passwordHash: string): Promise<string | null> {
-  const db = supabase();
-  const { data, error } = await db
-    .from("password_reset_tokens")
-    .update({ used_at: new Date().toISOString() })
-    .eq("token_hash", hash(token))
-    .is("used_at", null)
-    .gt("expires_at", new Date().toISOString())
-    .select("user_id")
-    .maybeSingle<{ user_id: string }>();
-  if (error) throw error;
-  if (!data) return null;
-  const { data: user, error: updateError } = await db
-    .from("users")
-    .update({ password_hash: passwordHash, failed_attempts: 0 })
-    .eq("id", data.user_id)
-    .select("username")
-    .single<{ username: string }>();
-  if (updateError) throw updateError;
-  await endMemberSessions(data.user_id);
+  const [used] = await prisma().password_reset_tokens.updateManyAndReturn({
+    where: { token_hash: hash(token), used_at: null, expires_at: { gt: new Date() } },
+    data: { used_at: new Date() },
+    select: { user_id: true },
+  });
+  if (!used) return null;
+  const user = await prisma().users.update({
+    where: { id: used.user_id },
+    data: { password_hash: passwordHash, failed_attempts: 0 },
+    select: { username: true },
+  });
+  await endMemberSessions(used.user_id);
   return user.username;
 }

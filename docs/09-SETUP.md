@@ -17,15 +17,8 @@
 4. After the first Admin signs in, open **Settings → Spreadsheets**, paste each spreadsheet link (the main one, and any year spreadsheets with their years) and save. Saving checks that the service account can open every one. The setting lives in Supabase (`app_settings.sheets`), not in the environment.
 
 ## 3. Supabase
-1. Create a free project. Copy the project URL and the service role key. The service key is server-only.
-2. Create the tables with `pnpm db:migrate`. It applies the files of `supabase/migrations/` in number order, each in one transaction, and records them in `schema_migrations`, so it is safe to run again (`--list` shows what is applied). It needs `SUPABASE_DB_URL` in `.env.local`: in the dashboard, **Connect → Session pooler**, copy the URI and put the database password in place of `[YOUR-PASSWORD]`, brackets removed. Do not use "Direct connection": it needs IPv6, which many home networks lack. The app itself never uses this variable. Every migration turns row security on without policies, so only the server can read the tables. Without the connection string, paste each file in **SQL Editor → New query** instead, in order.
-   - `0001_foundation.sql`: users, reset tokens, unlock requests, push subscriptions, notification log, job runs, app settings.
-   - `0002_reminders_and_app_lock.sql`: reminders, reminder reads, WebAuthn credentials for the app lock.
-   - `0003_mirror.sql`: one `mirror_<tab>` table per Sheets tab (17 tabs).
-   - `0004_server_role_grants.sql`: table rights for the server role only; newer Supabase projects do not grant them by default.
-   - `0005_login_lockout.sql`: `record_login_failure` (the lockout counter, callable by the server role only) and one open unlock request per user.
-   - `0015_supabase_first.sql` (later): renames the `mirror_<tab>` tables to `data_<tab>`, adds the sync columns and `sync_outbox`. The app keeps using the spreadsheets until the first sync has imported them (Settings → Spreadsheets → Sync now, or the midnight job).
-   - `0006_settings.sql`: the `sheets` app setting (which spreadsheets the app uses, set in Settings), `number_format` per user, `updated_by` on app settings.
+1. Create a free project. In the dashboard, **Connect**, copy two connection strings and put the database password in place of `[YOUR-PASSWORD]`, brackets removed: the **Session pooler** (port 5432) as `SUPABASE_DB_URL` in `.env.local`, for the migrations, and the **Transaction pooler** (port 6543) as `DATABASE_URL`, for the app on Vercel. Do not use "Direct connection": it needs IPv6, which many home networks lack. On a computer the app uses `SUPABASE_DB_URL` when `DATABASE_URL` is not set.
+2. Create the tables with `pnpm db:migrate` (Prisma: `prisma migrate deploy`, owner 2026-12-08). It applies `prisma/migrations/` in order and records them in `_prisma_migrations`, so it is safe to run again; `pnpm db:status` shows what is applied, `pnpm db:check` reads one count to test the connection. `0000_baseline` holds the 17 SQL migrations of the earlier runner unchanged (users and sessions, reminders, the `data_<tab>` tables and `sync_outbox`, API keys, the history tables, the database functions, row security on every table without policies and the server role grants). **A database that ran those with the old `pnpm db:migrate`** (the development and production projects as of 2026-12-08) marks the baseline applied once, then deploys: `pnpm exec prisma migrate resolve --applied 0000_baseline`, then `pnpm db:migrate`. Its old `schema_migrations` table stays as the record. A schema change: edit `prisma/schema.prisma`, write the SQL with `pnpm exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` into a new `prisma/migrations/<NNNN_name>/migration.sql` (add `enable row level security` for a new table), run `pnpm db:migrate`, then `pnpm db:generate` (the client and `lib/prisma-fields.ts`). `prisma migrate dev` needs a shadow database, which Supabase does not give: do not use it.
 3. Create the first Admin: `pnpm create-admin` asks for a username, display name, optional email and a hidden password, and stores only a bcrypt hash. It refuses to run when an Admin already exists. To give yourself the developer tools, run `pnpm set-role <username> DEVELOPER` and sign in again (`DEVELOPER` is above Admin, docs/11-AUTH-SECURITY.md §1).
 
 ## 4. Gmail sender (Q7, Q52)
@@ -49,9 +42,9 @@ Copy `.env.example` to `.env.local` and fill it in. `lib/env.ts` checks each gro
 | Name | Where | Purpose |
 |---|---|---|
 | `AUTH_SECRET` | local, Vercel | Signs the session cookie |
-| `SUPABASE_URL` | local, Vercel | Supabase project |
-| `SUPABASE_SERVICE_ROLE_KEY` | local, Vercel | Server-only database access |
-| `SUPABASE_DB_URL` | local only | Database connection for `pnpm db:migrate`. Never on Vercel, never used by the app |
+| `DATABASE_URL` | Vercel (local optional) | The app's database connection through Prisma (`lib/prisma.ts`): the Transaction pooler, port 6543. Holds the database password |
+| `SUPABASE_DB_URL` | local only | The Session pooler (port 5432) for `pnpm db:migrate` and the scripts; the app uses it on a computer when `DATABASE_URL` is not set. Never on Vercel |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | none | No longer read since Prisma (2026-12-08); `categories-restructure` only prints the project's first letters from `SUPABASE_URL`. Can be removed from Vercel once `DATABASE_URL` works |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | local, Vercel | Sheets access |
 | `GOOGLE_PRIVATE_KEY` | local, Vercel | Sheets access |
 | `GMAIL_APP_PASSWORD` | local, Vercel | SMTP sender password |

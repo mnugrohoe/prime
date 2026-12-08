@@ -1,7 +1,7 @@
 import "server-only";
 import { becomeSupabaseFirst, dataMaster, type DataMaster } from "@/lib/data-store";
 import { drainOutbox, importTab, outboxState, pullTab, syncSpecs, type TabPull } from "@/lib/sheet-sync";
-import { supabase } from "@/lib/supabase";
+import { prisma } from "@/lib/prisma";
 // Every model must be registered before the sync walks them: the feature indexes load the model files.
 import "@/features/accounts";
 import "@/features/analytics-accounts";
@@ -34,9 +34,9 @@ export interface SyncRun {
 const reason = (error: unknown) => (error instanceof Error ? `${error.name}: ${error.message}` : String(error));
 
 async function saveRun(run: SyncRun): Promise<void> {
-  await supabase()
-    .from("app_settings")
-    .upsert({ key: "data_sync", value: run, updated_at: run.at }, { onConflict: "key" });
+  const value = run as unknown as object;
+  const updated_at = new Date(run.at);
+  await prisma().app_settings.upsert({ where: { key: "data_sync" }, create: { key: "data_sync", value, updated_at }, update: { value, updated_at } });
 }
 
 export async function runSync(): Promise<SyncRun> {
@@ -89,9 +89,9 @@ export interface SyncStatus {
 export async function getSyncStatus(): Promise<SyncStatus> {
   const [master, run, outbox] = await Promise.all([
     dataMaster(),
-    supabase().from("app_settings").select("value").eq("key", "data_sync").maybeSingle(),
+    prisma().app_settings.findUnique({ where: { key: "data_sync" }, select: { value: true } }),
     outboxState().catch(() => ({ waiting: 0, lastError: null })),
   ]);
-  const value = run.data?.value as SyncRun | Record<string, never> | undefined;
+  const value = run?.value as SyncRun | Record<string, never> | undefined;
   return { master, lastRun: value && "at" in value ? (value as SyncRun) : null, ...outbox };
 }

@@ -7,7 +7,9 @@ import { queueSheetWrites } from "./data-store";
 import { decide, dropsLookSafe, renamePending, sheetHash, type DbSide } from "./sheet-sync.rules";
 import { copyListsToYearFiles } from "./sheet-lists";
 import { nameLinks } from "./sheet-formulas";
-import { supabase } from "./supabase";
+import { prisma } from "./prisma";
+import { plainRows } from "./prisma-rows";
+import { upsertRows } from "./prisma-sql";
 
 // Keeps the spreadsheets in step with Supabase (owner, 2026-12-06; docs/03-ARCHITECTURE.md §5).
 // - Push (`drainOutbox`): the queued changes are written to the spreadsheets seconds after a save, one
@@ -29,12 +31,18 @@ const specOf = (tab: string) => syncSpecs().find((s) => s.name === tab);
 
 const reason = (error: unknown) => (error instanceof Error ? `${error.name}: ${error.message}` : String(error));
 
+/** The Prisma model of a `data_<tab>` table, named at run time. */
+interface DataTable {
+  findMany(args: object): Promise<Rec[]>;
+  deleteMany(args: object): Promise<unknown>;
+}
+const dataModel = (table: string) => (prisma() as unknown as Record<string, DataTable>)[table]!;
+
 async function allDbRows(table: string): Promise<Rec[]> {
   const out: Rec[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase().from(table).select("*").order("app_id").range(from, from + 999);
-    if (error) throw new Error(error.message);
-    out.push(...(data as Rec[]));
+    const data = plainRows(table, await dataModel(table).findMany({ orderBy: { app_id: "asc" }, skip: from, take: 1000 }));
+    out.push(...data);
     if (data.length < 1000) return out;
   }
 }
@@ -52,8 +60,7 @@ function sheetInput(row: Rec, schema: SchemaSpec): Rec {
 
 async function markSynced(table: string, rows: { app_id: string; synced_at: string; sheet_hash: string }[]) {
   for (let i = 0; i < rows.length; i += 500) {
-    const { error } = await supabase().rpc("sync_mark", { p_table: table, p_rows: rows.slice(i, i + 500) });
-    if (error) throw new Error(error.message);
+    await prisma().$queryRaw`select public.sync_mark(${table}, ${JSON.stringify(rows.slice(i, i + 500))}::jsonb)`;
   }
 }
 
@@ -83,9 +90,8 @@ async function pushTab(client: GSheetDB, spec: ModelSpec, entries: Claimed[]): P
   const ids = [...hints.keys()];
   const rows = new Map<string, Rec>();
   for (let i = 0; i < ids.length; i += 200) {
-    const { data, error } = await supabase().from(table).select("*").in("app_id", ids.slice(i, i + 200));
-    if (error) throw new Error(error.message);
-    for (const r of data as Rec[]) rows.set(r.app_id as string, r);
+    const data = plainRows(table, await dataModel(table).findMany({ where: { app_id: { in: ids.slice(i, i + 200) } } }));
+    for (const r of data) rows.set(r.app_id as string, r);
   }
 
   const model = buildFromSpec(client, spec, false) as SheetModel;
@@ -125,9 +131,7 @@ function pushOrder(tabs: string[]): string[] {
 
 async function drainBatch(limit: number): Promise<{ claimed: number; result: DrainResult }> {
   const result: DrainResult = { written: [], failed: [] };
-  const { data, error } = await supabase().rpc("sync_claim", { p_limit: limit });
-  if (error) throw new Error(error.message);
-  const claimed = (data ?? []) as Claimed[];
+  const claimed = plainRows<Claimed>("sync_outbox", await prisma().$queryRaw<Rec[]>`select * from public.sync_claim(${limit}::integer)`);
   if (!claimed.length) return { claimed: 0, result };
 
   const client = await currentSheetsClient();
@@ -137,10 +141,10 @@ async function drainBatch(limit: number): Promise<{ claimed: number; result: Dra
     const ids = entries.map((e) => e.id);
     // tries goes up by one for each; the claim is let go so the next run picks them up again
     for (const e of entries) {
-      await supabase()
-        .from("sync_outbox")
-        .update({ claimed_at: null, tries: ((e as Claimed & { tries?: number }).tries ?? 0) + 1, last_error: why.slice(0, 500) })
-        .eq("id", e.id);
+      await prisma().sync_outbox.update({
+        where: { id: BigInt(e.id) },
+        data: { claimed_at: null, tries: ((e as Claimed & { tries?: number }).tries ?? 0) + 1, last_error: why.slice(0, 500) },
+      });
     }
     return ids;
   };
@@ -182,8 +186,7 @@ async function drainBatch(limit: number): Promise<{ claimed: number; result: Dra
   for (const tab of ordered.filter((t) => !(t in nameLinks))) await pushGroup(tab, byTab.get(tab)!);
 
   for (let i = 0; i < done.length; i += 500) {
-    const { error: deleteError } = await supabase().from("sync_outbox").delete().in("id", done.slice(i, i + 500));
-    if (deleteError) throw new Error(deleteError.message);
+    await prisma().sync_outbox.deleteMany({ where: { id: { in: done.slice(i, i + 500).map((id) => BigInt(id)) } } });
   }
   if (listsPushed) {
     // the older year spreadsheets get the new lists too (lib/sheet-lists.ts)
@@ -230,10 +233,9 @@ export function drainOutbox(): Promise<DrainResult> {
 
 /** How many changes wait for the spreadsheets, and the last error among them. */
 export async function outboxState(): Promise<{ waiting: number; lastError: string | null }> {
-  const { count, error } = await supabase().from("sync_outbox").select("id", { count: "exact", head: true });
-  if (error) throw new Error(error.message);
-  const { data } = await supabase().from("sync_outbox").select("last_error").not("last_error", "is", null).order("id", { ascending: false }).limit(1);
-  return { waiting: count ?? 0, lastError: (data?.[0]?.last_error as string | undefined) ?? null };
+  const count = await prisma().sync_outbox.count();
+  const last = await prisma().sync_outbox.findFirst({ where: { last_error: { not: null } }, orderBy: { id: "desc" }, select: { last_error: true } });
+  return { waiting: count, lastError: last?.last_error ?? null };
 }
 
 /* ------------------------------ pull ------------------------------ */
@@ -261,10 +263,8 @@ export async function pullTab(spec: ModelSpec): Promise<TabPull> {
   // fresh, and a row typed by hand gets its app_id here (healIds)
   const sheetRows = (await buildFromSpec(client, spec, false).findMany({ fresh: true })) as Rec[];
   const dbRows = await allDbRows(table);
-  const { data: queued, error } = await supabase().from("sync_outbox").select("app_id").eq("tab", spec.name);
-  if (error) throw new Error(error.message);
-  const { data: renames, error: renameError } = await supabase().from("sync_outbox").select("tab").eq("op", "rename");
-  if (renameError) throw new Error(renameError.message);
+  const queued = await prisma().sync_outbox.findMany({ where: { tab: spec.name }, select: { app_id: true } });
+  const renames = await prisma().sync_outbox.findMany({ where: { op: "rename" }, select: { tab: true } });
   if (renamePending(spec.name, (renames as { tab: string }[]).map((r) => r.tab), nameLinks))
     return { tab: spec.name, pulled: 0, pushed: 0, dropped: 0, dropsSkipped: 0, conflicts: [] };
   const waiting = new Set((queued as { app_id: string | null }[]).map((q) => q.app_id));
@@ -324,8 +324,7 @@ export async function pullTab(spec: ModelSpec): Promise<TabPull> {
   }
 
   for (let i = 0; i < upserts.length; i += 500) {
-    const { error: upsertError } = await supabase().from(table).upsert(upserts.slice(i, i + 500), { onConflict: "app_id" });
-    if (upsertError) throw new Error(upsertError.message);
+    await upsertRows(table, upserts.slice(i, i + 500));
   }
   await markSynced(table, marks);
   if (pushes.length) {
@@ -341,8 +340,7 @@ export async function pullTab(spec: ModelSpec): Promise<TabPull> {
   }
   if (drops.length && dropsLookSafe(drops.length, dbRows.length)) {
     for (let i = 0; i < drops.length; i += 200) {
-      const { error: dropError } = await supabase().from(table).delete().in("app_id", drops.slice(i, i + 200));
-      if (dropError) throw new Error(dropError.message);
+      await dataModel(table).deleteMany({ where: { app_id: { in: drops.slice(i, i + 200) } } });
     }
     out.dropped = drops.length;
   } else {
@@ -365,7 +363,7 @@ export async function importTab(spec: ModelSpec): Promise<{ tab: string; rows: n
       const stamp = r.updated_at instanceof Date && !Number.isNaN(r.updated_at.getTime()) ? r.updated_at.toISOString() : now;
       return { ...toDbRow(r, schema), updated_at: stamp, synced_at: stamp, sheet_hash: sheetHash(r, schema) };
     });
-  const { data, error } = await supabase().rpc("data_replace", { p_table: dataTable(spec.name), p_rows: payload });
-  if (error) throw new Error(error.message);
+  const [{ data }] = await prisma().$queryRaw<{ data: number }[]>`
+    select public.data_replace(${dataTable(spec.name)}, ${JSON.stringify(payload)}::jsonb) as data`;
   return { tab: spec.name, rows: Number(data) };
 }

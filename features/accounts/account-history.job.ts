@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { prisma } from "@/lib/prisma";
 import { recordLog } from "@/lib/app-log";
 import { onceAfterResponse } from "@/lib/api-context";
 import { toIsoDay, todayIn } from "@/lib/dates";
@@ -35,10 +35,8 @@ export async function rebuildHistory(): Promise<{ accountDays: number; wealthDay
     rates,
     toIsoDay(todayIn(JOB_TIME_ZONE)),
   );
-  const { data, error } = await supabase()
-    .rpc("history_replace", { p_account_days: accountDays, p_wealth_days: wealthDays, p_started_at: startedAt })
-    .abortSignal(AbortSignal.timeout(60_000));
-  if (error) throw new Error(error.message);
+  const [{ data }] = await prisma().$queryRaw<{ data: number }[]>`
+    select public.history_replace(${JSON.stringify(accountDays)}::jsonb, ${JSON.stringify(wealthDays)}::jsonb, ${startedAt}::timestamptz) as data`;
   try {
     revalidateTag(HISTORY_TAG, { expire: 0 });
   } catch (refused) {

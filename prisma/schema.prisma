@@ -1,0 +1,580 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../lib/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model account_day {
+  account_app_id String
+  day            DateTime @db.Date
+  balance        Decimal  @db.Decimal
+  wealth         Decimal  @db.Decimal
+
+  @@id([account_app_id, day])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model api_keys {
+  id                               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                             String
+  prefix                           String
+  key_hash                         String         @unique
+  role                             String
+  access                           String
+  created_by                       String         @db.Uuid
+  created_at                       DateTime       @default(now()) @db.Timestamptz(6)
+  expires_at                       DateTime?      @db.Timestamptz(6)
+  last_used_at                     DateTime?      @db.Timestamptz(6)
+  revoked_at                       DateTime?      @db.Timestamptz(6)
+  revoked_by                       String?        @db.Uuid
+  users_api_keys_created_byTousers users          @relation("api_keys_created_byTousers", fields: [created_by], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_api_keys_revoked_byTousers users?         @relation("api_keys_revoked_byTousers", fields: [revoked_by], references: [id], onUpdate: NoAction)
+  api_rate                         api_rate[]
+  api_requests                     api_requests[]
+
+  @@index([created_by])
+  @@index([revoked_by])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model api_rate {
+  key_id       String   @db.Uuid
+  window_start DateTime @db.Timestamptz(6)
+  hits         Int      @default(0)
+  api_keys     api_keys @relation(fields: [key_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([key_id, window_start])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model api_requests {
+  id         BigInt   @id @default(autoincrement())
+  key_id     String   @db.Uuid
+  method     String
+  path       String
+  status     Int
+  items      Int      @default(1)
+  ms         Int
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  api_keys   api_keys @relation(fields: [key_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([created_at], map: "api_requests_created_idx")
+  @@index([key_id, created_at(sort: Desc)], map: "api_requests_key_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model app_logs {
+  id         BigInt   @id @default(autoincrement())
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  level      String   @default("error")
+  context    String
+  message    String
+
+  @@index([created_at(sort: Desc)])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model app_settings {
+  key        String   @id
+  value      Json
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_by String?  @db.Uuid
+  users      users?   @relation(fields: [updated_by], references: [id], onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_account {
+  app_id        String    @id(map: "mirror_account_pkey")
+  name          String?
+  curr          String?
+  type          String?
+  person        String?
+  balance       Decimal?  @db.Decimal
+  balance_idr   Decimal?  @db.Decimal
+  credit_limit  Decimal?  @db.Decimal
+  statement_day Int?
+  due_day       Int?
+  target        Decimal?  @db.Decimal
+  remaining     Decimal?  @db.Decimal
+  logo          String?
+  remarks       String?
+  active        Boolean?
+  updated_at    DateTime? @db.Timestamptz(6)
+  synced_at     DateTime? @db.Timestamptz(6)
+  sheet_hash    String?
+  color         String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_analytics_account {
+  app_id     String    @id(map: "mirror_analytics_account_pkey")
+  name       String?
+  budget_idr Decimal?  @db.Decimal
+  total      Decimal?  @db.Decimal
+  start_date DateTime? @db.Date
+  end_date   DateTime? @db.Date
+  active     Boolean?
+  remarks    String?
+  updated_at DateTime? @db.Timestamptz(6)
+  synced_at  DateTime? @db.Timestamptz(6)
+  sheet_hash String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_asset {
+  app_id                  String    @id(map: "mirror_asset_pkey")
+  name                    String?
+  type                    String?
+  purchase_date           DateTime? @db.Date
+  purchase_price_idr      Decimal?  @db.Decimal
+  transaction_app_id      String?
+  transaction_readable_id String?
+  current_value_idr       Decimal?  @db.Decimal
+  location                String?
+  serial_number           String?
+  warranty_end            DateTime? @db.Date
+  owner                   String?
+  plate_number            String?
+  status                  String?
+  sold_date               DateTime? @db.Date
+  sold_price_idr          Decimal?  @db.Decimal
+  remarks                 String?
+  updated_at              DateTime? @db.Timestamptz(6)
+  synced_at               DateTime? @db.Timestamptz(6)
+  sheet_hash              String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_budget {
+  app_id          String    @id(map: "mirror_budget_pkey")
+  category_app_id String?
+  amount_idr      Decimal?  @db.Decimal
+  start_date      DateTime? @db.Date
+  end_date        DateTime? @db.Date
+  updated_at      DateTime? @db.Timestamptz(6)
+  synced_at       DateTime? @db.Timestamptz(6)
+  category        String?
+  sheet_hash      String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_category {
+  app_id        String    @id(map: "mirror_category_pkey")
+  name          String?
+  type          String?
+  in_reports    Boolean?
+  in_wealth     Boolean?
+  active        Boolean?
+  updated_at    DateTime? @db.Timestamptz(6)
+  synced_at     DateTime? @db.Timestamptz(6)
+  sheet_hash    String?
+  parent        String?
+  parent_app_id String?
+  remarks       String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_category_keyword {
+  app_id          String    @id(map: "mirror_category_keyword_pkey")
+  keyword         String?
+  category_app_id String?
+  updated_at      DateTime? @db.Timestamptz(6)
+  synced_at       DateTime? @db.Timestamptz(6)
+  category        String?
+  sheet_hash      String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_debt {
+  app_id                          String    @id(map: "mirror_debt_pkey")
+  date                            DateTime? @db.Date
+  type                            String?
+  name                            String?
+  description                     String?
+  amount                          Decimal?  @db.Decimal
+  account_app_id                  String?
+  account                         String?
+  initial_transaction_app_id      String?
+  initial_transaction_readable_id String?
+  payment                         Decimal?  @db.Decimal
+  remaining                       Decimal?  @db.Decimal
+  active                          Boolean?
+  remarks                         String?
+  updated_at                      DateTime? @db.Timestamptz(6)
+  synced_at                       DateTime? @db.Timestamptz(6)
+  sheet_hash                      String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_exchange_rate {
+  app_id     String    @id(map: "mirror_exchange_rate_pkey")
+  code       String?
+  name       String?
+  symbol     String?
+  rate       Decimal?  @db.Decimal
+  updated_at DateTime? @db.Timestamptz(6)
+  synced_at  DateTime? @db.Timestamptz(6)
+  sheet_hash String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_fuel_log {
+  app_id                  String    @id(map: "mirror_fuel_log_pkey")
+  asset_app_id            String?
+  date                    DateTime? @db.Date
+  time                    String?
+  odometer_km             Int?
+  fuel_type_app_id        String?
+  price_per_liter         Decimal?  @db.Decimal
+  total_cost              Decimal?  @db.Decimal
+  liters                  Decimal?  @db.Decimal
+  is_full_tank            Boolean?
+  gas_station             String?
+  account_app_id          String?
+  transaction_app_id      String?
+  transaction_readable_id String?
+  updated_at              DateTime? @db.Timestamptz(6)
+  synced_at               DateTime? @db.Timestamptz(6)
+  sheet_hash              String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_fuel_type {
+  app_id          String    @id(map: "mirror_fuel_type_pkey")
+  name            String?
+  price_per_liter Decimal?  @db.Decimal
+  updated_at      DateTime? @db.Timestamptz(6)
+  synced_at       DateTime? @db.Timestamptz(6)
+  sheet_hash      String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_important_date {
+  app_id                   String    @id(map: "mirror_important_date_pkey")
+  title                    String?
+  kind                     String?
+  date                     DateTime? @db.Date
+  repeat                   String?
+  repeat_every_years       Int?
+  asset_app_id             String?
+  remind_schedule          String?
+  user_ids                 String?
+  analytics_account_app_id String?
+  notes                    String?
+  active                   Boolean?
+  updated_at               DateTime? @db.Timestamptz(6)
+  synced_at                DateTime? @db.Timestamptz(6)
+  sheet_hash               String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_maintenance_log {
+  app_id                  String    @id(map: "mirror_maintenance_log_pkey")
+  asset_app_id            String?
+  rule_app_id             String?
+  date                    DateTime? @db.Date
+  odometer_km             Int?
+  cost_idr                Decimal?  @db.Decimal
+  vendor_app_id           String?
+  account_app_id          String?
+  transaction_app_id      String?
+  transaction_readable_id String?
+  notes                   String?
+  updated_at              DateTime? @db.Timestamptz(6)
+  synced_at               DateTime? @db.Timestamptz(6)
+  sheet_hash              String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_maintenance_rule {
+  app_id             String    @id(map: "mirror_maintenance_rule_pkey")
+  asset_app_id       String?
+  name               String?
+  interval_months    Int?
+  interval_km        Int?
+  estimated_cost_idr Decimal?  @db.Decimal
+  vendor_app_id      String?
+  remind_schedule    String?
+  notes              String?
+  active             Boolean?
+  updated_at         DateTime? @db.Timestamptz(6)
+  synced_at          DateTime? @db.Timestamptz(6)
+  sheet_hash         String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_recurring {
+  app_id             String    @id(map: "mirror_recurring_pkey")
+  name               String?
+  amount             Decimal?  @db.Decimal
+  is_variable        Boolean?
+  category_app_id    String?
+  account_app_id     String?
+  recurring_type     String?
+  recurring_interval Int?
+  recurring_schedule String?
+  start_date         DateTime? @db.Date
+  end_date           DateTime? @db.Date
+  remind_schedule    String?
+  debt_app_id        String?
+  remarks            String?
+  active             Boolean?
+  updated_at         DateTime? @db.Timestamptz(6)
+  synced_at          DateTime? @db.Timestamptz(6)
+  category           String?
+  account            String?
+  debt               String?
+  sheet_hash         String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_todo {
+  app_id       String    @id(map: "mirror_todo_pkey")
+  title        String?
+  notes        String?
+  assignee     String?
+  due_date     DateTime? @db.Date
+  status       String?
+  completed_at DateTime? @db.Timestamptz(6)
+  updated_at   DateTime? @db.Timestamptz(6)
+  synced_at    DateTime? @db.Timestamptz(6)
+  sheet_hash   String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_transaction {
+  app_id                   String    @id(map: "mirror_transaction_pkey")
+  readable_id              String?
+  date                     DateTime? @db.Date
+  person                   String?
+  category_app_id          String?
+  category                 String?
+  type                     String?
+  description              String?
+  curr                     String?
+  amount                   Decimal?  @db.Decimal
+  amount_idr               Decimal?  @db.Decimal
+  account_app_id           String?
+  account                  String?
+  recurring_app_id         String?
+  debt_app_id              String?
+  analytics_account_app_id String?
+  group_id                 String?
+  source_type              String?
+  source_app_id            String?
+  updated_at               DateTime? @db.Timestamptz(6)
+  synced_at                DateTime? @db.Timestamptz(6)
+  recurring                String?
+  debt                     String?
+  analytics_account        String?
+  sheet_hash               String?
+
+  @@index([date(sort: Desc), app_id(sort: Desc)], map: "data_transaction_date")
+  @@index([group_id], map: "data_transaction_group", where: raw("(group_id IS NOT NULL)"))
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_vendor {
+  app_id     String    @id(map: "mirror_vendor_pkey")
+  name       String?
+  type       String?
+  phone      String?
+  address    String?
+  notes      String?
+  active     Boolean?
+  updated_at DateTime? @db.Timestamptz(6)
+  synced_at  DateTime? @db.Timestamptz(6)
+  sheet_hash String?
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model history_run {
+  id         Int      @id @default(1)
+  started_at DateTime @db.Timestamptz(6)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model job_runs {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  job         String
+  started_at  DateTime  @default(now()) @db.Timestamptz(6)
+  finished_at DateTime? @db.Timestamptz(6)
+  status      String    @default("RUNNING")
+  details     Json?
+
+  @@index([job, started_at(sort: Desc)], map: "job_runs_job_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notification_log {
+  id      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id String?  @db.Uuid
+  channel String
+  kind    String
+  sent_at DateTime @default(now()) @db.Timestamptz(6)
+  status  String
+  error   String?
+  users   users?   @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+
+  @@index([sent_at(sort: Desc)], map: "notification_log_sent_idx")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model password_reset_tokens {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  token_hash String    @unique
+  expires_at DateTime  @db.Timestamptz(6)
+  used_at    DateTime? @db.Timestamptz(6)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "password_reset_tokens_user_idx")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model push_subscriptions {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  user_agent String?
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "push_subscriptions_user_idx")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model reminder_reads {
+  reminder_id String    @db.Uuid
+  user_id     String    @db.Uuid
+  read_at     DateTime  @default(now()) @db.Timestamptz(6)
+  reminders   reminders @relation(fields: [reminder_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users       users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([reminder_id, user_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model reminders {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  source_type    String
+  source_id      String
+  due_date       DateTime         @db.Date
+  title          String
+  status         String           @default("PENDING")
+  done_by        String?          @db.Uuid
+  done_at        DateTime?        @db.Timestamptz(6)
+  created_at     DateTime         @default(now()) @db.Timestamptz(6)
+  reminder_reads reminder_reads[]
+  users          users?           @relation(fields: [done_by], references: [id], onUpdate: NoAction)
+
+  @@unique([source_type, source_id, due_date], map: "reminders_once_per_due_date")
+  @@index([due_date], map: "reminders_open_idx", where: raw("(status = 'PENDING'::text)"))
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model schema_migrations {
+  name       String   @id
+  applied_at DateTime @default(now()) @db.Timestamptz(6)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sync_outbox {
+  id         BigInt    @id @default(autoincrement())
+  tab        String
+  app_id     String?
+  op         String
+  hint       DateTime? @db.Date
+  payload    Json?
+  queued_at  DateTime  @default(now()) @db.Timestamptz(6)
+  claimed_at DateTime? @db.Timestamptz(6)
+  tries      Int       @default(0)
+  last_error String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model unlock_requests {
+  id                                      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                                 String    @unique(map: "unlock_requests_one_open_idx", where: raw("(handled_at IS NULL)")) @db.Uuid
+  created_at                              DateTime  @default(now()) @db.Timestamptz(6)
+  handled_by                              String?   @db.Uuid
+  handled_at                              DateTime? @db.Timestamptz(6)
+  users_unlock_requests_handled_byTousers users?    @relation("unlock_requests_handled_byTousers", fields: [handled_by], references: [id], onUpdate: NoAction)
+  users_unlock_requests_user_idTousers    users     @relation("unlock_requests_user_idTousers", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([created_at], map: "unlock_requests_open_idx", where: raw("(handled_at IS NULL)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model users {
+  id                                                String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username                                          String                  @unique
+  display_name                                      String
+  password_hash                                     String
+  role                                              String                  @default("MEMBER")
+  person                                            String?
+  email                                             String?
+  receive_email                                     Boolean                 @default(false)
+  receive_push                                      Boolean                 @default(true)
+  instant_push                                      Boolean                 @default(true)
+  todo_push                                         Boolean                 @default(true)
+  timezone                                          String                  @default("Asia/Jakarta")
+  locale                                            String                  @default("en")
+  failed_attempts                                   Int                     @default(0)
+  locked_at                                         DateTime?               @db.Timestamptz(6)
+  session_version                                   Int                     @default(1)
+  created_at                                        DateTime                @default(now()) @db.Timestamptz(6)
+  last_login_at                                     DateTime?               @db.Timestamptz(6)
+  number_format                                     String                  @default("id")
+  debug_mode                                        Boolean                 @default(false)
+  api_keys_api_keys_created_byTousers               api_keys[]              @relation("api_keys_created_byTousers")
+  api_keys_api_keys_revoked_byTousers               api_keys[]              @relation("api_keys_revoked_byTousers")
+  app_settings                                      app_settings[]
+  notification_log                                  notification_log[]
+  password_reset_tokens                             password_reset_tokens[]
+  push_subscriptions                                push_subscriptions[]
+  reminder_reads                                    reminder_reads[]
+  reminders                                         reminders[]
+  unlock_requests_unlock_requests_handled_byTousers unlock_requests[]       @relation("unlock_requests_handled_byTousers")
+  unlock_requests_unlock_requests_user_idTousers    unlock_requests?        @relation("unlock_requests_user_idTousers")
+  webauthn_credentials                              webauthn_credentials[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model wealth_day {
+  day       DateTime @id @db.Date
+  value_idr Decimal  @db.Decimal
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model webauthn_credentials {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String    @db.Uuid
+  credential_id String    @unique
+  public_key    String
+  counter       BigInt    @default(0)
+  transports    String[]
+  device_name   String?
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  last_used_at  DateTime? @db.Timestamptz(6)
+  users         users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "webauthn_credentials_user_idx")
+}
