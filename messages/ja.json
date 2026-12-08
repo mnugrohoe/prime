@@ -195,7 +195,8 @@
       "owes": "残高 {amount}",
       "over": "予算超過: {budget} のうち {spent}",
       "missed": "未払い {count} 回",
-      "more": "ほか {count} 件"
+      "more": "ほか {count} 件",
+      "pay": "支払う"
     },
     "running": "日ごとの累計収支",
     "runningDay": "日付",

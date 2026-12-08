@@ -195,7 +195,8 @@
       "owes": "잔액 {amount}",
       "over": "예산 초과: {budget} 중 {spent}",
       "missed": "미납 {count}회",
-      "more": "외 {count}건"
+      "more": "외 {count}건",
+      "pay": "납부"
     },
     "running": "일별 누적 순액",
     "runningDay": "날짜",

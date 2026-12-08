@@ -408,7 +408,15 @@ export function AttentionHeader({ data }: { data: DashboardData }) {
 }
 
 export function Attention({ data }: { data: DashboardData }) {
-  return <AttentionList items={data.attention} format={data.format} locale={intlLocales[data.locale]} text={data.messages.dashboard.attention} />;
+  return (
+    <AttentionList
+      items={data.attention}
+      format={data.format}
+      locale={intlLocales[data.locale]}
+      text={data.messages.dashboard.attention}
+      payHref={(id) => localizePath(data.locale, `/recurring?pay=${id}`)}
+    />
+  );
 }
 
 /**

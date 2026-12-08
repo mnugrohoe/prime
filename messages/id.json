@@ -195,7 +195,8 @@
       "owes": "utang {amount}",
       "over": "Melebihi anggaran: {spent} dari {budget}",
       "missed": "{count} belum dibayar",
-      "more": "{count} lainnya"
+      "more": "{count} lainnya",
+      "pay": "Bayar"
     },
     "running": "Selisih berjalan, per hari",
     "runningDay": "Tanggal",

@@ -195,7 +195,8 @@
       "owes": "owes {amount}",
       "over": "Over budget: {spent} of {budget}",
       "missed": "{count} unpaid",
-      "more": "{count} more"
+      "more": "{count} more",
+      "pay": "Pay"
     },
     "running": "Running net, day by day",
     "runningDay": "Day",

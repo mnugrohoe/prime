@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireSession } from "@/features/auth";
-import { listDebts } from "@/features/debts";
+import { debtProgress, listDebts } from "@/features/debts";
 import { getLedger, loadLookups, transactionsText } from "@/features/transactions";
 import { toIsoDay, todayIn } from "@/lib/dates";
 import { getMessages } from "@/lib/i18n/dictionaries";
@@ -28,7 +28,11 @@ export async function RecurringScreen() {
         startDate: toIsoDay(bill.startDate),
         endDate: bill.endDate ? toIsoDay(bill.endDate) : null,
       }))}
-      debts={debts.map((d) => ({ appId: d.appId, name: d.name }))}
+      debts={debts.map((d) => ({
+        appId: d.appId,
+        name: d.name,
+        open: d.active !== false && !debtProgress(d, ledger.debts[d.appId] ?? []).settled,
+      }))}
       lookups={lookups}
       text={{ views: messages.common.views, t: messages.recurring, common: messages.common, errors: messages.errors, entry: transactionsText(messages) }}
     />

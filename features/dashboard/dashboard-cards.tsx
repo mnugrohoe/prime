@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CalendarClockIcon, CircleCheckIcon, CreditCardIcon, TriangleAlertIcon } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
+import { buttonVariants } from "@/components/ui/button";
 import { Money } from "@/components/money";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
@@ -120,7 +121,7 @@ export interface SpendRow {
 export { SpendingList } from "./spending-list";
 
 export type AttentionItem =
-  | { kind: "bill"; key: string; name: string; amount: number; currency: Currency; days: number; overdue: boolean; missed: number }
+  | { kind: "bill"; key: string; billAppId: string; name: string; amount: number; currency: Currency; days: number; overdue: boolean; missed: number }
   | { kind: "card"; key: string; name: string; amount: number; days: number }
   | { kind: "budget"; key: string; name: string; spent: number; budget: number };
 
@@ -136,8 +137,11 @@ export function AttentionList({
   locale,
   text,
   limit = 5,
+  payHref,
 }: {
   items: AttentionItem[];
+  /** Where a bill's Pay goes: the Recurring page that opens its payment with today's date (owner 2026-12-08). */
+  payHref?: (billAppId: string) => string;
   limit?: number;
   format: NumberFormat;
   /** Intl locale (`en-GB`), for "tomorrow" and "in 3 days". */
@@ -184,6 +188,14 @@ export function AttentionList({
               {icon}
               <AlertTitle className="truncate">{item.name}</AlertTitle>
               <AlertDescription className="tabular-nums">{detail}</AlertDescription>
+              {item.kind === "bill" && payHref && (
+                <AlertAction>
+                  <Link href={payHref(item.billAppId)} className={buttonVariants({ variant: item.overdue ? "default" : "outline", size: "sm" })}>
+                    {text.pay}
+                    <span className="sr-only"> {item.name}</span>
+                  </Link>
+                </AlertAction>
+              )}
             </Alert>
           </li>
         );

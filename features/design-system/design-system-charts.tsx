@@ -237,9 +237,9 @@ export function AttentionSpecimen({ t, dash, locale }: { t: T; dash: Dash; local
       <SampleTag text={t.sample} />
       <AttentionList
         items={[
-          { kind: "bill", key: "water", name: "PDAM", amount: 185_000, currency: "IDR", days: -3, overdue: true, missed: 2 },
+          { kind: "bill", key: "water", billAppId: "water", name: "PDAM", amount: 185_000, currency: "IDR", days: -3, overdue: true, missed: 2 },
           { kind: "card", key: "visa", name: "Visa", amount: 4_870_000, days: 1 },
-          { kind: "bill", key: "net", name: c.mobileInternet, amount: 350_000, currency: "IDR", days: 4, overdue: false, missed: 0 },
+          { kind: "bill", key: "net", billAppId: "net", name: c.mobileInternet, amount: 350_000, currency: "IDR", days: 4, overdue: false, missed: 0 },
           { kind: "budget", key: "food", name: c.foodBeverage, spent: 1_350_000, budget: 1_200_000 },
         ]}
         format="id"

@@ -195,7 +195,8 @@
       "owes": "欠款 {amount}",
       "over": "超出預算：{budget} 中已用 {spent}",
       "missed": "{count} 期未付",
-      "more": "另有 {count} 項"
+      "more": "另有 {count} 項",
+      "pay": "支付"
     },
     "running": "逐日累計淨額",
     "runningDay": "日期",

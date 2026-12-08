@@ -1,7 +1,7 @@
 "use client";
 
 import { TitleWithTip } from "@/components/info-tip";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { PlusIcon, RefreshCwIcon } from "lucide-react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
@@ -83,7 +83,8 @@ export function RecurringBoard({
   text,
 }: {
   bills: BillItem[];
-  debts: { appId: string; name: string }[];
+  /** Every debt, for names; `open` ones (not settled, not inactive) are offered in the form. */
+  debts: { appId: string; name: string; open: boolean }[];
   lookups: Lookups;
   text: RecurringText;
 }) {
@@ -105,8 +106,9 @@ export function RecurringBoard({
       keepLinks: true,
       title: t.payTitle,
       note: t.payNote.replace("{name}", bill.name).replace("{date}", day(bill.section === "overdue" ? bill.day! : (bill.nextDue ?? bill.payDay))),
+      // paid today, whichever period it pays (owner 2026-12-08, audit 011)
       entry: prefilledEntry({
-        date: bill.payDay,
+        date: lookups.today,
         person: lookups.defaultPerson,
         categoryAppId: bill.categoryAppId,
         accountAppId: bill.accountAppId,
@@ -119,6 +121,28 @@ export function RecurringBoard({
   }
 
   const payable = (bill: BillItem) => bill.payDay !== null && bill.section !== "paid" && bill.section !== "ended";
+
+  // Home's Pay (?pay=<bill>) opens that bill's payment once; the parameter then goes, so Back does not repeat it
+  const [linked, setLinked] = useState<string | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("pay");
+    if (!id) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the link once after hydration
+    setLinked(id);
+    params.delete("pay");
+    const rest = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+  }, []);
+  useEffect(() => {
+    if (!linked) return;
+    const bill = bills.find((b) => b.appId === linked);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the link opens the payment once
+    setLinked(null);
+    if (bill && payable(bill)) pay(bill);
+    else if (bill) setOpen(bill);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pay and payable read this render's bills
+  }, [linked, bills]);
   const [view, setView] = useViewMode("recurring", modes, "list");
   const groups = billSections
     .map((section) => ({
@@ -266,7 +290,7 @@ function BillDetail({
   onPay: (() => void) | null;
   onEdit: () => void;
 }) {
-  const { t, common } = text;
+  const { t } = text;
   return (
     <div className="flex min-h-full flex-col">
       <SheetHeader>
@@ -299,6 +323,13 @@ function BillDetail({
             </>
           )}
         </dl>
+        {/* the actions come before the history (owner 2026-12-08, audit 011) */}
+        <div className="flex flex-wrap gap-2">
+          {onPay && <Button onClick={onPay}>{t.payTitle}</Button>}
+          <Button variant="outline" onClick={onEdit}>
+            {t.edit}
+          </Button>
+        </div>
         <section aria-labelledby="bill-history" className="flex flex-col gap-2">
           <h3 id="bill-history" className="text-sm font-medium">
             {t.history}
@@ -306,7 +337,7 @@ function BillDetail({
           {bill.history.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.noHistory}</p>
           ) : (
-            <ul className="flex flex-col divide-y rounded-xl border text-sm">
+            <ul className="flex max-h-72 flex-col divide-y overflow-y-auto rounded-xl border text-sm">
               {bill.history.map((period) => (
                 <li key={period.due} className="flex items-center justify-between gap-3 px-3 py-2">
                   <span className="flex min-w-0 flex-col tabular-nums">
@@ -326,12 +357,6 @@ function BillDetail({
           )}
         </section>
       </div>
-      <SheetFooter className="flex-row flex-wrap justify-between">
-        {onPay && <Button onClick={onPay}>{t.payTitle}</Button>}
-        <Button variant="outline" onClick={onEdit}>
-          {common.edit}
-        </Button>
-      </SheetFooter>
     </div>
   );
 }
@@ -344,7 +369,7 @@ function RecurringForm({
   onDone,
 }: {
   bill: BillItem | null;
-  debts: { appId: string; name: string }[];
+  debts: { appId: string; name: string; open: boolean }[];
   lookups: Lookups;
   text: RecurringText;
   onDone: () => void;
@@ -517,13 +542,17 @@ function RecurringForm({
             <Input id="bill-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} {...describedBy("bill-end", orderError, common.optional)} />
           </Field>
         </div>
-        {debts.length > 0 && (
+        {debts.some((d) => d.open || d.appId === debtAppId) && (
           <Field id="bill-debt" label={t.debt} hint={common.optional}>
             <ChoiceSelect<string | null>
               id="bill-debt"
               value={debtAppId}
               onValueChange={setDebtAppId}
-              choices={[{ value: null, label: common.none }, ...debts.map((d) => ({ value: d.appId, label: d.name }))]}
+              // open debts only, and the one the bill already pays (owner 2026-12-08: settled ones were listed too)
+              choices={[
+                { value: null, label: common.none },
+                ...debts.filter((d) => d.open || d.appId === debtAppId).map((d) => ({ value: d.appId, label: d.name })),
+              ]}
             />
           </Field>
         )}
