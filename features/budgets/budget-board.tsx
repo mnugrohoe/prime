@@ -21,7 +21,7 @@ import type { ActionResult } from "@/lib/action-result";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { deleteBudget, saveBudget } from "./budget.actions";
-import { shiftMonthKey } from "./budget.rules";
+import { budgetBar, shiftMonthKey } from "./budget.rules";
 
 // Budget (docs/02-DESIGN.md §3.16): the month's budgeted categories, each with a bar of what it spent
 // of its budget, then the budget lines. One layout for both devices: rows stack on a phone.
@@ -121,9 +121,6 @@ export function BudgetBoard({
           aboutLabel={text.common.aboutTip.replace("{title}", t.title)}
           className="font-heading text-xl font-semibold"
         />
-        <Button onClick={() => setEditing("new")}>
-          <PlusIcon /> {t.add}
-        </Button>
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -208,21 +205,23 @@ export function BudgetBoard({
               })}
             </ul>
           ) : (
-            <ul className="flex flex-col divide-y rounded-xl border">
+            // one column on a phone; on a computer the rows flow into as many columns as the width holds
+            // (owner 2026-12-08, audit 011: one full-width column felt stretched)
+            <ul className="grid gap-x-6 overflow-hidden rounded-xl border px-4 md:grid-cols-2 2xl:grid-cols-3">
               {rows.map((row) => {
                 const over = row.spent > row.budget;
                 const percent = Math.round((row.spent / row.budget) * 100);
                 return (
-                  <li key={row.categoryAppId} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 md:grid-cols-[12rem_1fr_16rem_4rem]">
+                  <li key={row.categoryAppId} className="-mt-px grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-t py-3">
                     <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
                       <span className="truncate">{row.name}</span>
                       {over && <Badge variant="destructive">{t.over}</Badge>}
                     </span>
-                    <span className={cn("text-right text-sm tabular-nums md:order-last", over ? "text-destructive" : "text-muted-foreground")}>{percent}%</span>
-                    <div className="col-span-2 md:col-span-1">
+                    <span className={cn("text-right text-sm tabular-nums", over ? "text-destructive" : "text-muted-foreground")}>{percent}%</span>
+                    <div className="col-span-2">
                       <Meter spent={row.spent} budget={row.budget} pace={pace} label={row.name} valueText={usedText(t, row)} />
                     </div>
-                    <span className="col-span-2 text-sm text-muted-foreground tabular-nums md:col-span-1 md:text-right">
+                    <span className="col-span-2 text-xs text-muted-foreground tabular-nums">
                       {t.spentOf.replace("{spent}", money(row.spent)).replace("{budget}", money(row.budget))}
                     </span>
                   </li>
@@ -234,7 +233,13 @@ export function BudgetBoard({
       )}
 
       <section aria-labelledby="budget-lines" className="flex flex-col gap-2">
-        <TitleWithTip as="h2" id="budget-lines" title={t.lines} tip={t.linesHint} aboutLabel={text.common.aboutTip.replace("{title}", t.lines)} className="font-heading text-base font-semibold" />
+        {/* Add sits on top of the lines it adds to (owner 2026-12-08, audit 011) */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <TitleWithTip as="h2" id="budget-lines" title={t.lines} tip={t.linesHint} aboutLabel={text.common.aboutTip.replace("{title}", t.lines)} className="font-heading text-base font-semibold" />
+          <Button onClick={() => setEditing("new")}>
+            <PlusIcon /> {t.add}
+          </Button>
+        </div>
         {lines.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t.noLines}</p>
         ) : (
@@ -285,8 +290,16 @@ function usedText(t: Messages["budget"], row: { spent: number; budget: number })
   return t.used.replace("{percent}", String(Math.round((row.spent / row.budget) * 100)));
 }
 
+/** The paint of a budget bar's shade (budgetBar): primary, the over color, or it 25 to 75 % darker. */
+function shade(step: number): string {
+  if (step < 0) return "var(--primary)";
+  if (step === 0) return "var(--destructive)";
+  return `color-mix(in oklch, var(--destructive), black ${step * 25}%)`;
+}
+
 function Meter({ spent, budget, pace, label, valueText }: { spent: number; budget: number; pace: number | null; label: string; valueText: string }) {
   const over = spent > budget;
+  const bar = budgetBar(spent, budget);
   return (
     <div
       role="meter"
@@ -295,10 +308,12 @@ function Meter({ spent, budget, pace, label, valueText }: { spent: number; budge
       aria-valuemax={budget}
       aria-valuenow={Math.min(spent, budget)}
       aria-valuetext={valueText}
-      className="relative my-1.5 h-2 rounded-full bg-muted"
+      className="relative my-1.5 h-2 overflow-hidden rounded-full bg-muted"
+      style={bar.base === null ? undefined : { background: shade(bar.base) }}
     >
-      <div className={cn("h-full rounded-full", over ? "bg-destructive" : "bg-primary")} style={{ width: `${Math.min(1, spent / budget) * 100}%` }} />
-      {pace !== null && (
+      <div className="h-full rounded-full" style={{ width: `${bar.width * 100}%`, background: shade(bar.fill) }} />
+      {/* the month's pace means something only before the budget is used up */}
+      {pace !== null && !over && (
         <span aria-hidden className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-foreground/70" style={{ left: `calc(${pace * 100}% - 1px)` }} />
       )}
     </div>
