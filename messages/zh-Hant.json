@@ -597,7 +597,9 @@
         "fixed": "固定分類不能作為群組。"
       },
       "children": "請先封存此群組中的分類。"
-    }
+    },
+    "foldOpen": "顯示{name}中的分類",
+    "foldClose": "隱藏{name}中的分類"
   },
   "analyticsAccounts": {
     "add": "新增分析帳戶",

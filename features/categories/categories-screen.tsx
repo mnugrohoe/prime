@@ -17,8 +17,8 @@ export async function CategoriesScreen() {
   await requireSession();
   const [messages, categories, ledger] = await Promise.all([getMessages(), listCategories(), getLedger()]);
   return (
-    // a table on a computer: it gets the width for its columns
-    <div className="flex max-w-5xl flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
+    // a table on a computer: it takes the page's full width (owner 2026-12-08, audit 011)
+    <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
       <CategoriesPanel
         categories={categories}
         usage={ledger.categoryUse}

@@ -610,7 +610,9 @@
         "fixed": "A fixed category cannot be a group."
       },
       "children": "Archive the categories in this group first."
-    }
+    },
+    "foldOpen": "Show the categories in {name}",
+    "foldClose": "Hide the categories in {name}"
   },
   "analyticsAccounts": {
     "add": "Add analytics account",

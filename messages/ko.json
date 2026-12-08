@@ -597,7 +597,9 @@
         "fixed": "고정 카테고리는 그룹이 될 수 없습니다."
       },
       "children": "먼저 이 그룹 안의 카테고리를 보관하세요."
-    }
+    },
+    "foldOpen": "{name}의 카테고리 보기",
+    "foldClose": "{name}의 카테고리 숨기기"
   },
   "analyticsAccounts": {
     "add": "분석 계정 추가",

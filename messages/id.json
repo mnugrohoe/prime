@@ -605,7 +605,9 @@
         "fixed": "Kategori tetap tidak bisa menjadi grup."
       },
       "children": "Arsipkan dulu kategori di dalam grup ini."
-    }
+    },
+    "foldOpen": "Tampilkan kategori di {name}",
+    "foldClose": "Sembunyikan kategori di {name}"
   },
   "analyticsAccounts": {
     "add": "Tambah akun analitik",

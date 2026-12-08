@@ -597,7 +597,9 @@
         "fixed": "固定カテゴリはグループにできません。"
       },
       "children": "先にこのグループ内のカテゴリをアーカイブしてください。"
-    }
+    },
+    "foldOpen": "{name}のカテゴリを表示",
+    "foldClose": "{name}のカテゴリを隠す"
   },
   "analyticsAccounts": {
     "add": "分析アカウントを追加",

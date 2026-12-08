@@ -597,7 +597,9 @@
         "fixed": "固定分类不能作为分组。"
       },
       "children": "请先归档此分组中的分类。"
-    }
+    },
+    "foldOpen": "显示{name}中的分类",
+    "foldClose": "隐藏{name}中的分类"
   },
   "analyticsAccounts": {
     "add": "添加分析账户",

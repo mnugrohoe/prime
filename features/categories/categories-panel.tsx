@@ -1,11 +1,12 @@
 "use client";
 
-import { TitleWithTip } from "@/components/info-tip";
+import { InfoTip, TitleWithTip } from "@/components/info-tip";
 import { useMemo, useState, useTransition } from "react";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
   CheckIcon,
+  ChevronRightIcon,
   EyeIcon,
   EyeOffIcon,
   MinusIcon,
@@ -204,23 +205,29 @@ function GroupedList({
   onOpen: (c: Category) => void;
 }) {
   const { t, common, types } = text;
+  const fold = useFold(categories);
   return (
     <div className="flex flex-col gap-6">
       {transactionTypes.map((type) => {
-        const ofType = treeOrder(categories.filter((c) => c.type === type));
+        const ofType = treeOrder(categories.filter((c) => c.type === type)).filter((c) => !fold.hidden(c));
         if (ofType.length === 0) return null;
         return (
           <section key={type} className="flex flex-col gap-2" aria-labelledby={`type-${type}`}>
             <h2 id={`type-${type}`} className="text-sm font-medium">
               {types[type]}
             </h2>
-            <ul className="flex flex-col divide-y rounded-xl border">
+            <ul className="flex flex-col divide-y overflow-hidden rounded-xl border">
               {ofType.map((category) => (
-                <li key={category.appId} className={cn(category.parentAppId && "pl-4")}>
+                <li key={category.appId} className={cn("flex items-center", category.parentAppId && "pl-4")}>
+                  {isGroup(category, categories) ? (
+                    <FoldButton fold={fold} category={category} text={text} className="ml-1" />
+                  ) : (
+                    <span aria-hidden className="w-12 shrink-0" />
+                  )}
                   <button
                     type="button"
                     onClick={() => onOpen(category)}
-                    className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left outline-none first:rounded-t-xl last:rounded-b-xl hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex min-h-11 w-full min-w-0 items-center gap-3 px-3 py-2 text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="flex flex-wrap items-center gap-2 text-sm">
@@ -308,6 +315,9 @@ function CategoryTable({
   const [type, setType] = useState<TransactionType | null>(null);
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "type", dir: "asc" });
   const [pending, startTransition] = useTransition();
+  const fold = useFold(categories);
+  // folding means something in the type order, with no search: there a child sits under its group
+  const folds = sort.key === "type" && search.trim() === "";
 
   const rows = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -394,7 +404,7 @@ function CategoryTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((category) => {
+              {rows.filter((category) => !folds || !fold.hidden(category)).map((category) => {
                 const fixed = isFixed(category.name);
                 const count = used(category);
                 const parent = category.parentAppId ? byId.get(category.parentAppId) : undefined;
@@ -402,8 +412,9 @@ function CategoryTable({
                 const nested = parent !== undefined && sort.key === "type";
                 return (
                   <TableRow key={category.appId} className="cursor-pointer" onClick={() => onOpen(category)}>
-                    <TableCell className={cn("max-w-96 whitespace-normal", nested && "pl-8")}>
+                    <TableCell className={cn("max-w-96 whitespace-normal", nested && "pl-14")}>
                       <span className="flex flex-wrap items-center gap-2">
+                        {folds && isGroup(category, categories) && <FoldButton fold={fold} category={category} text={text} className="-my-2 -ml-2" />}
                         <span className={cn("font-medium", !category.active && "text-muted-foreground")}>{category.name}</span>
                         {parent && !nested && <span className="text-xs text-muted-foreground">{t.inGroup.replace("{name}", parent.name)}</span>}
                         {isGroup(category, categories) && <Badge variant="outline">{t.group}</Badge>}
@@ -503,6 +514,7 @@ function CategoryForm({
     category ? { inReports: category.inReports, inWealth: category.inWealth } : defaultFlags("EXPENSE"),
   );
   const [keywords, setKeywords] = useState(category?.keywords.join(", ") ?? "");
+  const aboutOf = (title: string) => text.common.aboutTip.replace("{title}", title);
   const [parentAppId, setParentAppId] = useState<string | null>(category?.parentAppId ?? null);
   const [remarks, setRemarks] = useState(category?.remarks ?? "");
   // a group stays top level; the others may go under a top-level, unfixed category of their type
@@ -584,7 +596,7 @@ function CategoryForm({
             {...describedBy("category-name", nameError)}
           />
         </Field>
-        <Field id="category-type" label={t.type} hint={t.typeHint} error={fields.type ? t.errors.fixed : undefined}>
+        <Field id="category-type" label={t.type} tip={t.typeHint} tipLabel={aboutOf(t.type)} error={fields.type ? t.errors.fixed : undefined}>
           <ChoiceSelect
             id="category-type"
             value={type}
@@ -595,32 +607,32 @@ function CategoryForm({
               if (!category) setFlags(defaultFlags(next));
             }}
             choices={transactionTypes.map((value) => ({ value, label: types[value] }))}
-            aria-describedby="category-type-hint"
           />
         </Field>
-        <Field id="category-parent" label={t.parent} hint={t.parentHint} error={parentError}>
+        <Field id="category-parent" label={t.parent} tip={t.parentHint} tipLabel={aboutOf(t.parent)} error={parentError}>
           <ChoiceSelect<string | null>
             id="category-parent"
             value={parentAppId}
             disabled={hasChildren}
             onValueChange={setParentAppId}
             choices={[{ value: null, label: t.noParent }, ...groups.map((g) => ({ value: g.appId, label: g.name }))]}
-            {...describedBy("category-parent", parentError, t.parentHint)}
+            {...describedBy("category-parent", parentError)}
           />
         </Field>
-        <Field id="category-remarks" label={t.remarks} hint={t.remarksHint}>
+        <Field id="category-remarks" label={t.remarks} tip={t.remarksHint} tipLabel={aboutOf(t.remarks)}>
           <Input
             id="category-remarks"
             value={remarks}
             onChange={(e) => setRemarks(e.target.value)}
             maxLength={300}
-            {...describedBy("category-remarks", undefined, t.remarksHint)}
+            {...describedBy("category-remarks", undefined)}
           />
         </Field>
         <SwitchRow
           id="category-reports"
           label={t.inReports}
           hint={t.inReportsHint}
+          tipLabel={aboutOf(t.inReports)}
           checked={flags.inReports}
           onChange={(inReports) => setFlags((f) => ({ ...f, inReports }))}
         />
@@ -628,16 +640,17 @@ function CategoryForm({
           id="category-wealth"
           label={t.inWealth}
           hint={t.inWealthHint}
+          tipLabel={aboutOf(t.inWealth)}
           checked={flags.inWealth}
           onChange={(inWealth) => setFlags((f) => ({ ...f, inWealth }))}
         />
-        <Field id="category-keywords" label={t.keywords} hint={t.keywordsHint} error={keywordError}>
+        <Field id="category-keywords" label={t.keywords} tip={t.keywordsHint} tipLabel={aboutOf(t.keywords)} error={keywordError}>
           <Input
             id="category-keywords"
             value={keywords}
             onChange={(e) => setKeywords(e.target.value)}
             placeholder="indomaret, alfamart"
-            {...describedBy("category-keywords", keywordError, t.keywordsHint)}
+            {...describedBy("category-keywords", keywordError)}
           />
         </Field>
         {result && !result.ok && !result.error.details?.fields && (
@@ -668,30 +681,81 @@ function CategoryForm({
   );
 }
 
+/** A switch with its label; the explanation waits in an info tip (owner 2026-12-08, audit 011). */
 function SwitchRow({
   id,
   label,
   hint,
+  tipLabel,
   checked,
   onChange,
 }: {
   id: string;
   label: string;
   hint: string;
+  tipLabel: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="flex flex-col gap-0.5">
+    <div className="flex items-center justify-between gap-4">
+      <span className="flex items-center gap-1">
         <label htmlFor={id} className="text-sm font-medium">
           {label}
         </label>
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} aria-describedby={`${id}-hint`} />
+        <InfoTip label={tipLabel}>{hint}</InfoTip>
+      </span>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} />
     </div>
+  );
+}
+
+/**
+ * Groups fold (owner 2026-12-08, audit 011): a group's children start hidden under it and its chevron opens
+ * them. The state is the page's; a search shows every match whatever is folded.
+ */
+function useFold(categories: Category[]) {
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  return {
+    isOpen: (group: Category) => open.has(group.appId),
+    toggle: (group: Category) =>
+      setOpen((current) => {
+        const next = new Set(current);
+        if (next.has(group.appId)) next.delete(group.appId);
+        else next.add(group.appId);
+        return next;
+      }),
+    /** A child of a folded group. */
+    hidden: (c: Category) => c.parentAppId !== null && categories.some((g) => g.appId === c.parentAppId) && !open.has(c.parentAppId),
+  };
+}
+
+function FoldButton({
+  fold,
+  category,
+  text,
+  className,
+}: {
+  fold: ReturnType<typeof useFold>;
+  category: Category;
+  text: CategoriesText;
+  className?: string;
+}) {
+  const open = fold.isOpen(category);
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      aria-expanded={open}
+      aria-label={(open ? text.t.foldClose : text.t.foldOpen).replace("{name}", category.name)}
+      onClick={(event) => {
+        event.stopPropagation();
+        fold.toggle(category);
+      }}
+      className={cn("size-11 shrink-0 text-muted-foreground md:size-8", className)}
+    >
+      <ChevronRightIcon className={cn("transition-transform", open && "rotate-90")} />
+    </Button>
   );
 }
