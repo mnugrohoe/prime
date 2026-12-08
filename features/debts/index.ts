@@ -1,6 +1,7 @@
-// Public door of the debts feature. The screens arrive later (docs/08-IMPLEMENTATION.md).
+// Public door of the debts feature (R2): the Debts page.
 export { debtModel } from "./debt.model";
-export { debtTypes, type DebtType } from "./debt.rules";
+export { debtProgress, debtTypes, type DebtType } from "./debt.rules";
 export { listDebts, type Debt } from "./debt.queries";
 export { deleteDebt, saveDebt } from "./debt.actions";
 export { debtInputSchema, type DebtValues } from "./debt.schema";
+export { DebtsScreen, generateMetadata } from "./debts-screen";

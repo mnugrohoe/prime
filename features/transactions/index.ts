@@ -22,7 +22,7 @@ export {
   listTransactions,
   type TransactionPage,
 } from "./transaction.queries";
-export { fromRead, type Ledger, type MonthFlow, type Transaction } from "./transaction.rules";
+export { fromRead, type DebtRow, type Ledger, type MonthFlow, type Transaction } from "./transaction.rules";
 export {
   splitInputSchema,
   transactionFilterSchema,
@@ -36,7 +36,7 @@ export {
   type TransferInput,
   type TransferValues,
 } from "./transaction.schema";
-export { generateMetadata, TransactionsBoard, TransactionsScreen } from "./transactions-screen";
+export { generateMetadata, TransactionsBoard, TransactionsScreen, transactionsText } from "./transactions-screen";
 export { loadLookups } from "./transaction.lookups";
 export { importTemplateResponse } from "./transaction-import.template";
 export { dayLabel, toneOf } from "./transaction.view";

@@ -631,7 +631,7 @@
     "errors": {
       "taken": "同じ名前の口座がすでにあります。",
       "hasRows": "この口座には取引があるため、通貨は変更できません。",
-      "category": "期首残高のカテゴリがありません。設定 > カテゴリで追加してください。"
+      "category": "期首残高のカテゴリがありません。カテゴリで追加してください。"
     },
     "view": {
       "label": "口座の表示方法",
@@ -676,7 +676,7 @@
       "listTitle": "この期間の取引",
       "errors": {
         "equal": "残高はすでに一致しています。追加するものはありません。",
-        "category": "カテゴリ {name} がありません。設定のカテゴリで追加してください。"
+        "category": "カテゴリ {name} がありません。カテゴリで追加してください。"
       },
       "dates": "日付"
     },
@@ -1205,5 +1205,170 @@
     "showMore": "もっと見る",
     "showLess": "閉じる",
     "nothing": "なし。"
+  },
+  "budget": {
+    "title": "予算",
+    "description": "カテゴリごとに月に使える金額と、使った金額です。",
+    "prevMonth": "前の月",
+    "nextMonth": "次の月",
+    "thisMonth": "今月",
+    "total": "予算の合計",
+    "spentOf": "{budget} のうち {spent}",
+    "left": "残り {amount}",
+    "overBy": "{amount} 超過",
+    "over": "超過",
+    "used": "{percent}% 使用",
+    "category": "カテゴリ",
+    "empty": "今月の予算はありません。予算の行を追加して、カテゴリの上限を決めましょう。",
+    "lines": "予算の行",
+    "linesHint": "1 行で、開始月から終了月まで（または終わりなく）カテゴリの月額を決めます。同じ月・同じカテゴリの行は合算されます。",
+    "noLines": "予算の行はまだありません。",
+    "add": "予算の行を追加",
+    "edit": "予算の行を編集",
+    "amount": "月額",
+    "start": "開始月",
+    "end": "終了月",
+    "noEnd": "終わりがなければ空欄",
+    "runs": "{start}〜{end}",
+    "openEnded": "{start} から",
+    "groupHint": "グループの予算にはサブカテゴリも含まれます。",
+    "deleteConfirm": "この予算の行を削除しますか？取引はそのまま残ります。",
+    "errors": {
+      "order": "終了月は開始月と同じかそれ以降にしてください。",
+      "category": "カテゴリを選んでください。",
+      "amount": "0 より大きい金額を入力してください。"
+    }
+  },
+  "recurring": {
+    "title": "定期の請求",
+    "description": "繰り返す請求、それぞれの期日、支払い済みかどうか。",
+    "add": "請求を追加",
+    "edit": "請求を編集",
+    "empty": "定期の請求はまだありません。",
+    "sections": {
+      "overdue": "期限切れ",
+      "week": "今週",
+      "month": "今月中",
+      "later": "それ以降",
+      "paid": "今月支払い済み",
+      "ended": "終了"
+    },
+    "due": "期日 {date}",
+    "paidOn": "{date} 支払い",
+    "next": "次回 {date}",
+    "missed": "{count} 回未払い",
+    "variable": "~ は金額が変わる請求です。前回の支払額を目安に表示します。",
+    "pay": "支払う",
+    "payTitle": "請求を支払う",
+    "payNote": "{name}、期日 {date} の期間分。",
+    "history": "履歴",
+    "noHistory": "まだ期日が来ていません。",
+    "status": {
+      "PAID": "支払い済み",
+      "SKIPPED": "スキップ",
+      "OVERDUE": "期限切れ",
+      "UNPAID": "未払い"
+    },
+    "every": {
+      "DAILY": "毎日",
+      "WEEKLY": "毎週",
+      "MONTHLY": "毎月",
+      "YEARLY": "毎年"
+    },
+    "everyN": {
+      "DAILY": "{n} 日ごと",
+      "WEEKLY": "{n} 週ごと",
+      "MONTHLY": "{n} か月ごと",
+      "YEARLY": "{n} 年ごと"
+    },
+    "onDay": "{day} 日",
+    "onWeekday": "{weekday}",
+    "onDate": "{date}",
+    "name": "名前",
+    "amount": "金額",
+    "isVariable": "金額が毎回変わる",
+    "category": "カテゴリ",
+    "account": "口座",
+    "type": "繰り返し",
+    "types": {
+      "DAILY": "毎日",
+      "WEEKLY": "毎週",
+      "MONTHLY": "毎月",
+      "YEARLY": "毎年"
+    },
+    "interval": "間隔",
+    "intervalUnit": {
+      "DAILY": "日",
+      "WEEKLY": "週",
+      "MONTHLY": "か月",
+      "YEARLY": "年"
+    },
+    "schedule": "期日",
+    "scheduleHint": {
+      "DAILY": "各期間は開始日から始まります。",
+      "WEEKLY": "期日の曜日です。",
+      "MONTHLY": "1〜31 日。その日がない月は月末になります。",
+      "YEARLY": "月と日。例: 03-15。"
+    },
+    "sameAsStart": "開始日と同じ",
+    "startDate": "開始日",
+    "endDate": "終了日",
+    "remarks": "メモ",
+    "debt": "負債の返済",
+    "deleteConfirm": "この請求を削除しますか？",
+    "errors": {
+      "taken": "同じ名前の請求があります。",
+      "order": "終了日は開始日と同じかそれ以降にしてください。",
+      "schedule": "この日付は繰り返しの間隔と合いません。",
+      "linked": "この請求に支払いが紐づいているため削除できません。代わりに終了日を設定してください。",
+      "amount": "0 より大きい金額を入力してください。",
+      "category": "カテゴリを選んでください。",
+      "account": "口座を選んでください。"
+    }
+  },
+  "debts": {
+    "title": "負債",
+    "description": "借りたお金と貸したお金、そのうちまだ残っている額。",
+    "add": "負債を追加",
+    "edit": "負債を編集",
+    "empty": "負債はありません。",
+    "types": {
+      "BORROWED": "借入",
+      "LENT": "貸付"
+    },
+    "settled": "完済",
+    "youOwe": "返すお金",
+    "owedToYou": "受け取るお金",
+    "remainingOf": "{principal} のうち残り {remaining}",
+    "repaidOf": "{repaid} 返済済み",
+    "since": "{date} から",
+    "repay": "返済を記録",
+    "more": "追加を記録",
+    "recordStart": {
+      "BORROWED": "受け取ったお金を記録",
+      "LENT": "貸したお金を記録"
+    },
+    "startHint": "この金額はまだどの口座にも入っていません。一度記録すると残高に反映され、二重には数えません。",
+    "repayNote": "{name} の返済。",
+    "moreNote": "{name} への追加で、残りが増えます。",
+    "startNote": "{name} の最初のお金。",
+    "entries": "取引",
+    "noEntries": "この負債に紐づく取引はまだありません。",
+    "started": "開始",
+    "name": "名前",
+    "type": "種類",
+    "date": "日付",
+    "amount": "金額",
+    "account": "口座",
+    "noAccount": "口座なし",
+    "descriptionLabel": "説明",
+    "remarks": "メモ",
+    "deleteConfirm": "この負債を削除しますか？",
+    "errors": {
+      "taken": "同じ名前の負債があります。",
+      "linked": "この負債に取引か請求が紐づいているため削除できません。",
+      "category": "カテゴリ {name} がありません。カテゴリで追加してください。",
+      "amount": "0 より大きい金額を入力してください。"
+    }
   }
 }

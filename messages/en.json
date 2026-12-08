@@ -644,7 +644,7 @@
     "errors": {
       "taken": "Another account already has this name.",
       "hasRows": "This account has transactions, so its currency stays.",
-      "category": "The Opening Balance category is missing. Add it in Settings, Categories."
+      "category": "The Opening Balance category is missing. Add it in Categories."
     },
     "view": {
       "label": "Show accounts as",
@@ -689,7 +689,7 @@
       "listTitle": "Entries in this range",
       "errors": {
         "equal": "The balances already match. Nothing to add.",
-        "category": "The {name} category is missing. Add it in Settings, Categories."
+        "category": "The {name} category is missing. Add it in Categories."
       },
       "dates": "Dates"
     },
@@ -1489,5 +1489,170 @@
     "showMore": "Show more",
     "showLess": "Show less",
     "nothing": "Nothing listed."
+  },
+  "budget": {
+    "title": "Budget",
+    "description": "What each category may spend in a month, and what it has spent.",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "thisMonth": "This month",
+    "total": "All budgets",
+    "spentOf": "{spent} of {budget}",
+    "left": "{amount} left",
+    "overBy": "{amount} over",
+    "over": "Over",
+    "used": "{percent}% used",
+    "category": "Category",
+    "empty": "No budget covers this month. Add a budget line to set what a category may spend.",
+    "lines": "Budget lines",
+    "linesHint": "A line sets a monthly amount for a category, from its start month to its end month or on without an end. Lines for one category in the same month add up.",
+    "noLines": "No budget lines yet.",
+    "add": "Add budget line",
+    "edit": "Edit budget line",
+    "amount": "Amount a month",
+    "start": "Start month",
+    "end": "End month",
+    "noEnd": "No end month",
+    "runs": "{start} to {end}",
+    "openEnded": "From {start}",
+    "groupHint": "A group's budget covers its subcategories too.",
+    "deleteConfirm": "Delete this budget line? The entries stay.",
+    "errors": {
+      "order": "The end month must be on or after the start month.",
+      "category": "Pick a category.",
+      "amount": "Enter an amount above 0."
+    }
+  },
+  "recurring": {
+    "title": "Recurring bills",
+    "description": "Bills that come back, when each is due and which are paid.",
+    "add": "Add bill",
+    "edit": "Edit bill",
+    "empty": "No recurring bills yet.",
+    "sections": {
+      "overdue": "Overdue",
+      "week": "This week",
+      "month": "Later this month",
+      "later": "Later",
+      "paid": "Paid this month",
+      "ended": "Ended"
+    },
+    "due": "due {date}",
+    "paidOn": "paid {date}",
+    "next": "next {date}",
+    "missed": "{count} unpaid",
+    "variable": "~ is a variable amount: the last payment, as a guide.",
+    "pay": "Pay",
+    "payTitle": "Pay bill",
+    "payNote": "{name}, for the period due {date}.",
+    "history": "History",
+    "noHistory": "Nothing due yet.",
+    "status": {
+      "PAID": "Paid",
+      "SKIPPED": "Skipped",
+      "OVERDUE": "Overdue",
+      "UNPAID": "Unpaid"
+    },
+    "every": {
+      "DAILY": "every day",
+      "WEEKLY": "every week",
+      "MONTHLY": "every month",
+      "YEARLY": "every year"
+    },
+    "everyN": {
+      "DAILY": "every {n} days",
+      "WEEKLY": "every {n} weeks",
+      "MONTHLY": "every {n} months",
+      "YEARLY": "every {n} years"
+    },
+    "onDay": "on day {day}",
+    "onWeekday": "on {weekday}",
+    "onDate": "on {date}",
+    "name": "Name",
+    "amount": "Amount",
+    "isVariable": "The amount changes each time",
+    "category": "Category",
+    "account": "Account",
+    "type": "Repeats",
+    "types": {
+      "DAILY": "Daily",
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly",
+      "YEARLY": "Yearly"
+    },
+    "interval": "Every",
+    "intervalUnit": {
+      "DAILY": "days",
+      "WEEKLY": "weeks",
+      "MONTHLY": "months",
+      "YEARLY": "years"
+    },
+    "schedule": "Due on",
+    "scheduleHint": {
+      "DAILY": "Each period starts on the start date.",
+      "WEEKLY": "The weekday it is due.",
+      "MONTHLY": "Day of the month, 1 to 31. A month without that day uses its last day.",
+      "YEARLY": "Month and day, such as 03-15."
+    },
+    "sameAsStart": "Same as the start date",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "remarks": "Remarks",
+    "debt": "Pays off a debt",
+    "deleteConfirm": "Delete this bill?",
+    "errors": {
+      "taken": "Another bill has this name.",
+      "order": "The end date must be on or after the start date.",
+      "schedule": "This day does not fit how often the bill repeats.",
+      "linked": "Payments point to this bill, so it stays. Set an end date to stop it instead.",
+      "amount": "Enter an amount above 0.",
+      "category": "Pick a category.",
+      "account": "Pick an account."
+    }
+  },
+  "debts": {
+    "title": "Debts",
+    "description": "Money borrowed and lent, and how much of it is still open.",
+    "add": "Add debt",
+    "edit": "Edit debt",
+    "empty": "No debts.",
+    "types": {
+      "BORROWED": "Borrowed",
+      "LENT": "Lent"
+    },
+    "settled": "Settled",
+    "youOwe": "You owe",
+    "owedToYou": "Owed to you",
+    "remainingOf": "{remaining} left of {principal}",
+    "repaidOf": "{repaid} paid back",
+    "since": "since {date}",
+    "repay": "Record repayment",
+    "more": "Record more",
+    "recordStart": {
+      "BORROWED": "Record the money received",
+      "LENT": "Record the money lent"
+    },
+    "startHint": "The amount is not in an account yet. Record it once, so balances include it; it is not counted twice.",
+    "repayNote": "A repayment of {name}.",
+    "moreNote": "More money on {name}; it adds to what is open.",
+    "startNote": "The money {name} started with.",
+    "entries": "Entries",
+    "noEntries": "No entries point to this debt yet.",
+    "started": "Start",
+    "name": "Name",
+    "type": "Kind",
+    "date": "Date",
+    "amount": "Amount",
+    "account": "Account",
+    "noAccount": "No account",
+    "descriptionLabel": "Description",
+    "remarks": "Remarks",
+    "deleteConfirm": "Delete this debt?",
+    "errors": {
+      "taken": "Another debt has this name.",
+      "linked": "Entries or a bill point to this debt, so it stays.",
+      "category": "The {name} category is missing. Add it in Categories.",
+      "amount": "Enter an amount above 0."
+    }
   }
 }

@@ -631,7 +631,7 @@
     "errors": {
       "taken": "已有同名帳戶。",
       "hasRows": "此帳戶已有交易，貨幣不能變更。",
-      "category": "缺少期初餘額分類。請在 設定 > 分類 中新增。"
+      "category": "缺少期初餘額分類。請在 分類 中新增。"
     },
     "view": {
       "label": "帳戶顯示方式",
@@ -676,7 +676,7 @@
       "listTitle": "這段期間的紀錄",
       "errors": {
         "equal": "餘額已經一致，不需要新增。",
-        "category": "缺少 {name} 類別。請在設定的類別中新增。"
+        "category": "缺少 {name} 類別。請在類別中新增。"
       },
       "dates": "日期"
     },
@@ -1205,5 +1205,170 @@
     "showMore": "顯示更多",
     "showLess": "收起",
     "nothing": "無。"
+  },
+  "budget": {
+    "title": "預算",
+    "description": "每個類別一個月可以花多少，以及已經花了多少。",
+    "prevMonth": "上個月",
+    "nextMonth": "下個月",
+    "thisMonth": "本月",
+    "total": "全部預算",
+    "spentOf": "{spent} / {budget}",
+    "left": "剩餘 {amount}",
+    "overBy": "超出 {amount}",
+    "over": "超支",
+    "used": "已用 {percent}%",
+    "category": "類別",
+    "empty": "本月沒有預算。新增一筆預算，設定類別的花費上限。",
+    "lines": "預算項目",
+    "linesHint": "一筆預算為一個類別設定每月金額，從開始月份到結束月份，或一直持續。同一類別同一月份的項目會相加。",
+    "noLines": "還沒有預算項目。",
+    "add": "新增預算項目",
+    "edit": "編輯預算項目",
+    "amount": "每月金額",
+    "start": "開始月份",
+    "end": "結束月份",
+    "noEnd": "沒有結束月份就留空",
+    "runs": "{start} 至 {end}",
+    "openEnded": "從 {start} 起",
+    "groupHint": "群組的預算也包括其子類別。",
+    "deleteConfirm": "刪除這筆預算？交易會保留。",
+    "errors": {
+      "order": "結束月份必須不早於開始月份。",
+      "category": "請選擇類別。",
+      "amount": "請輸入大於 0 的金額。"
+    }
+  },
+  "recurring": {
+    "title": "定期帳單",
+    "description": "重複出現的帳單、各自的到期日，以及哪些已經支付。",
+    "add": "新增帳單",
+    "edit": "編輯帳單",
+    "empty": "還沒有定期帳單。",
+    "sections": {
+      "overdue": "逾期",
+      "week": "本週",
+      "month": "本月稍後",
+      "later": "之後",
+      "paid": "本月已付",
+      "ended": "已結束"
+    },
+    "due": "{date} 到期",
+    "paidOn": "{date} 已付",
+    "next": "下次 {date}",
+    "missed": "{count} 期未付",
+    "variable": "~ 表示金額會變：顯示上次的付款額作為參考。",
+    "pay": "支付",
+    "payTitle": "支付帳單",
+    "payNote": "{name}，{date} 到期的那一期。",
+    "history": "紀錄",
+    "noHistory": "還沒有到期的期次。",
+    "status": {
+      "PAID": "已付",
+      "SKIPPED": "跳過",
+      "OVERDUE": "逾期",
+      "UNPAID": "未付"
+    },
+    "every": {
+      "DAILY": "每天",
+      "WEEKLY": "每週",
+      "MONTHLY": "每月",
+      "YEARLY": "每年"
+    },
+    "everyN": {
+      "DAILY": "每 {n} 天",
+      "WEEKLY": "每 {n} 週",
+      "MONTHLY": "每 {n} 個月",
+      "YEARLY": "每 {n} 年"
+    },
+    "onDay": "{day} 日",
+    "onWeekday": "{weekday}",
+    "onDate": "{date}",
+    "name": "名稱",
+    "amount": "金額",
+    "isVariable": "每次金額不同",
+    "category": "類別",
+    "account": "帳戶",
+    "type": "重複",
+    "types": {
+      "DAILY": "每天",
+      "WEEKLY": "每週",
+      "MONTHLY": "每月",
+      "YEARLY": "每年"
+    },
+    "interval": "間隔",
+    "intervalUnit": {
+      "DAILY": "天",
+      "WEEKLY": "週",
+      "MONTHLY": "個月",
+      "YEARLY": "年"
+    },
+    "schedule": "到期日",
+    "scheduleHint": {
+      "DAILY": "每一期從開始日期算起。",
+      "WEEKLY": "到期的星期幾。",
+      "MONTHLY": "每月 1 到 31 日。沒有這一天的月份用最後一天。",
+      "YEARLY": "月和日，例如 03-15。"
+    },
+    "sameAsStart": "與開始日期相同",
+    "startDate": "開始日期",
+    "endDate": "結束日期",
+    "remarks": "備註",
+    "debt": "償還債務",
+    "deleteConfirm": "刪除這個帳單？",
+    "errors": {
+      "taken": "已有同名帳單。",
+      "order": "結束日期必須不早於開始日期。",
+      "schedule": "這個日期與帳單的重複方式不符。",
+      "linked": "有付款關聯到這個帳單，所以不能刪除。請改為設定結束日期。",
+      "amount": "請輸入大於 0 的金額。",
+      "category": "請選擇類別。",
+      "account": "請選擇帳戶。"
+    }
+  },
+  "debts": {
+    "title": "債務",
+    "description": "借入和借出的錢，以及還有多少未結清。",
+    "add": "新增債務",
+    "edit": "編輯債務",
+    "empty": "沒有債務。",
+    "types": {
+      "BORROWED": "借入",
+      "LENT": "借出"
+    },
+    "settled": "已結清",
+    "youOwe": "你欠的",
+    "owedToYou": "別人欠你的",
+    "remainingOf": "剩餘 {remaining} / {principal}",
+    "repaidOf": "已還 {repaid}",
+    "since": "自 {date}",
+    "repay": "記錄還款",
+    "more": "記錄追加",
+    "recordStart": {
+      "BORROWED": "記錄收到的錢",
+      "LENT": "記錄借出的錢"
+    },
+    "startHint": "這筆錢還沒有記入任何帳戶。記錄一次，餘額就會包含它，不會重複計算。",
+    "repayNote": "{name} 的還款。",
+    "moreNote": "{name} 追加的錢，會增加未結清的金額。",
+    "startNote": "{name} 最初的那筆錢。",
+    "entries": "交易",
+    "noEntries": "還沒有交易關聯到這筆債務。",
+    "started": "起始",
+    "name": "名稱",
+    "type": "類型",
+    "date": "日期",
+    "amount": "金額",
+    "account": "帳戶",
+    "noAccount": "無帳戶",
+    "descriptionLabel": "說明",
+    "remarks": "備註",
+    "deleteConfirm": "刪除這筆債務？",
+    "errors": {
+      "taken": "已有同名債務。",
+      "linked": "有交易或帳單關聯到這筆債務，所以不能刪除。",
+      "category": "缺少 {name} 類別。請在類別中新增。",
+      "amount": "請輸入大於 0 的金額。"
+    }
   }
 }

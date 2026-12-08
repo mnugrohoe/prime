@@ -61,7 +61,9 @@ function crumbsFor(route: string, text: TopBarText, title: string | null): Crumb
   }
   if (first === "design" && second === "system") return [{ label: text.items.designSystem }];
   if (first === "dashboard") return [{ label: text.items.dashboard }];
-  const top = first && first in text.items ? text.items[first as keyof TopBarText["items"]] : null;
+  // a route slug names its nav item in camelCase: analytics-accounts is analyticsAccounts
+  const key = first?.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+  const top = key && key in text.items ? text.items[key as keyof TopBarText["items"]] : null;
   if (!top) return [];
   if (!second) return [{ label: top }];
   return title ? [{ label: top, href: `/${first}` }, { label: title }] : [{ label: top, href: `/${first}` }];

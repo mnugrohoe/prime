@@ -275,7 +275,7 @@ Desktop, from lg (owner 2026-12-06: entries | helper; one column, helper first, 
 **Charts (owner, 2026-12-06).** The accounts pages open like a dashboard. Wealth (every account, office funds left out, at today's rates; open debts join when debts are built, Q65) and each account's balance are lines by day, read from `wealth_day` and `account_day`, which are rebuilt in the background after every save that can move a balance (an entry, a category's wealth flag, the spreadsheets in use) and by the midnight job at the new rates; today's point comes from the live ledger, so a new entry shows at once and older days follow within seconds. Under the Wealth number one line says how it differs from the active accounts' total. Ranges 1M, 3M, 6M, 1Y and All, only those shorter than the history; 6M first; then Custom, which opens the date range picker for any span inside the history (owner, 2026-12-06). "Where the money is" is the sorted bar list R4.5 asks for instead of a donut. Every chart has a table view, and the chart code loads after the page.
 
 ### 3.9 Categories (R1)
-A section inside Settings, not a sidebar item; Vendors (R3) sit next to it the same way (Q96).
+Its own page in the sidebar's Finance group, next to Analytics accounts (owner, 2026-12-08; it was a Settings section, Q96). `/settings/categories` and `/settings/analytics-accounts` redirect to `/categories` and `/analytics-accounts`.
 ```
 Categories              [ + Add ]
  Groceries      EXPENSE   keywords: indomaret, alfamart
@@ -284,9 +284,10 @@ Categories              [ + Add ]
 ```
 On a computer it is a table with Type, Keywords, Reports, Wealth, Used (entries) and a ⋯ menu (Edit, Deactivate or Activate), sortable, with a search and a type filter; on a phone the list grouped by type (owner, 2026-12-05). In the type order each group comes first with a Group badge and its categories indented under it; every row shows its note under the name. The form has Group (a top-level category of the same type, or none) and What it is for (owner, 2026-12-07). A category is never deleted, only archived (made inactive): old entries, bills and budgets keep it, and new entries cannot pick it (owner, 2026-12-07). The target set, with what each category is for, is in [19 CATEGORIES](19-CATEGORIES.md). Keywords feed the description-to-category dictionary. A keyword belongs to one category. The type is set when the category is made and never changes, because it gives every old row its sign.
 
-**Analytics accounts** sit next to Categories in Settings: name, optional IDR budget, dates (one date range picker, "No dates" to clear it, and "No end date" for one still running), and the amount spent so far (expenses minus refunds, in IDR).
+**Analytics accounts** sit next to Categories in the Finance group: name, optional IDR budget, dates (one date range picker, "No dates" to clear it, and "No end date" for one still running), and the amount spent so far (expenses minus refunds, in IDR).
 
 ### 3.10 Bills: recurring and debts (R2) 🟡
+**Built (2026-12-08):** Recurring (`/recurring`) and Debts (`/debts`) are two sidebar items, not tabs. Recurring adds a Later section (due after this month) and Ended; Pay dates the entry inside the period it pays (the oldest overdue one, else the next, never before today). A row opens the bill with its schedule and its last 12 periods. Debts shows what you owe and what is owed to you, then Borrowed, Lent and Settled; remaining is worked out from the linked entries by direction (Q66), not from the sheet's `payment` column, which adds every linked row. Record repayment starts from the last repayment (an installment), Record more from empty; a debt with no starting entry offers "Record the money", which saves it and sets `initial_transaction_app_id` so it is not counted twice.
 ```
 Bills                        [ + Add ]
 [ Recurring ][ Debts ]
@@ -430,6 +431,7 @@ Calendar   < December 2026 >
 - Dots: bills and planned entries. Filled dot: important date or maintenance.
 
 ### 3.16 Budget (R4) 🟡
+**Built (2026-12-08):** `/budget?month=yyyy-MM`, this month by default, with previous and next month. A total card, then each budgeted category with a bar (red when over), spent of budget and %, the most used first; a group's budget counts its subcategories. This month's bars carry the day-of-month mark, as on Home. Under it the budget lines (start month, end month or open-ended) open the add and edit sheet.
 ```
 Budget — December 2026
  Groceries    Rp 1.850.000 of 2.500.000   ███████░░  74%

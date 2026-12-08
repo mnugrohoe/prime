@@ -631,7 +631,7 @@
     "errors": {
       "taken": "已有同名账户。",
       "hasRows": "此账户已有交易，货币不能更改。",
-      "category": "缺少期初余额分类。请在 设置 > 分类 中添加。"
+      "category": "缺少期初余额分类。请在 分类 中添加。"
     },
     "view": {
       "label": "账户显示方式",
@@ -676,7 +676,7 @@
       "listTitle": "这段时间的记录",
       "errors": {
         "equal": "余额已经一致，无需添加。",
-        "category": "缺少 {name} 类别。请在设置的类别中添加。"
+        "category": "缺少 {name} 类别。请在类别中添加。"
       },
       "dates": "日期"
     },
@@ -1205,5 +1205,170 @@
     "showMore": "显示更多",
     "showLess": "收起",
     "nothing": "无。"
+  },
+  "budget": {
+    "title": "预算",
+    "description": "每个类别一个月可以花多少，以及已经花了多少。",
+    "prevMonth": "上个月",
+    "nextMonth": "下个月",
+    "thisMonth": "本月",
+    "total": "全部预算",
+    "spentOf": "{spent} / {budget}",
+    "left": "剩余 {amount}",
+    "overBy": "超出 {amount}",
+    "over": "超支",
+    "used": "已用 {percent}%",
+    "category": "类别",
+    "empty": "本月没有预算。添加一条预算，设定类别的花费上限。",
+    "lines": "预算条目",
+    "linesHint": "一条预算为一个类别设定每月金额，从开始月份到结束月份，或一直持续。同一类别同一月份的条目会相加。",
+    "noLines": "还没有预算条目。",
+    "add": "添加预算条目",
+    "edit": "编辑预算条目",
+    "amount": "每月金额",
+    "start": "开始月份",
+    "end": "结束月份",
+    "noEnd": "没有结束月份就留空",
+    "runs": "{start} 至 {end}",
+    "openEnded": "从 {start} 起",
+    "groupHint": "分组的预算也包括其子类别。",
+    "deleteConfirm": "删除这条预算？交易会保留。",
+    "errors": {
+      "order": "结束月份必须不早于开始月份。",
+      "category": "请选择类别。",
+      "amount": "请输入大于 0 的金额。"
+    }
+  },
+  "recurring": {
+    "title": "定期账单",
+    "description": "重复出现的账单、各自的到期日，以及哪些已经支付。",
+    "add": "添加账单",
+    "edit": "编辑账单",
+    "empty": "还没有定期账单。",
+    "sections": {
+      "overdue": "逾期",
+      "week": "本周",
+      "month": "本月稍后",
+      "later": "之后",
+      "paid": "本月已付",
+      "ended": "已结束"
+    },
+    "due": "{date} 到期",
+    "paidOn": "{date} 已付",
+    "next": "下次 {date}",
+    "missed": "{count} 期未付",
+    "variable": "~ 表示金额会变：显示上次的付款额作为参考。",
+    "pay": "支付",
+    "payTitle": "支付账单",
+    "payNote": "{name}，{date} 到期的那一期。",
+    "history": "记录",
+    "noHistory": "还没有到期的期次。",
+    "status": {
+      "PAID": "已付",
+      "SKIPPED": "跳过",
+      "OVERDUE": "逾期",
+      "UNPAID": "未付"
+    },
+    "every": {
+      "DAILY": "每天",
+      "WEEKLY": "每周",
+      "MONTHLY": "每月",
+      "YEARLY": "每年"
+    },
+    "everyN": {
+      "DAILY": "每 {n} 天",
+      "WEEKLY": "每 {n} 周",
+      "MONTHLY": "每 {n} 个月",
+      "YEARLY": "每 {n} 年"
+    },
+    "onDay": "{day} 日",
+    "onWeekday": "{weekday}",
+    "onDate": "{date}",
+    "name": "名称",
+    "amount": "金额",
+    "isVariable": "每次金额不同",
+    "category": "类别",
+    "account": "账户",
+    "type": "重复",
+    "types": {
+      "DAILY": "每天",
+      "WEEKLY": "每周",
+      "MONTHLY": "每月",
+      "YEARLY": "每年"
+    },
+    "interval": "间隔",
+    "intervalUnit": {
+      "DAILY": "天",
+      "WEEKLY": "周",
+      "MONTHLY": "个月",
+      "YEARLY": "年"
+    },
+    "schedule": "到期日",
+    "scheduleHint": {
+      "DAILY": "每一期从开始日期算起。",
+      "WEEKLY": "到期的星期几。",
+      "MONTHLY": "每月 1 到 31 日。没有这一天的月份用最后一天。",
+      "YEARLY": "月和日，例如 03-15。"
+    },
+    "sameAsStart": "与开始日期相同",
+    "startDate": "开始日期",
+    "endDate": "结束日期",
+    "remarks": "备注",
+    "debt": "偿还债务",
+    "deleteConfirm": "删除这个账单？",
+    "errors": {
+      "taken": "已有同名账单。",
+      "order": "结束日期必须不早于开始日期。",
+      "schedule": "这个日期与账单的重复方式不符。",
+      "linked": "有付款关联到这个账单，所以不能删除。请改为设置结束日期。",
+      "amount": "请输入大于 0 的金额。",
+      "category": "请选择类别。",
+      "account": "请选择账户。"
+    }
+  },
+  "debts": {
+    "title": "债务",
+    "description": "借入和借出的钱，以及还有多少未结清。",
+    "add": "添加债务",
+    "edit": "编辑债务",
+    "empty": "没有债务。",
+    "types": {
+      "BORROWED": "借入",
+      "LENT": "借出"
+    },
+    "settled": "已结清",
+    "youOwe": "你欠的",
+    "owedToYou": "别人欠你的",
+    "remainingOf": "剩余 {remaining} / {principal}",
+    "repaidOf": "已还 {repaid}",
+    "since": "自 {date}",
+    "repay": "记录还款",
+    "more": "记录追加",
+    "recordStart": {
+      "BORROWED": "记录收到的钱",
+      "LENT": "记录借出的钱"
+    },
+    "startHint": "这笔钱还没有记入任何账户。记录一次，余额就会包含它，不会重复计算。",
+    "repayNote": "{name} 的还款。",
+    "moreNote": "{name} 追加的钱，会增加未结清的金额。",
+    "startNote": "{name} 最初的那笔钱。",
+    "entries": "交易",
+    "noEntries": "还没有交易关联到这笔债务。",
+    "started": "起始",
+    "name": "名称",
+    "type": "类型",
+    "date": "日期",
+    "amount": "金额",
+    "account": "账户",
+    "noAccount": "无账户",
+    "descriptionLabel": "说明",
+    "remarks": "备注",
+    "deleteConfirm": "删除这笔债务？",
+    "errors": {
+      "taken": "已有同名债务。",
+      "linked": "有交易或账单关联到这笔债务，所以不能删除。",
+      "category": "缺少 {name} 类别。请在类别中添加。",
+      "amount": "请输入大于 0 的金额。"
+    }
   }
 }

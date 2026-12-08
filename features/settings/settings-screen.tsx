@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -12,6 +11,7 @@ import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import type { Messages } from "@/lib/i18n/messages";
 import {
+  movedFromSettings,
   SETTINGS_HOME,
   sectionFromSlug,
   settingsPath,
@@ -21,12 +21,6 @@ import {
 import { requireAccess, type CurrentUser } from "@/features/auth";
 import { findUserById, findUserSettings, listMembers, MembersPanel } from "@/features/users";
 import { latestLogs } from "@/lib/app-log";
-import { listAccounts } from "@/features/accounts";
-import { AnalyticsAccountsPanel, listAnalyticsAccounts, spentIdr } from "@/features/analytics-accounts";
-import { CategoriesPanel, listCategories } from "@/features/categories";
-import { getRates } from "@/features/exchange-rates";
-import { getLedger } from "@/features/transactions";
-import { toIdr } from "@/lib/money";
 import { AlertsForm } from "./alerts-form";
 import { DeveloperPanel } from "./developer-panel";
 import { TestEmailForm } from "./test-email-form";
@@ -93,7 +87,10 @@ function serviceAccountEmail(): string {
 }
 
 export async function SettingsScreen({ params }: { params: SectionParams }) {
-  const section = sectionFromSlug((await params).section);
+  const slug = (await params).section;
+  // Categories and Analytics accounts moved to the sidebar: old links and bookmarks still land
+  if (movedFromSettings[slug]) redirect(localizePath(await getLocale(), movedFromSettings[slug]));
+  const section = sectionFromSlug(slug);
   if (!section) notFound();
   const access = settingsSections.find((s) => s.key === section)?.access ?? "developer";
   const [messages, user, device, locale] = await Promise.all([getMessages(), requireAccess(access), getDevice(), getLocale()]);
@@ -101,8 +98,7 @@ export async function SettingsScreen({ params }: { params: SectionParams }) {
   const { title, description } = heading(t, section);
 
   return (
-    // Categories is a table on a computer: it gets the width for its columns
-    <div className={cn("flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8", section === "categories" ? "max-w-5xl" : "max-w-2xl")}>
+    <div className="flex max-w-2xl flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
       {/* a phone has no sidebar: back to the More page, where every setting is listed */}
       {device === "phone" && (
         <Link
@@ -112,14 +108,11 @@ export async function SettingsScreen({ params }: { params: SectionParams }) {
           <ArrowLeftIcon className="size-4" /> {messages.nav.tabs.more}
         </Link>
       )}
-      {/* Categories draws its own header, to put Add beside the title (antislop audit 004 #2) */}
-      {section !== "categories" && (
-        <header className="flex flex-col gap-1">
-          <h1 className="font-heading text-xl font-semibold">{title}</h1>
-          <p className="text-sm text-muted-foreground">{description}</p>
-        </header>
-      )}
-      <SectionBody section={section} user={user} messages={messages} heading={{ title, description }} />
+      <header className="flex flex-col gap-1">
+        <h1 className="font-heading text-xl font-semibold">{title}</h1>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </header>
+      <SectionBody section={section} user={user} messages={messages} />
     </div>
   );
 }
@@ -128,12 +121,10 @@ async function SectionBody({
   section,
   user,
   messages,
-  heading,
 }: {
   section: SettingsSection;
   user: CurrentUser;
   messages: Messages;
-  heading: { title: string; description: string };
 }) {
   const t = messages.settings;
   const errors = messages.errors;
@@ -167,43 +158,6 @@ async function SectionBody({
     }
     case "security":
       return <SecurityForm t={t} errors={errors} toggle={messages.common} />;
-    case "categories":
-      return (
-        <CategoriesPanel
-          categories={await listCategories()}
-          usage={(await getLedger()).categoryUse}
-          heading={heading}
-          text={{ t: messages.categories, common: messages.common, types: messages.transactionTypes, errors }}
-        />
-      );
-    case "analyticsAccounts": {
-      const [analytics, ledger, accounts, rates, own] = await Promise.all([
-        listAnalyticsAccounts(),
-        getLedger(),
-        listAccounts(),
-        getRates(),
-        findUserSettings(user.id),
-      ]);
-      const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
-      const spent: Record<string, number> = {};
-      for (const [id, byAccount] of Object.entries(ledger.analytics)) {
-        spent[id] = spentIdr(
-          Object.entries(byAccount).map(([accountId, signed]) => {
-            const currency = currencyOf.get(accountId) ?? "IDR";
-            return toIdr(signed, currency, rates[currency] ?? 0);
-          }),
-        );
-      }
-      return (
-        <AnalyticsAccountsPanel
-          accounts={analytics}
-          spentIdr={spent}
-          format={own?.numberFormat ?? "id"}
-          locale={intlLocales[await getLocale()]}
-          text={{ t: messages.analyticsAccounts, common: messages.common, errors }}
-        />
-      );
-    }
     case "spreadsheets": {
       const [{ sheets }, sync] = await Promise.all([readAppSettings(["sheets"]), getSyncStatus()]);
       return (

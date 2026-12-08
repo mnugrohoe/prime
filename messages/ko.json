@@ -631,7 +631,7 @@
     "errors": {
       "taken": "같은 이름의 계좌가 이미 있습니다.",
       "hasRows": "이 계좌에는 거래가 있어 통화를 바꿀 수 없습니다.",
-      "category": "기초 잔액 카테고리가 없습니다. 설정 > 카테고리에서 추가하세요."
+      "category": "기초 잔액 카테고리가 없습니다. 카테고리에서 추가하세요."
     },
     "view": {
       "label": "계좌 보기 방식",
@@ -676,7 +676,7 @@
       "listTitle": "이 기간의 거래",
       "errors": {
         "equal": "잔액이 이미 같습니다. 추가할 것이 없습니다.",
-        "category": "{name} 카테고리가 없습니다. 설정 > 카테고리에서 추가하세요."
+        "category": "{name} 카테고리가 없습니다. 카테고리에서 추가하세요."
       },
       "dates": "날짜"
     },
@@ -1205,5 +1205,170 @@
     "showMore": "더 보기",
     "showLess": "접기",
     "nothing": "없음."
+  },
+  "budget": {
+    "title": "예산",
+    "description": "카테고리마다 한 달에 쓸 수 있는 금액과 지금까지 쓴 금액입니다.",
+    "prevMonth": "이전 달",
+    "nextMonth": "다음 달",
+    "thisMonth": "이번 달",
+    "total": "전체 예산",
+    "spentOf": "{budget} 중 {spent}",
+    "left": "{amount} 남음",
+    "overBy": "{amount} 초과",
+    "over": "초과",
+    "used": "{percent}% 사용",
+    "category": "카테고리",
+    "empty": "이번 달 예산이 없습니다. 예산 항목을 추가해 카테고리별 한도를 정하세요.",
+    "lines": "예산 항목",
+    "linesHint": "항목 하나는 시작 월부터 종료 월까지(또는 끝없이) 한 카테고리의 월 금액을 정합니다. 같은 달 같은 카테고리의 항목은 합산됩니다.",
+    "noLines": "아직 예산 항목이 없습니다.",
+    "add": "예산 항목 추가",
+    "edit": "예산 항목 수정",
+    "amount": "월 금액",
+    "start": "시작 월",
+    "end": "종료 월",
+    "noEnd": "끝이 없으면 비워 두세요",
+    "runs": "{start}~{end}",
+    "openEnded": "{start}부터",
+    "groupHint": "그룹의 예산에는 하위 카테고리도 포함됩니다.",
+    "deleteConfirm": "이 예산 항목을 삭제할까요? 거래는 그대로 남습니다.",
+    "errors": {
+      "order": "종료 월은 시작 월과 같거나 그 이후여야 합니다.",
+      "category": "카테고리를 선택하세요.",
+      "amount": "0보다 큰 금액을 입력하세요."
+    }
+  },
+  "recurring": {
+    "title": "정기 청구서",
+    "description": "반복되는 청구서, 각각의 납부일, 그리고 납부 여부입니다.",
+    "add": "청구서 추가",
+    "edit": "청구서 수정",
+    "empty": "아직 정기 청구서가 없습니다.",
+    "sections": {
+      "overdue": "연체",
+      "week": "이번 주",
+      "month": "이번 달 남은 기간",
+      "later": "이후",
+      "paid": "이번 달 납부",
+      "ended": "종료"
+    },
+    "due": "납부일 {date}",
+    "paidOn": "{date} 납부",
+    "next": "다음 {date}",
+    "missed": "{count}회 미납",
+    "variable": "~는 금액이 바뀌는 청구서입니다. 마지막 납부액을 기준으로 보여 줍니다.",
+    "pay": "납부",
+    "payTitle": "청구서 납부",
+    "payNote": "{name}, 납부일이 {date}인 기간.",
+    "history": "기록",
+    "noHistory": "아직 납부할 기간이 없습니다.",
+    "status": {
+      "PAID": "납부",
+      "SKIPPED": "건너뜀",
+      "OVERDUE": "연체",
+      "UNPAID": "미납"
+    },
+    "every": {
+      "DAILY": "매일",
+      "WEEKLY": "매주",
+      "MONTHLY": "매월",
+      "YEARLY": "매년"
+    },
+    "everyN": {
+      "DAILY": "{n}일마다",
+      "WEEKLY": "{n}주마다",
+      "MONTHLY": "{n}개월마다",
+      "YEARLY": "{n}년마다"
+    },
+    "onDay": "{day}일",
+    "onWeekday": "{weekday}",
+    "onDate": "{date}",
+    "name": "이름",
+    "amount": "금액",
+    "isVariable": "금액이 매번 바뀜",
+    "category": "카테고리",
+    "account": "계좌",
+    "type": "반복",
+    "types": {
+      "DAILY": "매일",
+      "WEEKLY": "매주",
+      "MONTHLY": "매월",
+      "YEARLY": "매년"
+    },
+    "interval": "간격",
+    "intervalUnit": {
+      "DAILY": "일",
+      "WEEKLY": "주",
+      "MONTHLY": "개월",
+      "YEARLY": "년"
+    },
+    "schedule": "납부일",
+    "scheduleHint": {
+      "DAILY": "각 기간은 시작일에 시작합니다.",
+      "WEEKLY": "납부하는 요일입니다.",
+      "MONTHLY": "1~31일. 그 날짜가 없는 달은 마지막 날을 씁니다.",
+      "YEARLY": "월과 일, 예: 03-15."
+    },
+    "sameAsStart": "시작일과 같음",
+    "startDate": "시작일",
+    "endDate": "종료일",
+    "remarks": "메모",
+    "debt": "부채 상환",
+    "deleteConfirm": "이 청구서를 삭제할까요?",
+    "errors": {
+      "taken": "같은 이름의 청구서가 있습니다.",
+      "order": "종료일은 시작일과 같거나 그 이후여야 합니다.",
+      "schedule": "이 날짜는 반복 주기와 맞지 않습니다.",
+      "linked": "이 청구서에 연결된 납부가 있어 삭제할 수 없습니다. 대신 종료일을 정하세요.",
+      "amount": "0보다 큰 금액을 입력하세요.",
+      "category": "카테고리를 선택하세요.",
+      "account": "계좌를 선택하세요."
+    }
+  },
+  "debts": {
+    "title": "부채",
+    "description": "빌린 돈과 빌려준 돈, 그리고 아직 남은 금액입니다.",
+    "add": "부채 추가",
+    "edit": "부채 수정",
+    "empty": "부채가 없습니다.",
+    "types": {
+      "BORROWED": "빌린 돈",
+      "LENT": "빌려준 돈"
+    },
+    "settled": "상환 완료",
+    "youOwe": "갚을 돈",
+    "owedToYou": "받을 돈",
+    "remainingOf": "{principal} 중 {remaining} 남음",
+    "repaidOf": "{repaid} 상환됨",
+    "since": "{date}부터",
+    "repay": "상환 기록",
+    "more": "추가 기록",
+    "recordStart": {
+      "BORROWED": "받은 돈 기록",
+      "LENT": "빌려준 돈 기록"
+    },
+    "startHint": "이 금액은 아직 어느 계좌에도 없습니다. 한 번 기록하면 잔액에 반영되며, 두 번 계산되지 않습니다.",
+    "repayNote": "{name} 상환.",
+    "moreNote": "{name}에 추가된 돈으로, 남은 금액이 늘어납니다.",
+    "startNote": "{name}의 처음 금액.",
+    "entries": "거래",
+    "noEntries": "이 부채에 연결된 거래가 아직 없습니다.",
+    "started": "시작",
+    "name": "이름",
+    "type": "종류",
+    "date": "날짜",
+    "amount": "금액",
+    "account": "계좌",
+    "noAccount": "계좌 없음",
+    "descriptionLabel": "설명",
+    "remarks": "메모",
+    "deleteConfirm": "이 부채를 삭제할까요?",
+    "errors": {
+      "taken": "같은 이름의 부채가 있습니다.",
+      "linked": "이 부채에 연결된 거래나 청구서가 있어 삭제할 수 없습니다.",
+      "category": "{name} 카테고리가 없습니다. 카테고리에서 추가하세요.",
+      "amount": "0보다 큰 금액을 입력하세요."
+    }
   }
 }

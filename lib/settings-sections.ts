@@ -10,8 +10,6 @@ export const settingsSections = [
   { key: "alerts", group: "account", access: "member" },
   { key: "security", group: "account", access: "member" },
   { key: "apiKeys", group: "account", access: "member" },
-  { key: "categories", group: "household", access: "member" },
-  { key: "analyticsAccounts", group: "household", access: "member" },
   { key: "members", group: "household", access: "admin" },
   { key: "spreadsheets", group: "household", access: "admin" },
   { key: "emailSender", group: "household", access: "admin" },
@@ -29,5 +27,11 @@ export function settingsPath(section: SettingsSection): string {
 export function sectionFromSlug(slug: string): SettingsSection | undefined {
   return settingsSections.find((s) => settingsPath(s.key) === `/settings/${slug}`)?.key;
 }
+
+/** Pages that left Settings for the sidebar (owner, 2026-12-08): their old slug and where they live now. */
+export const movedFromSettings: Record<string, string> = {
+  categories: "/categories",
+  "analytics-accounts": "/analytics-accounts",
+};
 
 export const SETTINGS_HOME: SettingsSection = "profile";

@@ -259,6 +259,18 @@ export interface Ledger {
   spending: Record<string, Record<string, Record<string, number>>>;
   /** The rows that pay a recurring bill, by bill: day ("2026-12-07") and amount, for the bill's rules. */
   payments: Record<string, { day: string; amount: number }[]>;
+  /** The rows that point to a debt, by debt, in the account currency; `income` from the category type (Q66). */
+  debts: Record<string, DebtRow[]>;
+}
+
+/** One row linked to a debt: money in (income) or out, for the debt rules (features/debts). */
+export interface DebtRow {
+  appId: string;
+  day: string;
+  amount: number;
+  accountAppId: string;
+  income: boolean;
+  description: string | null;
 }
 
 export interface MonthFlow {
@@ -274,11 +286,11 @@ export interface MonthFlow {
  */
 export function summarize(
   rows: (Pick<TransactionRead, "date" | "account_app_id" | "category_app_id" | "amount" | "analytics_account_app_id"> &
-    Partial<Pick<TransactionRead, "recurring_app_id">>)[],
+    Partial<Pick<TransactionRead, "recurring_app_id" | "debt_app_id" | "id" | "description">>)[],
   typeOf: (categoryAppId: string) => TransactionType | undefined,
   inWealth: (categoryAppId: string) => boolean | undefined = () => true,
 ): Ledger {
-  const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {}, months: {}, days: {}, flows: {}, spending: {}, payments: {} };
+  const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {}, months: {}, days: {}, flows: {}, spending: {}, payments: {}, debts: {} };
   for (const row of rows) {
     const type = typeOf(row.category_app_id);
     const signed = (type ? signOf(type) : -1) * row.amount;
@@ -310,6 +322,16 @@ export function summarize(
     }
     if (row.recurring_app_id) {
       (ledger.payments[row.recurring_app_id] ??= []).push({ day: row.date.toISOString().slice(0, 10), amount: row.amount });
+    }
+    if (row.debt_app_id) {
+      (ledger.debts[row.debt_app_id] ??= []).push({
+        appId: row.id ?? "",
+        day: row.date.toISOString().slice(0, 10),
+        amount: row.amount,
+        accountAppId: row.account_app_id,
+        income: signed > 0,
+        description: row.description ?? null,
+      });
     }
   }
   return ledger;

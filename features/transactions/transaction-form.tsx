@@ -58,7 +58,17 @@ export type FormTarget =
   /** A whole transfer or split (groupShape is not null for its rows). */
   | { kind: "editGroup"; legs: Transaction[] }
   /** A new entry prefilled from a plain row (the list's Duplicate), dated today. */
-  | { kind: "copy"; entry: Transaction; /** Keep the entry's date instead of today (a save that failed). */ keepDate?: boolean };
+  | {
+      kind: "copy";
+      entry: Transaction;
+      /** Keep the entry's date instead of today (a save that failed, a bill paid for a past period). */
+      keepDate?: boolean;
+      /** Save the entry's bill and debt links: Pay bill, Record repayment (a Duplicate drops them). */
+      keepLinks?: boolean;
+      /** The sheet's title and the line under it, instead of Add entry. */
+      title?: string;
+      note?: string;
+    };
 
 /** Saves a plain entry in the background after showing it (`useTransactionList().saveInBackground`). */
 export type SaveInBackground = (
@@ -143,6 +153,9 @@ function TransactionForm({
 }) {
   const { t, common, people, types, errors } = text;
   const editing = target.kind === "edit" ? target.entry : null;
+  /** The bill and debt a new entry pays: only a copy that keeps them (Pay bill, Record repayment). */
+  const links =
+    editing ?? (target.kind === "copy" && target.keepLinks ? target.entry : { recurringAppId: null, debtAppId: null });
   const categoryById = useMemo(() => new Map(lookups.categories.map((c) => [c.appId, c])), [lookups.categories]);
   /** The rows of the transfer or split being edited as one. */
   const group = target.kind === "editGroup" ? target.legs : null;
@@ -194,7 +207,8 @@ function TransactionForm({
   const [accountAppId, setAccountAppId] = useState<string | null>(source?.accountAppId ?? firstAccount);
   const [categoryAppId, setCategoryAppId] = useState<string | null>(source?.categoryAppId ?? null);
   const [categoryTouched, setCategoryTouched] = useState(source !== null);
-  const [amount, setAmount] = useState<number | null>(source?.amount ?? null);
+  // amounts are above 0: a 0 in a prefilled entry (Record more) leaves the field empty
+  const [amount, setAmount] = useState<number | null>(source?.amount || null);
   const [split, setSplit] = useState(groupKind === "split");
   const [lines, setLines] = useState<Line[]>(
     groupKind === "split" && group
@@ -378,8 +392,8 @@ function TransactionForm({
         categoryAppId: categoryAppId ?? "",
         accountAppId: accountAppId ?? "",
         amount: amount ?? 0,
-        recurringAppId: editing?.recurringAppId ?? null,
-        debtAppId: editing?.debtAppId ?? null,
+        recurringAppId: links.recurringAppId,
+        debtAppId: links.debtAppId,
         analyticsAccountAppId: analyticsAppId,
       };
       const draft: Transaction = {
@@ -396,7 +410,7 @@ function TransactionForm({
         const savedDate = target.savedDate ?? editing.date;
         onBackground(draft, () => updateTransaction(editing.appId, values, savedDate), { kind: "edit", entry: draft, legCount: 1, savedDate }, t.saved);
       } else {
-        onBackground(draft, () => createTransaction(values), { kind: "copy", entry: draft, keepDate: true }, t.saved);
+        onBackground(draft, () => createTransaction(values), { kind: "copy", entry: draft, keepDate: true, keepLinks: true }, t.saved);
       }
       return;
     }
@@ -478,8 +492,8 @@ function TransactionForm({
           categoryAppId: categoryAppId ?? "",
           accountAppId: accountAppId ?? "",
           amount: amount ?? 0,
-          recurringAppId: null,
-          debtAppId: null,
+          recurringAppId: links.recurringAppId,
+          debtAppId: links.debtAppId,
           analyticsAccountAppId: analyticsAppId,
         }),
         t.saved,
@@ -518,7 +532,8 @@ function TransactionForm({
   return (
     <form onSubmit={submit} className="flex min-h-full flex-col" noValidate>
       <SheetHeader>
-        <SheetTitle>{editing || group ? t.edit : t.add}</SheetTitle>
+        <SheetTitle>{editing || group ? t.edit : (target.kind === "copy" && target.title) || t.add}</SheetTitle>
+        {target.kind === "copy" && target.note && <SheetDescription>{target.note}</SheetDescription>}
         {groupKind && <SheetDescription>{groupKind === "transfer" ? t.groupEditTransfer : t.groupEditSplit}</SheetDescription>}
         {group && lookups.debug && (
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-xs text-muted-foreground">

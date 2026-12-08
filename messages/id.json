@@ -639,7 +639,7 @@
     "errors": {
       "taken": "Nama ini sudah dipakai rekening lain.",
       "hasRows": "Rekening ini punya transaksi, jadi mata uangnya tetap.",
-      "category": "Kategori Saldo Awal tidak ada. Tambahkan di Pengaturan, Kategori."
+      "category": "Kategori Saldo Awal tidak ada. Tambahkan di Kategori."
     },
     "view": {
       "label": "Tampilkan rekening sebagai",
@@ -684,7 +684,7 @@
       "listTitle": "Transaksi di rentang ini",
       "errors": {
         "equal": "Saldo sudah sama. Tidak ada yang perlu ditambah.",
-        "category": "Kategori {name} tidak ada. Tambahkan di Pengaturan, Kategori."
+        "category": "Kategori {name} tidak ada. Tambahkan di Kategori."
       },
       "dates": "Tanggal"
     },
@@ -1213,5 +1213,170 @@
     "showMore": "Tampilkan lebih",
     "showLess": "Tampilkan lebih sedikit",
     "nothing": "Tidak ada."
+  },
+  "budget": {
+    "title": "Anggaran",
+    "description": "Batas belanja tiap kategori dalam sebulan, dan yang sudah terpakai.",
+    "prevMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya",
+    "thisMonth": "Bulan ini",
+    "total": "Semua anggaran",
+    "spentOf": "{spent} dari {budget}",
+    "left": "sisa {amount}",
+    "overBy": "lebih {amount}",
+    "over": "Lewat",
+    "used": "{percent}% terpakai",
+    "category": "Kategori",
+    "empty": "Belum ada anggaran untuk bulan ini. Tambahkan baris anggaran untuk menetapkan batas belanja sebuah kategori.",
+    "lines": "Baris anggaran",
+    "linesHint": "Satu baris menetapkan jumlah per bulan untuk sebuah kategori, dari bulan mulai sampai bulan akhir, atau terus tanpa akhir. Baris untuk kategori yang sama di bulan yang sama dijumlahkan.",
+    "noLines": "Belum ada baris anggaran.",
+    "add": "Tambah baris anggaran",
+    "edit": "Ubah baris anggaran",
+    "amount": "Jumlah per bulan",
+    "start": "Bulan mulai",
+    "end": "Bulan akhir",
+    "noEnd": "Kosongkan jika tanpa akhir",
+    "runs": "{start} sampai {end}",
+    "openEnded": "Mulai {start}",
+    "groupHint": "Anggaran sebuah grup juga mencakup subkategorinya.",
+    "deleteConfirm": "Hapus baris anggaran ini? Transaksinya tetap ada.",
+    "errors": {
+      "order": "Bulan akhir harus sama dengan atau setelah bulan mulai.",
+      "category": "Pilih kategori.",
+      "amount": "Isi jumlah di atas 0."
+    }
+  },
+  "recurring": {
+    "title": "Tagihan rutin",
+    "description": "Tagihan yang berulang, kapan jatuh temponya, dan mana yang sudah dibayar.",
+    "add": "Tambah tagihan",
+    "edit": "Ubah tagihan",
+    "empty": "Belum ada tagihan rutin.",
+    "sections": {
+      "overdue": "Terlambat",
+      "week": "Minggu ini",
+      "month": "Nanti bulan ini",
+      "later": "Berikutnya",
+      "paid": "Dibayar bulan ini",
+      "ended": "Selesai"
+    },
+    "due": "jatuh tempo {date}",
+    "paidOn": "dibayar {date}",
+    "next": "berikutnya {date}",
+    "missed": "{count} belum dibayar",
+    "variable": "~ berarti jumlahnya berubah-ubah: yang tampil adalah pembayaran terakhir, sebagai patokan.",
+    "pay": "Bayar",
+    "payTitle": "Bayar Tagihan",
+    "payNote": "{name}, untuk periode yang jatuh tempo {date}.",
+    "history": "Riwayat",
+    "noHistory": "Belum ada yang jatuh tempo.",
+    "status": {
+      "PAID": "Dibayar",
+      "SKIPPED": "Dilewati",
+      "OVERDUE": "Terlambat",
+      "UNPAID": "Belum dibayar"
+    },
+    "every": {
+      "DAILY": "setiap hari",
+      "WEEKLY": "setiap minggu",
+      "MONTHLY": "setiap bulan",
+      "YEARLY": "setiap tahun"
+    },
+    "everyN": {
+      "DAILY": "setiap {n} hari",
+      "WEEKLY": "setiap {n} minggu",
+      "MONTHLY": "setiap {n} bulan",
+      "YEARLY": "setiap {n} tahun"
+    },
+    "onDay": "tanggal {day}",
+    "onWeekday": "hari {weekday}",
+    "onDate": "tanggal {date}",
+    "name": "Nama",
+    "amount": "Jumlah",
+    "isVariable": "Jumlahnya berubah setiap kali",
+    "category": "Kategori",
+    "account": "Akun",
+    "type": "Berulang",
+    "types": {
+      "DAILY": "Harian",
+      "WEEKLY": "Mingguan",
+      "MONTHLY": "Bulanan",
+      "YEARLY": "Tahunan"
+    },
+    "interval": "Setiap",
+    "intervalUnit": {
+      "DAILY": "hari",
+      "WEEKLY": "minggu",
+      "MONTHLY": "bulan",
+      "YEARLY": "tahun"
+    },
+    "schedule": "Jatuh tempo",
+    "scheduleHint": {
+      "DAILY": "Setiap periode mulai dari tanggal mulai.",
+      "WEEKLY": "Hari jatuh temponya.",
+      "MONTHLY": "Tanggal 1 sampai 31. Bulan yang tidak punya tanggal itu memakai hari terakhirnya.",
+      "YEARLY": "Bulan dan tanggal, misalnya 03-15."
+    },
+    "sameAsStart": "Sama dengan tanggal mulai",
+    "startDate": "Tanggal mulai",
+    "endDate": "Tanggal akhir",
+    "remarks": "Catatan",
+    "debt": "Melunasi utang",
+    "deleteConfirm": "Hapus tagihan ini?",
+    "errors": {
+      "taken": "Sudah ada tagihan dengan nama ini.",
+      "order": "Tanggal akhir harus sama dengan atau setelah tanggal mulai.",
+      "schedule": "Hari ini tidak cocok dengan seberapa sering tagihan berulang.",
+      "linked": "Ada pembayaran yang terhubung ke tagihan ini, jadi tagihan tetap ada. Isi tanggal akhir untuk menghentikannya.",
+      "amount": "Isi jumlah di atas 0.",
+      "category": "Pilih kategori.",
+      "account": "Pilih akun."
+    }
+  },
+  "debts": {
+    "title": "Utang piutang",
+    "description": "Uang yang dipinjam dan dipinjamkan, dan berapa yang masih terbuka.",
+    "add": "Tambah utang",
+    "edit": "Ubah utang",
+    "empty": "Belum ada utang piutang.",
+    "types": {
+      "BORROWED": "Utang",
+      "LENT": "Piutang"
+    },
+    "settled": "Lunas",
+    "youOwe": "Utang Anda",
+    "owedToYou": "Piutang Anda",
+    "remainingOf": "sisa {remaining} dari {principal}",
+    "repaidOf": "{repaid} sudah dibayar",
+    "since": "sejak {date}",
+    "repay": "Catat pembayaran",
+    "more": "Catat tambahan",
+    "recordStart": {
+      "BORROWED": "Catat uang yang diterima",
+      "LENT": "Catat uang yang dipinjamkan"
+    },
+    "startHint": "Jumlah ini belum masuk ke akun mana pun. Catat sekali agar saldo ikut menghitungnya; tidak akan terhitung dua kali.",
+    "repayNote": "Pembayaran untuk {name}.",
+    "moreNote": "Tambahan uang untuk {name}; menambah yang masih terbuka.",
+    "startNote": "Uang awal dari {name}.",
+    "entries": "Transaksi",
+    "noEntries": "Belum ada transaksi yang terhubung ke utang ini.",
+    "started": "Awal",
+    "name": "Nama",
+    "type": "Jenis",
+    "date": "Tanggal",
+    "amount": "Jumlah",
+    "account": "Akun",
+    "noAccount": "Tanpa akun",
+    "descriptionLabel": "Keterangan",
+    "remarks": "Catatan",
+    "deleteConfirm": "Hapus utang ini?",
+    "errors": {
+      "taken": "Sudah ada utang dengan nama ini.",
+      "linked": "Ada transaksi atau tagihan yang terhubung ke utang ini, jadi utang tetap ada.",
+      "category": "Kategori {name} tidak ada. Tambahkan di Kategori.",
+      "amount": "Isi jumlah di atas 0."
+    }
   }
 }
