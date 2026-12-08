@@ -410,7 +410,7 @@ export function TransactionListDesktop({
             </ToggleGroup>
           </div>
           {viewModes.length > 1 && <ViewSwitch modes={viewModes} value={view} onChange={setView} text={text.views} />}
-          {!aside && (
+          {!aside && !head && (
             <Button variant="outline" onClick={() => setImporting(true)}>
               <FileUpIcon /> {t.import.open}
             </Button>

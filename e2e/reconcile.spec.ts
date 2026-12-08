@@ -21,9 +21,10 @@ test("Reconcile on a computer: the row above the entries, only the table scrolls
   const book = (await board.getByText(t.summary, { exact: true }).boundingBox())!;
   expect(Math.abs(dates.y - book.y)).toBeLessThan(8);
 
-  // the table sits under the row
-  const table = (await board.locator("table").first().boundingBox())!;
-  expect(table.y).toBeGreaterThan(dates.y);
+  // the entries (their search, then the table or the empty state) sit under the row; a reconcile page has no Import
+  const search = (await board.getByRole("searchbox").boundingBox())!;
+  expect(search.y).toBeGreaterThan(dates.y);
+  await expect(board.getByRole("button", { name: en.transactions.import.open, exact: true })).toHaveCount(0);
 
   // the page is one screen high
   const pageScroll = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
