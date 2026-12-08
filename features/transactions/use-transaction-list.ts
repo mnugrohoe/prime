@@ -32,13 +32,14 @@ import { useListRange } from "./list-range";
 // after a save. The phone list and the desktop table draw it.
 
 /**
- * What the header rows group by, Odoo-style (owner 2026-12-08): none, one or two levels, the second nested
- * in the first; a grouped field (date, person, account) leaves the columns (owner, 2026-12-05).
+ * What the header rows group by: one field, picked in the Group by toggle (owner 2026-12-08, audit 011: the
+ * Odoo-style search went, the headers that fold with their count and total stayed); a grouped field leaves
+ * the columns (owner, 2026-12-05). Month and category stay in the type for the rules below.
  */
 export type GroupBy = "date" | "month" | "person" | "account" | "category";
-export const groupByValues = ["date", "month", "person", "account", "category"] as const;
+export const groupByValues = ["date", "person", "account"] as const;
 const GROUP_KEY = "prime.transactions.groupBy";
-const MAX_LEVELS = 2;
+const MAX_LEVELS = 1;
 
 /** A group header row: its level, its name, and what it holds of the rows loaded. */
 export interface GroupHeader {
@@ -115,16 +116,10 @@ export function useTransactionList({
     if (group) setGroupByState(group);
   }, []);
 
-  function setGroupBy(next: GroupBy[]) {
-    setGroupByState(next);
+  function setGroupBy(next: GroupBy) {
+    setGroupByState([next]);
     setFolded(new Set());
-    localStorage.setItem(GROUP_KEY, JSON.stringify(next));
-  }
-
-  /** Adds a field as the next level (a third replaces the second), or takes it away. */
-  function toggleGroupBy(field: GroupBy) {
-    if (groupBy.includes(field)) setGroupBy(groupBy.filter((g) => g !== field));
-    else setGroupBy(groupBy.length < MAX_LEVELS ? [...groupBy, field] : [...groupBy.slice(0, MAX_LEVELS - 1), field]);
+    localStorage.setItem(GROUP_KEY, JSON.stringify([next]));
   }
 
   function toggleFolded(path: string) {
@@ -500,11 +495,6 @@ export function useTransactionList({
     setFilter({ ...emptyFilter(filter.period), from: filter.from, to: filter.to, accountAppId: lockedAccountAppId ?? null });
   }
 
-  /** Takes away the narrowing filters (the search bar's filter facet); the period and the text stay. */
-  function clearNarrowing() {
-    setFilter({ ...emptyFilter(filter.period), from: filter.from, to: filter.to, accountAppId: lockedAccountAppId ?? null, text: filter.text });
-  }
-
   return {
     filter,
     setFilter,
@@ -512,7 +502,6 @@ export function useTransactionList({
     setSearch,
     groupBy,
     setGroupBy,
-    toggleGroupBy,
     toggleFolded,
     hiddenRows,
     target,
@@ -546,10 +535,8 @@ export function useTransactionList({
     unlinkLegs,
     linking,
     filterCount,
-    narrowing,
     isFiltered,
     clearFilters,
-    clearNarrowing,
   };
 }
 

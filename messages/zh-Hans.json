@@ -1060,19 +1060,10 @@
       "hint": "按今日汇率折算为 IDR，不含转账。上方筛选同样适用。"
     },
     "search": {
-      "panel": "筛选和分组",
-      "filters": "筛选",
-      "remove": "移除{name}",
-      "filtersFacet": "{count} 个筛选",
-      "oneFilter": "1 个筛选",
       "entries": "{count} 条",
       "oneEntry": "1 条"
     },
-    "listActions": {
-      "menu": "操作",
-      "export": "导出",
-      "soon": "即将推出"
-    }
+    "moreFields": "更多"
   },
   "members": {
     "add": "添加成员",

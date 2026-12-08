@@ -18,6 +18,7 @@ import {
   ArrowLeftRightIcon,
   ChevronRightIcon,
   CopyIcon,
+  FileUpIcon,
   Link2Icon,
   ListTreeIcon,
   Unlink2Icon,
@@ -26,6 +27,7 @@ import {
   PlusIcon,
   Rows3Icon,
   Rows4Icon,
+  SearchIcon,
   SplitIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -40,33 +42,34 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { ListActions, TransactionSearch } from "./transaction-search";
 import { Money } from "@/components/money";
 import { formatDate } from "@/lib/dates";
 import { getColorByString } from "@/lib/utils/color";
 import type { ListFilter, ListRow, Lookups } from "./transaction.view";
 import { useVirtualRows } from "./use-virtual-rows";
-import { DeleteConfirm, listBlocked, ListStatus, LoadMore, type TransactionsText } from "./transaction-list-parts";
+import { DeleteConfirm, listBlocked, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
 import { ListEmpty } from "./transaction-list-empty";
-import { useTransactionList, type DeletePick, type GroupHeader } from "./use-transaction-list";
+import { groupByValues, useTransactionList, type DeletePick, type GroupBy, type GroupHeader } from "./use-transaction-list";
 
 // the form loads when the list is on screen, not with the first page (docs/17-PERFORMANCE.md #4)
 const TransactionSheet = dynamic(() => import("./transaction-form").then((m) => m.TransactionSheet), { ssr: false });
 // the import panel loads when it is opened
 const TransactionImportSheet = dynamic(() => import("./transaction-import").then((m) => m.TransactionImportSheet), { ssr: false });
 
-// The transactions table on a computer (R1.5, docs/02-DESIGN.md §3.6, DESIGN.md §5): the Odoo-style
-// search bar (transaction-search.tsx), rows under group headers that fold and show their count and total, transfers and splits collapsed into one line that expands, checkboxes for
+// The transactions table on a computer (R1.5, docs/02-DESIGN.md §3.6, DESIGN.md §5): the search, the
+// period and filter chips, Group by and density in the toolbar (audit 011 took the Odoo-style bar back out),
+// rows under group headers that fold and show their count and total, transfers and splits collapsed into one line that expands, checkboxes for
 // deleting several, density, "Load more". What it does lives in use-transaction-list.ts.
 
 export type { TransactionsText };
 
 type Density = "comfortable" | "compact";
 const DENSITY_KEY = "prime.transactions.density";
-const viewModes = ["list", "graph", "calendar"] as const;
+// List only for now (owner 2026-12-08, audit 011: Graph and Calendar come back once they are fixed)
+const viewModes = ["list"] as const;
 
 const features = tableFeatures({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() });
 const column = createColumnHelper<typeof features, ListRow>();
@@ -328,7 +331,27 @@ export function TransactionListDesktop({
   });
 
   const search = (
-    <TransactionSearch list={list} lookups={lookups} lockedAccountAppId={lockedAccountAppId} text={text} className={cn(!aside && "min-w-64 flex-1 lg:max-w-2xl")} />
+    <div className="relative w-full sm:max-w-xs">
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        type="search"
+        value={list.search}
+        onChange={(e) => list.setSearch(e.target.value)}
+        placeholder={t.filters.search}
+        aria-label={t.filters.search}
+        className="pl-9"
+      />
+    </div>
+  );
+  const filters = (
+    <TransactionFilters
+      list={list}
+      lookups={lookups}
+      lockedAccountAppId={lockedAccountAppId}
+      text={text}
+      // the period, then the chips, wrapping
+      className="flex flex-wrap items-start gap-2"
+    />
   );
 
   const listColumn = (
@@ -336,10 +359,30 @@ export function TransactionListDesktop({
       data-ux={aside ? undefined : "desktop"}
       className={cn("flex flex-col gap-4", fill && "min-h-0 flex-1 *:shrink-0", aside && "lg:col-start-1 lg:row-start-2")}
     >
-      <div className={cn("flex flex-wrap items-center gap-3", aside ? "justify-end" : "justify-between")}>
-        {!aside && search}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {search}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {/* the toggle group has a visible label (owner, 2026-12-05); Group by is in the search panel */}
+          {/* each toggle group has a visible label (owner, 2026-12-05) */}
+          <div className="flex items-center gap-2">
+            <span id="tx-group-by" className="text-sm text-muted-foreground">
+              {t.groupBy.label}
+            </span>
+            <ToggleGroup
+              value={[groupBy[0] ?? "date"]}
+              onValueChange={(value: string[]) => {
+                const next = value[0] as GroupBy | undefined;
+                if (next) list.setGroupBy(next);
+              }}
+              aria-labelledby="tx-group-by"
+              variant="outline"
+            >
+              {groupByValues.map((value) => (
+                <ToggleGroupItem key={value} value={value}>
+                  {t.groupBy[value]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
           <div className="flex items-center gap-2">
             <span id="tx-density" className="text-sm text-muted-foreground">
               {t.density.label}
@@ -366,13 +409,19 @@ export function TransactionListDesktop({
               ))}
             </ToggleGroup>
           </div>
-          <ViewSwitch modes={viewModes} value={view} onChange={setView} text={text.views} />
-          <ListActions onImport={() => setImporting(true)} text={text} />
+          {viewModes.length > 1 && <ViewSwitch modes={viewModes} value={view} onChange={setView} text={text.views} />}
+          {!aside && (
+            <Button variant="outline" onClick={() => setImporting(true)}>
+              <FileUpIcon /> {t.import.open}
+            </Button>
+          )}
           <Button onClick={list.newEntry}>
             <PlusIcon /> {t.add}
           </Button>
         </div>
       </div>
+
+      {filters}
 
       {view === "list" && someSelected && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted/50 px-3 py-2 text-sm">
@@ -530,14 +579,6 @@ export function TransactionListDesktop({
       {/* the cards keep their height (shrink-0): the column scrolls instead of cutting them */}
       <aside className="flex flex-col gap-4 *:shrink-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto">
         {aside}
-        <Card>
-          <CardHeader>
-            <h2 id="tx-side-find" className="font-heading text-base font-semibold">
-              {t.filters.find}
-            </h2>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">{search}</CardContent>
-        </Card>
       </aside>
       {listColumn}
     </div>

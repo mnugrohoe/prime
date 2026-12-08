@@ -3,7 +3,7 @@
 import { useViewMode, ViewSwitch } from "@/components/view-switch";
 import { TransactionInsight } from "./transaction-insight";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeftRightIcon,
   ChevronRightIcon,
@@ -11,6 +11,8 @@ import {
   MoreVerticalIcon,
   PlusIcon,
   PencilIcon,
+  SearchIcon,
+  SlidersHorizontalIcon,
   SplitIcon,
   Unlink2Icon,
   Trash2Icon,
@@ -24,23 +26,27 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { FormSheetContent } from "@/components/device";
 import { Money } from "@/components/money";
 import { getColorByString } from "@/lib/utils/color";
 import { cn } from "cn";
 import type { ListFilter, ListRow, Lookups } from "./transaction.view";
-import { DeleteConfirm, listBlocked, ListStatus, LoadMore, type TransactionsText } from "./transaction-list-parts";
-import { ListActions, TransactionSearch } from "./transaction-search";
+import { DeleteConfirm, listBlocked, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
 import { ListEmpty } from "./transaction-list-empty";
 import { useVirtualRows } from "./use-virtual-rows";
-import { useTransactionList, type GroupHeader } from "./use-transaction-list";
+import { groupByValues, useTransactionList, type GroupBy, type GroupHeader } from "./use-transaction-list";
 
 // the form loads when the list is on screen, not with the first page (docs/17-PERFORMANCE.md #4)
 const TransactionSheet = dynamic(() => import("./transaction-form").then((m) => m.TransactionSheet), { ssr: false });
-const TransactionImportSheet = dynamic(() => import("./transaction-import").then((m) => m.TransactionImportSheet), { ssr: false });
-const viewModes = ["list", "graph", "calendar"] as const;
+// List only for now (owner 2026-12-08, audit 011: Graph and Calendar come back once they are fixed)
+const viewModes = ["list"] as const;
 
-// The transactions list on a phone or tablet (R1.5, DESIGN.md §5): the search bar (filters and grouping
-// as facets, its panel in a bottom sheet), Actions and Add in one row within thumb reach. Each group of the
+// The transactions list on a phone or tablet (R1.5, DESIGN.md §5): search, Filters and Add in one row
+// within thumb reach; the filters and Group by open in a bottom sheet (audit 011 took the Odoo-style bar
+// back out). Once that row scrolls away, Add floats above the tab bar (owner 2026-12-08). Each group of the
 // last level (a day, by default) is a card (owner 2026-12-08) whose header folds it and shows its count and
 // total; a first level above it is a plain label. Rows are two lines; a transfer or split opens to show its legs. A tap opens the
 // form; the ⋮ button has Duplicate and Delete. What it does lives in use-transaction-list.ts.
@@ -59,9 +65,19 @@ export function TransactionListPhone({
 }) {
   const { t } = text;
   const list = useTransactionList({ lookups, initialFilter, lockedAccountAppId, text });
-  const [importing, setImporting] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [view, setView] = useViewMode(lockedAccountAppId ? "account-transactions" : "transactions", viewModes, "list");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  // the floating Add shows while the row with Add is out of the window
+  const toolbar = useRef<HTMLDivElement>(null);
+  const [toolbarGone, setToolbarGone] = useState(false);
+  useEffect(() => {
+    const node = toolbar.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setToolbarGone(!entry.isIntersecting));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   function toggle(id: string) {
     setExpanded((current) => {
@@ -106,16 +122,47 @@ export function TransactionListPhone({
     list,
   });
 
+  const filtersLabel = list.filterCount > 0 ? `${t.filters.open} (${list.filterCount})` : t.filters.open;
+
   return (
     <div data-ux="phone" className="flex flex-col gap-3">
-      <div className="flex items-start gap-2">
-        <TransactionSearch list={list} lookups={lookups} lockedAccountAppId={lockedAccountAppId} text={text} phone className="flex-1" />
-        <ListActions onImport={() => setImporting(true)} text={text} iconOnly />
+      <div ref={toolbar} className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            value={list.search}
+            onChange={(e) => list.setSearch(e.target.value)}
+            placeholder={t.filters.search}
+            aria-label={t.filters.search}
+            className="h-11 pl-9"
+          />
+        </div>
+        <Button variant="outline" className="relative size-11" aria-label={filtersLabel} onClick={() => setFiltersOpen(true)}>
+          <SlidersHorizontalIcon />
+          {list.filterCount > 0 && (
+            <span
+              aria-hidden
+              className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground tabular-nums"
+            >
+              {list.filterCount}
+            </span>
+          )}
+        </Button>
         <Button className="size-11" aria-label={t.add} onClick={list.newEntry}>
           <PlusIcon />
         </Button>
       </div>
-      <ViewSwitch modes={viewModes} value={view} onChange={setView} text={text.views} className="self-end" />
+      {viewModes.length > 1 && <ViewSwitch modes={viewModes} value={view} onChange={setView} text={text.views} className="self-end" />}
+      {toolbarGone && (
+        <Button
+          aria-label={t.add}
+          onClick={list.newEntry}
+          className="fixed right-4 bottom-[calc(var(--bottom-bar,0px)+1rem)] z-30 size-14 rounded-full shadow-lg [&_svg:not([class*='size-'])]:size-6"
+        >
+          <PlusIcon />
+        </Button>
+      )}
 
       {view !== "list" ? (
         <TransactionInsight
@@ -231,7 +278,41 @@ export function TransactionListPhone({
         lookups={lookups}
         text={text}
       />
-      {importing && <TransactionImportSheet open onClose={() => setImporting(false)} onImported={list.saved} lookups={lookups} text={text} />}
+      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+        <FormSheetContent>
+          <SheetHeader>
+            <SheetTitle>{t.filters.open}</SheetTitle>
+          </SheetHeader>
+          <div className="flex flex-col gap-4 px-4">
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium">{t.groupBy.label}</span>
+              <ToggleGroup
+                value={[list.groupBy[0] ?? "date"]}
+                onValueChange={(value: string[]) => {
+                  const next = value[0] as GroupBy | undefined;
+                  if (next) list.setGroupBy(next);
+                }}
+                aria-label={t.groupBy.label}
+                variant="outline"
+                className="w-full"
+              >
+                {groupByValues.map((value) => (
+                  <ToggleGroupItem key={value} value={value} className="h-11 flex-1">
+                    {t.groupBy[value]}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
+            <TransactionFilters list={list} lookups={lookups} lockedAccountAppId={lockedAccountAppId} text={text} className="flex flex-col gap-3" />
+          </div>
+          <SheetFooter className="flex-row justify-between">
+            <Button variant="ghost" disabled={!list.isFiltered && list.filterCount === 0} onClick={list.clearFilters}>
+              {t.clearFilters}
+            </Button>
+            <Button onClick={() => setFiltersOpen(false)}>{t.filters.done}</Button>
+          </SheetFooter>
+        </FormSheetContent>
+      </Sheet>
     </div>
   );
 }

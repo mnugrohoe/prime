@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { PlusIcon, Trash2Icon, XIcon } from "lucide-react";
+import { ChevronDownIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -501,6 +502,21 @@ function TransactionForm({
     });
   }
 
+  const descriptionField = (
+    <Field id="tx-description" label={t.description}>
+      <Input
+        id="tx-description"
+        value={description}
+        onChange={(e) => changeDescription(e.target.value)}
+        disabled={linked}
+        maxLength={200}
+        autoComplete="off"
+      />
+    </Field>
+  );
+  const showAnalytics = mode !== "TRANSFER" && !(editingType && isTransfer(editingType));
+  const canSplit = !editing && mode !== "TRANSFER" && !split;
+
   function remove() {
     const row = editing ?? group?.[0];
     if (!row) return;
@@ -577,29 +593,6 @@ function TransactionForm({
             </TabsList>
           </Tabs>
         )}
-
-        <div className="grid grid-cols-2 gap-4">
-          <Field id="tx-date" label={t.date} error={errorFor("date")}>
-            <Input
-              id="tx-date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              disabled={linked}
-              required
-              {...describedBy("tx-date", errorFor("date"))}
-            />
-          </Field>
-          <Field id="tx-person" label={t.person}>
-            <ChoiceSelect
-              id="tx-person"
-              value={person}
-              onValueChange={setPerson}
-              disabled={linked}
-              choices={persons.map((p) => ({ value: p, label: people[p] }))}
-            />
-          </Field>
-        </div>
 
         {mode === "TRANSFER" && !editing ? (
           <TransferFields
@@ -715,6 +708,32 @@ function TransactionForm({
           </fieldset>
         ) : (
           <>
+            {/* what was paid, then what for: the description fills in the category under it (owner 2026-12-08) */}
+            <Field id="tx-amount" label={t.amount} error={errorFor("amount")}>
+              <AmountInput
+                id="tx-amount"
+                value={amount}
+                onValueChange={setAmount}
+                currency={currency}
+                format={lookups.format}
+                invalidText={common.calculatorInvalid}
+                resultText={common.calculatorResult}
+                calculator={common.calculator}
+                {...describedBy("tx-amount", errorFor("amount"))}
+              />
+            </Field>
+            {descriptionField}
+            <Field id="tx-category" label={t.category} error={errorFor("categoryAppId")}>
+              {categorySelect("tx-category", categoryAppId, pickCategory, errorFor("categoryAppId"))}
+              {!linked && (
+                <CategoryChips
+                  suggestion={suggestion && suggestion.appId !== categoryAppId ? suggestion : null}
+                  often={often.filter((c) => c.appId !== categoryAppId && c.appId !== suggestion?.appId)}
+                  onPick={pickCategory}
+                  t={t}
+                />
+              )}
+            </Field>
             <Field id="tx-account" label={t.account} error={errorFor("accountAppId")}>
               <ChoiceSelect<string | null>
                 id="tx-account"
@@ -727,48 +746,44 @@ function TransactionForm({
                 {...describedBy("tx-account", errorFor("accountAppId"))}
               />
             </Field>
-            <Field id="tx-category" label={t.category} error={errorFor("categoryAppId")}>
-              {categorySelect("tx-category", categoryAppId, pickCategory, errorFor("categoryAppId"))}
-              {!linked && (
-                <CategoryChips
-                  suggestion={suggestion && suggestion.appId !== categoryAppId ? suggestion : null}
-                  often={often.filter((c) => c.appId !== categoryAppId && c.appId !== suggestion?.appId)}
-                  onPick={pickCategory}
-                  t={t}
-                />
-              )}
-            </Field>
           </>
         )}
 
-        <Field id="tx-description" label={t.description}>
-          <Input
-            id="tx-description"
-            value={description}
-            onChange={(e) => changeDescription(e.target.value)}
-            disabled={linked}
-            maxLength={200}
-            autoComplete="off"
-          />
-        </Field>
+        {(split || (mode === "TRANSFER" && !editing)) && descriptionField}
 
-        {!split && !(mode === "TRANSFER" && !editing) && (
-          <Field id="tx-amount" label={t.amount} hint={common.calculatorHint} error={errorFor("amount")}>
-            <AmountInput
-              id="tx-amount"
-              value={amount}
-              onValueChange={setAmount}
-              currency={currency}
-              format={lookups.format}
-              invalidText={common.calculatorInvalid}
-              resultText={common.calculatorResult}
-              calculator={common.calculator}
-              {...describedBy("tx-amount", errorFor("amount"), common.calculatorHint)}
+        <div className="grid grid-cols-2 gap-4">
+          <Field id="tx-date" label={t.date} error={errorFor("date")}>
+            <Input
+              id="tx-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              disabled={linked}
+              required
+              {...describedBy("tx-date", errorFor("date"))}
             />
           </Field>
-        )}
+          <Field id="tx-person" label={t.person}>
+            <ChoiceSelect
+              id="tx-person"
+              value={person}
+              onValueChange={setPerson}
+              disabled={linked}
+              choices={persons.map((p) => ({ value: p, label: people[p] }))}
+            />
+          </Field>
+        </div>
 
-        {mode !== "TRANSFER" && !(editingType && isTransfer(editingType)) && (
+        {/* everything past the core fields waits under More (owner 2026-12-08, audit 011) */}
+        {(showAnalytics || canSplit) && (
+          <Collapsible defaultOpen={analyticsAppId != null} className="flex flex-col gap-4">
+            <CollapsibleTrigger
+              render={<Button type="button" variant="ghost" className="-ml-2 self-start text-muted-foreground data-[panel-open]:[&_svg]:rotate-180" />}
+            >
+              <ChevronDownIcon className="transition-transform" /> {t.moreFields}
+            </CollapsibleTrigger>
+            <CollapsibleContent className="flex flex-col gap-4">
+              {showAnalytics && (
           <Field id="tx-analytics" label={t.analytics} error={errorFor("analyticsAccountAppId")}>
             <ChoiceSelect<string | null>
               id="tx-analytics"
@@ -784,12 +799,14 @@ function TransactionForm({
               ]}
             />
           </Field>
-        )}
-
-        {!editing && mode !== "TRANSFER" && !split && (
-          <Button type="button" variant="outline" className="self-start" onClick={startSplit}>
-            <PlusIcon /> {t.startSplit}
-          </Button>
+              )}
+              {canSplit && (
+                <Button type="button" variant="outline" className="self-start" onClick={startSplit}>
+                  <PlusIcon /> {t.startSplit}
+                </Button>
+              )}
+            </CollapsibleContent>
+          </Collapsible>
         )}
 
         {mode === "TRANSFER" && !editing && (

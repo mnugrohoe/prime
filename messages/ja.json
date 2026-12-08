@@ -1060,19 +1060,10 @@
       "hint": "今日のレートで IDR 換算、振替は除外。上のフィルターが適用されます。"
     },
     "search": {
-      "panel": "フィルターとグループ",
-      "filters": "フィルター",
-      "remove": "{name} を外す",
-      "filtersFacet": "フィルター {count} 件",
-      "oneFilter": "フィルター 1 件",
       "entries": "{count} 件",
       "oneEntry": "1 件"
     },
-    "listActions": {
-      "menu": "操作",
-      "export": "エクスポート",
-      "soon": "近日公開"
-    }
+    "moreFields": "その他"
   },
   "members": {
     "add": "メンバーを追加",

@@ -1068,19 +1068,10 @@
       "hint": "Dalam IDR dengan kurs hari ini; transfer tidak dihitung. Filter di atas berlaku."
     },
     "search": {
-      "panel": "Filter dan pengelompokan",
-      "filters": "Filter",
-      "remove": "Hapus {name}",
-      "filtersFacet": "{count} filter",
-      "oneFilter": "1 filter",
       "entries": "{count} entri",
       "oneEntry": "1 entri"
     },
-    "listActions": {
-      "menu": "Tindakan",
-      "export": "Ekspor",
-      "soon": "Segera hadir"
-    }
+    "moreFields": "Lainnya"
   },
   "members": {
     "add": "Tambah anggota",

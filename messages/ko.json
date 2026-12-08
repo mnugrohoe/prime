@@ -1060,19 +1060,10 @@
       "hint": "오늘 환율 기준 IDR, 이체는 제외. 위의 필터가 적용됩니다."
     },
     "search": {
-      "panel": "필터 및 그룹",
-      "filters": "필터",
-      "remove": "{name} 제거",
-      "filtersFacet": "필터 {count}개",
-      "oneFilter": "필터 1개",
       "entries": "{count}건",
       "oneEntry": "1건"
     },
-    "listActions": {
-      "menu": "작업",
-      "export": "내보내기",
-      "soon": "곧 제공"
-    }
+    "moreFields": "더 보기"
   },
   "members": {
     "add": "구성원 추가",

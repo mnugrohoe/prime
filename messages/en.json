@@ -1073,19 +1073,10 @@
       "hint": "In IDR at today's rates; transfers left out. The filters above apply."
     },
     "search": {
-      "panel": "Filters and grouping",
-      "filters": "Filters",
-      "remove": "Remove {name}",
-      "filtersFacet": "{count} filters",
-      "oneFilter": "1 filter",
       "entries": "{count} entries",
       "oneEntry": "1 entry"
     },
-    "listActions": {
-      "menu": "Actions",
-      "export": "Export",
-      "soon": "Coming soon"
-    }
+    "moreFields": "More"
   },
   "members": {
     "add": "Add member",
