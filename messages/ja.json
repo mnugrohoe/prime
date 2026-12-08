@@ -483,7 +483,8 @@
       "plus": "足す",
       "decimal": "小数点",
       "thousand": "ゼロ3つ",
-      "use": "結果を使う"
+      "use": "結果を使う",
+      "close": "電卓を閉じる"
     },
     "showPassword": "パスワードを表示",
     "hidePassword": "パスワードを隠す",

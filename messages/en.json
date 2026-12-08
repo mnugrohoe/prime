@@ -496,7 +496,8 @@
       "plus": "Plus",
       "decimal": "Decimal comma or point",
       "thousand": "Three zeros",
-      "use": "Use result"
+      "use": "Use result",
+      "close": "Close calculator"
     },
     "showPassword": "Show password",
     "hidePassword": "Hide password",

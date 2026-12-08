@@ -483,7 +483,8 @@
       "plus": "加",
       "decimal": "小数点",
       "thousand": "三个零",
-      "use": "使用结果"
+      "use": "使用结果",
+      "close": "关闭计算器"
     },
     "showPassword": "显示密码",
     "hidePassword": "隐藏密码",

@@ -2,6 +2,9 @@
 
 import { useId, useRef, useState, type ReactNode } from "react";
 import { CalculatorIcon, CornerDownLeftIcon, DeleteIcon } from "lucide-react";
+import { cn } from "cn";
+import { useDevice } from "@/components/device";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
@@ -16,6 +19,8 @@ import type { Messages } from "@/lib/i18n/messages";
 //   the total in the field. On a desktop the keypad also takes the keyboard (digits, + - * / ( ),
 //   Backspace, Enter).
 // A half-typed sum is never an error while typing: "not a number" shows only after leaving the field.
+// On a phone (owner 2026-12-08, audit 011) a tap on the field opens the keypad full screen instead of the
+// system keyboard: big keys, the sum worked out live under it, and ⏎ puts the total in the field.
 
 const OPERATOR = /[-+*/()x×:]/;
 /** Keys the keypad accepts from a physical keyboard, as typed into the text. */
@@ -102,12 +107,67 @@ export function AmountInput({
     setOpen(false);
   }
 
-  const decimal = format === "id" ? "," : ".";
-  const digit = (d: string) => (
-    <Key key={d} onPress={() => change(text + d)}>
-      {d}
-    </Key>
+  const phone = useDevice() === "phone";
+  const keypad = (big: boolean) => (
+    <Keypad
+      text={text}
+      sum={showsSum ? sum : usable && text.trim() !== "" ? resultText.replace("{value}", plain(result, format, currency)) : ""}
+      usable={usable}
+      format={format}
+      calculator={calculator}
+      resultId={keypadResultId}
+      change={change}
+      apply={applyResult}
+      big={big}
+    />
   );
+
+  if (phone)
+    return (
+      <div className="flex flex-col gap-1">
+        <div className="relative">
+          <Input
+            ref={inputRef}
+            id={id}
+            name={name}
+            readOnly
+            // a tap opens the full-screen keypad; the system keyboard stays down
+            inputMode="none"
+            value={text}
+            placeholder={placeholder}
+            aria-label={aria["aria-label"]}
+            aria-haspopup="dialog"
+            onClick={() => setOpen(true)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setOpen(true);
+              }
+            }}
+            className={cn("cursor-pointer pr-10 tabular-nums", className)}
+            aria-invalid={aria["aria-invalid"] || showsError || undefined}
+            aria-describedby={aria["aria-describedby"]}
+          />
+          <CalculatorIcon aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        </div>
+        <Dialog
+          open={open}
+          onOpenChange={(next) => {
+            if (!next) commit();
+            setOpen(next);
+          }}
+        >
+          <DialogContent
+            closeLabel={calculator.close}
+            finalFocus={inputRef}
+            className="inset-0 top-0 left-0 h-svh max-h-none w-full max-w-none translate-x-0 translate-y-0 justify-end gap-3 rounded-none p-4 pt-14 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+          >
+            <DialogTitle className="absolute top-4 left-4">{aria["aria-label"] ?? calculator.title}</DialogTitle>
+            {keypad(true)}
+          </DialogContent>
+        </Dialog>
+      </div>
+    );
 
   return (
     <div className="flex flex-col gap-1">
@@ -170,53 +230,7 @@ export function AmountInput({
             }}
           >
             <PopoverTitle className="sr-only">{calculator.title}</PopoverTitle>
-            <div className="flex flex-col items-end gap-0.5 rounded-lg bg-muted/60 px-3 py-2">
-              <output aria-describedby={keypadResultId} className="min-h-7 w-full truncate text-right font-heading text-xl font-semibold tabular-nums">
-                {text || "0"}
-              </output>
-              <span id={keypadResultId} aria-live="polite" className="min-h-4 text-xs text-muted-foreground tabular-nums">
-                {showsSum ? sum : ""}
-              </span>
-            </div>
-            <div className="grid grid-cols-4 gap-1.5">
-              <Key label={calculator.clear} onPress={() => change("")} tone="muted">
-                C
-              </Key>
-              <Key label={calculator.backspace} onPress={() => change(text.slice(0, -1))} tone="muted">
-                <DeleteIcon />
-              </Key>
-              <Key label={calculator.divide} onPress={() => change(text + "/")} tone="operator">
-                ÷
-              </Key>
-              <Key label={calculator.times} onPress={() => change(text + "×")} tone="operator">
-                ×
-              </Key>
-              {["7", "8", "9"].map(digit)}
-              <Key label={calculator.minus} onPress={() => change(text + "-")} tone="operator">
-                −
-              </Key>
-              {["4", "5", "6"].map(digit)}
-              <Key label={calculator.plus} onPress={() => change(text + "+")} tone="operator">
-                +
-              </Key>
-              {["1", "2", "3"].map(digit)}
-              <Button
-                type="button"
-                aria-label={calculator.use}
-                disabled={!usable}
-                onClick={applyResult}
-                className="row-span-2 h-auto min-h-11"
-              >
-                <CornerDownLeftIcon />
-              </Button>
-              {digit("0")}
-              <Key label={calculator.thousand} onPress={() => change(text + "000")}>
-                000
-              </Key>
-              <Key label={calculator.decimal} onPress={() => change(text + decimal)}>
-                {decimal}
-              </Key>
-            </div>
+            {keypad(false)}
           </PopoverContent>
         </Popover>
       </div>
@@ -229,21 +243,87 @@ export function AmountInput({
   );
 }
 
-/** One keypad key: 44 px high, with a spoken name when the face is a symbol. */
+/** The display and the keys, in the popover (computer) or full screen (phone, `big`). */
+function Keypad({
+  text,
+  sum,
+  usable,
+  format,
+  calculator,
+  resultId,
+  change,
+  apply,
+  big,
+}: {
+  text: string;
+  /** "= 20.000" while the text is a sum, or always on a phone (worked out live). */
+  sum: string;
+  usable: boolean;
+  format: NumberFormat;
+  calculator: CalculatorText;
+  resultId: string;
+  change: (next: string) => void;
+  apply: () => void;
+  big: boolean;
+}) {
+  const decimal = format === "id" ? "," : ".";
+  const key = (props: Omit<React.ComponentProps<typeof Key>, "big">) => <Key {...props} big={big} />;
+  const digit = (d: string) => (
+    <Key key={d} big={big} onPress={() => change(text + d)}>
+      {d}
+    </Key>
+  );
+  return (
+    <>
+      <div className={cn("flex flex-col items-end gap-0.5 rounded-lg bg-muted/60 px-3 py-2", big && "gap-1 px-4 py-4")}>
+        <output
+          aria-describedby={resultId}
+          className={cn("min-h-7 w-full truncate text-right font-heading text-xl font-semibold tabular-nums", big && "min-h-10 text-3xl")}
+        >
+          {text || "0"}
+        </output>
+        <span id={resultId} aria-live="polite" className={cn("min-h-4 text-xs text-muted-foreground tabular-nums", big && "min-h-6 text-base")}>
+          {sum}
+        </span>
+      </div>
+      <div className={cn("grid grid-cols-4 gap-1.5", big && "gap-2")}>
+        {key({ label: calculator.clear, onPress: () => change(""), tone: "muted", children: "C" })}
+        {key({ label: calculator.backspace, onPress: () => change(text.slice(0, -1)), tone: "muted", children: <DeleteIcon /> })}
+        {key({ label: calculator.divide, onPress: () => change(text + "/"), tone: "operator", children: "÷" })}
+        {key({ label: calculator.times, onPress: () => change(text + "×"), tone: "operator", children: "×" })}
+        {["7", "8", "9"].map(digit)}
+        {key({ label: calculator.minus, onPress: () => change(text + "-"), tone: "operator", children: "−" })}
+        {["4", "5", "6"].map(digit)}
+        {key({ label: calculator.plus, onPress: () => change(text + "+"), tone: "operator", children: "+" })}
+        {["1", "2", "3"].map(digit)}
+        <Button type="button" aria-label={calculator.use} disabled={!usable} onClick={apply} className="row-span-2 h-auto min-h-11">
+          <CornerDownLeftIcon />
+        </Button>
+        {digit("0")}
+        {key({ label: calculator.thousand, onPress: () => change(text + "000"), children: "000" })}
+        {key({ label: calculator.decimal, onPress: () => change(text + decimal), children: decimal })}
+      </div>
+    </>
+  );
+}
+
+/** One keypad key: 44 px high (64 px full screen), with a spoken name when the face is a symbol. */
 function Key({
   children,
   label,
   onPress,
   tone = "digit",
+  big = false,
 }: {
   children: ReactNode;
   label?: string;
   onPress: () => void;
   tone?: "digit" | "operator" | "muted";
+  big?: boolean;
 }) {
   const variant = tone === "operator" ? "secondary" : tone === "muted" ? "ghost" : "outline";
   return (
-    <Button type="button" variant={variant} aria-label={label} onClick={onPress} className="h-11 text-base tabular-nums">
+    <Button type="button" variant={variant} aria-label={label} onClick={onPress} className={cn("h-11 text-base tabular-nums", big && "h-16 text-2xl")}>
       {children}
     </Button>
   );

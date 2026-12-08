@@ -483,7 +483,8 @@
       "plus": "더하기",
       "decimal": "소수점",
       "thousand": "0 세 개",
-      "use": "결과 사용"
+      "use": "결과 사용",
+      "close": "계산기 닫기"
     },
     "showPassword": "비밀번호 보기",
     "hidePassword": "비밀번호 숨기기",

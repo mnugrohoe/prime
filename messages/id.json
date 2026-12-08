@@ -491,7 +491,8 @@
       "plus": "Tambah",
       "decimal": "Koma atau titik desimal",
       "thousand": "Tiga nol",
-      "use": "Pakai hasil"
+      "use": "Pakai hasil",
+      "close": "Tutup kalkulator"
     },
     "showPassword": "Tampilkan kata sandi",
     "hidePassword": "Sembunyikan kata sandi",
