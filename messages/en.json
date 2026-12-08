@@ -1672,11 +1672,11 @@
     "remainingOf": "{remaining} left of {principal}",
     "repaidOf": "{repaid} paid back",
     "since": "since {date}",
-    "repay": "Record repayment",
-    "more": "Record more",
+    "repay": "Post repayment",
+    "more": "Increase principal",
     "recordStart": {
-      "BORROWED": "Record the money received",
-      "LENT": "Record the money lent"
+      "BORROWED": "Post loan proceeds",
+      "LENT": "Post loan disbursement"
     },
     "startHint": "The amount is not in an account yet. Record it once, so balances include it; it is not counted twice.",
     "repayNote": "A repayment of {name}.",
@@ -1684,7 +1684,7 @@
     "startNote": "The money {name} started with.",
     "entries": "Entries",
     "noEntries": "No entries point to this debt yet.",
-    "started": "Start",
+    "started": "Principal",
     "name": "Name",
     "type": "Kind",
     "date": "Date",
@@ -1704,7 +1704,11 @@
       "repaid": "Paid back",
       "open": "Still open",
       "showTable": "Show details"
-    }
+    },
+    "entryRepay": "Repayment",
+    "entryMore": "Principal increase",
+    "linkAsset": "Link to an asset",
+    "soon": "Coming soon"
   },
   "about": {
     "version": "Version {version}",

@@ -1385,10 +1385,10 @@
     "repaidOf": "已还 {repaid}",
     "since": "自 {date}",
     "repay": "记录还款",
-    "more": "记录追加",
+    "more": "增加本金",
     "recordStart": {
-      "BORROWED": "记录收到的钱",
-      "LENT": "记录借出的钱"
+      "BORROWED": "记录借款到账",
+      "LENT": "记录借出款项"
     },
     "startHint": "这笔钱还没有记入任何账户。记录一次，余额就会包含它，不会重复计算。",
     "repayNote": "{name} 的还款。",
@@ -1396,7 +1396,7 @@
     "startNote": "{name} 最初的那笔钱。",
     "entries": "交易",
     "noEntries": "还没有交易关联到这笔债务。",
-    "started": "起始",
+    "started": "本金",
     "name": "名称",
     "type": "类型",
     "date": "日期",
@@ -1416,7 +1416,11 @@
       "repaid": "已还",
       "open": "未结清",
       "showTable": "查看详情"
-    }
+    },
+    "entryRepay": "还款",
+    "entryMore": "本金增加",
+    "linkAsset": "关联资产",
+    "soon": "即将推出"
   },
   "about": {
     "version": "版本 {version}",

@@ -1392,11 +1392,11 @@
     "remainingOf": "sisa {remaining} dari {principal}",
     "repaidOf": "{repaid} sudah dibayar",
     "since": "sejak {date}",
-    "repay": "Catat pembayaran",
-    "more": "Catat tambahan",
+    "repay": "Catat pelunasan",
+    "more": "Tambah pokok",
     "recordStart": {
-      "BORROWED": "Catat uang yang diterima",
-      "LENT": "Catat uang yang dipinjamkan"
+      "BORROWED": "Catat dana pinjaman diterima",
+      "LENT": "Catat dana pinjaman diberikan"
     },
     "startHint": "Jumlah ini belum masuk ke akun mana pun. Catat sekali agar saldo ikut menghitungnya; tidak akan terhitung dua kali.",
     "repayNote": "Pembayaran untuk {name}.",
@@ -1404,7 +1404,7 @@
     "startNote": "Uang awal dari {name}.",
     "entries": "Transaksi",
     "noEntries": "Belum ada transaksi yang terhubung ke utang ini.",
-    "started": "Awal",
+    "started": "Pokok",
     "name": "Nama",
     "type": "Jenis",
     "date": "Tanggal",
@@ -1424,7 +1424,11 @@
       "repaid": "Sudah dibayar",
       "open": "Masih terbuka",
       "showTable": "Lihat detail"
-    }
+    },
+    "entryRepay": "Pelunasan",
+    "entryMore": "Tambahan pokok",
+    "linkAsset": "Tautkan ke aset",
+    "soon": "Segera hadir"
   },
   "about": {
     "version": "Versi {version}",

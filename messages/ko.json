@@ -1385,10 +1385,10 @@
     "repaidOf": "{repaid} 상환됨",
     "since": "{date}부터",
     "repay": "상환 기록",
-    "more": "추가 기록",
+    "more": "원금 증액",
     "recordStart": {
-      "BORROWED": "받은 돈 기록",
-      "LENT": "빌려준 돈 기록"
+      "BORROWED": "대출금 수령 기록",
+      "LENT": "대여금 지급 기록"
     },
     "startHint": "이 금액은 아직 어느 계좌에도 없습니다. 한 번 기록하면 잔액에 반영되며, 두 번 계산되지 않습니다.",
     "repayNote": "{name} 상환.",
@@ -1396,7 +1396,7 @@
     "startNote": "{name}의 처음 금액.",
     "entries": "거래",
     "noEntries": "이 부채에 연결된 거래가 아직 없습니다.",
-    "started": "시작",
+    "started": "원금",
     "name": "이름",
     "type": "종류",
     "date": "날짜",
@@ -1416,7 +1416,11 @@
       "repaid": "상환됨",
       "open": "남은 금액",
       "showTable": "자세히 보기"
-    }
+    },
+    "entryRepay": "상환",
+    "entryMore": "원금 증액",
+    "linkAsset": "자산에 연결",
+    "soon": "곧 제공"
   },
   "about": {
     "version": "버전 {version}",

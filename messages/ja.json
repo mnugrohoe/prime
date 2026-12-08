@@ -1384,11 +1384,11 @@
     "remainingOf": "{principal} のうち残り {remaining}",
     "repaidOf": "{repaid} 返済済み",
     "since": "{date} から",
-    "repay": "返済を記録",
-    "more": "追加を記録",
+    "repay": "返済を記帳",
+    "more": "元本を増額",
     "recordStart": {
-      "BORROWED": "受け取ったお金を記録",
-      "LENT": "貸したお金を記録"
+      "BORROWED": "借入金の受領を記帳",
+      "LENT": "貸付金の支払を記帳"
     },
     "startHint": "この金額はまだどの口座にも入っていません。一度記録すると残高に反映され、二重には数えません。",
     "repayNote": "{name} の返済。",
@@ -1396,7 +1396,7 @@
     "startNote": "{name} の最初のお金。",
     "entries": "取引",
     "noEntries": "この負債に紐づく取引はまだありません。",
-    "started": "開始",
+    "started": "元本",
     "name": "名前",
     "type": "種類",
     "date": "日付",
@@ -1416,7 +1416,11 @@
       "repaid": "返済済み",
       "open": "残り",
       "showTable": "詳細を表示"
-    }
+    },
+    "entryRepay": "返済",
+    "entryMore": "元本の増額",
+    "linkAsset": "資産に紐付け",
+    "soon": "近日公開"
   },
   "about": {
     "version": "バージョン {version}",

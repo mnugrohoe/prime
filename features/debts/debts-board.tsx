@@ -165,13 +165,14 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
                 <h2 id={`debts-${key}`} className="text-sm font-medium">
                   {label}
                 </h2>
-                <ul className="flex flex-col divide-y rounded-xl border">
+                {/* a card per debt in a grid, not full-width rows (owner 2026-12-08, audit 011) */}
+                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {rows.map((debt) => (
                     <li key={debt.appId}>
                       <button
                         type="button"
                         onClick={() => setOpen(debt)}
-                        className="flex min-h-11 w-full flex-col gap-2 px-4 py-3 text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring first:rounded-t-xl last:rounded-b-xl"
+                        className="flex h-full min-h-11 w-full flex-col gap-2 rounded-xl border bg-card p-4 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                           <span className="flex min-w-0 flex-col gap-0.5">
@@ -263,7 +264,7 @@ function DebtDetail({
   onRecord: (action: Action) => void;
   onEdit: () => void;
 }) {
-  const { t, common } = text;
+  const { t } = text;
   const accountName = (id: string | null) => lookups.accounts.find((a) => a.appId === id)?.name ?? t.noAccount;
   // a repayment moves money the other way from the debt: out for borrowed, in for lent
   const repayment = (income: boolean) => (debt.type === "BORROWED" ? !income : income);
@@ -306,6 +307,21 @@ function DebtDetail({
             </Button>
           </div>
         )}
+        {/* the actions, then the entries last (owner 2026-12-08, audit 011) */}
+        <div className="flex flex-wrap gap-2">
+          {!debt.settled && <Button onClick={() => onRecord("repay")}>{t.repay}</Button>}
+          <Button variant="outline" onClick={() => onRecord("more")}>
+            {t.more}
+          </Button>
+          <Button variant="outline" onClick={onEdit}>
+            {t.edit}
+          </Button>
+          {/* a debt such as a home loan will link to its asset once Assets is built (R3) */}
+          <Button variant="outline" disabled title={t.soon}>
+            {t.linkAsset}
+            <span className="sr-only"> ({t.soon})</span>
+          </Button>
+        </div>
         <section aria-labelledby="debt-entries" className="flex flex-col gap-2">
           <h3 id="debt-entries" className="text-sm font-medium">
             {t.entries}
@@ -313,7 +329,7 @@ function DebtDetail({
           {debt.entries.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.noEntries}</p>
           ) : (
-            <ul className="flex flex-col divide-y rounded-xl border text-sm">
+            <ul className="flex max-h-72 flex-col divide-y overflow-y-auto rounded-xl border text-sm">
               {debt.entries.map((entry) => (
                 <li key={entry.appId || `${entry.day}-${entry.amount}`} className="flex items-center justify-between gap-3 px-3 py-2">
                   <span className="flex min-w-0 flex-col">
@@ -324,7 +340,7 @@ function DebtDetail({
                     {entry.appId === debt.initialTransactionAppId ? (
                       <Badge variant="outline">{t.started}</Badge>
                     ) : (
-                      <Badge variant={repayment(entry.income) ? "secondary" : "outline"}>{repayment(entry.income) ? t.repay : t.more}</Badge>
+                      <Badge variant={repayment(entry.income) ? "secondary" : "outline"}>{repayment(entry.income) ? t.entryRepay : t.entryMore}</Badge>
                     )}
                     {money(debt, entry.amount)}
                   </span>
@@ -334,17 +350,6 @@ function DebtDetail({
           )}
         </section>
       </div>
-      <SheetFooter className="flex-row flex-wrap justify-between">
-        <div className="flex flex-wrap gap-2">
-          {!debt.settled && <Button onClick={() => onRecord("repay")}>{t.repay}</Button>}
-          <Button variant="outline" onClick={() => onRecord("more")}>
-            {t.more}
-          </Button>
-        </div>
-        <Button variant="outline" onClick={onEdit}>
-          {common.edit}
-        </Button>
-      </SheetFooter>
     </div>
   );
 }
