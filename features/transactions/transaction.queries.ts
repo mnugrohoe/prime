@@ -159,6 +159,7 @@ async function readLedger(): Promise<Ledger> {
       rows,
       (id) => byId.get(id)?.type,
       (id) => byId.get(id)?.inWealth,
+      (id) => byId.get(id)?.inReports,
     );
   });
 }

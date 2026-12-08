@@ -11,11 +11,15 @@ import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { cn } from "cn";
+import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { addDays, rangePoints, usefulRanges, type Range, type Series } from "./account-history.rules";
 
 // The accounts charts (owner request 2026-12-06, DESIGN.md §9): one teal line over time with a flat
 // fill, and money in (teal) against money out (amber) by month. Each has a hover tooltip, value labels
 // where there are two series, and a table view. Loaded on the client after the page (account-charts-lazy).
+// Owner 2026-12-08 (audit 011): the table waits behind a ⋮ (Show details) at the end of the chart's
+// controls; the change over the range carries an up or down arrow; an account's balance is drawn like a
+// banking app's (`clean`): no grid and no scale, the line and its fill, the day and amount on touch.
 
 export type ChartText = Messages["accounts"]["charts"];
 
@@ -34,6 +38,7 @@ export function HistoryChart({
   text,
   dateText,
   cancelText,
+  clean = false,
 }: {
   series: Series;
   currency: Currency;
@@ -43,6 +48,8 @@ export function HistoryChart({
   text: ChartText;
   dateText: DateRangeText;
   cancelText: string;
+  /** A banking app's balance line: no grid, no y axis (an account's page). */
+  clean?: boolean;
 }) {
   const id = useId();
   const offered = usefulRanges(series);
@@ -69,8 +76,8 @@ export function HistoryChart({
   // drawn once, shown in the card and again above the table in its sheet
   const drawn = (
     <ChartContainer config={config} className="aspect-auto h-56 w-full lg:h-64">
-      <AreaChart data={points} margin={{ left: 4, right: 12, top: 4 }}>
-        <CartesianGrid vertical={false} strokeOpacity={0.5} />
+      <AreaChart data={points} margin={{ left: clean ? 12 : 4, right: 12, top: 8 }}>
+        {!clean && <CartesianGrid vertical={false} strokeOpacity={0.5} />}
         <XAxis
           dataKey="day"
           tickLine={false}
@@ -81,6 +88,7 @@ export function HistoryChart({
           tickFormatter={(day: string) => tick.format(utc(day))}
         />
         <YAxis
+          hide={clean}
           tickLine={false}
           axisLine={false}
           tick={axisTick}
@@ -116,10 +124,13 @@ export function HistoryChart({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {first && points.length > 1
-            ? text.change.replace("{amount}", `${change > 0 ? "+" : ""}${money(change)}`).replace("{date}", fullDay.format(utc(first.day)))
-            : null}
+        <p className={cn("flex items-center gap-1.5 text-sm tabular-nums", change < 0 ? "text-expense" : change > 0 ? "text-income" : "text-muted-foreground")}>
+          {first && points.length > 1 && (
+            <>
+              {change < 0 ? <TrendingDownIcon aria-hidden className="size-4" /> : change > 0 ? <TrendingUpIcon aria-hidden className="size-4" /> : null}
+              {text.change.replace("{amount}", `${change > 0 ? "+" : ""}${money(change)}`).replace("{date}", fullDay.format(utc(first.day)))}
+            </>
+          )}
         </p>
         <div className="flex flex-wrap items-center gap-2">
         {offered.length > 1 && (
@@ -158,22 +169,22 @@ export function HistoryChart({
             align="end"
             className={cn("h-11 w-auto text-xs md:h-8", custom ? "border-primary text-foreground" : "text-foreground")}
           />
+          {points.length >= 2 && (
+            <ChartTable
+              label={text.showTable}
+              title={label}
+              chart={drawn}
+              columns={[text.day, label]}
+              rows={[...points].reverse().map((p) => [fullDay.format(utc(p.day)), p.value])}
+              format={money}
+            />
+          )}
         </div>
       </div>
       {points.length < 2 ? (
         <p className="flex h-56 items-center justify-center text-center text-sm text-muted-foreground lg:h-64">{text.customEmpty}</p>
       ) : (
-        <>
-      {drawn}
-      <ChartTable
-        label={text.showTable}
-        title={label}
-        chart={drawn}
-        columns={[text.day, label]}
-        rows={[...points].reverse().map((p) => [fullDay.format(utc(p.day)), p.value])}
-        format={money}
-      />
-        </>
+        drawn
       )}
     </div>
   );
@@ -248,8 +259,9 @@ export function FlowChart({
     </ChartContainer>
   );
   return (
-    <div ref={frame} className="flex flex-col gap-3">
+    <div ref={frame} className="relative flex flex-col gap-3">
       {drawn}
+      {/* the ⋮ sits in the room the chart keeps above its bars */}
       <ChartTable
         label={text.showTable}
         title={`${names.in} · ${names.out}`}
@@ -257,6 +269,7 @@ export function FlowChart({
         columns={[text.month, names.in, names.out]}
         rows={[...all].reverse().map((p) => [p.label, p.in, p.out])}
         format={money}
+        className="absolute top-0 right-0"
       />
     </div>
   );

@@ -200,8 +200,8 @@ describe("summarize", () => {
   it("nets income and expense by day and account", () => expect(ledger.days).toEqual({ "2026-12-31": { bca: 700 } }));
   it("splits every row by month into in and out, transfers included", () =>
     expect(ledger.flows).toEqual({
-      "2026-12": { bca: { in: 1000, out: 300, wealth: 700 } },
-      "2026-11": { bca: { in: 0, out: 200, wealth: -200 }, cash: { in: 0, out: 50, wealth: -50 } },
+      "2026-12": { bca: { in: 1000, out: 300, wealth: 700, gain: 700 } },
+      "2026-11": { bca: { in: 0, out: 200, wealth: -200, gain: 0 }, cash: { in: 0, out: 50, wealth: -50, gain: 0 } },
     }));
   it("sums expense by month, category and account, and keeps the rows that pay a bill", () => {
     const paid = summarize(
@@ -213,7 +213,12 @@ describe("summarize", () => {
   });
   it("leaves the rows of a category outside wealth out of the wealth sum only", () => {
     const office = summarize(rows, (id) => types[id], (id) => (id === "salary" ? false : undefined));
-    expect(office.flows["2026-12"]!.bca).toEqual({ in: 1000, out: 300, wealth: -300 });
+    expect(office.flows["2026-12"]!.bca).toEqual({ in: 1000, out: 300, wealth: -300, gain: 700 });
+  });
+  it("leaves transfers and categories outside reports (an opening balance) out of the gain", () => {
+    const opened = summarize(rows, (id) => types[id], undefined, (id) => (id === "salary" ? false : undefined));
+    expect(opened.flows["2026-12"]!.bca!.gain).toBe(-300);
+    expect(opened.flows["2026-11"]!.bca!.gain).toBe(0);
   });
 });
 

@@ -1,8 +1,8 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { ChevronRightIcon } from "lucide-react";
 import { Money } from "@/components/money";
 import { AccountCard } from "@/components/account-card";
+import { AccountCardMenu, AccountRowMenu } from "./account-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toIsoDay, todayIn } from "@/lib/dates";
 import { localizePath } from "@/lib/i18n/config";
@@ -86,14 +86,30 @@ export function ByType({
   );
 }
 
+/** What an account's quick-action menu needs (account-menu.tsx). */
+function menuProps(account: AccountWithBalance, locale: Parameters<typeof localizePath>[0], today: string, format: NumberFormat, messages: Messages) {
+  return {
+    account,
+    hasRows: account.rowCount > 0,
+    today,
+    format,
+    text: accountsText(messages),
+    reconcileHref: localizePath(locale, `/accounts/${account.appId}/reconcile`),
+    reconcileLabel: messages.accounts.reconcile.button,
+    menuLabel: messages.accounts.table.menu,
+  };
+}
+
 /** The card view: each account as a payment card in its brand's color (DESIGN.md §9). */
 export function AccountCards({
   accounts,
+  today,
   locale,
   format,
   messages,
 }: {
   accounts: AccountWithBalance[];
+  today: string;
   locale: Parameters<typeof localizePath>[0];
   format: NumberFormat;
   messages: Messages;
@@ -103,18 +119,21 @@ export function AccountCards({
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {accounts.map((account) => (
         <li key={account.appId}>
-          <Link
-            href={localizePath(locale, `/accounts/${account.appId}`)}
-            className="block rounded-2xl outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            <AccountCard
-              account={account}
-              format={format}
-              label={t.balance}
-              typeLabel={messages.accountTypes[account.type]}
-              {...cardLines(account, messages, format, remainingLine(account, t, format))}
-            />
-          </Link>
+          {/* a right click or a long press opens Edit account and Reconcile (owner 2026-12-08) */}
+          <AccountCardMenu {...menuProps(account, locale, today, format, messages)}>
+            <Link
+              href={localizePath(locale, `/accounts/${account.appId}`)}
+              className="block rounded-2xl outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <AccountCard
+                account={account}
+                format={format}
+                label={t.balance}
+                typeLabel={messages.accountTypes[account.type]}
+                {...cardLines(account, messages, format, remainingLine(account, t, format))}
+              />
+            </Link>
+          </AccountCardMenu>
         </li>
       ))}
     </ul>
@@ -128,12 +147,14 @@ export function AccountCards({
  */
 export function AccountTable({
   accounts,
+  today,
   locale,
   format,
   messages,
   byType = true,
 }: {
   accounts: AccountWithBalance[];
+  today: string;
   locale: Parameters<typeof localizePath>[0];
   format: NumberFormat;
   messages: Messages;
@@ -154,6 +175,9 @@ export function AccountTable({
             <TableHead className="text-right">{t.balance}</TableHead>
             <TableHead>{t.table.left}</TableHead>
             <TableHead className="text-right">{t.table.entries}</TableHead>
+            <TableHead className="w-12">
+              <span className="sr-only">{t.table.actions}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -168,7 +192,7 @@ export function AccountTable({
                     <span className="sr-only">{t.typeTotal.replace("{type}", messages.accountTypes[type])} </span>
                     {formatMoney(rows.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0), "IDR", format)}
                   </TableHead>
-                  <TableHead colSpan={2} className="h-8" />
+                  <TableHead colSpan={3} className="h-8" />
                 </TableRow>
               )}
               {rows.map((account) => (
@@ -195,6 +219,9 @@ export function AccountTable({
                   </TableCell>
                   <TableCell className="text-muted-foreground tabular-nums">{remainingLine(account, t, format) ?? "—"}</TableCell>
                   <TableCell className="text-right text-muted-foreground tabular-nums">{account.rowCount}</TableCell>
+                  <TableCell className="py-0 text-right">
+                    <AccountRowMenu {...menuProps(account, locale, today, format, messages)} />
+                  </TableCell>
                 </TableRow>
               ))}
             </Fragment>
@@ -207,25 +234,27 @@ export function AccountTable({
 
 export function AccountRows({
   accounts,
+  today,
   locale,
   format,
   messages,
 }: {
   accounts: AccountWithBalance[];
+  today: string;
   locale: Parameters<typeof localizePath>[0];
   format: NumberFormat;
   messages: Messages;
 }) {
   const t = messages.accounts;
   return (
-    <ul className="flex flex-col divide-y rounded-xl border">
+    <ul className="flex flex-col divide-y overflow-hidden rounded-xl border">
       {accounts.map((account) => {
         const remaining = remainingLine(account, t, format);
         return (
-          <li key={account.appId}>
+          <li key={account.appId} className="flex items-center pr-1">
             <Link
               href={localizePath(locale, `/accounts/${account.appId}`)}
-              className="flex min-h-11 items-center justify-between gap-4 px-3 py-2.5 outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring first:rounded-t-xl last:rounded-b-xl"
+              className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-4 px-3 py-2.5 outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className={`truncate text-sm font-medium ${account.active ? "" : "text-muted-foreground"}`}>{account.name}</span>
@@ -245,9 +274,9 @@ export function AccountRows({
                     </span>
                   )}
                 </span>
-                <ChevronRightIcon className="size-4 text-muted-foreground" />
               </span>
             </Link>
+            <AccountRowMenu {...menuProps(account, locale, today, format, messages)} />
           </li>
         );
       })}

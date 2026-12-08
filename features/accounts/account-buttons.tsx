@@ -43,7 +43,7 @@ export function EditAccountButton({
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
-        <PencilIcon /> {text.common.edit}
+        <PencilIcon /> {text.t.edit}
       </Button>
       <AccountSheet open={open} onOpenChange={setOpen} account={account} hasRows={hasRows} today={today} format={format} text={text} />
     </>

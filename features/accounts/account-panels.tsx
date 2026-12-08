@@ -79,32 +79,28 @@ export function SharesPanel({ data, className }: { data: AccountsData; className
       {rows.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{t.charts.sharesEmpty}</p>
       ) : (
-        <ul className="flex flex-col gap-1">
+        // a grid: name, amount and share line up in columns, each row's bar under it (owner 2026-12-08, audit 011)
+        <ul className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3">
           {rows.map((row) => {
             const body = (
               <>
-                <span className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="truncate">{row.name}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    {formatMoney(row.value, "IDR", format)} · {percent.format(row.share)}
-                  </span>
-                </span>
-                <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-muted">
+                <span className="truncate text-sm">{row.name}</span>
+                <span className="text-right text-sm tabular-nums">{formatMoney(row.value, "IDR", format)}</span>
+                <span className="w-10 text-right text-xs text-muted-foreground tabular-nums">{percent.format(row.share)}</span>
+                <span aria-hidden className="col-span-3 block h-1.5 overflow-hidden rounded-full bg-muted">
                   <span className="block h-full rounded-full bg-chart-1" style={{ width: `${Math.max(row.share * 100, 1)}%` }} />
                 </span>
               </>
             );
+            const cell = "col-span-3 grid min-h-11 grid-cols-subgrid items-baseline gap-y-1.5 py-1.5";
             return (
-              <li key={row.key}>
+              <li key={row.key} className="col-span-3 grid grid-cols-subgrid">
                 {row.href ? (
-                  <Link
-                    href={row.href}
-                    className="-mx-2 flex min-h-11 flex-col justify-center gap-1.5 rounded-md px-2 py-1.5 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-                  >
+                  <Link href={row.href} className={`${cell} -mx-2 rounded-md px-2 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring`}>
                     {body}
                   </Link>
                 ) : (
-                  <div className="flex min-h-11 flex-col justify-center gap-1.5 py-1.5">{body}</div>
+                  <div className={cell}>{body}</div>
                 )}
               </li>
             );
@@ -127,7 +123,7 @@ export function BalancePanel({ data, className }: { data: AccountData; className
   return (
     <Panel id="account-balance-history" title={t.balance} hint={t.balanceHint} aboutTip={messages.common.aboutTip} className={className}>
       {data.history ? (
-        <HistoryChart series={data.history} currency={account.currency} format={format} locale={intlLocales[locale]} label={messages.accounts.balance} text={t} dateText={messages.common.dateRange} cancelText={messages.common.cancel} />
+        <HistoryChart series={data.history} currency={account.currency} format={format} locale={intlLocales[locale]} label={messages.accounts.balance} text={t} dateText={messages.common.dateRange} cancelText={messages.common.cancel} clean />
       ) : (
         <LoadFailed text={t.loadFailed} />
       )}
@@ -135,36 +131,53 @@ export function BalancePanel({ data, className }: { data: AccountData; className
   );
 }
 
-/** This month and last month in three numbers each: in, out and the change. */
+/**
+ * Month by month, redesigned (owner 2026-12-08, audit 011: "I don't like comparing two cards"): one plain
+ * table of the last six months, newest first: what came in, what went out and the change. A savings
+ * account also shows its gain or loss, what it earned by itself (interest, fees, a change in value),
+ * without the money moved in or out and the opening balance, and the sum of those months on top.
+ */
 export function MonthPanel({ data, className }: { data: AccountData; className?: string }) {
-  const { messages, format, account } = data;
+  const { messages, format, account, locale } = data;
   const t = messages.accounts.charts;
-  const months = [
-    { key: "this", title: t.thisMonth, flow: data.flows.at(-1)! },
-    { key: "last", title: t.lastMonth, flow: data.flows.at(-2)! },
-  ];
+  const savings = account.type === "SAVINGS";
+  const months = data.flows.slice(-6).reverse();
+  const name = new Intl.DateTimeFormat(intlLocales[locale], { month: "short", year: "numeric", timeZone: "UTC" });
+  const gain = data.flows.reduce((sum, f) => sum + f.gain, 0);
+  const base = account.balance - gain;
+  const gainShare = new Intl.NumberFormat(intlLocales[locale], { style: "percent", maximumFractionDigits: 2, signDisplay: "exceptZero" }).format(base > 0 ? gain / base : 0);
+  const money = (amount: number, signed = false) => <Money amount={amount} currency={account.currency} format={format} signed={signed} className="text-sm" />;
   return (
-    <Panel id="account-months" title={t.months} aboutTip={messages.common.aboutTip} className={className}>
-      {months.map(({ key, title, flow }) => (
-        <div key={key} className="flex flex-col gap-1">
-          <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
-          <dl className="flex flex-col divide-y">
-            {[
-              { key: "in", label: t.moneyIn, amount: flow.in, signed: false },
-              { key: "out", label: t.moneyOut, amount: flow.out, signed: false },
-              { key: "net", label: t.net, amount: flow.in - flow.out, signed: true },
-            ].map((item) => (
-              <div key={item.key} className="flex items-baseline justify-between gap-3 py-2">
-                <dt className="text-sm">{item.label}</dt>
-                <dd>
-                  <Money amount={item.amount} currency={account.currency} format={format} signed={item.signed} className="text-sm font-semibold" />
-                </dd>
-              </div>
-            ))}
-          </dl>
+    <Panel id="account-months" title={t.months} hint={savings ? t.gainHint : undefined} aboutTip={messages.common.aboutTip} className={className}>
+      {savings && (
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs font-medium text-muted-foreground">{t.gainYear}</span>
+          <span className="flex items-baseline gap-2">
+            <Money amount={gain} currency={account.currency} format={format} signed tone={gain < 0 ? "expense" : "income"} className="font-heading text-xl font-semibold" />
+            <span className="text-sm text-muted-foreground tabular-nums">{gainShare}</span>
+          </span>
         </div>
-      ))}
-      <p className="mt-auto text-xs text-muted-foreground">{messages.accounts.entries.replace("{count}", String(account.rowCount))}</p>
+      )}
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-xs text-muted-foreground">
+            <th scope="col" className="py-1.5 text-left font-medium">{t.month}</th>
+            <th scope="col" className="py-1.5 text-right font-medium">{t.moneyIn}</th>
+            <th scope="col" className="py-1.5 text-right font-medium">{t.moneyOut}</th>
+            <th scope="col" className="py-1.5 text-right font-medium">{savings ? t.gain : t.net}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {months.map((flow) => (
+            <tr key={flow.month}>
+              <th scope="row" className="py-2 text-left font-normal whitespace-nowrap">{name.format(new Date(`${flow.month}-01T00:00:00Z`))}</th>
+              <td className="py-2 pl-2 text-right">{money(flow.in)}</td>
+              <td className="py-2 pl-2 text-right">{money(flow.out)}</td>
+              <td className="py-2 pl-2 text-right font-medium">{money(savings ? flow.gain : flow.in - flow.out, true)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Panel>
   );
 }

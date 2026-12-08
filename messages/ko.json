@@ -741,7 +741,10 @@
       "wealthVsTotal": "활성 계좌 합계 {total}. 자산에는 비활성 계좌도 포함되고 회사 자금은 제외됩니다.",
       "rangeName": "{short}, {long}",
       "custom": "직접 선택",
-      "customEmpty": "이 기간은 날짜가 너무 적어 선을 그릴 수 없습니다."
+      "customEmpty": "이 기간은 날짜가 너무 적어 선을 그릴 수 없습니다.",
+      "gain": "손익",
+      "gainYear": "최근 12개월 손익",
+      "gainHint": "이자, 수수료, 가치 변동처럼 계좌 자체로 얻거나 잃은 금액입니다. 계좌 간 이체와 시작 잔액은 포함하지 않습니다."
     },
     "colorSwatches": {
       "blue": "파랑",
@@ -757,7 +760,9 @@
     },
     "table": {
       "left": "한도 또는 목표",
-      "entries": "거래"
+      "entries": "거래",
+      "menu": "{name} 작업",
+      "actions": "작업"
     }
   },
   "transactions": {

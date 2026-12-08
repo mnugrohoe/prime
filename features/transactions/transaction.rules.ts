@@ -277,6 +277,11 @@ export interface MonthFlow {
   in: number;
   out: number;
   wealth: number;
+  /**
+   * What the account earned or lost by itself: income and expense that count in reports, so neither money
+   * moved between accounts nor an opening balance (a savings account's gain, owner 2026-12-08).
+   */
+  gain: number;
 }
 
 /**
@@ -289,6 +294,7 @@ export function summarize(
     Partial<Pick<TransactionRead, "recurring_app_id" | "debt_app_id" | "id" | "description">>)[],
   typeOf: (categoryAppId: string) => TransactionType | undefined,
   inWealth: (categoryAppId: string) => boolean | undefined = () => true,
+  inReports: (categoryAppId: string) => boolean | undefined = () => true,
 ): Ledger {
   const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {}, months: {}, days: {}, flows: {}, spending: {}, payments: {}, debts: {} };
   for (const row of rows) {
@@ -304,10 +310,11 @@ export function summarize(
     }
     // calendar dates are stored at UTC midnight, as lib/dates.ts monthRange reads them
     const monthKey = row.date.toISOString().slice(0, 7);
-    const flow = ((ledger.flows[monthKey] ??= {})[row.account_app_id] ??= { in: 0, out: 0, wealth: 0 });
+    const flow = ((ledger.flows[monthKey] ??= {})[row.account_app_id] ??= { in: 0, out: 0, wealth: 0, gain: 0 });
     if (signed >= 0) flow.in += signed;
     else flow.out -= signed;
     if (inWealth(row.category_app_id) ?? true) flow.wealth += signed;
+    if ((type === "INCOME" || type === "EXPENSE") && (inReports(row.category_app_id) ?? true)) flow.gain += signed;
     if (type === "INCOME" || type === "EXPENSE") {
       const month = (ledger.months[monthKey] ??= {});
       const sums = (month[row.account_app_id] ??= { income: 0, expense: 0 });

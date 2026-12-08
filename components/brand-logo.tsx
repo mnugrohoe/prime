@@ -8,6 +8,8 @@ import type { LogoSource } from "@/lib/account-logos";
 // (lib/account-logos.ts) and shows `fallback` when none loads, such as a brand Brandfetch does not know
 // or a phone that is offline. No background of its own: the card draws a light shape under the logo's
 // fixed place (components/account-card.tsx), which also keeps the card from moving while a logo loads.
+// A square mark is 36 px (owner 2026-12-08, audit 011: CIMB read too small; the package has no plain
+// horizontal CIMB Niaga wordmark, only the Syariah one).
 
 export function BrandLogo({ sources, alt, fallback }: { sources: LogoSource[]; alt: string; fallback: React.ReactNode }) {
   const key = sources.map((s) => s.src).join(" ");
@@ -33,7 +35,7 @@ export function BrandLogo({ sources, alt, fallback }: { sources: LogoSource[]; a
       ref={(img) => {
         if (img?.complete && img.naturalWidth === 0) next();
       }}
-      className={cn("w-auto max-w-18 object-contain", source.shape === "square" ? "h-7" : "h-5")}
+      className={cn("w-auto max-w-18 object-contain", source.shape === "square" ? "h-9" : "h-5")}
     />
   );
 }

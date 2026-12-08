@@ -741,7 +741,10 @@
       "wealthVsTotal": "有効な口座の合計 {total}。資産には無効な口座も含み、会社の資金は除きます。",
       "rangeName": "{short}、{long}",
       "custom": "期間指定",
-      "customEmpty": "この期間は日数が少なく、線を描けません。"
+      "customEmpty": "この期間は日数が少なく、線を描けません。",
+      "gain": "損益",
+      "gainYear": "過去12か月の損益",
+      "gainHint": "利息、手数料、評価額の変化など、この口座自体で増減した金額です。口座間の移動と開始残高は含みません。"
     },
     "colorSwatches": {
       "blue": "青",
@@ -757,7 +760,9 @@
     },
     "table": {
       "left": "限度額または目標",
-      "entries": "取引"
+      "entries": "取引",
+      "menu": "{name}の操作",
+      "actions": "操作"
     }
   },
   "transactions": {

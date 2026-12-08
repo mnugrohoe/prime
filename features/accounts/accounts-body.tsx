@@ -7,23 +7,23 @@ import type { AccountsData } from "./accounts.data";
  * instead of the list, and opens on it (owner, 2026-12-08); a phone keeps the list, which fits its width.
  */
 export function AccountsBody({ data, table = false }: { data: AccountsData; table?: boolean }) {
-  const { messages, locale, format } = data;
+  const { messages, locale, format, today } = data;
   const cards = (
     <ByType
       accounts={data.active}
       messages={messages}
       format={format}
-      render={(ofType) => <AccountCards accounts={ofType} locale={locale} format={format} messages={messages} />}
+      render={(ofType) => <AccountCards accounts={ofType} locale={locale} today={today} format={format} messages={messages} />}
     />
   );
   const list = table ? (
-    <AccountTable accounts={data.active} locale={locale} format={format} messages={messages} />
+    <AccountTable accounts={data.active} locale={locale} today={today} format={format} messages={messages} />
   ) : (
     <ByType
       accounts={data.active}
       messages={messages}
       format={format}
-      render={(ofType) => <AccountRows accounts={ofType} locale={locale} format={format} messages={messages} />}
+      render={(ofType) => <AccountRows accounts={ofType} locale={locale} today={today} format={format} messages={messages} />}
     />
   );
   return (
@@ -40,9 +40,9 @@ export function AccountsBody({ data, table = false }: { data: AccountsData; tabl
             {messages.common.inactive}
           </h2>
           {table ? (
-            <AccountTable accounts={data.inactive} locale={locale} format={format} messages={messages} byType={false} />
+            <AccountTable accounts={data.inactive} locale={locale} today={today} format={format} messages={messages} byType={false} />
           ) : (
-            <AccountRows accounts={data.inactive} locale={locale} format={format} messages={messages} />
+            <AccountRows accounts={data.inactive} locale={locale} today={today} format={format} messages={messages} />
           )}
         </section>
       )}

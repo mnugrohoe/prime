@@ -749,7 +749,10 @@
       "wealthVsTotal": "Total akun aktif {total}. Kekayaan juga menghitung akun nonaktif dan tidak menghitung dana kantor.",
       "rangeName": "{short}, {long}",
       "custom": "Pilih sendiri",
-      "customEmpty": "Rentang ini terlalu sedikit harinya untuk digambar."
+      "customEmpty": "Rentang ini terlalu sedikit harinya untuk digambar.",
+      "gain": "Untung atau rugi",
+      "gainYear": "Untung atau rugi, 12 bulan terakhir",
+      "gainHint": "Yang didapat atau hilang dari akun ini sendiri, seperti bunga, biaya, atau perubahan nilai. Uang yang dipindah masuk atau keluar dan saldo awal tidak dihitung."
     },
     "colorSwatches": {
       "blue": "Biru",
@@ -765,7 +768,9 @@
     },
     "table": {
       "left": "Limit atau target",
-      "entries": "Transaksi"
+      "entries": "Transaksi",
+      "menu": "Aksi untuk {name}",
+      "actions": "Aksi"
     }
   },
   "transactions": {

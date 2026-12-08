@@ -754,7 +754,10 @@
       "wealthVsTotal": "Active accounts total {total}. Wealth also counts inactive accounts and leaves office funds out.",
       "rangeName": "{short}, {long}",
       "custom": "Custom",
-      "customEmpty": "This range has too few days to draw a line."
+      "customEmpty": "This range has too few days to draw a line.",
+      "gain": "Gain or loss",
+      "gainYear": "Gain or loss, last 12 months",
+      "gainHint": "What the account earned or lost by itself, such as interest, fees or a change in value. Money moved in or out and the opening balance do not count."
     },
     "colorSwatches": {
       "blue": "Blue",
@@ -770,7 +773,9 @@
     },
     "table": {
       "left": "Limit or target",
-      "entries": "Entries"
+      "entries": "Entries",
+      "menu": "Actions for {name}",
+      "actions": "Actions"
     }
   },
   "transactions": {

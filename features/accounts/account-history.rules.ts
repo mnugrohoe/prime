@@ -195,13 +195,13 @@ export function monthFlows(
   appId: string,
   upTo: string,
   count: number,
-): { month: string; in: number; out: number }[] {
+): { month: string; in: number; out: number; gain: number }[] {
   const [year, month] = upTo.split("-").map(Number) as [number, number];
   return Array.from({ length: count }, (_, i) => {
     const d = new Date(Date.UTC(year, month - 1 - (count - 1 - i), 1));
     const key = d.toISOString().slice(0, 7);
     const flow = flows[key]?.[appId];
-    return { month: key, in: flow?.in ?? 0, out: flow?.out ?? 0 };
+    return { month: key, in: flow?.in ?? 0, out: flow?.out ?? 0, gain: flow?.gain ?? 0 };
   });
 }
 

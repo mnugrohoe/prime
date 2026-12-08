@@ -741,7 +741,10 @@
       "wealthVsTotal": "活跃账户合计 {total}。财富也计入停用账户，不含公司资金。",
       "rangeName": "{short}（{long}）",
       "custom": "自定义",
-      "customEmpty": "此范围内的天数太少，无法画线。"
+      "customEmpty": "此范围内的天数太少，无法画线。",
+      "gain": "盈亏",
+      "gainYear": "近12个月盈亏",
+      "gainHint": "账户本身赚到或亏损的金额，例如利息、费用或价值变化。不含转入转出的资金和期初余额。"
     },
     "colorSwatches": {
       "blue": "蓝色",
@@ -757,7 +760,9 @@
     },
     "table": {
       "left": "额度或目标",
-      "entries": "交易"
+      "entries": "交易",
+      "menu": "{name}的操作",
+      "actions": "操作"
     }
   },
   "transactions": {

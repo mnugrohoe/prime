@@ -741,7 +741,10 @@
       "wealthVsTotal": "使用中帳戶合計 {total}。財富也計入停用帳戶，不含公司資金。",
       "rangeName": "{short}（{long}）",
       "custom": "自訂",
-      "customEmpty": "此範圍內的天數太少，無法畫線。"
+      "customEmpty": "此範圍內的天數太少，無法畫線。",
+      "gain": "盈虧",
+      "gainYear": "近12個月盈虧",
+      "gainHint": "帳戶本身賺到或虧損的金額，例如利息、費用或價值變化。不含轉入轉出的資金和期初餘額。"
     },
     "colorSwatches": {
       "blue": "藍色",
@@ -757,7 +760,9 @@
     },
     "table": {
       "left": "額度或目標",
-      "entries": "交易"
+      "entries": "交易",
+      "menu": "{name}的操作",
+      "actions": "操作"
     }
   },
   "transactions": {

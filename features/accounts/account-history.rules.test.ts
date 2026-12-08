@@ -104,17 +104,17 @@ describe("ranges", () => {
 
 describe("liveWealth and monthFlows", () => {
   const flows = {
-    "2026-11": { bca: { in: 100, out: 0, wealth: 100 }, usd: { in: 1, out: 0, wealth: 1 } },
-    "2026-12": { bca: { in: 0, out: 40, wealth: -40 } },
-    "2027-01": { bca: { in: 999, out: 0, wealth: 999 } },
+    "2026-11": { bca: { in: 100, out: 0, wealth: 100, gain: 5 }, usd: { in: 1, out: 0, wealth: 1, gain: 0 } },
+    "2026-12": { bca: { in: 0, out: 40, wealth: -40, gain: -2 } },
+    "2027-01": { bca: { in: 999, out: 0, wealth: 999, gain: 0 } },
   };
   it("sums wealth up to this month at today's rates", () =>
     expect(liveWealth(flows, [{ appId: "usd", currency: "USD" }], { USD: 10 }, "2026-12")).toBe(70));
   it("lists the last months oldest first, empty months as zero", () =>
     expect(monthFlows(flows, "bca", "2026-12", 3)).toEqual([
-      { month: "2026-10", in: 0, out: 0 },
-      { month: "2026-11", in: 100, out: 0 },
-      { month: "2026-12", in: 0, out: 40 },
+      { month: "2026-10", in: 0, out: 0, gain: 0 },
+      { month: "2026-11", in: 100, out: 0, gain: 5 },
+      { month: "2026-12", in: 0, out: 40, gain: -2 },
     ]));
 });
 
