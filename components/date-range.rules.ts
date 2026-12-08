@@ -29,26 +29,6 @@ const localDate = (day: string) => {
 /** Months each step of a period type spans (day is handled apart). */
 const monthsPer: Record<Exclude<DateSelectorPeriodType, "day">, number> = { month: 1, quarter: 3, "half-year": 6, year: 12 };
 
-/**
- * The days the selector's value covers, or null when nothing is picked. One pick with no end
- * (a single click in range mode) means that one day, month, quarter, half-year or year.
- */
-export function rangeFromSelector(value: DateSelectorValue): DayRange | null {
-  if (value.period === "day") {
-    if (!value.startDate) return null;
-    const from = localDay(value.startDate);
-    const to = value.endDate ? localDay(value.endDate) : from;
-    return from <= to ? { from, to } : { from: to, to: from };
-  }
-  const per = monthsPer[value.period];
-  const single = { month: value.month, quarter: value.quarter, "half-year": value.halfYear, year: 0 }[value.period];
-  const start = value.rangeStart ?? (value.year !== undefined && single !== undefined ? { year: value.year, value: single } : undefined);
-  if (!start) return null;
-  const end = value.rangeEnd ?? start;
-  const [first, last] = start.year * 100 + start.value <= end.year * 100 + end.value ? [start, end] : [end, start];
-  return { from: utcDay(first.year, first.value * per, 1), to: utcDay(last.year, (last.value + 1) * per, 0) };
-}
-
 function monthIndex(day: string): number {
   return Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1;
 }
@@ -94,6 +74,83 @@ export function selectorFromRange(range: DayRange | null, periods: DateSelectorP
     }
   }
   return { period: fallback, operator: "between", startDate: localDate(range.from), endDate: localDate(range.to) };
+}
+
+/**
+ * What the field holds while it is open (owner, 2026-12-08: one start and end as state, the picker
+ * drawn from it): the period type on show and the two ends, `yyyy-MM-dd`. `to` is null while only the
+ * first end is picked; that pick alone means its whole day, month, quarter, half-year or year.
+ */
+export interface RangeDraft {
+  period: DateSelectorPeriodType;
+  from: string | null;
+  to: string | null;
+}
+
+/** The draft a field opens with: the range as it is, on the coarsest tab that shows it exactly. */
+export function draftFromRange(range: DayRange | null, periods: DateSelectorPeriodType[]): RangeDraft {
+  const fits = selectorFromRange(range, periods).period;
+  // days that are not whole months open on the Day tab when the field offers it
+  const period = range && !wholeMonths(range) && periods.includes("day") ? "day" : fits;
+  return { period, from: range?.from ?? null, to: range?.to ?? null };
+}
+
+/** The unit of a period type a day falls in: `value` is the month, quarter or half-year index (0 for a year). */
+function unitOf(day: string, period: Exclude<DateSelectorPeriodType, "day">): { year: number; value: number } {
+  const index = monthIndex(day);
+  return { year: Math.floor(index / 12), value: period === "year" ? 0 : Math.floor((index % 12) / monthsPer[period]) };
+}
+
+/** The selector's value for a draft: what the grids mark. */
+export function selectorFromDraft(draft: RangeDraft): DateSelectorValue {
+  const { period, from, to } = draft;
+  if (period === "day") {
+    return { period, operator: "between", startDate: from ? localDate(from) : undefined, endDate: to ? localDate(to) : undefined };
+  }
+  if (!from) return { period, operator: "between" };
+  const start = unitOf(from, period);
+  return {
+    period,
+    operator: "between",
+    rangeStart: start,
+    rangeEnd: to ? unitOf(to, period) : undefined,
+    year: start.year,
+    month: period === "month" ? start.value : undefined,
+    quarter: period === "quarter" ? start.value : undefined,
+    halfYear: period === "half-year" ? start.value : undefined,
+  };
+}
+
+/** The draft after a pick: the selector's value back as two ends, the second still null after one pick. */
+export function draftFromSelector(value: DateSelectorValue): RangeDraft {
+  const period = value.period;
+  if (period === "day") {
+    if (!value.startDate) return { period, from: null, to: null };
+    const from = localDay(value.startDate);
+    const to = value.endDate ? localDay(value.endDate) : null;
+    return to && to < from ? { period, from: to, to: from } : { period, from, to };
+  }
+  const per = monthsPer[period];
+  const single = { month: value.month, quarter: value.quarter, "half-year": value.halfYear, year: 0 }[period];
+  const start = value.rangeStart ?? (value.year !== undefined && single !== undefined ? { year: value.year, value: single } : undefined);
+  if (!start) return { period, from: null, to: null };
+  const end = value.rangeEnd;
+  const [first, last] = !end || start.year * 100 + start.value <= end.year * 100 + end.value ? [start, end] : [end, start];
+  return {
+    period,
+    from: utcDay(first.year, first.value * per, 1),
+    to: last ? utcDay(last.year, (last.value + 1) * per, 0) : null,
+  };
+}
+
+/** The days a draft means, or null with nothing picked. One end alone is its whole unit. */
+export function rangeOfDraft(draft: RangeDraft): DayRange | null {
+  const { period, from, to } = draft;
+  if (!from) return null;
+  if (to) return { from, to };
+  if (period === "day") return { from, to: from };
+  const index = monthIndex(from);
+  return { from, to: utcDay(Math.floor(index / 12), (index % 12) + monthsPer[period], 0) };
 }
 
 const utc = (day: string) => new Date(`${day}T00:00:00Z`);

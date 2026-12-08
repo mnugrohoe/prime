@@ -2,22 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeftIcon } from "lucide-react";
 import { TopBarTitle } from "@/components/top-bar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDate, parseDay, toIsoDay } from "@/lib/dates";
+import { Card, CardContent } from "@/components/ui/card";
+import { parseDay } from "@/lib/dates";
 import { getDevice } from "@/lib/device";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/dictionaries";
-import { formatMoney } from "@/lib/money";
 import { requireSession } from "@/features/auth";
 import { TransactionsBoard } from "@/features/transactions";
 import { getAccountWithBalance } from "./account.queries";
 import { loadAccount } from "./accounts.data";
-import { ReconcilePanel, ReconcileRange } from "./reconcile-panel";
+import { ReconcilePanel, ReconcileRange, ReconcileSummary } from "./reconcile-panel";
+import { ReconcileProvider } from "./reconcile-state";
 import { getRangeSums } from "./reconcile.queries";
 
 // Reconcile (R1.8, docs/02-DESIGN.md §3.8): one account over a date range, Prime's sums next to the
 // real balance on the last day, and one button that adds the Adjustment row for the difference. The
-// range lives in the URL (?from=&to=), so a reload or a shared link shows the same range.
+// server reads the first range from the URL (?from=&to=) and its sums; from then on the range, the sums
+// and the typed balance are the page's state on the client (reconcile-state.tsx, owner 2026-12-08).
 
 type Params = Promise<{ id: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -43,17 +44,10 @@ export async function ReconcileScreen({ params, searchParams }: { params: Params
   const { messages, locale, format, today, account } = data;
   const t = messages.accounts.reconcile;
   const { from, to } = rangeFrom(query, today);
-  const fromDay = parseDay(from)!;
-  const toDay = parseDay(to)!;
-  const sums = await getRangeSums(account.appId, fromDay, toDay, account.currency);
-  const money = (amount: number) => formatMoney(amount, account.currency, format);
+  const sums = await getRangeSums(account.appId, parseDay(from)!, parseDay(to)!, account.currency);
   const accountPath = localizePath(locale, `/accounts/${account.appId}`);
   const phone = device === "phone";
-  const lines = [
-    { label: t.before.replace("{date}", formatDate(fromDay)), value: money(sums.before) },
-    { label: t.moneyIn, value: money(sums.moneyIn) },
-    { label: t.moneyOut, value: money(sums.moneyOut) },
-  ];
+  const text = { t, common: messages.common, errors: messages.errors };
 
   const back = (
     <Link
@@ -69,79 +63,39 @@ export async function ReconcileScreen({ params, searchParams }: { params: Params
       <p className="text-sm text-muted-foreground">{t.description}</p>
     </header>
   );
-  const range = (
-    <ReconcileRange
-      key={`${from}_${to}`}
-      from={from}
-      to={to}
-      path={`${accountPath}/reconcile`}
-      locale={intlLocales[locale]}
-      maxYear={Number(today.slice(0, 4))}
-      t={t}
-      common={messages.common}
-    />
-  );
-  const summary = (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t.summary}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <dl className="flex flex-col gap-2 text-sm">
-          {lines.map((line) => (
-            <div key={line.label} className="flex items-baseline justify-between gap-4">
-              <dt className="text-muted-foreground">{line.label}</dt>
-              <dd className="tabular-nums">{line.value}</dd>
-            </div>
-          ))}
-          <div className="flex items-baseline justify-between gap-4 border-t pt-2">
-            <dt className="font-medium">{t.after.replace("{date}", formatDate(toDay))}</dt>
-            <dd className="font-heading text-lg font-semibold tabular-nums">{money(sums.after)}</dd>
-          </div>
-        </dl>
-        <p className="mt-3 text-xs text-muted-foreground">{t.entries.replace("{count}", String(sums.count))}</p>
-      </CardContent>
-    </Card>
-  );
-  const helper = (
-    <Card>
-      <CardContent>
-        {/* keyed by the range and Prime's balance: a new range or a saved adjustment starts it empty */}
-        <ReconcilePanel
-          key={`${to}_${sums.after}`}
-          accountAppId={account.appId}
-          currency={account.currency}
-          to={toIsoDay(toDay)}
-          toLabel={formatDate(toDay)}
-          after={sums.after}
-          format={format}
-          t={t}
-          common={messages.common}
-          errors={messages.errors}
-        />
-      </CardContent>
-    </Card>
-  );
+  const range = <ReconcileRange locale={intlLocales[locale]} maxYear={Number(today.slice(0, 4))} t={t} common={messages.common} />;
+  const summary = <ReconcileSummary format={format} {...text} />;
+  const helper = <ReconcilePanel format={format} {...text} />;
   const entriesTitle = (
     <h2 id="reconcile-entries" className="shrink-0 font-heading text-base font-semibold">
       {t.listTitle}
     </h2>
   );
 
+  const state = {
+    accountAppId: account.appId,
+    currency: account.currency,
+    path: `${accountPath}/reconcile`,
+    initialRange: { from, to },
+    initialSums: sums,
+  };
+
   if (phone) {
     return (
-      <div data-ux="phone" className="flex flex-col gap-5 p-4">
-        <TopBarTitle title={t.title.replace("{name}", account.name)} />
-        {back}
-        {header}
-        {range}
-        {summary}
-        {helper}
-        <section aria-labelledby="reconcile-entries" className="flex flex-col gap-3">
-          {entriesTitle}
-          <TransactionsBoard filter={{ from, to, accountAppId: account.appId }} lockedAccountAppId={account.appId} />
-        </section>
-      </div>
+      <ReconcileProvider {...state}>
+        <div data-ux="phone" className="flex flex-col gap-5 p-4">
+          <TopBarTitle title={t.title.replace("{name}", account.name)} />
+          {back}
+          {header}
+          {range}
+          {summary}
+          {helper}
+          <section aria-labelledby="reconcile-entries" className="flex flex-col gap-3">
+            {entriesTitle}
+            <TransactionsBoard filter={{ from, to, accountAppId: account.appId }} lockedAccountAppId={account.appId} />
+          </section>
+        </div>
+      </ReconcileProvider>
     );
   }
 
@@ -150,29 +104,31 @@ export async function ReconcileScreen({ params, searchParams }: { params: Params
   // Prime's numbers, the real balance with the Adjustment button, then the list's search and filters
   // (the list draws this layout, so its filters stay in its own state). Narrower, one column.
   return (
-    <div data-ux="desktop" className="flex flex-col px-6 pt-4 pb-6 lg:h-[calc(100svh-var(--top-bar))]">
-      <TopBarTitle title={t.title.replace("{name}", account.name)} />
-      <TransactionsBoard
-        filter={{ from, to, accountAppId: account.appId }}
-        lockedAccountAppId={account.appId}
-        fill
-        head={
-          <>
-            {back}
-            {header}
-            {entriesTitle}
-          </>
-        }
-        aside={
-          <>
-            <Card>
-              <CardContent>{range}</CardContent>
-            </Card>
-            {summary}
-            {helper}
-          </>
-        }
-      />
-    </div>
+    <ReconcileProvider {...state}>
+      <div data-ux="desktop" className="flex flex-col px-6 pt-4 pb-6 lg:h-[calc(100svh-var(--top-bar))]">
+        <TopBarTitle title={t.title.replace("{name}", account.name)} />
+        <TransactionsBoard
+          filter={{ from, to, accountAppId: account.appId }}
+          lockedAccountAppId={account.appId}
+          fill
+          head={
+            <>
+              {back}
+              {header}
+              {entriesTitle}
+            </>
+          }
+          aside={
+            <>
+              <Card>
+                <CardContent>{range}</CardContent>
+              </Card>
+              {summary}
+              {helper}
+            </>
+          }
+        />
+      </div>
+    </ReconcileProvider>
   );
 }

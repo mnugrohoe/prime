@@ -34,6 +34,9 @@ async function open(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByRole("tab", { name: "Month" }, { timeout: 5000 });
 }
 
+// the first opening loads the selector, and the day test taps many times: more than the default 5 s on a slow machine
+const SLOW = 20_000;
+
 describe("DateRangeField", () => {
   it("names the range in words, and the empty choice when there is none", () => {
     setup({ from: "2026-11-01", to: "2026-11-30" });
@@ -51,7 +54,7 @@ describe("DateRangeField", () => {
     expect(screen.getByText("November 2026", { selector: "[data-range-draft]" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Apply" }));
     expect(onChange).toHaveBeenCalledWith({ from: "2026-11-01", to: "2026-11-30" });
-  });
+  }, SLOW);
 
   it("applies a range of months in order, whichever end is picked first", async () => {
     const { onChange, user } = setup();
@@ -115,5 +118,5 @@ describe("DateRangeField", () => {
     await tap(10);
     await user.click(screen.getByRole("button", { name: "Apply" }));
     expect(onChange).toHaveBeenLastCalledWith({ from: iso(8), to: iso(10) });
-  });
+  }, SLOW);
 });

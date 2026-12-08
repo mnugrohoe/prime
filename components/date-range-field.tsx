@@ -1,21 +1,22 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { CalendarRangeIcon } from "lucide-react";
 import { cn } from "cn";
-import type { DateSelectorI18nConfig, DateSelectorPeriodType, DateSelectorValue } from "@/components/reui/date-selector";
+import type { DateSelectorI18nConfig, DateSelectorPeriodType } from "@/components/reui/date-selector";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { Messages } from "@/lib/i18n/messages";
-import { rangeFromSelector, rangeLabel, sameRange, selectorFromRange, type DayRange } from "./date-range.rules";
+import { draftFromRange, draftFromSelector, rangeLabel, rangeOfDraft, selectorFromDraft, type DayRange, type RangeDraft } from "./date-range.rules";
 
 // Prime's one date range control (DESIGN.md §9, "Date ranges"; owner request 2026-12-06): a field that
 // shows the range in words and opens ReUI's date selector (free registry, `components/reui`) fixed to a
 // range. Picks wait for Apply, so a filter does not reload on every click. Days, months, quarters and
-// years; one pick alone means that one day, month, quarter or year.
+// years; one pick alone means that one day, month, quarter or year. While it is open the field holds
+// one draft, the tab and the two ends (owner, 2026-12-08); the selector is controlled and draws it.
 
 export type DateRangeText = Messages["common"]["dateRange"];
 
@@ -106,9 +107,10 @@ export function DateRangeField({
   const [open, setOpen] = useState(false);
   // focus opens on the hint, never on a button: Enter at once must not clear or apply anything
   const hintRef = useRef<HTMLParagraphElement>(null);
-  // the selector re-reads `value` whenever its identity changes, so it gets one start value per opening
-  const [start, setStart] = useState<DateSelectorValue>(() => selectorFromRange(value, periods));
-  const [draft, setDraft] = useState<DayRange | null>(value);
+  const [draft, setDraft] = useState<RangeDraft>(() => draftFromRange(value, periods));
+  // the grids draw the draft; a pick comes back as the next draft
+  const shownValue = useMemo(() => selectorFromDraft(draft), [draft]);
+  const picked = rangeOfDraft(draft);
   const i18n = useMemo(() => selectorText(locale, text, cancelText), [locale, text, cancelText]);
   const thisYear = new Date().getFullYear();
   const isMobile = useIsMobile();
@@ -117,17 +119,9 @@ export function DateRangeField({
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth() - (isMobile ? 0 : 1), 1);
   }, [isMobile]);
-  // the selector reports from an effect that depends on this callback: keep it stable, and skip equal ranges
-  const pick = useCallback((v: DateSelectorValue) => {
-    const next = rangeFromSelector(v);
-    setDraft((current) => (sameRange(current, next) ? current : next));
-  }, []);
-
   function openChange(next: boolean) {
-    if (next) {
-      setStart(selectorFromRange(value, periods));
-      setDraft(value);
-    }
+    // each opening starts from the applied range
+    if (next) setDraft(draftFromRange(value, periods));
     setOpen(next);
   }
 
@@ -150,8 +144,8 @@ export function DateRangeField({
   );
   const selector = (
     <DateSelector
-      value={start}
-      onChange={pick}
+      value={shownValue}
+      onChange={(next) => setDraft(draftFromSelector(next))}
       presetMode="between"
       showFilterToggle={false}
       showInput={false}
@@ -167,7 +161,7 @@ export function DateRangeField({
   );
   const summary = (
     <p className="min-w-0 text-sm tabular-nums" aria-live="polite" data-range-draft>
-      {draft ? rangeLabel(draft, locale) : <span className="text-muted-foreground">{text.choose}</span>}
+      {picked ? rangeLabel(picked, locale) : <span className="text-muted-foreground">{text.choose}</span>}
     </p>
   );
   // on a phone the buttons share the row and stand 44 px tall (DESIGN.md §9)
@@ -181,7 +175,7 @@ export function DateRangeField({
       <Button type="button" variant="outline" className={tall ? "h-11 flex-1" : undefined} onClick={() => setOpen(false)}>
         {cancelText}
       </Button>
-      <Button type="button" disabled={!draft} className={tall ? "h-11 flex-1" : undefined} onClick={() => choose(draft)}>
+      <Button type="button" disabled={!picked} className={tall ? "h-11 flex-1" : undefined} onClick={() => choose(picked)}>
         {text.apply}
       </Button>
     </>

@@ -1,8 +1,8 @@
 "use client"
 
 // Vendored from ReUI's free registry (@reui/date-selector, MIT). Prime changes are marked "Prime:".
-// Its effects copy a controlled value into state, as ReUI wrote them; Prime's DateRangeField gives it
-// one stable value per opening, so they settle after one pass.
+// Prime: given `value` and `onChange` it is controlled (useDateSelector): the picks are the caller's
+// state, and the grids draw it. ReUI's effects that copied the value in and out are gone.
 /* eslint-disable react-hooks/set-state-in-effect */
 
 import type { ChangeEvent, ComponentProps } from "react"
@@ -298,41 +298,32 @@ export function useDateSelector({
     return periodTypes[0]
   }, [periodTypes, defaultPeriodType])
 
-  // Use presetMode if provided, otherwise use value or default
-  const effectiveFilterType = presetMode ?? value?.operator ?? defaultFilterType
-
-  const [periodType, setPeriodType] = useState<DateSelectorPeriodType>(
-    value?.period || validDefaultPeriodType
+  // Prime: one copy of the picks. With `value` and `onChange` the selector is controlled: every pick
+  // goes to onChange and the grids draw `value`, so the caller's range state is the only one
+  // (DateRangeField). Without them the picks live in `own`. ReUI copied a controlled value into its own
+  // state and reported it back, with effects both ways; a value coming back lost a half-picked range.
+  const controlled = value !== undefined && onChange !== undefined
+  const [own, setOwn] = useState<DateSelectorValue>(
+    () =>
+      value ?? {
+        period: validDefaultPeriodType,
+        operator: presetMode ?? defaultFilterType,
+      }
   )
-  const [filterType, setFilterType] =
-    useState<DateSelectorFilterType>(effectiveFilterType)
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(
-    value?.startDate
-  )
-  const [selectedEndDate, setSelectedEndDate] = useState<Date | undefined>(
-    value?.endDate
-  )
+  const current = controlled ? value : own
+  const periodType = current.period || validDefaultPeriodType
+  const filterType = presetMode ?? current.operator ?? defaultFilterType
+  const selectedDate = current.startDate
+  const selectedEndDate = current.endDate
+  const selectedYear = current.year
+  const selectedMonth = current.month
+  const selectedQuarter = current.quarter
+  const selectedHalfYear = current.halfYear
+  const rangeStart = current.rangeStart
+  const rangeEnd = current.rangeEnd
   const [calendarMonth, setCalendarMonth] = useState(
     () => value?.startDate || defaultMonth || new Date()
   )
-  const [selectedYear, setSelectedYear] = useState<number | undefined>(
-    value?.year
-  )
-  const [selectedMonth, setSelectedMonth] = useState<number | undefined>(
-    value?.month
-  )
-  const [selectedQuarter, setSelectedQuarter] = useState<number | undefined>(
-    value?.quarter
-  )
-  const [selectedHalfYear, setSelectedHalfYear] = useState<number | undefined>(
-    value?.halfYear
-  )
-  const [rangeStart, setRangeStart] = useState<
-    { year: number; value: number } | undefined
-  >(value?.rangeStart)
-  const [rangeEnd, setRangeEnd] = useState<
-    { year: number; value: number } | undefined
-  >(value?.rangeEnd)
   const [hoverDate, setHoverDate] = useState<Date | undefined>()
 
   const years = useMemo(() => {
@@ -350,138 +341,106 @@ export function useDateSelector({
   }, [currentYear, yearRange, minYear, maxYear])
 
   const currentValue = useMemo<DateSelectorValue>(
-    () => ({
-      period: periodType,
-      operator: presetMode ?? filterType,
-      startDate: selectedDate,
-      endDate: selectedEndDate,
-      year: selectedYear,
-      month: selectedMonth,
-      quarter: selectedQuarter,
-      halfYear: selectedHalfYear,
-      rangeStart,
-      rangeEnd,
-    }),
-    [
-      periodType,
-      presetMode,
-      filterType,
-      selectedDate,
-      selectedEndDate,
-      selectedYear,
-      selectedMonth,
-      selectedQuarter,
-      selectedHalfYear,
-      rangeStart,
-      rangeEnd,
-    ]
+    () => ({ ...current, period: periodType, operator: filterType }),
+    [current, periodType, filterType]
   )
 
-  const clearSelection = useCallback(() => {
-    setSelectedDate(undefined)
-    setSelectedEndDate(undefined)
-    setSelectedYear(undefined)
-    setSelectedMonth(undefined)
-    setSelectedQuarter(undefined)
-    setSelectedHalfYear(undefined)
-    setRangeStart(undefined)
-    setRangeEnd(undefined)
-  }, [])
+  /** Prime: the one way a pick changes the value. */
+  const commit = useCallback(
+    (next: DateSelectorValue) => {
+      if (!controlled) setOwn(next)
+      onChange?.(next)
+    },
+    [controlled, onChange]
+  )
+  const empty = useMemo<DateSelectorValue>(
+    () => ({ period: periodType, operator: filterType }),
+    [periodType, filterType]
+  )
+
+  const clearSelection = useCallback(() => commit(empty), [commit, empty])
 
   const handleDayClick = useCallback(
     (day: Date) => {
       if (filterType === "between" && allowRange) {
-        if (!selectedDate || (selectedDate && selectedEndDate)) {
-          setSelectedDate(day)
-          setSelectedEndDate(undefined)
+        if (!selectedDate || selectedEndDate) {
+          commit({ ...currentValue, startDate: day, endDate: undefined })
+        } else if (isBefore(day, selectedDate)) {
+          commit({ ...currentValue, startDate: day, endDate: selectedDate })
         } else {
-          if (isBefore(day, selectedDate)) {
-            setSelectedEndDate(selectedDate)
-            setSelectedDate(day)
-          } else {
-            setSelectedEndDate(day)
-          }
+          commit({ ...currentValue, endDate: day })
         }
       } else {
-        setSelectedDate(day)
-        setSelectedEndDate(undefined)
+        commit({ ...currentValue, startDate: day, endDate: undefined })
       }
     },
-    [filterType, allowRange, selectedDate, selectedEndDate]
+    [filterType, allowRange, selectedDate, selectedEndDate, currentValue, commit]
   )
 
   const handlePeriodSelect = useCallback(
     (year: number, value: number) => {
+      // the first or only pick also names its year and its month, quarter or half-year
+      const one: DateSelectorValue = {
+        ...currentValue,
+        year,
+        ...(periodType === "month" && { month: value }),
+        ...(periodType === "quarter" && { quarter: value }),
+        ...(periodType === "half-year" && { halfYear: value }),
+      }
       if (filterType === "between" && allowRange) {
-        if (!rangeStart || (rangeStart && rangeEnd)) {
-          setRangeStart({ year, value })
-          setRangeEnd(undefined)
-          setSelectedYear(year)
-          if (periodType === "month") setSelectedMonth(value)
-          if (periodType === "quarter") setSelectedQuarter(value)
-          if (periodType === "half-year") setSelectedHalfYear(value)
+        if (!rangeStart || rangeEnd) {
+          commit({ ...one, rangeStart: { year, value }, rangeEnd: undefined })
+        } else if (year * 100 + value < rangeStart.year * 100 + rangeStart.value) {
+          commit({ ...currentValue, rangeStart: { year, value }, rangeEnd: rangeStart })
         } else {
-          const startKey = rangeStart.year * 100 + rangeStart.value
-          const endKey = year * 100 + value
-          if (endKey < startKey) {
-            setRangeEnd(rangeStart)
-            setRangeStart({ year, value })
-          } else {
-            setRangeEnd({ year, value })
-          }
+          commit({ ...currentValue, rangeEnd: { year, value } })
         }
       } else {
-        setSelectedYear(year)
-        if (periodType === "month") setSelectedMonth(value)
-        if (periodType === "quarter") setSelectedQuarter(value)
-        if (periodType === "half-year") setSelectedHalfYear(value)
-        setRangeStart(undefined)
-        setRangeEnd(undefined)
+        commit({ ...one, rangeStart: undefined, rangeEnd: undefined })
       }
     },
-    [filterType, allowRange, rangeStart, rangeEnd, periodType]
+    [filterType, allowRange, rangeStart, rangeEnd, periodType, currentValue, commit]
   )
 
   const handleYearSelect = useCallback(
     (year: number) => {
       if (filterType === "between" && allowRange) {
-        if (!rangeStart || (rangeStart && rangeEnd)) {
-          setRangeStart({ year, value: 0 })
-          setRangeEnd(undefined)
-          setSelectedYear(year)
+        if (!rangeStart || rangeEnd) {
+          commit({ ...currentValue, year, rangeStart: { year, value: 0 }, rangeEnd: undefined })
+        } else if (year < rangeStart.year) {
+          commit({ ...currentValue, rangeStart: { year, value: 0 }, rangeEnd: rangeStart })
         } else {
-          if (year < rangeStart.year) {
-            setRangeEnd(rangeStart)
-            setRangeStart({ year, value: 0 })
-          } else {
-            setRangeEnd({ year, value: 0 })
-          }
+          commit({ ...currentValue, rangeEnd: { year, value: 0 } })
         }
       } else {
-        setSelectedYear(year)
-        setRangeStart(undefined)
-        setRangeEnd(undefined)
+        commit({ ...currentValue, year, rangeStart: undefined, rangeEnd: undefined })
       }
     },
-    [filterType, allowRange, rangeStart, rangeEnd]
+    [filterType, allowRange, rangeStart, rangeEnd, currentValue, commit]
   )
 
+  // a new period type or filter type starts with nothing picked
   const handlePeriodTypeChange = useCallback(
-    (type: DateSelectorPeriodType) => {
-      setPeriodType(type)
-      clearSelection()
-    },
-    [clearSelection]
+    (type: DateSelectorPeriodType) => commit({ period: type, operator: filterType }),
+    [commit, filterType]
   )
 
   const handleFilterTypeChange = useCallback(
     (type: DateSelectorFilterType) => {
       // Don't allow changes if presetMode is set
       if (presetMode !== undefined) return
-      setFilterType(type)
-      clearSelection()
+      commit({ period: periodType, operator: type })
     },
-    [clearSelection, presetMode]
+    [commit, periodType, presetMode]
+  )
+
+  const setSelectedDate = useCallback(
+    (startDate: Date | undefined) => commit({ ...currentValue, startDate }),
+    [commit, currentValue]
+  )
+  const setSelectedEndDate = useCallback(
+    (endDate: Date | undefined) => commit({ ...currentValue, endDate }),
+    [commit, currentValue]
   )
 
   const isInRange = useCallback(
@@ -502,34 +461,6 @@ export function useDateSelector({
     },
     [rangeStart, rangeEnd]
   )
-
-  useEffect(() => {
-    if (value) {
-      setPeriodType(value.period || validDefaultPeriodType)
-      // Use presetMode if provided, otherwise use value's operator or default
-      const newFilterType = presetMode ?? value.operator ?? defaultFilterType
-      setFilterType(newFilterType)
-      setSelectedDate(value.startDate)
-      setSelectedEndDate(value.endDate)
-      setSelectedYear(value.year)
-      setSelectedMonth(value.month)
-      setSelectedQuarter(value.quarter)
-      setSelectedHalfYear(value.halfYear)
-      setRangeStart(value.rangeStart)
-      setRangeEnd(value.rangeEnd)
-    }
-  }, [value, validDefaultPeriodType, defaultFilterType, presetMode])
-
-  // Sync filterType when presetMode changes
-  useEffect(() => {
-    if (presetMode !== undefined) {
-      setFilterType(presetMode)
-    }
-  }, [presetMode])
-
-  useEffect(() => {
-    onChange?.(currentValue)
-  }, [currentValue, onChange])
 
   return {
     // State
@@ -558,6 +489,7 @@ export function useDateSelector({
     setHoverDate,
 
     // Actions
+    commit,
     clearSelection,
     handleDayClick,
     handlePeriodSelect,
@@ -1106,6 +1038,7 @@ export function DateSelector({
     setFilterType,
     setCalendarMonth,
     setHoverDate,
+    commit,
     clearSelection,
     handleDayClick,
     handlePeriodSelect,
@@ -1213,10 +1146,11 @@ export function DateSelector({
       // Try to parse the input
       const parsed = parseInputValue(newValue)
       if (parsed) {
-        onChange?.(parsed)
+        // Prime: through the hook, so an uncontrolled selector keeps it too
+        commit(parsed)
       }
     },
-    [onChange, parseInputValue]
+    [commit, parseInputValue]
   )
 
   const handleInputBlur = useCallback(() => {

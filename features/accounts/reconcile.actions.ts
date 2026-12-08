@@ -7,7 +7,8 @@ import { requireSession } from "@/features/auth";
 import { findCategoryByName, listCategories } from "@/features/categories";
 import { allTransactionRows, createTransaction } from "@/features/transactions";
 import { listAccounts } from "./account.queries";
-import { adjustmentFor, rangeSums } from "./reconcile.rules";
+import { getRangeSums } from "./reconcile.queries";
+import { adjustmentFor, rangeSums, type RangeSums } from "./reconcile.rules";
 
 // Reconcile's write (R1.8): one Adjustment In or Adjustment Out row on the range's last day, for the
 // difference between the real balance and Prime's. The balance is summed again here from fresh rows,
@@ -20,6 +21,29 @@ const inputSchema = z.object({
   /** Negative for a card that is owed. */
   realBalance: z.number().finite(),
 });
+
+const rangeSchema = z
+  .object({
+    accountAppId: z.string().min(1).max(100),
+    from: z.string().refine((v) => parseDay(v) !== null, "day"),
+    to: z.string().refine((v) => parseDay(v) !== null, "day"),
+  })
+  .refine((v) => v.from <= v.to, { path: ["to"], message: "order" });
+
+/** Prime's sums for a range the page picked, read without loading the page again. */
+export async function fetchRangeSums(input: z.infer<typeof rangeSchema>): Promise<ActionResult<RangeSums>> {
+  await requireSession();
+  const parsed = rangeSchema.safeParse(input);
+  if (!parsed.success) return validationFailed(parsed.error);
+  const { accountAppId, from, to } = parsed.data;
+  try {
+    const account = (await listAccounts()).find((a) => a.appId === accountAppId);
+    if (!account) return fail("NOT_FOUND", "Account gone");
+    return { ok: true, data: await getRangeSums(accountAppId, parseDay(from)!, parseDay(to)!, account.currency) };
+  } catch (error) {
+    return storageFailed("accounts.reconcile", error);
+  }
+}
 
 export async function addAdjustment(input: z.infer<typeof inputSchema>): Promise<ActionResult<{ appIds: string[]; difference: number }>> {
   const user = await requireSession();

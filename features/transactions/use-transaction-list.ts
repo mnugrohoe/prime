@@ -25,6 +25,7 @@ import { sameRange } from "@/components/date-range.rules";
 import type { FormTarget } from "./transaction-form";
 import type { TransactionPage } from "./transaction.queries";
 import type { TransactionsText } from "./transaction-list-parts";
+import { useListRange } from "./list-range";
 
 // What the transactions list does, whatever it looks like (DESIGN.md §5): the filter, the pages from
 // TanStack Query (prefetched by the screen), grouping, the form target, deleting and the highlight
@@ -55,7 +56,14 @@ export function useTransactionList({
   const { t, people } = text;
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [filter, setFilter] = useState(initialFilter);
+  const [ownFilter, setFilter] = useState(initialFilter);
+  // a page that holds the range in its own state (Reconcile) sets from and to on every render: the
+  // state taken from initialFilter is kept once, so a new range from the server alone never reached it
+  const pageRange = useListRange();
+  const filter = useMemo(
+    () => (pageRange && (pageRange.from !== ownFilter.from || pageRange.to !== ownFilter.to) ? { ...ownFilter, from: pageRange.from, to: pageRange.to } : ownFilter),
+    [ownFilter, pageRange],
+  );
   const [search, setSearch] = useState(initialFilter.text);
   const [groupBy, setGroupByState] = useState<GroupBy>("date");
   const [target, setTarget] = useState<FormTarget | null>(null);
