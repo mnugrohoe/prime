@@ -117,6 +117,7 @@ Every text pair meets WCAG AA (4.5:1) and the ring and chart colors meet 3:1 aga
 - Expense: `-Rp 120.000` in `text-expense`.
 - Transfers: no color, `text-muted-foreground`, with the sign of the side shown.
 - The sign is always there, so the meaning never depends on color alone.
+- **Sen and cents** (owner, 2026-12-08, after Livin): amounts keep two decimals, as bank statements do. `components/money.tsx` draws them small and raised (`Rp 117.276²⁴`, `<sup>` at 0.65em, the decimal sign kept for screen readers). IDR with no sen shows none (`Rp 26.000`, not `Rp 26.000,00`); USD always shows its cents. Amounts written inside text use `formatMoney` and read `Rp 117.276,24`.
 
 **Status.** Only overdue is colored: `destructive` text or badge. Due soon, paid and done use neutral badges (`secondary` or `outline`). (DS13)
 

@@ -34,7 +34,7 @@ export function cashFlow(months: Ledger["months"], toIdr: ToIdr, today: Date, co
       income += toIdr(accountAppId, sums.income) ?? 0;
       expense += toIdr(accountAppId, sums.expense) ?? 0;
     }
-    return { month, in: roundMoney(income, "IDR"), out: roundMoney(expense, "IDR") };
+    return { month, in: roundMoney(income), out: roundMoney(expense) };
   });
 }
 
@@ -67,7 +67,7 @@ export function runningNet(days: Ledger["days"], toIdr: ToIdr, today: Date): { d
   return Array.from({ length: last }, (_, i) => {
     const day = toIsoDay(calendarDate(y, m, i + 1));
     for (const [accountAppId, amount] of Object.entries(days[day] ?? {})) sum += toIdr(accountAppId, amount) ?? 0;
-    return { day, value: roundMoney(sum, "IDR") };
+    return { day, value: roundMoney(sum) };
   });
 }
 
@@ -104,7 +104,7 @@ export function spendingThisMonth(spending: Ledger["spending"], budgets: Map<str
   for (const [categoryAppId, byAccount] of Object.entries(spending[monthKey(today)] ?? {})) {
     let sum = 0;
     for (const [accountAppId, amount] of Object.entries(byAccount)) sum += toIdr(accountAppId, amount) ?? 0;
-    spent.set(categoryAppId, roundMoney(sum, "IDR"));
+    spent.set(categoryAppId, roundMoney(sum));
   }
   for (const categoryAppId of budgets.keys()) if (!spent.has(categoryAppId)) spent.set(categoryAppId, 0);
   return [...spent]
@@ -127,7 +127,7 @@ export function groupSpending(rows: CategorySpend[], parentOf: (categoryAppId: s
   for (const row of rows) {
     const top = parentOf(row.categoryAppId) ?? row.categoryAppId;
     const group = groups.get(top) ?? { categoryAppId: top, spent: 0, budget: null, parts: [] };
-    group.spent = roundMoney(group.spent + row.spent, "IDR");
+    group.spent = roundMoney(group.spent + row.spent);
     if (row.budget !== null) group.budget = (group.budget ?? 0) + row.budget;
     group.parts.push(row);
     groups.set(top, group);

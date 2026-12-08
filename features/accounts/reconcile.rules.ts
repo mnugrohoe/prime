@@ -1,4 +1,4 @@
-import { signOf, type Currency, type TransactionType } from "@/lib/domain";
+import { signOf, type TransactionType } from "@/lib/domain";
 import { roundMoney } from "@/lib/money";
 
 // Reconcile (R1.8, 10: 3.2 #10, docs/02-DESIGN.md §3.8). Pure. For one account and a date range: the
@@ -32,7 +32,6 @@ export function rangeSums(
   accountAppId: string,
   from: Date,
   to: Date,
-  currency: Currency,
 ): RangeSums {
   let before = 0;
   let moneyIn = 0;
@@ -50,7 +49,7 @@ export function rangeSums(
     if (signed >= 0) moneyIn += signed;
     else moneyOut -= signed;
   }
-  const r = (n: number) => roundMoney(n, currency);
+  const r = roundMoney;
   return { before: r(before), moneyIn: r(moneyIn), moneyOut: r(moneyOut), after: r(before + moneyIn - moneyOut), count };
 }
 
@@ -58,9 +57,8 @@ export function rangeSums(
 export function adjustmentFor(
   after: number,
   real: number,
-  currency: Currency,
 ): { category: "Adjustment In" | "Adjustment Out"; amount: number; difference: number } | null {
-  const difference = roundMoney(real - after, currency);
+  const difference = roundMoney(real - after);
   if (difference === 0) return null;
   return { category: difference > 0 ? "Adjustment In" : "Adjustment Out", amount: Math.abs(difference), difference };
 }

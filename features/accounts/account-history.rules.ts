@@ -91,11 +91,11 @@ export function dailyHistory(
       accountDays.push({
         account_app_id: appId,
         day,
-        balance: roundMoney(running.balance, curr),
-        wealth: roundMoney(running.wealth, curr),
+        balance: roundMoney(running.balance),
+        wealth: roundMoney(running.wealth),
       });
     }
-    wealthDays.push({ day, value_idr: roundMoney(wealthIdr, "IDR") });
+    wealthDays.push({ day, value_idr: roundMoney(wealthIdr) });
   }
   return { accountDays, wealthDays };
 }
@@ -156,7 +156,7 @@ export function liveWealth(
       if (rate !== undefined) total += toIdr(flow.wealth, curr, rate);
     }
   }
-  return roundMoney(total, "IDR");
+  return roundMoney(total);
 }
 
 export const ranges = ["1m", "3m", "6m", "1y", "all"] as const;

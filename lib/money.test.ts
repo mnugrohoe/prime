@@ -20,12 +20,16 @@ describe("toIdr", () => {
 });
 
 describe("roundMoney", () => {
-  it("rounds IDR to whole rupiah", () => expect(roundMoney(1250.6, "IDR")).toBe(1251));
-  it("rounds USD to cents", () => expect(roundMoney(10.005 + 0.0001, "USD")).toBe(10.01));
+  it("rounds IDR to sen", () => expect(roundMoney(117276.244)).toBe(117276.24));
+  it("rounds USD to cents", () => expect(roundMoney(10.005 + 0.0001)).toBe(10.01));
 });
 
 describe("formatMoney", () => {
-  it("writes IDR with dots and no decimals", () => expect(formatMoney(1250000, "IDR")).toBe("Rp 1.250.000"));
+  it("writes IDR with dots and no decimals when there are no sen", () => expect(formatMoney(1250000, "IDR")).toBe("Rp 1.250.000"));
+  it("writes the sen of IDR after a comma", () => expect(formatMoney(117276.24, "IDR")).toBe("Rp 117.276,24"));
+  it("drops float noise below a sen", () => expect(formatMoney(0.1 + 0.2 + 999999.7, "IDR")).toBe("Rp 1.000.000"));
+  it("writes no minus for an amount that rounds to zero", () => expect(formatMoney(-0.001, "IDR")).toBe("Rp 0"));
+  it("writes IDR sen with the en format", () => expect(formatMoney(-4305253.76, "IDR", "en")).toBe("-Rp 4,305,253.76"));
   it("writes USD with two decimals in the English format", () =>
     expect(formatMoney(1200.5, "USD", "en")).toBe("$1,200.50"));
   it("puts the minus sign before the currency", () => expect(formatMoney(-5000, "IDR")).toBe("-Rp 5.000"));

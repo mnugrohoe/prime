@@ -122,7 +122,7 @@ export function ReconcilePanel({
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
   // no button while the sums belong to another range: the difference would be against the wrong day
-  const adjustment = real === null || loadingSums ? null : adjustmentFor(sums.after, real, currency);
+  const adjustment = real === null || loadingSums ? null : adjustmentFor(sums.after, real);
   const money = (amount: number) => formatMoney(amount, currency, format);
   const toLabel = formatDate(parseDay(range.to)!);
 

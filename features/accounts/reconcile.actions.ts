@@ -39,7 +39,7 @@ export async function fetchRangeSums(input: z.infer<typeof rangeSchema>): Promis
   try {
     const account = (await listAccounts()).find((a) => a.appId === accountAppId);
     if (!account) return fail("NOT_FOUND", "Account gone");
-    return { ok: true, data: await getRangeSums(accountAppId, parseDay(from)!, parseDay(to)!, account.currency) };
+    return { ok: true, data: await getRangeSums(accountAppId, parseDay(from)!, parseDay(to)!) };
   } catch (error) {
     return storageFailed("accounts.reconcile", error);
   }
@@ -56,8 +56,8 @@ export async function addAdjustment(input: z.infer<typeof inputSchema>): Promise
     if (!account) return fail("NOT_FOUND", "Account gone");
     const [rows, categories] = await Promise.all([allTransactionRows(), listCategories()]);
     const types = new Map(categories.map((c) => [c.appId, c.type]));
-    const { after } = rangeSums(rows, (id) => types.get(id), accountAppId, to, to, account.currency);
-    const adjustment = adjustmentFor(after, realBalance, account.currency);
+    const { after } = rangeSums(rows, (id) => types.get(id), accountAppId, to, to);
+    const adjustment = adjustmentFor(after, realBalance);
     if (!adjustment) return fail("VALIDATION", "Already equal", { fields: { realBalance: ["equal"] } });
     const category = await findCategoryByName(adjustment.category);
     if (!category) return fail("NOT_FOUND", "Adjustment category missing", { fields: { realBalance: ["category"] }, category: adjustment.category });

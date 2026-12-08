@@ -24,7 +24,7 @@ describe("rangeSums", () => {
     row(d(2026, 11, 10), "salary", 777, "cash"),
   ];
   it("splits before, in, out and after for the account; both ends included", () =>
-    expect(rangeSums(rows, typeOf, "bca", d(2026, 11, 1), d(2026, 11, 30), "IDR")).toEqual({
+    expect(rangeSums(rows, typeOf, "bca", d(2026, 11, 1), d(2026, 11, 30))).toEqual({
       before: 900_000,
       moneyIn: 525_000,
       moneyOut: 250_000,
@@ -32,15 +32,15 @@ describe("rangeSums", () => {
       count: 4,
     }));
   it("counts an unknown category as money out, like the sheet", () =>
-    expect(rangeSums([row(d(2026, 11, 2), "gone", 10)], typeOf, "bca", d(2026, 11, 1), d(2026, 11, 30), "IDR").moneyOut).toBe(10));
+    expect(rangeSums([row(d(2026, 11, 2), "gone", 10)], typeOf, "bca", d(2026, 11, 1), d(2026, 11, 30)).moneyOut).toBe(10));
   it("rounds USD to cents", () =>
-    expect(rangeSums([row(d(2026, 11, 2), "salary", 0.1), row(d(2026, 11, 3), "salary", 0.2)], typeOf, "bca", d(2026, 11, 1), d(2026, 11, 30), "USD").after).toBe(0.3));
+    expect(rangeSums([row(d(2026, 11, 2), "salary", 0.1), row(d(2026, 11, 3), "salary", 0.2)], typeOf, "bca", d(2026, 11, 1), d(2026, 11, 30)).after).toBe(0.3));
 });
 
 describe("adjustmentFor", () => {
   it("more money than Prime knows: Adjustment In for the difference", () =>
-    expect(adjustmentFor(4_500_000, 4_520_000, "IDR")).toEqual({ category: "Adjustment In", amount: 20_000, difference: 20_000 }));
+    expect(adjustmentFor(4_500_000, 4_520_000)).toEqual({ category: "Adjustment In", amount: 20_000, difference: 20_000 }));
   it("less money: Adjustment Out, the amount positive", () =>
-    expect(adjustmentFor(4_500_000, 4_480_000, "IDR")).toEqual({ category: "Adjustment Out", amount: 20_000, difference: -20_000 }));
-  it("nothing when they match after rounding", () => expect(adjustmentFor(10.004, 10, "USD")).toBeNull());
+    expect(adjustmentFor(4_500_000, 4_480_000)).toEqual({ category: "Adjustment Out", amount: 20_000, difference: -20_000 }));
+  it("nothing when they match after rounding", () => expect(adjustmentFor(10.004, 10)).toBeNull());
 });

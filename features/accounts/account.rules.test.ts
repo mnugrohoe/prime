@@ -47,8 +47,8 @@ describe("withBalance", () => {
     expect(withBalance(account({ currency: "USD" }), 5, 1, { IDR: 1 }).balanceIdr).toBeNull();
   });
 
-  it("rounds IDR to whole rupiah", () => {
-    expect(withBalance(account(), 65_252.789, 1, { IDR: 1 }).balance).toBe(65_253);
+  it("rounds IDR to sen", () => {
+    expect(withBalance(account(), 65_252.789, 1, { IDR: 1 }).balance).toBe(65_252.79);
   });
 });
 

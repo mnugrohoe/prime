@@ -16,22 +16,42 @@ export function toIdr(amount: number, currency: Currency, rate: number): number 
   return currency === BASE_CURRENCY ? amount : amount * rate;
 }
 
-/** Rounds to the smallest unit of the currency: whole rupiah, cents for USD. */
-export function roundMoney(amount: number, currency: Currency): number {
-  const factor = currency === "IDR" ? 1 : 100;
-  return Math.round(amount * factor) / factor;
+/**
+ * Rounds to the smallest unit banks use: sen for IDR, cents for USD (owner, 2026-12-08: statements
+ * such as Mandiri's show sen, so a balance and a reconcile keep them).
+ */
+export function roundMoney(amount: number): number {
+  return Math.round(amount * 100) / 100;
 }
 
-/** `Rp 1.250.000` or `$1,200.50`, grouped by the user's number format. */
+/** An amount in pieces, so a screen can draw the sen small and raised (components/money.tsx). */
+export type MoneyParts = {
+  sign: "" | "-";
+  symbol: "Rp " | "$";
+  whole: string;
+  /** The decimal sign of the number format: `,` for id, `.` for en. */
+  mark: string;
+  /** Two digits, or null for IDR with no sen (`Rp 26.000`, not `Rp 26.000,00`). USD always has them. */
+  fraction: string | null;
+};
+
+export function moneyParts(amount: number, currency: Currency, format: NumberFormat = "id"): MoneyParts {
+  const cents = Math.round(Math.abs(amount) * 100);
+  const whole = new Intl.NumberFormat(format === "id" ? "id-ID" : "en-US", { maximumFractionDigits: 0 }).format(Math.floor(cents / 100));
+  const rest = cents % 100;
+  return {
+    sign: amount < 0 && cents > 0 ? "-" : "",
+    symbol: currency === "IDR" ? "Rp " : "$",
+    whole,
+    mark: format === "id" ? "," : ".",
+    fraction: currency === "IDR" && rest === 0 ? null : String(rest).padStart(2, "0"),
+  };
+}
+
+/** `Rp 1.250.000`, `Rp 117.276,24` or `$1,200.50`, grouped by the user's number format. */
 export function formatMoney(amount: number, currency: Currency, format: NumberFormat = "id"): string {
-  const locale = format === "id" ? "id-ID" : "en-US";
-  const digits = currency === "IDR" ? 0 : 2;
-  const text = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(Math.abs(amount));
-  const sign = amount < 0 ? "-" : "";
-  return currency === "IDR" ? `${sign}Rp ${text}` : `${sign}$${text}`;
+  const p = moneyParts(amount, currency, format);
+  return `${p.sign}${p.symbol}${p.whole}${p.fraction === null ? "" : p.mark + p.fraction}`;
 }
 
 /** Turns typed digits into a plain number string: drops grouping, makes the decimal mark a dot. */

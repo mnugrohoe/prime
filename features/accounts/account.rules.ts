@@ -48,12 +48,12 @@ export function withBalance(
   rowCount: number,
   rates: Record<string, number>,
 ): AccountWithBalance {
-  const rounded = roundMoney(balance, account.currency);
+  const rounded = roundMoney(balance);
   const rate = rates[account.currency];
   return {
     ...account,
     balance: rounded,
-    balanceIdr: rate === undefined ? null : roundMoney(toIdr(rounded, account.currency, rate), "IDR"),
+    balanceIdr: rate === undefined ? null : roundMoney(toIdr(rounded, account.currency, rate)),
     remaining: remainingOf(account, rounded),
     rowCount,
   };

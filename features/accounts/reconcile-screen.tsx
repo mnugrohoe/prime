@@ -44,7 +44,7 @@ export async function ReconcileScreen({ params, searchParams }: { params: Params
   const { messages, locale, format, today, account } = data;
   const t = messages.accounts.reconcile;
   const { from, to } = rangeFrom(query, today);
-  const sums = await getRangeSums(account.appId, parseDay(from)!, parseDay(to)!, account.currency);
+  const sums = await getRangeSums(account.appId, parseDay(from)!, parseDay(to)!);
   const accountPath = localizePath(locale, `/accounts/${account.appId}`);
   const phone = device === "phone";
   const text = { t, common: messages.common, errors: messages.errors };

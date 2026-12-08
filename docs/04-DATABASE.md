@@ -319,6 +319,7 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 ### Money rules
 - `amount` is always above 0. The sign comes from the type: `INCOME`, `TRANSFER_IN` and `OFFICE_INCOME` add, `EXPENSE`, `TRANSFER_OUT` and `OFFICE_EXPENSE` subtract.
 - IDR value of any row = signed amount times the current rate of its currency (Q30). IDR has rate 1.
+- Sums, balances and a reconcile difference round to two decimals in every currency (`roundMoney`), so sen on a bank statement match (owner, 2026-12-08).
 - Account balance = sum of its signed rows, in the account's own currency.
 - Wealth = IDR value of all rows whose category has `in_wealth` TRUE, minus the open remaining of `BORROWED` debts, plus the open remaining of `LENT` debts (Q60, Q65). Example: borrowing Rp 10.000.000 adds 10.000.000 cash and 10.000.000 open debt, so wealth does not change.
 
