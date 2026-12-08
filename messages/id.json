@@ -644,7 +644,8 @@
     "view": {
       "label": "Tampilkan rekening sebagai",
       "cards": "Kartu",
-      "list": "Daftar"
+      "list": "Daftar",
+      "table": "Tabel"
     },
     "brand": "Bank atau dompet",
     "brandHint": "Logo dan warnanya tampil di kartu. Ikuti nama memilihnya dari kata seperti BCA atau Mandiri.",
@@ -743,6 +744,10 @@
       "orange": "Oranye",
       "yellow": "Kuning",
       "slate": "Abu-abu kebiruan"
+    },
+    "table": {
+      "left": "Limit atau target",
+      "entries": "Transaksi"
     }
   },
   "transactions": {

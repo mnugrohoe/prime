@@ -13,7 +13,7 @@ import { BalancePanel, FlowPanel, MonthPanel, SharesPanel, WealthPanel } from ".
 import type { AccountData, AccountsData } from "./accounts.data";
 
 // Accounts on a computer (DESIGN.md §5): the title with Add beside it, wealth over time beside the
-// total and where the money is, then the cards in a grid or the list. An account's page has its
+// total and where the money is, then the accounts in a table (or as cards). An account's page has its
 // balance in the header, then its balance over time, this month and money in and out by month.
 
 export function AccountsDesktop({ data }: { data: AccountsData }) {
@@ -37,7 +37,7 @@ export function AccountsDesktop({ data }: { data: AccountsData }) {
             <WealthPanel data={data} className="col-span-12 lg:col-span-8" />
             <SharesPanel data={data} className="col-span-12 lg:col-span-4" />
           </div>
-          <AccountsBody data={data} />
+          <AccountsBody data={data} table />
         </>
       )}
     </div>

@@ -636,7 +636,8 @@
     "view": {
       "label": "口座の表示方法",
       "cards": "カード",
-      "list": "リスト"
+      "list": "リスト",
+      "table": "表"
     },
     "brand": "銀行・ウォレット",
     "brandHint": "ロゴと色がカードに表示されます。「名前に合わせる」は BCA や Mandiri などの語から選びます。",
@@ -735,6 +736,10 @@
       "orange": "オレンジ",
       "yellow": "黄",
       "slate": "スレート"
+    },
+    "table": {
+      "left": "限度額または目標",
+      "entries": "取引"
     }
   },
   "transactions": {

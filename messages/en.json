@@ -649,7 +649,8 @@
     "view": {
       "label": "Show accounts as",
       "cards": "Cards",
-      "list": "List"
+      "list": "List",
+      "table": "Table"
     },
     "brand": "Bank or wallet",
     "brandHint": "Its logo and color go on the card. Match the name picks it from words like BCA or Mandiri.",
@@ -748,6 +749,10 @@
       "orange": "Orange",
       "yellow": "Yellow",
       "slate": "Slate"
+    },
+    "table": {
+      "left": "Limit or target",
+      "entries": "Entries"
     }
   },
   "transactions": {

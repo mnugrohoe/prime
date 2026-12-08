@@ -636,7 +636,8 @@
     "view": {
       "label": "账户显示方式",
       "cards": "卡片",
-      "list": "列表"
+      "list": "列表",
+      "table": "表格"
     },
     "brand": "银行或钱包",
     "brandHint": "卡片上显示它的标志和颜色。“按名称匹配”会根据 BCA、Mandiri 等字样选择。",
@@ -735,6 +736,10 @@
       "orange": "橙色",
       "yellow": "黄色",
       "slate": "石板灰"
+    },
+    "table": {
+      "left": "额度或目标",
+      "entries": "交易"
     }
   },
   "transactions": {

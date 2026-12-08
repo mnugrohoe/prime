@@ -1,7 +1,9 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
 import { Money } from "@/components/money";
 import { AccountCard } from "@/components/account-card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toIsoDay, todayIn } from "@/lib/dates";
 import { localizePath } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
@@ -14,7 +16,8 @@ import { accountTypes, type AccountWithBalance } from "./account.rules";
 import { cardLines } from "./account-card-lines";
 
 // What the accounts pages share between the phone and the desktop layout (DESIGN.md §5): the request
-// context, the card and list views and the lines under a balance. Server components only.
+// context, the card, table (computer) and list (phone) views and the lines under a balance. Server
+// components only.
 
 export function accountsText(messages: Messages): AccountsText {
   return {
@@ -115,6 +118,90 @@ export function AccountCards({
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * The table view on a computer (owner, 2026-12-08: the list was hard to read): one row per account under
+ * its type's header row with the type's total, columns lined up so balances compare at a glance. The
+ * whole row opens the account (the name's link covers it).
+ */
+export function AccountTable({
+  accounts,
+  locale,
+  format,
+  messages,
+  byType = true,
+}: {
+  accounts: AccountWithBalance[];
+  locale: Parameters<typeof localizePath>[0];
+  format: NumberFormat;
+  messages: Messages;
+  /** Header rows per type; off for a short list such as the inactive accounts. */
+  byType?: boolean;
+}) {
+  const t = messages.accounts;
+  const groups = byType
+    ? accountTypes.map((type) => ({ type, rows: accounts.filter((a) => a.type === type) })).filter((g) => g.rows.length > 0)
+    : [{ type: null, rows: accounts }];
+  return (
+    <div className="overflow-hidden rounded-xl border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t.name}</TableHead>
+            <TableHead>{t.person}</TableHead>
+            <TableHead className="text-right">{t.balance}</TableHead>
+            <TableHead>{t.table.left}</TableHead>
+            <TableHead className="text-right">{t.table.entries}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {groups.map(({ type, rows }) => (
+            <Fragment key={type ?? "all"}>
+              {type && (
+                <TableRow className="bg-muted/50 hover:bg-muted/50">
+                  <TableHead colSpan={2} scope="colgroup" className="h-8 text-xs font-medium text-muted-foreground">
+                    {messages.accountTypes[type]}
+                  </TableHead>
+                  <TableHead className="h-8 text-right text-xs font-medium text-muted-foreground tabular-nums">
+                    <span className="sr-only">{t.typeTotal.replace("{type}", messages.accountTypes[type])} </span>
+                    {formatMoney(rows.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0), "IDR", format)}
+                  </TableHead>
+                  <TableHead colSpan={2} className="h-8" />
+                </TableRow>
+              )}
+              {rows.map((account) => (
+                <TableRow key={account.appId} className="relative cursor-pointer has-[a:focus-visible]:bg-accent">
+                  <TableCell className="font-medium">
+                    <Link
+                      href={localizePath(locale, `/accounts/${account.appId}`)}
+                      className={`outline-none after:absolute after:inset-0 ${account.active ? "" : "text-muted-foreground"}`}
+                    >
+                      {account.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{account.person ? messages.people[account.person] : "—"}</TableCell>
+                  <TableCell className="text-right">
+                    <Money amount={account.balance} currency={account.currency} format={format} />
+                    {/* another currency shows its IDR value under it, as the type total counts it */}
+                    {account.currency !== "IDR" && (
+                      <span className="block text-xs text-muted-foreground tabular-nums">
+                        {account.balanceIdr === null
+                          ? t.noRate.replace("{currency}", account.currency)
+                          : formatMoney(account.balanceIdr, "IDR", format)}
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground tabular-nums">{remainingLine(account, t, format) ?? "—"}</TableCell>
+                  <TableCell className="text-right text-muted-foreground tabular-nums">{account.rowCount}</TableCell>
+                </TableRow>
+              ))}
+            </Fragment>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
 
