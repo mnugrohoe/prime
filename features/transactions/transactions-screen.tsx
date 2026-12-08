@@ -29,6 +29,8 @@ export function transactionsText(messages: Messages): TransactionsText {
     people: messages.people,
     types: messages.transactionTypes,
     errors: messages.errors,
+    views: messages.common.views,
+    charts: messages.accounts.charts,
   };
 }
 

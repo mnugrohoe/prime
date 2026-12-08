@@ -2,7 +2,9 @@ import "server-only";
 import { cache } from "react";
 import { listCategories, withChildren } from "@/features/categories";
 import { transactionModel } from "./transaction.model";
-import { filterParts, fromRead, summarize, type Ledger, type Transaction, type TransactionRead } from "./transaction.rules";
+import { listAccounts } from "@/features/accounts";
+import { getRates } from "@/features/exchange-rates";
+import { filterParts, flowSummary, fromRead, summarize, type FlowSummary, type Ledger, type Transaction, type TransactionRead } from "./transaction.rules";
 import type { TransactionFilter } from "./transaction.schema";
 import { loggedRead, sheetsCacheEntry } from "@/lib/sheets-cache";
 
@@ -75,6 +77,33 @@ async function readPage(asked: TransactionFilter, cursor: string | null, pageSiz
   const slice = rows.slice(offset, offset + pageSize);
   const next = offset + pageSize;
   return { rows: slice.map(fromRead), cursor: next < rows.length ? String(next) : null };
+}
+
+/** Money in and out of every row the filter matches, by month and by day, in IDR (the Graph and Calendar modes). */
+export async function summarizeTransactions(filter: TransactionFilter): Promise<FlowSummary> {
+  "use cache: remote";
+  sheetsCacheEntry();
+  return loggedRead("transactions.summary", async () => {
+    const model = await transactionModel();
+    const expanded = await expandGroups(filter);
+    const { dateWhere, matches } = filterParts(expanded);
+    const [rows, categories, accounts, rates] = await Promise.all([
+      model.findMany({ where: dateWhere ? { date: dateWhere } : {} }) as Promise<TransactionRead[]>,
+      listCategories(),
+      listAccounts(),
+      getRates(),
+    ]);
+    const typeOf = new Map(categories.map((c) => [c.appId, c.type]));
+    const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
+    return flowSummary(
+      rows.filter(matches),
+      (id) => typeOf.get(id),
+      (accountAppId, amount) => {
+        const currency = currencyOf.get(accountAppId) ?? "IDR";
+        return currency === "IDR" ? amount : amount * (rates[currency] ?? 0);
+      },
+    );
+  });
 }
 
 /** One transaction by its app_id. `dateHint` reads only the year spreadsheet that holds that date. */

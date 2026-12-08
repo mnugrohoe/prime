@@ -1,5 +1,7 @@
 "use client";
 
+import { useViewMode, ViewSwitch } from "@/components/view-switch";
+import { TransactionInsight } from "./transaction-insight";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import {
@@ -38,6 +40,7 @@ import { groupByValues, useTransactionList, type GroupBy } from "./use-transacti
 
 // the form loads when the list is on screen, not with the first page (docs/17-PERFORMANCE.md #4)
 const TransactionSheet = dynamic(() => import("./transaction-form").then((m) => m.TransactionSheet), { ssr: false });
+const viewModes = ["list", "graph", "calendar"] as const;
 
 // The transactions list on a phone or tablet (R1.5, DESIGN.md §5): search, Filters and Add in one row
 // within thumb reach; the filters open in a bottom sheet, so the list starts at the top of the screen.
@@ -59,6 +62,7 @@ export function TransactionListPhone({
   const { t } = text;
   const list = useTransactionList({ lookups, initialFilter, lockedAccountAppId, text });
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [view, setView] = useViewMode(lockedAccountAppId ? "account-transactions" : "transactions", viewModes, "list");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   function toggle(id: string) {
@@ -126,8 +130,20 @@ export function TransactionListPhone({
           <PlusIcon />
         </Button>
       </div>
+      <ViewSwitch modes={viewModes} value={view} onChange={setView} text={text.views} className="self-end" />
 
-      {listBlocked(list) ? (
+      {view !== "list" ? (
+        <TransactionInsight
+          view={view}
+          filter={list.filter}
+          lookups={lookups}
+          text={text}
+          onPickDay={(day) => {
+            list.setFilter({ ...list.filter, period: { from: day, to: day } });
+            setView("list");
+          }}
+        />
+      ) : listBlocked(list) ? (
         <ListStatus list={list} text={text} />
       ) : list.rows.length === 0 ? (
         <ListEmpty list={list} text={text} />
@@ -190,7 +206,7 @@ export function TransactionListPhone({
         </ul>
       )}
 
-      <LoadMore list={list} text={text} />
+      {view === "list" && <LoadMore list={list} text={text} />}
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
         <FormSheetContent>

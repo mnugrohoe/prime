@@ -34,6 +34,8 @@ export interface TransactionsText {
   people: Messages["people"];
   types: Messages["transactionTypes"];
   errors: Messages["errors"];
+  views: Messages["common"]["views"];
+  charts: Messages["accounts"]["charts"];
 }
 
 /** ReUI's filter labels from the messages (components/reui/filters/filters-i18n.tsx keeps English for the rest). */

@@ -1049,6 +1049,12 @@
         "g9": "Di Prime, buka Transaksi → Impor lalu taruh file ini. Semua baris, masalahnya dan yang mungkin dobel ditampilkan dulu sebelum disimpan.",
         "g10": "File yang sama hanya bisa diimpor sekali. Untuk transaksi berikutnya, mulai dari salinan template yang baru."
       }
+    },
+    "insight": {
+      "income": "Pemasukan",
+      "expense": "Pengeluaran",
+      "title": "Uang masuk dan keluar per bulan",
+      "hint": "Dalam IDR dengan kurs hari ini; transfer tidak dihitung. Filter di atas berlaku."
     }
   },
   "members": {

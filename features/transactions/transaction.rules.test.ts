@@ -3,6 +3,7 @@ import { calendarDate } from "@/lib/dates";
 import type { TransactionType } from "@/lib/domain";
 import {
   filterParts,
+  flowSummary,
   groupShape,
   splitLines,
   summarize,
@@ -213,5 +214,27 @@ describe("summarize", () => {
   it("leaves the rows of a category outside wealth out of the wealth sum only", () => {
     const office = summarize(rows, (id) => types[id], (id) => (id === "salary" ? false : undefined));
     expect(office.flows["2026-12"]!.bca).toEqual({ in: 1000, out: 300, wealth: -300 });
+  });
+});
+
+describe("flowSummary", () => {
+  it("sums income and expense by month and day in IDR, and leaves transfers out", () => {
+    const types: Record<string, TransactionType> = { salary: "INCOME", food: "EXPENSE", out: "TRANSFER_OUT", in: "TRANSFER_IN" };
+    const row = (date: string, category: string, amount: number, account = "idr") => ({
+      date: new Date(`${date}T00:00:00Z`),
+      account_app_id: account,
+      category_app_id: category,
+      amount,
+    });
+    const summary = flowSummary(
+      [row("2026-11-30", "salary", 1000), row("2026-12-01", "food", 200), row("2026-12-01", "food", 10, "usd"), row("2026-12-01", "out", 500), row("2026-12-01", "in", 500)],
+      (id) => types[id],
+      (account, amount) => (account === "usd" ? amount * 16000 : amount),
+    );
+    expect(summary.months).toEqual([
+      { month: "2026-11", in: 1000, out: 0 },
+      { month: "2026-12", in: 0, out: 160200 },
+    ]);
+    expect(summary.days["2026-12-01"]).toEqual({ in: 0, out: 160200, count: 2 });
   });
 });

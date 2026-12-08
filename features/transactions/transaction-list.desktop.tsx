@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useViewMode, ViewSwitch } from "@/components/view-switch";
+import { TransactionInsight } from "./transaction-insight";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "cn";
 import {
@@ -66,6 +68,7 @@ export type { TransactionsText };
 
 type Density = "comfortable" | "compact";
 const DENSITY_KEY = "prime.transactions.density";
+const viewModes = ["list", "graph", "calendar"] as const;
 
 const features = tableFeatures({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() });
 const column = createColumnHelper<typeof features, ListRow>();
@@ -100,6 +103,8 @@ export function TransactionListDesktop({
   const { selected, selectedRows, allSelected, groupBy } = list;
   const someSelected = selectedRows.length > 0;
   const [density, setDensity] = useState<Density>("comfortable");
+  // an account's list keeps its own choice, apart from the Transactions page
+  const [view, setView] = useViewMode(lockedAccountAppId ? "account-transactions" : "transactions", viewModes, "list");
   const [importing, setImporting] = useState(false);
 
   useEffect(() => {
@@ -401,6 +406,7 @@ export function TransactionListDesktop({
               ))}
             </ToggleGroup>
           </div>
+          <ViewSwitch modes={viewModes} value={view} onChange={setView} text={text.views} />
           <Button variant="outline" onClick={() => setImporting(true)}>
             <FileUpIcon /> {t.import.open}
           </Button>
@@ -412,7 +418,7 @@ export function TransactionListDesktop({
 
       {!aside && filters}
 
-      {someSelected && (
+      {view === "list" && someSelected && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted/50 px-3 py-2 text-sm">
           <span role="status" className="font-medium">
             {t.selected.replace("{count}", String(selectedRows.length))}
@@ -437,7 +443,18 @@ export function TransactionListDesktop({
         </div>
       )}
 
-      {listBlocked(list) ? (
+      {view !== "list" ? (
+        <TransactionInsight
+          view={view}
+          filter={list.filter}
+          lookups={lookups}
+          text={text}
+          onPickDay={(day) => {
+            list.setFilter({ ...list.filter, period: { from: day, to: day } });
+            setView("list");
+          }}
+        />
+      ) : listBlocked(list) ? (
         <ListStatus list={list} text={text} table />
       ) : tableRows.length === 0 ? (
         <ListEmpty list={list} text={text} />
@@ -508,7 +525,7 @@ export function TransactionListDesktop({
         </div>
       )}
 
-      {!(fill && tableRows.length > 0 && !listBlocked(list)) && <LoadMore list={list} text={text} />}
+      {view === "list" && !(fill && tableRows.length > 0 && !listBlocked(list)) && <LoadMore list={list} text={text} />}
       <DeleteConfirm list={list} text={text} />
       <TransactionSheet
         target={list.target}

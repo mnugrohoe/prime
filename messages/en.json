@@ -1054,6 +1054,12 @@
         "g9": "In Prime, open Transactions → Import and drop this file. You see every row, its problems and possible duplicates before anything is saved.",
         "g10": "The same file can be imported only once. For more entries later, start from a new copy of the template."
       }
+    },
+    "insight": {
+      "income": "Income",
+      "expense": "Expenses",
+      "title": "Money in and out by month",
+      "hint": "In IDR at today's rates; transfers left out. The filters above apply."
     }
   },
   "members": {

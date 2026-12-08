@@ -336,3 +336,46 @@ export function summarize(
   }
   return ledger;
 }
+
+/** Money in and out of a set of rows, by month and by day, for the list's Graph and Calendar modes. */
+export interface FlowSummary {
+  /** Oldest first: `yyyy-MM`, in IDR. */
+  months: { month: string; in: number; out: number }[];
+  /** `yyyy-MM-dd`, in IDR, with the number of rows. */
+  days: Record<string, { in: number; out: number; count: number }>;
+}
+
+/**
+ * Sums the rows in IDR by the sign of their category's type. Transfers are left out: they only move money
+ * between accounts, and counting both legs would show money that never came in or went out.
+ */
+export function flowSummary(
+  rows: Pick<TransactionRead, "date" | "account_app_id" | "category_app_id" | "amount">[],
+  typeOf: (categoryAppId: string) => TransactionType | undefined,
+  toIdr: (accountAppId: string, amount: number) => number,
+): FlowSummary {
+  const months = new Map<string, { in: number; out: number }>();
+  const days: FlowSummary["days"] = {};
+  for (const row of rows) {
+    const type = typeOf(row.category_app_id);
+    if (type && isTransfer(type)) continue;
+    const value = toIdr(row.account_app_id, row.amount);
+    const adds = type ? signOf(type) > 0 : false;
+    const day = row.date.toISOString().slice(0, 10);
+    const month = months.get(day.slice(0, 7)) ?? { in: 0, out: 0 };
+    const ofDay = (days[day] ??= { in: 0, out: 0, count: 0 });
+    if (adds) {
+      month.in += value;
+      ofDay.in += value;
+    } else {
+      month.out += value;
+      ofDay.out += value;
+    }
+    ofDay.count += 1;
+    months.set(day.slice(0, 7), month);
+  }
+  return {
+    months: [...months].sort(([a], [b]) => a.localeCompare(b)).map(([month, sums]) => ({ month, in: Math.round(sums.in), out: Math.round(sums.out) })),
+    days,
+  };
+}

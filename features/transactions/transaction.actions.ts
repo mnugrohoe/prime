@@ -10,7 +10,7 @@ import { requireSession } from "@/features/auth";
 import { listCategories } from "@/features/categories";
 import { transactionModel } from "./transaction.model";
 import { toSheetWrites } from "./transaction.sheet";
-import { findGroupRows, findTransactionRow, listTransactions, type TransactionPage } from "./transaction.queries";
+import { findGroupRows, findTransactionRow, listTransactions, summarizeTransactions, type TransactionPage } from "./transaction.queries";
 import {
   groupShape,
   isLinkedToLog,
@@ -19,6 +19,7 @@ import {
   transferBalance,
   transferLegs,
   transferRoleOf,
+  type FlowSummary,
   type TransactionRead,
   type TransferRole,
   type TransactionWrite,
@@ -482,6 +483,17 @@ export async function deleteTransactions(items: { appId: string; date: Date }[])
 }
 
 /** The next page of the list, for the client's "Load more" and filter changes (R1.5). */
+export async function fetchTransactionSummary(filter: TransactionFilter): Promise<ActionResult<FlowSummary>> {
+  await requireSession();
+  const parsed = transactionFilterSchema.safeParse(filter);
+  if (!parsed.success) return validationFailed(parsed.error);
+  try {
+    return ok(await summarizeTransactions(parsed.data));
+  } catch (error) {
+    return storageFailed("transactions.summary", error);
+  }
+}
+
 export async function fetchTransactions(
   filter: TransactionFilter,
   cursor: string | null,
