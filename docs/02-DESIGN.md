@@ -18,6 +18,17 @@ Moved to the root [`DESIGN.md`](../DESIGN.md) on 2026-12-04 (DS1): identity, dia
 - **Formats.** Money is shown as `Rp 1.250.000`. Foreign accounts show their own currency and the IDR value. Dates are `dd/MM/yyyy`. English is the default language; Indonesian, Korean, Japanese, Simplified and Traditional Chinese live under `/id`, `/ko`, `/ja`, `/zh-Hans` and `/zh-Hant` (owner, 2026-12-05). Each user picks one in Settings → Profile.
 - **No global quick-add button.** Adding happens inside the related screen (Transactions, Accounts, and so on).
 - **Tables.** TanStack Table with a density toggle (compact or comfortable).
+- **View modes** (owner, 2026-12-08). Every page that lists records offers the same switch: List, Cards, Graph and Calendar where they fit, and a record opens in its form sheet ([DESIGN](../DESIGN.md) §9 "View modes"). Per page:
+
+  | Page | Modes (first is the default on a computer) |
+  |---|---|
+  | Transactions | List, Graph (money in and out by month), Calendar (entries by day) |
+  | Accounts | List, Cards (cards first on a phone) |
+  | Budget | List, Cards, Graph (budgeted spending against the budgets, last 6 months) |
+  | Recurring | List, Cards (a column per section), Calendar (due dates and payments) |
+  | Debts | List, Cards (Borrowed, Lent, Settled columns), Graph (repaid and open per debt) |
+  | Categories | List, Cards (a column per type) |
+  | Analytics accounts | List, Cards |
 - **Theme.** Keep the current teal "mist" theme with dark mode.
 - **One toast system.** The layout mounts the base-ui toast. The leftover `sonner` toasts in template files are removed or replaced, because `sonner` is never mounted today.
 - **Touch and contrast basics.** Touch targets of at least 44 px and readable contrast in both themes.
