@@ -1,5 +1,6 @@
 "use client";
 
+import { TitleWithTip } from "@/components/info-tip";
 import { useState, useTransition } from "react";
 import { PlusIcon, RefreshCwIcon } from "lucide-react";
 import { cn } from "cn";
@@ -174,10 +175,7 @@ export function RecurringBoard({
     <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
       {/* one header: title, then Add and the view switch in one row (audit 009 #5) */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
-          <p className="max-w-prose text-sm text-muted-foreground">{t.description}</p>
-        </div>
+        <TitleWithTip title={t.title} tip={t.description} aboutLabel={text.common.aboutTip.replace("{title}", t.title)} className="font-heading text-xl font-semibold" />
         <div className="flex items-center justify-between gap-2 sm:justify-end">
           <Button onClick={() => setEditing("new")}>
             <PlusIcon /> {t.add}

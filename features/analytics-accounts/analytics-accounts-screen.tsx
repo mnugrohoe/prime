@@ -1,3 +1,4 @@
+import { TitleWithTip } from "@/components/info-tip";
 import type { Metadata } from "next";
 import { requireSession } from "@/features/auth";
 import { listAccounts } from "@/features/accounts";
@@ -43,9 +44,8 @@ export async function AnalyticsAccountsScreen() {
   const { title, description } = messages.settings.analyticsAccounts;
   return (
     <div className="flex max-w-2xl flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-xl font-semibold">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
+      <header>
+        <TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />
       </header>
       <AnalyticsAccountsPanel
         accounts={analytics}

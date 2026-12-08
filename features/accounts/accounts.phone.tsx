@@ -1,8 +1,8 @@
+import { TitleWithTip } from "@/components/info-tip";
 import Link from "next/link";
 import { ArrowLeftIcon, WalletIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AccountCard } from "@/components/account-card";
-import { Money } from "@/components/money";
 import { EmptyState } from "@/components/states";
 import { localizePath } from "@/lib/i18n/config";
 import { TransactionsBoard } from "@/features/transactions";
@@ -22,25 +22,15 @@ export function AccountsPhone({ data }: { data: AccountsData }) {
   return (
     <div data-ux="phone" className="flex flex-col gap-6 p-4">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
+        <TitleWithTip title={t.title} tip={t.description} aboutLabel={messages.common.aboutTip.replace("{title}", t.title)} className="font-heading text-xl font-semibold" />
         <AddAccountButton today={today} format={format} text={accountsText(messages)} />
       </header>
       {data.accounts.length === 0 ? (
         <EmptyState icon={<WalletIcon />} caption={t.empty} />
       ) : (
         <>
-          <section
-            aria-labelledby="accounts-total"
-            className="flex flex-col gap-1 rounded-2xl bg-secondary p-5 text-secondary-foreground"
-          >
-            <h2 id="accounts-total" className="text-sm">
-              {t.total}
-            </h2>
-            <Money amount={data.total} currency="IDR" format={format} className="font-heading text-[28px] leading-tight font-semibold" />
-            <p className="text-xs text-muted-foreground">{t.totalHint}</p>
-          </section>
           <WealthPanel data={data} />
-          <SharesPanel data={data} showTotal={false} />
+          <SharesPanel data={data} />
           <AccountsBody data={data} />
         </>
       )}

@@ -1,3 +1,4 @@
+import { TitleWithTip } from "@/components/info-tip";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeftIcon } from "lucide-react";
@@ -59,8 +60,12 @@ export async function ReconcileScreen({ params, searchParams }: { params: Params
   );
   const header = (
     <header className="flex max-w-2xl flex-col gap-2">
-      <h1 className="font-heading text-xl font-semibold">{t.title.replace("{name}", account.name)}</h1>
-      <p className="text-sm text-muted-foreground">{t.description}</p>
+      <TitleWithTip
+        title={t.title.replace("{name}", account.name)}
+        tip={t.description}
+        aboutLabel={messages.common.aboutTip.replace("{title}", t.title.replace("{name}", account.name))}
+        className="font-heading text-xl font-semibold"
+      />
     </header>
   );
   const range = <ReconcileRange locale={intlLocales[locale]} maxYear={Number(today.slice(0, 4))} t={t} common={messages.common} />;

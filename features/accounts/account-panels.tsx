@@ -1,3 +1,4 @@
+import { TitleWithTip } from "@/components/info-tip";
 import Link from "next/link";
 import { Money } from "@/components/money";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
@@ -13,23 +14,23 @@ export function Panel({
   id,
   title,
   hint,
+  aboutTip,
   className,
   children,
 }: {
   id: string;
   title: string;
   hint?: string;
+  /** "About {title}", from the common messages. */
+  aboutTip: string;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <section aria-labelledby={id} className={`flex min-w-0 flex-col rounded-xl border bg-card ${className ?? ""}`}>
-      <div className="flex flex-col gap-0.5 border-b px-4 py-3">
-        {/* a tile title, as on Home (DESIGN.md §4) */}
-        <h2 id={id} className="font-heading text-base font-semibold">
-          {title}
-        </h2>
-        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      <div className="border-b px-4 py-2">
+        {/* a tile title, as on Home (DESIGN.md §4); its explanation in a tip (Clean screens, §5) */}
+        <TitleWithTip as="h2" id={id} title={title} tip={hint} aboutLabel={aboutTip.replace("{title}", title)} className="font-heading text-base font-semibold" />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">{children}</div>
     </section>
@@ -49,12 +50,10 @@ export function WealthPanel({ data, className }: { data: AccountsData; className
   const { messages, format, locale } = data;
   const t = messages.accounts.charts;
   return (
-    <Panel id="accounts-wealth" title={t.wealth} hint={t.wealthHint} className={className}>
+    <Panel id="accounts-wealth" title={t.wealth} hint={t.wealthHint} aboutTip={messages.common.aboutTip} className={className}>
       <div className="flex flex-col gap-1">
         {/* a big number: 28 px, 32 px on a wide screen, as Home's net (DESIGN.md §4) */}
         <Money amount={data.wealth.now} currency="IDR" format={format} className="font-heading text-[28px] leading-tight font-semibold lg:text-[32px]" />
-        {/* the page's other large number counts differently: say how, once (audit 007 #3) */}
-        <p className="text-xs text-muted-foreground tabular-nums">{t.wealthVsTotal.replace("{total}", formatMoney(data.total, "IDR", format))}</p>
       </div>
       {data.wealth.series ? (
         <HistoryChart series={data.wealth.series} currency="IDR" format={format} locale={intlLocales[locale]} label={t.wealth} text={t} dateText={messages.common.dateRange} cancelText={messages.common.cancel} />
@@ -66,7 +65,7 @@ export function WealthPanel({ data, className }: { data: AccountsData; className
 }
 
 /** The accounts with money in them, largest first, as a sorted bar list (R4.5: a donut breaks the two-series rule). */
-export function SharesPanel({ data, className, showTotal = true }: { data: AccountsData; className?: string; showTotal?: boolean }) {
+export function SharesPanel({ data, className }: { data: AccountsData; className?: string }) {
   const { messages, format, locale } = data;
   const t = messages.accounts;
   const { top, other, belowZero } = data.shares;
@@ -76,14 +75,7 @@ export function SharesPanel({ data, className, showTotal = true }: { data: Accou
     ...(other ? [{ key: "other", href: null, name: t.charts.other.replace("{count}", String(other.count)), value: other.value, share: other.share }] : []),
   ];
   return (
-    <Panel id="accounts-shares" title={t.charts.shares} hint={t.charts.sharesHint} className={className}>
-      {showTotal && (
-        <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-muted-foreground">{t.total}</span>
-          <Money amount={data.total} currency="IDR" format={format} className="font-heading text-xl font-semibold" />
-          <span className="text-xs text-muted-foreground">{t.totalHint}</span>
-        </div>
-      )}
+    <Panel id="accounts-shares" title={t.charts.shares} hint={t.charts.sharesHint} aboutTip={messages.common.aboutTip} className={className}>
       {rows.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{t.charts.sharesEmpty}</p>
       ) : (
@@ -133,7 +125,7 @@ export function BalancePanel({ data, className }: { data: AccountData; className
   const { messages, format, locale, account } = data;
   const t = messages.accounts.charts;
   return (
-    <Panel id="account-balance-history" title={t.balance} hint={t.balanceHint} className={className}>
+    <Panel id="account-balance-history" title={t.balance} hint={t.balanceHint} aboutTip={messages.common.aboutTip} className={className}>
       {data.history ? (
         <HistoryChart series={data.history} currency={account.currency} format={format} locale={intlLocales[locale]} label={messages.accounts.balance} text={t} dateText={messages.common.dateRange} cancelText={messages.common.cancel} />
       ) : (
@@ -152,7 +144,7 @@ export function MonthPanel({ data, className }: { data: AccountData; className?:
     { key: "last", title: t.lastMonth, flow: data.flows.at(-2)! },
   ];
   return (
-    <Panel id="account-months" title={t.months} className={className}>
+    <Panel id="account-months" title={t.months} aboutTip={messages.common.aboutTip} className={className}>
       {months.map(({ key, title, flow }) => (
         <div key={key} className="flex flex-col gap-1">
           <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
@@ -182,7 +174,7 @@ export function FlowPanel({ data, className }: { data: AccountData; className?: 
   const { messages, format, locale, account } = data;
   const t = messages.accounts.charts;
   return (
-    <Panel id="account-flows" title={t.flows} hint={t.flowsHint} className={className}>
+    <Panel id="account-flows" title={t.flows} hint={t.flowsHint} aboutTip={messages.common.aboutTip} className={className}>
       <FlowChart points={data.flows} currency={account.currency} format={format} locale={intlLocales[locale]} text={t} />
     </Panel>
   );

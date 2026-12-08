@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip, TitleWithTip } from "@/components/info-tip";
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { MonthCalendar, type CalendarEvent } from "@/components/month-calendar";
@@ -47,12 +48,7 @@ export function TransactionInsight({
   if (view === "graph") {
     return (
       <section aria-labelledby="tx-graph" className="flex flex-col gap-3 rounded-xl border p-4">
-        <div className="flex flex-col gap-0.5">
-          <h2 id="tx-graph" className="font-heading text-base font-semibold">
-            {t.insight.title}
-          </h2>
-          <p className="text-sm text-muted-foreground">{t.insight.hint}</p>
-        </div>
+        <TitleWithTip as="h2" id="tx-graph" title={t.insight.title} tip={t.insight.hint} aboutLabel={text.common.aboutTip.replace("{title}", t.insight.title)} className="font-heading text-base font-semibold" />
         <FlowChart
           points={summary.data.months}
           currency="IDR"
@@ -78,8 +74,11 @@ export function TransactionInsight({
     });
   return (
     <div className="flex flex-col gap-2">
+      {/* how the sums are made, on request (Clean screens): above the grid, beside nothing else */}
+      <div className="flex justify-end">
+        <InfoTip label={text.common.aboutTip.replace("{title}", t.insight.title)}>{t.insight.hint}</InfoTip>
+      </div>
       <MonthCalendar month={month} onMonth={setMonth} today={lookups.today} events={events} locale={lookups.locale} text={text.views} />
-      <p className="text-xs text-muted-foreground">{t.insight.hint}</p>
     </div>
   );
 }

@@ -522,7 +522,8 @@
       "nextMonth": "下个月",
       "thisMonth": "本月",
       "emptyDay": "这一天没有记录。"
-    }
+    },
+    "aboutTip": "关于{title}"
   },
   "transactionTypes": {
     "EXPENSE": "支出",

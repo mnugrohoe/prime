@@ -1,5 +1,6 @@
 "use client";
 
+import { TitleWithTip } from "@/components/info-tip";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -65,12 +66,7 @@ export function DeveloperPanel({
 
       <section aria-labelledby="server-logs" className="flex flex-col gap-2">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <div className="flex flex-col gap-0.5">
-            <h2 id="server-logs" className="text-sm font-medium">
-              {t.logs}
-            </h2>
-            <p className="text-xs text-muted-foreground">{t.logsHint}</p>
-          </div>
+          <TitleWithTip as="h2" id="server-logs" title={t.logs} tip={t.logsHint} aboutLabel={common.aboutTip.replace("{title}", t.logs)} className="text-sm font-medium" />
           {logs.length > 0 && (
             <Button variant="outline" size="sm" disabled={pending} onClick={() => run(clearServerLogs, common.deleted)}>
               {t.clearLogs}

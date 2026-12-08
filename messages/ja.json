@@ -522,7 +522,8 @@
       "nextMonth": "次の月",
       "thisMonth": "今月",
       "emptyDay": "この日は何もありません。"
-    }
+    },
+    "aboutTip": "{title} について"
   },
   "transactionTypes": {
     "EXPENSE": "支出",

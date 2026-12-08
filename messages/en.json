@@ -535,7 +535,8 @@
       "nextMonth": "Next month",
       "thisMonth": "This month",
       "emptyDay": "Nothing on this day."
-    }
+    },
+    "aboutTip": "About {title}"
   },
   "transactionTypes": {
     "EXPENSE": "Expense",

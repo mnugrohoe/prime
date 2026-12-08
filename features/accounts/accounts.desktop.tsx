@@ -1,3 +1,4 @@
+import { TitleWithTip } from "@/components/info-tip";
 import { WalletIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { TopBarTitle } from "@/components/top-bar";
@@ -22,10 +23,7 @@ export function AccountsDesktop({ data }: { data: AccountsData }) {
   return (
     <div data-ux="desktop" className="flex flex-col gap-6 px-6 pt-4 pb-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.description}</p>
-        </div>
+        <TitleWithTip title={t.title} tip={t.description} aboutLabel={messages.common.aboutTip.replace("{title}", t.title)} className="font-heading text-xl font-semibold" />
         <AddAccountButton today={today} format={format} text={accountsText(messages)} />
       </header>
       {data.accounts.length === 0 ? (

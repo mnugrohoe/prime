@@ -530,7 +530,8 @@
       "nextMonth": "Bulan berikutnya",
       "thisMonth": "Bulan ini",
       "emptyDay": "Tidak ada apa-apa di hari ini."
-    }
+    },
+    "aboutTip": "Tentang {title}"
   },
   "transactionTypes": {
     "EXPENSE": "Pengeluaran",

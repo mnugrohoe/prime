@@ -522,7 +522,8 @@
       "nextMonth": "다음 달",
       "thisMonth": "이번 달",
       "emptyDay": "이날은 없습니다."
-    }
+    },
+    "aboutTip": "{title} 안내"
   },
   "transactionTypes": {
     "EXPENSE": "지출",

@@ -1,5 +1,6 @@
 "use client";
 
+import { TitleWithTip } from "@/components/info-tip";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TargetIcon } from "lucide-react";
@@ -109,10 +110,17 @@ export function BudgetBoard({
   return (
     <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
-          <p className="max-w-prose text-sm text-muted-foreground">{t.description}</p>
-        </div>
+        <TitleWithTip
+          title={t.title}
+          tip={
+            <>
+              <p>{t.description}</p>
+              <p>{t.groupHint}</p>
+            </>
+          }
+          aboutLabel={text.common.aboutTip.replace("{title}", t.title)}
+          className="font-heading text-xl font-semibold"
+        />
         <Button onClick={() => setEditing("new")}>
           <PlusIcon /> {t.add}
         </Button>
@@ -140,12 +148,7 @@ export function BudgetBoard({
 
       {view === "graph" ? (
         <section aria-labelledby="budget-graph" className="flex flex-col gap-3 rounded-xl border p-4">
-          <div className="flex flex-col gap-0.5">
-            <h2 id="budget-graph" className="font-heading text-base font-semibold">
-              {t.graph.title}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t.graph.hint}</p>
-          </div>
+          <TitleWithTip as="h2" id="budget-graph" title={t.graph.title} tip={t.graph.hint} aboutLabel={text.common.aboutTip.replace("{title}", t.graph.title)} className="font-heading text-base font-semibold" />
           <FlowChart points={history} currency="IDR" format={format} locale={locale} text={text.charts} labels={{ in: t.graph.budget, out: t.graph.spent }} />
         </section>
       ) : rows.length === 0 ? (
@@ -227,15 +230,11 @@ export function BudgetBoard({
               })}
             </ul>
           )}
-          {rows.some((r) => r.isGroup) && <p className="text-xs text-muted-foreground">{t.groupHint}</p>}
         </section>
       )}
 
       <section aria-labelledby="budget-lines" className="flex flex-col gap-2">
-        <h2 id="budget-lines" className="font-heading text-base font-semibold">
-          {t.lines}
-        </h2>
-        <p className="max-w-prose text-sm text-muted-foreground">{t.linesHint}</p>
+        <TitleWithTip as="h2" id="budget-lines" title={t.lines} tip={t.linesHint} aboutLabel={text.common.aboutTip.replace("{title}", t.lines)} className="font-heading text-base font-semibold" />
         {lines.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t.noLines}</p>
         ) : (

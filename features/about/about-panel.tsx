@@ -1,3 +1,4 @@
+import { TitleWithTip } from "@/components/info-tip";
 import { Fragment } from "react";
 import { ChevronRightIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +22,7 @@ function day(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 }
 
-export async function AboutPanel({ t, appName, locale }: { t: AboutText; appName: string; locale: string }) {
+export async function AboutPanel({ t, appName, locale, aboutTip }: { t: AboutText; appName: string; locale: string; aboutTip: string }) {
   const releases = await loadChangelog();
   const [latest, ...earlier] = releases ?? [];
   const commit = buildCommit();
@@ -74,12 +75,7 @@ export async function AboutPanel({ t, appName, locale }: { t: AboutText; appName
       </section>
 
       <section aria-labelledby="about-features" className="flex flex-col gap-3 border-t pt-6">
-        <div className="flex flex-col gap-1">
-          <h2 id="about-features" className="font-heading text-base font-semibold">
-            {t.features}
-          </h2>
-          <p className="max-w-prose text-sm text-muted-foreground">{t.featuresHint}</p>
-        </div>
+        <TitleWithTip as="h2" id="about-features" title={t.features} tip={t.featuresHint} aboutLabel={aboutTip.replace("{title}", t.features)} className="font-heading text-base font-semibold" />
         {categories.map((category) => {
           const items = featureManifests.filter((m) => m.category === category);
           if (items.length === 0) return null;

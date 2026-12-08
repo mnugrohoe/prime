@@ -1,5 +1,6 @@
 "use client";
 
+import { TitleWithTip } from "@/components/info-tip";
 import { useMemo, useState, useTransition } from "react";
 import {
   ArrowDownIcon,
@@ -92,10 +93,7 @@ export function CategoriesPanel({
     <div className="flex flex-col gap-6">
       {/* one header: title, then Add and the view switch in one row (audit 009 #5) */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="font-heading text-xl font-semibold">{heading.title}</h1>
-          <p className="max-w-prose text-sm text-muted-foreground">{heading.description}</p>
-        </div>
+        <TitleWithTip title={heading.title} tip={heading.description} aboutLabel={text.common.aboutTip.replace("{title}", heading.title)} className="font-heading text-xl font-semibold" />
         <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
           <Button onClick={() => setEditing("new")}>
             <PlusIcon /> {t.add}

@@ -1,3 +1,4 @@
+import { TitleWithTip } from "@/components/info-tip";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -109,9 +110,8 @@ export async function SettingsScreen({ params }: { params: SectionParams }) {
           <ArrowLeftIcon className="size-4" /> {messages.nav.tabs.more}
         </Link>
       )}
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-xl font-semibold">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
+      <header>
+        <TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />
       </header>
       <SectionBody section={section} user={user} messages={messages} />
     </div>
@@ -139,17 +139,11 @@ async function SectionBody({
         <>
           <ProfileForm values={own} timeZones={Intl.supportedValuesOf("timeZone")} t={t} errors={errors} />
           <section aria-labelledby="install-app" className="flex flex-col gap-2 border-t pt-6">
-            <h2 id="install-app" className="text-sm font-medium">
-              {t.install.title}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t.install.description}</p>
+            <TitleWithTip as="h2" id="install-app" title={t.install.title} tip={t.install.description} aboutLabel={messages.common.aboutTip.replace("{title}", t.install.title)} className="text-sm font-medium" />
             <InstallGuideButton t={t.install} />
           </section>
           <section aria-labelledby="device-layout" className="flex flex-col gap-2 border-t pt-6">
-            <h2 id="device-layout" className="text-sm font-medium">
-              {t.device.title}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t.device.description}</p>
+            <TitleWithTip as="h2" id="device-layout" title={t.device.title} tip={t.device.description} aboutLabel={messages.common.aboutTip.replace("{title}", t.device.title)} className="text-sm font-medium" />
             <DeviceChoice value={await getDevicePreference()} t={t.device} />
           </section>
         </>
@@ -246,7 +240,7 @@ async function SectionBody({
       );
     }
     case "about":
-      return <AboutPanel t={messages.about} appName={messages.app.name} locale={intlLocales[await getLocale()]} />;
+      return <AboutPanel t={messages.about} appName={messages.app.name} locale={intlLocales[await getLocale()]} aboutTip={messages.common.aboutTip} />;
     case "developer": {
       const [runs, logs, own] = await Promise.all([latestJobRuns(), latestLogs(), findUserById(user.id)]);
       return (
@@ -263,7 +257,7 @@ async function SectionBody({
             common={messages.common}
             errors={errors}
           />
-          <TestEmailForm defaultTo={own?.email ?? ""} t={t.developer.testMail} />
+          <TestEmailForm defaultTo={own?.email ?? ""} t={t.developer.testMail} aboutTip={messages.common.aboutTip} />
           <section aria-labelledby="job-runs" className="flex flex-col gap-2">
             <h2 id="job-runs" className="text-sm font-medium">
               {t.data.jobs}
