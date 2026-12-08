@@ -4,6 +4,11 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.9 · 2026-12-09
+
+### Added
+- A project guide to thirteen small animations, for reference. The app itself is unchanged.
+
 ## 0.1.8 · 2026-12-08
 
 ### Added

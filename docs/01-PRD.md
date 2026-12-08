@@ -205,6 +205,7 @@ Last answers merged (Q72 to Q76):
 | 17 | [PERFORMANCE](17-PERFORMANCE.md) | Speed targets, how to measure, the 35-point checklist with its status |
 | 18 | [REST API](18-REST-API.md) | API keys, the `/api/v1` endpoints, security, how it is built |
 | 19 | [CATEGORIES](19-CATEGORIES.md) | Category groups, the target set, what each is for, the keywords, and `pnpm categories:restructure` |
+| 20 | [ANIMATED GUIDE](20-ANIMATED-GUIDE.md) | Thirteen small UI animations and a checklist (reference) |
 
 ---
 
@@ -301,3 +302,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-07: Categories (owner): a category is never deleted, only archived (made inactive); Delete is gone from Settings → Categories and the API. The target category set is written down in [19 CATEGORIES](19-CATEGORIES.md). It has 32 expense and 8 income categories, ready for a child (Baby & Kids, Education, Household Staff for a maid or nanny) and for the R3 fuel and maintenance logs. Each category gets a note saying what it is for, and a keyword dictionary for the entry form and the future chatbot. It also has the rules to move every existing row, measured on production (read only). The move itself runs later, on the owner's go.
 - 2026-12-07: Category groups (owner: "in my report I can see a big parent category spending and its detail child"). Categories may sit under a parent of their type, one level deep (replaces Q C11 "flat"), and each has a note (`remarks`), in migration 0017. Home's spending card shows each group with its categories. The target set and its keywords live in `features/categories/category.plan.ts`. `pnpm categories:restructure` brings a database to it and moves rows by their description: a dry run first, safe to run again, and every type's rows and totals checked. It was applied on development; production follows the next `master` push. Fuel replaces Transportation/Travel as the fixed category. [19 CATEGORIES](19-CATEGORIES.md).
 - 2026-12-08: v0.1.6 on `master`. The category restructure ran on production: 640 rows moved, totals unchanged. The owner answered the unclear rows. A pull during the midnight job had reverted 437 renamed rows; they were repaired the same night. The sync now holds a tab's pull while a rename that touches it is queued ([19 CATEGORIES](19-CATEGORIES.md) §6).
+- 2026-12-09: Added [20 ANIMATED GUIDE](20-ANIMATED-GUIDE.md) (owner request): thirteen small animations, kept as a reference. Nothing decided or built. Version 0.1.9.
