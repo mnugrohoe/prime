@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calendarDate } from "@/lib/dates";
-import { billBoard } from "./recurring.board";
+import { billBoard, dueDaysIn } from "./recurring.board";
 import type { Recurring } from "./recurring.queries";
 
 const bill = (over: Partial<Recurring>): Recurring => ({
@@ -48,5 +48,19 @@ describe("billBoard", () => {
     expect(variable!.amount).toBe(830_000);
     const [ended] = billBoard([bill({ endDate: calendarDate(2026, 6, 30) })], {}, today);
     expect(ended!.section).toBe("ended");
+  });
+});
+
+describe("dueDaysIn", () => {
+  const base = { interval: 1, schedule: null, startDate: "2026-01-05", endDate: null };
+  it("finds a monthly bill's day, and nothing before it starts or after it ends", () => {
+    expect(dueDaysIn({ ...base, type: "MONTHLY" }, "2026-12")).toEqual(["2026-12-05"]);
+    expect(dueDaysIn({ ...base, type: "MONTHLY" }, "2025-12")).toEqual([]);
+    expect(dueDaysIn({ ...base, type: "MONTHLY", endDate: "2026-06-30" }, "2026-07")).toEqual([]);
+  });
+  it("finds every week of a weekly bill and skips the off months of a two-monthly one", () => {
+    expect(dueDaysIn({ ...base, type: "WEEKLY", schedule: "1" }, "2026-12")).toEqual(["2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28"]);
+    expect(dueDaysIn({ ...base, type: "MONTHLY", interval: 2 }, "2026-02")).toEqual([]);
+    expect(dueDaysIn({ ...base, type: "MONTHLY", interval: 2 }, "2026-03")).toEqual(["2026-03-05"]);
   });
 });

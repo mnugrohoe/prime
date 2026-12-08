@@ -14,6 +14,7 @@ import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { EmptyState } from "@/components/states";
+import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
 import type { ActionResult } from "@/lib/action-result";
 import { formatDate } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
@@ -22,6 +23,7 @@ import { isGroup, treeOrder } from "@/features/categories/client";
 import { EntrySheet, prefilledEntry, type FormTarget, type Lookups, type TransactionsText } from "@/features/transactions/client";
 import { deleteRecurring, saveRecurring } from "./recurring.actions";
 import { billSections, type BillRow } from "./recurring.board";
+import { BillCalendar, BillCards } from "./recurring-views";
 import { recurringTypes, type RecurringType } from "./recurring.rules";
 
 // Recurring bills (docs/02-DESIGN.md §3.10): Overdue, This week, Later this month, Later, Paid this
@@ -29,7 +31,10 @@ import { recurringTypes, type RecurringType } from "./recurring.rules";
 // latest paid one, Q54) and Edit. Pay opens the transaction form with the bill's category, account,
 // amount and link, dated inside the period it pays. One layout for both devices.
 
+const modes = ["list", "cards", "calendar"] as const;
+
 export interface RecurringText {
+  views: ViewText;
   t: Messages["recurring"];
   common: Messages["common"];
   errors: Messages["errors"];
@@ -113,6 +118,56 @@ export function RecurringBoard({
   }
 
   const payable = (bill: BillItem) => bill.payDay !== null && bill.section !== "paid" && bill.section !== "ended";
+  const [view, setView] = useViewMode("recurring", modes, "list");
+  const groups = billSections
+    .map((section) => ({
+      section,
+      rows: bills
+        .filter((b) => b.section === section)
+        .sort((a, b) => (a.day ?? "9999").localeCompare(b.day ?? "9999") || a.name.localeCompare(b.name)),
+    }))
+    .filter((g) => g.rows.length > 0);
+
+  const listSection = (section: BillItem["section"], rows: BillItem[]) => {
+    return (
+      <section key={section} aria-labelledby={`bills-${section}`} className="flex flex-col gap-2">
+        <h2 id={`bills-${section}`} className={cn("text-sm font-medium", section === "overdue" && "text-destructive")}>
+          {t.sections[section]}
+        </h2>
+        <ul className="flex flex-col divide-y rounded-xl border">
+          {rows.map((bill) => (
+            <li key={bill.appId} className="flex items-center gap-2 pr-3">
+              <button
+                type="button"
+                onClick={() => setOpen(bill)}
+                className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 pl-4 text-left outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring rounded-l-xl"
+              >
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className={cn("truncate text-sm font-medium", section === "ended" && "text-muted-foreground")}>{bill.name}</span>
+                  <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground tabular-nums">
+                    {bill.day &&
+                      (section === "paid" ? t.paidOn : t.due).replace("{date}", day(bill.day))}
+                    {section === "paid" && bill.nextDue && <span>· {t.next.replace("{date}", day(bill.nextDue))}</span>}
+                    {section === "ended" && scheduleText(bill, t, lookups.locale)}
+                    {bill.missed > 1 && <Badge variant="destructive">{t.missed.replace("{count}", String(bill.missed))}</Badge>}
+                    <span>· {accountName(bill.accountAppId)}</span>
+                  </span>
+                </span>
+                <span className={cn("text-sm tabular-nums", section === "paid" || section === "ended" ? "text-muted-foreground" : "")}>
+                  {money(bill, bill.amount)}
+                </span>
+              </button>
+              {payable(bill) && (
+                <Button size="sm" variant={section === "overdue" ? "default" : "outline"} onClick={() => pay(bill)} aria-label={`${t.pay} ${bill.name}`}>
+                  {t.pay}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
@@ -129,52 +184,23 @@ export function RecurringBoard({
       {bills.length === 0 ? (
         <EmptyState icon={<RefreshCwIcon />} caption={t.empty} />
       ) : (
-        billSections.map((section) => {
-          const rows = bills
-            .filter((b) => b.section === section)
-            .sort((a, b) => (a.day ?? "9999").localeCompare(b.day ?? "9999") || a.name.localeCompare(b.name));
-          if (rows.length === 0) return null;
-          return (
-            <section key={section} aria-labelledby={`bills-${section}`} className="flex flex-col gap-2">
-              <h2 id={`bills-${section}`} className={cn("text-sm font-medium", section === "overdue" && "text-destructive")}>
-                {t.sections[section]}
-              </h2>
-              <ul className="flex flex-col divide-y rounded-xl border">
-                {rows.map((bill) => (
-                  <li key={bill.appId} className="flex items-center gap-2 pr-3">
-                    <button
-                      type="button"
-                      onClick={() => setOpen(bill)}
-                      className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 pl-4 text-left outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring rounded-l-xl"
-                    >
-                      <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className={cn("truncate text-sm font-medium", section === "ended" && "text-muted-foreground")}>{bill.name}</span>
-                        <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground tabular-nums">
-                          {bill.day &&
-                            (section === "paid" ? t.paidOn : t.due).replace("{date}", day(bill.day))}
-                          {section === "paid" && bill.nextDue && <span>· {t.next.replace("{date}", day(bill.nextDue))}</span>}
-                          {section === "ended" && scheduleText(bill, t, lookups.locale)}
-                          {bill.missed > 1 && <Badge variant="destructive">{t.missed.replace("{count}", String(bill.missed))}</Badge>}
-                          <span>· {accountName(bill.accountAppId)}</span>
-                        </span>
-                      </span>
-                      <span className={cn("text-sm tabular-nums", section === "paid" || section === "ended" ? "text-muted-foreground" : "")}>
-                        {money(bill, bill.amount)}
-                      </span>
-                    </button>
-                    {payable(bill) && (
-                      <Button size="sm" variant={section === "overdue" ? "default" : "outline"} onClick={() => pay(bill)} aria-label={`${t.pay} ${bill.name}`}>
-                        {t.pay}
-                      </Button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })
+        <>
+          <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} className="self-end" />
+          {view === "list" && groups.map(({ section, rows }) => listSection(section, rows))}
+          {view === "cards" && (
+            <BillCards
+              groups={groups}
+              text={text}
+              money={money}
+              accountName={accountName}
+              onOpen={setOpen}
+              onPay={(bill) => (payable(bill) ? () => pay(bill) : null)}
+            />
+          )}
+          {view === "calendar" && <BillCalendar bills={bills} lookups={lookups} text={text} money={money} onOpen={setOpen} />}
+        </>
       )}
-      {bills.some((b) => b.isVariable) && <p className="text-xs text-muted-foreground">{t.variable}</p>}
+      {view !== "calendar" && bills.some((b) => b.isVariable) && <p className="text-xs text-muted-foreground">{t.variable}</p>}
 
       <Sheet open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
         <FormSheetContent className="sm:max-w-md">

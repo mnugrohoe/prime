@@ -13,12 +13,14 @@ import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { EmptyState } from "@/components/states";
+import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
 import type { ActionResult } from "@/lib/action-result";
 import { formatDate } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney } from "@/lib/money";
 import { EntrySheet, prefilledEntry, type FormTarget, type Lookups, type TransactionsText } from "@/features/transactions/client";
 import { deleteDebt, saveDebt } from "./debt.actions";
+import { DebtCards, DebtGraph } from "./debts-views";
 import { debtCategoryName, debtTypes, type DebtProgress, type DebtType } from "./debt.rules";
 
 // Debts (docs/02-DESIGN.md §3.10): what you owe and what is owed to you on top, then Borrowed, Lent and
@@ -26,7 +28,10 @@ import { debtCategoryName, debtTypes, type DebtProgress, type DebtType } from ".
 // in an account yet: "Record the money" saves that entry and marks it as the one the debt started with,
 // so it is not counted twice. One layout for both devices.
 
+const modes = ["list", "cards", "graph"] as const;
+
 export interface DebtsText {
+  views: ViewText;
   t: Messages["debts"];
   common: Messages["common"];
   errors: Messages["errors"];
@@ -69,6 +74,7 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
   const open_ = debts.filter((d) => !d.settled);
   const owe = open_.filter((d) => d.type === "BORROWED").reduce((sum, d) => sum + d.remaining, 0);
   const owed = open_.filter((d) => d.type === "LENT").reduce((sum, d) => sum + d.remaining, 0);
+  const [view, setView] = useViewMode("debts", modes, "list");
   const groups = [
     ...debtTypes.map((type) => ({ key: type, label: t.types[type], rows: open_.filter((d) => d.type === type) })),
     { key: "settled", label: t.settled, rows: debts.filter((d) => d.settled) },
@@ -148,7 +154,10 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
               <dd className="font-heading text-2xl font-semibold tabular-nums">{formatMoney(owed, "IDR", lookups.format)}</dd>
             </div>
           </dl>
-          {groups.map(({ key, label, rows }) =>
+          <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} className="self-end" />
+          {view === "cards" && <DebtCards groups={groups} text={text} money={money} onOpen={setOpen} />}
+          {view === "graph" && <DebtGraph debts={open_} text={text} money={money} onOpen={setOpen} />}
+          {view === "list" && groups.map(({ key, label, rows }) =>
             rows.length === 0 ? null : (
               <section key={key} aria-labelledby={`debts-${key}`} className="flex flex-col gap-2">
                 <h2 id={`debts-${key}`} className="text-sm font-medium">

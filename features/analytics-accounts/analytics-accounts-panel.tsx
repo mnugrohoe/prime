@@ -21,10 +21,14 @@ import { formatMoney, type NumberFormat } from "@/lib/money";
 import { saveAnalyticsAccount, setAnalyticsAccountActive } from "./analytics-account.actions";
 import type { AnalyticsAccount } from "./analytics-account.rules";
 import { EmptyState } from "@/components/states";
+import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
 
-// Settings → Analytics accounts: events and projects that transactions are tagged with.
+// Analytics accounts: events and projects that transactions are tagged with, as a list or cards.
+
+const modes = ["list", "cards"] as const;
 
 export interface AnalyticsText {
+  views: ViewText;
   t: Messages["analyticsAccounts"];
   common: Messages["common"];
   errors: Messages["errors"];
@@ -50,6 +54,7 @@ export function AnalyticsAccountsPanel({
   const [showInactive, setShowInactive] = useState(false);
   const shown = accounts.filter((a) => showInactive || a.active);
   const inactiveCount = accounts.filter((a) => !a.active).length;
+  const [view, setView] = useViewMode("analytics-accounts", modes, "list");
 
   return (
     <div className="flex flex-col gap-4">
@@ -57,16 +62,58 @@ export function AnalyticsAccountsPanel({
         <Button onClick={() => setEditing("new")}>
           <PlusIcon /> {t.add}
         </Button>
-        {inactiveCount > 0 && (
-          <label className="flex items-center gap-2 text-sm">
-            <Switch checked={showInactive} onCheckedChange={setShowInactive} />
-            {common.showInactive} ({inactiveCount})
-          </label>
-        )}
+        <div className="flex flex-wrap items-center gap-4">
+          {inactiveCount > 0 && (
+            <label className="flex items-center gap-2 text-sm">
+              <Switch checked={showInactive} onCheckedChange={setShowInactive} />
+              {common.showInactive} ({inactiveCount})
+            </label>
+          )}
+          {accounts.length > 0 && <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} />}
+        </div>
       </div>
 
       {shown.length === 0 ? (
         <EmptyState icon={<FolderKanbanIcon />} caption={t.empty} />
+      ) : view === "cards" ? (
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((account) => {
+            const spent = spentIdr[account.appId] ?? 0;
+            const over = account.budgetIdr !== null && spent > account.budgetIdr;
+            return (
+              <li key={account.appId}>
+                <button
+                  type="button"
+                  onClick={() => setEditing(account)}
+                  className="flex h-full w-full flex-col gap-1 rounded-xl border bg-card p-4 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span className="flex items-center gap-2 text-sm font-medium">
+                    <span className={account.active ? "" : "text-muted-foreground"}>{account.name}</span>
+                    {!account.active && <Badge variant="secondary">{common.inactive}</Badge>}
+                  </span>
+                  <span className={`font-heading text-xl font-semibold tabular-nums ${over ? "text-destructive" : ""}`}>{formatMoney(spent, "IDR", format)}</span>
+                  {account.budgetIdr !== null && (
+                    <>
+                      <span aria-hidden className="h-1.5 rounded-full bg-muted">
+                        <span className={`block h-full rounded-full ${over ? "bg-destructive" : "bg-primary"}`} style={{ width: `${Math.min(1, spent / account.budgetIdr) * 100}%` }} />
+                      </span>
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {t.spentOf.replace("{spent}", formatMoney(spent, "IDR", format)).replace("{budget}", formatMoney(account.budgetIdr, "IDR", format))}
+                      </span>
+                    </>
+                  )}
+                  {account.startDate && (
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {account.endDate
+                        ? t.period.replace("{start}", formatDate(account.startDate)).replace("{end}", formatDate(account.endDate))
+                        : t.openEnded.replace("{start}", formatDate(account.startDate))}
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       ) : (
         <ul className="flex flex-col divide-y rounded-xl border">
           {shown.map((account) => {

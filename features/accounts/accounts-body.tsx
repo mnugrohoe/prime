@@ -29,7 +29,7 @@ export function AccountsBody({ data, table = false }: { data: AccountsData; tabl
   return (
     <>
       <AccountsView
-        text={{ ...messages.accounts.view, list: table ? messages.accounts.view.table : messages.accounts.view.list }}
+        text={messages.common.views}
         cards={cards}
         list={list}
         initial={table ? "list" : "cards"}

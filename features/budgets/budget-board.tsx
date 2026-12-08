@@ -14,6 +14,8 @@ import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { EmptyState } from "@/components/states";
+import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
+import { FlowChart } from "@/features/accounts/client";
 import type { ActionResult } from "@/lib/action-result";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
@@ -23,7 +25,11 @@ import { shiftMonthKey } from "./budget.rules";
 // Budget (docs/02-DESIGN.md §3.16): the month's budgeted categories, each with a bar of what it spent
 // of its budget, then the budget lines. One layout for both devices: rows stack on a phone.
 
+const modes = ["list", "cards", "graph"] as const;
+
 export interface BudgetText {
+  views: ViewText;
+  charts: Messages["accounts"]["charts"];
   t: Messages["budget"];
   common: Messages["common"];
   errors: Messages["errors"];
@@ -67,6 +73,7 @@ export function BudgetBoard({
   day,
   rows,
   lines,
+  history,
   categories,
   format,
   locale,
@@ -79,6 +86,8 @@ export function BudgetBoard({
   day: number;
   rows: Row[];
   lines: Line[];
+  /** The six months up to this one: the budgets (in) and what their categories spent (out), for the graph. */
+  history: { month: string; in: number; out: number }[];
   categories: CategoryChoice[];
   format: NumberFormat;
   /** Intl locale. */
@@ -89,6 +98,7 @@ export function BudgetBoard({
 }) {
   const { t } = text;
   const [editing, setEditing] = useState<Line | "new" | null>(null);
+  const [view, setView] = useViewMode("budget", modes, "list");
   const money = (amount: number) => formatMoney(amount, "IDR", format);
   const total = rows.reduce((sum, r) => ({ budget: sum.budget + r.budget, spent: sum.spent + r.spent }), { budget: 0, spent: 0 });
   const [year, month] = monthKey.split("-").map(Number) as [number, number];
@@ -108,24 +118,37 @@ export function BudgetBoard({
         </Button>
       </header>
 
-      <nav aria-label={t.title} className="flex flex-wrap items-center gap-2">
-        <Link href={`${path}?month=${shiftMonthKey(monthKey, -1)}`} aria-label={t.prevMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>
-          <ChevronLeftIcon />
-        </Link>
-        <h2 className="min-w-40 text-center font-heading text-base font-semibold" aria-live="polite">
-          {monthName(monthKey, locale)}
-        </h2>
-        <Link href={`${path}?month=${shiftMonthKey(monthKey, 1)}`} aria-label={t.nextMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>
-          <ChevronRightIcon />
-        </Link>
-        {monthKey !== todayKey && (
-          <Link href={path} className={buttonVariants({ variant: "ghost" })}>
-            {t.thisMonth}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label={t.title} className="flex flex-wrap items-center gap-2">
+          <Link href={`${path}?month=${shiftMonthKey(monthKey, -1)}`} aria-label={t.prevMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>
+            <ChevronLeftIcon />
           </Link>
-        )}
-      </nav>
+          <h2 className="min-w-40 text-center font-heading text-base font-semibold" aria-live="polite">
+            {monthName(monthKey, locale)}
+          </h2>
+          <Link href={`${path}?month=${shiftMonthKey(monthKey, 1)}`} aria-label={t.nextMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>
+            <ChevronRightIcon />
+          </Link>
+          {monthKey !== todayKey && (
+            <Link href={path} className={buttonVariants({ variant: "ghost" })}>
+              {t.thisMonth}
+            </Link>
+          )}
+        </nav>
+        <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} />
+      </div>
 
-      {rows.length === 0 ? (
+      {view === "graph" ? (
+        <section aria-labelledby="budget-graph" className="flex flex-col gap-3 rounded-xl border p-4">
+          <div className="flex flex-col gap-0.5">
+            <h2 id="budget-graph" className="font-heading text-base font-semibold">
+              {t.graph.title}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t.graph.hint}</p>
+          </div>
+          <FlowChart points={history} currency="IDR" format={format} locale={locale} text={text.charts} labels={{ in: t.graph.budget, out: t.graph.spent }} />
+        </section>
+      ) : rows.length === 0 ? (
         <EmptyState icon={<TargetIcon />} caption={t.empty} />
       ) : (
         <section aria-labelledby="budget-month" className="flex flex-col gap-3">
@@ -142,27 +165,53 @@ export function BudgetBoard({
               {total.spent > total.budget ? t.overBy.replace("{amount}", money(total.spent - total.budget)) : t.left.replace("{amount}", money(total.budget - total.spent))}
             </span>
           </div>
-          <ul className="flex flex-col divide-y rounded-xl border">
-            {rows.map((row) => {
-              const over = row.spent > row.budget;
-              const percent = Math.round((row.spent / row.budget) * 100);
-              return (
-                <li key={row.categoryAppId} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 md:grid-cols-[12rem_1fr_16rem_4rem]">
-                  <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
-                    <span className="truncate">{row.name}</span>
-                    {over && <Badge variant="destructive">{t.over}</Badge>}
-                  </span>
-                  <span className={cn("text-right text-sm tabular-nums md:order-last", over ? "text-destructive" : "text-muted-foreground")}>{percent}%</span>
-                  <div className="col-span-2 md:col-span-1">
+          {view === "cards" ? (
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {rows.map((row) => {
+                const over = row.spent > row.budget;
+                return (
+                  <li key={row.categoryAppId} className="flex flex-col gap-1 rounded-xl border bg-card p-4">
+                    <span className="flex items-center justify-between gap-2 text-sm font-medium">
+                      <span className="truncate">{row.name}</span>
+                      {over && <Badge variant="destructive">{t.over}</Badge>}
+                    </span>
+                    <span className={cn("font-heading text-2xl font-semibold tabular-nums", over && "text-destructive")}>
+                      {Math.round((row.spent / row.budget) * 100)}%
+                    </span>
                     <Meter spent={row.spent} budget={row.budget} pace={pace} label={row.name} valueText={usedText(t, row)} />
-                  </div>
-                  <span className="col-span-2 text-sm text-muted-foreground tabular-nums md:col-span-1 md:text-right">
-                    {t.spentOf.replace("{spent}", money(row.spent)).replace("{budget}", money(row.budget))}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+                    <span className="text-sm text-muted-foreground tabular-nums">
+                      {t.spentOf.replace("{spent}", money(row.spent)).replace("{budget}", money(row.budget))}
+                    </span>
+                    <span className={cn("text-xs tabular-nums", over ? "text-destructive" : "text-muted-foreground")}>
+                      {over ? t.overBy.replace("{amount}", money(row.spent - row.budget)) : t.left.replace("{amount}", money(row.budget - row.spent))}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <ul className="flex flex-col divide-y rounded-xl border">
+              {rows.map((row) => {
+                const over = row.spent > row.budget;
+                const percent = Math.round((row.spent / row.budget) * 100);
+                return (
+                  <li key={row.categoryAppId} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 md:grid-cols-[12rem_1fr_16rem_4rem]">
+                    <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                      <span className="truncate">{row.name}</span>
+                      {over && <Badge variant="destructive">{t.over}</Badge>}
+                    </span>
+                    <span className={cn("text-right text-sm tabular-nums md:order-last", over ? "text-destructive" : "text-muted-foreground")}>{percent}%</span>
+                    <div className="col-span-2 md:col-span-1">
+                      <Meter spent={row.spent} budget={row.budget} pace={pace} label={row.name} valueText={usedText(t, row)} />
+                    </div>
+                    <span className="col-span-2 text-sm text-muted-foreground tabular-nums md:col-span-1 md:text-right">
+                      {t.spentOf.replace("{spent}", money(row.spent)).replace("{budget}", money(row.budget))}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           {rows.some((r) => r.isGroup) && <p className="text-xs text-muted-foreground">{t.groupHint}</p>}
         </section>
       )}

@@ -12,7 +12,7 @@ import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import type { NumberFormat } from "@/lib/money";
 import { BudgetBoard } from "./budget-board";
 import { listBudgets } from "./budget.queries";
-import { budgetMonth, parseMonth } from "./budget.rules";
+import { budgetMonth, parseMonth, shiftMonthKey } from "./budget.rules";
 
 // Budget (R4, docs/02-DESIGN.md §3.16): one month at a time, `?month=yyyy-MM`, this month by default.
 // Each budgeted category with what it spent of its budget, then the budget lines that set them.
@@ -59,6 +59,13 @@ export async function BudgetScreen({ searchParams }: { searchParams: Promise<Rec
     name: byId.get(row.categoryAppId)?.name ?? "?",
     isGroup: categories.some((c) => c.parentAppId === row.categoryAppId),
   }));
+  // the Graph mode: the six months up to the one shown, budgeted spending against the budgets
+  const history = Array.from({ length: 6 }, (_, i) => shiftMonthKey(monthKey, i - 5)).map((key) => {
+    const start = new Date(`${key}-01T00:00:00Z`);
+    const ofMonth = new Map(spendingThisMonth(ledger.spending, new Map(), toIdr, start).map((r) => [r.categoryAppId, r.spent]));
+    const lines = budgetMonth(budgetsFor(budgets, start), ofMonth, parentOf);
+    return { month: key, in: lines.reduce((sum, r) => sum + r.budget, 0), out: lines.reduce((sum, r) => sum + r.spent, 0) };
+  });
   const inLine = new Set(budgets.map((b) => b.categoryAppId));
   const lines = budgets
     .map((b) => ({
@@ -88,7 +95,8 @@ export async function BudgetScreen({ searchParams }: { searchParams: Promise<Rec
       format={(own?.numberFormat ?? "id") as NumberFormat}
       locale={intlLocales[locale]}
       path={localizePath(locale, "/budget")}
-      text={{ t: messages.budget, common: messages.common, errors: messages.errors }}
+      history={history}
+      text={{ views: messages.common.views, charts: messages.accounts.charts, t: messages.budget, common: messages.common, errors: messages.errors }}
     />
   );
 }

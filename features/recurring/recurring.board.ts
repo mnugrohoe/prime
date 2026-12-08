@@ -1,5 +1,5 @@
 import { toIsoDay } from "@/lib/dates";
-import { billState, type PeriodStatus } from "./recurring.rules";
+import { billState, counts, periodAt, periodIndexOf, type PeriodStatus } from "./recurring.rules";
 import type { Recurring } from "./recurring.queries";
 
 // The Recurring page's list (docs/02-DESIGN.md §3.10): every bill in the section it belongs to today,
@@ -69,4 +69,27 @@ export function billBoard(bills: Recurring[], payments: Record<string, { day: st
     const section = due.getTime() - today.getTime() < 7 * DAY ? "week" : due < monthEnd ? "month" : "later";
     return { ...base, section, day: toIsoDay(due) };
   });
+}
+
+/** The due days (`yyyy-MM-dd`) of a bill inside a month (`yyyy-MM`), for the calendar view. */
+export function dueDaysIn(
+  bill: { type: Recurring["type"]; interval: number; schedule: string | null; startDate: string; endDate: string | null },
+  month: string,
+): string[] {
+  const s = {
+    type: bill.type,
+    interval: bill.interval,
+    schedule: bill.schedule,
+    startDate: new Date(`${bill.startDate}T00:00:00Z`),
+    endDate: bill.endDate ? new Date(`${bill.endDate}T00:00:00Z`) : null,
+  };
+  const first = new Date(`${month}-01T00:00:00Z`);
+  const next = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 1));
+  const days: string[] = [];
+  // a period's due date sits inside it, so the periods that touch the month hold every due date in it
+  for (let i = periodIndexOf(s, first) - 1; i <= periodIndexOf(s, new Date(next.getTime() - 86_400_000)) + 1; i++) {
+    const period = periodAt(s, i);
+    if (period.due >= first && period.due < next && counts(s, period)) days.push(toIsoDay(period.due));
+  }
+  return days;
 }

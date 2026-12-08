@@ -52,7 +52,7 @@ export async function AnalyticsAccountsScreen() {
         spentIdr={spent}
         format={own?.numberFormat ?? "id"}
         locale={intlLocales[locale]}
-        text={{ t: messages.analyticsAccounts, common: messages.common, errors: messages.errors }}
+        text={{ views: messages.common.views, t: messages.analyticsAccounts, common: messages.common, errors: messages.errors }}
       />
     </div>
   );

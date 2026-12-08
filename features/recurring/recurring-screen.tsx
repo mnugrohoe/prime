@@ -30,7 +30,7 @@ export async function RecurringScreen() {
       }))}
       debts={debts.map((d) => ({ appId: d.appId, name: d.name }))}
       lookups={lookups}
-      text={{ t: messages.recurring, common: messages.common, errors: messages.errors, entry: transactionsText(messages) }}
+      text={{ views: messages.common.views, t: messages.recurring, common: messages.common, errors: messages.errors, entry: transactionsText(messages) }}
     />
   );
 }

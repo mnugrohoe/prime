@@ -38,7 +38,7 @@ export async function DebtsScreen() {
         };
       })}
       lookups={lookups}
-      text={{ t: messages.debts, common: messages.common, errors: messages.errors, entry: transactionsText(messages) }}
+      text={{ views: messages.common.views, t: messages.debts, common: messages.common, errors: messages.errors, entry: transactionsText(messages) }}
     />
   );
 }

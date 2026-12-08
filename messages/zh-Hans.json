@@ -505,6 +505,17 @@
     "listSearch": {
       "placeholder": "搜索",
       "empty": "没有匹配的项。"
+    },
+    "views": {
+      "label": "显示方式",
+      "list": "列表",
+      "cards": "卡片",
+      "graph": "图表",
+      "calendar": "日历",
+      "prevMonth": "上个月",
+      "nextMonth": "下个月",
+      "thisMonth": "本月",
+      "emptyDay": "这一天没有记录。"
     }
   },
   "transactionTypes": {
@@ -632,12 +643,6 @@
       "taken": "已有同名账户。",
       "hasRows": "此账户已有交易，货币不能更改。",
       "category": "缺少期初余额分类。请在 分类 中添加。"
-    },
-    "view": {
-      "label": "账户显示方式",
-      "cards": "卡片",
-      "list": "列表",
-      "table": "表格"
     },
     "brand": "银行或钱包",
     "brandHint": "卡片上显示它的标志和颜色。“按名称匹配”会根据 BCA、Mandiri 等字样选择。",
@@ -1237,6 +1242,12 @@
       "order": "结束月份必须不早于开始月份。",
       "category": "请选择类别。",
       "amount": "请输入大于 0 的金额。"
+    },
+    "graph": {
+      "budget": "预算",
+      "spent": "已花",
+      "title": "有预算的支出，最近 6 个月",
+      "hint": "只计算当月有预算的类别。"
     }
   },
   "recurring": {
@@ -1369,6 +1380,11 @@
       "linked": "有交易或账单关联到这笔债务，所以不能删除。",
       "category": "缺少 {name} 类别。请在类别中添加。",
       "amount": "请输入大于 0 的金额。"
+    },
+    "graph": {
+      "repaid": "已还",
+      "open": "未结清",
+      "showTable": "以表格显示"
     }
   }
 }

@@ -518,6 +518,17 @@
     "listSearch": {
       "placeholder": "Search",
       "empty": "Nothing matches."
+    },
+    "views": {
+      "label": "Show as",
+      "list": "List",
+      "cards": "Cards",
+      "graph": "Graph",
+      "calendar": "Calendar",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "thisMonth": "This month",
+      "emptyDay": "Nothing on this day."
     }
   },
   "transactionTypes": {
@@ -645,12 +656,6 @@
       "taken": "Another account already has this name.",
       "hasRows": "This account has transactions, so its currency stays.",
       "category": "The Opening Balance category is missing. Add it in Categories."
-    },
-    "view": {
-      "label": "Show accounts as",
-      "cards": "Cards",
-      "list": "List",
-      "table": "Table"
     },
     "brand": "Bank or wallet",
     "brandHint": "Its logo and color go on the card. Match the name picks it from words like BCA or Mandiri.",
@@ -1521,6 +1526,12 @@
       "order": "The end month must be on or after the start month.",
       "category": "Pick a category.",
       "amount": "Enter an amount above 0."
+    },
+    "graph": {
+      "budget": "Budget",
+      "spent": "Spent",
+      "title": "Budgeted spending, last 6 months",
+      "hint": "Only the categories with a budget in each month."
     }
   },
   "recurring": {
@@ -1653,6 +1664,11 @@
       "linked": "Entries or a bill point to this debt, so it stays.",
       "category": "The {name} category is missing. Add it in Categories.",
       "amount": "Enter an amount above 0."
+    },
+    "graph": {
+      "repaid": "Paid back",
+      "open": "Still open",
+      "showTable": "Show as a table"
     }
   }
 }

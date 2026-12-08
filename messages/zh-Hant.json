@@ -505,6 +505,17 @@
     "listSearch": {
       "placeholder": "搜尋",
       "empty": "沒有相符的項目。"
+    },
+    "views": {
+      "label": "顯示方式",
+      "list": "列表",
+      "cards": "卡片",
+      "graph": "圖表",
+      "calendar": "日曆",
+      "prevMonth": "上個月",
+      "nextMonth": "下個月",
+      "thisMonth": "本月",
+      "emptyDay": "這一天沒有紀錄。"
     }
   },
   "transactionTypes": {
@@ -632,12 +643,6 @@
       "taken": "已有同名帳戶。",
       "hasRows": "此帳戶已有交易，貨幣不能變更。",
       "category": "缺少期初餘額分類。請在 分類 中新增。"
-    },
-    "view": {
-      "label": "帳戶顯示方式",
-      "cards": "卡片",
-      "list": "清單",
-      "table": "表格"
     },
     "brand": "銀行或錢包",
     "brandHint": "卡片上顯示它的標誌和顏色。「依名稱比對」會根據 BCA、Mandiri 等字樣選擇。",
@@ -1237,6 +1242,12 @@
       "order": "結束月份必須不早於開始月份。",
       "category": "請選擇類別。",
       "amount": "請輸入大於 0 的金額。"
+    },
+    "graph": {
+      "budget": "預算",
+      "spent": "已花",
+      "title": "有預算的支出，最近 6 個月",
+      "hint": "只計算當月有預算的類別。"
     }
   },
   "recurring": {
@@ -1369,6 +1380,11 @@
       "linked": "有交易或帳單關聯到這筆債務，所以不能刪除。",
       "category": "缺少 {name} 類別。請在類別中新增。",
       "amount": "請輸入大於 0 的金額。"
+    },
+    "graph": {
+      "repaid": "已還",
+      "open": "未結清",
+      "showTable": "以表格顯示"
     }
   }
 }

@@ -513,6 +513,17 @@
     "listSearch": {
       "placeholder": "Cari",
       "empty": "Tidak ada yang cocok."
+    },
+    "views": {
+      "label": "Tampilkan sebagai",
+      "list": "Daftar",
+      "cards": "Kartu",
+      "graph": "Grafik",
+      "calendar": "Kalender",
+      "prevMonth": "Bulan sebelumnya",
+      "nextMonth": "Bulan berikutnya",
+      "thisMonth": "Bulan ini",
+      "emptyDay": "Tidak ada apa-apa di hari ini."
     }
   },
   "transactionTypes": {
@@ -640,12 +651,6 @@
       "taken": "Nama ini sudah dipakai rekening lain.",
       "hasRows": "Rekening ini punya transaksi, jadi mata uangnya tetap.",
       "category": "Kategori Saldo Awal tidak ada. Tambahkan di Kategori."
-    },
-    "view": {
-      "label": "Tampilkan rekening sebagai",
-      "cards": "Kartu",
-      "list": "Daftar",
-      "table": "Tabel"
     },
     "brand": "Bank atau dompet",
     "brandHint": "Logo dan warnanya tampil di kartu. Ikuti nama memilihnya dari kata seperti BCA atau Mandiri.",
@@ -1245,6 +1250,12 @@
       "order": "Bulan akhir harus sama dengan atau setelah bulan mulai.",
       "category": "Pilih kategori.",
       "amount": "Isi jumlah di atas 0."
+    },
+    "graph": {
+      "budget": "Anggaran",
+      "spent": "Terpakai",
+      "title": "Belanja beranggaran, 6 bulan terakhir",
+      "hint": "Hanya kategori yang punya anggaran di bulan itu."
     }
   },
   "recurring": {
@@ -1377,6 +1388,11 @@
       "linked": "Ada transaksi atau tagihan yang terhubung ke utang ini, jadi utang tetap ada.",
       "category": "Kategori {name} tidak ada. Tambahkan di Kategori.",
       "amount": "Isi jumlah di atas 0."
+    },
+    "graph": {
+      "repaid": "Sudah dibayar",
+      "open": "Masih terbuka",
+      "showTable": "Tampilkan sebagai tabel"
     }
   }
 }

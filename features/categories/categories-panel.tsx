@@ -38,6 +38,7 @@ import type { Messages } from "@/lib/i18n/messages";
 import { saveCategory, setCategoryActive } from "./category.actions";
 import { defaultFlags, isFixed, isGroup, normalizeKeyword, treeOrder, type Category } from "./category.rules";
 import { EmptyState } from "@/components/states";
+import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
 
 // Settings → Categories (docs/02-DESIGN.md §3.9, Q96). On a computer a table (owner, 2026-12-05): name,
 // type, keywords, the two report switches and how many entries use it, sortable, with a search and a
@@ -46,7 +47,10 @@ import { EmptyState } from "@/components/states";
 // the children follow their group, indented, and the note says what each is for (docs/19-CATEGORIES.md). A category is never deleted, only archived (made inactive), so
 // old entries, bills and budgets keep it (owner, 2026-12-07).
 
+const modes = ["list", "cards"] as const;
+
 export interface CategoriesText {
+  views: ViewText;
   t: Messages["categories"];
   common: Messages["common"];
   types: Messages["transactionTypes"];
@@ -75,6 +79,7 @@ export function CategoriesPanel({
   const inactiveCount = categories.filter((c) => !c.active).length;
   const shown = categories.filter((c) => showInactive || c.active);
   const used = (c: Category) => usage[c.appId] ?? 0;
+  const [view, setView] = useViewMode("categories", modes, "list");
 
   const inactiveSwitch = inactiveCount > 0 && (
     <label className="flex items-center gap-2 self-start text-sm">
@@ -95,8 +100,14 @@ export function CategoriesPanel({
         </Button>
       </header>
 
+      {categories.length > 0 && <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} className="-mt-2 self-end" />}
       {categories.length === 0 ? (
         <EmptyState icon={<TagsIcon />} caption={t.empty} />
+      ) : view === "cards" ? (
+        <>
+          {inactiveSwitch}
+          <CategoryCards categories={shown} used={used} text={text} onOpen={setEditing} />
+        </>
       ) : phone ? (
         <>
           {inactiveSwitch}
@@ -126,6 +137,56 @@ export function CategoriesPanel({
           )}
         </FormSheetContent>
       </Sheet>
+    </div>
+  );
+}
+
+/** Cards (DESIGN.md §9 "View modes"): a column per type, a card per category, its children under a group. */
+function CategoryCards({
+  categories,
+  used,
+  text,
+  onOpen,
+}: {
+  categories: Category[];
+  used: (c: Category) => number;
+  text: CategoriesText;
+  onOpen: (c: Category) => void;
+}) {
+  const { t, common, types } = text;
+  return (
+    <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+      {transactionTypes.map((type) => {
+        const ofType = treeOrder(categories.filter((c) => c.type === type));
+        if (ofType.length === 0) return null;
+        return (
+          <section key={type} aria-labelledby={`card-type-${type}`} className="flex w-72 shrink-0 snap-start flex-col gap-2 rounded-xl bg-muted/40 p-2">
+            <h2 id={`card-type-${type}`} className="flex items-center justify-between px-1 text-sm font-medium">
+              {types[type]}
+              <span className="text-xs text-muted-foreground tabular-nums">{ofType.length}</span>
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {ofType.map((category) => (
+                <li key={category.appId} className={cn(category.parentAppId && "ml-4")}>
+                  <button
+                    type="button"
+                    onClick={() => onOpen(category)}
+                    className="flex w-full flex-col gap-1 rounded-lg border bg-card p-3 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                      <span className={category.active ? "" : "text-muted-foreground"}>{category.name}</span>
+                      {isGroup(category, categories) && <Badge variant="outline">{t.group}</Badge>}
+                      {!category.active && <Badge variant="secondary">{common.inactive}</Badge>}
+                    </span>
+                    {category.remarks && <span className="line-clamp-2 text-xs text-muted-foreground">{category.remarks}</span>}
+                    <span className="text-xs text-muted-foreground tabular-nums">{t.usedCount.replace("{count}", String(used(category)))}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }
