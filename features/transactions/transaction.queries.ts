@@ -79,6 +79,20 @@ async function readPage(asked: TransactionFilter, cursor: string | null, pageSiz
   return { rows: slice.map(fromRead), cursor: next < rows.length ? String(next) : null };
 }
 
+/**
+ * The rows entered or changed last, newest first: Home's latest entries (owner, 2026-12-08), by
+ * `updated_at`, not by the date of the transaction, so a back-dated entry still shows at the top.
+ */
+export async function listLatestEntries(limit: number): Promise<Transaction[]> {
+  "use cache: remote";
+  sheetsCacheEntry();
+  return loggedRead("transactions.latest", async () => {
+    const model = await transactionModel();
+    const rows = (await model.findMany({ orderBy: [{ field: "updated_at", dir: "desc" }], limit })) as TransactionRead[];
+    return rows.map(fromRead);
+  });
+}
+
 /** Money in and out of every row the filter matches, by month and by day, in IDR (the Graph and Calendar modes). */
 export async function summarizeTransactions(filter: TransactionFilter): Promise<FlowSummary> {
   "use cache: remote";

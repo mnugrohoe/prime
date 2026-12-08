@@ -1,0 +1,15 @@
+import { defineManifest } from "@/lib/feature-manifest";
+
+export const manifest = defineManifest({
+  key: "jobs",
+  name: "Midnight job",
+  summary: "The nightly run: exchange rates, the spreadsheet sync and the balance history.",
+  category: "platform",
+  status: "internal",
+  since: "0.1.2",
+  depends: ["accounts", "api-keys", "exchange-rates", "settings", "sync"],
+  routes: ["/api/cron/midnight"],
+  data: [],
+  services: ["vercel-cron"],
+  docs: ["docs/03-ARCHITECTURE.md §5", "docs/13-INTEGRATIONS.md"],
+});

@@ -18,6 +18,7 @@ Work inside `features/<entity>/` with flat files (Q A2). Use the transaction fea
 7. **Page** (`app/[locale]/(app)/<route>/page.tsx`): one import and one render of the screen.
 8. **Text:** every visible string goes through the i18n messages (English first).
 9. **Public door** (`index.ts`): export only what other features and pages need.
+9b. **Manifest** (`manifest.ts`, [3 ARCHITECTURE](03-ARCHITECTURE.md) §2): name, summary, category, status, `since`, `depends`, routes, owned data, services and docs; add it to `features/manifests.ts`. `pnpm test` checks it against the code: a new import of another feature means a new entry in `depends`.
 10. **Check** against the acceptance criteria and the "Always check" list in [14 TESTING & QA](14-TESTING-QA.md).
 
 ## 2. Definition of done

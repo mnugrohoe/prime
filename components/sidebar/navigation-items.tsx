@@ -26,6 +26,7 @@ import {
   UsersIcon,
   ShapesIcon,
   ListChecksIcon,
+  InfoIcon,
 } from "lucide-react";
 import { canAccess, type Access, type Role } from "@/lib/roles";
 import type { Messages } from "@/lib/i18n/messages";
@@ -122,6 +123,7 @@ const settingsIcons: Record<SettingsSection, React.ReactNode> = {
   emailSender: <MailIcon />,
   data: <DatabaseIcon />,
   apiKeys: <KeySquareIcon />,
+  about: <InfoIcon />,
 };
 
 const settingsItem = (section: (typeof settingsSections)[number]): NavItem => ({
@@ -142,6 +144,7 @@ const settingsNavigations: NavGroup[] = [
   { key: "settings", items: settingsSections.filter((s) => s.group === "account").map(settingsItem) },
   { key: "household", items: settingsSections.filter((s) => s.group === "household").map(settingsItem) },
   { key: "developer", items: settingsSections.filter((s) => s.group === "developer").map(settingsItem) },
+  { key: "app", items: settingsSections.filter((s) => s.group === "app").map(settingsItem) },
 ];
 
 /** True on a Settings page, where the sidebar shows the Settings menu. */

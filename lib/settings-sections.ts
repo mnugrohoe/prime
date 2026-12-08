@@ -1,6 +1,7 @@
 // The Settings pages, in sidebar order (docs/02-DESIGN.md §3.4). Pure, shared by the sidebar
 // (client) and the Settings screen (server). Vendors (Q96) join here.
-// `group`: "account" is the user's own, "household" is shared data, "developer" is for running Prime.
+// `group`: "account" is the user's own, "household" is shared data, "developer" is for running Prime,
+// "app" is about Prime itself.
 // `access`: who may open it (lib/roles.ts).
 
 import type { Access } from "./roles";
@@ -15,6 +16,7 @@ export const settingsSections = [
   { key: "emailSender", group: "household", access: "admin" },
   { key: "data", group: "household", access: "admin" },
   { key: "developer", group: "developer", access: "developer" },
+  { key: "about", group: "app", access: "member" },
 ] as const satisfies readonly { key: string; group: string; access: Access }[];
 
 export type SettingsSection = (typeof settingsSections)[number]["key"];

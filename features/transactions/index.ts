@@ -19,6 +19,7 @@ export {
   getLedger,
   findGroupRows,
   getTransaction,
+  listLatestEntries,
   listTransactions,
   type TransactionPage,
 } from "./transaction.queries";

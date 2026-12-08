@@ -34,6 +34,7 @@ import { SecurityForm } from "./security-form";
 import { SheetsForm } from "./sheets-form";
 import { getSyncStatus, SyncPanel } from "@/features/sync";
 import { ApiKeysPanel, canRevoke, grantableRoles, keyState, listKeys, seesAllKeys } from "@/features/api-keys";
+import { AboutPanel } from "@/features/about";
 
 // Settings (F9, docs/02-DESIGN.md §3.4): one page per section, listed in the sidebar while in
 // Settings. Your account for everyone; household data for members, its management for Admins;
@@ -244,6 +245,8 @@ async function SectionBody({
         />
       );
     }
+    case "about":
+      return <AboutPanel t={messages.about} appName={messages.app.name} locale={intlLocales[await getLocale()]} />;
     case "developer": {
       const [runs, logs, own] = await Promise.all([latestJobRuns(), latestLogs(), findUserById(user.id)]);
       return (

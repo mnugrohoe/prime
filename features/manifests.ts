@@ -1,0 +1,50 @@
+import type { FeatureManifest } from "@/lib/feature-manifest";
+import { manifest as about } from "./about/manifest";
+import { manifest as accounts } from "./accounts/manifest";
+import { manifest as analyticsAccounts } from "./analytics-accounts/manifest";
+import { manifest as api } from "./api/manifest";
+import { manifest as apiKeys } from "./api-keys/manifest";
+import { manifest as auth } from "./auth/manifest";
+import { manifest as budgets } from "./budgets/manifest";
+import { manifest as categories } from "./categories/manifest";
+import { manifest as dashboard } from "./dashboard/manifest";
+import { manifest as debts } from "./debts/manifest";
+import { manifest as designDraft } from "./design-draft/manifest";
+import { manifest as designSystem } from "./design-system/manifest";
+import { manifest as exchangeRates } from "./exchange-rates/manifest";
+import { manifest as jobs } from "./jobs/manifest";
+import { manifest as more } from "./more/manifest";
+import { manifest as progress } from "./progress/manifest";
+import { manifest as recurring } from "./recurring/manifest";
+import { manifest as settings } from "./settings/manifest";
+import { manifest as sync } from "./sync/manifest";
+import { manifest as transactions } from "./transactions/manifest";
+import { manifest as users } from "./users/manifest";
+
+// Every feature's manifest (lib/feature-manifest.ts), in sidebar order within each category. Manifests
+// are pure data, so this is the one place outside a feature that may import a file of it other than its
+// doors (docs/06-AGENTS.md §2). manifests.test.ts checks that every folder is here.
+
+export const featureManifests: readonly FeatureManifest[] = [
+  dashboard,
+  more,
+  transactions,
+  accounts,
+  budgets,
+  recurring,
+  debts,
+  categories,
+  analyticsAccounts,
+  settings,
+  users,
+  apiKeys,
+  about,
+  auth,
+  api,
+  sync,
+  exchangeRates,
+  jobs,
+  progress,
+  designSystem,
+  designDraft,
+];

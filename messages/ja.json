@@ -75,7 +75,8 @@
       "back": "戻る",
       "settings": "あなたのアカウント",
       "household": "家庭",
-      "developer": "開発者"
+      "developer": "開発者",
+      "app": "アプリ"
     },
     "items": {
       "dashboard": "ホーム",
@@ -104,7 +105,8 @@
       "members": "メンバー",
       "designSystem": "デザインシステム",
       "progress": "プロジェクトの進捗",
-      "apiKeys": "APIキー"
+      "apiKeys": "APIキー",
+      "about": "このアプリについて"
     },
     "toggleSidebar": "メニューの表示/非表示",
     "topBar": "現在地",
@@ -404,6 +406,10 @@
     "apiKeys": {
       "title": "APIキー",
       "description": "スクリプトや他のアプリが、パスワードの代わりにあなたとして Prime の REST API を使うためのキーです。キーは API でのみ使えます。"
+    },
+    "about": {
+      "title": "このアプリについて",
+      "description": "Prime のバージョン、各バージョンの変更点、機能の一覧。"
     }
   },
   "designDraft": {
@@ -1391,6 +1397,32 @@
       "repaid": "返済済み",
       "open": "残り",
       "showTable": "表で表示"
+    }
+  },
+  "about": {
+    "version": "バージョン {version}",
+    "released": "{date} リリース",
+    "build": "ビルド {commit}",
+    "whatsNew": "新着情報",
+    "earlier": "以前のバージョン",
+    "noChangelog": "このデプロイには変更履歴が含まれていません。",
+    "features": "機能",
+    "featuresHint": "Prime の各部分、その役割、必要とする他の部分。ドキュメントと同じく英語で書かれています。",
+    "needs": "必要",
+    "needsNothing": "他の機能は不要",
+    "since": "{version} から",
+    "status": {
+      "stable": "安定",
+      "beta": "ベータ",
+      "experimental": "試験中",
+      "internal": "裏方"
+    },
+    "categories": {
+      "overview": "概要",
+      "finance": "家計",
+      "settings": "設定",
+      "platform": "裏方",
+      "experimental": "試験中"
     }
   }
 }

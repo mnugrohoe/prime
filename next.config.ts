@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
     staleTimes: { dynamic: 30 },
   },
   // the progress page reads the plan file at request time (features/progress)
-  outputFileTracingIncludes: { "/*/progress": ["./docs/08-IMPLEMENTATION.md"] },
+  outputFileTracingIncludes: { "/*/progress": ["./docs/08-IMPLEMENTATION.md"], "/*/settings/*": ["./CHANGELOG.md"] },
   cacheComponents: true,
   // the spreadsheet reads (lib/sheets-cache.ts): a write clears them at once; a hand edit in the sheet shows
   // within a minute; an entry nobody asked for in an hour is dropped

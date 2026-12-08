@@ -1,0 +1,15 @@
+import { defineManifest } from "@/lib/feature-manifest";
+
+export const manifest = defineManifest({
+  key: "settings",
+  name: "Settings",
+  summary: "Profile, alerts, security, members, spreadsheets, email sender, data export and Developer tools.",
+  category: "settings",
+  status: "stable",
+  since: "0.1.0",
+  depends: ["about", "accounts", "api-keys", "auth", "sync", "users"],
+  routes: ["/settings", "/settings/[section]"],
+  data: ["job_runs"],
+  services: ["supabase"],
+  docs: ["docs/02-DESIGN.md §3.4"],
+});

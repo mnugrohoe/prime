@@ -1,0 +1,98 @@
+# Changelog
+
+Every version that reached `master` (production), newest first. A finished release raises the middle number, a push between releases the last (docs/06-AGENTS.md §7). Each version is tagged `v<version>`. The About page in Settings shows this file; the day-to-day decisions behind it are in the change log of docs/01-PRD.md.
+
+Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
+
+## 0.1.7 · 2026-12-08
+
+### Added
+- Budget, Recurring and Debts pages: a budget per category against what was spent, bills with their periods and what is due, money borrowed and lent with what is still open.
+- One view switch on every list page: List, Cards, Graph and Calendar where they fit. Each page remembers the view per device.
+- Transactions: a Graph of money in and out by month and a Calendar by day; a day opens the list for that day.
+- Accounts as a table on a computer, by type with each type's total. Cards stay on the switch.
+- Amounts show their sen, small and raised like a banking app (Rp 117.276²⁴).
+- About in Settings: this change log, the version, and every feature with what it needs.
+- A manifest in every feature folder (what it is, what it needs, what it owns), checked against the code.
+
+### Changed
+- Categories and Analytics accounts moved from Settings into the sidebar's Finance group. Old links still land.
+- Balances, sums and reconcile round to sen instead of whole rupiah, so a statement balance matches exactly.
+- Home's latest entries are the ones entered or changed last, not the latest by date.
+- Reconcile keeps its date range, sums and typed balance on the page; a new range moves the list at once.
+
+### Fixed
+- The sync no longer pulls a tab while a queued rename touches it.
+
+## 0.1.6 · 2026-12-08
+
+### Added
+- REST API at /api/v1 for every feature: list with filters, get, create, change and delete, one or many, with an OpenAPI description.
+- API keys: every user makes keys that sign in to the API as them, with their role or lower and any lifetime from 5 minutes.
+- Categories in groups one level deep, with a note per category; categories are archived, never deleted.
+
+### Changed
+- The category restructure ran on production: 640 rows moved, totals unchanged.
+- "Mobil vario" and "mobil beat" suggest Fuel.
+
+## 0.1.5 · 2026-12-07
+
+### Added
+- Home in a 12-column card grid: stat tiles, cash flow, spending against budgets and Needs attention.
+- Sheets read budget: requests are counted, and a busy spreadsheet shows a clear message.
+
+### Changed
+- Five chart colors made from the brand hue; the main series carries most of the ink.
+
+### Fixed
+- Home's card debt counts every card that owes, also one without a due day.
+- Date ranges pick days on a tap, in the order tapped.
+
+## 0.1.4 · 2026-12-07
+
+### Added
+- Import transactions from an xlsx template, checked by SHA-256 so a file is never imported twice.
+
+## 0.1.3 · 2026-12-07
+
+### Added
+- Supabase first: the household data lives in Supabase and the spreadsheets are kept in step.
+- Accounts as a dashboard: wealth over time, shares, and balance and flows per account, rebuilt in the background after saves.
+- Bank and e-wallet logos on account cards, with search for any brand.
+- Filter chips on Transactions: is and is not, several picks, amount ranges.
+- One date range picker for transactions, reconcile, analytics accounts and the account charts.
+
+### Changed
+- The server draws the first screen of list rows (Transactions from 5.6 s to 2.2 s), and a plain entry shows in the list at once.
+- Desktop content up to 1440 px.
+
+### Fixed
+- Typography across the app: headings by role, a 12 px floor, fonts for Chinese, Japanese and Korean.
+
+## 0.1.2 · 2026-12-06
+
+### Added
+- Reconcile an account against its real balance.
+- The midnight job: exchange rates and the spreadsheet mirror.
+- Lists copied into older year spreadsheets; links by name with id formulas.
+- Rules for bill periods and status (no page yet).
+
+### Fixed
+- An interrupted rename is undone; pasted emails are trimmed.
+
+## 0.1.1 · 2026-12-06
+
+### Added
+- Sign in by username or email; a clearer password reset.
+
+### Changed
+- Spreadsheet reads share one server cache, so pages read the sheets less.
+
+### Fixed
+- Settings no longer fails while loading its data.
+
+## 0.1.0 · 2026-12-06
+
+### Added
+- Foundation: sign in and roles, Settings, members, the spreadsheet connection, six languages, phone and desktop layouts, and the app on the home screen.
+- Transactions, Accounts, Categories, Analytics accounts and Home, read from and written to the household spreadsheets.

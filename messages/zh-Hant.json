@@ -75,7 +75,8 @@
       "back": "返回",
       "settings": "你的帳號",
       "household": "家庭",
-      "developer": "開發者"
+      "developer": "開發者",
+      "app": "應用程式"
     },
     "items": {
       "dashboard": "首頁",
@@ -104,7 +105,8 @@
       "members": "成員",
       "designSystem": "設計系統",
       "progress": "專案進度",
-      "apiKeys": "API 金鑰"
+      "apiKeys": "API 金鑰",
+      "about": "關於"
     },
     "toggleSidebar": "顯示或隱藏選單",
     "topBar": "目前位置",
@@ -404,6 +406,10 @@
     "apiKeys": {
       "title": "API 金鑰",
       "description": "讓你的指令碼和其他應用程式以你的身分使用 Prime REST API，代替密碼。金鑰只能用於 API。"
+    },
+    "about": {
+      "title": "關於",
+      "description": "Prime 的版本、每個版本的變更及其功能。"
     }
   },
   "designDraft": {
@@ -1391,6 +1397,32 @@
       "repaid": "已還",
       "open": "未結清",
       "showTable": "以表格顯示"
+    }
+  },
+  "about": {
+    "version": "版本 {version}",
+    "released": "{date} 發布",
+    "build": "建置 {commit}",
+    "whatsNew": "新內容",
+    "earlier": "較早的版本",
+    "noChangelog": "此部署不包含變更紀錄。",
+    "features": "功能",
+    "featuresHint": "Prime 的每個部分、用途及所需的其他部分。與文件一樣以英文撰寫。",
+    "needs": "需要",
+    "needsNothing": "不需要其他功能",
+    "since": "自 {version}",
+    "status": {
+      "stable": "穩定",
+      "beta": "測試版",
+      "experimental": "實驗",
+      "internal": "幕後"
+    },
+    "categories": {
+      "overview": "總覽",
+      "finance": "財務",
+      "settings": "設定",
+      "platform": "幕後",
+      "experimental": "實驗"
     }
   }
 }

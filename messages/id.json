@@ -75,7 +75,8 @@
       "back": "Kembali",
       "settings": "Akun Anda",
       "household": "Rumah tangga",
-      "developer": "Developer"
+      "developer": "Developer",
+      "app": "Aplikasi"
     },
     "items": {
       "dashboard": "Beranda",
@@ -104,7 +105,8 @@
       "members": "Anggota",
       "designSystem": "Sistem desain",
       "progress": "Progres proyek",
-      "apiKeys": "Kunci API"
+      "apiKeys": "Kunci API",
+      "about": "Tentang"
     },
     "toggleSidebar": "Tampilkan atau sembunyikan menu",
     "topBar": "Lokasi halaman",
@@ -412,6 +414,10 @@
     "apiKeys": {
       "title": "Kunci API",
       "description": "Kunci agar skrip dan aplikasi lain Anda memakai REST API Prime atas nama Anda, sebagai ganti kata sandi. Kunci hanya berlaku di API."
+    },
+    "about": {
+      "title": "Tentang",
+      "description": "Versi Prime, perubahan di tiap versi, dan fiturnya."
     }
   },
   "designDraft": {
@@ -1399,6 +1405,32 @@
       "repaid": "Sudah dibayar",
       "open": "Masih terbuka",
       "showTable": "Tampilkan sebagai tabel"
+    }
+  },
+  "about": {
+    "version": "Versi {version}",
+    "released": "rilis {date}",
+    "build": "Build {commit}",
+    "whatsNew": "Yang baru",
+    "earlier": "Versi sebelumnya",
+    "noChangelog": "Catatan perubahan tidak ada di deployment ini.",
+    "features": "Fitur",
+    "featuresHint": "Setiap bagian Prime, fungsinya, dan bagian lain yang dibutuhkannya. Ditulis dalam bahasa Inggris, seperti dokumentasinya.",
+    "needs": "Butuh",
+    "needsNothing": "Tidak butuh fitur lain",
+    "since": "Sejak {version}",
+    "status": {
+      "stable": "Stabil",
+      "beta": "Beta",
+      "experimental": "Eksperimen",
+      "internal": "Di balik layar"
+    },
+    "categories": {
+      "overview": "Ringkasan",
+      "finance": "Keuangan",
+      "settings": "Pengaturan",
+      "platform": "Di balik layar",
+      "experimental": "Eksperimen"
     }
   }
 }

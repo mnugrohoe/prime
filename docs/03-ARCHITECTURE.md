@@ -71,6 +71,7 @@ scripts/     one-time migration script (not part of the app)
 ### Example feature
 ```
 features/transactions/
+  manifest.ts                what it is, what it needs and owns (lib/feature-manifest.ts)
   index.ts                   public door
   transaction.model.ts       gsheet-orm model + shared zod schema + types
   transaction.rules.ts       pure rules: sign from type, IDR value, rate override
@@ -82,6 +83,9 @@ features/transactions/
   transaction-list.phone.tsx client, rows and a bottom filter sheet
   transaction-list.desktop.tsx client, TanStack Table
 ```
+
+### Feature manifests (owner, 2026-12-08, after Odoo's `__manifest__.py`)
+Every folder under `features/` has a `manifest.ts`: its name, a one-line summary, category, status (stable, beta, experimental, internal), the version it first reached `master` in, `depends` (the other features it imports), its routes, the tables or tabs it owns, the outside services it needs, and where it is written down. The type is `lib/feature-manifest.ts`; `features/manifests.ts` lists them all for the About page (Settings). `features/manifests.test.ts` fails when a folder has no manifest, `depends` differs from the feature's real imports, a route has no page, or a doc is missing, so the manifests stay true. Unlike Odoo, `depends` may form a cycle (accounts and transactions use each other); it records what is, it does not decide a load order.
 
 ---
 

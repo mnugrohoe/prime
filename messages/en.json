@@ -75,7 +75,8 @@
       "back": "Back",
       "settings": "Your account",
       "household": "Household",
-      "developer": "Developer"
+      "developer": "Developer",
+      "app": "App"
     },
     "items": {
       "dashboard": "Home",
@@ -104,7 +105,8 @@
       "members": "Members",
       "designSystem": "Design system",
       "progress": "Project progress",
-      "apiKeys": "API keys"
+      "apiKeys": "API keys",
+      "about": "About"
     },
     "toggleSidebar": "Show or hide the menu",
     "topBar": "Where you are",
@@ -416,6 +418,10 @@
     "apiKeys": {
       "title": "API keys",
       "description": "Keys that let your scripts and other apps use Prime's REST API as you, in place of your password. A key works only on the API."
+    },
+    "about": {
+      "title": "About",
+      "description": "Prime's version, what changed in each version, and its features."
     }
   },
   "designDraft": {
@@ -1675,6 +1681,32 @@
       "repaid": "Paid back",
       "open": "Still open",
       "showTable": "Show as a table"
+    }
+  },
+  "about": {
+    "version": "Version {version}",
+    "released": "released {date}",
+    "build": "Build {commit}",
+    "whatsNew": "What's new",
+    "earlier": "Earlier versions",
+    "noChangelog": "The change log is not part of this deployment.",
+    "features": "Features",
+    "featuresHint": "Each part of Prime, what it does and which other parts it needs. Written in English, like the docs.",
+    "needs": "Needs",
+    "needsNothing": "Needs no other feature",
+    "since": "Since {version}",
+    "status": {
+      "stable": "Stable",
+      "beta": "Beta",
+      "experimental": "Experimental",
+      "internal": "Behind the scenes"
+    },
+    "categories": {
+      "overview": "Overview",
+      "finance": "Finance",
+      "settings": "Settings",
+      "platform": "Behind the scenes",
+      "experimental": "Experimental"
     }
   }
 }

@@ -154,17 +154,20 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
   }
 
   /** Every matching table row, read 1 000 at a time. */
-  private async selectAll(filters: DbFilter[], orderBy: OrderBy<Rec>[] = [], columns = "*"): Promise<Rec[]> {
+  /** Every matching row, a page at a time; with `upTo`, only that many (the latest few need not read the table). */
+  private async selectAll(filters: DbFilter[], orderBy: OrderBy<Rec>[] = [], columns = "*", upTo?: number): Promise<Rec[]> {
     const out: Rec[] = [];
-    for (let from = 0; ; from += PAGE) {
+    for (let from = 0; upTo === undefined || from < upTo; from += PAGE) {
+      const size = upTo === undefined ? PAGE : Math.min(PAGE, upTo - from);
       let q = applyFilters(supabase().from(this.table).select(columns), filters);
       for (const o of orderBy) q = q.order(o.field === "id" ? "app_id" : o.field, { ascending: o.dir !== "desc", nullsFirst: false });
-      q = q.order("app_id", { ascending: true }).range(from, from + PAGE - 1);
+      q = q.order("app_id", { ascending: true }).range(from, from + size - 1);
       const { data, error } = await q;
       if (error) throw storage(error);
       out.push(...(data as Rec[]));
-      if (data.length < PAGE) return out;
+      if (data.length < size) return out;
     }
+    return out;
   }
 
   private filters(where: Where<Row<S>> | undefined): DbFilter[] {
@@ -174,7 +177,8 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
 
   async findMany(opts: FindOptions<Row<S>> = {}): Promise<Row<S>[]> {
     const order = (opts.orderBy ? [opts.orderBy].flat() : []) as OrderBy<Rec>[];
-    const all = this.rows(await this.selectAll(this.filters(opts.where), order));
+    const upTo = opts.limit === undefined ? undefined : (opts.offset ?? 0) + opts.limit;
+    const all = this.rows(await this.selectAll(this.filters(opts.where), order, "*", upTo));
     const start = opts.offset ?? 0;
     return all.slice(start, opts.limit !== undefined ? start + opts.limit : undefined);
   }

@@ -75,7 +75,8 @@
       "back": "返回",
       "settings": "你的账号",
       "household": "家庭",
-      "developer": "开发者"
+      "developer": "开发者",
+      "app": "应用"
     },
     "items": {
       "dashboard": "首页",
@@ -104,7 +105,8 @@
       "members": "成员",
       "designSystem": "设计系统",
       "progress": "项目进度",
-      "apiKeys": "API 密钥"
+      "apiKeys": "API 密钥",
+      "about": "关于"
     },
     "toggleSidebar": "显示或隐藏菜单",
     "topBar": "当前位置",
@@ -404,6 +406,10 @@
     "apiKeys": {
       "title": "API 密钥",
       "description": "让你的脚本和其他应用以你的身份使用 Prime REST API，代替密码。密钥只能用于 API。"
+    },
+    "about": {
+      "title": "关于",
+      "description": "Prime 的版本、每个版本的变化及其功能。"
     }
   },
   "designDraft": {
@@ -1391,6 +1397,32 @@
       "repaid": "已还",
       "open": "未结清",
       "showTable": "以表格显示"
+    }
+  },
+  "about": {
+    "version": "版本 {version}",
+    "released": "{date} 发布",
+    "build": "构建 {commit}",
+    "whatsNew": "新内容",
+    "earlier": "更早的版本",
+    "noChangelog": "此部署不包含更新日志。",
+    "features": "功能",
+    "featuresHint": "Prime 的每个部分、作用及所需的其他部分。与文档一样用英文书写。",
+    "needs": "需要",
+    "needsNothing": "不需要其他功能",
+    "since": "自 {version}",
+    "status": {
+      "stable": "稳定",
+      "beta": "测试版",
+      "experimental": "实验",
+      "internal": "后台"
+    },
+    "categories": {
+      "overview": "概览",
+      "finance": "财务",
+      "settings": "设置",
+      "platform": "后台",
+      "experimental": "实验"
     }
   }
 }

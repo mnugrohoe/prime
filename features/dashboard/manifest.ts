@@ -1,0 +1,15 @@
+import { defineManifest } from "@/lib/feature-manifest";
+
+export const manifest = defineManifest({
+  key: "dashboard",
+  name: "Home",
+  summary: "The first page: balances, cash flow, spending against budgets, bills due and the latest entries.",
+  category: "overview",
+  status: "stable",
+  since: "0.1.0",
+  depends: ["accounts", "auth", "budgets", "categories", "exchange-rates", "recurring", "sync", "transactions", "users"],
+  routes: ["/dashboard"],
+  data: [],
+  services: ["supabase"],
+  docs: ["docs/02-DESIGN.md §3.5"],
+});
