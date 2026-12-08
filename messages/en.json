@@ -113,7 +113,7 @@
     "tabs": {
       "label": "Main",
       "home": "Home",
-      "more": "More"
+      "more": "Profile"
     }
   },
   "user": {
@@ -940,7 +940,11 @@
       "label": "Group by",
       "date": "Date",
       "person": "Person",
-      "account": "Account"
+      "account": "Account",
+      "month": "Month",
+      "category": "Category",
+      "none": "No grouping",
+      "max": "Up to two levels"
     },
     "addSource": "Add another From account",
     "addDestination": "Add another To account",
@@ -1067,6 +1071,20 @@
       "expense": "Expenses",
       "title": "Money in and out by month",
       "hint": "In IDR at today's rates; transfers left out. The filters above apply."
+    },
+    "search": {
+      "panel": "Filters and grouping",
+      "filters": "Filters",
+      "remove": "Remove {name}",
+      "filtersFacet": "{count} filters",
+      "oneFilter": "1 filter",
+      "entries": "{count} entries",
+      "oneEntry": "1 entry"
+    },
+    "listActions": {
+      "menu": "Actions",
+      "export": "Export",
+      "soon": "Coming soon"
     }
   },
   "members": {

@@ -10,8 +10,6 @@ import {
   CopyIcon,
   MoreVerticalIcon,
   PlusIcon,
-  SearchIcon,
-  SlidersHorizontalIcon,
   PencilIcon,
   SplitIcon,
   Unlink2Icon,
@@ -26,25 +24,25 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { FormSheetContent } from "@/components/device";
 import { Money } from "@/components/money";
 import { getColorByString } from "@/lib/utils/color";
+import { cn } from "cn";
 import type { ListFilter, ListRow, Lookups } from "./transaction.view";
-import { DeleteConfirm, listBlocked, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
+import { DeleteConfirm, listBlocked, ListStatus, LoadMore, type TransactionsText } from "./transaction-list-parts";
+import { ListActions, TransactionSearch } from "./transaction-search";
 import { ListEmpty } from "./transaction-list-empty";
 import { useVirtualRows } from "./use-virtual-rows";
-import { groupByValues, useTransactionList, type GroupBy } from "./use-transaction-list";
+import { useTransactionList, type GroupHeader } from "./use-transaction-list";
 
 // the form loads when the list is on screen, not with the first page (docs/17-PERFORMANCE.md #4)
 const TransactionSheet = dynamic(() => import("./transaction-form").then((m) => m.TransactionSheet), { ssr: false });
+const TransactionImportSheet = dynamic(() => import("./transaction-import").then((m) => m.TransactionImportSheet), { ssr: false });
 const viewModes = ["list", "graph", "calendar"] as const;
 
-// The transactions list on a phone or tablet (R1.5, DESIGN.md §5): search, Filters and Add in one row
-// within thumb reach; the filters open in a bottom sheet, so the list starts at the top of the screen.
-// Rows are two lines under day headers; a transfer or split opens to show its legs. A tap opens the
+// The transactions list on a phone or tablet (R1.5, DESIGN.md §5): the search bar (filters and grouping
+// as facets, its panel in a bottom sheet), Actions and Add in one row within thumb reach. Each group of the
+// last level (a day, by default) is a card (owner 2026-12-08) whose header folds it and shows its count and
+// total; a first level above it is a plain label. Rows are two lines; a transfer or split opens to show its legs. A tap opens the
 // form; the ⋮ button has Duplicate and Delete. What it does lives in use-transaction-list.ts.
 
 export function TransactionListPhone({
@@ -61,7 +59,7 @@ export function TransactionListPhone({
 }) {
   const { t } = text;
   const list = useTransactionList({ lookups, initialFilter, lockedAccountAppId, text });
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [view, setView] = useViewMode(lockedAccountAppId ? "account-transactions" : "transactions", viewModes, "list");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
@@ -77,55 +75,42 @@ export function TransactionListPhone({
   // windowed with the page's scroll (owner 2026-12-05): a day header, a row and an open group's leg are
   // items of their own; the next page loads near the end
   type Item =
-    | { key: string; kind: "header"; label: string }
-    | { key: string; kind: "row"; row: ListRow }
-    | { key: string; kind: "leg"; row: ListRow; parent: ListRow };
+    | { key: string; kind: "header"; header: GroupHeader; card: boolean }
+    | { key: string; kind: "row"; row: ListRow; frame?: string }
+    | { key: string; kind: "leg"; row: ListRow; parent: ListRow; frame?: string };
   const flat: Item[] = [];
+  const deepest = list.groupBy.length - 1;
   for (const row of list.rows) {
-    const header = list.headerBefore.get(row.id);
-    if (header) flat.push({ key: `h:${row.id}`, kind: "header", label: header });
+    for (const header of list.headerBefore.get(row.id) ?? [])
+      if (!header.hidden) flat.push({ key: `h:${header.path}`, kind: "header", header, card: header.level === deepest });
+    if (list.hiddenRows.has(row.id)) continue;
     flat.push({ key: row.id, kind: "row", row });
     if (expanded.has(row.id)) for (const leg of row.subRows ?? []) flat.push({ key: leg.id, kind: "leg", row: leg, parent: row });
   }
+  // the card's sides run down its rows: the first after no header opens it, the last before a header closes it
+  flat.forEach((item, i) => {
+    if (item.kind === "header") return;
+    const prev = flat[i - 1];
+    const next = flat[i + 1];
+    item.frame = cn(
+      "border-x bg-card",
+      prev && prev.kind !== "header" && "border-t border-t-border/60",
+      (!prev || (prev.kind === "header" && !prev.card)) && "mt-3 rounded-t-xl border-t",
+      (!next || next.kind === "header") && "rounded-b-xl border-b",
+    );
+  });
   const { items: virtualItems, before, after, measure, anchor } = useVirtualRows<HTMLUListElement>({
     count: flat.length,
     getKey: (index) => flat[index].key,
-    estimate: (index) => (flat[index].kind === "header" ? (index === 0 ? 22 : 38) : 56),
+    estimate: (index) => (flat[index].kind === "header" ? 56 : 57),
     list,
   });
 
-  const filtersLabel = list.filterCount > 0 ? `${t.filters.open} (${list.filterCount})` : t.filters.open;
-
   return (
     <div data-ux="phone" className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <div className="relative min-w-0 flex-1">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            value={list.search}
-            onChange={(e) => list.setSearch(e.target.value)}
-            placeholder={t.filters.search}
-            aria-label={t.filters.search}
-            className="h-11 pl-9"
-          />
-        </div>
-        <Button
-          variant="outline"
-          className="relative size-11"
-          aria-label={filtersLabel}
-          onClick={() => setFiltersOpen(true)}
-        >
-          <SlidersHorizontalIcon />
-          {list.filterCount > 0 && (
-            <span
-              aria-hidden
-              className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground tabular-nums"
-            >
-              {list.filterCount}
-            </span>
-          )}
-        </Button>
+      <div className="flex items-start gap-2">
+        <TransactionSearch list={list} lookups={lookups} lockedAccountAppId={lockedAccountAppId} text={text} phone className="flex-1" />
+        <ListActions onImport={() => setImporting(true)} text={text} iconOnly />
         <Button className="size-11" aria-label={t.add} onClick={list.newEntry}>
           <PlusIcon />
         </Button>
@@ -153,23 +138,51 @@ export function TransactionListPhone({
           {virtualItems.map((item) => {
             const entry = flat[item.index];
             const at = { measure: measure, index: item.index };
-            if (entry.kind === "header")
+            if (entry.kind === "header") {
+              const { header, card } = entry;
+              const next = flat[item.index + 1];
+              const alone = !next || next.kind === "header";
               return (
                 <li
                   key={entry.key}
                   ref={measure}
                   data-index={item.index}
-                  className={`px-1 pb-1.5 text-xs font-medium text-muted-foreground ${item.index === 0 ? "" : "pt-4"}`}
+                  className={cn(
+                    card ? cn("mt-3 border-x border-t bg-card", alone ? "rounded-xl border-b" : "rounded-t-xl") : "pt-4",
+                    item.index === 0 && "mt-0 pt-0",
+                  )}
                 >
-                  {entry.label}
+                  <button
+                    type="button"
+                    aria-expanded={header.open}
+                    onClick={() => list.toggleFolded(header.path)}
+                    className={cn(
+                      "flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      card ? "text-sm font-medium" : "px-1 text-sm font-semibold",
+                    )}
+                  >
+                    <ChevronRightIcon aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform", header.open && "rotate-90")} />
+                    <span className="min-w-0 truncate">{header.label}</span>
+                    <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">{header.count}</span>
+                    <Money
+                      amount={header.total}
+                      currency="IDR"
+                      format={lookups.format}
+                      tone={header.total < 0 ? "expense" : "income"}
+                      signed
+                      className="ml-auto shrink-0 text-xs font-normal"
+                    />
+                  </button>
                 </li>
               );
+            }
             if (entry.kind === "leg") {
               const { row: leg, parent } = entry;
               return (
                 <PhoneRow
                   key={entry.key}
                   {...at}
+                  frame={entry.frame}
                   row={leg}
                   leg
                   lit={list.highlight.includes(leg.entry.appId)}
@@ -186,6 +199,7 @@ export function TransactionListPhone({
               <PhoneRow
                 key={entry.key}
                 {...at}
+                frame={entry.frame}
                 row={row}
                 open={expanded.has(row.id)}
                 lit={row.legs.some((leg) => list.highlight.includes(leg.appId))}
@@ -208,48 +222,6 @@ export function TransactionListPhone({
 
       {view === "list" && <LoadMore list={list} text={text} />}
 
-      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <FormSheetContent>
-          <SheetHeader>
-            <SheetTitle>{t.filters.open}</SheetTitle>
-          </SheetHeader>
-          <div className="flex flex-col gap-4 px-4">
-            <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium">{t.groupBy.label}</span>
-              <ToggleGroup
-                value={[list.groupBy]}
-                onValueChange={(value: string[]) => {
-                  const next = value[0] as GroupBy | undefined;
-                  if (next) list.setGroupBy(next);
-                }}
-                aria-label={t.groupBy.label}
-                variant="outline"
-                className="w-full"
-              >
-                {groupByValues.map((value) => (
-                  <ToggleGroupItem key={value} value={value} className="h-11 flex-1">
-                    {t.groupBy[value]}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </div>
-            <TransactionFilters
-              list={list}
-              lookups={lookups}
-              lockedAccountAppId={lockedAccountAppId}
-              text={text}
-              className="flex flex-col gap-3"
-            />
-          </div>
-          <SheetFooter className="flex-row justify-between">
-            <Button variant="ghost" disabled={!list.isFiltered && list.filterCount === 0} onClick={list.clearFilters}>
-              {t.clearFilters}
-            </Button>
-            <Button onClick={() => setFiltersOpen(false)}>{t.filters.done}</Button>
-          </SheetFooter>
-        </FormSheetContent>
-      </Sheet>
-
       <DeleteConfirm list={list} text={text} />
       <TransactionSheet
         target={list.target}
@@ -259,6 +231,7 @@ export function TransactionListPhone({
         lookups={lookups}
         text={text}
       />
+      {importing && <TransactionImportSheet open onClose={() => setImporting(false)} onImported={list.saved} lookups={lookups} text={text} />}
     </div>
   );
 }
@@ -266,6 +239,7 @@ export function TransactionListPhone({
 function PhoneRow({
   measure,
   index,
+  frame,
   row,
   leg,
   open,
@@ -282,6 +256,8 @@ function PhoneRow({
   /** The window's measuring ref and this item's place in it. */
   measure: (node: HTMLElement | null) => void;
   index: number;
+  /** Its piece of the group's card (sides, top or bottom). */
+  frame?: string;
   row: ListRow;
   leg?: boolean;
   open?: boolean;
@@ -308,7 +284,7 @@ function PhoneRow({
       ref={measure}
       data-index={index}
       aria-busy={busy || undefined}
-      className={`flex items-center gap-1 rounded-xl transition-colors duration-1000 ${lit ? "bg-highlight" : ""} ${leg ? "pl-8" : ""} ${busy ? "opacity-60" : ""}`}
+      className={cn("flex items-center gap-1 px-2 transition-colors duration-1000", frame, lit && "bg-highlight", leg && "pl-10", busy && "opacity-60")}
     >
       <button
         type="button"

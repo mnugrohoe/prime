@@ -1,3 +1,4 @@
+import { TitleWithTip } from "@/components/info-tip";
 import type { Metadata } from "next";
 import { CheckIcon, ChevronDownIcon, CircleDashedIcon, CircleIcon } from "lucide-react";
 import { getMessages } from "@/lib/i18n/dictionaries";
@@ -199,8 +200,7 @@ export async function ProgressScreen() {
 
   const header = (
     <header className="flex flex-col gap-1">
-      <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
-      <p className="max-w-prose text-sm text-muted-foreground">{t.description}</p>
+      <TitleWithTip title={t.title} tip={t.description} aboutLabel={messages.common.aboutTip.replace("{title}", t.title)} className="font-heading text-xl font-semibold" />
       {updated && <p className="text-xs text-muted-foreground">{t.updated.replace("{date}", formatDate(updated))}</p>}
     </header>
   );
@@ -234,12 +234,7 @@ export async function ProgressScreen() {
       </section>
 
       <section aria-labelledby="progress-next" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 id="progress-next" className="font-heading text-lg font-semibold">
-            {t.nextUp}
-          </h2>
-          <p className="text-sm text-muted-foreground">{t.nextUpHint}</p>
-        </div>
+        <TitleWithTip as="h2" id="progress-next" title={t.nextUp} tip={t.nextUpHint} aboutLabel={messages.common.aboutTip.replace("{title}", t.nextUp)} className="font-heading text-base font-semibold" />
         <Card>
           <CardContent className="grid gap-6 lg:grid-cols-2">
             <NextList title={t.forOwner} items={plan.next.owner} t={t} />
@@ -249,12 +244,7 @@ export async function ProgressScreen() {
       </section>
 
       <section aria-labelledby="progress-releases" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 id="progress-releases" className="font-heading text-lg font-semibold">
-            {t.releases}
-          </h2>
-          <p className="text-sm text-muted-foreground">{t.releasesHint}</p>
-        </div>
+        <TitleWithTip as="h2" id="progress-releases" title={t.releases} tip={t.releasesHint} aboutLabel={messages.common.aboutTip.replace("{title}", t.releases)} className="font-heading text-base font-semibold" />
         <div className="flex flex-col gap-4">
           {plan.releases.map((release, i) => (
             <ReleaseCard key={release.name} release={release} current={i === plan.current} t={t} />
@@ -264,12 +254,7 @@ export async function ProgressScreen() {
 
       {plan.later.length > 0 && (
         <section aria-labelledby="progress-later" className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h2 id="progress-later" className="font-heading text-lg font-semibold">
-              {t.later}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t.laterHint}</p>
-          </div>
+          <TitleWithTip as="h2" id="progress-later" title={t.later} tip={t.laterHint} aboutLabel={messages.common.aboutTip.replace("{title}", t.later)} className="font-heading text-base font-semibold" />
           <Card>
             <CardContent>
               <ul className="flex list-disc flex-col gap-2 pl-5 text-sm marker:text-muted-foreground">

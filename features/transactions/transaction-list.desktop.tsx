@@ -18,7 +18,6 @@ import {
   ArrowLeftRightIcon,
   ChevronRightIcon,
   CopyIcon,
-  FileUpIcon,
   Link2Icon,
   ListTreeIcon,
   Unlink2Icon,
@@ -27,7 +26,6 @@ import {
   PlusIcon,
   Rows3Icon,
   Rows4Icon,
-  SearchIcon,
   SplitIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -43,25 +41,25 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ListActions, TransactionSearch } from "./transaction-search";
 import { Money } from "@/components/money";
 import { formatDate } from "@/lib/dates";
 import { getColorByString } from "@/lib/utils/color";
 import type { ListFilter, ListRow, Lookups } from "./transaction.view";
 import { useVirtualRows } from "./use-virtual-rows";
-import { DeleteConfirm, listBlocked, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
+import { DeleteConfirm, listBlocked, ListStatus, LoadMore, type TransactionsText } from "./transaction-list-parts";
 import { ListEmpty } from "./transaction-list-empty";
-import { groupByValues, useTransactionList, type DeletePick, type GroupBy } from "./use-transaction-list";
+import { useTransactionList, type DeletePick, type GroupHeader } from "./use-transaction-list";
 
 // the form loads when the list is on screen, not with the first page (docs/17-PERFORMANCE.md #4)
 const TransactionSheet = dynamic(() => import("./transaction-form").then((m) => m.TransactionSheet), { ssr: false });
 // the import panel loads when it is opened
 const TransactionImportSheet = dynamic(() => import("./transaction-import").then((m) => m.TransactionImportSheet), { ssr: false });
 
-// The transactions table on a computer (R1.5, docs/02-DESIGN.md §3.6, DESIGN.md §5): filters in a row,
-// rows under group headers, transfers and splits collapsed into one line that expands, checkboxes for
+// The transactions table on a computer (R1.5, docs/02-DESIGN.md §3.6, DESIGN.md §5): the Odoo-style
+// search bar (transaction-search.tsx), rows under group headers that fold and show their count and total, transfers and splits collapsed into one line that expands, checkboxes for
 // deleting several, density, "Load more". What it does lives in use-transaction-list.ts.
 
 export type { TransactionsText };
@@ -210,8 +208,8 @@ export function TransactionListDesktop({
       cell: ({ row }) => rowMenu(row),
     }),
   ]);
-  /** The grouped field is in the header rows, so its column goes. */
-  const visibleColumns = columns.filter((c) => c.id !== groupBy);
+  /** A grouped field is in the header rows, so its column goes (the category cell stays: it opens the row). */
+  const visibleColumns = columns.filter((c) => !(c.id === "date" || c.id === "person" || c.id === "account") || !groupBy.includes(c.id));
 
   const table = useTable({
     features,
@@ -312,43 +310,25 @@ export function TransactionListDesktop({
   const tableRows = table.getRowModel().rows;
 
   // windowed (owner 2026-12-05): a day header and a row are items of their own, so each is measured
-  const flat: ({ key: string; header: string } | { key: string; row: TableRowOf })[] = [];
+  const flat: ({ key: string; header: GroupHeader } | { key: string; row: TableRowOf })[] = [];
   for (const row of tableRows) {
-    const header = row.depth === 0 ? list.headerBefore.get(row.id) : undefined;
-    if (header) flat.push({ key: `h:${row.id}`, header });
+    if (row.depth === 0) for (const header of list.headerBefore.get(row.id) ?? []) if (!header.hidden) flat.push({ key: `h:${header.path}`, header });
+    // a folded group keeps its rows in the data and leaves them out here
+    const top = row.depth === 0 ? row.id : row.getParentRow()?.id;
+    if (top && list.hiddenRows.has(top)) continue;
     flat.push({ key: row.id, row });
   }
   const rowHeight = density === "compact" ? 41 : 49;
   const { items: virtualItems, before, after, measure, anchor, box } = useVirtualRows<HTMLTableSectionElement>({
     count: flat.length,
     getKey: (index) => flat[index].key,
-    estimate: (index) => ("header" in flat[index] ? 32 : rowHeight),
+    estimate: (index) => ("header" in flat[index] ? 36 : rowHeight),
     list,
     inBox: fill,
   });
 
   const search = (
-    <div className={cn("relative w-full", !aside && "sm:max-w-xs")}>
-      <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input
-        type="search"
-        value={list.search}
-        onChange={(e) => list.setSearch(e.target.value)}
-        placeholder={t.filters.search}
-        aria-label={t.filters.search}
-        className="pl-9"
-      />
-    </div>
-  );
-  const filters = (
-    <TransactionFilters
-      list={list}
-      lookups={lookups}
-      lockedAccountAppId={lockedAccountAppId}
-      text={text}
-      // the period, then the chips, wrapping
-      className="flex flex-wrap items-start gap-2"
-    />
+    <TransactionSearch list={list} lookups={lookups} lockedAccountAppId={lockedAccountAppId} text={text} className={cn(!aside && "min-w-64 flex-1 lg:max-w-2xl")} />
   );
 
   const listColumn = (
@@ -359,27 +339,7 @@ export function TransactionListDesktop({
       <div className={cn("flex flex-wrap items-center gap-3", aside ? "justify-end" : "justify-between")}>
         {!aside && search}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {/* each toggle group has a visible label (owner, 2026-12-05) */}
-          <div className="flex items-center gap-2">
-            <span id="tx-group-by" className="text-sm text-muted-foreground">
-              {t.groupBy.label}
-            </span>
-            <ToggleGroup
-              value={[groupBy]}
-              onValueChange={(value: string[]) => {
-                const next = value[0] as GroupBy | undefined;
-                if (next) list.setGroupBy(next);
-              }}
-              aria-labelledby="tx-group-by"
-              variant="outline"
-            >
-              {groupByValues.map((value) => (
-                <ToggleGroupItem key={value} value={value}>
-                  {t.groupBy[value]}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
+          {/* the toggle group has a visible label (owner, 2026-12-05); Group by is in the search panel */}
           <div className="flex items-center gap-2">
             <span id="tx-density" className="text-sm text-muted-foreground">
               {t.density.label}
@@ -407,16 +367,12 @@ export function TransactionListDesktop({
             </ToggleGroup>
           </div>
           <ViewSwitch modes={viewModes} value={view} onChange={setView} text={text.views} />
-          <Button variant="outline" onClick={() => setImporting(true)}>
-            <FileUpIcon /> {t.import.open}
-          </Button>
+          <ListActions onImport={() => setImporting(true)} text={text} />
           <Button onClick={list.newEntry}>
             <PlusIcon /> {t.add}
           </Button>
         </div>
       </div>
-
-      {!aside && filters}
 
       {view === "list" && someSelected && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted/50 px-3 py-2 text-sm">
@@ -485,14 +441,33 @@ export function TransactionListDesktop({
               {before > 0 && <tr aria-hidden style={{ height: before }} />}
               {virtualItems.map((item) => {
                 const entry = flat[item.index];
-                if ("header" in entry)
+                if ("header" in entry) {
+                  const { header } = entry;
                   return (
-                    <TableRow key={entry.key} ref={measure} data-index={item.index} className="bg-muted/50 hover:bg-muted/50">
-                      <TableHead colSpan={visibleColumns.length} scope="colgroup" className="h-8 text-xs font-medium text-muted-foreground">
-                        {entry.header}
+                    <TableRow key={entry.key} ref={measure} data-index={item.index} className="bg-muted/50 hover:bg-muted/60">
+                      <TableHead colSpan={visibleColumns.length} scope="colgroup" className="h-9 p-0 text-xs font-medium text-muted-foreground">
+                        <button
+                          type="button"
+                          aria-expanded={header.open}
+                          onClick={() => list.toggleFolded(header.path)}
+                          className={cn(
+                            "flex h-9 w-full items-center gap-2 pr-[calc(3rem+0.5rem)] text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                            header.level > 0 ? "pl-8" : "pl-2",
+                          )}
+                        >
+                          <ChevronRightIcon aria-hidden className={cn("size-4 shrink-0 transition-transform", header.open && "rotate-90")} />
+                          <span className={cn("truncate", header.level === 0 && "text-foreground")}>{header.label}</span>
+                          <span className="shrink-0 font-normal tabular-nums">
+                            ({header.count === 1 ? t.search.oneEntry : t.search.entries.replace("{count}", String(header.count))})
+                          </span>
+                          <span className="ml-auto shrink-0 text-foreground">
+                            <Money amount={header.total} currency="IDR" format={lookups.format} tone={header.total < 0 ? "expense" : "income"} signed />
+                          </span>
+                        </button>
                       </TableHead>
                     </TableRow>
                   );
+                }
                 const { row } = entry;
                 const lit = row.original.legs.some((leg) => list.highlight.includes(leg.appId));
                 const busy = list.pending.includes(row.original.entry.appId);
@@ -561,10 +536,7 @@ export function TransactionListDesktop({
               {t.filters.find}
             </h2>
           </CardHeader>
-          <CardContent className="flex flex-col gap-2">
-            {search}
-            {filters}
-          </CardContent>
+          <CardContent className="flex flex-col gap-2">{search}</CardContent>
         </Card>
       </aside>
       {listColumn}

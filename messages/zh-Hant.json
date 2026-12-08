@@ -113,7 +113,7 @@
     "tabs": {
       "label": "主選單",
       "home": "首頁",
-      "more": "更多"
+      "more": "個人"
     }
   },
   "user": {
@@ -927,7 +927,11 @@
       "label": "分組方式",
       "date": "日期",
       "person": "人員",
-      "account": "帳戶"
+      "account": "帳戶",
+      "month": "月份",
+      "category": "分類",
+      "none": "不分組",
+      "max": "最多兩層"
     },
     "addSource": "再新增一個轉出帳戶",
     "addDestination": "再新增一個轉入帳戶",
@@ -1054,6 +1058,20 @@
       "expense": "支出",
       "title": "每月收支",
       "hint": "按今日匯率折算為 IDR，不含轉帳。上方篩選同樣適用。"
+    },
+    "search": {
+      "panel": "篩選和分組",
+      "filters": "篩選",
+      "remove": "移除{name}",
+      "filtersFacet": "{count} 個篩選",
+      "oneFilter": "1 個篩選",
+      "entries": "{count} 筆",
+      "oneEntry": "1 筆"
+    },
+    "listActions": {
+      "menu": "操作",
+      "export": "匯出",
+      "soon": "即將推出"
     }
   },
   "members": {

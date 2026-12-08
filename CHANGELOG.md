@@ -6,7 +6,16 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ## 0.1.8 · 2026-12-08
 
+### Added
+- Transactions search like Odoo: one bar holds the text, the filters and the grouping as facets; its panel has Filters beside Group by. Group by Date, Month, Person, Account or Category, up to two levels; each group folds and shows its count and total.
+- An Actions menu on Transactions with Import, and Export shown as coming soon.
+
 ### Changed
+- Explanations under titles moved into an ⓘ tip beside the title on every page, so screens show names and numbers.
+- The phone's More tab is now Profile.
+- Accounts shows one total, Wealth: the Total in IDR and the active accounts total are gone, and so is the sum on Home's accounts.
+- Home: the shortcuts sit in a card, the accounts are a short list (the five largest) with See all, and spending by category shows name, amount and bar, with the detail in a sheet.
+- On a phone each day of the transactions list is a card; Profile's groups are cards.
 - Home on a phone is built from cards: each section has its title and See all inside, like on a computer. Net worth and Card debt take the full width so a balance with sen fits.
 - A chart's "Show as a table" opens in a sheet (from the bottom on a phone, the right on a computer) with the chart again above the numbers, instead of unfolding under the chart.
 - List pages have one header row: Add and the view switch side by side.

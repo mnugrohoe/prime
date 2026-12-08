@@ -113,7 +113,7 @@
     "tabs": {
       "label": "Utama",
       "home": "Beranda",
-      "more": "Lainnya"
+      "more": "Profil"
     }
   },
   "user": {
@@ -935,7 +935,11 @@
       "label": "Kelompokkan",
       "date": "Tanggal",
       "person": "Orang",
-      "account": "Rekening"
+      "account": "Rekening",
+      "month": "Bulan",
+      "category": "Kategori",
+      "none": "Tanpa kelompok",
+      "max": "Hingga dua tingkat"
     },
     "addSource": "Tambah rekening Dari",
     "addDestination": "Tambah rekening Ke",
@@ -1062,6 +1066,20 @@
       "expense": "Pengeluaran",
       "title": "Uang masuk dan keluar per bulan",
       "hint": "Dalam IDR dengan kurs hari ini; transfer tidak dihitung. Filter di atas berlaku."
+    },
+    "search": {
+      "panel": "Filter dan pengelompokan",
+      "filters": "Filter",
+      "remove": "Hapus {name}",
+      "filtersFacet": "{count} filter",
+      "oneFilter": "1 filter",
+      "entries": "{count} entri",
+      "oneEntry": "1 entri"
+    },
+    "listActions": {
+      "menu": "Tindakan",
+      "export": "Ekspor",
+      "soon": "Segera hadir"
     }
   },
   "members": {

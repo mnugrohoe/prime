@@ -117,74 +117,7 @@ export interface SpendRow {
   parts?: { key: string; name: string; spent: number }[];
 }
 
-/**
- * This month's spending per category as bars on one scale, the largest amount (spent or budget) full
- * width. A category with a budget has a mark where the budget ends, and its bar turns red past it.
- */
-export function SpendingList({
-  rows,
-  other,
-  format,
-  text,
-}: {
-  rows: SpendRow[];
-  other: number;
-  format: NumberFormat;
-  text: DashboardText["spending"];
-}) {
-  const idr = (amount: number) => formatMoney(amount, "IDR", format);
-  const max = Math.max(1, other, ...rows.map((r) => Math.max(r.spent, r.budget ?? 0)));
-  const all: SpendRow[] = other > 0 ? [...rows, { key: "other", name: text.other, spent: other, budget: null }] : rows;
-  return (
-    <ul className="flex flex-col gap-4">
-      {all.map((row) => {
-        const over = row.budget !== null && row.spent > row.budget;
-        return (
-          <li key={row.key} className="flex flex-col gap-1.5">
-            <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm">
-              <span className={cn("min-w-0 truncate font-medium", row.key === "other" && "text-muted-foreground")}>{row.name}</span>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                <span className={cn("text-sm text-foreground", over && "text-destructive")}>{idr(row.spent)}</span>
-                {row.budget !== null && ` ${text.of.replace("{budget}", idr(row.budget))}`}
-              </span>
-            </span>
-            <div
-              className="relative h-2 rounded-full bg-muted"
-              {...(row.budget !== null
-                ? {
-                    role: "meter",
-                    "aria-label": row.name,
-                    "aria-valuemin": 0,
-                    "aria-valuemax": row.budget,
-                    "aria-valuenow": row.spent,
-                    "aria-valuetext": text.meter.replace("{spent}", idr(row.spent)).replace("{budget}", idr(row.budget)),
-                  }
-                : { "aria-hidden": true })}
-            >
-              <div
-                className={cn("h-full rounded-full", over ? "bg-destructive" : row.key === "other" ? "bg-muted-foreground/40" : "bg-primary")}
-                style={{ width: `${(row.spent / max) * 100}%` }}
-              />
-              {row.budget !== null && (
-                <span aria-hidden className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-foreground/70" style={{ left: `calc(${(row.budget / max) * 100}% - 1px)` }} />
-              )}
-            </div>
-            {row.parts && row.parts.length > 0 && (
-              // the group's detail: each child and what it spent, as one quiet line that wraps
-              <ul aria-label={text.partsOf.replace("{name}", row.name)} className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                {row.parts.map((part) => (
-                  <li key={part.key} className="tabular-nums">
-                    {part.key === row.key ? text.direct : part.name} <span className="text-foreground/80">{idr(part.spent)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
+export { SpendingList } from "./spending-list";
 
 export type AttentionItem =
   | { kind: "bill"; key: string; name: string; amount: number; currency: Currency; days: number; overdue: boolean; missed: number }

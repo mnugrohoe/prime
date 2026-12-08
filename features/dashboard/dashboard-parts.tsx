@@ -1,15 +1,15 @@
+import { TitleWithTip } from "@/components/info-tip";
 import { cn } from "cn";
 import Link from "next/link";
 import { ArrowLeftRightIcon, ChevronRightIcon, ListIcon, ReceiptTextIcon, RefreshCwIcon, TriangleAlertIcon, WalletIcon } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Money } from "@/components/money";
-import { AccountCard } from "@/components/account-card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { signOf } from "@/lib/domain";
 import { localizePath } from "@/lib/i18n/config";
 import { getColorByString } from "@/lib/utils/color";
-import { cardLines, type AccountWithBalance } from "@/features/accounts";
+import type { AccountWithBalance } from "@/features/accounts";
 import { dayLabel, toneOf } from "@/features/transactions";
 import { formatMoney } from "@/lib/money";
 import { intlLocales } from "@/lib/i18n/config";
@@ -121,7 +121,7 @@ export function Shortcuts({ data }: { data: DashboardData }) {
     { key: "accounts", url: "/accounts", icon: <WalletIcon />, label: messages.nav.items.accounts },
   ];
   return (
-    <nav aria-label={messages.dashboard.shortcuts}>
+    <nav aria-label={messages.dashboard.shortcuts} className="rounded-xl border bg-card px-2 py-3">
       <ul className="grid grid-cols-4 gap-2">
         {items.map((item) => (
           <li key={item.key}>
@@ -129,7 +129,7 @@ export function Shortcuts({ data }: { data: DashboardData }) {
               href={localizePath(locale, item.url)}
               className="group/short flex flex-col items-center gap-1.5 rounded-xl py-1 text-center text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="flex size-12 items-center justify-center rounded-2xl border bg-card text-primary transition-colors group-hover/short:bg-accent [&_svg]:size-5">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary transition-colors group-hover/short:bg-accent [&_svg]:size-5">
                 {item.icon}
               </span>
               <span className="line-clamp-2">{item.label}</span>
@@ -147,6 +147,8 @@ export function SectionHeader({
   href,
   more,
   children,
+  tip,
+  aboutLabel,
 }: {
   id: string;
   title: string;
@@ -154,13 +156,14 @@ export function SectionHeader({
   href?: string;
   more?: string;
   children?: React.ReactNode;
+  /** An explanation, in an info tip after the title (Clean screens, DESIGN.md §5). */
+  tip?: string;
+  aboutLabel?: string;
 }) {
   return (
     <div className="flex items-end justify-between gap-4">
-      <div className="flex flex-col gap-0.5">
-        <h2 id={id} className="font-heading text-base font-semibold">
-          {title}
-        </h2>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <TitleWithTip as="h2" id={id} title={title} tip={tip} aboutLabel={aboutLabel ?? title} className="font-heading text-base font-semibold" />
         {children}
       </div>
       {href && (
@@ -176,46 +179,19 @@ export function SectionHeader({
   );
 }
 
-/** The accounts' header: title, the total in IDR and "See all". */
+/** The accounts' header: title and "See all"; no sum of the accounts, Wealth is the one total (owner 2026-12-08). */
 export function AccountsHeader({ data }: { data: DashboardData }) {
   const t = data.messages.dashboard;
   return (
-    <SectionHeader id="dash-accounts" title={t.accounts} href={localizePath(data.locale, "/accounts")} more={t.seeAll}>
-      <Money amount={data.total} currency="IDR" format={data.format} className="text-xs text-muted-foreground" />
-    </SectionHeader>
+    <SectionHeader id="dash-accounts" title={t.accounts} href={localizePath(data.locale, "/accounts")} more={t.seeAll} />
   );
 }
 
-/** Phone: the accounts as payment cards in a sideways strip (DESIGN.md §9). */
-export function AccountStrip({ data }: { data: DashboardData }) {
-  const { messages } = data;
-  return (
-    <ul className="flex scroll-px-4 snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
-      {data.active.map((account) => (
-        <li key={account.appId} className="w-[min(18rem,80vw)] shrink-0 snap-start">
-          <Link
-            href={localizePath(data.locale, `/accounts/${account.appId}`)}
-            className="block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            <AccountCard
-              account={account}
-              format={data.format}
-              label={messages.accounts.balance}
-              typeLabel={messages.accountTypes[account.type]}
-              {...cardLines(account, messages, data.format, null)}
-            />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Desktop: the accounts as a plain list beside the latest entries. */
-export function AccountList({ data, framed = true }: { data: DashboardData; framed?: boolean }) {
+/** The accounts as a short list, the largest balances first; See all opens Accounts (owner 2026-12-08: no strip of cards). */
+export function AccountList({ data, framed = true, limit = 5 }: { data: DashboardData; framed?: boolean; limit?: number }) {
   return (
     <ul className={`flex flex-col divide-y ${framed ? "rounded-xl border bg-card" : ""}`}>
-      {data.active.map((account) => (
+      {data.active.slice(0, limit).map((account) => (
         <AccountRow key={account.appId} account={account} data={data} />
       ))}
     </ul>
@@ -352,9 +328,7 @@ export function StatTiles({ data, className, moneyClassName }: { data: Dashboard
 export function CashFlowHeader({ data }: { data: DashboardData }) {
   const t = data.messages.dashboard;
   return (
-    <SectionHeader id="dash-flow" title={t.cashFlow} href={localizePath(data.locale, "/transactions")} more={t.seeAll}>
-      <p className="text-xs text-muted-foreground">{t.cashFlowHint}</p>
-    </SectionHeader>
+    <SectionHeader id="dash-flow" title={t.cashFlow} href={localizePath(data.locale, "/transactions")} more={t.seeAll} tip={t.cashFlowHint} aboutLabel={data.messages.common.aboutTip.replace("{title}", t.cashFlow)} />
   );
 }
 

@@ -113,7 +113,7 @@
     "tabs": {
       "label": "主菜单",
       "home": "首页",
-      "more": "更多"
+      "more": "个人"
     }
   },
   "user": {
@@ -927,7 +927,11 @@
       "label": "分组方式",
       "date": "日期",
       "person": "人员",
-      "account": "账户"
+      "account": "账户",
+      "month": "月份",
+      "category": "分类",
+      "none": "不分组",
+      "max": "最多两级"
     },
     "addSource": "再添加一个转出账户",
     "addDestination": "再添加一个转入账户",
@@ -1054,6 +1058,20 @@
       "expense": "支出",
       "title": "每月收支",
       "hint": "按今日汇率折算为 IDR，不含转账。上方筛选同样适用。"
+    },
+    "search": {
+      "panel": "筛选和分组",
+      "filters": "筛选",
+      "remove": "移除{name}",
+      "filtersFacet": "{count} 个筛选",
+      "oneFilter": "1 个筛选",
+      "entries": "{count} 条",
+      "oneEntry": "1 条"
+    },
+    "listActions": {
+      "menu": "操作",
+      "export": "导出",
+      "soon": "即将推出"
     }
   },
   "members": {

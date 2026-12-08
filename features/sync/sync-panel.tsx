@@ -1,5 +1,6 @@
 "use client";
 
+import { TitleWithTip } from "@/components/info-tip";
 import { useState, useTransition } from "react";
 import { RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,8 +20,11 @@ export function SyncPanel({
   locale,
   t,
   errors,
+  aboutTip,
 }: {
   status: SyncStatus;
+  /** "About {title}", from the common messages. */
+  aboutTip: string;
   /** Intl locale, for the time of the last run. */
   locale: string;
   t: Messages["settings"]["sync"];
@@ -36,10 +40,19 @@ export function SyncPanel({
 
   return (
     <section aria-labelledby="sync-title" className="flex flex-col gap-3 rounded-xl border p-4">
-      <h2 id="sync-title" className="font-heading text-base font-semibold">
-        {t.title}
-      </h2>
-      <p className="text-sm text-muted-foreground">{status.master === "supabase" ? t.masterSupabase : t.masterSheets}</p>
+      <TitleWithTip
+        as="h2"
+        id="sync-title"
+        title={t.title}
+        tip={
+          <>
+            <p>{status.master === "supabase" ? t.masterSupabase : t.masterSheets}</p>
+            <p>{t.nowHint}</p>
+          </>
+        }
+        aboutLabel={aboutTip.replace("{title}", t.title)}
+        className="font-heading text-base font-semibold"
+      />
       <ul className="flex flex-col gap-1 text-sm">
         <li>{run && when ? fill(run.kind === "import" ? t.lastImport : t.lastRun, { time: when }) : t.never}</li>
         {status.master === "supabase" && <li>{status.waiting > 0 ? fill(t.waiting, { count: status.waiting }) : t.upToDate}</li>}
@@ -71,7 +84,6 @@ export function SyncPanel({
           {result && !result.ok && <span className="text-destructive">{errors[result.error.code] ?? errors.STORAGE}</span>}
         </p>
       </div>
-      <p className="text-xs text-muted-foreground">{t.nowHint}</p>
     </section>
   );
 }

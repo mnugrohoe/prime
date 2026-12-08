@@ -31,10 +31,41 @@ import { useListRange } from "./list-range";
 // TanStack Query (prefetched by the screen), grouping, the form target, deleting and the highlight
 // after a save. The phone list and the desktop table draw it.
 
-/** What the header rows group by; the grouped field leaves the columns (owner, 2026-12-05). */
-export type GroupBy = "date" | "person" | "account";
-export const groupByValues = ["date", "person", "account"] as const;
+/**
+ * What the header rows group by, Odoo-style (owner 2026-12-08): none, one or two levels, the second nested
+ * in the first; a grouped field (date, person, account) leaves the columns (owner, 2026-12-05).
+ */
+export type GroupBy = "date" | "month" | "person" | "account" | "category";
+export const groupByValues = ["date", "month", "person", "account", "category"] as const;
 const GROUP_KEY = "prime.transactions.groupBy";
+const MAX_LEVELS = 2;
+
+/** A group header row: its level, its name, and what it holds of the rows loaded. */
+export interface GroupHeader {
+  /** The keys from the top level down, joined: the id that folds it. */
+  path: string;
+  level: number;
+  label: string;
+  count: number;
+  /** Income minus expense in IDR; transfers move money between accounts and count nothing. */
+  total: number;
+  open: boolean;
+  /** A second-level header under a folded first level. */
+  hidden: boolean;
+}
+
+function readGroupBy(saved: string | null): GroupBy[] | null {
+  if (!saved) return null;
+  const isField = (v: unknown): v is GroupBy => typeof v === "string" && (groupByValues as readonly string[]).includes(v);
+  if (isField(saved)) return [saved]; // a value from before 2026-12-08: one field, not a list
+  try {
+    const parsed: unknown = JSON.parse(saved);
+    if (Array.isArray(parsed)) return parsed.filter(isField).slice(0, MAX_LEVELS);
+  } catch {
+    // ignore a broken value
+  }
+  return null;
+}
 
 /** A row to delete, with the number of rows in its transfer or split (1 for a plain row). */
 export interface DeletePick {
@@ -65,7 +96,9 @@ export function useTransactionList({
     [ownFilter, pageRange],
   );
   const [search, setSearch] = useState(initialFilter.text);
-  const [groupBy, setGroupByState] = useState<GroupBy>("date");
+  const [groupBy, setGroupByState] = useState<GroupBy[]>(["date"]);
+  /** Paths of the folded groups. */
+  const [folded, setFolded] = useState<Set<string>>(new Set());
   const [target, setTarget] = useState<FormTarget | null>(null);
   const [highlight, setHighlight] = useState<string[]>([]);
   /** Rows shown before the server has saved them (docs/17-PERFORMANCE.md #2). */
@@ -77,14 +110,30 @@ export function useTransactionList({
   const [linking, startLinking] = useTransition();
 
   useEffect(() => {
-    const group = localStorage.getItem(GROUP_KEY);
+    const group = readGroupBy(localStorage.getItem(GROUP_KEY));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
-    if (group === "date" || group === "person" || group === "account") setGroupByState(group);
+    if (group) setGroupByState(group);
   }, []);
 
-  function setGroupBy(next: GroupBy) {
+  function setGroupBy(next: GroupBy[]) {
     setGroupByState(next);
-    localStorage.setItem(GROUP_KEY, next);
+    setFolded(new Set());
+    localStorage.setItem(GROUP_KEY, JSON.stringify(next));
+  }
+
+  /** Adds a field as the next level (a third replaces the second), or takes it away. */
+  function toggleGroupBy(field: GroupBy) {
+    if (groupBy.includes(field)) setGroupBy(groupBy.filter((g) => g !== field));
+    else setGroupBy(groupBy.length < MAX_LEVELS ? [...groupBy, field] : [...groupBy.slice(0, MAX_LEVELS - 1), field]);
+  }
+
+  function toggleFolded(path: string) {
+    setFolded((current) => {
+      const next = new Set(current);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
+      return next;
+    });
   }
 
   // the search waits for a pause in typing
@@ -174,40 +223,86 @@ export function useTransactionList({
     return row.entry.accountAppId;
   }
 
-  function groupKeyOf(row: ListRow): string {
-    if (groupBy === "person") return row.entry.person;
-    if (groupBy === "account") return accountOfRow(row);
+  const monthName = useMemo(() => new Intl.DateTimeFormat(lookups.locale, { month: "long", year: "numeric", timeZone: "UTC" }), [lookups.locale]);
+
+  /** A transfer or split's "category" is its kind; a plain row's is its category. */
+  function categoryOfRow(row: ListRow): string {
+    return row.kind === "group" ? `~${row.tone}` : row.entry.categoryAppId;
+  }
+
+  function groupKeyOf(field: GroupBy, row: ListRow): string {
+    if (field === "person") return row.entry.person;
+    if (field === "account") return accountOfRow(row);
+    if (field === "category") return categoryOfRow(row);
+    if (field === "month") return row.date.toISOString().slice(0, 7);
     return String(row.date.getTime());
   }
 
-  function groupLabelOf(row: ListRow): string {
-    if (groupBy === "person") return people[row.entry.person];
-    if (groupBy === "account") {
+  function groupLabelOf(field: GroupBy, row: ListRow): string {
+    if (field === "person") return people[row.entry.person];
+    if (field === "account") {
       const account = accountById.get(accountOfRow(row));
       return account ? `${account.name} · ${account.currency}` : "?";
     }
+    if (field === "category") return titleOf(row);
+    if (field === "month") return monthName.format(row.date);
     return dayLabel(row.date, lookups.today, t);
+  }
+
+  /** Order of the groups: dates and months newest first, people in their order, names A to Z. */
+  function compareBy(field: GroupBy, a: ListRow, b: ListRow): number {
+    if (field === "date" || field === "month") return groupKeyOf(field, b).localeCompare(groupKeyOf(field, a), undefined, { numeric: true });
+    if (field === "person") return persons.indexOf(a.entry.person) - persons.indexOf(b.entry.person);
+    return groupLabelOf(field, a).toLowerCase().localeCompare(groupLabelOf(field, b).toLowerCase());
   }
 
   // rows stay newest first inside each group; the sort is stable
   const groupedRows = useMemo(() => {
-    if (groupBy === "date") return rows;
-    const rank = (row: ListRow): string =>
-      groupBy === "person"
-        ? String(persons.indexOf(row.entry.person)).padStart(2, "0")
-        : (accountById.get(accountOfRow(row))?.name ?? "~").toLowerCase();
-    return [...rows].sort((a, b) => rank(a).localeCompare(rank(b)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- accountOfRow reads typeOf and accountById, listed here
-  }, [rows, groupBy, accountById, typeOf]);
+    if (groupBy.length === 0 || (groupBy.length === 1 && groupBy[0] === "date")) return rows;
+    return [...rows].sort((a, b) => {
+      for (const field of groupBy) {
+        const order = compareBy(field, a, b);
+        if (order !== 0) return order;
+      }
+      return 0;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the helpers read the lookups listed here
+  }, [rows, groupBy, accountById, typeOf, categoryName, monthName]);
 
-  /** The group header to draw before each top-level row that starts a group. */
-  const headerBefore = new Map<string, string>();
+  /** A row's signed amount in IDR for a group's total; a transfer counts nothing. */
+  function idrOf(row: ListRow): number {
+    if (!row.amount || row.tone === "transfer") return 0;
+    const rate = row.amount.currency === "IDR" ? 1 : (lookups.rates[row.amount.currency] ?? 0);
+    return row.amount.value * rate;
+  }
+
+  // the header rows before each top-level row that starts a group, with each group's count and total
+  const headerBefore = new Map<string, GroupHeader[]>();
+  /** Rows inside a folded group: kept in the data, left out of the drawn list. */
+  const hiddenRows = new Set<string>();
   {
-    let last: string | null = null;
+    const stats = new Map<string, { count: number; total: number }>();
+    const pathsOf = (row: ListRow) => groupBy.map((_, level) => groupBy.slice(0, level + 1).map((field) => groupKeyOf(field, row)).join("|"));
+    for (const row of groupedRows)
+      for (const path of pathsOf(row)) {
+        const stat = stats.get(path) ?? { count: 0, total: 0 };
+        stat.count += 1;
+        stat.total += idrOf(row);
+        stats.set(path, stat);
+      }
+    let last: string[] = [];
     for (const row of groupedRows) {
-      const key = groupKeyOf(row);
-      if (key !== last) headerBefore.set(row.id, groupLabelOf(row));
-      last = key;
+      const paths = pathsOf(row);
+      const headers: GroupHeader[] = [];
+      paths.forEach((path, level) => {
+        if (path === last[level]) return;
+        const parentFolded = paths.slice(0, level).some((p) => folded.has(p));
+        const stat = stats.get(path)!;
+        headers.push({ path, level, label: groupLabelOf(groupBy[level], row), count: stat.count, total: stat.total, open: !folded.has(path), hidden: parentFolded });
+      });
+      if (headers.length > 0) headerBefore.set(row.id, headers);
+      if (paths.some((p) => folded.has(p))) hiddenRows.add(row.id);
+      last = paths;
     }
   }
 
@@ -232,7 +327,7 @@ export function useTransactionList({
 
   /** The line under the title: the description and, unless grouped by account, the account. */
   function secondLineOf(row: ListRow): string {
-    return [row.entry.description, groupBy === "account" ? null : accountLine(row)].filter(Boolean).join(" · ");
+    return [row.entry.description, groupBy.includes("account") ? null : accountLine(row)].filter(Boolean).join(" · ");
   }
 
   // only rows in view count as selected, so a changed filter never deletes rows the user cannot see
@@ -405,6 +500,11 @@ export function useTransactionList({
     setFilter({ ...emptyFilter(filter.period), from: filter.from, to: filter.to, accountAppId: lockedAccountAppId ?? null });
   }
 
+  /** Takes away the narrowing filters (the search bar's filter facet); the period and the text stay. */
+  function clearNarrowing() {
+    setFilter({ ...emptyFilter(filter.period), from: filter.from, to: filter.to, accountAppId: lockedAccountAppId ?? null, text: filter.text });
+  }
+
   return {
     filter,
     setFilter,
@@ -412,6 +512,9 @@ export function useTransactionList({
     setSearch,
     groupBy,
     setGroupBy,
+    toggleGroupBy,
+    toggleFolded,
+    hiddenRows,
     target,
     setTarget,
     newEntry: () => setTarget({ kind: "new", accountAppId: lockedAccountAppId ?? null }),
@@ -443,8 +546,10 @@ export function useTransactionList({
     unlinkLegs,
     linking,
     filterCount,
+    narrowing,
     isFiltered,
     clearFilters,
+    clearNarrowing,
   };
 }
 

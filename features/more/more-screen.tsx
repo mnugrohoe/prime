@@ -10,7 +10,7 @@ import { getColorByString, getInitials } from "@/lib/utils";
 import { logout, requireSession } from "@/features/auth";
 import { MoreAccount } from "./more-account";
 
-// More (owner request 2026-12-05): on a phone the fourth tab opens this page instead of the sidebar.
+// Profile, was More (owner request 2026-12-05, renamed 2026-12-08); every group sits in a card: on a phone the fourth tab opens this page instead of the sidebar.
 // Your own settings come first: the profile card, then Your account and Household as a list (their
 // names are long), then the app's pages as icon tiles by category like Home's shortcuts, then dark mode
 // and Log out. Settings pages on a phone link back here.
@@ -77,14 +77,14 @@ export async function MoreScreen() {
           <h2 id={`more-${group.key}`} className="px-1 text-xs font-medium text-muted-foreground uppercase">
             {nav.groups[group.key]}
           </h2>
-          <ul className="grid grid-cols-4 gap-2">
+          <ul className="grid grid-cols-4 gap-2 rounded-xl border bg-card px-2 py-3">
             {group.items.map((item) => (
               <li key={item.key}>
                 <Link
                   href={localizePath(locale, item.url)}
                   className="group/tile flex flex-col items-center gap-1.5 rounded-xl py-1 text-center text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="flex size-12 items-center justify-center rounded-2xl border bg-card text-primary transition-colors group-hover/tile:bg-accent [&_svg]:size-5">
+                  <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary transition-colors group-hover/tile:bg-accent [&_svg]:size-5">
                     {item.icon}
                   </span>
                   <span className="line-clamp-2">{nav.items[item.key]}</span>

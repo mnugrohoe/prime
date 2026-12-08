@@ -113,7 +113,7 @@
     "tabs": {
       "label": "기본",
       "home": "홈",
-      "more": "더보기"
+      "more": "프로필"
     }
   },
   "user": {
@@ -927,7 +927,11 @@
       "label": "묶어 보기",
       "date": "날짜",
       "person": "인물",
-      "account": "계좌"
+      "account": "계좌",
+      "month": "월",
+      "category": "카테고리",
+      "none": "그룹 없음",
+      "max": "최대 2단계"
     },
     "addSource": "보내는 계좌 더 추가",
     "addDestination": "받는 계좌 더 추가",
@@ -1054,6 +1058,20 @@
       "expense": "지출",
       "title": "월별 들어온 돈과 나간 돈",
       "hint": "오늘 환율 기준 IDR, 이체는 제외. 위의 필터가 적용됩니다."
+    },
+    "search": {
+      "panel": "필터 및 그룹",
+      "filters": "필터",
+      "remove": "{name} 제거",
+      "filtersFacet": "필터 {count}개",
+      "oneFilter": "필터 1개",
+      "entries": "{count}건",
+      "oneEntry": "1건"
+    },
+    "listActions": {
+      "menu": "작업",
+      "export": "내보내기",
+      "soon": "곧 제공"
     }
   },
   "members": {

@@ -165,7 +165,7 @@ async function SectionBody({
           )}
           <SheetsForm values={sheets} serviceAccount={serviceAccountEmail()} t={t} errors={errors} />
           {(sheets.spreadsheetId || sheets.shards.length > 0) && (
-            <SyncPanel status={sync} locale={intlLocales[await getLocale()]} t={t.sync} errors={errors} />
+            <SyncPanel status={sync} locale={intlLocales[await getLocale()]} t={t.sync} errors={errors} aboutTip={messages.common.aboutTip} />
           )}
         </div>
       );

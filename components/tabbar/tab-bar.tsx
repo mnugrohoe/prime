@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeftRightIcon, HouseIcon, MenuIcon, WalletIcon } from "lucide-react";
+import { ArrowLeftRightIcon, CircleUserRoundIcon, HouseIcon, WalletIcon } from "lucide-react";
 import { cn } from "cn";
 import { localizePath, stripLocale, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
@@ -21,8 +21,8 @@ const tabs = [
   { key: "dashboard", url: "/dashboard", icon: <HouseIcon /> },
   { key: "transactions", url: "/transactions", icon: <ArrowLeftRightIcon /> },
   { key: "accounts", url: "/accounts", icon: <WalletIcon /> },
-  // More is a page with every page and the settings (owner, 2026-12-05); Settings counts as More
-  { key: "more", url: "/more", icon: <MenuIcon /> },
+  // Profile (was More, renamed 2026-12-08): your profile, the settings and every page; Settings counts as it
+  { key: "more", url: "/more", icon: <CircleUserRoundIcon /> },
 ] as const;
 
 const itemClass =

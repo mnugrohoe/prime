@@ -113,7 +113,7 @@
     "tabs": {
       "label": "メイン",
       "home": "ホーム",
-      "more": "その他"
+      "more": "プロフィール"
     }
   },
   "user": {
@@ -927,7 +927,11 @@
       "label": "グループ化",
       "date": "日付",
       "person": "人物",
-      "account": "口座"
+      "account": "口座",
+      "month": "月",
+      "category": "カテゴリー",
+      "none": "グループなし",
+      "max": "2 段階まで"
     },
     "addSource": "振替元の口座を追加",
     "addDestination": "振替先の口座を追加",
@@ -1054,6 +1058,20 @@
       "expense": "支出",
       "title": "月ごとの入金と出金",
       "hint": "今日のレートで IDR 換算、振替は除外。上のフィルターが適用されます。"
+    },
+    "search": {
+      "panel": "フィルターとグループ",
+      "filters": "フィルター",
+      "remove": "{name} を外す",
+      "filtersFacet": "フィルター {count} 件",
+      "oneFilter": "フィルター 1 件",
+      "entries": "{count} 件",
+      "oneEntry": "1 件"
+    },
+    "listActions": {
+      "menu": "操作",
+      "export": "エクスポート",
+      "soon": "近日公開"
     }
   },
   "members": {
