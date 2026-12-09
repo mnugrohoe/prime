@@ -16,6 +16,7 @@ export const recurringInputSchema = z
     name: z.string().trim().min(1).max(60),
     amount: z.number().positive().lt(1_000_000_000_000),
     isVariable: z.boolean().default(false),
+    autoPay: z.boolean().default(false),
     categoryAppId: appIdSchema,
     accountAppId: appIdSchema,
     type: z.enum(recurringTypes),

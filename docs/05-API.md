@@ -101,7 +101,7 @@ Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_t
 | `/api/push/subscribe` | POST, DELETE | Save or remove a push subscription | session |
 | `/api/export/data` | GET | Download non-secret Supabase data (Q51 d) | Admin |
 | `/api/reports/pdf` | GET | Server-generated PDF (R4) | session |
-| `/api/cron/midnight` | GET | Mirror, exchange rates, reminder rows, balance and wealth by day | cron secret |
+| `/api/cron/midnight` | GET | Mirror, exchange rates, auto-pay bills' payments, reminder rows, balance and wealth by day, the learned category words | cron secret |
 | `/api/cron/lunch` | GET | Send the daily digest | cron secret |
 | `/api/v1/{resource}`, `/api/v1/{resource}/{appId}` | GET, POST, PATCH, PUT, DELETE | The REST API for scripts and other apps: every feature, one item or up to 200, lists with filters ([18 REST API](18-REST-API.md)) | API key |
 | `/api/v1/openapi.json` | GET | OpenAPI 3.1 description of the REST API | public |

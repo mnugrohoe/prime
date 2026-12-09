@@ -1,6 +1,7 @@
 // Public door of the categories feature (R1.3). Its own page in the Finance group (owner, 2026-12-08).
 export { saveCategory, setCategoryActive } from "./category.actions";
 export { findCategoryByName, listCategories } from "./category.queries";
+export { readLearnedKeywords, relearnKeywords } from "./category.learn";
 export {
   childrenOf,
   defaultFlags,
@@ -20,6 +21,7 @@ export {
   normalizeKeyword,
   suggestCategory,
   type Category,
+  type LearnedKeywords,
   type EntryMode,
 } from "./category.rules";
 export { categoryInputSchema, type CategoryInput } from "./category.schema";

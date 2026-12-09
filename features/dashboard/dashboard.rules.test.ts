@@ -172,6 +172,7 @@ describe("bills", () => {
     remindSchedule: null,
     debtAppId: null,
     remarks: null,
+    autoPay: false,
     active: true,
     ...over,
   });

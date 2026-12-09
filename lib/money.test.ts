@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateAmount, formatMoney, roundMoney, signedAmount, toIdr } from "./money";
+import { evaluateAmount, formatMoney, groupTyped, roundMoney, signedAmount, toIdr } from "./money";
 
 describe("signedAmount", () => {
   it("adds income, transfers in and office income", () => {
@@ -58,4 +58,28 @@ describe("evaluateAmount", () => {
     expect(evaluateAmount("alert(1)")).toBeNull();
   });
   it("returns null for a division by zero", () => expect(evaluateAmount("5/0")).toBeNull());
+});
+
+describe("groupTyped", () => {
+  it("groups each number as it is typed", () => {
+    expect(groupTyped("1250")).toBe("1.250");
+    expect(groupTyped("12500+7500")).toBe("12.500+7.500");
+    expect(groupTyped("1.250.0")).toBe("12.500");
+    expect(groupTyped("1250000.5", "en")).toBe("1,250,000.5");
+  });
+  it("keeps the decimal part and a trailing mark as typed", () => {
+    expect(groupTyped("12500,")).toBe("12.500,");
+    expect(groupTyped("12500,05")).toBe("12.500,05");
+    expect(groupTyped("2500.", "en")).toBe("2,500.");
+  });
+  it("keeps operators, brackets and a leading zero alone", () => {
+    expect(groupTyped("(2000+3000)×4")).toBe("(2.000+3.000)×4");
+    expect(groupTyped("0")).toBe("0");
+    expect(groupTyped("0,5")).toBe("0,5");
+    expect(groupTyped("000")).toBe("0");
+    expect(groupTyped("")).toBe("");
+  });
+  it("never changes the value", () => {
+    for (const text of ["12500+7500", "1.250.0", "999999,99", "(1000-250)/5"]) expect(evaluateAmount(groupTyped(text))).toBe(evaluateAmount(text));
+  });
 });

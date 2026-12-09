@@ -144,6 +144,7 @@ They are in `category.plan.ts`, about 750 words. How Prime matches (`suggestCate
 - the description is lowercased and searched for each keyword **anywhere in the text**;
 - **the longest keyword found wins**;
 - only active categories of the entry's type count, and never a group.
+- **When no keyword matches, the learned words count** (owner 2026-12-09). Every night the midnight job reads all entries and keeps each word of a description (three letters or more, not only digits) that is on at least 3 entries with at least 80 % of them in one active category; words already in the list are left to it. They are kept in `app_settings.category_learned`, never in the `category_keyword` tab, and worked out again each night, so they follow the household's habits. Among learned words, the one on the most entries wins (`features/categories/category.rules.ts`, `learnKeywords`).
 
 So **a short word that sits inside other words is written as a longer phrase:**
 - "tri" is inside listrik and istri, so the list has "pulsa tri";

@@ -18,6 +18,7 @@ import type { DashboardData, RecentEntry } from "./dashboard.data";
 import { AttentionList, BudgetMeter, SpendingList, Sparkline, StatTile } from "./dashboard-cards";
 import { RunningNetChart, RunningNetDetails } from "./running-net-chart";
 import { Shortcuts as ShortcutsCard } from "./shortcuts";
+import { PayButton } from "./home-entry";
 
 // The pieces Home's phone and desktop layouts share (DESIGN.md §5). Server components only.
 
@@ -432,7 +433,7 @@ export function Attention({ data }: { data: DashboardData }) {
       format={data.format}
       locale={intlLocales[data.locale]}
       text={data.messages.dashboard.attention}
-      payHref={(id) => localizePath(data.locale, `/recurring?pay=${id}`)}
+      payButton={(bill) => <PayButton bill={bill} label={data.messages.dashboard.attention.pay} />}
     />
   );
 }

@@ -21,6 +21,8 @@ export interface Recurring {
   remindSchedule: string | null;
   debtAppId: string | null;
   remarks: string | null;
+  /** Paid by itself (a card charge): the midnight job records each payment on its due day. */
+  autoPay: boolean;
   active: boolean;
 }
 
@@ -47,6 +49,7 @@ async function readRecurring(): Promise<Recurring[]> {
       remindSchedule: row.remind_schedule ?? null,
       debtAppId: row.debt_app_id ?? null,
       remarks: row.remarks ?? null,
+      autoPay: row.auto_pay ?? false,
       // a formula column (end date empty or today or later); empty until the sheet has worked it out
       active: row.active ?? (row.end_date == null || row.end_date >= new Date()),
     }));

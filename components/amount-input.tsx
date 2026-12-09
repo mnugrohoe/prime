@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
-import { evaluateAmount, formatMoney, type NumberFormat } from "@/lib/money";
+import { evaluateAmount, formatMoney, groupTyped, type NumberFormat } from "@/lib/money";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 
@@ -21,6 +21,8 @@ import type { Messages } from "@/lib/i18n/messages";
 // A half-typed sum is never an error while typing: "not a number" shows only after leaving the field.
 // On a phone (owner 2026-12-08, audit 011) a tap on the field opens the keypad full screen instead of the
 // system keyboard: big keys, the sum worked out live under it, and ⏎ puts the total in the field.
+// Like a desk calculator (owner 2026-12-09): digits are grouped as they are typed (groupTyped), the amount
+// follows every key at once, and closing the keypad any way keeps the total; ⏎ is not needed.
 
 const OPERATOR = /[-+*/()x×:]/;
 /** Keys the keypad accepts from a physical keyboard, as typed into the text. */
@@ -98,6 +100,11 @@ export function AmountInput({
     onValueChange(nextUsable);
   }
 
+  /** Typed text, its numbers grouped again as they grow (lib/money.ts groupTyped). */
+  function typed(next: string) {
+    change(groupTyped(next, format));
+  }
+
   function commit() {
     if (usable) setText(plain(result, format, currency));
   }
@@ -116,7 +123,7 @@ export function AmountInput({
       format={format}
       calculator={calculator}
       resultId={keypadResultId}
-      change={change}
+      change={typed}
       apply={applyResult}
       big={big}
     />
@@ -181,7 +188,12 @@ export function AmountInput({
           value={text}
           placeholder={placeholder}
           aria-label={aria["aria-label"]}
-          onChange={(event) => change(event.target.value)}
+          // grouped while typing at the end; an edit in the middle keeps the caret where it is
+          onChange={(event) => {
+            const next = event.target.value;
+            if (event.target.selectionStart === next.length) typed(next);
+            else change(next);
+          }}
           onBlur={() => {
             commit();
             setLeft(true);
@@ -196,7 +208,13 @@ export function AmountInput({
           aria-invalid={aria["aria-invalid"] || showsError || undefined}
           aria-describedby={[aria["aria-describedby"], showsSum || showsError ? hintId : undefined].filter(Boolean).join(" ") || undefined}
         />
-        <Popover open={open} onOpenChange={setOpen}>
+        <Popover
+          open={open}
+          onOpenChange={(next) => {
+            if (!next) commit();
+            setOpen(next);
+          }}
+        >
           {/* 36 px inside the field; the ::after area makes the tap target 44 px (R-03). */}
           <PopoverTrigger
             render={
@@ -219,10 +237,12 @@ export function AmountInput({
               if (event.ctrlKey || event.metaKey || event.altKey) return;
               if (TYPED.test(event.key)) {
                 event.preventDefault();
-                change(text + (event.key === "*" ? "×" : event.key));
+                // either mark is the decimal key, as on a calculator; the thousands marks come by themselves
+                const key = event.key === "*" ? "×" : event.key === "." || event.key === "," ? (format === "id" ? "," : ".") : event.key;
+                typed(text + key);
               } else if (event.key === "Backspace") {
                 event.preventDefault();
-                change(text.slice(0, -1));
+                typed(text.slice(0, -1));
               } else if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
                 event.preventDefault();
                 if (usable) applyResult();

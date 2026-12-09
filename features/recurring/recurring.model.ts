@@ -23,6 +23,8 @@ export const recurringModel = defineModel("recurring", {
   remind_schedule: { type: "string" },
   debt: nameOf("debt"),
   remarks: { type: "string" },
+  // paid by itself on its due day: the midnight job records the payment (owner 2026-12-09, migration 0003)
+  auto_pay: { type: "boolean", default: false },
   active: f.active,
   category_app_id: f.category_app_id,
   account_app_id: f.account_app_id,

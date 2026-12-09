@@ -47,6 +47,15 @@ const schemas = {
     )
     .max(200)
     .default([]),
+  /**
+   * Words the entries tie to a category, worked out by the midnight job (owner 2026-12-09,
+   * features/categories/category.learn.ts); the entry form suggests from them after the keywords.
+   */
+  category_learned: z.object({
+    at: z.iso.datetime(),
+    rows: z.number().int().nonnegative(),
+    words: z.record(z.string(), z.object({ category: z.string(), count: z.number().int().positive() })),
+  }),
 };
 
 export type AppSettingKey = keyof typeof schemas;
@@ -67,10 +76,10 @@ export async function readAppSettings<const K extends AppSettingKey>(
   return out as { [P in K]: AppSettingValue<P> };
 }
 
-/** Saves several keys at once, stamped with the Admin who saved them. Values are checked first. */
+/** Saves several keys at once, stamped with the Admin who saved them (null: a job). Values are checked first. */
 export async function writeAppSettings(
   values: { [K in AppSettingKey]?: AppSettingValue<K> },
-  updatedBy: string,
+  updatedBy: string | null,
 ): Promise<void> {
   const now = new Date().toISOString();
   const rows = Object.entries(values).map(([key, value]) => ({

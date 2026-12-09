@@ -154,6 +154,7 @@ Sample: `USD | US Dollar | $ | 16200 | 27/11/2026 00:00`
 | remarks | text | | | |
 | active | boolean | | F | |
 | category_app_id, account_app_id, debt_app_id | text | | F | ids looked up from the names |
+| auto_pay | boolean | | | TRUE when the bill is paid by itself (a credit card charge): the midnight job records each payment on its due day, for periods due in the last 7 days (owner 2026-12-09, migration 0003) |
 
 No status column: `PAID`, `UNPAID`, `OVERDUE`, `SKIPPED` are computed by the app (Q54).
 Sample: `R01 | Internet | 450000 | FALSE | Internet | Mandiri | MONTHLY | 1 | 5 | 01/01/2026 | | 3,1 | | | TRUE`

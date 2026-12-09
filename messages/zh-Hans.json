@@ -1337,6 +1337,8 @@
     "name": "名称",
     "amount": "金额",
     "isVariable": "每次金额不同",
+    "autoPay": "自动付款",
+    "autoPayHint": "像信用卡账单一样自动支付：每笔付款在到期日午夜记录。信用卡上的新账单默认开启。",
     "category": "类别",
     "account": "账户",
     "type": "重复",

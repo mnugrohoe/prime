@@ -1625,6 +1625,8 @@
     "name": "Name",
     "amount": "Amount",
     "isVariable": "The amount changes each time",
+    "autoPay": "Auto pay",
+    "autoPayHint": "Paid by itself, like a bill on a credit card: each payment is recorded on its due day, overnight. On for a new bill on a credit card.",
     "category": "Category",
     "account": "Account",
     "type": "Repeats",

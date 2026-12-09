@@ -78,18 +78,98 @@ export function suggestCategory(
   description: string,
   categories: Category[],
   types: readonly TransactionType[],
+  learned: LearnedKeywords = {},
 ): Category | null {
   const text = ` ${normalizeKeyword(description)} `;
   if (text.trim() === "") return null;
+  const pickable = (category: Category | undefined): category is Category =>
+    !!category && category.active && types.includes(category.type) && !isGroup(category, categories);
   let best: { category: Category; length: number } | null = null;
   for (const category of categories) {
-    if (!category.active || !types.includes(category.type) || isGroup(category, categories)) continue;
+    if (!pickable(category)) continue;
     for (const keyword of category.keywords) {
       if (keyword && text.includes(keyword) && (!best || keyword.length > best.length))
         best = { category, length: keyword.length };
     }
   }
-  return best?.category ?? null;
+  if (best) return best.category;
+  // no keyword of the dictionary: the words the household's own entries tie to a category (learnKeywords)
+  const byId = new Map(categories.map((c) => [c.appId, c]));
+  let learnedBest: { category: Category; count: number; length: number } | null = null;
+  for (const word of wordsOf(description)) {
+    const hit = learned[word];
+    const category = hit && byId.get(hit.category);
+    if (!hit || !pickable(category)) continue;
+    if (!learnedBest || hit.count > learnedBest.count || (hit.count === learnedBest.count && word.length > learnedBest.length))
+      learnedBest = { category, count: hit.count, length: word.length };
+  }
+  return learnedBest?.category ?? null;
+}
+
+/* ------------------------------ learned keywords (owner 2026-12-09) ------------------------------ */
+
+/** A word the household's entries tie to one category: which, and on how many rows. */
+export interface LearnedKeyword {
+  category: string;
+  count: number;
+}
+
+export type LearnedKeywords = Record<string, LearnedKeyword>;
+
+/** Words that say nothing about a category, in Indonesian and English. */
+const STOP_WORDS = new Set([
+  "dan", "yang", "untuk", "dari", "ini", "itu", "dengan", "atau", "bayar", "beli", "via", "the", "and", "for", "with", "from", "pay",
+]);
+
+/** The words of a description worth learning: three letters or more, not only digits, once each. */
+export function wordsOf(description: string | null): string[] {
+  if (!description) return [];
+  const words = normalizeKeyword(description)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length >= 3 && !/^\d+$/.test(w) && !STOP_WORDS.has(w));
+  return [...new Set(words)];
+}
+
+/** Rows a word needs before it is learned, and the share of them that must be in one category. */
+export const LEARN_MIN_ROWS = 3;
+export const LEARN_MIN_SHARE = 0.8;
+/** The most words kept, those on the most rows first. */
+export const LEARN_MAX_WORDS = 3000;
+
+/**
+ * The keyword dictionary learned from the entries (the midnight job, owner 2026-12-09): each word of a
+ * description that is on at least LEARN_MIN_ROWS rows, with at least LEARN_MIN_SHARE of them in one
+ * active category (not a group), suggests that category. Words already in the dictionary are left to
+ * it. Worked out again from all rows every night, so a word follows the household's habits.
+ */
+export function learnKeywords(
+  rows: { description: string | null; categoryAppId: string }[],
+  categories: Category[],
+): LearnedKeywords {
+  const usable = new Set(categories.filter((c) => c.active && !isGroup(c, categories)).map((c) => c.appId));
+  const manual = new Set(categories.flatMap((c) => c.keywords));
+  const counts = new Map<string, Map<string, number>>();
+  for (const row of rows) {
+    if (!usable.has(row.categoryAppId)) continue;
+    for (const word of wordsOf(row.description)) {
+      if (manual.has(word)) continue;
+      const byCategory = counts.get(word) ?? new Map<string, number>();
+      byCategory.set(row.categoryAppId, (byCategory.get(row.categoryAppId) ?? 0) + 1);
+      counts.set(word, byCategory);
+    }
+  }
+  const found: [string, LearnedKeyword][] = [];
+  for (const [word, byCategory] of counts) {
+    let total = 0;
+    let top: LearnedKeyword | null = null;
+    for (const [category, count] of byCategory) {
+      total += count;
+      if (!top || count > top.count || (count === top.count && category < top.category)) top = { category, count };
+    }
+    if (top && total >= LEARN_MIN_ROWS && top.count / total >= LEARN_MIN_SHARE) found.push([word, top]);
+  }
+  found.sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0]));
+  return Object.fromEntries(found.slice(0, LEARN_MAX_WORDS));
 }
 
 /** The categories used most often, from a count per category id (10: 3.2 #3). */

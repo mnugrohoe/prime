@@ -1345,6 +1345,8 @@
     "name": "Nama",
     "amount": "Jumlah",
     "isVariable": "Jumlahnya berubah setiap kali",
+    "autoPay": "Bayar otomatis",
+    "autoPayHint": "Terbayar sendiri, seperti tagihan di kartu kredit: setiap pembayaran dicatat pada tanggal jatuh temponya, saat tengah malam. Aktif untuk tagihan baru di kartu kredit.",
     "category": "Kategori",
     "account": "Akun",
     "type": "Berulang",

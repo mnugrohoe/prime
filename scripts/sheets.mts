@@ -20,7 +20,8 @@ if (mode !== "check" && mode !== "setup") {
 
 // every feature file that defines a model registers it in lib/db.ts on import
 const features = path.resolve("features");
-for (const dir of readdirSync(features)) {
+// folders only: features/ also holds files (manifests.ts and its test)
+for (const dir of readdirSync(features, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)) {
   for (const file of readdirSync(path.join(features, dir))) {
     if (!file.endsWith(".model.ts")) continue;
     const full = path.join(features, dir, file);

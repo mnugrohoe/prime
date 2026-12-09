@@ -6,7 +6,7 @@ import { requireSession } from "@/features/auth";
 import { listAccountsWithBalances } from "@/features/accounts";
 import { listCategories } from "@/features/categories";
 import { getRates } from "@/features/exchange-rates";
-import { getLedger, listLatestEntries } from "@/features/transactions";
+import { getLedger, listLatestEntries, loadLookups, transactionsText } from "@/features/transactions";
 import { findUserSettings } from "@/features/users";
 import { getSyncStatus, syncNotice, type SyncNotice } from "@/features/sync";
 import { canAccess } from "@/lib/roles";
@@ -49,7 +49,7 @@ export async function loadDashboard() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
-  const [accounts, categories, ledger, rates, recent, sync, billRows, budgets, wealthDays] = await Promise.all([
+  const [accounts, categories, ledger, rates, recent, sync, billRows, budgets, wealthDays, lookups] = await Promise.all([
     listAccountsWithBalances(),
     listCategories(),
     getLedger(),
@@ -60,6 +60,8 @@ export async function loadDashboard() {
     listRecurring(),
     listBudgets(),
     readWealthDays(),
+    // the entry form opens on Home itself (owner 2026-12-09), so it has what it looks up at hand
+    loadLookups(user),
   ]);
   const format = (settings?.numberFormat ?? "id") as NumberFormat;
   const today = todayIn(user.timezone);
@@ -68,6 +70,7 @@ export async function loadDashboard() {
   // (the ledger keeps the month totals per account in the account currency)
   const category = new Map(categories.map((c) => [c.appId, c]));
   const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
+  const billById = new Map(billRows.map((b) => [b.appId, b]));
   const toIdr = (accountAppId: string, amount: number) => {
     const currency = currencyOf.get(accountAppId) ?? "IDR";
     return amount * (currency === "IDR" ? 1 : (rates[currency] ?? 0));
@@ -138,6 +141,7 @@ export async function loadDashboard() {
     syncNotice: (sync ? syncNotice(sync, new Date()) : null) as SyncNotice | null,
     // the error log is on Settings → Developer, which only Developers open
     canOpenLog: canAccess(user.role, "developer"),
+    entry: { lookups, text: transactionsText(messages), payTitle: messages.recurring.payTitle, payNote: messages.recurring.payNote },
     // the change this month is against last month's end, when the history reaches it
     wealth: { now: wealthNow, points: series ? wealthTrend(series) : [], change: ends.length >= 2 ? wealthNow - ends[0]! : null },
     cashFlow: cashFlow(ledger.months, toIdrOrNull, today, FLOW_MONTHS),
@@ -173,8 +177,13 @@ export async function loadDashboard() {
     attention: attention(bills, cards, spending, SOON_DAYS).map((item): AttentionItem => {
       if (item.kind === "budget") return { kind: "budget", key: item.key, name: category.get(item.categoryAppId)?.name ?? "?", spent: item.spent, budget: item.budget };
       if (item.kind === "card") return { kind: "card", key: item.key, name: item.name, amount: item.amount, days: item.days };
-      const { accountAppId, ...bill } = item;
-      return { ...bill, currency: currencyOf.get(accountAppId) ?? "IDR" };
+      const { accountAppId, due, ...bill } = item;
+      const row = billById.get(item.billAppId);
+      return {
+        ...bill,
+        currency: currencyOf.get(accountAppId) ?? "IDR",
+        pay: row ? { accountAppId, categoryAppId: row.categoryAppId, debtAppId: row.debtAppId ?? null, due } : undefined,
+      };
     }),
   };
 }

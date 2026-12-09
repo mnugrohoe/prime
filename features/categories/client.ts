@@ -13,4 +13,5 @@ export {
   suggestCategory,
   type Category,
   type EntryMode,
+  type LearnedKeywords,
 } from "./category.rules";

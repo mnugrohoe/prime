@@ -4,7 +4,7 @@ import type { NumberFormat } from "@/lib/money";
 import type { MoneyTone } from "@/components/money";
 import type { DayRange } from "@/components/date-range.rules";
 import type { Account } from "@/features/accounts/client";
-import type { Category } from "@/features/categories/client";
+import type { Category, LearnedKeywords } from "@/features/categories/client";
 import type { TransactionPage } from "./transaction.queries";
 import { transferRoleOf, type Transaction } from "./transaction.rules";
 import type { TransactionFilter } from "./transaction.schema";
@@ -18,6 +18,10 @@ export interface Lookups {
   analytics: { appId: string; name: string; active: boolean }[];
   /** Rows per category, for the "often used" chips. */
   useCount: Record<string, number>;
+  /** Rows per account, for the account's "often used" chips (owner 2026-12-09). */
+  accountUse: Record<string, number>;
+  /** Words the entries tie to a category, learned each night: suggestions after the keywords. */
+  learned: LearnedKeywords;
   /** IDR per unit, for the transfer's rate hint. */
   rates: Record<string, number>;
   defaultPerson: Person;
@@ -235,4 +239,16 @@ export function withDraft(pages: TransactionPage[], draft: Transaction, filter: 
   const last = next.at(-1);
   if (last && last.cursor === null) last.rows.push(draft);
   return next;
+}
+
+/** The accounts used most often for a new entry: active ones with rows, most rows first (owner 2026-12-09). */
+export function mostUsedAccounts<A extends { appId: string; name: string; active: boolean }>(
+  accounts: A[],
+  useCount: Record<string, number>,
+  limit = 3,
+): A[] {
+  return accounts
+    .filter((a) => a.active && (useCount[a.appId] ?? 0) > 0)
+    .sort((a, b) => (useCount[b.appId] ?? 0) - (useCount[a.appId] ?? 0) || a.name.localeCompare(b.name))
+    .slice(0, limit);
 }

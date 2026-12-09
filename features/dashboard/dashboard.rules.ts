@@ -225,14 +225,14 @@ export function billsDue(bills: Recurring[], payments: Ledger["payments"], today
 }
 
 export type Attention =
-  | { kind: "bill"; key: string; billAppId: string; name: string; amount: number; accountAppId: string; days: number; overdue: boolean; missed: number }
+  | { kind: "bill"; key: string; billAppId: string; name: string; amount: number; accountAppId: string; due: string; days: number; overdue: boolean; missed: number }
   | { kind: "card"; key: string; name: string; amount: number; days: number; overdue: false }
   | { kind: "budget"; key: string; categoryAppId: string; spent: number; budget: number };
 
 /** What needs a look, worst first: overdue bills, then bills and card payments by due day, then budgets gone over. */
 export function attention(bills: BillDue[], cards: CardDue[], spending: CategorySpend[], horizon = 7): Attention[] {
   const dated: Attention[] = [
-    ...bills.map((b) => ({ kind: "bill" as const, key: `bill-${b.appId}-${b.due}`, billAppId: b.appId, name: b.name, amount: b.amount, accountAppId: b.accountAppId, days: b.days, overdue: b.overdue, missed: b.missed })),
+    ...bills.map((b) => ({ kind: "bill" as const, key: `bill-${b.appId}-${b.due}`, billAppId: b.appId, name: b.name, amount: b.amount, accountAppId: b.accountAppId, due: b.due, days: b.days, overdue: b.overdue, missed: b.missed })),
     ...cards
       .filter((c) => c.days <= horizon)
       .map((c) => ({ kind: "card" as const, key: `card-${c.appId}`, name: c.name, amount: c.owed, days: c.days, overdue: false as const })),

@@ -205,3 +205,18 @@ export function billState(s: Schedule, payments: Payment[], today: Date, history
 
   return { history, current, overdue, next, lastPaidAmount, ended };
 }
+
+/** Days back an auto-pay bill still pays a period by itself: a night the job missed is caught up. */
+export const AUTO_PAY_DAYS = 7;
+
+/**
+ * The periods an auto-pay bill pays by itself today (owner 2026-12-09): unpaid, due today or in the last
+ * AUTO_PAY_DAYS days, oldest first. An older unpaid period stays overdue for the household to look at:
+ * switching auto pay on never fills in months of payments.
+ */
+export function autoPayDue(state: BillState, today: Date, days = AUTO_PAY_DAYS): Period[] {
+  const from = today.getTime() - days * 86_400_000;
+  const due: Period[] = state.overdue.filter((p) => p.due.getTime() >= from && p.due.getTime() <= today.getTime());
+  if (state.next && state.next.due.getTime() === today.getTime()) due.push(state.next);
+  return due;
+}

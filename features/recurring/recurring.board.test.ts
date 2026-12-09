@@ -18,6 +18,7 @@ const bill = (over: Partial<Recurring>): Recurring => ({
   remindSchedule: null,
   debtAppId: null,
   remarks: null,
+  autoPay: false,
   active: true,
   ...over,
 });

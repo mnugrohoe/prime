@@ -332,6 +332,7 @@ model data_recurring {
   account            String?
   debt               String?
   sheet_hash         String?
+  auto_pay           Boolean?
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.

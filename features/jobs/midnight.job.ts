@@ -8,14 +8,18 @@ import { copyListsToYearFiles } from "@/lib/sheet-lists";
 import { rebuildHistory } from "@/features/accounts";
 import { finishJobRun, startJobRun } from "@/features/settings";
 import { pruneApiWrites } from "@/features/api-keys";
+import { relearnKeywords } from "@/features/categories";
+import { runAutoPay } from "@/features/recurring";
 
 // The midnight job (R1.2, docs/05-API.md §4): 17:00 UTC, midnight WIB. Steps in order, each recorded,
 // a failed step never stopping the next: rates first (queued for the spreadsheets like any save), then
 // the sync with the spreadsheets (features/sync: changes still waiting go out, hand edits come in, the newer
 // side wins; before the switch, the first import), whose read also gives hand-typed rows their app_id,
-// then the lists copied into the older year spreadsheets (lib/sheet-lists.ts), so their formulas see the
-// new rates; last, balance and wealth by day for the accounts charts (features/accounts/account-history.job.ts).
-// Reminder rows join in R2.4. Safe to run twice: each step only refreshes or settles differences.
+// then the payments of auto-pay bills (features/recurring/recurring.autopay.ts), then the lists copied
+// into the older year spreadsheets (lib/sheet-lists.ts), so their formulas see the
+// new rates; then balance and wealth by day for the accounts charts (features/accounts/account-history.job.ts);
+// last, the words of the descriptions learned again for the category suggestion (features/categories/
+// category.learn.ts, owner 2026-12-09). Reminder rows join in R2.4. Safe to run twice: each step only refreshes or settles differences.
 
 type Step = { ok: boolean; [key: string]: unknown };
 
@@ -42,6 +46,8 @@ export async function runMidnightJob(): Promise<{ status: "SUCCESS" | "FAILED"; 
     const out = await runSync();
     return { ...out, failed: out.failed };
   });
+  // auto-pay bills paid by themselves today (owner 2026-12-09), before the history sums the day
+  steps.autoPay = await run("autoPay", async () => ({ ...(await runAutoPay()) }));
   steps.lists = await run("lists", async () => ({ ...(await copyListsToYearFiles()) }));
   // new rates, hand edits and healed ids: pages read again on their next view
   revalidateTag(SHEETS_TAG, { expire: 0 });
@@ -52,6 +58,8 @@ export async function runMidnightJob(): Promise<{ status: "SUCCESS" | "FAILED"; 
     await pruneApiWrites();
     return {};
   });
+  // after the sync, so the hand-typed rows teach too (owner 2026-12-09)
+  steps.keywords = await run("keywords", async () => ({ ...(await relearnKeywords()) }));
   revalidateTag(SHEETS_TAG, { expire: 0 });
   const status = Object.values(steps).every((s) => s.ok) ? "SUCCESS" : "FAILED";
   await finishJobRun(id, status, steps);

@@ -6,6 +6,15 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ## 0.1.10 · 2026-12-09
 
+### Added
+- Auto pay on a recurring bill: a bill paid by itself, like one on a credit card, has its payment recorded overnight on its due day. It starts on for a new bill on a credit card.
+- The entry form learns from your entries: every night it works out which words of a description go to which category, and suggests that category when no keyword matches.
+- "Most used" accounts under the Account field, as for categories.
+
+### Changed
+- Add expense, Add income, Transfer and a bill's Pay open the form on Home itself, without going to Transactions or Recurring first.
+- The calculator groups the digits as you type (12.500), the amount follows every key, and closing the keypad keeps the total: Enter is no longer needed.
+
 ### Fixed
 - Home no longer warns Admins of server errors after every save while the database still waits for its latest update.
 

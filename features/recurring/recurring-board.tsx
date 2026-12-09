@@ -1,6 +1,6 @@
 "use client";
 
-import { TitleWithTip } from "@/components/info-tip";
+import { InfoTip, TitleWithTip } from "@/components/info-tip";
 import { useEffect, useState, useTransition } from "react";
 import { PlusIcon, RefreshCwIcon } from "lucide-react";
 import { cn } from "cn";
@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
@@ -55,6 +56,7 @@ export interface BillItem extends BillRow {
   remindSchedule: string | null;
   debtAppId: string | null;
   remarks: string | null;
+  autoPay: boolean;
   active: boolean;
 }
 
@@ -176,6 +178,7 @@ export function RecurringBoard({
                     {section === "ended" && scheduleText(bill, t, lookups.locale)}
                     {bill.missed > 1 && <Badge variant="destructive">{t.missed.replace("{count}", String(bill.missed))}</Badge>}
                     <span>· {accountName(bill.accountAppId)}</span>
+                    {bill.autoPay && <span>· {t.autoPay}</span>}
                   </span>
                 </span>
                 {/* the amount stays beside the name; the dates wrap under it (audit 009 #8) */}
@@ -380,6 +383,9 @@ function RecurringForm({
   const [isVariable, setIsVariable] = useState(bill?.isVariable ?? false);
   const [categoryAppId, setCategoryAppId] = useState<string | null>(bill?.categoryAppId || null);
   const [accountAppId, setAccountAppId] = useState<string | null>(bill?.accountAppId || null);
+  // a card pays its bills by itself: a new bill on a credit card starts with auto pay on, until switched by hand
+  const [autoPay, setAutoPay] = useState(bill?.autoPay ?? false);
+  const [autoPayTouched, setAutoPayTouched] = useState(bill !== null);
   const [type, setType] = useState<RecurringType>(bill?.type ?? "MONTHLY");
   const [interval, setEvery] = useState(String(bill?.interval ?? 1));
   const [schedule, setSchedule] = useState(bill?.schedule ?? "");
@@ -425,6 +431,7 @@ function RecurringForm({
               name,
               amount: amount ?? 0,
               isVariable,
+              autoPay,
               categoryAppId: categoryAppId ?? "",
               accountAppId: accountAppId ?? "",
               type,
@@ -485,12 +492,31 @@ function RecurringForm({
               id="bill-account"
               search={common.listSearch}
               value={accountAppId}
-              onValueChange={setAccountAppId}
+              onValueChange={(next) => {
+                setAccountAppId(next);
+                if (!autoPayTouched) setAutoPay(accounts.find((a) => a.appId === next)?.type === "CREDIT_CARD");
+              }}
               placeholder={t.account}
               choices={accounts.map((a) => ({ value: a.appId, label: a.name, detail: a.currency }))}
               {...describedBy("bill-account", accountError)}
             />
           </Field>
+        </div>
+        <div className="flex min-h-11 items-center justify-between gap-4 md:min-h-0">
+          <span className="flex items-center gap-1">
+            <label htmlFor="bill-auto-pay" className="text-sm font-medium">
+              {t.autoPay}
+            </label>
+            <InfoTip label={common.aboutTip.replace("{title}", t.autoPay)}>{t.autoPayHint}</InfoTip>
+          </span>
+          <Switch
+            id="bill-auto-pay"
+            checked={autoPay}
+            onCheckedChange={(checked) => {
+              setAutoPay(checked);
+              setAutoPayTouched(true);
+            }}
+          />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <Field id="bill-type" label={t.type}>

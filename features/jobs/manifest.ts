@@ -7,7 +7,7 @@ export const manifest = defineManifest({
   category: "platform",
   status: "internal",
   since: "0.1.2",
-  depends: ["accounts", "api-keys", "exchange-rates", "settings", "sync"],
+  depends: ["accounts", "api-keys", "categories", "exchange-rates", "recurring", "settings", "sync"],
   routes: ["/api/cron/midnight"],
   data: [],
   services: ["vercel-cron"],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultFlags, fullName, isFixed, isGroup, modeOf, mostUsed, normalizeKeyword, parentProblem, pickable, rollUp, suggestCategory, treeOrder, withChildren, type Category } from "./category.rules";
+import { defaultFlags, fullName, isFixed, isGroup, learnKeywords, modeOf, mostUsed, normalizeKeyword, parentProblem, pickable, rollUp, suggestCategory, treeOrder, withChildren, wordsOf, type Category } from "./category.rules";
 
 const category = (appId: string, type: Category["type"], keywords: string[], active = true): Category => ({
   appId,
@@ -97,5 +97,45 @@ describe("groups (docs/19-CATEGORIES.md)", () => {
     const totals = rollUp(new Map([["groceries", 300], ["dining", 500], ["salary", 100], ["food", 50]]), all);
     expect(totals[0]).toEqual({ appId: "food", total: 850, parts: [{ appId: "dining", amount: 500 }, { appId: "groceries", amount: 300 }, { appId: "food", amount: 50 }] });
     expect(totals[1]).toEqual({ appId: "salary", total: 100, parts: [{ appId: "salary", amount: 100 }] });
+  });
+});
+
+describe("learned keywords", () => {
+  const list = [
+    category("food", "EXPENSE", ["warteg"]),
+    category("fuel", "EXPENSE", []),
+    category("salary", "INCOME", []),
+    category("old", "EXPENSE", [], false),
+  ];
+  const rows = (description: string, categoryAppId: string, times: number) =>
+    Array.from({ length: times }, () => ({ description, categoryAppId }));
+
+  it("keeps the words worth learning, once each", () =>
+    expect(wordsOf("Bayar Shell Pertamina 50000 dan shell")).toEqual(["shell", "pertamina"]));
+
+  it("learns a word that mostly goes to one category", () => {
+    const learned = learnKeywords([...rows("Shell Kemang", "fuel", 4), ...rows("shell snack", "food", 1)], list);
+    expect(learned.shell).toEqual({ category: "fuel", count: 4 });
+    expect(learned.kemang).toEqual({ category: "fuel", count: 4 });
+  });
+
+  it("leaves words that are rare, split, in the dictionary or in an archived category", () => {
+    const learned = learnKeywords(
+      [...rows("toko abc", "food", 2), ...rows("grab", "food", 3), ...rows("grab", "fuel", 3), ...rows("warteg bahari", "food", 3), ...rows("lama", "old", 5)],
+      list,
+    );
+    expect(learned.toko).toBeUndefined();
+    expect(learned.grab).toBeUndefined();
+    expect(learned.warteg).toBeUndefined();
+    expect(learned.bahari).toEqual({ category: "food", count: 3 });
+    expect(learned.lama).toBeUndefined();
+  });
+
+  it("suggests from learned words only when no keyword matches, for the mode's types", () => {
+    const learned = { shell: { category: "fuel", count: 9 }, kemang: { category: "food", count: 2 }, gajian: { category: "salary", count: 5 } };
+    expect(suggestCategory("Shell Kemang", list, ["EXPENSE"], learned)?.appId).toBe("fuel");
+    expect(suggestCategory("warteg shell", list, ["EXPENSE"], learned)?.appId).toBe("food");
+    expect(suggestCategory("gajian", list, ["EXPENSE"], learned)).toBeNull();
+    expect(suggestCategory("gajian", list, ["INCOME"], learned)?.appId).toBe("salary");
   });
 });

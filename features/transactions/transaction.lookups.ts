@@ -5,7 +5,7 @@ import { getLocale } from "@/lib/i18n/dictionaries";
 import type { CurrentUser } from "@/features/auth";
 import { listAccounts } from "@/features/accounts";
 import { listAnalyticsAccounts } from "@/features/analytics-accounts";
-import { listCategories } from "@/features/categories";
+import { listCategories, readLearnedKeywords } from "@/features/categories";
 import { getRates } from "@/features/exchange-rates";
 import { findUserSettings } from "@/features/users";
 import { getLedger } from "./transaction.queries";
@@ -13,7 +13,7 @@ import type { Lookups } from "./transaction.view";
 
 /** What the list and form look up, loaded once per screen. */
 export async function loadLookups(user: CurrentUser): Promise<Lookups> {
-  const [categories, accounts, analytics, ledger, rates, settings, locale] = await Promise.all([
+  const [categories, accounts, analytics, ledger, rates, settings, locale, learned] = await Promise.all([
     listCategories(),
     listAccounts(),
     listAnalyticsAccounts(),
@@ -21,12 +21,15 @@ export async function loadLookups(user: CurrentUser): Promise<Lookups> {
     getRates(),
     findUserSettings(user.id),
     getLocale(),
+    readLearnedKeywords(),
   ]);
   return {
     categories,
     accounts,
     analytics: analytics.map((a) => ({ appId: a.appId, name: a.name, active: a.active })),
     useCount: ledger.categoryUse,
+    accountUse: Object.fromEntries(Object.entries(ledger.accounts).map(([id, a]) => [id, a.rowCount])),
+    learned,
     rates,
     // a login without a person (an Admin) starts on Shared; Bersama is otherwise picked by hand (Q76)
     defaultPerson: user.person ?? "Bersama",

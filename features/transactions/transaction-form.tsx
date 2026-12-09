@@ -29,7 +29,7 @@ import {
   type Saved,
 } from "./transaction.actions";
 import { groupShape, type Transaction } from "./transaction.rules";
-import type { Lookups } from "./transaction.view";
+import { mostUsedAccounts, type Lookups } from "./transaction.view";
 import type { TransactionsText } from "./transaction-list-parts";
 import {
   effectiveTransfer,
@@ -261,7 +261,7 @@ function TransactionForm({
     lookups.categories.filter((c) => modeTypes.includes(c.type) && (kept(c) || (c.active && !isGroup(c, lookups.categories)))),
   );
   const parentName = (c: Category) => (c.parentAppId ? categoryById.get(c.parentAppId)?.name : undefined);
-  const suggestion = suggestCategory(description, lookups.categories, modeTypes);
+  const suggestion = suggestCategory(description, lookups.categories, modeTypes, lookups.learned);
   const often = mostUsed(lookups.categories, lookups.useCount, modeTypes);
   const currency: Currency = (accountAppId && accountById.get(accountAppId)?.currency) || "IDR";
   const currencyOf = (id: string | null) => (id ? accountById.get(id)?.currency : undefined);
@@ -278,7 +278,7 @@ function TransactionForm({
   function changeDescription(value: string) {
     setDescription(value);
     if (categoryTouched) return;
-    const next = suggestCategory(value, lookups.categories, modeTypes);
+    const next = suggestCategory(value, lookups.categories, modeTypes, lookups.learned);
     if (next) setCategoryAppId(next.appId);
   }
 
@@ -745,6 +745,13 @@ function TransactionForm({
                 choices={accountChoices}
                 {...describedBy("tx-account", errorFor("accountAppId"))}
               />
+              {!linked && (
+                <QuickPicks
+                  label={t.mostUsed}
+                  items={mostUsedAccounts(activeAccounts, lookups.accountUse).filter((a) => a.appId !== accountAppId)}
+                  onPick={setAccountAppId}
+                />
+              )}
             </Field>
           </>
         )}
@@ -887,32 +894,32 @@ function CategoryChips({
   t: TransactionsText["t"];
 }) {
   if (!suggestion && often.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      {suggestion && <QuickPicks label={t.suggested} items={[suggestion]} onPick={onPick} />}
+      <QuickPicks label={t.mostUsed} items={often} onPick={onPick} />
+    </div>
+  );
+}
+
+/** A labelled row of quick picks under a field: suggested or most used categories and accounts. */
+function QuickPicks({ label, items, onPick }: { label: string; items: { appId: string; name: string }[]; onPick: (id: string) => void }) {
+  if (items.length === 0) return null;
   // small badges, not buttons (owner, 2026-12-05): a quick pick should not look like an action.
   // 24 px tall; the ::after takes the tap area to 44 px tall (DESIGN.md §10) without widening it.
-  const chip = (category: Category) => (
-    <Badge
-      key={category.appId}
-      variant="outline"
-      render={<button type="button" onClick={() => onPick(category.appId)} />}
-      className="relative h-6 px-2.5 outline-none after:absolute after:-inset-y-3 after:inset-x-0 hover:bg-muted"
-    >
-      {category.name}
-    </Badge>
-  );
   return (
-    <div className="flex flex-col gap-2 text-xs text-muted-foreground">
-      {suggestion && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
-          <span>{t.suggested}</span>
-          {chip(suggestion)}
-        </div>
-      )}
-      {often.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
-          <span>{t.mostUsed}</span>
-          {often.map(chip)}
-        </div>
-      )}
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-3 text-xs text-muted-foreground">
+      <span>{label}</span>
+      {items.map((item) => (
+        <Badge
+          key={item.appId}
+          variant="outline"
+          render={<button type="button" onClick={() => onPick(item.appId)} />}
+          className="relative h-6 px-2.5 outline-none after:absolute after:-inset-y-3 after:inset-x-0 hover:bg-muted"
+        >
+          {item.name}
+        </Badge>
+      ))}
     </div>
   );
 }

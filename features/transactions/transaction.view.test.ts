@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TransactionType } from "@/lib/domain";
 import { amountSchema, splitInputSchema, transferInputSchema } from "./transaction.schema";
-import { dayLabel, emptyFilter, fitsFilter, toListRows, toQueryFilter, withDraft } from "./transaction.view";
+import { dayLabel, emptyFilter, fitsFilter, toListRows, toQueryFilter, withDraft, mostUsedAccounts } from "./transaction.view";
 import type { Transaction } from "./transaction.rules";
 
 const id = (n: number) => `01890a5d-ac96-774b-bcce-b302099a80${String(n).padStart(2, "0")}`;
@@ -149,5 +149,14 @@ describe("a row shown before the server answers", () => {
     expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(), from: "2026-12-01", to: "2026-12-06" })).toBe(true);
     expect(fitsFilter(row("x", 6, 50), emptyFilter({ from: "2026-12-07", to: "2026-12-31" }))).toBe(false);
     expect(fitsFilter(row("x", 6, 50), emptyFilter({ from: "2026-12-06", to: "2026-12-06" }))).toBe(true);
+  });
+});
+
+describe("mostUsedAccounts", () => {
+  const account = (appId: string, active = true) => ({ appId, name: appId, active });
+  it("puts the active accounts with the most rows first", () => {
+    const accounts = [account("bca"), account("cash"), account("old", false), account("jago"), account("unused")];
+    expect(mostUsedAccounts(accounts, { bca: 5, cash: 9, old: 50, jago: 5 }).map((a) => a.appId)).toEqual(["cash", "bca", "jago"]);
+    expect(mostUsedAccounts(accounts, { bca: 1 }, 3).map((a) => a.appId)).toEqual(["bca"]);
   });
 });

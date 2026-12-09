@@ -285,6 +285,7 @@ const recurring = listResource({
   notes: [
     "`schedule`: a weekday 1 (Monday) to 7 for WEEKLY, a day 1 to 31 for MONTHLY, MM-DD for YEARLY, or null for the start date's.",
     "`active` is worked out from `endDate`: end a bill by setting it. DELETE answers LINKED when payments point to the bill.",
+    "`autoPay`: the bill is paid by itself (a card charge); the midnight job records each payment on its due day.",
   ],
   all: listRecurring,
   filter: byActive,
@@ -293,6 +294,7 @@ const recurring = listResource({
     name: r.name,
     amount: r.amount,
     isVariable: r.isVariable,
+    autoPay: r.autoPay,
     categoryAppId: r.categoryAppId,
     accountAppId: r.accountAppId,
     type: r.type,

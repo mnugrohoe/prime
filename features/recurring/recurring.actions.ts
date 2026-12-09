@@ -40,6 +40,7 @@ export async function saveRecurring(appId: string | null, input: RecurringValues
       name: data.name,
       amount: data.amount,
       is_variable: data.isVariable,
+      auto_pay: data.autoPay,
       category: category.name,
       account: account.name,
       recurring_type: data.type,

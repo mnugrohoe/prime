@@ -55,6 +55,7 @@ export function BillCards({
                       {bill.day ? (section === "paid" ? t.paidOn : t.due).replace("{date}", day(bill.day)) : null}
                       {bill.day && " · "}
                       {accountName(bill.accountAppId)}
+                      {bill.autoPay && ` · ${t.autoPay}`}
                     </span>
                   </button>
                   {(bill.missed > 1 || pay) && (

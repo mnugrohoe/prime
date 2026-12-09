@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calendarDate as d } from "@/lib/dates";
-import { billState, firstIndex, lastIndex, periodAt, periodIndexOf, type Schedule } from "./recurring.rules";
+import { autoPayDue, billState, firstIndex, lastIndex, periodAt, periodIndexOf, type Schedule } from "./recurring.rules";
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 const monthly = (schedule: string | null, over: Partial<Schedule> = {}): Schedule => ({
@@ -100,5 +100,22 @@ describe("billState", () => {
     const state = billState(s, [], d(2026, 12, 3), 4);
     expect(state.history.map((p) => day(p.start).slice(0, 7))).toEqual(["2026-12", "2026-11", "2026-10", "2026-09"]);
     expect(state.overdue).toHaveLength(11);
+  });
+});
+
+describe("autoPayDue", () => {
+  const s = monthly("5");
+  const pay = (y: number, m: number, dd: number) => ({ date: d(y, m, dd), amount: 450000 });
+  const due = (payments: { date: Date; amount: number }[], today: Date) => {
+    const state = billState(s, payments, today);
+    return autoPayDue(state, today).map((p) => day(p.due));
+  };
+
+  it("pays the period due today", () => expect(due([pay(2026, 11, 5)], d(2026, 12, 5))).toEqual(["2026-12-05"]));
+  it("catches up a period missed in the last week", () => expect(due([pay(2026, 11, 5)], d(2026, 12, 9))).toEqual(["2026-12-05"]));
+  it("leaves a period paid, not yet due, or overdue for longer", () => {
+    expect(due([pay(2026, 12, 5)], d(2026, 12, 9))).toEqual([]);
+    expect(due([pay(2026, 11, 5)], d(2026, 12, 4))).toEqual([]);
+    expect(due([pay(2026, 10, 5)], d(2026, 11, 20))).toEqual([]);
   });
 });

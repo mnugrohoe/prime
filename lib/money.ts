@@ -60,6 +60,23 @@ function normalizeNumber(token: string, format: NumberFormat): string {
 }
 
 /**
+ * Typed digits grouped as they are typed, like a desk calculator (owner 2026-12-09): each number of the
+ * text gets its thousands marks again (`12500+7500` → `12.500+7.500` in the `id` format), and the decimal
+ * part stays as typed, a trailing mark included. The other format's mark is a thousands mark here, so it
+ * goes. Operators and brackets are kept. The value never changes: evaluateAmount reads both the same.
+ */
+export function groupTyped(text: string, format: NumberFormat = "id"): string {
+  const [group, decimal] = format === "id" ? [".", ","] : [",", "."];
+  return text.replace(/[0-9.,]+/g, (token) => {
+    const at = token.indexOf(decimal);
+    const whole = (at === -1 ? token : token.slice(0, at)).replaceAll(group, "");
+    const fraction = at === -1 ? "" : decimal + token.slice(at + 1).replaceAll(group, "").replaceAll(decimal, "");
+    const digits = whole.replace(/^0+(?=\d)/, "");
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, group) + fraction;
+  });
+}
+
+/**
  * The amount calculator (10: 3.2 #2): `12.500+7.500` gives 20000. Supports + - * / and brackets.
  * Returns null for anything else, a division by zero or a result that is not finite.
  * A small parser, never `eval`.
