@@ -4,7 +4,7 @@ import { recordLog } from "./app-log";
 import { buildFromSpec, currentSheetsClient, modelRegistry, renameInSheets, type ModelSpec } from "./db";
 import { dataTable, editableFields, fromDbRow, isSheetComputed, fieldOf, toDbRow, type SchemaSpec } from "./data-store.rules";
 import { queueSheetWrites } from "./data-store";
-import { decide, dropsLookSafe, renamePending, sheetHash, type DbSide } from "./sheet-sync.rules";
+import { decide, dropsLookSafe, halves, renamePending, sheetHash, worthSplitting, type DbSide } from "./sheet-sync.rules";
 import { copyListsToYearFiles } from "./sheet-lists";
 import { nameLinks } from "./sheet-formulas";
 import { prisma } from "./prisma";
@@ -115,11 +115,8 @@ async function pushTab(client: GSheetDB, spec: ModelSpec, entries: Claimed[]): P
   }
 
   const gone = ids.filter((id) => !rows.has(id));
-  if (gone.length && spec.partitionBy) {
-    for (const id of gone) await (model as ShardedModel).deleteById(id, hints.get(id) ?? undefined);
-  } else if (gone.length) {
-    await (model as Model).delete({ id: { in: gone } } as never);
-  }
+  // one delete for every row that is gone, also across the year spreadsheets (was one per row)
+  if (gone.length) await (model as Model).delete({ id: { in: gone } } as never);
   return { saved: saves.length, deleted: gone.length };
 }
 
@@ -139,20 +136,22 @@ async function drainBatch(limit: number): Promise<{ claimed: number; result: Dra
   const fail = async (entries: Claimed[], why: string) => {
     result.failed.push({ tab: entries[0]!.tab, ids: entries.map((e) => e.app_id ?? "").filter(Boolean), reason: why });
     const ids = entries.map((e) => e.id);
-    // tries goes up by one for each; the claim is let go so the next run picks them up again
-    for (const e of entries) {
-      await prisma().sync_outbox.update({
-        where: { id: BigInt(e.id) },
-        data: { claimed_at: null, tries: ((e as Claimed & { tries?: number }).tries ?? 0) + 1, last_error: why.slice(0, 500) },
-      });
-    }
+    // tries goes up by one for each, in one statement; the claim is let go so the next run picks them up again
+    await prisma().sync_outbox.updateMany({
+      where: { id: { in: ids.map((id) => BigInt(id)) } },
+      data: { claimed_at: null, tries: { increment: 1 }, last_error: why.slice(0, 500) },
+    });
     return ids;
   };
 
   const rows = claimed.filter((e) => e.op !== "rename");
   const renames = claimed.filter((e) => e.op === "rename");
   const byTab = new Map<string, Claimed[]>();
-  for (const e of rows) byTab.set(e.tab, [...(byTab.get(e.tab) ?? []), e]);
+  for (const e of rows) {
+    const list = byTab.get(e.tab);
+    if (list) list.push(e);
+    else byTab.set(e.tab, [e]);
+  }
   let listsPushed = false;
 
   const pushGroup = async (tab: string, entries: Claimed[]) => {
@@ -164,10 +163,11 @@ async function drainBatch(limit: number): Promise<{ claimed: number; result: Dra
       done.push(...entries.map((e) => e.id));
       if (tab in nameLinks) listsPushed = true;
     } catch (error) {
-      // one bad row must not hold back the rest of the tab: try each row alone
+      // one bad row must not hold back the rest of the tab: the batch is tried in halves, down to the row
+      // at fault. Not when every row would fail alike (quota, outage, a missing column): that waits.
       const ids = [...new Set(entries.map((e) => e.app_id))];
-      if (ids.length <= 1) return fail(entries, reason(error));
-      for (const id of ids) await pushGroup(tab, entries.filter((e) => e.app_id === id));
+      if (ids.length <= 1 || !worthSplitting(error)) return fail(entries, reason(error));
+      for (const half of halves(ids)) await pushGroup(tab, entries.filter((e) => half.includes(e.app_id)));
     }
   };
 

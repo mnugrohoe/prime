@@ -24,6 +24,8 @@ type Tx = Prisma.TransactionClient;
 export type WritePayload =
   | { op: "create"; rows: Rec[] }
   | { op: "update"; ids: string[]; patch: Rec; hints: Record<string, string | null> }
+  /** Rows that each get their own change (the legs of a split, a bulk PATCH): one journal entry for all. */
+  | { op: "updateEach"; items: { id: string; patch: Rec; hint: string | null }[] }
   | { op: "delete"; ids: string[]; hints: Record<string, string | null> };
 
 interface OutboxRow {
@@ -63,6 +65,14 @@ async function apply(tx: Tx, tab: string, payload: WritePayload): Promise<{ rows
     }
     return { rows, outbox: payload.ids.map((id) => ({ tab, app_id: id, op: "save", hint: payload.hints[id] ?? null })) };
   }
+  if (payload.op === "updateEach") {
+    // one statement per row, all in the one transaction: the changes differ, so they cannot share one
+    const rows: Rec[] = [];
+    for (const item of payload.items) {
+      rows.push(...plainRows(table, await model.updateManyAndReturn({ where: { app_id: item.id }, data: dbRow(table, item.patch) })));
+    }
+    return { rows, outbox: payload.items.map((item) => ({ tab, app_id: item.id, op: "save", hint: item.hint })) };
+  }
   for (const part of chunks(payload.ids)) await model.deleteMany({ where: { app_id: { in: part } } });
   return { rows: [], outbox: payload.ids.map((id) => ({ tab, app_id: id, op: "delete", hint: payload.hints[id] ?? null })) };
 }
@@ -92,7 +102,8 @@ export async function writeThrough(tab: string, payload: WritePayload): Promise<
   let id: bigint | null = null;
   try {
     const entry = await prisma().write_queue.create({
-      data: { tab, op: payload.op, payload: payload as unknown as Prisma.InputJsonValue, claimed_at: new Date() },
+      // the column allows create, update and delete (migration 0002); the payload says which update it is
+      data: { tab, op: payload.op === "updateEach" ? "update" : payload.op, payload: payload as unknown as Prisma.InputJsonValue, claimed_at: new Date() },
       select: { id: true },
     });
     id = entry.id;
@@ -162,6 +173,9 @@ export function replayWrites(): Promise<ReplayResult> {
       for (let round = 0; round < 20; round++) {
         const claimed = await prisma().$queryRaw<{ id: bigint; tab: string; payload: WritePayload; tries: number }[]>`
           select id, tab, payload, tries from public.write_claim(${50}::integer, ${MAX_WRITE_TRIES}::integer)`;
+        // each write in its own transaction, so one bad write never holds back the others; the failures of a
+        // round are recorded together: one update and a log line per kind, not two writes per failure
+        const failures: { id: string; tries: number; error: string; gaveUp: boolean; what: string }[] = [];
         for (const entry of claimed) {
           try {
             await applyAndSettle(entry.id, entry.tab, entry.payload);
@@ -169,16 +183,10 @@ export function replayWrites(): Promise<ReplayResult> {
           } catch (error) {
             result.failed++;
             const next = afterFailure(entry.tries, isPermanentWriteError(error));
-            await prisma()
-              .write_queue.update({ where: { id: entry.id }, data: { claimed_at: null, tries: next.tries, last_error: describe(error).slice(0, 500) } })
-              .catch(() => undefined);
-            await recordLog(
-              next.gaveUp ? "writes.gaveUp" : "writes.retry",
-              `${entry.tab} ${entry.payload.op}: ${describe(error)}`.slice(0, 1500),
-              next.gaveUp ? "error" : "warn",
-            );
+            failures.push({ id: String(entry.id), tries: next.tries, error: describe(error).slice(0, 500), gaveUp: next.gaveUp, what: `${entry.tab} ${entry.payload.op}` });
           }
         }
+        if (failures.length) await settleFailures(failures);
         if (claimed.length < 50) break;
       }
     } catch (error) {
@@ -190,6 +198,21 @@ export function replayWrites(): Promise<ReplayResult> {
     replaying = null;
   });
   return replaying;
+}
+
+/** Lets go of the failed writes of a replay round in one statement, and logs them in one line per kind. */
+async function settleFailures(failures: { id: string; tries: number; error: string; gaveUp: boolean; what: string }[]): Promise<void> {
+  const rows = JSON.stringify(failures.map((f) => ({ id: f.id, tries: f.tries, last_error: f.error })));
+  await prisma()
+    .$executeRaw`update public.write_queue as w set claimed_at = null, tries = v.tries, last_error = v.last_error
+      from jsonb_to_recordset(${rows}::jsonb) as v(id bigint, tries integer, last_error text) where w.id = v.id`
+    .catch(() => undefined);
+  for (const gaveUp of [true, false]) {
+    const some = failures.filter((f) => f.gaveUp === gaveUp);
+    if (!some.length) continue;
+    const lines = some.map((f) => `${f.what}: ${f.error}`).join("\n");
+    await recordLog(gaveUp ? "writes.gaveUp" : "writes.retry", `${some.length} write(s)\n${lines}`.slice(0, 1500), gaveUp ? "error" : "warn");
+  }
 }
 
 /** Writes still waiting, and those that used up their tries. */

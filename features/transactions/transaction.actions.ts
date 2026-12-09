@@ -1,5 +1,6 @@
 "use server";
 
+import { updateEach } from "@/lib/data-store";
 import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { newAppId } from "@/lib/id";
@@ -10,7 +11,7 @@ import { requireSession } from "@/features/auth";
 import { listCategories } from "@/features/categories";
 import { transactionModel } from "./transaction.model";
 import { toSheetWrites } from "./transaction.sheet";
-import { findGroupRows, findTransactionRow, listTransactions, summarizeTransactions, type TransactionPage } from "./transaction.queries";
+import { findGroupRows, findRowsOfGroups, findTransactionRow, findTransactionRows, listTransactions, summarizeTransactions, type TransactionPage } from "./transaction.queries";
 import {
   groupShape,
   isLinkedToLog,
@@ -226,6 +227,59 @@ export async function updateTransaction(
 }
 
 /**
+ * Many rows changed at once (the API's bulk PATCH), each like updateTransaction: one read of the rows,
+ * each checked on its own, then one write for all that pass (was a read, checks and a write per row).
+ * One result per item, in order; a failed write fails every item that was to be written.
+ */
+export async function updateTransactions(items: { appId: string; input: unknown }[]): Promise<ActionResult<Saved>[]> {
+  await requireSession();
+  if (!Array.isArray(items) || items.length === 0 || items.length > 200) return [fail("VALIDATION", "Send 1 to 200 rows")];
+  try {
+    const rows = new Map((await findTransactionRows(items.map((item) => item.appId))).map((row) => [row.id, row]));
+    const categories = await listCategories();
+    const results: (ActionResult<Saved> | null)[] = [];
+    const passing: { index: number; row: TransactionRead; write: TransactionWrite }[] = [];
+    for (const [index, item] of items.entries()) {
+      const parsed = transactionInputSchema.safeParse(item.input);
+      if (!parsed.success) {
+        results.push(validationFailed(parsed.error));
+        continue;
+      }
+      const row = rows.get(item.appId);
+      if (!row) {
+        results.push(fail("NOT_FOUND", "Transaction gone"));
+        continue;
+      }
+      if (isLinkedToLog(row)) {
+        results.push(fail("LINKED", "Change it through its log", { sourceType: row.source_type, sourceAppId: row.source_app_id }));
+        continue;
+      }
+      const write = toWrite(parsed.data, row.group_id);
+      const keepType = categories.find((c) => c.appId === row.category_app_id)?.type ?? "EXPENSE";
+      // the lists are cached reads: checking row by row costs no extra query
+      const problem = await linksProblem([write], { keepType }, row);
+      results.push(problem);
+      if (!problem) passing.push({ index, row, write });
+    }
+    if (passing.length) {
+      try {
+        const model = await transactionModel();
+        const sheetWrites = await toSheetWrites(passing.map((p) => p.write));
+        await updateEach(model, passing.map((p, i) => ({ id: p.row.id, data: sheetWrites[i]!, hint: p.row.date })) as never);
+        changed();
+        for (const p of passing) results[p.index] = ok({ appIds: [p.row.id] });
+      } catch (error) {
+        const failed = storageFailed("transactions.updateMany", error);
+        for (const p of passing) results[p.index] = failed;
+      }
+    }
+    return results as ActionResult<Saved>[];
+  } catch (error) {
+    return items.map(() => storageFailed("transactions.updateMany", error));
+  }
+}
+
+/**
  * The rows of a group, checked to be editable as one: found, made by hand (not by a fuel or
  * maintenance log) and of the shape the form edits (groupShape). The types come from the categories.
  */
@@ -260,15 +314,18 @@ async function rewriteGroup(rows: TransactionRead[], writes: { appId?: string; w
   const kept = new Set<string>();
   const sheetWrites = await toSheetWrites(writes.map((w) => w.write));
   const added: typeof sheetWrites = [];
+  const changes: { id: string; data: (typeof sheetWrites)[number]; hint: Date }[] = [];
   for (const [index, { appId }] of writes.entries()) {
     const row = appId ? byId.get(appId) : undefined;
     if (!row) {
       added.push(sheetWrites[index]!);
       continue;
     }
-    await model.updateById(row.id, sheetWrites[index]!, row.date);
+    changes.push({ id: row.id, data: sheetWrites[index]!, hint: row.date });
     kept.add(row.id);
   }
+  // the kept legs in one write, each with its own change (was one write per leg)
+  await updateEach(model, changes as never);
   const created = added.length ? await model.createMany(added) : [];
   const gone = rows.filter((row) => !kept.has(row.id)).map((row) => row.id);
   if (gone.length > 0) await model.delete({ id: { in: gone } });
@@ -356,11 +413,13 @@ export async function linkRows(items: { appId: string; date: Date }[]): Promise<
   await requireSession();
   if (!Array.isArray(items) || items.length < 2 || items.length > 20) return fail("VALIDATION", "Pick 2 to 20 rows");
   try {
+    // the picked rows in one read (was one per row)
+    const found = new Map((await findTransactionRows(items.map((item) => item.appId))).map((row) => [row.id, row]));
     const picked: TransactionRead[] = [];
     for (const item of items) {
-      const row = await findTransactionRow(item.appId, item.date);
+      const row = found.get(item.appId);
       if (!row) return fail("NOT_FOUND", "Transaction gone");
-      picked.push(row);
+      if (!picked.includes(row)) picked.push(row);
     }
     const groups = new Set(picked.flatMap((row) => (row.group_id ? [row.group_id] : [])));
     if (groups.size > 1) return fail("VALIDATION", "Two groups", { fields: { group: ["grouped"] } });
@@ -455,11 +514,16 @@ export async function deleteTransactions(items: { appId: string; date: Date }[])
   if (!Array.isArray(items) || items.length === 0 || items.length > 200) return fail("VALIDATION", "Pick 1 to 200 rows");
   try {
     const model = await transactionModel();
-    // one read of every year, then one delete: was two to three Sheets calls per picked row
-    const all = (await model.findMany()) as TransactionRead[];
-    const byId = new Map(all.map((row) => [row.id, row]));
+    // the picked rows in one read, the rest of their transfers and splits in a second, then one delete
+    // (was a read of every row of every year)
+    const picked = await findTransactionRows([...new Set(items.map((item) => item.appId))]);
+    const byId = new Map(picked.map((row) => [row.id, row]));
     const byGroup = new Map<string, TransactionRead[]>();
-    for (const row of all) if (row.group_id) byGroup.set(row.group_id, [...(byGroup.get(row.group_id) ?? []), row]);
+    for (const row of await findRowsOfGroups([...new Set(picked.flatMap((row) => (row.group_id ? [row.group_id] : [])))])) {
+      const legs = byGroup.get(row.group_id!);
+      if (legs) legs.push(row);
+      else byGroup.set(row.group_id!, [row]);
+    }
     const done = new Set<string>();
     let skipped = 0;
     for (const item of items) {

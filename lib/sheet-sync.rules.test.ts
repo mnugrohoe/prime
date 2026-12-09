@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decide, dropsLookSafe, renamePending, sheetHash, type DbSide } from "./sheet-sync.rules";
+import { decide, dropsLookSafe, renamePending, sheetHash, type DbSide, halves, worthSplitting } from "./sheet-sync.rules";
 import type { SchemaSpec } from "./data-store.rules";
 
 const schema: SchemaSpec = {
@@ -87,5 +87,26 @@ describe("a queued rename", () => {
     expect(renamePending("category", ["category"], links)).toBe(true);
     expect(renamePending("budget", ["account"], links)).toBe(false);
     expect(renamePending("transaction", [], links)).toBe(false);
+  });
+});
+
+describe("worthSplitting", () => {
+  it("splits when a row may be at fault", () => {
+    expect(worthSplitting({ code: "VALIDATION" })).toBe(true);
+    expect(worthSplitting({ code: "UNIQUE" })).toBe(true);
+    expect(worthSplitting({ code: "SHARD" })).toBe(true);
+    expect(worthSplitting(new TypeError("x"))).toBe(true);
+  });
+  it("waits when every row would fail alike", () => {
+    expect(worthSplitting({ code: "API" })).toBe(false);
+    expect(worthSplitting({ code: "SCHEMA" })).toBe(false);
+    expect(worthSplitting({ code: "CONFIG" })).toBe(false);
+  });
+});
+
+describe("halves", () => {
+  it("cuts a list in two, the larger half first", () => {
+    expect(halves([1, 2, 3, 4, 5])).toEqual([[1, 2, 3], [4, 5]]);
+    expect(halves([1, 2])).toEqual([[1], [2]]);
   });
 });

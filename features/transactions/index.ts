@@ -12,6 +12,7 @@ export {
   deleteTransactions,
   fetchTransactions,
   updateTransaction,
+  updateTransactions,
   type Saved,
 } from "./transaction.actions";
 export {
@@ -19,6 +20,8 @@ export {
   getLedger,
   findGroupRows,
   getTransaction,
+  findRowsOfGroups,
+  findTransactionRows,
   listLatestEntries,
   listTransactions,
   type TransactionPage,

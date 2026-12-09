@@ -99,11 +99,16 @@ async function readBody(request: NextRequest, required: boolean): Promise<{ body
 
 /** Runs one item at a time: a bulk request that is not all or none reports each item. */
 async function eachItem(items: unknown[], run: (item: unknown, index: number) => Promise<ActionResult<unknown>>): Promise<Response> {
-  const results: ItemResult[] = [];
-  for (const [index, item] of items.entries()) {
-    const result = await run(item, index);
-    results.push(result.ok ? { index, ok: true, data: result.data } : { index, ok: false, error: result.error });
-  }
+  const answers: ActionResult<unknown>[] = [];
+  for (const [index, item] of items.entries()) answers.push(await run(item, index));
+  return itemsAnswer(answers);
+}
+
+/** One result per item, as a bulk request answers. */
+function itemsAnswer(answers: ActionResult<unknown>[]): Response {
+  const results: ItemResult[] = answers.map((result, index) =>
+    result.ok ? { index, ok: true, data: result.data } : { index, ok: false, error: result.error },
+  );
   const failed = results.filter((r) => !r.ok).length;
   return json(bulkStatus(results), { data: results, meta: { succeeded: results.length - failed, failed } });
 }
@@ -146,6 +151,10 @@ async function operate(request: NextRequest, method: Method, resource: Resource,
     const parsed = itemsOf(body);
     if ("error" in parsed) return failure("BAD_REQUEST", parsed.error);
     if (!parsed.bulk) return failure("BAD_REQUEST", "PATCH /{id} changes one item; send an array of objects with `appId` to change many.");
+    const withIds = parsed.items.map((item) => ({ appId: (item as { appId?: unknown } | null)?.appId, patch: item }));
+    if (resource.updateMany && withIds.every((item) => typeof item.appId === "string")) {
+      return itemsAnswer(await resource.updateMany(withIds as { appId: string; patch: unknown }[]));
+    }
     return eachItem(parsed.items, async (item) => {
       const appId = (item as { appId?: unknown } | null)?.appId;
       if (typeof appId !== "string") return { ok: false, error: { code: "VALIDATION", message: "Each item needs its appId.", details: { fields: { appId: ["required"] } } } };

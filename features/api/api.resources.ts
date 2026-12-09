@@ -23,6 +23,8 @@ import {
   deleteTransaction,
   deleteTransactions,
   findGroupRows,
+  findRowsOfGroups,
+  findTransactionRows,
   fromRead,
   getTransaction,
   listTransactions,
@@ -32,6 +34,7 @@ import {
   transferInputSchema,
   updateSplit,
   updateTransaction,
+  updateTransactions,
   updateTransfer,
   type Transaction,
 } from "@/features/transactions";
@@ -127,6 +130,28 @@ const transactions: Resource = {
     if ("error" in next) return fail("VALIDATION", next.error);
     return updateTransaction(id, next.value as never, row.date);
   },
+  // one read of the rows, then one write for every item that passes (was a read and a write per item)
+  async updateMany(items) {
+    const ids = items.map((item) => item.appId).filter(isAppId);
+    const rows = new Map((await findTransactionRows(ids)).map((row) => [row.id, fromRead(row)]));
+    const merges = items.map((item) => {
+      const row = isAppId(item.appId) ? rows.get(item.appId) : undefined;
+      return row ? merged(transactionInput(row), item.patch) : null;
+    });
+    const results: (ActionResult<unknown> | null)[] = merges.map((next) =>
+      next === null ? notFound("Transaction") : "error" in next ? fail("VALIDATION", next.error) : null,
+    );
+    const todo = items.flatMap((item, index) => {
+      const next = merges[index];
+      return results[index] === null && next && !("error" in next) ? [{ index, appId: item.appId, input: next.value }] : [];
+    });
+    if (todo.length) {
+      const saved = await updateTransactions(todo.map(({ appId, input }) => ({ appId, input })));
+      // one result per item; a request refused as a whole answers every item with it
+      todo.forEach((t, i) => (results[t.index] = saved[i] ?? saved[0]!));
+    }
+    return results as ActionResult<unknown>[];
+  },
   remove: (id) => (isAppId(id) ? deleteTransaction(id) : Promise.resolve(notFound("Transaction"))),
   // the action finds each row by its id in one read of every year; the date it takes is not needed then
   removeMany: (ids) => deleteTransactions(ids.map((appId) => ({ appId, date: new Date(0) }))),
@@ -141,6 +166,24 @@ async function group(id: string, what: string): Promise<ActionResult<{ groupId: 
     return rows.length ? ok({ groupId: id, rows }) : notFound(what);
   } catch (error) {
     return storageFailed("api.group", error);
+  }
+}
+
+/**
+ * Removes many transfers or splits: their rows in one read, then one delete (was a read and a delete per
+ * group). An id that names no group is reported as skipped, like a bulk delete of transactions.
+ */
+async function removeGroups(ids: string[], what: string): Promise<ActionResult<unknown>> {
+  const groupIds = ids.filter(isAppId);
+  if (groupIds.length === 0) return notFound(what);
+  try {
+    const legs = await findRowsOfGroups(groupIds);
+    const first = new Map<string, string>();
+    for (const row of legs) if (!first.has(row.group_id!)) first.set(row.group_id!, row.id);
+    const deleted = first.size ? await deleteTransactions([...first.values()].map((appId) => ({ appId, date: new Date(0) }))) : ok({ appIds: [], skipped: 0 });
+    return deleted.ok ? ok({ ...deleted.data, skipped: deleted.data.skipped + ids.length - first.size }) : deleted;
+  } catch (error) {
+    return storageFailed("api.groups.delete", error);
   }
 }
 
@@ -165,6 +208,7 @@ const transfers: Resource = {
   create: (item) => createTransfer(item as never),
   replace: (id, body) => (isAppId(id) ? updateTransfer(id, body as never) : Promise.resolve(notFound("Transfer"))),
   remove: (id) => removeGroup(id, "Transfer"),
+  removeMany: (ids) => removeGroups(ids, "Transfer"),
 };
 
 const splits: Resource = {
@@ -178,6 +222,7 @@ const splits: Resource = {
   create: (item) => createSplit(item as never),
   replace: (id, body) => (isAppId(id) ? updateSplit(id, body as never) : Promise.resolve(notFound("Split"))),
   remove: (id) => removeGroup(id, "Split"),
+  removeMany: (ids) => removeGroups(ids, "Split"),
 };
 
 /* ------------------------------ lists ------------------------------ */

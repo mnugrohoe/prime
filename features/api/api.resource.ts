@@ -38,6 +38,8 @@ export interface Resource {
   /** All or none, in one write. Without it, a bulk create runs `create` item by item. */
   createMany?(items: unknown[]): Promise<Result>;
   update?(id: string, patch: unknown): Promise<Result>;
+  /** A bulk PATCH in one write, one result per item. Without it, a bulk PATCH runs `update` item by item. */
+  updateMany?(items: { appId: string; patch: unknown }[]): Promise<Result[]>;
   /** PUT: the whole item again (transfers and splits, which are edited as a whole). */
   replace?(id: string, body: unknown): Promise<Result>;
   remove?(id: string): Promise<Result>;

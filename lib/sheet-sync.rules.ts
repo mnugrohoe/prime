@@ -92,3 +92,20 @@ export function dropsLookSafe(drops: number, rowsInDb: number): boolean {
   if (drops >= rowsInDb) return false;
   return drops < 5 || drops / rowsInDb <= 0.2;
 }
+
+/**
+ * After a tab's push failed: is it worth trying its rows in smaller groups? Only when a row may be at
+ * fault (a value refused, a duplicate, a date with no year spreadsheet, or an unknown error). Google's
+ * quota or an outage (API), a missing Table or column (SCHEMA) or the settings (CONFIG) fail every row
+ * the same way, and trying them one by one only spent the quota faster: the batch waits for the next run.
+ */
+export function worthSplitting(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return !(code === "API" || code === "SCHEMA" || code === "CONFIG");
+}
+
+/** A list cut in two halves: a failed batch is narrowed down in log2(n) tries, not n. */
+export function halves<T>(items: T[]): [T[], T[]] {
+  const middle = Math.ceil(items.length / 2);
+  return [items.slice(0, middle), items.slice(middle)];
+}

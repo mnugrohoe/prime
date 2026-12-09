@@ -22,7 +22,10 @@ export async function runAutoPay(): Promise<{ paid: number; failed: { bill: stri
   const today = todayIn(JOB_TIME_ZONE);
   const payments = new Map<string, { date: Date; amount: number }[]>();
   for (const row of rows) {
-    if (row.recurring_app_id) payments.set(row.recurring_app_id, [...(payments.get(row.recurring_app_id) ?? []), { date: row.date, amount: row.amount }]);
+    if (!row.recurring_app_id) continue;
+    const list = payments.get(row.recurring_app_id);
+    if (list) list.push({ date: row.date, amount: row.amount });
+    else payments.set(row.recurring_app_id, [{ date: row.date, amount: row.amount }]);
   }
   const failed: { bill: string; reason: string }[] = [];
   let paid = 0;

@@ -328,6 +328,37 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
     return (await this.update({ id } as Where<Row<S>>, data))[0] ?? null;
   }
 
+  /**
+   * Rows that each get their own change, in one go: one read of them, one link lookup, one journal entry
+   * and one transaction (was all of that per row, through updateById). A row that is gone is left out.
+   */
+  async updateEach(items: { id: string; data: UpdateInput<S> }[]): Promise<Row<S>[]> {
+    if (!items.length) return [];
+    const patches = items.map(({ id, data }) => {
+      const patch: Rec = Object.fromEntries(Object.entries(data as Rec).filter(([, v]) => v !== undefined));
+      try {
+        checkValues(patch, this.spec, false);
+      } catch (error) {
+        throw invalid(this.name, error);
+      }
+      return { id, patch };
+    });
+    const targets = new Map((await this.selectAll([{ column: "app_id", op: "in", value: patches.map((p) => p.id) }])).map((t) => [t.app_id as string, t]));
+    const found = patches.filter((p) => targets.has(p.id));
+    if (!found.length) return [];
+    await this.fillLinks(found.map((p) => p.patch));
+    const unique = found.filter((p) => Object.keys(p.patch).some((k) => fieldOf(this.spec[k] ?? "string").unique));
+    if (unique.length) await this.checkUnique(unique.map((p) => ({ ...p.patch, id: p.id })));
+    const stamp = new Date().toISOString();
+    const planned = found.map((p) => ({
+      id: p.id,
+      patch: { ...toDbRow(p.patch, this.spec), updated_at: stamp },
+      hint: this.hintOf(fromDbRow(targets.get(p.id)!, this.spec)),
+    }));
+    const written = await run(writeThrough(this.name, { op: "updateEach", items: planned }));
+    return this.rows(written ?? planned.map((p) => ({ ...targets.get(p.id)!, ...p.patch })));
+  }
+
   async delete(where: Where<Row<S>>): Promise<number> {
     const columns = this.partitionBy ? `app_id, ${this.partitionBy}` : "app_id";
     const targets = await this.selectAll(this.filters(where), [], columns);
@@ -341,4 +372,16 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
   async deleteById(id: string): Promise<boolean> {
     return (await this.delete({ id } as Where<Row<S>>)) > 0;
   }
+}
+
+/**
+ * Many rows, each with its own change. On Supabase one write (SupabaseModel.updateEach); on the
+ * spreadsheets, before the first import, one update per row as before.
+ */
+export async function updateEach<S extends Schema>(model: StoreModel<S>, items: { id: string; data: UpdateInput<S>; hint?: unknown }[]): Promise<void> {
+  if (model instanceof SupabaseModel) {
+    await model.updateEach(items);
+    return;
+  }
+  for (const item of items) await model.updateById(item.id, item.data, item.hint);
 }

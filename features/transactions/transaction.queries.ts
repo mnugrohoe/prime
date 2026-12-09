@@ -133,6 +133,20 @@ export async function findTransactionRow(appId: string, dateHint?: Date): Promis
   return (row as TransactionRead | null) ?? null;
 }
 
+/** The rows with these ids, in one read (was one read per row). */
+export async function findTransactionRows(appIds: string[]): Promise<TransactionRead[]> {
+  if (appIds.length === 0) return [];
+  const model = await transactionModel();
+  return (await model.findMany({ where: { id: { in: appIds } } })) as TransactionRead[];
+}
+
+/** Every leg of the given transfers and splits, in one read. */
+export async function findRowsOfGroups(groupIds: string[]): Promise<TransactionRead[]> {
+  if (groupIds.length === 0) return [];
+  const model = await transactionModel();
+  return (await model.findMany({ where: { group_id: { in: groupIds } } })) as TransactionRead[];
+}
+
 /** Every leg of a transfer or split. Legs can sit in different years after an edit, so all are read. */
 export async function findGroupRows(groupId: string): Promise<TransactionRead[]> {
   const model = await transactionModel();

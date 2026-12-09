@@ -4,7 +4,7 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
-## 0.1.11 · 2026-12-09
+## 0.1.11 · 2026-12-10
 
 ### Added
 - A Notifications page: bills due, card payments and budgets gone over, by category, each with its latest 20; Admins also see the notice about saves and the spreadsheets. Home's Needs attention See all opens it.
@@ -23,6 +23,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - "Use this device's time zone" is a small link under the time zone.
 
 ### Fixed
+- Fewer database and spreadsheet calls: editing a split or transfer, linking rows, deleting many rows and the API's bulk changes each use one read and one write instead of one per row. A spreadsheet push that Google turns away (quota, outage) now waits for the next run instead of retrying every row alone.
 - Opening a page shows one loading skeleton, not a general one and then the page's own.
 - The calculator keeps its own sum: the amount changes only when you press ⏎ (or Enter), and closing it otherwise leaves the amount as it was. Enter on a computer no longer clears the sum.
 
