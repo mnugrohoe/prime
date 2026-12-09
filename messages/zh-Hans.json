@@ -152,6 +152,9 @@
     "sync": {
       "titleImport": "将电子表格复制到 Prime",
       "titleProblem": "电子表格需要检查",
+      "titleErrors": "服务器出现问题",
+      "errors": "过去 24 小时内有 {count} 个错误,其中包括保存失败。保存失败时,已向保存的人显示提示。",
+      "openLog": "打开错误日志",
       "notImported": "数据仍在电子表格中。首次同步会把所有工作表复制到 Prime;今晚零点运行,也可以现在立即同步。",
       "failed": "上次同步未完成:{tabs}。",
       "stuck": "{count} 项更改尚未写入电子表格。",

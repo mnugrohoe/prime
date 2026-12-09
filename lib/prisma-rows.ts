@@ -125,3 +125,18 @@ export function isUniqueViolation(error: unknown, about?: string): boolean {
   if (e.code !== "P2002" && !/unique constraint|23505/i.test(message)) return false;
   return about === undefined || `${JSON.stringify(e.meta ?? null)} ${message}`.includes(about);
 }
+
+/**
+ * Whether a failed connect is worth another try: a busy or slow pooler, a dropped network, a cold
+ * start. Not a wrong password, user or database: those fail the same way every time. Only the connect
+ * is retried (lib/prisma.ts), never a query, so nothing can run twice.
+ */
+export function isRetryableConnectError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const e = error as { code?: unknown; message?: unknown };
+  const code = typeof e.code === "string" ? e.code : "";
+  const message = typeof e.message === "string" ? e.message : "";
+  if (["28P01", "28000", "3D000"].includes(code)) return false;
+  if (/password authentication failed|tenant or user not found|does not exist/i.test(message)) return false;
+  return true;
+}

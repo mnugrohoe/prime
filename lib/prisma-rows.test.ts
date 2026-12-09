@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { whereToFilters } from "./data-store.rules";
 import { prismaFieldMap, prismaNullableMap } from "./prisma-fields";
 import { prismaFields, prismaNullable } from "./prisma-fields.rules";
-import { dbRow, filtersToWhere, isUniqueViolation, orderOf, plainRow, selectOf } from "./prisma-rows";
+import { dbRow, filtersToWhere, isRetryableConnectError, isUniqueViolation, orderOf, plainRow, selectOf } from "./prisma-rows";
 
 describe("prisma-fields", () => {
   it("matches prisma/schema.prisma (run pnpm db:generate after a schema change)", () => {
@@ -92,5 +92,20 @@ describe("isUniqueViolation", () => {
     expect(isUniqueViolation({ code: "P2002", meta: { target: ["username"] }, message: "x" }, "email")).toBe(false);
     expect(isUniqueViolation(new Error('duplicate key value violates unique constraint "x" (23505)'))).toBe(true);
     expect(isUniqueViolation(new Error("timeout"))).toBe(false);
+  });
+});
+
+describe("isRetryableConnectError", () => {
+  it("tries again on a busy pooler, a timeout or a dropped network", () => {
+    expect(isRetryableConnectError(new Error("timeout exceeded when trying to connect"))).toBe(true);
+    expect(isRetryableConnectError(Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" }))).toBe(true);
+    expect(isRetryableConnectError(new Error("MaxClientsInSessionMode: max clients reached"))).toBe(true);
+    expect(isRetryableConnectError(Object.assign(new Error("sorry, too many clients already"), { code: "53300" }))).toBe(true);
+  });
+  it("does not retry what fails the same way every time", () => {
+    expect(isRetryableConnectError(Object.assign(new Error("password authentication failed for user"), { code: "28P01" }))).toBe(false);
+    expect(isRetryableConnectError(new Error("Tenant or user not found"))).toBe(false);
+    expect(isRetryableConnectError(Object.assign(new Error('database "x" does not exist'), { code: "3D000" }))).toBe(false);
+    expect(isRetryableConnectError(null)).toBe(false);
   });
 });

@@ -136,6 +136,8 @@ export async function loadDashboard() {
     total: active.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0),
     latest,
     syncNotice: (sync ? syncNotice(sync, new Date()) : null) as SyncNotice | null,
+    // the error log is on Settings → Developer, which only Developers open
+    canOpenLog: canAccess(user.role, "developer"),
     // the change this month is against last month's end, when the history reaches it
     wealth: { now: wealthNow, points: series ? wealthTrend(series) : [], change: ends.length >= 2 ? wealthNow - ends[0]! : null },
     cashFlow: cashFlow(ledger.months, toIdrOrNull, today, FLOW_MONTHS),

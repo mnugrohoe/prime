@@ -152,6 +152,9 @@
     "sync": {
       "titleImport": "Copy the spreadsheets into Prime",
       "titleProblem": "The spreadsheets need a look",
+      "titleErrors": "Something went wrong on the server",
+      "errors": "{count} errors in the last 24 hours, failed saves among them. A failed save showed a message to the person who made it.",
+      "openLog": "Open the error log",
       "notImported": "The data still lives in the spreadsheets. The first sync copies every tab into Prime; it runs tonight at midnight, or now with Sync now.",
       "failed": "The last sync did not finish for: {tabs}.",
       "stuck": "{count} changes could not reach the spreadsheets yet.",

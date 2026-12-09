@@ -36,6 +36,22 @@ export function SyncNotice({ data }: { data: DashboardData }) {
   const notice = data.syncNotice;
   if (!notice) return null;
   const t = data.messages.dashboard.sync;
+  if (notice.kind === "errors") {
+    return (
+      <Alert variant="destructive" role="alert">
+        <TriangleAlertIcon aria-hidden />
+        <AlertTitle>{t.titleErrors}</AlertTitle>
+        <AlertDescription>{t.errors.replace("{count}", String(notice.count))}</AlertDescription>
+        {data.canOpenLog && (
+          <AlertAction>
+            <Link href={localizePath(data.locale, "/settings/developer")} className={buttonVariants({ variant: "outline" })}>
+              {t.openLog}
+            </Link>
+          </AlertAction>
+        )}
+      </Alert>
+    );
+  }
   const text =
     notice.kind === "failed"
       ? t.failed.replace("{tabs}", notice.tabs.join(", "))

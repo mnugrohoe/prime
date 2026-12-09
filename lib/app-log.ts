@@ -36,6 +36,11 @@ export async function latestLogs(limit = 100): Promise<AppLogEntry[]> {
   }));
 }
 
+/** Errors logged since `since`: a failed save or read, a stuck sync. Home tells Admins about them. */
+export async function countErrorsSince(since: Date): Promise<number> {
+  return prisma().app_logs.count({ where: { level: "error", created_at: { gte: since } } });
+}
+
 export async function clearLogs(): Promise<void> {
   await prisma().app_logs.deleteMany({});
 }

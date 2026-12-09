@@ -152,6 +152,9 @@
     "sync": {
       "titleImport": "Salin spreadsheet ke Prime",
       "titleProblem": "Spreadsheet perlu dicek",
+      "titleErrors": "Ada masalah di server",
+      "errors": "{count} error dalam 24 jam terakhir, termasuk penyimpanan yang gagal. Penyimpanan yang gagal sudah menampilkan pesan ke orang yang menyimpan.",
+      "openLog": "Buka log error",
       "notImported": "Data masih ada di spreadsheet. Sinkron pertama menyalin semua tab ke Prime; berjalan malam ini pukul 00.00, atau sekarang dengan Sinkronkan sekarang.",
       "failed": "Sinkron terakhir tidak selesai untuk: {tabs}.",
       "stuck": "{count} perubahan belum bisa sampai ke spreadsheet.",

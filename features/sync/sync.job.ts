@@ -2,6 +2,7 @@ import "server-only";
 import { becomeSupabaseFirst, dataMaster, type DataMaster } from "@/lib/data-store";
 import { drainOutbox, importTab, outboxState, pullTab, syncSpecs, type TabPull } from "@/lib/sheet-sync";
 import { prisma } from "@/lib/prisma";
+import { countErrorsSince } from "@/lib/app-log";
 // Every model must be registered before the sync walks them: the feature indexes load the model files.
 import "@/features/accounts";
 import "@/features/analytics-accounts";
@@ -83,15 +84,18 @@ export interface SyncStatus {
   lastRun: SyncRun | null;
   waiting: number;
   lastError: string | null;
+  /** Server errors (failed saves among them) in the last 24 hours, from the error log. */
+  recentErrors: number;
 }
 
 /** For Settings → Spreadsheets. */
 export async function getSyncStatus(): Promise<SyncStatus> {
-  const [master, run, outbox] = await Promise.all([
+  const [master, run, outbox, recentErrors] = await Promise.all([
     dataMaster(),
     prisma().app_settings.findUnique({ where: { key: "data_sync" }, select: { value: true } }),
     outboxState().catch(() => ({ waiting: 0, lastError: null })),
+    countErrorsSince(new Date(Date.now() - 24 * 3_600_000)).catch(() => 0),
   ]);
   const value = run?.value as SyncRun | Record<string, never> | undefined;
-  return { master, lastRun: value && "at" in value ? (value as SyncRun) : null, ...outbox };
+  return { master, lastRun: value && "at" in value ? (value as SyncRun) : null, ...outbox, recentErrors };
 }

@@ -152,6 +152,9 @@
     "sync": {
       "titleImport": "將試算表複製到 Prime",
       "titleProblem": "試算表需要檢查",
+      "titleErrors": "伺服器發生問題",
+      "errors": "過去 24 小時內有 {count} 個錯誤,其中包括儲存失敗。儲存失敗時,已向儲存的人顯示提示。",
+      "openLog": "開啟錯誤記錄",
       "notImported": "資料仍在試算表中。首次同步會把所有工作表複製到 Prime;今晚零點執行,也可以現在立即同步。",
       "failed": "上次同步未完成:{tabs}。",
       "stuck": "{count} 項變更尚未寫入試算表。",
