@@ -4,6 +4,19 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.11 · 2026-12-09
+
+### Added
+- A Notifications page: bills due, card payments and budgets gone over, by category, each with its latest 20; Admins also see the notice about saves and the spreadsheets. Home's Needs attention See all opens it.
+- Settings → Developer shows the queues: saves waiting for the database and changes waiting for the spreadsheets, with their tries and last error.
+
+### Changed
+- Home warns Admins only about saves that really failed, and every notice says what to do. A save that is still being retried says nothing.
+- A save that fails says "Not saved" and opens your entry again, so you can press Save once more.
+
+### Fixed
+- The calculator keeps its own sum: the amount changes only when you press ⏎ (or Enter), and closing it otherwise leaves the amount as it was. Enter on a computer no longer clears the sum.
+
 ## 0.1.10 · 2026-12-09
 
 ### Added

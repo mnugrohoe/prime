@@ -2,6 +2,7 @@
 
 import { TitleWithTip } from "@/components/info-tip";
 import { useState, useTransition } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
@@ -16,6 +17,8 @@ export interface LogRow {
   time: string;
   context: string;
   message: string;
+  /** A warning is something that fixes itself, such as a save waiting to retry; only errors count on Home. */
+  level: "error" | "warn" | "info";
 }
 
 export function DeveloperPanel({
@@ -80,7 +83,10 @@ export function DeveloperPanel({
             {logs.map((log) => (
               <li key={log.id} className="flex flex-col gap-0.5 px-3 py-2 text-sm">
                 <span className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-medium">{log.context}</span>
+                  <span className="flex items-center gap-2 font-medium">
+                    {log.context}
+                    {log.level === "warn" && <Badge variant="outline">{t.warning}</Badge>}
+                  </span>
                   <span className="text-xs text-muted-foreground tabular-nums">{log.time}</span>
                 </span>
                 <span className="font-mono text-xs break-all text-muted-foreground">{log.message}</span>

@@ -22,6 +22,8 @@ import {
 import { requireAccess, type CurrentUser } from "@/features/auth";
 import { findUserById, findUserSettings, listMembers, MembersPanel } from "@/features/users";
 import { latestLogs } from "@/lib/app-log";
+import { readQueues } from "@/lib/queue-monitor";
+import { QueueMonitor } from "./queue-monitor";
 import { AlertsForm } from "./alerts-form";
 import { DeveloperPanel } from "./developer-panel";
 import { TestEmailForm } from "./test-email-form";
@@ -242,7 +244,7 @@ async function SectionBody({
     case "about":
       return <AboutPanel t={messages.about} appName={messages.app.name} locale={intlLocales[await getLocale()]} aboutTip={messages.common.aboutTip} />;
     case "developer": {
-      const [runs, logs, own] = await Promise.all([latestJobRuns(), latestLogs(), findUserById(user.id)]);
+      const [runs, logs, own, queues] = await Promise.all([latestJobRuns(), latestLogs(), findUserById(user.id), readQueues()]);
       return (
         <div className="flex flex-col gap-6">
           <DeveloperPanel
@@ -252,10 +254,17 @@ async function SectionBody({
               time: formatDateTime(log.createdAt, user.timezone),
               context: log.context,
               message: log.message,
+              level: log.level,
             }))}
             t={t.developer}
             common={messages.common}
             errors={errors}
+          />
+          <QueueMonitor
+            queues={queues}
+            t={t.developer.queues}
+            aboutTip={messages.common.aboutTip}
+            time={(at) => formatDateTime(at.toISOString(), user.timezone)}
           />
           <TestEmailForm defaultTo={own?.email ?? ""} t={t.developer.testMail} aboutTip={messages.common.aboutTip} />
           <section aria-labelledby="job-runs" className="flex flex-col gap-2">

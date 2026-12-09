@@ -7,7 +7,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Money } from "@/components/money";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { signOf } from "@/lib/domain";
-import { localizePath } from "@/lib/i18n/config";
+import { localizePath, type Locale } from "@/lib/i18n/config";
+import type { SyncNotice as SyncNoticeData } from "@/features/sync";
 import { getColorByString } from "@/lib/utils/color";
 import type { AccountWithBalance } from "@/features/accounts";
 import { dayLabel, toneOf } from "@/features/transactions";
@@ -34,18 +35,34 @@ export function Greeting({ data }: { data: DashboardData }) {
 
 /** Admins only: the sync with the spreadsheets needs a look (features/sync/sync.rules.ts), with the way to Settings. */
 export function SyncNotice({ data }: { data: DashboardData }) {
-  const notice = data.syncNotice;
-  if (!notice) return null;
-  const t = data.messages.dashboard.sync;
+  if (!data.syncNotice) return null;
+  return <SyncNoticeView notice={data.syncNotice} t={data.messages.dashboard.sync} locale={data.locale} canOpenLog={data.canOpenLog} />;
+}
+
+/**
+ * The notice itself, on Home and on the notifications page. Each one says what to do (owner 2026-12-09):
+ * the button goes where it is done.
+ */
+export function SyncNoticeView({
+  notice,
+  t,
+  locale,
+  canOpenLog,
+}: {
+  notice: SyncNoticeData;
+  t: DashboardData["messages"]["dashboard"]["sync"];
+  locale: Locale;
+  canOpenLog: boolean;
+}) {
   if (notice.kind === "errors") {
     return (
       <Alert variant="destructive" role="alert">
         <TriangleAlertIcon aria-hidden />
         <AlertTitle>{t.titleErrors}</AlertTitle>
         <AlertDescription>{t.errors.replace("{count}", String(notice.count))}</AlertDescription>
-        {data.canOpenLog && (
+        {canOpenLog && (
           <AlertAction>
-            <Link href={localizePath(data.locale, "/settings/developer")} className={buttonVariants({ variant: "outline" })}>
+            <Link href={localizePath(locale, "/settings/developer")} className={buttonVariants({ variant: "outline" })}>
               {t.openLog}
             </Link>
           </AlertAction>
@@ -55,7 +72,7 @@ export function SyncNotice({ data }: { data: DashboardData }) {
   }
   const text =
     notice.kind === "writes"
-      ? (notice.gaveUp > 0 ? t.writesGaveUp : t.writes).replace("{count}", String(notice.count)).replace("{gaveUp}", String(notice.gaveUp))
+      ? t.writesGaveUp.replace("{gaveUp}", String(notice.gaveUp))
       : notice.kind === "failed"
       ? t.failed.replace("{tabs}", notice.tabs.join(", "))
       : notice.kind === "stuck" || notice.kind === "dropsSkipped"
@@ -70,7 +87,7 @@ export function SyncNotice({ data }: { data: DashboardData }) {
       <AlertTitle>{notice.kind === "writes" ? t.titleWrites : problem ? t.titleProblem : t.titleImport}</AlertTitle>
       <AlertDescription>{text}</AlertDescription>
       <AlertAction>
-        <Link href={localizePath(data.locale, "/settings/spreadsheets")} className={buttonVariants({ variant: "outline" })}>
+        <Link href={localizePath(locale, "/settings/spreadsheets")} className={buttonVariants({ variant: "outline" })}>
           {t.open}
         </Link>
       </AlertAction>
@@ -420,10 +437,10 @@ export function Spending({ data }: { data: DashboardData }) {
   return <SpendingList rows={data.spending.rows} other={data.spending.other} format={data.format} locale={intlLocales[data.locale]} text={t} />;
 }
 
-/** Needs attention's See all goes to the notifications page, not built yet: shown as coming soon (owner 2026-12-08). */
+/** Needs attention's See all opens the notifications page (owner 2026-12-09). */
 export function AttentionHeader({ data }: { data: DashboardData }) {
   const t = data.messages.dashboard;
-  return <SectionHeader id="dash-attention" title={t.attention.title} more={t.seeAll} soon={t.soon} />;
+  return <SectionHeader id="dash-attention" title={t.attention.title} href={localizePath(data.locale, "/notifications")} more={t.seeAll} />;
 }
 
 export function Attention({ data }: { data: DashboardData }) {

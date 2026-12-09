@@ -21,8 +21,9 @@ import type { Messages } from "@/lib/i18n/messages";
 // A half-typed sum is never an error while typing: "not a number" shows only after leaving the field.
 // On a phone (owner 2026-12-08, audit 011) a tap on the field opens the keypad full screen instead of the
 // system keyboard: big keys, the sum worked out live under it, and ⏎ puts the total in the field.
-// Like a desk calculator (owner 2026-12-09): digits are grouped as they are typed (groupTyped), the amount
-// follows every key at once, and closing the keypad any way keeps the total; ⏎ is not needed.
+// Like a desk calculator (owner 2026-12-09): the keypad works on its own sum, its digits grouped as they
+// are typed (groupTyped). The field and the amount change only on ⏎, with the total; closing the keypad
+// any other way leaves the field as it was.
 
 const OPERATOR = /[-+*/()x×:]/;
 /** Keys the keypad accepts from a physical keyboard, as typed into the text. */
@@ -100,30 +101,44 @@ export function AmountInput({
     onValueChange(nextUsable);
   }
 
-  /** Typed text, its numbers grouped again as they grow (lib/money.ts groupTyped). */
+  /** Typed in the field: its numbers grouped again as they grow (lib/money.ts groupTyped). */
   function typed(next: string) {
     change(groupTyped(next, format));
+  }
+
+  // the keypad's own sum (owner 2026-12-09: "calc only change input state when enter press")
+  const [draft, setDraft] = useState("");
+  const draftResult = draft.trim() === "" ? null : evaluateAmount(draft, format);
+  const draftUsable = draftResult !== null && (allowNegative || draftResult >= 0);
+  const pressed = (next: string) => setDraft(groupTyped(next, format));
+
+  /** Opens the keypad on what the field holds; closing it without ⏎ changes nothing. */
+  function openKeypad(next: boolean) {
+    if (next) setDraft(text);
+    setOpen(next);
   }
 
   function commit() {
     if (usable) setText(plain(result, format, currency));
   }
 
+  /** ⏎: the keypad's total goes into the field and the amount. */
   function applyResult() {
-    commit();
+    if (!draftUsable) return;
+    change(plain(draftResult, format, currency));
     setOpen(false);
   }
 
   const phone = useDevice() === "phone";
   const keypad = (big: boolean) => (
     <Keypad
-      text={text}
-      sum={showsSum ? sum : usable && text.trim() !== "" ? resultText.replace("{value}", plain(result, format, currency)) : ""}
-      usable={usable}
+      text={draft}
+      sum={draftUsable ? resultText.replace("{value}", plain(draftResult, format, currency)) : ""}
+      usable={draftUsable}
       format={format}
       calculator={calculator}
       resultId={keypadResultId}
-      change={typed}
+      change={pressed}
       apply={applyResult}
       big={big}
     />
@@ -144,11 +159,11 @@ export function AmountInput({
             placeholder={placeholder}
             aria-label={aria["aria-label"]}
             aria-haspopup="dialog"
-            onClick={() => setOpen(true)}
+            onClick={() => openKeypad(true)}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
-                setOpen(true);
+                openKeypad(true);
               }
             }}
             className={cn("cursor-pointer pr-10 tabular-nums", className)}
@@ -159,10 +174,7 @@ export function AmountInput({
         </div>
         <Dialog
           open={open}
-          onOpenChange={(next) => {
-            if (!next) commit();
-            setOpen(next);
-          }}
+          onOpenChange={openKeypad}
         >
           <DialogContent
             closeLabel={calculator.close}
@@ -210,10 +222,7 @@ export function AmountInput({
         />
         <Popover
           open={open}
-          onOpenChange={(next) => {
-            if (!next) commit();
-            setOpen(next);
-          }}
+          onOpenChange={openKeypad}
         >
           {/* 36 px inside the field; the ::after area makes the tap target 44 px (R-03). */}
           <PopoverTrigger
@@ -239,13 +248,14 @@ export function AmountInput({
                 event.preventDefault();
                 // either mark is the decimal key, as on a calculator; the thousands marks come by themselves
                 const key = event.key === "*" ? "×" : event.key === "." || event.key === "," ? (format === "id" ? "," : ".") : event.key;
-                typed(text + key);
+                pressed(draft + key);
               } else if (event.key === "Backspace") {
                 event.preventDefault();
-                typed(text.slice(0, -1));
-              } else if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
+                pressed(draft.slice(0, -1));
+              } else if (event.key === "Enter") {
+                // Enter is always ⏎, as on a calculator, even on a focused key (focus opens on C); Space presses a key
                 event.preventDefault();
-                if (usable) applyResult();
+                applyResult();
               }
             }}
           >

@@ -14,6 +14,7 @@ import { manifest as designSystem } from "./design-system/manifest";
 import { manifest as exchangeRates } from "./exchange-rates/manifest";
 import { manifest as jobs } from "./jobs/manifest";
 import { manifest as more } from "./more/manifest";
+import { manifest as notifications } from "./notifications/manifest";
 import { manifest as progress } from "./progress/manifest";
 import { manifest as recurring } from "./recurring/manifest";
 import { manifest as settings } from "./settings/manifest";
@@ -27,6 +28,7 @@ import { manifest as users } from "./users/manifest";
 
 export const featureManifests: readonly FeatureManifest[] = [
   dashboard,
+  notifications,
   more,
   transactions,
   accounts,

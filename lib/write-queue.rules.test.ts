@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterFailure, isMissingJournal, isPermanentWriteError, MAX_WRITE_TRIES } from "./write-queue.rules";
+import { afterFailure, isMissingJournal, isPermanentWriteError, MAX_WRITE_TRIES, queuedWriteState } from "./write-queue.rules";
 
 describe("isPermanentWriteError", () => {
   it("sends broken rules back to the person who saved", () => {
@@ -42,5 +42,16 @@ describe("isMissingJournal", () => {
     expect(isMissingJournal({ code: "P1001" })).toBe(false);
     expect(isMissingJournal(new Error("Connection terminated"))).toBe(false);
     expect(isMissingJournal(null)).toBe(false);
+  });
+});
+
+describe("queuedWriteState", () => {
+  const now = new Date("2026-12-09T10:00:00Z");
+  const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
+  it("tells a save being written from one waiting and one that gave up", () => {
+    expect(queuedWriteState(0, ago(1), now)).toBe("applying");
+    expect(queuedWriteState(2, ago(6), now)).toBe("waiting");
+    expect(queuedWriteState(1, null, now)).toBe("waiting");
+    expect(queuedWriteState(MAX_WRITE_TRIES, null, now)).toBe("gaveUp");
   });
 });

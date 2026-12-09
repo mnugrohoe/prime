@@ -2,6 +2,7 @@ import { monthRange, toIsoDay, todayIn } from "@/lib/dates";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { intlLocales } from "@/lib/i18n/config";
 import type { NumberFormat } from "@/lib/money";
+import type { Currency } from "@/lib/domain";
 import { requireSession } from "@/features/auth";
 import { listAccountsWithBalances } from "@/features/accounts";
 import { listCategories } from "@/features/categories";
@@ -11,7 +12,7 @@ import { findUserSettings } from "@/features/users";
 import { getSyncStatus, syncNotice, type SyncNotice } from "@/features/sync";
 import { canAccess } from "@/lib/roles";
 import { listBudgets } from "@/features/budgets";
-import { listRecurring } from "@/features/recurring";
+import { listRecurring, type Recurring } from "@/features/recurring";
 import { readWealthDays } from "@/features/accounts/account-history.queries";
 import { liveWealth, wealthSeries } from "@/features/accounts/account-history.rules";
 import {
@@ -174,19 +175,32 @@ export async function loadDashboard() {
       other,
       total: spending.reduce((sum, s) => sum + s.spent, 0),
     },
-    attention: attention(bills, cards, spending, SOON_DAYS).map((item): AttentionItem => {
-      if (item.kind === "budget") return { kind: "budget", key: item.key, name: category.get(item.categoryAppId)?.name ?? "?", spent: item.spent, budget: item.budget };
-      if (item.kind === "card") return { kind: "card", key: item.key, name: item.name, amount: item.amount, days: item.days };
-      const { accountAppId, due, ...bill } = item;
-      const row = billById.get(item.billAppId);
-      return {
-        ...bill,
-        currency: currencyOf.get(accountAppId) ?? "IDR",
-        pay: row ? { accountAppId, categoryAppId: row.categoryAppId, debtAppId: row.debtAppId ?? null, due } : undefined,
-      };
-    }),
+    attention: attentionItems(attention(bills, cards, spending, SOON_DAYS), category, currencyOf, billById),
   };
 }
 
 export type DashboardData = Awaited<ReturnType<typeof loadDashboard>>;
 export type RecentEntry = DashboardData["latest"][number];
+
+/**
+ * Home's attention list as the cards show it, also on the notifications page (features/notifications):
+ * names looked up, a bill with its currency and what Pay fills the entry form with.
+ */
+export function attentionItems(
+  items: ReturnType<typeof attention>,
+  category: Map<string, { name: string }>,
+  currencyOf: Map<string, Currency>,
+  billById: Map<string, Pick<Recurring, "categoryAppId" | "debtAppId">>,
+): AttentionItem[] {
+  return items.map((item): AttentionItem => {
+    if (item.kind === "budget") return { kind: "budget", key: item.key, name: category.get(item.categoryAppId)?.name ?? "?", spent: item.spent, budget: item.budget };
+    if (item.kind === "card") return { kind: "card", key: item.key, name: item.name, amount: item.amount, days: item.days };
+    const { accountAppId, due, ...bill } = item;
+    const row = billById.get(item.billAppId);
+    return {
+      ...bill,
+      currency: currencyOf.get(accountAppId) ?? "IDR",
+      pay: row ? { accountAppId, categoryAppId: row.categoryAppId, debtAppId: row.debtAppId ?? null, due } : undefined,
+    };
+  });
+}

@@ -80,6 +80,7 @@
     },
     "items": {
       "dashboard": "Home",
+      "notifications": "Notifications",
       "transactions": "Transactions",
       "accounts": "Accounts",
       "budget": "Budget",
@@ -153,10 +154,9 @@
       "titleImport": "Copy the spreadsheets into Prime",
       "titleProblem": "The spreadsheets need a look",
       "titleErrors": "Something went wrong on the server",
-      "titleWrites": "Some saves have not reached the database",
-      "writes": "{count} saves have not reached the database yet. Prime tries again after the next save; Sync now tries at once.",
-      "writesGaveUp": "{count} saves have not reached the database yet; {gaveUp} of them stopped after 5 tries. Sync now tries them again.",
-      "errors": "{count} errors in the last 24 hours, failed saves among them. A failed save showed a message to the person who made it.",
+      "titleWrites": "Some saves are not in Prime",
+      "writesGaveUp": "{gaveUp} saves could not be written after 5 tries, so they are not in Prime yet. Open Spreadsheets and press Sync now to try them again. If they still fail, enter them again and tell the Developer.",
+      "errors": "{count} errors in the last 24 hours. Whoever saved saw a message, and their entry stayed open to save again. If errors keep coming, a Developer can read them in the error log.",
       "openLog": "Open the error log",
       "notImported": "The data still lives in the spreadsheets. The first sync copies every tab into Prime; it runs tonight at midnight, or now with Sync now.",
       "failed": "The last sync did not finish for: {tabs}.",
@@ -210,6 +210,19 @@
     "addIncome": "Add income",
     "soon": "Coming soon",
     "ofWealth": "{name}, share of Wealth"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "What needs a look: bills due, card payments and budgets gone over.",
+    "nav": "Notification categories",
+    "categories": {
+      "all": "All",
+      "bills": "Bills",
+      "cards": "Cards",
+      "budgets": "Budgets",
+      "system": "System"
+    },
+    "limit": "Each category shows its latest {count}."
   },
   "settings": {
     "title": "Settings",
@@ -376,6 +389,23 @@
       "logsHint": "The latest 100. Users only saw “Something went wrong”.",
       "logsEmpty": "No server errors logged.",
       "clearLogs": "Clear the log",
+      "warning": "Warning",
+      "queues": {
+        "title": "Queues",
+        "hint": "Saves waiting to reach the database, and changes waiting to reach the spreadsheets. Both retry by themselves; nobody else is told while they wait. The oldest 50 of each.",
+        "refresh": "Refresh",
+        "writes": "Saves waiting for the database",
+        "writesEmpty": "No save is waiting.",
+        "outbox": "Changes waiting for the spreadsheets",
+        "outboxEmpty": "No change is waiting.",
+        "tries": "{count} tries",
+        "more": "{count} more not shown",
+        "states": {
+          "applying": "Being written",
+          "waiting": "Waiting to retry",
+          "gaveUp": "Stopped after 5 tries"
+        }
+      },
       "testMail": {
         "title": "Test email",
         "hint": "Sends a short email through the Gmail sender in Settings → Email sender. Check the inbox and the spam folder.",
@@ -1093,7 +1123,8 @@
       "entries": "{count} entries",
       "oneEntry": "1 entry"
     },
-    "moreFields": "More"
+    "moreFields": "More",
+    "notSaved": "Not saved. Your entry is open again: press Save to try once more."
   },
   "members": {
     "add": "Add member",

@@ -393,7 +393,8 @@ export function useTransactionList({
     setPending((ids) => ids.filter((id) => id !== draft.appId));
     if (!result.ok) {
       for (const [queryKey, data] of before) queryClient.setQueryData(queryKey, data);
-      toast.add({ title: text.errors[result.error.code] ?? text.errors.STORAGE, type: "error" });
+      // what to do, then why (owner 2026-12-09): the entry is open again to save once more
+      toast.add({ title: text.t.notSaved, description: text.errors[result.error.code] ?? text.errors.STORAGE, type: "error" });
       setTarget(retry);
       return;
     }

@@ -58,6 +58,7 @@ const allNavigations: NavGroup[] = [
     key: "overview",
     items: [
       { key: "dashboard", url: "/dashboard", icon: <LayoutDashboardIcon />, built: true },
+      { key: "notifications", url: "/notifications", icon: <BellIcon />, built: true },
     ],
   },
   {

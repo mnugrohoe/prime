@@ -80,6 +80,7 @@
     },
     "items": {
       "dashboard": "首頁",
+      "notifications": "通知",
       "transactions": "交易",
       "accounts": "帳戶",
       "budget": "預算",
@@ -153,10 +154,9 @@
       "titleImport": "將試算表複製到 Prime",
       "titleProblem": "試算表需要檢查",
       "titleErrors": "伺服器發生問題",
-      "titleWrites": "部分儲存尚未寫入資料庫",
-      "writes": "{count} 項儲存尚未寫入資料庫。下次儲存後會重試;立即同步會馬上重試。",
-      "writesGaveUp": "{count} 項儲存尚未寫入資料庫;其中 {gaveUp} 項在嘗試 5 次後已停止。立即同步會再次嘗試。",
-      "errors": "過去 24 小時內有 {count} 個錯誤,其中包括儲存失敗。儲存失敗時,已向儲存的人顯示提示。",
+      "titleWrites": "部分儲存未進入 Prime",
+      "writesGaveUp": "{gaveUp} 筆儲存在嘗試 5 次後仍未寫入，因此尚未進入 Prime。請開啟試算表並點按「立即同步」重試。如果仍然失敗，請重新輸入並告知開發者。",
+      "errors": "過去 24 小時內有 {count} 個錯誤。儲存的人已看到提示，項目仍保持開啟以便再次儲存。如果錯誤持續出現，開發者可以在錯誤日誌中查看。",
       "openLog": "開啟錯誤記錄",
       "notImported": "資料仍在試算表中。首次同步會把所有工作表複製到 Prime;今晚零點執行,也可以現在立即同步。",
       "failed": "上次同步未完成:{tabs}。",
@@ -210,6 +210,19 @@
     "addIncome": "新增收入",
     "soon": "即將推出",
     "ofWealth": "{name}占總資產的比例"
+  },
+  "notifications": {
+    "title": "通知",
+    "description": "需要查看的內容：到期帳單、信用卡還款和超支的預算。",
+    "nav": "通知類別",
+    "categories": {
+      "all": "全部",
+      "bills": "帳單",
+      "cards": "信用卡",
+      "budgets": "預算",
+      "system": "系統"
+    },
+    "limit": "每個類別顯示最新的 {count} 筆。"
   },
   "settings": {
     "title": "設定",
@@ -364,6 +377,23 @@
       "logsHint": "最新 100 筆。使用者只看到「發生了一些問題」。",
       "logsEmpty": "沒有記錄的伺服器錯誤。",
       "clearLogs": "清除日誌",
+      "warning": "警告",
+      "queues": {
+        "title": "佇列",
+        "hint": "等待寫入資料庫的儲存，以及等待寫入試算表的變更。兩者都會自動重試；等待期間不會通知其他人。各顯示最早的 50 筆。",
+        "refresh": "重新整理",
+        "writes": "等待資料庫的儲存",
+        "writesEmpty": "沒有等待中的儲存。",
+        "outbox": "等待試算表的變更",
+        "outboxEmpty": "沒有等待中的變更。",
+        "tries": "已嘗試 {count} 次",
+        "more": "另有 {count} 筆未顯示",
+        "states": {
+          "applying": "正在寫入",
+          "waiting": "等待重試",
+          "gaveUp": "5 次後已停止"
+        }
+      },
       "testMail": {
         "title": "測試郵件",
         "hint": "透過 設定 → 郵件寄件者 中的 Gmail 寄件者寄出一封簡短郵件。請查看收件匣與垃圾郵件資料夾。",
@@ -1080,7 +1110,8 @@
       "entries": "{count} 筆",
       "oneEntry": "1 筆"
     },
-    "moreFields": "更多"
+    "moreFields": "更多",
+    "notSaved": "未儲存。您的項目已重新開啟：點按「儲存」再試一次。"
   },
   "members": {
     "add": "新增成員",

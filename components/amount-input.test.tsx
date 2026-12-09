@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
 import { AmountInput } from "./amount-input";
 
-// The amount field on a computer (owner 2026-12-09): digits grouped as they are typed, the amount reported
-// at every key, and the keypad's total kept when it closes without ⏎. The phone's full-screen keypad is in e2e.
+// The amount field on a computer (owner 2026-12-09): digits grouped as they are typed, and the keypad on its
+// own sum, put in the field only on ⏎. The phone's full-screen keypad is in e2e/home-entry.spec.ts.
 
 afterEach(cleanup);
 
@@ -44,13 +44,21 @@ describe("AmountInput", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(1250000);
   });
 
-  it("works the keypad like a calculator and keeps the total when it closes", async () => {
+  it("changes the field only on Enter, with the keypad's own grouped sum", async () => {
     const { field, onValueChange } = setup();
-    await userEvent.click(screen.getByRole("button", { name: en.common.calculator.open }));
+    const open = () => userEvent.click(screen.getByRole("button", { name: en.common.calculator.open }));
+    await open();
     await userEvent.keyboard("12500+7500");
-    expect((field as HTMLInputElement).value).toBe("12.500+7.500");
-    expect(onValueChange).toHaveBeenLastCalledWith(20000);
+    expect(screen.getByText("12.500+7.500")).toBeTruthy();
+    expect((field as HTMLInputElement).value).toBe("");
+    expect(onValueChange).not.toHaveBeenCalled();
+    // closed without Enter: the field stays as it was
     await userEvent.keyboard("{Escape}");
+    expect((field as HTMLInputElement).value).toBe("");
+    await open();
+    await userEvent.keyboard("12500+7500");
+    await userEvent.keyboard("{Enter}");
     expect((field as HTMLInputElement).value).toBe("20.000");
+    expect(onValueChange).toHaveBeenLastCalledWith(20000);
   });
 });

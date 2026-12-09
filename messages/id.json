@@ -80,6 +80,7 @@
     },
     "items": {
       "dashboard": "Beranda",
+      "notifications": "Notifikasi",
       "transactions": "Transaksi",
       "accounts": "Rekening",
       "budget": "Anggaran",
@@ -153,10 +154,9 @@
       "titleImport": "Salin spreadsheet ke Prime",
       "titleProblem": "Spreadsheet perlu dicek",
       "titleErrors": "Ada masalah di server",
-      "titleWrites": "Beberapa simpanan belum masuk database",
-      "writes": "{count} simpanan belum masuk database. Prime mencoba lagi setelah simpanan berikutnya; Sinkronkan sekarang mencoba saat ini juga.",
-      "writesGaveUp": "{count} simpanan belum masuk database; {gaveUp} di antaranya berhenti setelah 5 kali coba. Sinkronkan sekarang mencobanya lagi.",
-      "errors": "{count} error dalam 24 jam terakhir, termasuk penyimpanan yang gagal. Penyimpanan yang gagal sudah menampilkan pesan ke orang yang menyimpan.",
+      "titleWrites": "Beberapa simpanan belum masuk Prime",
+      "writesGaveUp": "{gaveUp} simpanan gagal ditulis setelah 5 kali percobaan, jadi belum ada di Prime. Buka Spreadsheet dan tekan Sinkronkan sekarang untuk mencobanya lagi. Jika masih gagal, masukkan lagi lalu beri tahu Developer.",
+      "errors": "{count} galat dalam 24 jam terakhir. Orang yang menyimpan sudah melihat pesan, dan entrinya tetap terbuka untuk disimpan lagi. Jika galat terus muncul, Developer dapat membacanya di log galat.",
       "openLog": "Buka log error",
       "notImported": "Data masih ada di spreadsheet. Sinkron pertama menyalin semua tab ke Prime; berjalan malam ini pukul 00.00, atau sekarang dengan Sinkronkan sekarang.",
       "failed": "Sinkron terakhir tidak selesai untuk: {tabs}.",
@@ -210,6 +210,19 @@
     "addIncome": "Tambah pemasukan",
     "soon": "Segera hadir",
     "ofWealth": "{name}, porsi dari Kekayaan"
+  },
+  "notifications": {
+    "title": "Notifikasi",
+    "description": "Yang perlu diperhatikan: tagihan jatuh tempo, pembayaran kartu, dan anggaran yang terlampaui.",
+    "nav": "Kategori notifikasi",
+    "categories": {
+      "all": "Semua",
+      "bills": "Tagihan",
+      "cards": "Kartu",
+      "budgets": "Anggaran",
+      "system": "Sistem"
+    },
+    "limit": "Setiap kategori menampilkan {count} terbaru."
   },
   "settings": {
     "title": "Pengaturan",
@@ -395,6 +408,23 @@
       "logsHint": "100 terbaru. Pengguna hanya melihat “Terjadi kesalahan”.",
       "logsEmpty": "Tidak ada error server yang tercatat.",
       "clearLogs": "Hapus log",
+      "warning": "Peringatan",
+      "queues": {
+        "title": "Antrean",
+        "hint": "Simpanan yang menunggu masuk database, dan perubahan yang menunggu masuk spreadsheet. Keduanya mencoba ulang sendiri; tidak ada orang lain yang diberi tahu selama menunggu. 50 yang tertua dari masing-masing.",
+        "refresh": "Muat ulang",
+        "writes": "Simpanan menunggu database",
+        "writesEmpty": "Tidak ada simpanan yang menunggu.",
+        "outbox": "Perubahan menunggu spreadsheet",
+        "outboxEmpty": "Tidak ada perubahan yang menunggu.",
+        "tries": "{count} percobaan",
+        "more": "{count} lagi tidak ditampilkan",
+        "states": {
+          "applying": "Sedang ditulis",
+          "waiting": "Menunggu dicoba lagi",
+          "gaveUp": "Berhenti setelah 5 percobaan"
+        }
+      },
       "testMail": {
         "title": "Email tes",
         "hint": "Mengirim email singkat lewat pengirim Gmail di Pengaturan → Pengirim email. Cek kotak masuk dan folder spam.",
@@ -1088,7 +1118,8 @@
       "entries": "{count} entri",
       "oneEntry": "1 entri"
     },
-    "moreFields": "Lainnya"
+    "moreFields": "Lainnya",
+    "notSaved": "Belum tersimpan. Entri Anda terbuka lagi: tekan Simpan untuk mencoba sekali lagi."
   },
   "members": {
     "add": "Tambah anggota",

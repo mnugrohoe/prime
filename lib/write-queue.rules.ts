@@ -45,3 +45,16 @@ export function isMissingJournal(error: unknown): boolean {
   const pgCode = meta?.driverAdapterError?.cause?.code ?? meta?.code;
   return typeof pgCode === "string" && MISSING_OBJECT.has(pgCode);
 }
+
+/** A journal entry as the Developer page shows it (owner 2026-12-09: queued saves are watched there, silent elsewhere). */
+export type QueuedWriteState = "applying" | "waiting" | "gaveUp";
+
+/**
+ * Applying: a save or replay holds it (claimed less than five minutes ago, as `write_claim` frees it after);
+ * gave up: it used its tries and waits for Sync now; else waiting for the next replay.
+ */
+export function queuedWriteState(tries: number, claimedAt: Date | null, now: Date): QueuedWriteState {
+  if (tries >= MAX_WRITE_TRIES) return "gaveUp";
+  if (claimedAt && now.getTime() - claimedAt.getTime() < 5 * 60_000) return "applying";
+  return "waiting";
+}

@@ -12,7 +12,8 @@ import { afterFailure, isMissingJournal, isPermanentWriteError, MAX_WRITE_TRIES 
 // `sync_outbox` (the copy to the spreadsheets). So a write is either applied and queued for the
 // spreadsheets, or still in the journal: never half. A write whose apply fails for a passing reason
 // stays, the save answers as done, and `replayWrites` applies it after the next save, on Sync now and at
-// midnight, up to MAX_WRITE_TRIES; Home tells Admins while any wait. A write that can never pass (a
+// midnight, up to MAX_WRITE_TRIES, silently (a warning in the log; Settings → Developer → Queues shows it);
+// Home tells Admins only once one gives up. A write that can never pass (a
 // unique name, a missing link) goes back to the person who saved, as before.
 // The journal is in Supabase too: when Supabase cannot be reached at all, the save fails with a message.
 
@@ -114,7 +115,8 @@ export async function writeThrough(tab: string, payload: WritePayload): Promise<
     await prisma()
       .write_queue.update({ where: { id }, data: { claimed_at: null, tries: 1, last_error: describe(error).slice(0, 500) } })
       .catch(() => undefined);
-    await recordLog("writes.queued", `${tab} ${payload.op}: ${describe(error)}`.slice(0, 1500));
+    // waiting is not a failure: a warning in the log, not counted on Home (owner 2026-12-09)
+    await recordLog("writes.queued", `${tab} ${payload.op}: ${describe(error)}`.slice(0, 1500), "warn");
     scheduleAfterSave();
     return null;
   }
@@ -170,14 +172,18 @@ export function replayWrites(): Promise<ReplayResult> {
             await prisma()
               .write_queue.update({ where: { id: entry.id }, data: { claimed_at: null, tries: next.tries, last_error: describe(error).slice(0, 500) } })
               .catch(() => undefined);
-            await recordLog(next.gaveUp ? "writes.gaveUp" : "writes.retry", `${entry.tab} ${entry.payload.op}: ${describe(error)}`.slice(0, 1500));
+            await recordLog(
+              next.gaveUp ? "writes.gaveUp" : "writes.retry",
+              `${entry.tab} ${entry.payload.op}: ${describe(error)}`.slice(0, 1500),
+              next.gaveUp ? "error" : "warn",
+            );
           }
         }
         if (claimed.length < 50) break;
       }
     } catch (error) {
       // the journal itself cannot be read (Supabase unreachable, or before the migration): the next run tries
-      if (!isMissingJournal(error)) await recordLog("writes.replay", describe(error));
+      if (!isMissingJournal(error)) await recordLog("writes.replay", describe(error), "warn");
     }
     return result;
   })().finally(() => {

@@ -80,6 +80,7 @@
     },
     "items": {
       "dashboard": "首页",
+      "notifications": "通知",
       "transactions": "交易",
       "accounts": "账户",
       "budget": "预算",
@@ -153,10 +154,9 @@
       "titleImport": "将电子表格复制到 Prime",
       "titleProblem": "电子表格需要检查",
       "titleErrors": "服务器出现问题",
-      "titleWrites": "部分保存尚未写入数据库",
-      "writes": "{count} 项保存尚未写入数据库。下次保存后会重试;立即同步会马上重试。",
-      "writesGaveUp": "{count} 项保存尚未写入数据库;其中 {gaveUp} 项在尝试 5 次后已停止。立即同步会再次尝试。",
-      "errors": "过去 24 小时内有 {count} 个错误,其中包括保存失败。保存失败时,已向保存的人显示提示。",
+      "titleWrites": "部分保存未进入 Prime",
+      "writesGaveUp": "{gaveUp} 条保存在尝试 5 次后仍未写入，因此尚未进入 Prime。请打开电子表格并点按“立即同步”重试。如果仍然失败，请重新录入并告知开发者。",
+      "errors": "过去 24 小时内有 {count} 个错误。保存的人已看到提示，条目仍保持打开以便再次保存。如果错误持续出现，开发者可以在错误日志中查看。",
       "openLog": "打开错误日志",
       "notImported": "数据仍在电子表格中。首次同步会把所有工作表复制到 Prime;今晚零点运行,也可以现在立即同步。",
       "failed": "上次同步未完成:{tabs}。",
@@ -210,6 +210,19 @@
     "addIncome": "添加收入",
     "soon": "即将推出",
     "ofWealth": "{name}占总资产的比例"
+  },
+  "notifications": {
+    "title": "通知",
+    "description": "需要查看的内容：到期账单、信用卡还款和超支的预算。",
+    "nav": "通知类别",
+    "categories": {
+      "all": "全部",
+      "bills": "账单",
+      "cards": "信用卡",
+      "budgets": "预算",
+      "system": "系统"
+    },
+    "limit": "每个类别显示最新的 {count} 条。"
   },
   "settings": {
     "title": "设置",
@@ -364,6 +377,23 @@
       "logsHint": "最新 100 条。用户只看到“出了点问题”。",
       "logsEmpty": "没有记录的服务器错误。",
       "clearLogs": "清空日志",
+      "warning": "警告",
+      "queues": {
+        "title": "队列",
+        "hint": "等待写入数据库的保存，以及等待写入电子表格的更改。两者都会自动重试；等待期间不会通知其他人。各显示最早的 50 条。",
+        "refresh": "刷新",
+        "writes": "等待数据库的保存",
+        "writesEmpty": "没有等待中的保存。",
+        "outbox": "等待电子表格的更改",
+        "outboxEmpty": "没有等待中的更改。",
+        "tries": "已尝试 {count} 次",
+        "more": "另有 {count} 条未显示",
+        "states": {
+          "applying": "正在写入",
+          "waiting": "等待重试",
+          "gaveUp": "5 次后已停止"
+        }
+      },
       "testMail": {
         "title": "测试邮件",
         "hint": "通过 设置 → 邮件发件人 中的 Gmail 发件人发送一封简短邮件。请查看收件箱和垃圾邮件文件夹。",
@@ -1080,7 +1110,8 @@
       "entries": "{count} 条",
       "oneEntry": "1 条"
     },
-    "moreFields": "更多"
+    "moreFields": "更多",
+    "notSaved": "未保存。您的条目已重新打开：点按“保存”再试一次。"
   },
   "members": {
     "add": "添加成员",

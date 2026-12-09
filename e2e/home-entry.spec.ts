@@ -3,7 +3,7 @@ import en from "../messages/en.json" with { type: "json" };
 import { watchErrors } from "./helpers";
 
 // Home's Add opens the entry form on Home itself (owner 2026-12-09), and the phone keypad groups the digits
-// as they are typed. Nothing is saved: the form is closed without Save.
+// as they are typed, putting the total in the field only on ⏎. Nothing is saved: the form is closed without Save.
 const t = en.transactions;
 
 test("Home: Add expense opens the form in place, and the keypad groups the digits", async ({ page }, info) => {
@@ -20,7 +20,10 @@ test("Home: Add expense opens the form in place, and the keypad groups the digit
   const keypad = page.getByRole("dialog", { name: en.common.calculator.title });
   for (const key of ["1", "2", "5", "0", "0"]) await keypad.getByRole("button", { name: key, exact: true }).click();
   await expect(keypad.locator("output")).toHaveText("12.500");
-  await keypad.getByRole("button", { name: en.common.calculator.close }).click();
+  // the field changes only on ⏎
+  // (the open keypad hides the form from the accessibility tree: the field by its id)
+  await expect(page.locator("#tx-amount")).toHaveValue("");
+  await keypad.getByRole("button", { name: en.common.calculator.use }).click();
   await expect(form.getByRole("textbox", { name: t.amount })).toHaveValue("12.500");
   expect(errors).toEqual([]);
 });

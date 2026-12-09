@@ -31,8 +31,10 @@ describe("syncNotice", () => {
     expect(syncNotice(status({ master: "sheets", lastRun: failed }), now)).toMatchObject({ kind: "failed" });
   });
 
-  it("puts saves still waiting for the database before everything", () => {
-    expect(syncNotice(status({ writesWaiting: 2, writesGaveUp: 1, recentErrors: 3 }), now)).toEqual({ kind: "writes", count: 3, gaveUp: 1 });
+  it("puts saves that gave up before everything, and keeps saves still waiting quiet", () => {
+    expect(syncNotice(status({ writesWaiting: 2, writesGaveUp: 1, recentErrors: 3 }), now)).toEqual({ kind: "writes", gaveUp: 1 });
+    // saves still waiting retry by themselves: nothing to say
+    expect(syncNotice(status({ writesWaiting: 2 }), now)).toBeNull();
     expect(syncNotice(status({ master: "sheets", writesWaiting: 1 }), now)).toMatchObject({ kind: "notImported" });
   });
 
