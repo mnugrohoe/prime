@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterFailure, isPermanentWriteError, MAX_WRITE_TRIES } from "./write-queue.rules";
+import { afterFailure, isMissingJournal, isPermanentWriteError, MAX_WRITE_TRIES } from "./write-queue.rules";
 
 describe("isPermanentWriteError", () => {
   it("sends broken rules back to the person who saved", () => {
@@ -26,5 +26,21 @@ describe("afterFailure", () => {
   });
   it("gives up at once on a write that can never pass", () => {
     expect(afterFailure(0, true)).toEqual({ tries: MAX_WRITE_TRIES, gaveUp: true });
+  });
+});
+
+describe("isMissingJournal", () => {
+  const raw = (code: string) => ({ code: "P2010", meta: { driverAdapterError: { cause: { kind: "postgres", code } } } });
+  it("knows a database without migration 0002", () => {
+    expect(isMissingJournal({ code: "P2021" })).toBe(true);
+    expect(isMissingJournal(raw("42883"))).toBe(true);
+    expect(isMissingJournal(raw("42P01"))).toBe(true);
+  });
+  it("leaves every other failure to be logged", () => {
+    expect(isMissingJournal(raw("57014"))).toBe(false);
+    expect(isMissingJournal({ code: "P2010" })).toBe(false);
+    expect(isMissingJournal({ code: "P1001" })).toBe(false);
+    expect(isMissingJournal(new Error("Connection terminated"))).toBe(false);
+    expect(isMissingJournal(null)).toBe(false);
   });
 });

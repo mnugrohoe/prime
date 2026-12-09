@@ -27,3 +27,21 @@ export function afterFailure(tries: number, permanent: boolean): { tries: number
   const next = permanent ? Math.max(tries + 1, MAX_WRITE_TRIES) : tries + 1;
   return { tries: next, gaveUp: next >= MAX_WRITE_TRIES };
 }
+
+/** Postgres codes for a table or function that is not there: 42P01 undefined table, 42883 undefined function. */
+const MISSING_OBJECT = new Set(["42P01", "42883"]);
+
+/**
+ * Whether the journal is not there yet: migration 0002 has not run on this database. A model query says
+ * so with Prisma P2021; a raw query (the `write_claim` function) with P2010 and the Postgres code in its
+ * cause (hotfix 2026-12-09: before, every replay on such a database logged an error, and Home warned Admins).
+ */
+export function isMissingJournal(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const code = (error as { code?: unknown }).code;
+  if (code === "P2021") return true;
+  if (code !== "P2010") return false;
+  const meta = (error as { meta?: { code?: unknown; driverAdapterError?: { cause?: { code?: unknown } } } }).meta;
+  const pgCode = meta?.driverAdapterError?.cause?.code ?? meta?.code;
+  return typeof pgCode === "string" && MISSING_OBJECT.has(pgCode);
+}

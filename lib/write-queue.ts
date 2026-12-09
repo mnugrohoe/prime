@@ -4,7 +4,7 @@ import { dataTable } from "./data-store.rules";
 import type { Prisma } from "./generated/prisma/client";
 import { prisma } from "./prisma";
 import { dbRow, plainRows } from "./prisma-rows";
-import { afterFailure, isPermanentWriteError, MAX_WRITE_TRIES } from "./write-queue.rules";
+import { afterFailure, isMissingJournal, isPermanentWriteError, MAX_WRITE_TRIES } from "./write-queue.rules";
 
 // The write journal (owner, 2026-12-09: journal + replay; migration 0002_write_queue). A save to a
 // `data_<tab>` table is written to `write_queue` first, as the rows or the change the table will hold,
@@ -82,9 +82,6 @@ async function applyAndSettle(id: bigint | null, tab: string, payload: WritePayl
 
 const describe = (error: unknown) => (error instanceof Error ? `${error.name}: ${error.message.split("\n").at(-1)}` : String(error));
 
-/** A table that is not there yet (the migration has not run): Prisma P2021. */
-const isMissingTable = (error: unknown) => (error as { code?: unknown } | null)?.code === "P2021";
-
 /**
  * Journals a write and applies it. Returns the rows as written, or null when the apply failed for a
  * passing reason: the write then waits in the journal for a replay. Throws when the journal cannot be
@@ -100,7 +97,7 @@ export async function writeThrough(tab: string, payload: WritePayload): Promise<
     id = entry.id;
   } catch (error) {
     // before the migration has run on this database: write as before, without the journal
-    if (!isMissingTable(error)) throw error;
+    if (!isMissingJournal(error)) throw error;
   }
   try {
     const rows = await applyAndSettle(id, tab, payload);
@@ -180,7 +177,7 @@ export function replayWrites(): Promise<ReplayResult> {
       }
     } catch (error) {
       // the journal itself cannot be read (Supabase unreachable, or before the migration): the next run tries
-      if (!isMissingTable(error)) await recordLog("writes.replay", describe(error));
+      if (!isMissingJournal(error)) await recordLog("writes.replay", describe(error));
     }
     return result;
   })().finally(() => {
@@ -200,7 +197,7 @@ export async function writeQueueState(): Promise<{ waiting: number; gaveUp: numb
     ]);
     return { waiting, gaveUp, lastError: last?.last_error ?? null };
   } catch (error) {
-    if (isMissingTable(error)) return { waiting: 0, gaveUp: 0, lastError: null };
+    if (isMissingJournal(error)) return { waiting: 0, gaveUp: 0, lastError: null };
     throw error;
   }
 }
@@ -210,7 +207,7 @@ export async function retryAllWrites(): Promise<ReplayResult> {
   try {
     await prisma().write_queue.updateMany({ where: { tries: { gte: MAX_WRITE_TRIES } }, data: { tries: 0, claimed_at: null } });
   } catch (error) {
-    if (!isMissingTable(error)) throw error;
+    if (!isMissingJournal(error)) throw error;
   }
   return replayWrites();
 }

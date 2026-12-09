@@ -4,6 +4,11 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.10 · 2026-12-09
+
+### Fixed
+- Home no longer warns Admins of server errors after every save while the database still waits for its latest update.
+
 ## 0.1.9 · 2026-12-09
 
 ### Added
