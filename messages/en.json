@@ -394,6 +394,8 @@
         "title": "Queues",
         "hint": "Saves waiting to reach the database, and changes waiting to reach the spreadsheets. Both retry by themselves; nobody else is told while they wait. The oldest 50 of each.",
         "refresh": "Refresh",
+        "live": "Live",
+        "liveHint": "Reads the queues again every {seconds} seconds while this tab is open.",
         "writes": "Saves waiting for the database",
         "writesEmpty": "No save is waiting.",
         "outbox": "Changes waiting for the spreadsheets",

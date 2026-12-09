@@ -413,6 +413,8 @@
         "title": "Antrean",
         "hint": "Simpanan yang menunggu masuk database, dan perubahan yang menunggu masuk spreadsheet. Keduanya mencoba ulang sendiri; tidak ada orang lain yang diberi tahu selama menunggu. 50 yang tertua dari masing-masing.",
         "refresh": "Muat ulang",
+        "live": "Langsung",
+        "liveHint": "Membaca antrean lagi setiap {seconds} detik selama tab ini terbuka.",
         "writes": "Simpanan menunggu database",
         "writesEmpty": "Tidak ada simpanan yang menunggu.",
         "outbox": "Perubahan menunggu spreadsheet",

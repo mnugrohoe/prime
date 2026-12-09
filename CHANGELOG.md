@@ -8,7 +8,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ### Added
 - A Notifications page: bills due, card payments and budgets gone over, by category, each with its latest 20; Admins also see the notice about saves and the spreadsheets. Home's Needs attention See all opens it.
-- Settings → Developer shows the queues: saves waiting for the database and changes waiting for the spreadsheets, with their tries and last error.
+- Settings → Developer shows the queues: saves waiting for the database and changes waiting for the spreadsheets, with their tries and last error. Switch on Live to watch them refresh every 5 seconds.
 
 ### Changed
 - Home warns Admins only about saves that really failed, and every notice says what to do. A save that is still being retried says nothing.

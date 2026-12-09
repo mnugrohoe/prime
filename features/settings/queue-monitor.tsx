@@ -14,7 +14,7 @@ export function QueueMonitor({ queues, t, aboutTip, time }: { queues: QueueSnaps
     <section aria-labelledby="queues" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <TitleWithTip as="h2" id="queues" title={t.title} tip={t.hint} aboutLabel={aboutTip.replace("{title}", t.title)} className="text-sm font-medium" />
-        <RefreshButton label={t.refresh} />
+        <RefreshButton label={t.refresh} live={t.live} liveHint={t.liveHint} />
       </div>
       <Queue
         id="queue-writes"
