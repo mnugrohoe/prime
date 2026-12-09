@@ -17,13 +17,17 @@ export function RefreshButton({ label, live, liveHint }: { label: string; live: 
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [on, setOn] = useState(false);
+  /** Counts the reads, so the ring starts filling again after each. */
+  const [tick, setTick] = useState(0);
   const id = useId();
 
   useEffect(() => {
     if (!on) return;
     const timer = setInterval(() => {
       // a hidden tab waits; it reads again when it is looked at
-      if (document.visibilityState === "visible") startTransition(() => router.refresh());
+      if (document.visibilityState !== "visible") return;
+      setTick((n) => n + 1);
+      startTransition(() => router.refresh());
     }, LIVE_SECONDS * 1000);
     return () => clearInterval(timer);
   }, [on, router]);
@@ -35,6 +39,7 @@ export function RefreshButton({ label, live, liveHint }: { label: string; live: 
         <label htmlFor={id} className="text-sm">
           {live}
         </label>
+        {on && <LiveRing key={tick} busy={pending} />}
         <span id={`${id}-hint`} className="sr-only">
           {liveHint.replace("{seconds}", String(LIVE_SECONDS))}
         </span>
@@ -44,5 +49,31 @@ export function RefreshButton({ label, live, liveHint }: { label: string; live: 
         {label}
       </Button>
     </div>
+  );
+}
+
+/**
+ * Time to the next read: a ring that fills over LIVE_SECONDS, then starts again (owner 2026-12-09: "animate
+ * live refresh like a progress spinner"); it spins while a read runs. Decorative: the switch says Live is on.
+ * Under reduced motion only the track shows.
+ */
+function LiveRing({ busy }: { busy: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden className={busy ? "size-4 animate-spin text-primary motion-reduce:animate-none" : "size-4 -rotate-90 text-primary"}>
+      <circle cx="10" cy="10" r="8" fill="none" strokeWidth="2.5" className="stroke-muted" />
+      <circle
+        cx="10"
+        cy="10"
+        r="8"
+        fill="none"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        pathLength={100}
+        strokeDasharray={busy ? "30 70" : "100"}
+        stroke="currentColor"
+        className="motion-reduce:hidden"
+        style={busy ? undefined : { strokeDashoffset: 100, animation: `live-countdown ${LIVE_SECONDS}s linear forwards` }}
+      />
+    </svg>
   );
 }

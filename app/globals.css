@@ -241,3 +241,14 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The queue monitor's Live ring (features/settings/refresh-button.tsx, owner 2026-12-09): fills over the
+   seconds until the next read. Its circle has pathLength 100. Under reduced motion it is not drawn. */
+@keyframes live-countdown {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
