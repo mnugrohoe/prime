@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/date-field";
 import { InfoTip, TitleWithTip } from "@/components/info-tip";
 import { useEffect, useState, useTransition } from "react";
 import { PlusIcon, RefreshCwIcon } from "lucide-react";
@@ -25,7 +26,8 @@ import { isGroup, treeOrder } from "@/features/categories/client";
 import { EntrySheet, prefilledEntry, type FormTarget, type Lookups, type TransactionsText } from "@/features/transactions/client";
 import { deleteRecurring, saveRecurring } from "./recurring.actions";
 import { billSections, type BillRow } from "./recurring.board";
-import { BillCalendar, BillCards } from "./recurring-views";
+import { AutoPayBadge, BillCalendar, BillCards, BillTable } from "./recurring-views";
+import { useDevice } from "@/components/device";
 import { recurringTypes, type RecurringType } from "./recurring.rules";
 
 // Recurring bills (docs/02-DESIGN.md §3.10): Overdue, This week, Later this month, Later, Paid this
@@ -155,6 +157,8 @@ export function RecurringBoard({
     }))
     .filter((g) => g.rows.length > 0);
 
+  // a computer shows the list as a table with quick actions; a phone keeps the rows (owner 2026-12-09)
+  const phone = useDevice() === "phone";
   const listSection = (section: BillItem["section"], rows: BillItem[]) => {
     return (
       <section key={section} aria-labelledby={`bills-${section}`} className="flex flex-col gap-2">
@@ -170,7 +174,10 @@ export function RecurringBoard({
                 className="flex min-h-11 min-w-0 flex-1 items-start justify-between gap-4 py-2.5 pl-4 text-left outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring rounded-l-xl"
               >
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className={cn("truncate text-sm font-medium", section === "ended" && "text-muted-foreground")}>{bill.name}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className={cn("truncate text-sm font-medium", section === "ended" && "text-muted-foreground")}>{bill.name}</span>
+                    {bill.autoPay && <AutoPayBadge label={t.autoPay} />}
+                  </span>
                   <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground tabular-nums">
                     {bill.day &&
                       (section === "paid" ? t.paidOn : t.due).replace("{date}", day(bill.day))}
@@ -178,7 +185,6 @@ export function RecurringBoard({
                     {section === "ended" && scheduleText(bill, t, lookups.locale)}
                     {bill.missed > 1 && <Badge variant="destructive">{t.missed.replace("{count}", String(bill.missed))}</Badge>}
                     <span>· {accountName(bill.accountAppId)}</span>
-                    {bill.autoPay && <span>· {t.autoPay}</span>}
                   </span>
                 </span>
                 {/* the amount stays beside the name; the dates wrap under it (audit 009 #8) */}
@@ -215,7 +221,25 @@ export function RecurringBoard({
         <EmptyState icon={<RefreshCwIcon />} caption={t.empty} />
       ) : (
         <>
-          {view === "list" && groups.map(({ section, rows }) => listSection(section, rows))}
+          {view === "list" &&
+            groups.map(({ section, rows }) =>
+              phone ? (
+                listSection(section, rows)
+              ) : (
+                <BillTable
+                  key={section}
+                  section={section}
+                  rows={rows}
+                  text={text}
+                  money={money}
+                  accountName={accountName}
+                  schedule={(bill) => scheduleText(bill, t, lookups.locale)}
+                  onOpen={setOpen}
+                  onPay={(bill) => (payable(bill) ? () => pay(bill) : null)}
+                  onEdit={setEditing}
+                />
+              ),
+            )}
           {view === "cards" && (
             <BillCards
               groups={groups}
@@ -562,10 +586,18 @@ function RecurringForm({
         )}
         <div className="grid grid-cols-2 gap-4">
           <Field id="bill-start" label={t.startDate}>
-            <Input id="bill-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
+            <DateField id="bill-start" value={startDate} onChange={setStartDate} locale={lookups.locale} common={common} />
           </Field>
           <Field id="bill-end" label={t.endDate} hint={common.optional} error={orderError}>
-            <Input id="bill-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} {...describedBy("bill-end", orderError, common.optional)} />
+            <DateField
+              id="bill-end"
+              value={endDate}
+              onChange={setEndDate}
+              locale={lookups.locale}
+              common={common}
+              clearLabel={t.noEnd}
+              {...describedBy("bill-end", orderError, common.optional)}
+            />
           </Field>
         </div>
         {debts.some((d) => d.open || d.appId === debtAppId) && (

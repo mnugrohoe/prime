@@ -230,7 +230,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 ## 8. Motion and feedback
 - **After a save:** a toast, and the new or changed row gets the `highlight` background for about one second, then fades. (DS33)
 - **While a plain entry saves** (2026-12-06, [17 PERFORMANCE](docs/17-PERFORMANCE.md)): the form closes and the row is already in the list at 60 % opacity (`aria-busy`), not openable, until the server answers; then the toast and highlight above. A failed save takes the row out, shows the error as a toast and opens the form again with what was typed.
-- **Live refresh** (owner 2026-12-09): while Live is on (Settings → Developer → Queues), a 16 px `primary` ring beside the switch fills over the seconds until the next read, then starts again; it spins while a read runs. Decorative (`aria-hidden`); under reduced motion only its track shows.
+- **Live refresh** (owner 2026-12-09): while Live is on (Settings → Developer → Queues), a 16 px `primary` ring beside the switch fills over the seconds until the next read, then starts again; it spins while a read runs. The ring is the refresh then: a tap reads at once and starts the countdown again, and the Refresh button is disabled. Under reduced motion only its track shows.
 - **No vibration.** (DS34)
 - **Reduced motion:** one rule in `app/globals.css` cuts every animation and transition to near zero under `prefers-reduced-motion: reduce` (sidebar, sheets, menus, tooltips, toasts); the highlight then shows without the fade.
 
@@ -310,3 +310,12 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 9. Every shared component the screen adds or changes has its specimen on the design system page (`/design/system`), and any style the owner chose is written in this file.
 10. **Nothing to guess** (owner 2026-12-05): every field, button and number on screen says in visible text what it is for. A section that is not obvious has a one-line hint under its label (From: "The accounts the money leaves"). A button names what it adds or does ("Add another To account", "Split into several lines", not "Add line"). A number the app works out says what it is (Out, In, "Same amount"). An icon-only button has a name and a tooltip.
 11. **Errors before the server** (owner 2026-12-05): what the server would refuse shows in the form first. A conflict shows while typing (an account on both sides of a transfer, totals that do not match, with the difference). An empty required field shows its message once Save is pressed, then clears as it is filled. Save sends nothing while the form has a known problem and moves the focus to the first one (or to the totals when they are what is wrong). The server checks the same again.
+
+### Owner review 2026-12-10
+
+- **One date control.** A single date (`components/date-field.tsx`) is the range field's face and calendar fixed to one day: popover on a computer, bottom drawer on a phone, Cancel and Apply. No form uses the browser's `type="date"` input.
+- **One budget bar.** Home's spending draws a row with a budget with the Budget page's meter (`features/budgets/budget-meter.tsx`): spent against its own budget, darker bands past it, the month's pace. A row without a budget is its spending against the largest row.
+- **Recurring on a computer** is a table per section (name, when, repeats, account, amount, then Pay and Edit); a phone keeps the rows. **Auto pay** is a badge with a bolt beside the bill's name in every view.
+- **Category cards** have one column per entry tab (Expense, Income, Transfer, Office); in a two-way column a card names its direction unless its name already does.
+- **Page width.** A list page fills the shell (Analytics accounts no longer caps at `max-w-2xl`).
+- **Small secondary actions** sit under their field as a link-sized button ("Use this device's time zone").

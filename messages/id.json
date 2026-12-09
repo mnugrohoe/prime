@@ -535,6 +535,11 @@
     },
     "showPassword": "Tampilkan kata sandi",
     "hidePassword": "Sembunyikan kata sandi",
+    "dateField": {
+      "choose": "Pilih tanggal",
+      "dialog": "Pilih tanggal",
+      "hint": "Ketuk satu hari, lalu Terapkan."
+    },
     "dateRange": {
       "choose": "Pilih tanggal",
       "dialog": "Pilih rentang tanggal",
@@ -1376,6 +1381,8 @@
     "onWeekday": "hari {weekday}",
     "onDate": "tanggal {date}",
     "name": "Nama",
+    "when": "Kapan",
+    "actions": "Tindakan",
     "amount": "Jumlah",
     "isVariable": "Jumlahnya berubah setiap kali",
     "autoPay": "Bayar otomatis",
@@ -1406,6 +1413,7 @@
     "sameAsStart": "Sama dengan tanggal mulai",
     "startDate": "Tanggal mulai",
     "endDate": "Tanggal akhir",
+    "noEnd": "Tanpa tanggal akhir",
     "remarks": "Catatan",
     "debt": "Melunasi utang",
     "deleteConfirm": "Hapus tagihan ini?",

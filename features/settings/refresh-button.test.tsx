@@ -21,11 +21,17 @@ describe("RefreshButton", () => {
     act(() => vi.advanceTimersByTime(LIVE_SECONDS * 1000 * 2));
     expect(refresh).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("switch", { name: "Live" }));
-    act(() => vi.advanceTimersByTime(LIVE_SECONDS * 1000 * 2));
+    act(() => vi.advanceTimersByTime(LIVE_SECONDS * 1000));
+    act(() => vi.advanceTimersByTime(LIVE_SECONDS * 1000));
     expect(refresh).toHaveBeenCalledTimes(2);
+    // Live on: the Refresh button waits, the ring reads at once
+    const [ring, button] = screen.getAllByRole("button", { name: "Refresh" });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(ring!);
+    expect(refresh).toHaveBeenCalledTimes(3);
     fireEvent.click(screen.getByRole("switch", { name: "Live" }));
     act(() => vi.advanceTimersByTime(LIVE_SECONDS * 1000 * 2));
-    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(refresh).toHaveBeenCalledTimes(3);
   });
 
   it("reads again once on Refresh", () => {

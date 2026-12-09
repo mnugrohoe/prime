@@ -8,11 +8,18 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ### Added
 - A Notifications page: bills due, card payments and budgets gone over, by category, each with its latest 20; Admins also see the notice about saves and the spreadsheets. Home's Needs attention See all opens it.
-- Settings → Developer shows the queues: saves waiting for the database and changes waiting for the spreadsheets, with their tries and last error. Switch on Live to watch them refresh every 5 seconds.
+- Settings → Developer shows the queues: saves waiting for the database and changes waiting for the spreadsheets, with their tries and last error. Switch on Live to watch them refresh every 5 seconds. A ring beside it counts down to the next read; tap it to read at once.
+- On a computer, Recurring lists each section as a table, with Pay and Edit on every row.
 
 ### Changed
 - Home warns Admins only about saves that really failed, and every notice says what to do. A save that is still being retried says nothing.
 - A save that fails says "Not saved" and opens your entry again, so you can press Save once more.
+- Every date field opens the same calendar as a date range, with Cancel and Apply.
+- Home's spending draws a budgeted category with the Budget page's bar, so the two pages show it alike.
+- Auto pay shows as a badge beside a bill's name.
+- Category cards have one column per entry tab: Expense, Income, Transfer and Office.
+- Analytics accounts fills the page's width like the other pages.
+- "Use this device's time zone" is a small link under the time zone.
 
 ### Fixed
 - The calculator keeps its own sum: the amount changes only when you press ⏎ (or Enter), and closing it otherwise leaves the amount as it was. Enter on a computer no longer clears the sum.

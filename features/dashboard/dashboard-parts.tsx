@@ -434,7 +434,7 @@ export function SpendingHeader({ data }: { data: DashboardData }) {
 export function Spending({ data }: { data: DashboardData }) {
   const t = data.messages.dashboard.spending;
   if (data.spending.rows.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">{t.empty}</p>;
-  return <SpendingList rows={data.spending.rows} other={data.spending.other} format={data.format} locale={intlLocales[data.locale]} text={t} />;
+  return <SpendingList rows={data.spending.rows} other={data.spending.other} format={data.format} locale={intlLocales[data.locale]} text={t} pace={data.dayOfMonth / data.daysInMonth} />;
 }
 
 /** Needs attention's See all opens the notifications page (owner 2026-12-09). */

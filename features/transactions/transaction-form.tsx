@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/date-field";
 import { useMemo, useState, useTransition } from "react";
 import { ChevronDownIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -760,13 +761,13 @@ function TransactionForm({
 
         <div className="grid grid-cols-2 gap-4">
           <Field id="tx-date" label={t.date} error={errorFor("date")}>
-            <Input
+            <DateField
               id="tx-date"
-              type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={setDate}
               disabled={linked}
-              required
+              locale={lookups.locale}
+              common={common}
               {...describedBy("tx-date", errorFor("date"))}
             />
           </Field>

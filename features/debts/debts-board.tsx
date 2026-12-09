@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/date-field";
 import { TitleWithTip } from "@/components/info-tip";
 import { useState, useTransition } from "react";
 import { HandCoinsIcon, PlusIcon } from "lucide-react";
@@ -416,7 +417,7 @@ function DebtForm({ debt, lookups, text, onDone }: { debt: DebtItem | null; look
             <ChoiceSelect<DebtType> id="debt-type" value={type} onValueChange={setType} choices={debtTypes.map((d) => ({ value: d, label: t.types[d] }))} />
           </Field>
           <Field id="debt-date" label={t.date}>
-            <Input id="debt-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+            <DateField id="debt-date" value={date} onChange={setDate} locale={lookups.locale} common={common} />
           </Field>
         </div>
         <Field id="debt-amount" label={t.amount} error={amountError}>

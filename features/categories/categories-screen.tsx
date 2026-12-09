@@ -23,7 +23,7 @@ export async function CategoriesScreen() {
         categories={categories}
         usage={ledger.categoryUse}
         heading={messages.settings.categories}
-        text={{ views: messages.common.views, t: messages.categories, common: messages.common, types: messages.transactionTypes, errors: messages.errors }}
+        text={{ views: messages.common.views, t: messages.categories, common: messages.common, types: messages.transactionTypes, modes: messages.transactions.modes, errors: messages.errors }}
       />
     </div>
   );

@@ -527,6 +527,11 @@
     },
     "showPassword": "顯示密碼",
     "hidePassword": "隱藏密碼",
+    "dateField": {
+      "choose": "選擇日期",
+      "dialog": "選擇日期",
+      "hint": "點按一天，然後點按「套用」。"
+    },
     "dateRange": {
       "choose": "選擇日期",
       "dialog": "選擇日期範圍",
@@ -1368,6 +1373,8 @@
     "onWeekday": "{weekday}",
     "onDate": "{date}",
     "name": "名稱",
+    "when": "時間",
+    "actions": "操作",
     "amount": "金額",
     "isVariable": "每次金額不同",
     "autoPay": "自動付款",
@@ -1398,6 +1405,7 @@
     "sameAsStart": "與開始日期相同",
     "startDate": "開始日期",
     "endDate": "結束日期",
+    "noEnd": "無結束日期",
     "remarks": "備註",
     "debt": "償還債務",
     "deleteConfirm": "刪除這個帳單？",

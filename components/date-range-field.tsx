@@ -23,16 +23,16 @@ export type DateRangeText = Messages["common"]["dateRange"];
 // The selector (with react-day-picker and date-fns) loads when a field first opens, not with the page;
 // pointing at or focusing a field starts the download early. The space keeps the popover from jumping.
 const loadSelector = () => import("@/components/reui/date-selector");
-const DateSelector = dynamic(() => loadSelector().then((m) => m.DateSelector), {
+export const DateSelector = dynamic(() => loadSelector().then((m) => m.DateSelector), {
   ssr: false,
   loading: () => <div className="h-72 w-full sm:w-110" />,
 });
-const preload = () => void loadSelector();
+export const preload = () => void loadSelector();
 
 const allPeriods: DateSelectorPeriodType[] = ["day", "month", "quarter", "year"];
 
 /** The selector's words in the reader's language: names from Intl, the rest from the messages. */
-function selectorText(locale: string, text: DateRangeText, cancel: string): Partial<DateSelectorI18nConfig> {
+export function selectorText(locale: string, text: DateRangeText, cancel: string): Partial<DateSelectorI18nConfig> {
   const month = (style: "long" | "short") => {
     const f = new Intl.DateTimeFormat(locale, { month: style, timeZone: "UTC" });
     return Array.from({ length: 12 }, (_, m) => f.format(new Date(Date.UTC(2026, m, 1))));
@@ -59,10 +59,14 @@ function selectorText(locale: string, text: DateRangeText, cancel: string): Part
 }
 
 /** Monday or Sunday first, as the reader's region does. */
-function weekStart(locale: string): 0 | 1 {
+export function weekStart(locale: string): 0 | 1 {
   const info = (new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number } }).getWeekInfo?.();
   return info?.firstDay === 7 ? 0 : 1;
 }
+
+/** The field's face, shared with the single date field (components/date-field.tsx): a select box's style. */
+export const dateTriggerClass =
+  "flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-input/30 px-3 text-left text-sm whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:hover:bg-input/50";
 
 export function DateRangeField({
   id,
@@ -131,11 +135,7 @@ export function DateRangeField({
   }
 
   const shown = value ? (formatValue ?? ((r: DayRange) => rangeLabel(r, locale)))(value) : (emptyLabel ?? clearLabel ?? text.choose);
-  const triggerClass = cn(
-    "flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-input/30 px-3 text-left text-sm whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:hover:bg-input/50",
-    !value && "text-muted-foreground",
-    className,
-  );
+  const triggerClass = cn(dateTriggerClass, !value && "text-muted-foreground", className);
   const face = (
     <>
       <CalendarRangeIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />

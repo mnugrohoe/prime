@@ -21,16 +21,23 @@ export function RefreshButton({ label, live, liveHint }: { label: string; live: 
   const [tick, setTick] = useState(0);
   const id = useId();
 
+  /** One read now; the ring starts its countdown again. */
+  function readNow() {
+    setTick((n) => n + 1);
+    startTransition(() => router.refresh());
+  }
+
   useEffect(() => {
     if (!on) return;
-    const timer = setInterval(() => {
-      // a hidden tab waits; it reads again when it is looked at
-      if (document.visibilityState !== "visible") return;
-      setTick((n) => n + 1);
-      startTransition(() => router.refresh());
+    // one countdown per read: a quick read from the ring starts the next one afresh
+    const timer = setTimeout(() => {
+      // a hidden tab waits a round; it reads again once it is looked at
+      if (document.visibilityState !== "visible") setTick((n) => n + 1);
+      else readNow();
     }, LIVE_SECONDS * 1000);
-    return () => clearInterval(timer);
-  }, [on, router]);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- readNow only sets state and refreshes
+  }, [on, tick]);
 
   return (
     <div className="flex items-center gap-3">
@@ -39,12 +46,23 @@ export function RefreshButton({ label, live, liveHint }: { label: string; live: 
         <label htmlFor={id} className="text-sm">
           {live}
         </label>
-        {on && <LiveRing key={tick} busy={pending} />}
         <span id={`${id}-hint`} className="sr-only">
           {liveHint.replace("{seconds}", String(LIVE_SECONDS))}
         </span>
       </span>
-      <Button variant="outline" size="sm" disabled={pending} onClick={() => startTransition(() => router.refresh())}>
+      {/* Live on: the ring is the refresh, a tap reads at once (owner 2026-12-09); the button waits */}
+      {on ? (
+        <button
+          type="button"
+          aria-label={label}
+          disabled={pending}
+          onClick={readNow}
+          className="relative flex size-8 cursor-pointer items-center justify-center rounded-full outline-none after:absolute after:-inset-1.5 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+        >
+          <LiveRing key={tick} busy={pending} />
+        </button>
+      ) : null}
+      <Button variant="outline" size="sm" disabled={pending || on} onClick={readNow}>
         <RefreshCwIcon className={pending ? "animate-spin motion-reduce:animate-none" : undefined} />
         {label}
       </Button>
@@ -54,7 +72,7 @@ export function RefreshButton({ label, live, liveHint }: { label: string; live: 
 
 /**
  * Time to the next read: a ring that fills over LIVE_SECONDS, then starts again (owner 2026-12-09: "animate
- * live refresh like a progress spinner"); it spins while a read runs. Decorative: the switch says Live is on.
+ * live refresh like a progress spinner"); it spins while a read runs. Inside the quick-read button, which names it.
  * Under reduced motion only the track shows.
  */
 function LiveRing({ busy }: { busy: boolean }) {

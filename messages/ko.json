@@ -527,6 +527,11 @@
     },
     "showPassword": "비밀번호 보기",
     "hidePassword": "비밀번호 숨기기",
+    "dateField": {
+      "choose": "날짜 선택",
+      "dialog": "날짜 선택",
+      "hint": "날짜를 누른 다음 적용하세요."
+    },
     "dateRange": {
       "choose": "날짜 선택",
       "dialog": "기간 선택",
@@ -1368,6 +1373,8 @@
     "onWeekday": "{weekday}",
     "onDate": "{date}",
     "name": "이름",
+    "when": "시기",
+    "actions": "작업",
     "amount": "금액",
     "isVariable": "금액이 매번 바뀜",
     "autoPay": "자동 결제",
@@ -1398,6 +1405,7 @@
     "sameAsStart": "시작일과 같음",
     "startDate": "시작일",
     "endDate": "종료일",
+    "noEnd": "종료일 없음",
     "remarks": "메모",
     "debt": "부채 상환",
     "deleteConfirm": "이 청구서를 삭제할까요?",

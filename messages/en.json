@@ -540,6 +540,11 @@
     },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
+    "dateField": {
+      "choose": "Choose a date",
+      "dialog": "Choose a date",
+      "hint": "Tap a day, then Apply."
+    },
     "dateRange": {
       "choose": "Choose dates",
       "dialog": "Choose a date range",
@@ -1656,6 +1661,8 @@
     "onWeekday": "on {weekday}",
     "onDate": "on {date}",
     "name": "Name",
+    "when": "When",
+    "actions": "Actions",
     "amount": "Amount",
     "isVariable": "The amount changes each time",
     "autoPay": "Auto pay",
@@ -1686,6 +1693,7 @@
     "sameAsStart": "Same as the start date",
     "startDate": "Start date",
     "endDate": "End date",
+    "noEnd": "No end date",
     "remarks": "Remarks",
     "debt": "Pays off a debt",
     "deleteConfirm": "Delete this bill?",

@@ -20,8 +20,8 @@ export function isDay(value: string): boolean {
 
 const utcDay = (year: number, month: number, day: number) => new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
 /** The picker's days are local dates: read their local parts, never a UTC shift. */
-const localDay = (date: Date) => utcDay(date.getFullYear(), date.getMonth(), date.getDate());
-const localDate = (day: string) => {
+export const localDay = (date: Date) => utcDay(date.getFullYear(), date.getMonth(), date.getDate());
+export const localDate = (day: string) => {
   const [y, m, d] = day.split("-").map(Number) as [number, number, number];
   return new Date(y, m - 1, d);
 };

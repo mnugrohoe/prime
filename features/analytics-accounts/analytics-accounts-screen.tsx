@@ -43,7 +43,7 @@ export async function AnalyticsAccountsScreen() {
   }
   const { title, description } = messages.settings.analyticsAccounts;
   return (
-    <div className="flex max-w-2xl flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
+    <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
       <header>
         <TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />
       </header>

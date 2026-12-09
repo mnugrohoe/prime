@@ -54,7 +54,8 @@ export function ProfileForm({
       </Field>
 
       <Field id="timezone" label={p.timezone}>
-        <div className="flex flex-wrap items-center gap-2">
+        {/* the device's zone is a small action under the field, not a second button beside it (owner 2026-12-09) */}
+        <div className="flex flex-col items-start gap-1">
           <Select
             name="timezone"
             value={timezone}
@@ -76,7 +77,9 @@ export function ProfileForm({
           </Select>
           <Button
             type="button"
-            variant="outline"
+            variant="link"
+            size="sm"
+            className="h-auto px-0 py-1 text-xs"
             onClick={() => setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone)}
           >
             {p.useDevice}

@@ -7,13 +7,16 @@ import { Sheet, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { cn } from "cn";
+import { BudgetMeter } from "@/features/budgets/client";
 import type { SpendRow } from "./dashboard-cards";
 
 // Spending by category, clean (owner 2026-12-08, DESIGN.md §5 Clean screens): a row is the name, what was
 // spent and one bar; the budget's end is the mark on the bar. A row with more to say (a budget, or the
 // subcategories it adds up) is a button that opens that detail in a sheet, bottom on a phone, right on a
 // computer, instead of printing it under every row. Owner 2026-12-08 (audit 011): each row shows its share
-// of the month's spending, and in the sheet each subcategory its share of the group.
+// of the month's spending, and in the sheet each subcategory its share of the group. A row with a budget
+// draws the Budget page's bar (owner 2026-12-09: the two charts differed): spent against its own budget,
+// darker past it, with the month's pace; a row without one, its spending against the largest row.
 
 type SpendingText = Messages["dashboard"]["spending"];
 
@@ -23,12 +26,15 @@ export function SpendingList({
   format,
   locale,
   text,
+  pace,
 }: {
   rows: SpendRow[];
   other: number;
   format: NumberFormat;
   locale: string;
   text: SpendingText;
+  /** Today's share of the month, 0 to 1: the pace mark on a budget's bar. */
+  pace: number;
 }) {
   const [open, setOpen] = useState<SpendRow | null>(null);
   const total = rows.reduce((sum, r) => sum + r.spent, 0) + other;
@@ -53,27 +59,22 @@ export function SpendingList({
                   {detail && <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />}
                 </span>
               </span>
-              <span
-                className="relative block h-2 rounded-full bg-muted"
-                {...(row.budget !== null
-                  ? {
-                      role: "meter",
-                      "aria-label": row.name,
-                      "aria-valuemin": 0,
-                      "aria-valuemax": row.budget,
-                      "aria-valuenow": row.spent,
-                      "aria-valuetext": text.meter.replace("{spent}", idr(row.spent)).replace("{budget}", idr(row.budget)),
-                    }
-                  : { "aria-hidden": true })}
-              >
-                <span
-                  className={cn("block h-full rounded-full", over ? "bg-destructive" : row.key === "other" ? "bg-muted-foreground/40" : "bg-primary")}
-                  style={{ width: `${(row.spent / max) * 100}%` }}
+              {row.budget !== null ? (
+                <BudgetMeter
+                  spent={row.spent}
+                  budget={row.budget}
+                  pace={pace}
+                  label={row.name}
+                  valueText={text.meter.replace("{spent}", idr(row.spent)).replace("{budget}", idr(row.budget))}
                 />
-                {row.budget !== null && (
-                  <span aria-hidden className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-foreground/70" style={{ left: `calc(${(row.budget / max) * 100}% - 1px)` }} />
-                )}
-              </span>
+              ) : (
+                <span aria-hidden className="relative block h-2 rounded-full bg-muted">
+                  <span
+                    className={cn("block h-full rounded-full", row.key === "other" ? "bg-muted-foreground/40" : "bg-primary")}
+                    style={{ width: `${(row.spent / max) * 100}%` }}
+                  />
+                </span>
+              )}
             </>
           );
           return (

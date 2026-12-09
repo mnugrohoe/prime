@@ -205,14 +205,16 @@ export function CategoryChartSpecimen({ t }: { t: T }) {
 
 // ---------------------------------------------------------------- spending against budgets
 
-// Home's spending by category (features/dashboard/dashboard-cards.tsx): one scale for every bar, a mark
-// where a budget ends, red past it.
+// Home's spending by category (features/dashboard/spending-list.tsx): a row with a budget draws the Budget
+// page's bar (spent against its own budget, darker past it, the month's pace marked); one without, its
+// spending against the largest row.
 export function BudgetMeter({ t, dash }: { t: T; dash: Dash }) {
   const c = t.demo.categories;
   return (
     <div className="flex flex-col gap-3">
       <SampleTag text={t.sample} />
       <SpendingList locale="en-US"
+        pace={0.55}
         rows={[
           { key: "groceries", name: c.groceries, spent: 2_480_000, budget: 3_000_000 },
           { key: "foodBeverage", name: c.foodBeverage, spent: 1_350_000, budget: 1_200_000 },

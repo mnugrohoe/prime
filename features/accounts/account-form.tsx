@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/date-field";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -268,7 +269,7 @@ function AccountForm({
               />
             </Field>
             <Field id="acc-opening-date" label={t.openingDate}>
-              <Input id="acc-opening-date" type="date" value={openingDate} onChange={(e) => setOpeningDate(e.target.value)} />
+              <DateField id="acc-opening-date" value={openingDate} onChange={setOpeningDate} common={common} />
             </Field>
           </div>
         )}
