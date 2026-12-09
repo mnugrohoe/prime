@@ -10,7 +10,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - A Notifications page: bills due, card payments and budgets gone over, by category, each with its latest 20; Admins also see the notice about saves and the spreadsheets. Home's Needs attention See all opens it.
 - Settings → Developer shows the queues: saves waiting for the database and changes waiting for the spreadsheets, with their tries and last error. Switch on Live to watch them refresh every 5 seconds. A ring beside it counts down to the next read; tap it to read at once.
 - On a computer, Recurring lists each section as a table, with Pay and Edit on every row.
-- Category icons: every category has one, shown beside its name across the app; change it in the category form.
+- Category icons: every category has one, shown beside its name across the app; change it in the category form by searching any of lucide's icons, in English or Indonesian. On Home's spending and the Budget page the icon stands beside both the name and the bar.
 
 ### Changed
 - Home warns Admins only about saves that really failed, and every notice says what to do. A save that is still being retried says nothing.

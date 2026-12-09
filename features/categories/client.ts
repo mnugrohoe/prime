@@ -16,4 +16,4 @@ export {
   type LearnedKeywords,
 } from "./category.rules";
 export { categoryIcon, categoryIconKeys, defaultCategoryIcon, isCategoryIcon, type CategoryIconKey } from "./category.icons";
-export { CategoryIcon, categoryIconComponents } from "./category-icon";
+export { CategoryIcon, categoryIconComponents, IconByName } from "./category-icon";

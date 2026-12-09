@@ -612,7 +612,11 @@
     "iconPicker": {
       "dialog": "Choose an icon",
       "useDefault": "Use the default",
-      "isDefault": "default"
+      "isDefault": "default",
+      "search": "Search all icons",
+      "suggested": "Suggested",
+      "results": "{count} icons",
+      "none": "No icon for “{query}”. Try another word, in English or Indonesian: cart, makan, car."
     },
     "type": "Type",
     "typeHint": "Decides whether an entry adds to or takes from the account. It cannot change after the category is made.",

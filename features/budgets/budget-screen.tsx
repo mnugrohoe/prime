@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireSession } from "@/features/auth";
 import { listAccounts } from "@/features/accounts";
-import { listCategories, treeOrder } from "@/features/categories";
+import { categoryIcon, listCategories, treeOrder } from "@/features/categories";
 import { budgetsFor, spendingThisMonth } from "@/features/dashboard";
 import { getRates } from "@/features/exchange-rates";
 import { getLedger } from "@/features/transactions";
@@ -57,6 +57,7 @@ export async function BudgetScreen({ searchParams }: { searchParams: Promise<Rec
   const rows = budgetMonth(budgetsFor(budgets, monthStart), spent, parentOf).map((row) => ({
     ...row,
     name: byId.get(row.categoryAppId)?.name ?? "?",
+    icon: byId.has(row.categoryAppId) ? categoryIcon(byId.get(row.categoryAppId)!) : "tag",
     isGroup: categories.some((c) => c.parentAppId === row.categoryAppId),
   }));
   // the Graph mode: the six months up to the one shown, budgeted spending against the budgets

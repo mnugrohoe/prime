@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ArrowDownLeftIcon, ArrowRightLeftIcon, ArrowUpRightIcon, BabyIcon, BanknoteIcon, BedIcon, BikeIcon, BookOpenIcon, BriefcaseIcon, Building2Icon,
   BusIcon, CalendarClockIcon, CarIcon, CoffeeIcon, CoinsIcon, CreditCardIcon, DogIcon, DropletsIcon, DumbbellIcon, FileTextIcon, FilmIcon,
@@ -7,11 +9,14 @@ import {
   SofaIcon, SparklesIcon, SquareParkingIcon, StarIcon, StethoscopeIcon, StoreIcon, TagIcon, TrendingDownIcon, TrendingUpIcon, TvIcon,
   UsersIcon, UtensilsIcon, WalletIcon, WifiIcon, WrenchIcon, ZapIcon, type LucideIcon,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { cn } from "cn";
 import type { TransactionType } from "@/lib/domain";
-import { categoryIcon, type CategoryIconKey } from "./category.icons";
+import { categoryIcon, isSuggestedIcon, type CategoryIconKey } from "./category.icons";
 
-// The drawings of the category icons (category.icons.ts holds the keys and the defaults).
+// The drawings of the category icons (category.icons.ts holds the names and the defaults). The suggested
+// set draws at once; any other lucide name loads its own small file the first time it shows, so lucide's
+// list of every icon reaches the browser only when one is used or the picker searches.
 
 export const categoryIconComponents: Record<CategoryIconKey, LucideIcon> = {
   utensils: UtensilsIcon, "shopping-cart": ShoppingCartIcon, coffee: CoffeeIcon, house: HouseIcon, zap: ZapIcon, wifi: WifiIcon,
@@ -28,27 +33,44 @@ export const categoryIconComponents: Record<CategoryIconKey, LucideIcon> = {
   "arrow-down-left": ArrowDownLeftIcon, scale: ScaleIcon, handshake: HandshakeIcon, "building-2": Building2Icon, package: PackageIcon, tag: TagIcon,
 };
 
-/** A category's icon in a soft round chip. Decorative: the name always stands beside it. */
+const DynamicIcon = dynamic(() => import("lucide-react/dynamic").then((m) => m.DynamicIcon), { ssr: false, loading: () => <TagIcon /> });
+
+/** Any lucide icon by name; until a loaded one arrives, the tag stands in. */
+export function IconByName({ name, className }: { name: string; className?: string }) {
+  if (isSuggestedIcon(name)) {
+    const Icon = categoryIconComponents[name];
+    return <Icon aria-hidden className={className} />;
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- lucide types its names as a union of 2,000+
+  return <DynamicIcon name={name as any} aria-hidden className={className} fallback={() => <TagIcon aria-hidden className={className} />} />;
+}
+
+/**
+ * A category's icon (owner 2026-12-10). It reads as part of the name: the name's color and size, no tint of
+ * its own ("treat the icon like the category's text"). `tile` is for a row that runs two lines, a name over
+ * a bar: a neutral square the height of both lines, so the eye finds the category before the numbers.
+ * Decorative: the name always stands beside it.
+ */
 export function CategoryIcon({
   category,
-  size = "md",
+  variant = "inline",
   className,
 }: {
   category: { name: string; type: TransactionType; icon?: string | null };
-  size?: "sm" | "md";
+  variant?: "inline" | "tile";
   className?: string;
 }) {
-  const Icon = categoryIconComponents[categoryIcon(category)];
+  const name = categoryIcon(category);
+  if (variant === "tile") {
+    return (
+      <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted [&_svg]:size-5", className)}>
+        <IconByName name={name} />
+      </span>
+    );
+  }
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary",
-        size === "sm" ? "size-6 [&_svg]:size-3.5" : "size-8 [&_svg]:size-4",
-        className,
-      )}
-    >
-      <Icon />
+    <span aria-hidden className={cn("inline-flex shrink-0 items-center [&_svg]:size-[1.1em]", className)}>
+      <IconByName name={name} />
     </span>
   );
 }

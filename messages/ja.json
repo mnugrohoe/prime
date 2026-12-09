@@ -599,7 +599,11 @@
     "iconPicker": {
       "dialog": "アイコンを選択",
       "useDefault": "既定に戻す",
-      "isDefault": "既定"
+      "isDefault": "既定",
+      "search": "すべてのアイコンを検索",
+      "suggested": "おすすめ",
+      "results": "アイコン {count} 件",
+      "none": "「{query}」に合うアイコンはありません。英語かインドネシア語の別の語で試してください：cart、car。"
     },
     "type": "種類",
     "typeHint": "記録が口座に加わるか、口座から引かれるかを決めます。作成後は変更できません。",

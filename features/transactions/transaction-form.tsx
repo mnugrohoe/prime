@@ -538,7 +538,7 @@ function TransactionForm({
       choices={categoryChoices.map((c) => ({
         value: c.appId,
         label: c.name,
-        icon: <CategoryIcon category={c} size="sm" />,
+        icon: <CategoryIcon category={c} />,
         // the group it sits under, so "Fuel" reads as Transportation's
         detail: modeTypes.length > 1 ? types[c.type] : parentName(c),
       }))}

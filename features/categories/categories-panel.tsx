@@ -42,7 +42,7 @@ import { defaultFlags, entryModes, isFixed, isGroup, normalizeKeyword, treeOrder
 import { EmptyState } from "@/components/states";
 import { CategoryIcon } from "./category-icon";
 import { CategoryIconPicker } from "./category-icon-picker";
-import { isCategoryIcon, type CategoryIconKey } from "./category.icons";
+import { isCategoryIcon } from "./category.icons";
 import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
 
 // Settings → Categories (docs/02-DESIGN.md §3.9, Q96). On a computer a table (owner, 2026-12-05): name,
@@ -184,7 +184,7 @@ function CategoryCards({
                     className="flex w-full flex-col gap-1 rounded-lg border bg-card p-3 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                      <CategoryIcon category={category} size="sm" />
+                      <CategoryIcon category={category} />
                       <span className={category.active ? "" : "text-muted-foreground"}>{category.name}</span>
                       {/* the direction, unless the name already says it ("Transfer Out") */}
                       {twoWay && !category.name.toLowerCase().includes(types[category.type].toLowerCase()) && (
@@ -430,7 +430,7 @@ function CategoryTable({
                     <TableCell className={cn("max-w-96 whitespace-normal", nested && "pl-14")}>
                       <span className="flex flex-wrap items-center gap-2">
                         {folds && isGroup(category, categories) && <FoldButton fold={fold} category={category} text={text} className="-my-2 -ml-2" />}
-                        <CategoryIcon category={category} size="sm" />
+                        <CategoryIcon category={category} />
                         <span className={cn("font-medium", !category.active && "text-muted-foreground")}>{category.name}</span>
                         {parent && !nested && <span className="text-xs text-muted-foreground">{t.inGroup.replace("{name}", parent.name)}</span>}
                         {isGroup(category, categories) && <Badge variant="outline">{t.group}</Badge>}
@@ -533,7 +533,7 @@ function CategoryForm({
   const aboutOf = (title: string) => text.common.aboutTip.replace("{title}", title);
   const [parentAppId, setParentAppId] = useState<string | null>(category?.parentAppId ?? null);
   const [remarks, setRemarks] = useState(category?.remarks ?? "");
-  const [icon, setIcon] = useState<CategoryIconKey | null>(isCategoryIcon(category?.icon) ? category.icon : null);
+  const [icon, setIcon] = useState<string | null>(isCategoryIcon(category?.icon) ? category.icon : null);
   // a group stays top level; the others may go under a top-level, unfixed category of their type
   const hasChildren = category !== null && isGroup(category, all);
   const groups = all

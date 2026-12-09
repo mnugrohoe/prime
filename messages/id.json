@@ -607,7 +607,11 @@
     "iconPicker": {
       "dialog": "Pilih ikon",
       "useDefault": "Pakai bawaan",
-      "isDefault": "bawaan"
+      "isDefault": "bawaan",
+      "search": "Cari semua ikon",
+      "suggested": "Saran",
+      "results": "{count} ikon",
+      "none": "Tidak ada ikon untuk “{query}”. Coba kata lain, bahasa Inggris atau Indonesia: cart, makan, mobil."
     },
     "type": "Jenis",
     "typeHint": "Menentukan catatan menambah atau mengurangi saldo rekening. Tidak bisa diubah setelah kategori dibuat.",

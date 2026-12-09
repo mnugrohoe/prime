@@ -599,7 +599,11 @@
     "iconPicker": {
       "dialog": "選擇圖示",
       "useDefault": "使用預設",
-      "isDefault": "預設"
+      "isDefault": "預設",
+      "search": "搜尋全部圖示",
+      "suggested": "推薦",
+      "results": "{count} 個圖示",
+      "none": "沒有符合「{query}」的圖示。請換一個英文或印尼文單字試試：cart、car。"
     },
     "type": "類型",
     "typeHint": "決定紀錄是增加還是減少帳戶餘額。分類建立後不能變更。",

@@ -255,7 +255,7 @@ export function TransactionListDesktop({
         >
           <span className="flex items-center gap-1.5 font-medium">
             {isGroup && (row.tone === "transfer" ? <ArrowLeftRightIcon className="size-4" /> : <SplitIcon className="size-4" />)}
-            {!isGroup && list.categoryOf(row) && <CategoryIcon category={list.categoryOf(row)!} size="sm" />}
+            {!isGroup && list.categoryOf(row) && <CategoryIcon category={list.categoryOf(row)!} />}
             {list.titleOf(row)}
           </span>
           <span className="max-w-full truncate text-xs text-muted-foreground lg:hidden">{list.secondLineOf(row)}</span>

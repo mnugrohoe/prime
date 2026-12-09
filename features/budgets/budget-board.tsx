@@ -16,6 +16,7 @@ import { ChoiceSelect } from "@/components/choice-select";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { EmptyState } from "@/components/states";
 import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
+import { IconByName } from "@/features/categories/client";
 import { FlowChart } from "@/features/accounts/client";
 import type { ActionResult } from "@/lib/action-result";
 import type { Messages } from "@/lib/i18n/messages";
@@ -40,6 +41,8 @@ export interface BudgetText {
 interface Row {
   categoryAppId: string;
   name: string;
+  /** The category's lucide icon name. */
+  icon: string;
   isGroup: boolean;
   budget: number;
   spent: number;
@@ -188,7 +191,12 @@ export function BudgetBoard({
                 return (
                   <li key={row.categoryAppId} className="flex flex-col gap-1 rounded-xl border bg-card p-4">
                     <span className="flex items-center justify-between gap-2 text-sm font-medium">
-                      <span className="truncate">{row.name}</span>
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span aria-hidden className="shrink-0 [&_svg]:size-[1.1em]">
+                          <IconByName name={row.icon} />
+                        </span>
+                        <span className="truncate">{row.name}</span>
+                      </span>
                       {over && <Badge variant="destructive">{t.over}</Badge>}
                     </span>
                     <span className={cn("font-heading text-2xl font-semibold tabular-nums", over && "text-destructive")}>
@@ -213,7 +221,11 @@ export function BudgetBoard({
                 const over = row.spent > row.budget;
                 const percent = Math.round((row.spent / row.budget) * 100);
                 return (
-                  <li key={row.categoryAppId} className="-mt-px grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-t py-3">
+                  // the icon is a tile down the row's lines, the name over the bar (owner 2026-12-10)
+                  <li key={row.categoryAppId} className="-mt-px grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 border-t py-3">
+                    <span aria-hidden className="row-span-3 flex size-10 items-center justify-center self-center rounded-lg bg-muted [&_svg]:size-5">
+                      <IconByName name={row.icon} />
+                    </span>
                     <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
                       <span className="truncate">{row.name}</span>
                       {over && <Badge variant="destructive">{t.over}</Badge>}

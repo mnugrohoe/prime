@@ -1,8 +1,10 @@
 import type { TransactionType } from "@/lib/domain";
 
-// Category icons (owner, 2026-12-10). A category stores one key of this set (lucide icon names); the
-// picker in the category form offers them all. A category with none shows the default for its name.
-// Pure and client-safe: the components live in category-icon.tsx.
+// Category icons (owner, 2026-12-10). A category stores a lucide icon name; any of lucide's icons may be
+// picked (the picker searches them all, owner: "like lucide's web search"). This set is what the picker
+// suggests before a search and what draws without loading anything (category-icon.tsx); the defaults
+// below come from it. A category with no icon, or a name lucide does not have, shows the default for its
+// name. Pure and client-safe.
 
 export const categoryIconKeys = [
   // food and home
@@ -19,11 +21,47 @@ export const categoryIconKeys = [
   "arrow-right-left", "arrow-up-right", "arrow-down-left", "scale", "handshake", "building-2", "package", "tag",
 ] as const;
 
+/** One of the suggested set: draws at once, with no icon to load. */
 export type CategoryIconKey = (typeof categoryIconKeys)[number];
 
-export function isCategoryIcon(value: unknown): value is CategoryIconKey {
-  return typeof value === "string" && (categoryIconKeys as readonly string[]).includes(value);
+/** A lucide icon name as it is spelled ("shopping-cart", "gamepad-2"). */
+export const ICON_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export function isCategoryIcon(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 60 && ICON_NAME.test(value);
 }
+
+export function isSuggestedIcon(value: string): value is CategoryIconKey {
+  return (categoryIconKeys as readonly string[]).includes(value);
+}
+
+/**
+ * Words a person types for an icon that lucide's names do not hold, English and Indonesian: the picker
+ * puts these icons first. Lucide's own names are searched as well.
+ */
+export const iconWords: Record<string, string[]> = {
+  food: ["utensils", "utensils-crossed", "pizza", "sandwich", "soup"], makan: ["utensils", "utensils-crossed", "soup"], makanan: ["utensils", "soup"],
+  drink: ["coffee", "cup-soda", "beer", "wine"], minum: ["coffee", "cup-soda", "glass-water"], kopi: ["coffee"],
+  grocery: ["shopping-cart", "shopping-basket", "carrot", "apple"], belanja: ["shopping-cart", "shopping-basket", "shopping-bag"], sayur: ["carrot", "salad"],
+  home: ["house", "house-plus", "building"], rumah: ["house", "building"], rent: ["house", "key-round"], sewa: ["house", "key-round"], kpr: ["house", "landmark"],
+  electricity: ["zap", "plug", "lightbulb"], listrik: ["zap", "plug", "lightbulb"], water: ["droplets", "glass-water"], air: ["droplets", "glass-water"], gas: ["flame"],
+  internet: ["wifi", "globe", "router"], phone: ["smartphone", "phone"], pulsa: ["smartphone", "signal"], kuota: ["wifi", "signal"],
+  staff: ["hand-helping", "user-round"], art: ["hand-helping", "user-round"], repair: ["wrench", "hammer", "drill"], perbaikan: ["wrench", "hammer"], renovasi: ["hammer", "paint-roller"],
+  furniture: ["sofa", "armchair", "lamp"], perabot: ["sofa", "armchair"], fuel: ["fuel"], bensin: ["fuel"], bbm: ["fuel"], parking: ["square-parking", "circle-parking"], parkir: ["square-parking"], tol: ["route", "milestone"],
+  transport: ["bus", "car", "train-front", "bike"], ojek: ["bike", "motorbike"], grab: ["car-taxi-front", "bike"], taxi: ["car-taxi-front"], mobil: ["car"], motor: ["bike", "motorbike"],
+  baby: ["baby", "milk"], bayi: ["baby", "milk"], anak: ["baby", "users"], kids: ["baby", "toy-brick"], school: ["graduation-cap", "school", "book-open"], sekolah: ["graduation-cap", "school"], education: ["graduation-cap", "book-open"],
+  family: ["users", "heart-handshake"], keluarga: ["users", "heart-handshake"], health: ["heart-pulse", "stethoscope", "pill"], sehat: ["heart-pulse"], doctor: ["stethoscope"], dokter: ["stethoscope"], obat: ["pill", "tablets"], medicine: ["pill"],
+  insurance: ["shield-check", "umbrella"], asuransi: ["shield-check", "umbrella"], clothes: ["shirt"], baju: ["shirt"], pakaian: ["shirt"], beauty: ["sparkles", "scissors"], salon: ["scissors"],
+  game: ["gamepad-2"], hobby: ["gamepad-2", "palette", "music"], hobi: ["gamepad-2", "palette"], movie: ["film", "clapperboard"], film: ["film"], music: ["music"], musik: ["music"],
+  subscription: ["tv", "repeat", "calendar-sync"], langganan: ["tv", "repeat"], streaming: ["tv", "play"], travel: ["plane", "luggage", "map"], liburan: ["plane", "luggage", "palmtree"],
+  gift: ["gift"], hadiah: ["gift"], kado: ["gift"], charity: ["hand-heart", "heart"], sedekah: ["hand-heart"], zakat: ["hand-heart", "moon"], infaq: ["hand-heart"], mosque: ["moon", "star"], masjid: ["moon"],
+  bank: ["landmark", "building-2"], fee: ["receipt", "landmark"], biaya: ["receipt"], admin: ["receipt", "landmark"], tax: ["file-text", "receipt", "percent"], pajak: ["file-text", "percent"],
+  installment: ["calendar-clock", "credit-card"], cicilan: ["calendar-clock", "credit-card"], card: ["credit-card"], kartu: ["credit-card"], loan: ["handshake", "hand-coins"], pinjaman: ["handshake", "hand-coins"], hutang: ["handshake", "hand-coins"],
+  salary: ["briefcase", "banknote"], gaji: ["briefcase", "banknote"], bonus: ["banknote", "award"], money: ["banknote", "wallet", "coins"], uang: ["banknote", "wallet", "coins"], cash: ["banknote", "wallet"], tunai: ["banknote"],
+  invest: ["trending-up", "chart-line", "piggy-bank"], investasi: ["trending-up", "chart-line"], saham: ["chart-candlestick", "trending-up"], savings: ["piggy-bank"], tabungan: ["piggy-bank"],
+  business: ["store", "briefcase"], usaha: ["store"], bisnis: ["store", "briefcase"], office: ["building-2", "briefcase"], kantor: ["building-2"], transfer: ["arrow-right-left", "send"],
+  pet: ["dog", "cat", "paw-print"], hewan: ["paw-print", "cat"], sport: ["dumbbell", "volleyball"], olahraga: ["dumbbell"], gym: ["dumbbell"],
+};
 
 /** The household's categories (docs/19-CATEGORIES.md) and the app's own, each with its icon. */
 const byName: Record<string, CategoryIconKey> = {
@@ -103,6 +141,25 @@ export function defaultCategoryIcon(name: string, type: TransactionType): Catego
 }
 
 /** The icon a category shows: its own, else the default. */
-export function categoryIcon(category: { name: string; type: TransactionType; icon?: string | null }): CategoryIconKey {
+export function categoryIcon(category: { name: string; type: TransactionType; icon?: string | null }): string {
   return isCategoryIcon(category.icon) ? category.icon : defaultCategoryIcon(category.name, category.type);
+}
+
+/**
+ * Lucide names for a search, best first: icons for a word typed (`iconWords`), then names that start with
+ * the search, then names that hold it. Every word must match ("credit card" finds "credit-card").
+ */
+export function searchIcons(query: string, names: readonly string[], limit = 96): string[] {
+  const words = query.toLowerCase().trim().split(/[\s-]+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const known = new Set(names);
+  const out: string[] = [];
+  const add = (name: string) => {
+    if (known.has(name) && !out.includes(name)) out.push(name);
+  };
+  for (const word of words) for (const [key, list] of Object.entries(iconWords)) if (key.startsWith(word)) list.forEach(add);
+  const joined = words.join("-");
+  for (const name of names) if (name.startsWith(joined)) add(name);
+  for (const name of names) if (words.every((w) => name.includes(w))) add(name);
+  return out.slice(0, limit);
 }

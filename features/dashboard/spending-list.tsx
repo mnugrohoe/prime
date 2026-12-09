@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, EllipsisIcon } from "lucide-react";
 import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { cn } from "cn";
 import { BudgetMeter } from "@/features/budgets/client";
-import { categoryIconComponents, isCategoryIcon, type CategoryIconKey } from "@/features/categories/client";
+import { IconByName, isCategoryIcon } from "@/features/categories/client";
 import type { SpendRow } from "./dashboard-cards";
 
 // Spending by category, clean (owner 2026-12-08, DESIGN.md §5 Clean screens): a row is the name, what was
@@ -50,13 +50,20 @@ export function SpendingList({
         {all.map((row) => {
           const over = row.budget !== null && row.spent > row.budget;
           const detail = row.budget !== null || (row.parts?.length ?? 0) > 0;
+          // the icon is a tile the height of both lines, the name over the bar (owner 2026-12-10)
           const body = (
             <>
-              <span className="flex items-baseline justify-between gap-3 text-sm">
-                <span className={cn("flex min-w-0 items-center gap-2 font-medium", row.key === "other" && "text-muted-foreground")}>
-                  {isCategoryIcon(row.icon) && <IconChip icon={row.icon} />}
-                  <span className="truncate">{row.name}</span>
-                </span>
+              <span
+                aria-hidden
+                className={cn(
+                  "row-span-2 flex size-10 items-center justify-center rounded-lg bg-muted [&_svg]:size-5",
+                  row.key === "other" && "text-muted-foreground",
+                )}
+              >
+                {row.key === "other" ? <EllipsisIcon /> : <IconByName name={isCategoryIcon(row.icon) ? row.icon : "tag"} />}
+              </span>
+              <span className="flex min-w-0 items-baseline justify-between gap-3 text-sm">
+                <span className={cn("min-w-0 truncate font-medium", row.key === "other" && "text-muted-foreground")}>{row.name}</span>
                 <span className="flex shrink-0 items-center gap-1">
                   <span className={cn("whitespace-nowrap tabular-nums", over && "text-destructive")}>{idr(row.spent)}</span>
                   <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">{share(row.spent, total)}</span>
@@ -88,12 +95,12 @@ export function SpendingList({
                   type="button"
                   onClick={() => setOpen(row)}
                   aria-haspopup="dialog"
-                  className="flex min-h-11 w-full flex-col justify-center gap-1.5 rounded-lg px-2 py-1.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                  className="grid min-h-11 w-full cursor-pointer grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 rounded-lg px-2 py-1.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {body}
                 </button>
               ) : (
-                <div className="flex min-h-11 flex-col justify-center gap-1.5 px-2 py-1.5">{body}</div>
+                <div className="grid min-h-11 grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 px-2 py-1.5">{body}</div>
               )}
             </li>
           );
@@ -135,11 +142,3 @@ export function SpendingList({
   );
 }
 
-function IconChip({ icon }: { icon: CategoryIconKey }) {
-  const Icon = categoryIconComponents[icon];
-  return (
-    <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary [&_svg]:size-3.5">
-      <Icon />
-    </span>
-  );
-}
