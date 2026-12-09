@@ -157,6 +157,7 @@ export function useTransactionList({
     const map = new Map(lookups.categories.map((c) => [c.appId, c.type]));
     return (id: string) => map.get(id);
   }, [lookups.categories]);
+  const categoryById = useMemo(() => new Map(lookups.categories.map((c) => [c.appId, c])), [lookups.categories]);
   const categoryName = useMemo(() => new Map(lookups.categories.map((c) => [c.appId, c.name])), [lookups.categories]);
   const accountById = useMemo(() => new Map(lookups.accounts.map((a) => [a.appId, a])), [lookups.accounts]);
 
@@ -318,6 +319,11 @@ export function useTransactionList({
   function titleOf(row: ListRow): string {
     if (row.kind !== "group") return categoryName.get(row.entry.categoryAppId) ?? "?";
     return row.tone === "transfer" ? t.transferOf : t.splitOf.replace("{count}", String(row.legs.length));
+  }
+
+  /** A single row's category, for its icon; none for a group. */
+  function categoryOf(row: ListRow) {
+    return row.kind === "group" ? undefined : categoryById.get(row.entry.categoryAppId);
   }
 
   /** The line under the title: the description and, unless grouped by account, the account. */
@@ -530,6 +536,7 @@ export function useTransactionList({
     headerBefore,
     accountLine,
     titleOf,
+    categoryOf,
     secondLineOf,
     canLink,
     linkAsOne,

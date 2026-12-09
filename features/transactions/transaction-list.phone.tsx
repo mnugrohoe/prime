@@ -1,5 +1,6 @@
 "use client";
 
+import { CategoryIcon } from "@/features/categories/client";
 import { useViewMode, ViewSwitch } from "@/components/view-switch";
 import { TransactionInsight } from "./transaction-insight";
 import dynamic from "next/dynamic";
@@ -383,7 +384,8 @@ function PhoneRow({
           </Avatar>
         )}
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex items-center gap-1 truncate text-sm font-medium">
+          <span className="flex items-center gap-1.5 truncate text-sm font-medium">
+            {!isGroup && list.categoryOf(row) && <CategoryIcon category={list.categoryOf(row)!} size="sm" className="size-5 [&_svg]:size-3" />}
             {list.titleOf(row)}
             {isGroup && <ChevronRightIcon className={`size-4 shrink-0 transition-transform ${open ? "rotate-90" : ""}`} />}
           </span>

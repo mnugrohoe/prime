@@ -595,6 +595,12 @@
     "edit": "编辑分类",
     "empty": "还没有分类。请添加第一个。",
     "name": "名称",
+    "icon": "图标",
+    "iconPicker": {
+      "dialog": "选择图标",
+      "useDefault": "使用默认",
+      "isDefault": "默认"
+    },
     "type": "类型",
     "typeHint": "决定记录是增加还是减少账户余额。分类创建后不能更改。",
     "inReports": "计入报表",

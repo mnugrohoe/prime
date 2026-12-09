@@ -8,6 +8,7 @@ import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { cn } from "cn";
 import { BudgetMeter } from "@/features/budgets/client";
+import { categoryIconComponents, isCategoryIcon, type CategoryIconKey } from "@/features/categories/client";
 import type { SpendRow } from "./dashboard-cards";
 
 // Spending by category, clean (owner 2026-12-08, DESIGN.md §5 Clean screens): a row is the name, what was
@@ -52,7 +53,10 @@ export function SpendingList({
           const body = (
             <>
               <span className="flex items-baseline justify-between gap-3 text-sm">
-                <span className={cn("min-w-0 truncate font-medium", row.key === "other" && "text-muted-foreground")}>{row.name}</span>
+                <span className={cn("flex min-w-0 items-center gap-2 font-medium", row.key === "other" && "text-muted-foreground")}>
+                  {isCategoryIcon(row.icon) && <IconChip icon={row.icon} />}
+                  <span className="truncate">{row.name}</span>
+                </span>
                 <span className="flex shrink-0 items-center gap-1">
                   <span className={cn("whitespace-nowrap tabular-nums", over && "text-destructive")}>{idr(row.spent)}</span>
                   <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">{share(row.spent, total)}</span>
@@ -128,5 +132,14 @@ export function SpendingList({
         </FormSheetContent>
       </Sheet>
     </>
+  );
+}
+
+function IconChip({ icon }: { icon: CategoryIconKey }) {
+  const Icon = categoryIconComponents[icon];
+  return (
+    <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary [&_svg]:size-3.5">
+      <Icon />
+    </span>
   );
 }

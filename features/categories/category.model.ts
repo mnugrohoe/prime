@@ -13,6 +13,8 @@ export const categoryModel = defineModel("category", {
   // the group it sits under, by name like every link (Q101); two levels only (docs/19-CATEGORIES.md)
   parent: nameOf("category"),
   remarks: { type: "string" },
+  // a key of category.icons.ts; empty shows the default for the name (owner 2026-12-10, migration 0004)
+  icon: { type: "string" },
   active: { type: "boolean", required: true, default: true },
   parent_app_id: sheetFormulas.category.parent_app_id,
 } as const);

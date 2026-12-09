@@ -5,7 +5,7 @@ import type { NumberFormat } from "@/lib/money";
 import type { Currency } from "@/lib/domain";
 import { requireSession } from "@/features/auth";
 import { listAccountsWithBalances } from "@/features/accounts";
-import { listCategories } from "@/features/categories";
+import { categoryIcon, listCategories } from "@/features/categories";
 import { getRates } from "@/features/exchange-rates";
 import { getLedger, listLatestEntries, loadLookups, transactionsText } from "@/features/transactions";
 import { findUserSettings } from "@/features/users";
@@ -163,6 +163,7 @@ export async function loadDashboard() {
         (s): SpendRow => ({
           key: s.categoryAppId,
           name: category.get(s.categoryAppId)?.name ?? "?",
+          icon: category.has(s.categoryAppId) ? categoryIcon(category.get(s.categoryAppId)!) : null,
           spent: s.spent,
           budget: s.budget,
           // the children, when the row is a group; a group's own rows show under its name

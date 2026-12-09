@@ -56,6 +56,7 @@ export async function saveCategory(appId: string | null, input: CategoryInput): 
       in_wealth: data.inWealth,
       parent: parentName,
       remarks: data.remarks || null,
+      icon: data.icon,
     };
     const id = current ? current.appId : (await model.create({ ...row, active: true })).id;
     if (current) {

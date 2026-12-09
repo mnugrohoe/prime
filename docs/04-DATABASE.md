@@ -109,6 +109,7 @@ Sample: `A01 | Mandiri | IDR | BANK | 4500000 | 4500000 | | | | | | landmark | |
 | in_wealth | boolean | yes | | FALSE only for office categories. TRUE for Opening Balance (initial baseline), transfers, adjustments and loans (Q65) |
 | parent | text | | | the group's name, a dropdown of category names (Q101). Same type, top level, not fixed; one level deep (owner, 2026-12-07) |
 | remarks | text | | | what it is for, at most 300 characters |
+| icon | text | | | a lucide icon name from `features/categories/category.icons.ts`; empty shows the default for the name (owner 2026-12-10, migration 0004) |
 | active | boolean | yes | | default TRUE. FALSE is archived: a category is never deleted, so old rows keep it (owner, 2026-12-07). A group is archived after its children |
 | parent_app_id | text | | F | `parent`'s id, looked up by name |
 

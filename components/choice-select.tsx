@@ -13,6 +13,8 @@ export interface Choice<V extends string | null> {
   label: string;
   /** A second, quieter line or tag (a currency, a type). */
   detail?: string;
+  /** A small drawing before the label (a category's icon). */
+  icon?: React.ReactNode;
 }
 
 export interface ChoiceSearchText {
@@ -26,7 +28,10 @@ export const SEARCH_FROM = 10;
 function ChoiceLine({ choice }: { choice: Choice<string | null> }) {
   return (
     <span className="flex w-full items-center justify-between gap-3">
-      <span>{choice.label}</span>
+      <span className="flex min-w-0 items-center gap-2">
+        {choice.icon}
+        <span>{choice.label}</span>
+      </span>
       {choice.detail && <span className="text-xs text-muted-foreground">{choice.detail}</span>}
     </span>
   );

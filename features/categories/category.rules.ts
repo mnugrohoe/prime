@@ -13,6 +13,8 @@ export interface Category {
   parentAppId: string | null;
   /** What the category is for, shown in Settings and read by the chatbot. */
   remarks: string;
+  /** Its icon (category.icons.ts), or null for the default of its name. */
+  icon: string | null;
   /** Lowercase words that suggest this category from a description. */
   keywords: string[];
 }

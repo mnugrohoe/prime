@@ -178,6 +178,7 @@ model data_category {
   parent        String?
   parent_app_id String?
   remarks       String?
+  icon          String?
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.

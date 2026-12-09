@@ -603,6 +603,12 @@
     "edit": "Ubah kategori",
     "empty": "Belum ada kategori. Tambahkan yang pertama.",
     "name": "Nama",
+    "icon": "Ikon",
+    "iconPicker": {
+      "dialog": "Pilih ikon",
+      "useDefault": "Pakai bawaan",
+      "isDefault": "bawaan"
+    },
     "type": "Jenis",
     "typeHint": "Menentukan catatan menambah atau mengurangi saldo rekening. Tidak bisa diubah setelah kategori dibuat.",
     "inReports": "Masuk laporan",

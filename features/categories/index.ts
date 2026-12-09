@@ -25,5 +25,7 @@ export {
   type EntryMode,
 } from "./category.rules";
 export { categoryInputSchema, type CategoryInput } from "./category.schema";
+export { categoryIcon, categoryIconKeys, defaultCategoryIcon, isCategoryIcon, type CategoryIconKey } from "./category.icons";
+export { CategoryIcon } from "./category-icon";
 export { CategoriesPanel, type CategoriesText } from "./categories-panel";
 export { CategoriesScreen, generateMetadata } from "./categories-screen";

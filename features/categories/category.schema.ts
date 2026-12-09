@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { transactionTypes } from "@/lib/domain";
+import { categoryIconKeys } from "./category.icons";
 
 // One schema for the category form and its action.
 
@@ -12,6 +13,8 @@ export const categoryInputSchema = z.object({
   parentAppId: z.string().min(1).nullable().default(null),
   /** What the category is for (docs/19-CATEGORIES.md §5). */
   remarks: z.string().trim().max(300).default(""),
+  /** Its icon; null or left out shows the default for the name. */
+  icon: z.enum(categoryIconKeys).nullable().default(null),
   /** Comma or newline separated in the form; stored one row per keyword. */
   keywords: z.array(z.string().trim().min(2).max(40)).max(100),
 });

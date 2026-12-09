@@ -218,3 +218,7 @@ Owner answers on the unclear rows (2026-12-08):
 - the rows had no category id, but the totals were unchanged.
 
 They were repaired the same night through the models: the new names, newer `updated_at`, and saves queued for the spreadsheet. Cause: a rename in Supabase keeps each row's `updated_at`, so a pull before the rename reaches the spreadsheet takes the old name for a hand edit. The pull now skips a tab while a rename that touches it is queued (`renamePending`, `lib/sheet-sync.rules.ts`); it reaches production with the next `master` push. **Until then, do not run the restructure near midnight WIB (17:00 UTC).**
+
+## 7. Icons (owner, 2026-12-10)
+
+Each category stores a lucide icon name (`icon`, migration 0004), picked in the category form from the set in `features/categories/category.icons.ts`. "Use the default" clears it; an empty icon shows the default for the name (the table there gives every category in §2 one), else one for its type. `pnpm categories:icons [--apply]` writes the defaults into the categories that have none and leaves a chosen icon alone; development ran it on 2026-12-10 (62 categories). Production needs migration 0004, `sheets:setup --yes` and the script, on the owner's go-ahead.

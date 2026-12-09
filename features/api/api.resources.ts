@@ -10,7 +10,7 @@ import {
   setAnalyticsAccountActive,
 } from "@/features/analytics-accounts";
 import { budgetInputSchema, deleteBudget, listBudgets, saveBudget } from "@/features/budgets";
-import { categoryInputSchema, listCategories, saveCategory, setCategoryActive } from "@/features/categories";
+import { categoryInputSchema, isCategoryIcon, listCategories, saveCategory, setCategoryActive } from "@/features/categories";
 import { debtInputSchema, deleteDebt, listDebts, saveDebt } from "@/features/debts";
 import { deleteExchangeRate, exchangeRateInputSchema, listExchangeRates, saveExchangeRate } from "@/features/exchange-rates";
 import { deleteRecurring, listRecurring, recurringInputSchema, saveRecurring } from "@/features/recurring";
@@ -237,11 +237,12 @@ const categories = listResource({
     "The categories the app relies on (transfers, opening balance, adjustments, loans, office, fuel) keep their name and type and cannot be archived.",
     "`parentAppId` puts a category under a group of its type (two levels only). A group is not picked for entries: its children are. Archive a group after its children.",
     "`remarks` says what the category is for: read it to pick the right one.",
+    "`icon` is one of a fixed set of icon names (the schema lists them); null shows the default for the name.",
   ],
   all: listCategories,
   filter: byActive,
   filters: [activeFilter],
-  toInput: (c) => ({ name: c.name, type: c.type, inReports: c.inReports, inWealth: c.inWealth, parentAppId: c.parentAppId, remarks: c.remarks, keywords: c.keywords }),
+  toInput: (c) => ({ name: c.name, type: c.type, inReports: c.inReports, inWealth: c.inWealth, parentAppId: c.parentAppId, remarks: c.remarks, icon: isCategoryIcon(c.icon) ? c.icon : null, keywords: c.keywords }),
   save: saveCategory,
   setActive: setCategoryActive,
 });

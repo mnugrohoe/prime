@@ -52,7 +52,7 @@ export const prismaNullableMap: Record<string, string[]> = {
   data_analytics_account: ["name", "budget_idr", "total", "start_date", "end_date", "active", "remarks", "updated_at", "synced_at", "sheet_hash"],
   data_asset: ["name", "type", "purchase_date", "purchase_price_idr", "transaction_app_id", "transaction_readable_id", "current_value_idr", "location", "serial_number", "warranty_end", "owner", "plate_number", "status", "sold_date", "sold_price_idr", "remarks", "updated_at", "synced_at", "sheet_hash"],
   data_budget: ["category_app_id", "amount_idr", "start_date", "end_date", "updated_at", "synced_at", "category", "sheet_hash"],
-  data_category: ["name", "type", "in_reports", "in_wealth", "active", "updated_at", "synced_at", "sheet_hash", "parent", "parent_app_id", "remarks"],
+  data_category: ["name", "type", "in_reports", "in_wealth", "active", "updated_at", "synced_at", "sheet_hash", "parent", "parent_app_id", "remarks", "icon"],
   data_category_keyword: ["keyword", "category_app_id", "updated_at", "synced_at", "category", "sheet_hash"],
   data_debt: ["date", "type", "name", "description", "amount", "account_app_id", "account", "initial_transaction_app_id", "initial_transaction_readable_id", "payment", "remaining", "active", "remarks", "updated_at", "synced_at", "sheet_hash"],
   data_exchange_rate: ["code", "name", "symbol", "rate", "updated_at", "synced_at", "sheet_hash"],

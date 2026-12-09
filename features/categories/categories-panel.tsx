@@ -40,6 +40,9 @@ import type { Messages } from "@/lib/i18n/messages";
 import { saveCategory, setCategoryActive } from "./category.actions";
 import { defaultFlags, entryModes, isFixed, isGroup, normalizeKeyword, treeOrder, type Category, type EntryMode } from "./category.rules";
 import { EmptyState } from "@/components/states";
+import { CategoryIcon } from "./category-icon";
+import { CategoryIconPicker } from "./category-icon-picker";
+import { isCategoryIcon, type CategoryIconKey } from "./category.icons";
 import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
 
 // Settings → Categories (docs/02-DESIGN.md §3.9, Q96). On a computer a table (owner, 2026-12-05): name,
@@ -181,6 +184,7 @@ function CategoryCards({
                     className="flex w-full flex-col gap-1 rounded-lg border bg-card p-3 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                      <CategoryIcon category={category} size="sm" />
                       <span className={category.active ? "" : "text-muted-foreground"}>{category.name}</span>
                       {/* the direction, unless the name already says it ("Transfer Out") */}
                       {twoWay && !category.name.toLowerCase().includes(types[category.type].toLowerCase()) && (
@@ -239,6 +243,7 @@ function GroupedList({
                     onClick={() => onOpen(category)}
                     className="flex min-h-11 w-full min-w-0 items-center gap-3 px-3 py-2 text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
                   >
+                    <CategoryIcon category={category} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="flex flex-wrap items-center gap-2 text-sm">
                         <span className={category.active ? "" : "text-muted-foreground"}>{category.name}</span>
@@ -425,6 +430,7 @@ function CategoryTable({
                     <TableCell className={cn("max-w-96 whitespace-normal", nested && "pl-14")}>
                       <span className="flex flex-wrap items-center gap-2">
                         {folds && isGroup(category, categories) && <FoldButton fold={fold} category={category} text={text} className="-my-2 -ml-2" />}
+                        <CategoryIcon category={category} size="sm" />
                         <span className={cn("font-medium", !category.active && "text-muted-foreground")}>{category.name}</span>
                         {parent && !nested && <span className="text-xs text-muted-foreground">{t.inGroup.replace("{name}", parent.name)}</span>}
                         {isGroup(category, categories) && <Badge variant="outline">{t.group}</Badge>}
@@ -527,6 +533,7 @@ function CategoryForm({
   const aboutOf = (title: string) => text.common.aboutTip.replace("{title}", title);
   const [parentAppId, setParentAppId] = useState<string | null>(category?.parentAppId ?? null);
   const [remarks, setRemarks] = useState(category?.remarks ?? "");
+  const [icon, setIcon] = useState<CategoryIconKey | null>(isCategoryIcon(category?.icon) ? category.icon : null);
   // a group stays top level; the others may go under a top-level, unfixed category of their type
   const hasChildren = category !== null && isGroup(category, all);
   const groups = all
@@ -566,7 +573,7 @@ function CategoryForm({
       .map(normalizeKeyword)
       .filter((k) => k.length > 0);
     startTransition(async () => {
-      const saved = await saveCategory(category?.appId ?? null, { name, type, ...flags, parentAppId, remarks, keywords: list });
+      const saved = await saveCategory(category?.appId ?? null, { name, type, ...flags, parentAppId, remarks, icon, keywords: list });
       setResult(saved);
       if (saved.ok) {
         toast.add({ title: common.saved, type: "success" });
@@ -605,6 +612,9 @@ function CategoryForm({
             disabled={fixed}
             {...describedBy("category-name", nameError)}
           />
+        </Field>
+        <Field id="category-icon" label={t.icon}>
+          <CategoryIconPicker id="category-icon" value={icon} onChange={setIcon} name={name} type={type} text={t.iconPicker} />
         </Field>
         <Field id="category-type" label={t.type} tip={t.typeHint} tipLabel={aboutOf(t.type)} error={fields.type ? t.errors.fixed : undefined}>
           <ChoiceSelect

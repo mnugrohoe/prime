@@ -33,6 +33,7 @@ async function readCategories(): Promise<Category[]> {
     active: c.active,
     parentAppId: c.parent_app_id ?? null,
     remarks: c.remarks ?? "",
+    icon: c.icon ?? null,
     keywords: (byCategory.get(c.id) ?? []).sort(),
   }));
   });

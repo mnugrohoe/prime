@@ -18,7 +18,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { parseDay, toIsoDay } from "@/lib/dates";
 import { isTransfer, persons, type Currency, type Person, type TransactionType } from "@/lib/domain";
 import { formatMoney } from "@/lib/money";
-import { entryModes, isGroup, modeOf, mostUsed, suggestCategory, treeOrder, type Category, type EntryMode } from "@/features/categories/client";
+import { CategoryIcon, entryModes, isGroup, modeOf, mostUsed, suggestCategory, treeOrder, type Category, type EntryMode } from "@/features/categories/client";
 import {
   createSplit,
   createTransaction,
@@ -538,6 +538,7 @@ function TransactionForm({
       choices={categoryChoices.map((c) => ({
         value: c.appId,
         label: c.name,
+        icon: <CategoryIcon category={c} size="sm" />,
         // the group it sits under, so "Fuel" reads as Transportation's
         detail: modeTypes.length > 1 ? types[c.type] : parentName(c),
       }))}

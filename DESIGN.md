@@ -318,4 +318,6 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
 - **Recurring on a computer** is a table per section (name, when, repeats, account, amount, then Pay and Edit); a phone keeps the rows. **Auto pay** is a badge with a bolt beside the bill's name in every view.
 - **Category cards** have one column per entry tab (Expense, Income, Transfer, Office); in a two-way column a card names its direction unless its name already does.
 - **Page width.** A list page fills the shell (Analytics accounts no longer caps at `max-w-2xl`).
+- **Category icons** (owner 2026-12-10): a lucide icon in a soft `primary/10` round chip (24 px in rows, 32 px in a phone list) before the name, in Categories, the entry form's category list, Transactions and Home's spending. Decorative: the name always stands beside it. The form's picker is a grid of the set with "Use the default".
+- **Loading** (owner 2026-12-10): each page shows its own skeleton only; there is no shared `loading.tsx` in front of it.
 - **Small secondary actions** sit under their field as a link-sized button ("Use this device's time zone").

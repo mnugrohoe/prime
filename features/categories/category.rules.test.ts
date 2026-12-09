@@ -8,6 +8,7 @@ const category = (appId: string, type: Category["type"], keywords: string[], act
   inReports: true,
   inWealth: true,
   active,
+  icon: null,
   parentAppId: null,
   remarks: "",
   keywords,

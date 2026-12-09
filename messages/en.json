@@ -608,6 +608,12 @@
     "edit": "Edit category",
     "empty": "No categories yet. Add the first one.",
     "name": "Name",
+    "icon": "Icon",
+    "iconPicker": {
+      "dialog": "Choose an icon",
+      "useDefault": "Use the default",
+      "isDefault": "default"
+    },
     "type": "Type",
     "typeHint": "Decides whether an entry adds to or takes from the account. It cannot change after the category is made.",
     "inReports": "Count in reports",
