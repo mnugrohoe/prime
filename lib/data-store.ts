@@ -61,18 +61,26 @@ let master: { value: DataMaster; at: number } | undefined;
 
 /**
  * Where pages read and write. 'supabase' is kept for good once seen; 'sheets' is asked again every 30 s,
- * so every server instance follows the switch soon after the first import. A failed read counts as
- * 'sheets': a save then lands in the spreadsheet, and the next sync brings it in.
+ * so every server instance follows the switch soon after the first import. A failed read is tried once
+ * more, then fails the call: never a guess. Guessing 'sheets' (before 2026-12-09) put saves made on a
+ * cold server into the spreadsheet while the pages read Supabase, so new entries seemed lost until a sync.
  */
 export async function dataMaster(): Promise<DataMaster> {
   if (master && (master.value === "supabase" || Date.now() - master.at < 30_000)) return master.value;
-  let value: DataMaster = "sheets";
+  const read = () => prisma().app_settings.findUnique({ where: { key: "data_master" }, select: { value: true } });
+  let row: Awaited<ReturnType<typeof read>>;
   try {
-    const row = await prisma().app_settings.findUnique({ where: { key: "data_master" }, select: { value: true } });
-    if (row?.value === "supabase") value = "supabase";
+    row = await read();
   } catch {
-    // unreadable: the spreadsheets, as before the first import
+    try {
+      row = await read();
+    } catch (error) {
+      // a value seen before is still the best answer; without one the save fails and can be retried
+      if (master) return master.value;
+      throw storage(error);
+    }
   }
+  const value: DataMaster = row?.value === "supabase" ? "supabase" : "sheets";
   master = { value, at: Date.now() };
   return value;
 }

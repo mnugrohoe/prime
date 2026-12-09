@@ -7,7 +7,10 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ## 0.1.9 · 2026-12-09
 
 ### Added
-- A project guide to thirteen small animations, for reference. The app itself is unchanged.
+- A project guide to thirteen small animations, for reference.
+
+### Fixed
+- A new transaction could go to the spreadsheet instead of the app and not show in the list until the next sync. A save now fails with a message you can retry instead.
 
 ## 0.1.8 · 2026-12-08
 
