@@ -6,6 +6,7 @@ import type { SyncStatus } from "./sync.job";
 
 export type SyncNotice =
   | { kind: "notImported" }
+  | { kind: "writes"; count: number; gaveUp: number }
   | { kind: "errors"; count: number }
   | { kind: "failed"; tabs: string[] }
   | { kind: "stuck"; count: number }
@@ -18,6 +19,9 @@ export const STALE_HOURS = 36;
 export function syncNotice(status: SyncStatus, now: Date): SyncNotice | null {
   const run = status.lastRun;
   if (status.master === "sheets") return run?.ok === false ? { kind: "failed", tabs: failedTabs(run) } : { kind: "notImported" };
+  // a save that has not reached the database yet is the worst: the household does not see it
+  if (status.writesWaiting + status.writesGaveUp > 0)
+    return { kind: "writes", count: status.writesWaiting + status.writesGaveUp, gaveUp: status.writesGaveUp };
   if (status.recentErrors > 0) return { kind: "errors", count: status.recentErrors };
   if (run && !run.ok) return { kind: "failed", tabs: failedTabs(run) };
   if (status.waiting > 0 && status.lastError) return { kind: "stuck", count: status.waiting };

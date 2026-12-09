@@ -13,7 +13,7 @@ const run = (over: Partial<SyncRun> = {}): SyncRun => ({
   failed: [],
   ...over,
 });
-const status = (over: Partial<SyncStatus> = {}): SyncStatus => ({ master: "supabase", lastRun: run(), waiting: 0, lastError: null, recentErrors: 0, ...over });
+const status = (over: Partial<SyncStatus> = {}): SyncStatus => ({ master: "supabase", lastRun: run(), waiting: 0, lastError: null, recentErrors: 0, writesWaiting: 0, writesGaveUp: 0, ...over });
 
 describe("syncNotice", () => {
   it("is quiet when the last nightly run went well", () => {
@@ -29,6 +29,11 @@ describe("syncNotice", () => {
     const failed = run({ ok: false, failed: [{ tab: "Transaction", reason: "a" }, { tab: "Transaction", reason: "b" }, { tab: "Account", reason: "c" }] });
     expect(syncNotice(status({ lastRun: failed }), now)).toEqual({ kind: "failed", tabs: ["Transaction", "Account"] });
     expect(syncNotice(status({ master: "sheets", lastRun: failed }), now)).toMatchObject({ kind: "failed" });
+  });
+
+  it("puts saves still waiting for the database before everything", () => {
+    expect(syncNotice(status({ writesWaiting: 2, writesGaveUp: 1, recentErrors: 3 }), now)).toEqual({ kind: "writes", count: 3, gaveUp: 1 });
+    expect(syncNotice(status({ master: "sheets", writesWaiting: 1 }), now)).toMatchObject({ kind: "notImported" });
   });
 
   it("puts errors of the last day first", () => {

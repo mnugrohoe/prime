@@ -53,7 +53,9 @@ export function SyncNotice({ data }: { data: DashboardData }) {
     );
   }
   const text =
-    notice.kind === "failed"
+    notice.kind === "writes"
+      ? (notice.gaveUp > 0 ? t.writesGaveUp : t.writes).replace("{count}", String(notice.count)).replace("{gaveUp}", String(notice.gaveUp))
+      : notice.kind === "failed"
       ? t.failed.replace("{tabs}", notice.tabs.join(", "))
       : notice.kind === "stuck" || notice.kind === "dropsSkipped"
         ? t[notice.kind].replace("{count}", String(notice.count))
@@ -64,7 +66,7 @@ export function SyncNotice({ data }: { data: DashboardData }) {
   return (
     <Alert variant={problem ? "destructive" : "default"} role={problem ? "alert" : "status"}>
       {problem ? <TriangleAlertIcon aria-hidden /> : <RefreshCwIcon aria-hidden />}
-      <AlertTitle>{problem ? t.titleProblem : t.titleImport}</AlertTitle>
+      <AlertTitle>{notice.kind === "writes" ? t.titleWrites : problem ? t.titleProblem : t.titleImport}</AlertTitle>
       <AlertDescription>{text}</AlertDescription>
       <AlertAction>
         <Link href={localizePath(data.locale, "/settings/spreadsheets")} className={buttonVariants({ variant: "outline" })}>

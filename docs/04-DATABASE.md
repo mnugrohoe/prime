@@ -301,6 +301,7 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 | api_rate | `key_id`, `window_start`, `hits`: requests per key per minute, counted by `api_hit`; windows older than a day go. Migration 0016 |
 | api_requests | `key_id`, `method`, `path`, `status`, `items`, `ms`, `created_at`: every write made with a key, kept 90 days (midnight job). Migration 0016 |
 | sync_outbox | `id`, `tab`, `app_id`, `op` (`save`, `delete`, `rename`), `hint` (the partition date of the spreadsheet copy), `payload` (`{from, to}` of a rename), `queued_at`, `claimed_at`, `tries`, `last_error`. Changes waiting for the spreadsheets; `sync_claim` takes a batch, a claim older than five minutes is free again. Migration 0015 |
+| write_queue | `id`, `tab`, `op` (`create`, `update`, `delete`), `payload` (the rows, or the ids with the change, as the table holds them), `queued_at`, `claimed_at`, `tries`, `last_error`. The write journal (owner, 2026-12-09): a save is written here, then applied with its removal in one transaction; what failed for a passing reason waits for a replay, up to five tries. `write_claim` takes a batch. Prisma migration 0002 ([3 ARCHITECTURE](03-ARCHITECTURE.md) §5) |
 
 ---
 

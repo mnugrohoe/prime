@@ -12,6 +12,7 @@ import {
   type Where,
 } from "@mnugrohoe/gsheet-orm";
 import { newAppId } from "./id";
+import { writeThrough } from "./write-queue";
 import { prisma } from "./prisma";
 import { dbRow, filtersToWhere, orderOf, plainRows, selectOf } from "./prisma-rows";
 import {
@@ -140,9 +141,6 @@ interface TableDelegate {
 
 /** The Prisma model of a table named at run time (`data_transaction`). */
 const tableOf = (table: string): TableDelegate => (prisma() as unknown as Record<string, TableDelegate>)[table]!;
-
-const chunks = <T>(items: T[], size = 200): T[][] =>
-  Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, i * size + size));
 
 const storage = (error: unknown) => new GSheetError("API", `Database: ${error instanceof Error ? error.message.split("\n").at(-1) : String(error)}`);
 
@@ -298,13 +296,11 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
     });
     await this.fillLinks(rows);
     await this.checkUnique(rows);
-    const data = plainRows(
-      this.table,
-      await run(tableOf(this.table).createManyAndReturn({ data: rows.map((r) => dbRow(this.table, { ...toDbRow(r, this.spec), updated_at: now.toISOString() })) })),
-    );
-    await queueSheetWrites(rows.map((r) => ({ tab: this.name, app_id: r.id as string, op: "save", hint: null })));
-    const byId = new Map((data as Rec[]).map((r) => [r.app_id, r]));
-    return this.rows(rows.map((r) => byId.get(r.id)!));
+    const planned: Rec[] = rows.map((r) => ({ ...toDbRow(r, this.spec), updated_at: now.toISOString() }));
+    // journaled, applied and queued for the spreadsheets at once (lib/write-queue.ts); null: waits for a replay
+    const written = await run(writeThrough(this.name, { op: "create", rows: planned }));
+    const byId = new Map((written ?? []).map((r) => [r.app_id, r]));
+    return this.rows(planned.map((r) => byId.get(r.app_id) ?? r));
   }
 
   async update(where: Where<Row<S>>, data: UpdateInput<S>): Promise<Row<S>[]> {
@@ -314,25 +310,18 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
     } catch (error) {
       throw invalid(this.name, error);
     }
-    const columns = this.partitionBy ? `app_id, ${this.partitionBy}` : "app_id";
-    const targets = await this.selectAll(this.filters(where), [], columns);
+    // whole rows: when the write has to wait for a replay, the answer is built from them
+    const targets = await this.selectAll(this.filters(where));
     if (!targets.length) return [];
     await this.fillLinks([patch]);
     if (Object.keys(patch).some((k) => fieldOf(this.spec[k] ?? "string").unique)) {
       await this.checkUnique(targets.map((t) => ({ ...patch, id: t.app_id })));
     }
-    const now = new Date().toISOString();
-    const updated: Rec[] = [];
-    for (const part of chunks(targets.map((t) => t.app_id as string))) {
-      const rows = await run(
-        tableOf(this.table).updateManyAndReturn({ where: { app_id: { in: part } }, data: dbRow(this.table, { ...toDbRow(patch, this.spec), updated_at: now }) }),
-      );
-      updated.push(...plainRows(this.table, rows));
-    }
-    await queueSheetWrites(
-      targets.map((t) => ({ tab: this.name, app_id: t.app_id as string, op: "save", hint: this.hintOf(fromDbRow(t, this.spec)) })),
-    );
-    return this.rows(updated);
+    const planned = { ...toDbRow(patch, this.spec), updated_at: new Date().toISOString() };
+    const ids = targets.map((t) => t.app_id as string);
+    const hints = Object.fromEntries(targets.map((t) => [t.app_id as string, this.hintOf(fromDbRow(t, this.spec))]));
+    const written = await run(writeThrough(this.name, { op: "update", ids, patch: planned, hints }));
+    return this.rows(written ?? targets.map((t) => ({ ...t, ...planned })));
   }
 
   async updateById(id: string, data: UpdateInput<S>): Promise<Row<S> | null> {
@@ -342,12 +331,10 @@ export class SupabaseModel<S extends Schema> implements ShardedStoreModel<S> {
   async delete(where: Where<Row<S>>): Promise<number> {
     const columns = this.partitionBy ? `app_id, ${this.partitionBy}` : "app_id";
     const targets = await this.selectAll(this.filters(where), [], columns);
-    for (const part of chunks(targets.map((t) => t.app_id as string))) {
-      await run(tableOf(this.table).deleteMany({ where: { app_id: { in: part } } }));
-    }
-    await queueSheetWrites(
-      targets.map((t) => ({ tab: this.name, app_id: t.app_id as string, op: "delete", hint: this.hintOf(fromDbRow(t, this.spec)) })),
-    );
+    if (!targets.length) return 0;
+    const ids = targets.map((t) => t.app_id as string);
+    const hints = Object.fromEntries(targets.map((t) => [t.app_id as string, this.hintOf(fromDbRow(t, this.spec))]));
+    await run(writeThrough(this.name, { op: "delete", ids, hints }));
     return targets.length;
   }
 

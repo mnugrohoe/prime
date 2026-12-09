@@ -3,6 +3,7 @@ import { becomeSupabaseFirst, dataMaster, type DataMaster } from "@/lib/data-sto
 import { drainOutbox, importTab, outboxState, pullTab, syncSpecs, type TabPull } from "@/lib/sheet-sync";
 import { prisma } from "@/lib/prisma";
 import { countErrorsSince } from "@/lib/app-log";
+import { retryAllWrites, writeQueueState } from "@/lib/write-queue";
 // Every model must be registered before the sync walks them: the feature indexes load the model files.
 import "@/features/accounts";
 import "@/features/analytics-accounts";
@@ -59,6 +60,11 @@ export async function runSync(): Promise<SyncRun> {
     return run;
   }
 
+  // the saves waiting in the write journal land first, those that gave up included, so the copy and
+  // the pull below see them (lib/write-queue.ts)
+  const replay = await retryAllWrites().catch((error) => ({ applied: 0, failed: 1, error }));
+  if (replay.failed > 0) failed.push({ tab: "write_queue", reason: `${replay.failed} saves could not be written yet` });
+
   let pushed = 0;
   const push = async () => {
     const out = await drainOutbox();
@@ -86,16 +92,20 @@ export interface SyncStatus {
   lastError: string | null;
   /** Server errors (failed saves among them) in the last 24 hours, from the error log. */
   recentErrors: number;
+  /** Saves in the write journal that wait for a replay, and those that used up their tries (lib/write-queue.ts). */
+  writesWaiting: number;
+  writesGaveUp: number;
 }
 
 /** For Settings → Spreadsheets. */
 export async function getSyncStatus(): Promise<SyncStatus> {
-  const [master, run, outbox, recentErrors] = await Promise.all([
+  const [master, run, outbox, recentErrors, writes] = await Promise.all([
     dataMaster(),
     prisma().app_settings.findUnique({ where: { key: "data_sync" }, select: { value: true } }),
     outboxState().catch(() => ({ waiting: 0, lastError: null })),
     countErrorsSince(new Date(Date.now() - 24 * 3_600_000)).catch(() => 0),
+    writeQueueState().catch(() => ({ waiting: 0, gaveUp: 0 })),
   ]);
   const value = run?.value as SyncRun | Record<string, never> | undefined;
-  return { master, lastRun: value && "at" in value ? (value as SyncRun) : null, ...outbox, recentErrors };
+  return { master, lastRun: value && "at" in value ? (value as SyncRun) : null, ...outbox, recentErrors, writesWaiting: writes.waiting, writesGaveUp: writes.gaveUp };
 }

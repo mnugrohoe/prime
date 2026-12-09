@@ -12,6 +12,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ### Fixed
 - A new transaction could go to the spreadsheet instead of the app and not show in the list until the next sync. A save now fails with a message you can retry instead.
 - A busy or slow database connection is tried again before a save or a page gives up.
+- A save that cannot be written right away is kept and written later, up to five tries. Home tells Admins while any wait, and Sync now tries them at once.
 
 ### Changed
 - Home tells Admins and Developers how many errors the server logged in the last 24 hours; Developers open the error log from there.

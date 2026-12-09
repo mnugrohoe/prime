@@ -31,6 +31,7 @@
 | Toasts do not appear | A second toast library is not mounted | Use the one mounted toast system |
 | Login redirects loop under `/id` | Auth proxy and i18n proxy conflict | Check the proxy order and the matcher |
 | A new entry is saved but not in the list; it is in the spreadsheet | Before 0.1.9 a failed read of `data_master` counted as 'sheets', so the save went to the spreadsheet (seen after the Prisma switch, 2026-12-09) | Settings → Spreadsheets → Sync now pulls it in. Since 0.1.9 `dataMaster()` retries once, then fails the save |
+| Home says saves have not reached the database | Their apply failed for a passing reason and they wait in `write_queue` (lib/write-queue.ts) | They are replayed after the next save; Sync now tries at once, those that gave up included. `last_error` and the log (`writes.*`) say why |
 | Mirror is out of date | The midnight job failed | Read the last `job_runs` row, run the job again (safe to repeat) |
 
 ## Recovery
