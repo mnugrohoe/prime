@@ -1,7 +1,7 @@
 # 14. TESTING & QA
 
-**Status:** Unit tests of the pure rules run since 2026-12-06 (Q99, changes Q38). Component tests (React Testing Library) and end-to-end tests (Playwright) since 2026-12-06, set up as the Next.js testing guide recommends. Controllers, Sheets and Supabase writes are not tested yet.
-**Last updated:** 2026-12-06
+**Status:** Unit tests of the pure rules run since 2026-12-06 (Q99, changes Q38). Component tests (React Testing Library) and end-to-end tests (Playwright) since 2026-12-06, set up as the Next.js testing guide recommends. Saving through the UI is tested end to end since 2026-12-10 (`e2e/crud.spec.ts`, opt-in); the controllers, Sheets and Supabase writes have no tests of their own yet.
+**Last updated:** 2026-12-10
 **Related:** [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) · [15 DEBUGGING](15-DEBUGGING.md)
 
 ---
@@ -16,7 +16,7 @@ Three layers, as the Next.js testing guide recommends (`node_modules/next/dist/d
 | End to end | Playwright | `e2e/*.spec.ts` | Chrome | What jsdom cannot see: layout, what scrolls, phone drawers, whole screens (async Server Components), console and hydration errors |
 
 - `pnpm test` runs the unit and component projects (`vitest.config.mts`), in seconds (`pnpm test:watch` while working). No Sheets, no Supabase, no browser. `test/setup-dom.ts` stubs the browser features jsdom lacks (media queries, `ResizeObserver`, `getAnimations`); jsdom draws no CSS, so never test sizes there.
-- `pnpm test:e2e` runs Playwright (`playwright.config.ts`) in the installed Chrome, on a computer (1366 × 900) and a phone (360 × 780). It starts `pnpm dev` unless a server already runs on port 3000; `E2E_BASE_URL=http://localhost:3010` points it at another local server, for example a production build (`pnpm build && pnpm start -p 3010`), which the guide prefers. `e2e/global-setup.ts` signs a session for the Developer login `dev` of the Supabase project in `.env.local` (development only, never production) into `e2e/.auth/` (not committed). The tests read and never save. Every test fails on a browser error, a hydration mismatch or a failed request (`e2e/helpers.ts`), except Vercel Speed Insights, which exists only on Vercel.
+- `pnpm test:e2e` runs Playwright (`playwright.config.ts`) in the installed Chrome, on a computer (1366 × 900) and a phone (360 × 780). It starts `pnpm dev` unless a server already runs on port 3000; `E2E_BASE_URL=http://localhost:3010` points it at another local server, for example a production build (`pnpm build && pnpm start -p 3010`), which the guide prefers. `e2e/global-setup.ts` signs a session for the Developer login `dev` of the Supabase project in `.env.local` (development only, never production) into `e2e/.auth/` (not committed). The tests read and never save, except `e2e/crud.spec.ts` (owner 2026-12-10): it adds, edits and deletes one entry through the UI, and runs only when `E2E_WRITE=1` is set (`E2E_WRITE=1 pnpm test:e2e e2e/crud.spec.ts` in Git Bash, `$env:E2E_WRITE=1; pnpm test:e2e e2e/crud.spec.ts` in PowerShell). It writes to the Supabase project and spreadsheet copy in `.env.local`, so check first that they are the development ones; it refuses any server but `localhost`. Run it when a change touches the entry form, the list's background save or the transaction actions. Every test fails on a browser error, a hydration mismatch or a failed request (`e2e/helpers.ts`), except Vercel Speed Insights, which exists only on Vercel.
 - A test sits next to the file it tests: `lib/money.ts` → `lib/money.test.ts`, `components/date-range-field.tsx` → `components/date-range-field.test.tsx`. End-to-end tests sit in `e2e/`, one file per screen or shared part.
 - A new or changed pure rule gets a test in the same change. `pnpm test`, `pnpm exec tsc --noEmit` and `pnpm lint` pass before every commit.
 - A file that imports `server-only` or Supabase is tested through `vi.mock` of those imports, only for its pure parts (see `lib/sheets-config.test.ts`).
@@ -46,6 +46,7 @@ Three layers, as the Next.js testing guide recommends (`node_modules/next/dist/d
 | `components/date-range-field.test.tsx` (component) | The date range field: the range in words, picks wait for Apply, months in order whichever end comes first, days in the order tapped (end before start, a new range after a finished one), only the month's own days, Cancel changes nothing, the named empty choice, Apply off until a pick, focus on the hint |
 | `e2e/date-range.spec.ts` (end to end) | Transactions: a month picked in the Period popover names the filter. Reconcile on a phone: the dates drawer and its Apply fit the screen, focus on the hint, Escape closes |
 | `e2e/reconcile.spec.ts` (end to end) | Reconcile on a computer: the helper column right of the entries, the page one screen high, no sideways scroll, no helper card cut short |
+| `e2e/crud.spec.ts` (end to end, saves, `E2E_WRITE=1`) | Reconcile on a computer: an entry added, edited (the background save) and deleted through the UI, each saved with no "Not saved" toast and still there after a reload; the entry carries a marker and is deleted even when a step fails |
 
 ### Next 🟡
 | Area | What to test |

@@ -6,7 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
 // - Runs in the installed Chrome against the dev server, started here unless one already runs on the port.
 //   E2E_BASE_URL points it at another local server, for example a production build (`pnpm build && pnpm start`).
 // - Signed in as the Developer login `dev` of the Supabase project in .env.local, which is the development
-//   project only (docs/06-AGENTS.md §5). The tests read and never save.
+//   project only (docs/06-AGENTS.md §5). The tests read and never save, except e2e/crud.spec.ts, which
+//   adds, edits and deletes one entry and runs only with E2E_WRITE=1 (docs/14-TESTING-QA.md §1).
 const port = Number(process.env.E2E_PORT ?? 3000);
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${port}`;
 
