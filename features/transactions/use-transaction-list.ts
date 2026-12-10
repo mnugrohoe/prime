@@ -15,6 +15,8 @@ import {
   toListRows,
   toQueryFilter,
   withDraft,
+  withoutDraft,
+  transactionListsKey,
   transactionsKey,
   type ListFilter,
   type ListRow,
@@ -373,7 +375,8 @@ export function useTransactionList({
 
   /**
    * Shows a plain entry in the list at once and saves it in the background (docs/17-PERFORMANCE.md #2).
-   * If the save fails, the list goes back to what it was and the form opens again with what was typed.
+   * If the save fails, the draft leaves the list and the form opens again with what was typed. Only the
+   * list pages are touched: Reconcile's sums and the graph sit under "transactions" too, with other data.
    */
   async function saveInBackground(
     draft: Transaction,
@@ -381,24 +384,32 @@ export function useTransactionList({
     retry: FormTarget,
     message: string,
   ) {
-    const key: QueryKey = ["transactions"];
-    await queryClient.cancelQueries({ queryKey: key });
-    const before = queryClient.getQueriesData<InfiniteData<TransactionPage>>({ queryKey: key });
-    for (const [queryKey, data] of before) {
-      const listFilter = queryKey[1] as ListFilter | undefined;
-      if (!data || !listFilter) continue;
-      queryClient.setQueryData<InfiniteData<TransactionPage>>(queryKey, { ...data, pages: withDraft(data.pages, draft, listFilter) });
-    }
-    setPending((ids) => [...ids, draft.appId]);
+    let before: [QueryKey, InfiniteData<TransactionPage> | undefined][] = [];
     let result: ActionResult<{ appIds: string[] }>;
     try {
+      await queryClient.cancelQueries({ queryKey: transactionListsKey });
+      before = queryClient.getQueriesData<InfiniteData<TransactionPage>>({ queryKey: transactionListsKey });
+      for (const [queryKey, data] of before) {
+        const listFilter = queryKey[2] as ListFilter | undefined;
+        if (!Array.isArray(data?.pages) || !listFilter) continue;
+        queryClient.setQueryData<InfiniteData<TransactionPage>>(queryKey, { ...data, pages: withDraft(data.pages, draft, listFilter) });
+      }
+      setPending((ids) => [...ids, draft.appId]);
       result = await save();
     } catch {
       result = { ok: false, error: { code: "STORAGE", message: "The save did not reach the server" } };
     }
     setPending((ids) => ids.filter((id) => id !== draft.appId));
     if (!result.ok) {
-      for (const [queryKey, data] of before) queryClient.setQueryData(queryKey, data);
+      // only this draft goes back: another save still running keeps its row
+      for (const [queryKey, data] of before) {
+        if (!Array.isArray(data?.pages)) continue;
+        queryClient.setQueryData<InfiniteData<TransactionPage>>(queryKey, (now) =>
+          now && Array.isArray(now.pages) ? { ...now, pages: withoutDraft(now.pages, data.pages, draft.appId) } : now,
+        );
+      }
+      // a read cancelled for the draft fetches again
+      void queryClient.invalidateQueries({ queryKey: transactionListsKey });
       // what to do, then why (owner 2026-12-09): the entry is open again to save once more
       toast.add({ title: text.t.notSaved, description: text.errors[result.error.code] ?? text.errors.STORAGE, type: "error" });
       setTarget(retry);

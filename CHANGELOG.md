@@ -23,6 +23,8 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - "Use this device's time zone" is a small link under the time zone.
 
 ### Fixed
+- Editing or adding an entry on the Reconcile page, or on Transactions after opening the graph or calendar, saves again. Before, the form closed and nothing was saved, with no message.
+- If a save fails, only that entry goes back in the list; another save still running keeps its row.
 - Fewer database and spreadsheet calls: editing a split or transfer, linking rows, deleting many rows and the API's bulk changes each use one read and one write instead of one per row. A spreadsheet push that Google turns away (quota, outage) now waits for the next run instead of retrying every row alone.
 - Opening a page shows one loading skeleton, not a general one and then the page's own.
 - The calculator keeps its own sum: the amount changes only when you press ⏎ (or Enter), and closing it otherwise leaves the amount as it was. Enter on a computer no longer clears the sum.

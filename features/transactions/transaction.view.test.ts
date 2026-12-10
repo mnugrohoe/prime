@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TransactionType } from "@/lib/domain";
 import { amountSchema, splitInputSchema, transferInputSchema } from "./transaction.schema";
-import { dayLabel, emptyFilter, fitsFilter, toListRows, toQueryFilter, withDraft, mostUsedAccounts } from "./transaction.view";
+import { dayLabel, emptyFilter, fitsFilter, toListRows, toQueryFilter, withDraft, withoutDraft, mostUsedAccounts, transactionListsKey, transactionsKey } from "./transaction.view";
 import type { Transaction } from "./transaction.rules";
 
 const id = (n: number) => `01890a5d-ac96-774b-bcce-b302099a80${String(n).padStart(2, "0")}`;
@@ -149,6 +149,28 @@ describe("a row shown before the server answers", () => {
     expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(), from: "2026-12-01", to: "2026-12-06" })).toBe(true);
     expect(fitsFilter(row("x", 6, 50), emptyFilter({ from: "2026-12-07", to: "2026-12-31" }))).toBe(false);
     expect(fitsFilter(row("x", 6, 50), emptyFilter({ from: "2026-12-06", to: "2026-12-06" }))).toBe(true);
+  });
+
+  it("goes back after a failed save: a new row leaves, an edited row returns, another draft stays", () => {
+    const before = [{ rows: [row("a", 6), row("b", 5, 10)], cursor: null }];
+    const now = [{ rows: [row("a", 6), row("other", 5), row("new", 5), row("b", 2, 99)], cursor: null }];
+    expect(ids(withoutDraft(now, before, "new"))).toEqual([["a", "other", "b"]]);
+    const back = withoutDraft(now, before, "b");
+    expect(ids(back)).toEqual([["a", "b", "other", "new"]]);
+    expect(back[0]!.rows[1]!.amount).toBe(10);
+    // a row hidden by the search still comes back: it was in this list
+    expect(ids(withoutDraft([{ rows: [], cursor: null }], before, "a"))).toEqual([["a"]]);
+  });
+});
+
+describe("query keys", () => {
+  it("keeps every list under its own key, apart from other reads under transactions", () => {
+    const key = transactionsKey(emptyFilter());
+    expect(key.slice(0, 2)).toEqual([...transactionListsKey]);
+    expect(key[0]).toBe("transactions");
+    // Reconcile's sums and the graph use ["transactions", "reconcile" | "summary", ...]
+    expect(transactionListsKey[1]).not.toBe("reconcile");
+    expect(transactionListsKey[1]).not.toBe("summary");
   });
 });
 

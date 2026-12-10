@@ -57,8 +57,14 @@ export interface ListFilter {
   maxAmount: number | null;
 }
 
+/**
+ * TanStack Query key of every filtered list. Other reads sit under "transactions" too (Reconcile's sums,
+ * the graph and calendar), so a save refreshes them all, but only keys under this one hold list pages.
+ */
+export const transactionListsKey = ["transactions", "list"] as const;
+
 /** TanStack Query key of one filtered list. Saves invalidate every "transactions" key. */
-export const transactionsKey = (filter: ListFilter) => ["transactions", filter] as const;
+export const transactionsKey = (filter: ListFilter) => [...transactionListsKey, filter] as const;
 
 /** The paging options, shared by the screen's prefetch and the list. */
 export function pageParams() {
@@ -227,17 +233,37 @@ export function fitsFilter(row: Transaction, filter: ListFilter): boolean {
  * than every loaded row waits for its page, unless this is the last page.
  */
 export function withDraft(pages: TransactionPage[], draft: Transaction, filter: ListFilter): TransactionPage[] {
-  const next = pages.map((page) => ({ ...page, rows: page.rows.filter((row) => row.appId !== draft.appId) }));
-  if (!fitsFilter(draft, filter)) return next;
+  const next = without(pages, draft.appId);
+  return fitsFilter(draft, filter) ? inDateOrder(next, draft) : next;
+}
+
+/**
+ * The pages as they are now, with one draft taken back after its save failed: the draft goes, and the row
+ * it replaced (from the pages before it was shown) comes back. Drafts of other saves still running stay.
+ */
+export function withoutDraft(pages: TransactionPage[], before: TransactionPage[], appId: string): TransactionPage[] {
+  const next = without(pages, appId);
+  const original = before.flatMap((page) => page.rows).find((row) => row.appId === appId);
+  // the row was in this list before, so it goes back whatever the filter says (a search never takes a draft)
+  return original ? inDateOrder(next, original) : next;
+}
+
+/** Copies of the pages without the row of this id. */
+function without(pages: TransactionPage[], appId: string): TransactionPage[] {
+  return pages.map((page) => ({ ...page, rows: page.rows.filter((row) => row.appId !== appId) }));
+}
+
+/** Puts the row at the top of its day in pages just copied; older than every loaded row, only on the last page. */
+function inDateOrder(next: TransactionPage[], row: Transaction): TransactionPage[] {
   for (const page of next) {
-    const at = page.rows.findIndex((row) => row.date.getTime() <= draft.date.getTime());
+    const at = page.rows.findIndex((r) => r.date.getTime() <= row.date.getTime());
     if (at >= 0) {
-      page.rows.splice(at, 0, draft);
+      page.rows.splice(at, 0, row);
       return next;
     }
   }
   const last = next.at(-1);
-  if (last && last.cursor === null) last.rows.push(draft);
+  if (last && last.cursor === null) last.rows.push(row);
   return next;
 }
 
