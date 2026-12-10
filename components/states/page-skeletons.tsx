@@ -83,25 +83,31 @@ export function DashboardSkeleton() {
       </div>
       {phone ? (
         <>
+          {/* features/dashboard/dashboard.phone.tsx: the net, quick actions in a card, net worth and card debt
+              full width, bills and budget side by side, then Needs attention and the accounts (2026-12-10) */}
           <NetPanel />
-          <div className="grid grid-cols-4 gap-2">
-            {Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className="flex flex-col items-center gap-1.5">
-                <Skeleton className="size-12 rounded-2xl" />
-                <Skeleton className="h-3 w-12" />
-              </div>
-            ))}
+          <div className="flex flex-col gap-3 rounded-xl border p-4">
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-5 w-28" />
+              <Skeleton className="h-4 w-16" />
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="flex flex-col items-center gap-1.5">
+                  <Skeleton className="size-12 rounded-2xl" />
+                  <Skeleton className="h-3 w-12" />
+                </div>
+              ))}
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-28 rounded-xl" />
-            ))}
+            <Skeleton className="col-span-2 h-32 rounded-xl" />
+            <Skeleton className="col-span-2 h-28 rounded-xl" />
+            <Skeleton className="h-32 rounded-xl" />
+            <Skeleton className="h-32 rounded-xl" />
           </div>
-          <div className="-mx-4 flex gap-3 overflow-hidden px-4">
-            <Skeleton className="aspect-[1.586] w-[min(18rem,80vw)] shrink-0 rounded-2xl" />
-            <Skeleton className="aspect-[1.586] w-[min(18rem,80vw)] shrink-0 rounded-2xl" />
-          </div>
-          <ListRows count={4} />
+          <Tile rows={3} />
+          <Tile rows={4} />
         </>
       ) : (
         <div className="grid grid-cols-12 gap-4">
@@ -197,10 +203,10 @@ export function AccountDetailSkeleton() {
             <Skeleton className="h-6 w-48" />
             <Skeleton className="h-9 w-56" />
           </div>
-          {/* balance over time beside month by month */}
+          {/* balance over time beside month by month, 7:5 as features/accounts/accounts.desktop.tsx */}
           <div className="grid grid-cols-12 gap-4">
-            <ChartPanel className="col-span-12 lg:col-span-8" />
-            <ChartPanel className="col-span-12 lg:col-span-4" />
+            <ChartPanel className="col-span-12 lg:col-span-7" />
+            <ChartPanel className="col-span-12 lg:col-span-5" />
           </div>
         </>
       )}
@@ -341,6 +347,242 @@ export function SettingsSkeleton() {
           </div>
         ))}
       </div>
+    </Frame>
+  );
+}
+
+/* ---- the list pages (2026-12-10): each had the settings form's skeleton, now its own shape ---- */
+
+/** The frame of the list pages: the same padding and gap as their screens. */
+function PageFrame({ children }: { children: React.ReactNode }) {
+  const { messages } = useStates();
+  return (
+    <div role="status" aria-label={messages.loading} className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
+      {children}
+    </div>
+  );
+}
+
+/** One header: the title, then Add and the view switch in a row (audit 009 #5). */
+function ListHeader({ add = true, switcher = true }: { add?: boolean; switcher?: boolean }) {
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <Skeleton className="h-7 w-36" />
+      <div className="flex items-center justify-between gap-2 sm:justify-end">
+        {add && <Skeleton className="h-9 w-32 rounded-lg" />}
+        {switcher && <Skeleton className="h-9 w-28 rounded-lg" />}
+      </div>
+    </div>
+  );
+}
+
+/** A section's small heading, then its framed rows: name and a line under it, the amount right. */
+function Section({ rows }: { rows: number }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Skeleton className="h-4 w-24" />
+      <div className="flex flex-col divide-y rounded-xl border">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="flex min-h-14 items-center justify-between gap-4 px-4 py-2.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <Skeleton className="h-4 w-2/5" />
+              <Skeleton className="h-3 w-3/5" />
+            </div>
+            <Skeleton className="h-4 w-20" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Budget: the month switch and view switch, the all-budgets card, then the budgets, two columns on a computer. */
+export function BudgetSkeleton() {
+  const phone = useDevice() === "phone";
+  return (
+    <PageFrame>
+      <Skeleton className="h-7 w-28" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Skeleton className="size-9 rounded-lg" />
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="size-9 rounded-lg" />
+        </div>
+        <Skeleton className="h-9 w-28 rounded-lg" />
+      </div>
+      <div className="flex flex-col gap-2 rounded-xl border p-4">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-8 w-64 max-w-full" />
+        <Skeleton className="h-2 w-full rounded-full" />
+        <Skeleton className="h-4 w-36" />
+      </div>
+      <div className={`grid rounded-xl border p-4 ${phone ? "grid-cols-1" : "grid-cols-2 gap-x-6"}`}>
+        {Array.from({ length: phone ? 5 : 8 }, (_, i) => (
+          <div key={i} className="flex items-center gap-3 border-b py-3 last:border-b-0">
+            <Skeleton className="size-10 shrink-0 rounded-lg" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <div className="flex justify-between">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-4 w-10" />
+              </div>
+              <Skeleton className="h-2 w-full rounded-full" />
+              <Skeleton className="h-3 w-40" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </PageFrame>
+  );
+}
+
+/** Recurring: the header, then the bills by section, rows on a phone and tables on a computer. */
+export function RecurringSkeleton() {
+  return (
+    <PageFrame>
+      <ListHeader />
+      <Section rows={2} />
+      <Section rows={4} />
+    </PageFrame>
+  );
+}
+
+/** Debts: the header, what you owe and what is owed to you, then the debts as cards. */
+export function DebtsSkeleton() {
+  return (
+    <PageFrame>
+      <ListHeader />
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+        {Array.from({ length: 2 }, (_, i) => (
+          <div key={i} className="flex items-baseline justify-between gap-4 rounded-xl border p-4 sm:flex-col sm:justify-start sm:gap-2">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-7 w-36" />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-4 w-24" />
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="flex flex-col gap-2 rounded-xl border p-4">
+              <div className="flex justify-between gap-4">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+              <Skeleton className="h-2 w-full rounded-full" />
+              <Skeleton className="h-3 w-32" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </PageFrame>
+  );
+}
+
+/** A plain table: its header row, then rows of a name and a few short columns. */
+function PlainTable({ rows, columns = 3 }: { rows: number; columns?: number }) {
+  return (
+    <div className="overflow-hidden rounded-xl border">
+      <div className="flex h-10 items-center gap-6 border-b px-4">
+        <Skeleton className="h-3 w-24" />
+        <div className="flex-1" />
+        {Array.from({ length: columns }, (_, i) => (
+          <Skeleton key={i} className="h-3 w-16" />
+        ))}
+      </div>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex h-12 items-center gap-6 border-b px-4 last:border-b-0">
+          <Skeleton className="size-6 shrink-0 rounded" />
+          <Skeleton className={`h-4 ${["w-40", "w-32", "w-48", "w-36"][i % 4]}`} />
+          <div className="flex-1" />
+          {Array.from({ length: columns }, (_, j) => (
+            <Skeleton key={j} className="h-4 w-16" />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Categories: the header, then grouped rows on a phone, the table on a computer. */
+export function CategoriesSkeleton() {
+  const phone = useDevice() === "phone";
+  return (
+    <PageFrame>
+      <ListHeader />
+      {phone ? (
+        <>
+          <Skeleton className="h-6 w-40" />
+          <Section rows={6} />
+        </>
+      ) : (
+        <PlainTable rows={10} />
+      )}
+    </PageFrame>
+  );
+}
+
+/** Analytics accounts: the title, Add and the view switch, then the accounts. */
+export function AnalyticsAccountsSkeleton() {
+  const phone = useDevice() === "phone";
+  return (
+    <PageFrame>
+      <Skeleton className="h-7 w-48" />
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <Skeleton className="h-9 w-32 rounded-lg" />
+          <Skeleton className="h-9 w-20 rounded-lg" />
+        </div>
+        {phone ? <Section rows={4} /> : <PlainTable rows={5} columns={2} />}
+      </div>
+    </PageFrame>
+  );
+}
+
+/** Notifications: the title and its line, the category tabs, then the notices. */
+export function NotificationsSkeleton() {
+  return (
+    <PageFrame>
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-7 w-40" />
+        <Skeleton className="h-4 w-72 max-w-full" />
+      </div>
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-9 w-72 max-w-full rounded-lg" />
+        <div className="flex flex-col gap-2">
+          {Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className="flex items-start gap-2.5 rounded-lg border px-3 py-2.5">
+              <Skeleton className="size-4 shrink-0 rounded" />
+              <div className="flex flex-1 flex-col gap-1.5">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-3 w-56 max-w-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </PageFrame>
+  );
+}
+
+/** Reconcile: the title, the row of period, statement balance and book balance, then the entries. */
+export function ReconcileSkeleton() {
+  const phone = useDevice() === "phone";
+  const field = (
+    <div className="flex flex-col gap-2">
+      <Skeleton className="h-4 w-28" />
+      <Skeleton className="h-9 w-full rounded-lg" />
+    </div>
+  );
+  return (
+    <Frame>
+      {phone && <Skeleton className="h-4 w-48" />}
+      <Skeleton className="h-7 w-64 max-w-full" />
+      <div className={`grid gap-4 rounded-xl border p-4 ${phone ? "" : "grid-cols-3"}`}>
+        {field}
+        {field}
+        {field}
+      </div>
+      <TransactionsBody />
     </Frame>
   );
 }

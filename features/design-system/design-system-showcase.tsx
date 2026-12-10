@@ -102,7 +102,18 @@ import { getColorByString } from "@/lib/utils/color";
 import { cn } from "cn";
 import { AreaChartSpecimen, AttentionSpecimen, BudgetMeter, CategoryChartSpecimen, IncomeExpenseChart, KpiTiles } from "./design-system-charts";
 import { designGroups, type DesignSection } from "./design-system.sections";
-import { EmptyState, ListSkeleton, TransactionsSkeleton } from "@/components/states";
+import {
+  AnalyticsAccountsSkeleton,
+  BudgetSkeleton,
+  CategoriesSkeleton,
+  DebtsSkeleton,
+  EmptyState,
+  ListSkeleton,
+  NotificationsSkeleton,
+  ReconcileSkeleton,
+  RecurringSkeleton,
+  TransactionsSkeleton,
+} from "@/components/states";
 
 // Every component Prime uses, grouped like the contents list of this page (design-system.sections.ts).
 // Sample values only; no reads or writes. Every word shown is in messages "designSystem" or reuses the
@@ -117,6 +128,8 @@ export interface ShowcaseText {
   tx: Messages["transactions"];
   states: Messages["states"];
   nav: Messages["nav"]["items"];
+  /** "Reconcile", the caption of its loading skeleton. */
+  reconcile: string;
   accounts: Messages["accounts"];
   accountTypes: Messages["accountTypes"];
   dashboard: Messages["dashboard"];
@@ -1161,8 +1174,25 @@ function States({ text }: { text: ShowcaseText }) {
         </div>
       </Specimen>
       <Specimen name={d.specimens.pageLoading} file="components/states/page-skeletons.tsx" className="block">
-        <div className="max-h-96 overflow-hidden rounded-xl border">
-          <TransactionsSkeleton />
+        {/* each page's own skeleton, named by its page (2026-12-10) */}
+        <div className="grid gap-4 lg:grid-cols-2">
+          {(
+            [
+              [text.nav.transactions, <TransactionsSkeleton key="t" />],
+              [text.nav.budget, <BudgetSkeleton key="b" />],
+              [text.nav.recurring, <RecurringSkeleton key="r" />],
+              [text.nav.debts, <DebtsSkeleton key="d" />],
+              [text.nav.categories, <CategoriesSkeleton key="c" />],
+              [text.nav.analyticsAccounts, <AnalyticsAccountsSkeleton key="a" />],
+              [text.nav.notifications, <NotificationsSkeleton key="n" />],
+              [text.reconcile, <ReconcileSkeleton key="rc" />],
+            ] as const
+          ).map(([name, skeleton]) => (
+            <figure key={name} className="flex flex-col gap-1.5">
+              <figcaption className="text-xs text-muted-foreground">{name}</figcaption>
+              <div className="max-h-96 overflow-hidden rounded-xl border">{skeleton}</div>
+            </figure>
+          ))}
         </div>
       </Specimen>
       <Specimen name={d.specimens.error} file="components/states/page-states.tsx" className="block">

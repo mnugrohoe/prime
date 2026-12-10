@@ -32,6 +32,7 @@ export async function DesignSystemScreen() {
             tx: messages.transactions,
             states: messages.states,
             nav: messages.nav.items,
+            reconcile: messages.accounts.reconcile.button,
             accounts: messages.accounts,
             accountTypes: messages.accountTypes,
             dashboard: messages.dashboard,

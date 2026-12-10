@@ -31,6 +31,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - If a save fails, only that entry goes back in the list; another save still running keeps its row.
 - Fewer database and spreadsheet calls: editing a split or transfer, linking rows, deleting many rows and the API's bulk changes each use one read and one write instead of one per row. A spreadsheet push that Google turns away (quota, outage) now waits for the next run instead of retrying every row alone.
 - Opening a page shows one loading skeleton, not a general one and then the page's own.
+- While a page loads, its placeholder has the page's own shape: Budget, Recurring, Debts, Categories, Analytics accounts, Notifications and Reconcile no longer show a form's outline, and Home on a phone matches its cards.
 - The calculator keeps its own sum: the amount changes only when you press ⏎ (or Enter), and closing it otherwise leaves the amount as it was. Enter on a computer no longer clears the sum.
 
 ## 0.1.10 · 2026-12-09
