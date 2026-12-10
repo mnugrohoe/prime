@@ -1,7 +1,7 @@
 # Prime
 
-**Status:** DRAFT. Foundation in progress: login, Supabase tables and the Sheets data layer work; next steps in [8 IMPLEMENTATION](docs/08-IMPLEMENTATION.md) §1.
-**Last updated:** 2026-12-04
+**Status:** Live for the family since 2026-12-06. What is done and what is next: [8 IMPLEMENTATION](docs/08-IMPLEMENTATION.md) §1.
+**Last updated:** 2026-12-10
 
 Prime is a shared household PWA that keeps monthly cash flow stable. It tracks spending against a budget and reminds the family of bills, maintenance and important dates before they become expensive surprises. One household, one login per member, English first, with Indonesian, Korean, Japanese and Chinese (Simplified and Traditional).
 
@@ -9,7 +9,7 @@ Prime is a shared household PWA that keeps monthly cash flow stable. It tracks s
 Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, shadcn on base-ui, TanStack Query and Table, zod, credential login with a signed `jose` cookie, Google Sheets through `@mnugrohoe/gsheet-orm`, Supabase (the household data first, kept in step with the spreadsheets; users, reminders), Gmail SMTP, Web Push, Vercel Hobby with two daily cron schedules.
 
 ## Releases
-Foundation, R1 (expense logging), R2 (recurring, debts, reminders), R3 (assets, maintenance, fuel), R4 (important dates, calendar, budget, reports), then Later (tests, calendar sync, chatbot). Plan, build steps and the to-do list: [8 IMPLEMENTATION](docs/08-IMPLEMENTATION.md).
+Foundation, R1 (expense logging), R2 (recurring, debts, reminders), R3 (assets, maintenance, fuel), R4 (important dates, calendar, budget, reports), then Later (more tests, calendar sync, chatbot). Plan, build steps and the to-do list: [8 IMPLEMENTATION](docs/08-IMPLEMENTATION.md).
 
 ## Commands
 ```

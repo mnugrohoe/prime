@@ -1,7 +1,7 @@
 # 6. AGENTS: rules for AI coding assistants
 
-**Status:** DRAFT. Applies once coding starts.
-**Last updated:** 2026-12-04
+**Status:** In force.
+**Last updated:** 2026-12-10
 **Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [4 DATABASE](04-DATABASE.md) · [15 DEBUGGING](15-DEBUGGING.md)
 
 The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. Project rules live here, and the root file gets one pointer line outside the marked block (see Q68 in [1 PRD](01-PRD.md)).
@@ -11,7 +11,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 ## 1. Before you write anything
 1. This repo uses a Next.js version that differs from older knowledge. Read the relevant guide in `node_modules/next/dist/docs/` first and follow its deprecation notices.
 2. Read [8 IMPLEMENTATION](08-IMPLEMENTATION.md) §1 for what is next, then [1 PRD](01-PRD.md), [3 ARCHITECTURE](03-ARCHITECTURE.md), [4 DATABASE](04-DATABASE.md) and the root [`DESIGN.md`](../DESIGN.md) before any UI work, then the screen's page in the Figma draft (`design/figma-draft/`, [`DESIGN.md`](../DESIGN.md) §0). A reference such as (Q30) is explained in [16 Q&A LOG](16-QA-LOG.md). If a decision is missing or an open question (❓) blocks the work, **ask the owner. Do not guess.**
-3. Do not start coding until the owner says "start".
+3. For planning and Q&A requests, change no code. Start coding when the owner asks for it.
 
 ## 2. Architecture rules
 - One feature per business entity under `features/`. Flat files with a layer suffix: `*.model.ts`, `*.rules.ts`, `*.queries.ts`, `*.actions.ts`, and screens and components named after the feature.

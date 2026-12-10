@@ -1,7 +1,7 @@
 # 2. DESIGN: UX rules, benchmarks and screens
 
-**Status:** DRAFT. Sketches for Foundation to R4 are ready for review.
-**Last updated:** 2026-12-04
+**Status:** Sections marked 🟡 are proposals for screens that are not built yet. The visual rules live in the root [`DESIGN.md`](../DESIGN.md).
+**Last updated:** 2026-12-10
 **Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md)
 
 ---
@@ -29,8 +29,8 @@ Moved to the root [`DESIGN.md`](../DESIGN.md) on 2026-12-04 (DS1): identity, dia
   | Debts | List, Cards (Borrowed, Lent, Settled columns), Graph (repaid and open per debt) |
   | Categories | List, Cards (a column per type) |
   | Analytics accounts | List, Cards |
-- **Theme.** Keep the current teal "mist" theme with dark mode.
-- **One toast system.** The layout mounts the base-ui toast. The leftover `sonner` toasts in template files are removed or replaced, because `sonner` is never mounted today.
+- **Theme.** Teal Ocean with light and dark mode (root [`DESIGN.md`](../DESIGN.md) §3).
+- **One toast system:** the base-ui toast mounted by the layout.
 - **Touch and contrast basics.** Touch targets of at least 44 px and readable contrast in both themes.
 - **Online only.** Show a clear offline message, no offline writes.
 - **PWA.** Standard install, PNG icons, and an "Add to Home Screen" guide at first login.
@@ -38,7 +38,7 @@ Moved to the root [`DESIGN.md`](../DESIGN.md) on 2026-12-04 (DS1): identity, dia
 ---
 
 ## 2. Benchmarks
-The two apps below are reference points for interaction ideas only. Prime keeps its own architecture (Google Sheets plus Supabase) and its own decisions.
+The two apps below are reference points for interaction ideas only. Prime keeps its own architecture (Supabase kept in step with Google Sheets) and its own decisions.
 
 ### Seruma (shared family app): what we borrow and what we skip
 Source: https://seruma.app/hello/ (read 2026-11-30). This is a marketing page. Its claims describe what the product says, not what we tested.
@@ -154,7 +154,7 @@ Built 2026-12-05 as a banking-style home (root [`DESIGN.md`](../DESIGN.md) §2):
 |  Mandiri   4.500.000  |                                           |
 |  ...  scrolls inside  |                                           |
 ```
-The sketch below is the original structure.
+The sketch below is the original plan; the current Home is the card grid in [`DESIGN.md`](../DESIGN.md) §9 "Home cards".
 ```
 Prime                       [bell]
 ------------------------------------
@@ -412,7 +412,7 @@ Add fuel
  [x] Full tank
  Gas station [ detected from your location, edit ]
  Paid from  [Cash Suami v]
- [ Save ]   (also creates the expense in Transportation/Travel)
+ [ Save ]   (also creates the expense in Fuel)
 ```
 Opening the expense created by a fuel or maintenance entry opens this form instead of the plain transaction form (Q63).
 
@@ -459,4 +459,4 @@ Period [Dec 2026 v]  Person [All v]           [Export PDF]
 ---
 
 ## 4. Open design points
-- Exact bottom tabs: proposal in 3.1. Confirm during review.
+- Which tabs the phone bar gets once Bills and Assets exist (3.1).

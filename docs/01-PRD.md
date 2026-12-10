@@ -1,7 +1,7 @@
 # 1. PRD: Product Requirements
 
-**Status:** DRAFT. Q1 to Q76 are answered and merged. No application code is written until the owner says "start".
-**Last updated:** 2026-12-04
+**Status:** Decisions of record. The app is live; build status is in [8 IMPLEMENTATION](08-IMPLEMENTATION.md). A later dated decision replaces an earlier one.
+**Last updated:** 2026-12-10
 **Legend:** ✅ decided by the owner · 🟡 my proposal · ❓ open question · ⚠ conflict or consequence to confirm
 **Question references** such as (Q30) or (Q P5 c) point to [16 Q&A LOG](16-QA-LOG.md).
 
@@ -19,7 +19,7 @@ Prime is a shared household PWA that keeps monthly cash flow stable by tracking 
 **Users ✅**
 - One household: the owner, wife and kid. Devices today: 3 to 4 Android phones, built as standard PWA and Web Push so iPhone works later.
 - Everyone sees and edits all household data. No private entries.
-- Role (including `admin`) is a column on the user table. An admin entry follows the same rules and the same recovery flow as any account. If an admin entry exists as a person, it is excluded from the transaction Person selector (Q18). Only Admin adds users.
+- Each login has a role: Developer, Admin or Member ([11 AUTH & SECURITY](11-AUTH-SECURITY.md) §1). Only an Admin or Developer adds users. A technical `admin` login is not a person and is left out of the Person selector (Q18).
 - Family members have access to the spreadsheet, so nothing secret may be stored in it (Q5).
 - Own household first. No public launch planned.
 
@@ -35,19 +35,19 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
 - Next.js installable PWA. English first, UI translation only. Number, currency and region format are set in Settings.
 - **Full schema overhaul** with a clean new schema in a **new spreadsheet file** made for Prime and shared with the family. The owner creates and shares the file. The entity tables with headers and sample rows are in [4 DATABASE](04-DATABASE.md) (Q1, Q28).
 - History of 2025 and 2026 is migrated by a script. The cutover is handled by the owner outside the app, so the app has no cutover logic or date switch (Q29). The script is not an app feature. Confirmed (Q53): a one-time script in `scripts/`, run by the owner with an agreed column and category mapping.
-- Google Sheets stays the database for domain data. Volume is about 1,900 rows a year, one tab per entity, no yearly split.
+- **Supabase holds the master copy of the household data, and Google Sheets is kept in step with it** (owner, 2026-12-06, [3 ARCHITECTURE](03-ARCHITECTURE.md) §5). Volume is about 1,900 rows a year. One tab per entity; transactions have one spreadsheet per year (Q89).
 - **The new spreadsheet still has sheet formulas, but only as visual aids** (Q37, Q44 b). The **app computes the real derived values** itself (balances, IDR conversion, payment status) and never writes or overwrites a formula column. The library changes in [3 ARCHITECTURE](03-ARCHITECTURE.md) are needed for this.
-- **Row identity (Q58, Q64, Q70).** Every row in every tab has a permanent **`app_id`**, a **UUID v7**. The app creates it for new rows and assigns one when it reads a row added by hand. **Every link between rows uses `app_id`**, including account and category (Q64 b), and the nightly mirror compares by `app_id`. Helper formula columns next to a link show the readable name. Links are no longer edited by hand in the sheet: change them in the app.
+- **Row identity (Q58, Q64, Q70).** Every row has a permanent **`app_id`** (UUID v7). The app creates it for new rows and gives one to a row typed by hand when it next reads it. **The app links rows by `app_id`**, never by name or row number. In the spreadsheet, the links to category, account, bill, debt and analytics account are typed as names, and a formula looks up the id (Q101).
 - Only the **transaction** tab keeps a human `readable_id` (sheet formula of date plus row number, for example `2611231701`). It is for people only and can change. Tabs that point to one transaction (`fuel_log`, `maintenance_log`, `asset`) store `transaction_app_id` plus a `transaction_readable_id` lookup formula (Q70, Q72). One-to-many links (debt, recurring) sit on the transaction row.
-- Link columns are named `<target>_app_id`, with a helper formula column `<target>_name` next to them (Q74).
+- A column that stores an id is named `<target>_app_id` (Q74).
 - Every tab has an **`updated_at`** column that the app sets on each change (Q70).
 - See [4 DATABASE](04-DATABASE.md).
 - **Credentials do not go in the spreadsheet** (Q5). Supabase stores users, reset tokens, lock counters and push subscriptions (Q33). Daily reminder rows and per-user read state also live in Supabase (Q34).
-- Supabase also holds a nightly **structured-table mirror** of the clean schema (Q23). Supabase-only data has no automatic export. A **manual download button in Settings** exports the non-secret data (Q51 d).
+- Supabase-only data (users, tokens, reminders, settings) has no automatic export. A **manual download button in Settings** exports the non-secret part (Q51 d).
 - Cache: always fresh after a write, short cache for plain reading. Server prefetch and hydrate with TanStack Query (Q21). TanStack Table for lists.
-- **Unit tests of the pure rules** with Vitest (`pnpm test`), started on 2026-12-06 at the owner's request (Q99, changes Q38). Tests of controllers, Sheets and Supabase come later ([14 TESTING & QA](14-TESTING-QA.md)).
+- **Tests** (Q99, replaces Q38): unit tests of the pure rules, component tests and end-to-end tests. Controllers and database writes have no tests of their own yet ([14 TESTING & QA](14-TESTING-QA.md)).
 - i18n: the default language has no URL prefix, other languages use a prefix such as `/id/...` (Q20). Built-in Next.js dictionaries with the root layout under `[locale]`, no i18n library (Q77).
-- Environments follow need. Domain is the default Vercel Hobby domain. Monitoring may use Sentry free tier plus a "last run" status in Settings. PWA is standard. No full CSV export. PDF is generated on the server from a dedicated template.
+- Environments are added when needed. The domain is the default Vercel Hobby domain. Monitoring is the "last run" status in Settings, with Sentry's free tier as an option. The PWA is standard. There is no full CSV export. PDFs are made on the server from their own template.
 
 ### Architecture
 - Folder `features/`, one feature per business entity, flat files with a layer suffix (`transaction.model.ts`, `.rules.ts`, `.queries.ts`, `.actions.ts`).
@@ -65,25 +65,26 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
 ### Money
 - Base currency IDR, shown as `Rp 1.250.000`. Currencies in use: IDR and USD.
 - Rates update daily from **frankfurter.dev** (Q67, check its current endpoint version before coding). If the update fails, keep the last stored rate. Weekends and holidays use the last available rate.
-- **IDR value uses the current exchange rate everywhere, spending reports included** (Q2, Q30), to keep the implementation simple. Old USD spending therefore changes in IDR when the rate changes.
+- **IDR values always use the current exchange rate**, spending reports included (Q2, Q30). This keeps the code simple, but the IDR value of old USD spending changes when the rate changes.
 - Cross-currency transfers (for example CIMB IDR to CIMB USD) keep the USD account in USD, and the IDR side converts with the current rate or a manual override.
 - Currency codes in the data are ISO codes, `Rp` is only for display. Dates are shown as `dd/MM/yyyy` (Q47).
 - **Wealth** (Q60 a, Q65) uses the current rate and no historical rate table. Wealth = the IDR value of all transaction rows whose category has `in_wealth` TRUE, **including the initial opening-balance baseline** (yearly bridge rows are dropped by the migration so nothing counts twice), **minus the open remaining of `BORROWED` debts, plus the open remaining of `LENT` debts**. Office categories have `in_wealth` FALSE. Each category has an `in_wealth` flag next to `in_reports`.
 - Income is a normal transaction. Yearly or irregular costs count in the month they are paid. Budget is a fixed amount per category per month, no rollover. Month is the plain calendar month (Q12).
-- Budget rows use `start_date` and `end_date`, so one record covers many months when the amount stays the same (Q49). Dates align to whole calendar months, an empty `end_date` means open-ended, and when rows for one category overlap, the row with the latest `start_date` wins (Q62).
+- Budget rows use `start_date` and `end_date`, so one record covers many months when the amount stays the same (Q49). Dates align to whole calendar months, an empty `end_date` means open-ended, and when rows for one category overlap, the row with the latest `start_date` wins (Q62; not built yet, overlapping rows add up for now).
 - Transfers and split payments use `GroupID`. Reconcile checks transactions of one account in a date range, with add or edit in place. Account balance is the sum of transactions.
 - Categories sit in **groups, one level deep** (owner, 2026-12-07): a category may have a parent of its type; a group's total shows with its categories under it, new entries pick a category, never a group, and filtering by a group finds its children's rows. The target set (8 expense groups, 32 expense and 8 income categories), with a note on what each is for and the keywords, is in [19 CATEGORIES](19-CATEGORIES.md). "Most used" suggestions plus a keyword dictionary, AI only as last fallback. A category is never deleted, only archived (owner, 2026-12-07). A calculator on the amount field is required. Person values: `Suami`, `Istri`, `Bersama`, `Kids`, a fixed enum in the app (Q76). Each family login maps to a default Person, `Bersama` is chosen by hand (Q42).
 - Transaction filters: date range, category, account, text, amount range. Date only, no time. No duplicate warning. Hard delete. Past months stay editable. Planned entries count in the forecast and show in a calendar with recurring items.
 
 ### Recurring and debts
-- Fixed and variable amounts. `UNPAID` or `PAID` is computed in application code from transactions that carry the recurring id (Q11). Custom sheet functions or Apps Script are optional and not part of the plan.
+- A bill has a fixed or a variable amount. `UNPAID` and `PAID` are computed by the app from the transactions that carry the bill's id (Q11).
 - Schedule is split into three structured columns (Q43):
   - `recurring_type`: `DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY`
   - `recurring_interval`: positive integer step, default 1 (every 1 month, every 2 weeks)
   - `recurring_schedule`: `null` for `DAILY`, day of week 1 to 7 for `WEEKLY`, day of month 1 to 31 for `MONTHLY`, `MM-DD` for `YEARLY`
 - A day that does not exist (31st) uses the last day of the month. `End_Date` expires an item, no "X of Y" progress.
 - **Missed periods:** if an earlier period was missed and a later payment is made, the earlier period is treated as **skipped**, not settled retroactively (Q43). **Matching rule (Q54):** a payment belongs to the period that contains its date, and earlier unpaid periods are automatically `SKIPPED`. "Pay Tagihan" has no selector for older periods.
-- Manual only: a "Pay bill" action autofills the transaction form. A separate column holds the reminder schedule. Bills are shared, no per-bill owner. `Debt` tracks payments and remaining balance. Debt types are `Hutang` (borrowed) and `Piutang` (lent). Payments are settled with two dedicated categories: `Loan Expense` (an `EXPENSE` linked to the debt) and `Loan Income` (an `INCOME` linked to the debt) (Q50). Receiving a loan or a repayment uses an income category. Paying a debt or lending money uses an expense category. Loan rows stay in the reports. Debt type identifiers are in English (Q61). **Debt mechanics (Q66):** for `BORROWED` (label Hutang) an income row linked to the debt is money received and an expense row is a repayment. For `LENT` (label Piutang) an expense row is money lent and an income row is a repayment received. Remaining = principal (borrowed or lent rows) minus repayments.
+- **Paying a bill.** "Pay bill" fills the transaction form. A bill may also be set to auto pay: the midnight job records the payment on its due day (owner, 2026-12-09). A separate column holds the reminder schedule. Bills are shared, with no owner per bill.
+- **Debts** are `BORROWED` (Indonesian label Hutang) or `LENT` (Piutang) (Q61). For `BORROWED`, a linked income row is money received and a linked expense row is a repayment. For `LENT`, a linked expense row is money lent and a linked income row is a repayment received. Remaining = principal minus repayments (Q66). Repayments use the categories `Loan Expense` and `Loan Income` (Q50), which stay in the reports.
 
 ### Assets, maintenance and fuel
 - Standard detail level, no depreciation journal. Lifecycle status (active, sold, disposed) linked to the purchase transaction.
@@ -98,7 +99,7 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
   - `is_full_tank` ("Are you filling up the tank?"), used for full-to-full KM per liter
   - `gas_station` (nearest station detected from the device location using **OpenStreetMap** data, with manual override)
   - `account` (**added**: the payment account)
-  - Saving a fuel entry **automatically creates an `EXPENSE` transaction** in the category `Transportation/Travel` on that account (Q55). Linked-entry behavior: see Q63 above.
+  - Saving a fuel entry **automatically creates an `EXPENSE` transaction** in the category `Fuel` on that account (Q55; the category was renamed on 2026-12-07). Linked-entry behavior: see Q63 above.
 - Parts and consumables are plain notes. A service provider directory is included. Documents and photos are not stored. Property extras come later.
 - Two menus: **Tasks** shows due and actively monitored maintenance items. **Maintenance** shows all records and does full CRUD and rule settings (Q26).
 
@@ -129,8 +130,8 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
 - `admin` is a separate technical login, excluded from the Person list. The owner uses a normal family login (`Suami`) (Q41).
 
 ### UX and reports
-- Bottom tab bar on phone, sidebar on desktop. I propose the exact tabs in the screen sketches (Q19). One Analytics / Reports section, no "Performance" menu. Reports: cash-flow summary, category vs budget, accounts and `Analytics Account`, month comparison and person, filtered table, PDF export.
-- Same theme. Tables have a density toggle. No global quick-add. Online only. No first-run wizard.
+- Bottom tab bar on phone, sidebar on desktop (Q19). One Reports section, no "Performance" menu. Reports: cash-flow summary, category against budget, accounts and analytics accounts, month comparison with a person filter, filtered table, PDF export.
+- The look is defined in the root [`DESIGN.md`](../DESIGN.md). Tables have a density toggle. There is no global quick-add button and no first-run wizard. The app works online only.
 
 ### Planned later (after R4)
 - Chatbot inside the web app. Provider list (`Gemini`, `GPT`, `Grok`, `Perplexity`) configured in App Settings, with API keys added later. A provider that returns a quota or token error is disabled gracefully. Receipt images use vision models (Gemini Vision or OpenAI Vision) and are kept only temporarily. Keyword dictionary first, AI as fallback (Q10, Q39).
@@ -146,7 +147,7 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
 | After R2 | Passkey and fingerprint app lock |
 | R3 | Assets, maintenance rules and log, vendors, Tasks, service cost to expense, **fuel log with fuel types** |
 | R4 | Important dates, calendar view, budget and reports (including wealth history, Q60), PDF export |
-| Later | Automated tests, Google Calendar sync, chatbot and receipt text recognition, property extras, Sentry |
+| Later | More automated tests, Google Calendar sync, chatbot and receipt text recognition, property extras, Sentry |
 
 ---
 
@@ -157,7 +158,7 @@ Bank sync, SMS or e-statement import (the xlsx template import is in, 2026-12-07
 
 ## 6. Open questions
 
-None. Q1 to Q98 are answered and merged. New questions will be added here as they come up.
+Every numbered question is answered ([16 Q&A LOG](16-QA-LOG.md)). New questions are added here until answered.
 
 Last answers merged (Q72 to Q76):
 - **Link direction (Q72).** One-to-many links sit on the transaction (`debt_app_id`, `recurring_app_id`). `debt` may also store `initial_transaction_app_id` for the row that recorded the principal. One-to-one links stay on the child: `transaction_app_id` on `fuel_log`, `maintenance_log` and `asset`.
@@ -170,15 +171,15 @@ Last answers merged (Q72 to Q76):
 
 ## 7. Risks
 - Formulas plus manual edits plus app writes: the app must never overwrite a formula ([3 ARCHITECTURE](03-ARCHITECTURE.md), library changes).
-- Google Sheets as the main database: whole-table reads, quota of about 60 reads per minute, no transactions, several people editing, and the app and the formulas can disagree because both compute values (Q44 b).
-- Row-number IDs are unstable, so links use `app_id` (Q58). Links can no longer be edited by hand in the sheet (Q64 b), only in the app.
+- Two copies of the data (Supabase and the spreadsheets): the sync can lag or fail, and a hand edit and an app edit can collide (the newer one wins). Google allows about 60 reads a minute.
+- A name typed in a link column must match an existing row; renaming one of those rows is done in the app, which rewrites the rows that use it (Q101).
 - Instant push on every save adds work to each save. It must run after the save succeeds and never block it (Q71).
-- Login and reminders depend on Supabase. The free plan pauses idle projects. The midnight job keeps it active. Supabase-only data has **no automatic backup**, only a manual download button (Q51 d). If the project is lost, users are recreated and members use the email reset.
+- Everything depends on Supabase. The free plan pauses idle projects; the midnight job keeps the project active. Users and settings have **no automatic backup**, only the manual download (Q51 d). If the project is lost, the household data is imported again from the spreadsheets, users are recreated and members reset their passwords by email.
 - Cron timing on Hobby has about ±59 minutes of drift, and Cron Jobs are marked legacy. Check that Schedules work on Hobby before relying on them.
 - Valuing everything at the current rate makes old reports and the wealth history shift (Q30, Q60).
 - Gas station detection uses OpenStreetMap data. Public services have usage limits, so cache results and keep a manual field.
-- Tests are deferred. Money logic (rates, balances, recurrence) is where bugs hide, so keep rules pure ([14 TESTING & QA](14-TESTING-QA.md)).
-- Scope against 2 hours a day: fuel log with location, passkey, chatbot, calendar sync.
+- Money logic (rates, balances, recurrence) is where bugs hide, so those rules stay pure and tested ([14 TESTING & QA](14-TESTING-QA.md)).
+- The scope is large for about 2 hours of work a day, especially the fuel log with location, passkey, chatbot and calendar sync.
 - iPhone push needs the app installed.
 
 ---
@@ -193,15 +194,15 @@ Last answers merged (Q72 to Q76):
 | 5 | [API](05-API.md) | Server actions, route handlers, cron endpoints |
 | 6 | [AGENTS](06-AGENTS.md) | Rules for AI coding assistants |
 | 7 | [README](../README.md) | Overview and quick links (the repo root README) |
-| 8 | [IMPLEMENTATION](08-IMPLEMENTATION.md) | Next to-do list, build steps from Foundation to R4, settled blockers |
+| 8 | [IMPLEMENTATION](08-IMPLEMENTATION.md) | To-do list and build steps from Foundation to R4 |
 | 9 | [SETUP](09-SETUP.md) | Accounts, environment, first run |
 | 10 | [FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) | Build steps and acceptance criteria |
 | 11 | [AUTH & SECURITY](11-AUTH-SECURITY.md) | Sessions, roles, reset, lockout |
 | 12 | [MCP CONNECTION](12-MCP-CONNECTION.md) | Development MCP servers, config template, guardrails |
 | 13 | [INTEGRATIONS](13-INTEGRATIONS.md) | External services, limits, failure behavior |
-| 14 | [TESTING & QA](14-TESTING-QA.md) | Deferred test plan and manual checks |
+| 14 | [TESTING & QA](14-TESTING-QA.md) | Test layers, what is tested, manual checks |
 | 15 | [DEBUGGING](15-DEBUGGING.md) | Known pitfalls and recovery |
-| 16 | [Q&A LOG](16-QA-LOG.md) | Every question (A1 to P12, Q1 to Q90) with its answer and status |
+| 16 | [Q&A LOG](16-QA-LOG.md) | Every question (A1 to P12, Q1 onwards, DS1 to DS34) with its answer and status |
 | 17 | [PERFORMANCE](17-PERFORMANCE.md) | Speed targets, how to measure, the 35-point checklist with its status |
 | 18 | [REST API](18-REST-API.md) | API keys, the `/api/v1` endpoints, security, how it is built |
 | 19 | [CATEGORIES](19-CATEGORIES.md) | Category groups, the target set, what each is for, the keywords, and `pnpm categories:restructure` |
@@ -309,4 +310,5 @@ Last answers merged (Q72 to Q76):
 - 2026-12-09: Hotfix 0.1.10: on a database without migration 0002 (production), the replay's raw `write_claim` call fails with Prisma P2010 / Postgres 42883, which the missing-table check (P2021 only) did not catch, so every save, Sync now and midnight logged a `writes.replay` error and Home warned Admins. `isMissingJournal` (`lib/write-queue.rules.ts`) now also knows P2010 with 42883 or 42P01.
 - 2026-12-09: Owner requests in 0.1.10. (1) Learned keywords: the midnight job works out again, from all entries, which words of a description go to which category (3 entries or more, 80 % in one category) and keeps them in `app_settings.category_learned`; the entry form suggests from them when no keyword matches ([19 CATEGORIES](19-CATEGORIES.md) §4). (2) "Most used" accounts under the Account field. (3) The calculator groups digits as they are typed and keeps the total when the keypad closes, Enter no longer needed. (4) Home's Add and Pay open the entry form on Home itself. (5) Auto pay on a recurring bill (`auto_pay`, Prisma migration 0003, a new column in the `recurring` Table): the midnight job records the payment of each period due in the last 7 days, dated its due day, as Shared; on by default for a new bill on a credit card ([4 DATABASE](04-DATABASE.md)). Applied on development (database and spreadsheet); production needs migrations 0002 and 0003 and `pnpm sheets:setup --yes` before the `master` push.
 - 2026-12-09: Owner requests in 0.1.11. (1) The calculator keeps its own sum and changes the field only on ⏎ (owner: "calc only change input state when enter press"); Enter always applies, even with a key focused. (2) Write errors: a save still waiting in the journal is silent (a warning in the log, not counted on Home); Home warns only about saves that gave up, and each notice says what to do; a failed save's toast says "Not saved" with the entry open again. (3) Settings → Developer → Queues monitors the write journal and the spreadsheet queue (owner: "a queue job can be monitored in the dev UI"). (4) A Notifications page with a nav by category, each with its latest 20; See all on Home opens it.
+- 2026-12-10: Documents tidied (owner): stale and ambiguous sentences rewritten to match the app; the plan now lists only what is left, with its history kept here and in git.
 - 2026-12-10: Fix in 0.1.11: a plain entry saved on Reconcile (or on Transactions after the graph or calendar) never reached the server. The list's background save drew its draft into every query under `transactions`, Reconcile's sums and the summary included, and threw on their missing pages. Lists now have their own key (`["transactions", "list", filter]`), the whole optimistic step fails into the "Not saved" toast, and a failed save takes back only its own draft. UI and REST share the same server actions; only the client's optimistic step differed. Saving is now tested end to end (owner: "as long as in dev it's okay"): `e2e/crud.spec.ts`, opt-in with `E2E_WRITE=1`, against the development data only ([14 TESTING](14-TESTING-QA.md) §1).

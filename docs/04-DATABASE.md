@@ -1,15 +1,15 @@
 # 4. DATABASE: data dictionary
 
-**Status:** DRAFT. This is the guide for the new spreadsheet file the owner creates (Q28), plus the Supabase tables.
-**Last updated:** 2026-12-04
+**Status:** The columns of the spreadsheet tabs and the Supabase tables. Tabs marked R3 or later are not built yet.
+**Last updated:** 2026-12-10
 **Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [5 API](05-API.md) · [9 SETUP](09-SETUP.md)
 
-Items marked 🟡 are proposals, ❓ depend on an open question in [1 PRD](01-PRD.md).
+Items marked 🟡 are proposals.
 
 ---
 
 ## 1. Conventions 🟡
-- One tab per entity. One header row. Headers in `snake_case` (the examples in your answers use this style). The tab name is the entity name below.
+- One tab per entity. One header row. Headers in `snake_case` (`snake_case`, as in `account_app_id`). The tab name is the entity name below.
 - Types: `text`, `integer`, `number`, `boolean` (TRUE or FALSE), `date` (a real date, shown as `dd/MM/yyyy`), `datetime`.
 - Money is stored as a plain number. The `Rp 1.250.000` look is only a cell format. `curr` stores an ISO code (`IDR`, `USD`), and `Rp` is only for display (Q47).
 - An empty cell means no value.
@@ -18,7 +18,7 @@ Items marked 🟡 are proposals, ❓ depend on an open question in [1 PRD](01-PR
 - **`updated_at`** (datetime) sits just before `app_id`, set by the app on each create and change (Q70). It is not repeated in the tables below.
 - **Column order (Q101):** the columns people read and type come first, in the order of the tables below; the `*_app_id` link columns, `updated_at` and `app_id` come last. The models give that order, and `pnpm sheets:setup --yes` puts a tab in it (gsheet-orm `arrange()`); `pnpm sheets:check` reports a tab out of order.
 - **Only `transaction` has a `readable_id`**: a formula of date plus row number for people, for example `2611231701`. It can change, so nothing links to it (Q70).
-- **Links to category, account, recurring, debt and analytics_account are names people pick** (Q101, owner 2026-12-06, replaces the `<target>_name` helpers of Q74). The column is named after the target (`category`, `account`, ...) and has a dropdown of that Table's `name` column (gsheet-orm `dropdownFrom`), so a row can be typed in Sheets. Next to the end of the row, `<target>_app_id` is a formula that looks the id up from the name; the app reads that id (Q64 b still holds for the app) and writes the name. So the `name` of these five Tables is unique, and renaming one in the app rewrites the name in every row that uses it (`renameLinked` in `lib/db.ts`). **Older year spreadsheets** (owner, 2026-12-06) hold only their transactions, so they get a copy of the lists from the main spreadsheet under the same Table names: `category` (name, type), `account` (name, curr), `analytics_account`, `recurring` and `debt` (name), `exchange_rate` (code, rate), each with `app_id`. Their dropdowns and id formulas read the copy. The main spreadsheet is the source: the copy is replaced whenever it differs, after a list is saved in the app, every midnight, and by `pnpm sheets:setup --yes` and `pnpm sheets:names --yes` (`lib/sheet-lists.ts`). Edit the lists in the app or in the main spreadsheet, never in a copy. Links to other Tables (asset, vendor, transaction, ...) still hold the `app_id`, with a `<target>_readable_id` helper for a transaction link (Q74). One-to-many links sit on the many side (Q72).
+- **Links to category, account, recurring, debt and analytics_account are names people pick** (Q101, owner 2026-12-06, replaces the `<target>_name` helpers of Q74). The column is named after the target (`category`, `account`, ...) and has a dropdown of that Table's `name` column (gsheet-orm `dropdownFrom`), so a row can be typed in Sheets. Near the end of the row, `<target>_app_id` is a formula that looks the id up from the name; the app reads that id (Q64 b still holds for the app) and writes the name. So the `name` of these five Tables is unique, and renaming one in the app rewrites the name in every row that uses it (`renameLinked` in `lib/db.ts`). **Older year spreadsheets** (owner, 2026-12-06) hold only their transactions, so they get a copy of the lists from the main spreadsheet under the same Table names: `category` (name, type), `account` (name, curr), `analytics_account`, `recurring` and `debt` (name), `exchange_rate` (code, rate), each with `app_id`. Their dropdowns and id formulas read the copy. The main spreadsheet is the source: the copy is replaced whenever it differs, after a list is saved in the app, every midnight, and by `pnpm sheets:setup --yes` and `pnpm sheets:names --yes` (`lib/sheet-lists.ts`). Edit the lists in the app or in the main spreadsheet, never in a copy. Links to other Tables (asset, vendor, transaction, ...) still hold the `app_id`, with a `<target>_readable_id` helper for a transaction link (Q74). One-to-many links sit on the many side (Q72).
 - `person` is a fixed enum in the app (`Suami`, `Istri`, `Bersama`, `Kids`), stored as text, not a tab (Q76).
 
 ## 2. Formula columns (visual aids only, Q44 b) ✅
@@ -68,7 +68,7 @@ Sign rule: `INCOME`, `TRANSFER_IN` and `OFFICE_INCOME` add. `EXPENSE`, `TRANSFER
 | category_app_id, account_app_id, recurring_app_id, debt_app_id, analytics_account_app_id | text | | F | the id of the row named in the link column; what the app reads |
 | app_id | text | yes | | UUID v7, written by the app |
 
-Sample rows (your Q31 cash withdrawal; other formula columns left out):
+Sample rows (the Q31 cash withdrawal; other formula columns left out):
 ```
 date       | person | category     | amount | account    | readable_id | group_id | category_app_id | account_app_id | app_id
 23/11/2026 | Suami  | Transfer Out | 100000 | Mandiri    | 2611231701  | 5c1e..   | c0a1..          | a001..         | 7f3a..
@@ -134,7 +134,7 @@ Sample: `C03 | Groceries | EXPENSE | TRUE | TRUE`
 Sample: `USD | US Dollar | $ | 16200 | 27/11/2026 00:00`
 
 **budget** (R4)
-`category | amount_idr | start_date | end_date | category_app_id (F) | app_id`. The amount is per month, and one row covers every month from `start_date` to `end_date` (Q49). Dates align to whole calendar months, an empty `end_date` is open-ended, and overlapping rows for one category resolve to the row with the latest `start_date` (Q62). Sample: `B01 | C03 | 2500000 | 01/11/2026 | 30/04/2027`
+`category | amount_idr | start_date | end_date | category_app_id (F) | app_id`. The amount is per month, and one row covers every month from `start_date` to `end_date` (Q49). Dates align to whole calendar months, an empty `end_date` is open-ended, and overlapping rows for one category resolve to the row with the latest `start_date` (Q62; not built yet, they add up for now). Sample: `B01 | C03 | 2500000 | 01/11/2026 | 30/04/2027`
 
 **recurring** (R2)
 | Column | Type | Required | Formula | Rule |
@@ -241,7 +241,7 @@ Next due is counted from this `date` and `odometer_km`. Sample: `ML01 | AS01 | M
 | is_full_tank | boolean | for full-to-full KM per liter |
 | gas_station | text | detected from location, manual override |
 | account_app_id | text | the payment account, required (Q55) |
-| transaction_app_id | text | the expense created in `Transportation/Travel` (Q55). Editing or deleting the log updates or removes it (Q63) |
+| transaction_app_id | text | the expense created in `Fuel` (Q55). Editing or deleting the log updates or removes it (Q63) |
 | transaction_readable_id | text | formula lookup of its `readable_id` |
 
 KM per liter is computed in the app between two full-tank entries.
@@ -353,7 +353,7 @@ None. Settled on 2026-12-04:
 | Category `Name`, `Type` | `category` | `Expense` → `EXPENSE`, `Income` → `INCOME`, `Transfer In/Out` → `TRANSFER_IN/OUT`, `Office Income/Expense` → `OFFICE_*`. `in_reports` FALSE for transfer, office and opening balance; `in_wealth` FALSE for office. The old `id` (UUID v4) is dropped |
 | `Opening Ballance Plus` / `Min` | `Opening Balance` (INCOME) / `Opening Balance Out` (EXPENSE) | Same sign as before. The second one is new: a negative opening balance (credit card) needs a subtracting category |
 | `Income Adjustment` / `Expense Adjustment` | `Adjustment In` / `Adjustment Out` | The fixed names; in reports (Q48) |
-| `Transportation / Travel` | `Transportation/Travel` | The fixed name the fuel log uses |
+| `Transportation / Travel` | `Transportation/Travel` | The name at migration time; the restructure of 2026-12-07 replaced it ([19 CATEGORIES](19-CATEGORIES.md)) |
 | Account `Curr` | `curr` | `Rp` → `IDR`, `$` → `USD` |
 | Account `Transfer Type` | `type` | `Debit` → `BANK`, `Cash` → `CASH`, `Tabungan` → `SAVINGS`, `Kredit` → `CREDIT_CARD` |
 | Account `Limit / Target` | `credit_limit` or `target` | By type |
@@ -371,7 +371,7 @@ None. Settled on 2026-12-04:
 | `TransferType`, `Curr`, `CalcAmount` / `AmountIdr` | dropped | Formulas from the category and account |
 | Person tab | none | A fixed list in the app (Q76) |
 
-Open for production: the legacy 2025 and 2026 files are separate spreadsheets, and the 2026 file opens with `Opening Ballance` bridge rows that repeat the 2025 closing balance. Running both into one set of Tables needs those bridge rows dropped ([3 ARCHITECTURE](03-ARCHITECTURE.md) "One-time migration"); the script handles one legacy file today.
+Production was migrated in place on 2026-12-05 (F13). The note below describes the script's limit: the legacy 2025 and 2026 files are separate spreadsheets, and the 2026 file opens with `Opening Ballance` bridge rows that repeat the 2025 closing balance. Running both into one set of Tables needs those bridge rows dropped ([3 ARCHITECTURE](03-ARCHITECTURE.md) "One-time migration"); the script handles one legacy file today.
 
 ## 8. Prisma (owner, 2026-12-08)
 The app reads and writes Supabase through Prisma 7 (`@prisma/client` with `@prisma/adapter-pg`), and Prisma owns the migrations.

@@ -1,7 +1,7 @@
 # 13. INTEGRATIONS
 
 **Status:** DRAFT. "Verified" means I read the provider's page on 2026-11-30. "Check" means verify before relying on it.
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-10
 **Related:** [3 ARCHITECTURE](03-ARCHITECTURE.md) · [5 API](05-API.md) · [9 SETUP](09-SETUP.md)
 
 ---
@@ -9,7 +9,7 @@
 ## 1. Summary
 | Service | Used for | Release | Failure behavior |
 |---|---|---|---|
-| Google Sheets | Domain data | Foundation | Show a short error, log it, never lose a half-saved form |
+| Google Sheets | The family's copy of the household data, kept in step | Foundation | A save does not wait for it; the change stays queued and is retried |
 | Supabase | The household data (`data_<tab>`, Supabase first), users, reminders | Foundation | Login and pages fail clearly; the midnight job records a failed run |
 | Vercel | Hosting and two daily schedules | Foundation | Failed run is shown in Settings |
 | Gmail SMTP | Password reset, unlock, alerts | Foundation | Log, and retry on the next job; push still works |
@@ -22,14 +22,14 @@
 
 ## 2. Google Sheets
 - Access through a service account and `@mnugrohoe/gsheet-orm`. Check the current read quota (about 60 reads per minute per user was the earlier figure). Use the library's short cache and batching, and retry with backoff on 429 and 5xx.
-- One request waits at most 25 s (`timeoutMs` in `lib/db.ts`). A timeout is not retried, because a write may still have landed: the save fails with a message, and a plain entry the list already showed is taken out again ([17 PERFORMANCE](17-PERFORMANCE.md)).
-- The library must change before formulas are safe ([3 ARCHITECTURE](03-ARCHITECTURE.md), section 6).
-- Rows added through the API into a Table: check whether formula columns fill automatically.
+- One request waits at most 25 s (`timeoutMs` in `lib/db.ts`). A timeout is not retried, because a write may still have landed ([17 PERFORMANCE](17-PERFORMANCE.md)).
+- Formula columns are safe: gsheet-orm writes only the changed cells ([3 ARCHITECTURE](03-ARCHITECTURE.md) §6).
+- Rows added through the API do not get Table formulas by themselves, so the models write them ([3 ARCHITECTURE](03-ARCHITECTURE.md) §6).
 
 ## 3. Supabase
 - Free plan. Check the current policy for pausing idle projects. The midnight job counts as activity.
-- Service key is server-only. Row security on, no policies.
-- Mirror: one table per Sheets tab, replaced nightly in one transaction.
+- The app connects through Prisma with a server-only connection string. Row security is on, with no policies.
+- One `data_<tab>` table per spreadsheet tab holds the master copy ([3 ARCHITECTURE](03-ARCHITECTURE.md) §5).
 
 ## 4. Vercel Hobby (verified)
 - Up to 100 cron jobs per project, each at most once a day, with timing precision of about ±59 minutes, in UTC.

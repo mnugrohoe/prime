@@ -4,6 +4,11 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.12 · 2026-12-10
+
+### Changed
+- The project documents were rewritten where they were out of date or unclear. Nothing changes in the app.
+
 ## 0.1.11 · 2026-12-10
 
 ### Added

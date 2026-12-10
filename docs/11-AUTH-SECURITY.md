@@ -1,7 +1,7 @@
 # 11. AUTHENTICATION & SECURITY
 
-**Status:** DRAFT.
-**Last updated:** 2026-12-04
+**Status:** Built, except the app lock (after R2).
+**Last updated:** 2026-12-10
 **Related:** [1 PRD](01-PRD.md) · [4 DATABASE](04-DATABASE.md) · [5 API](05-API.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md)
 
 ---
@@ -33,7 +33,7 @@
   - The count is kept in the database: `record_login_failure` (migration 0005) adds one and sets `locked_at` at the fifth failure in a single statement, so two quick attempts cannot both read the old count. A correct password resets it to 0.
   - A locked account answers `LOCKED` even to the right password, so the person sees why and can ask for an unlock. A lock also ends the account's open sessions (the session check refuses locked users), the same as an Admin lock.
   - "Request unlock" appears under the login form after a `LOCKED` answer. It answers "Request sent" for every name, locked or not, so it cannot be used to probe accounts. Only a locked account gets a row in `unlock_requests`, and only one open row per account.
-  - The Admin email for the request is sent once the Gmail sender exists (F7); until then the open requests wait in `unlock_requests` for the Members screen (F8).
+  - The request is emailed to every unlocked Admin and Developer with an email address (F7), and open requests show in the Members screen (F8).
 - Admin is a normal account with the same rules and the same recovery flow (Q6).
 
 ## 5. Password reset ✅
@@ -50,7 +50,7 @@ A signed cookie cannot be cancelled until it expires, so each user has a `sessio
 The version is raised by a password reset (self or Admin), an Admin lock, and the Admin action "End sessions" on a member (for a lost phone).
 
 ## 7. Secrets and exposure
-- Server-only variables: Supabase service key, Gmail App Password, AI keys, VAPID private key, `CRON_SECRET`, `AUTH_SECRET`.
+- Server-only variables: the database connection strings, Gmail App Password, AI keys, VAPID private key, `CRON_SECRET`, `AUTH_SECRET`.
 - Supabase tables have row security on with no policies, so only the server can read them.
 - Cron and export routes are protected (secret header, Admin role).
 - Family members who open the spreadsheet can read and edit domain data. That is accepted (L3). The app must still never trust sheet data blindly: values are validated when read.

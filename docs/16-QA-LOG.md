@@ -7,7 +7,7 @@
 This is where the references in the other docs point. `(Q30)`, `(Q P5 c)` or `(Q A1 to A3)` means "see that entry below".
 
 ## How to read it
-- **IDs.** `A1` to `P12` are the first round, grouped by topic. `Q1` to `Q98` are the later rounds, numbered in order. `DS1` to `DS34` are the design direction round. A letter after an ID is the option picked, for example `P5 c`.
+- **IDs.** `A1` to `P12` are the first round, grouped by topic. `Q1` onwards are the later rounds, numbered in order. `DS1` to `DS34` are the design direction round. A letter after an ID is the option picked, for example `P5 c`.
 - **Status.**
   - ❓ Open, waiting for the owner.
   - ✅ The answer is current.

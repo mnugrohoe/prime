@@ -1,7 +1,7 @@
 # 3. ARCHITECTURE
 
-**Status:** DRAFT.
-**Last updated:** 2026-12-04
+**Status:** Describes the app as built. Parts marked R2 or later are plans.
+**Last updated:** 2026-12-10
 **Related:** [1 PRD](01-PRD.md) · [4 DATABASE](04-DATABASE.md) · [5 API](05-API.md) · [6 AGENTS](06-AGENTS.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md)
 
 ---
@@ -90,7 +90,7 @@ Every folder under `features/` has a `manifest.ts`: its name, a one-line summary
 ---
 
 ## 3. Request flow
-- **Read:** `page.tsx` renders the screen. The screen prefetches through a query and hands the data to TanStack Query on the client. The query reads the model, which reads Google Sheets.
+- **Read:** `page.tsx` renders the screen. The screen prefetches through a query and hands the data to TanStack Query on the client. The query reads the model, which reads Supabase (§5).
 - **Write:** the form calls an action. The action checks the session, validates, applies rules, writes through the model, revalidates, and returns `{ ok }` or `{ error }`. The client then invalidates the matching query.
 Result shape of every action: `{ ok: true, data }` or `{ ok: false, error: { code, message } }`. See [5 API](05-API.md).
 
@@ -117,18 +117,18 @@ A one-time script in `scripts/` (not a feature of the app). It reads the legacy 
 - Every Sheets tab has an `app_id` column holding a **UUID v7** (Q70). UUID v7 starts with a timestamp, so ids sort by creation time. The app makes it (for example with the `uuid` package's v7 function) and passes it on create. A row added by hand has none, so the app writes one when it next reads that row (id healing, library 0.5.0).
 - **Every link uses `app_id`** (Q64 b), including account and category, in a column named `<target>_app_id` with a helper formula `<target>_name` or `<target>_readable_id` next to it (Q74). One-to-many links sit on the many side, for example `transaction.debt_app_id` (Q72). The reminder rows and the `data_<tab>` tables use `app_id` too. Only `transaction` has a `readable_id` formula, for people.
 - Every tab has `updated_at`, set by the app on every write. The library already supports this with a date field marked `auto: "update"`.
-- Every update and delete reads the sheet fresh, finds the row by `app_id` in that read, and writes right away. A separate second check was dropped, because it would only add one more read without closing the short gap (Sheets has no locks). A hand delete in that gap of about a second could still hit the wrong row. The risk is accepted for a household of four.
+- Before the switch to Supabase first (§5), and still for scripts that write the spreadsheets directly, an update or delete reads the sheet fresh, finds the row by `app_id` and writes at once. Sheets has no locks, so a hand delete in that gap of about a second could hit the wrong row. The risk is accepted for a household of four.
 
 ### Supabase first, the spreadsheets kept in step (owner, 2026-12-06; replaces the nightly mirror of Q23)
 The owner's decisions: Supabase is the master; the spreadsheets follow within seconds; hand edits in a spreadsheet stay allowed and come back, **two-way, the newer change wins**.
 - **Tables.** Each tab has `data_<tab>` (migration 0015, the old `mirror_<tab>`): the model's columns plus `synced_at` (when the row last matched its spreadsheet row; null: never) and `sheet_hash` (the spreadsheet values at that moment).
 - **Models.** `defineModel` and `defineShardedModel` (lib/db.ts) give the same methods on both sides. With `data_master` = 'supabase' they are `SupabaseModel`s (lib/data-store.ts): reads and writes go to the table, the link ids are looked up from the names as the sheet's formulas would, and every write queues its rows in `sync_outbox`. Features do not know which side they use.
 - **Write journal (owner, 2026-12-09: journal + replay; lib/write-queue.ts, table `write_queue`).** Every create, update and delete of a `data_<tab>` table is first written to `write_queue` as the rows or the change the table will hold (checks, link ids and unique names are settled before, so their errors still reach the form). It is then applied in one database transaction together with its `sync_outbox` entries and its removal from the journal: a write is either applied and queued for the spreadsheets, or still in the journal, never half. When the apply fails for a passing reason (a dropped connection, a timeout), the write stays, the save answers as done, and it is replayed once the response of the next save is sent, by Sync now and by the midnight job, up to five tries; a write that can never pass (a unique index, a refused value) goes back to the person who saved, or gives up at once on a replay. Replays are safe to repeat: a create skips rows already there. The journal is in Supabase too: when Supabase cannot be reached at all, the save fails with a message, and the page, which shows a plain entry at once, rolls it back. Before migration 0002 has run, writes go straight to the tables as before.
-- **When the database fails (hotfix 0.1.9).** `data_master` is never guessed: an unreadable setting fails the save (hotfix 0.1.9). The database pool tries a failed connect twice more (250 and 750 ms, lib/prisma.ts), never a query, so nothing runs twice. Home tells Admins and Developers, worst first, and each notice says what to do (owner 2026-12-09): saves that gave up after five tries (Sync now tries them again; if they still fail, enter them again), then the errors the log holds for the last 24 hours, with a link to the log (Settings → Developer) for Developers. A save still waiting in the journal says nothing: it retries by itself and is logged as a warning, not an error. Developers watch both queues (the journal and the copy to the spreadsheets) on Settings → Developer → Queues (`lib/queue-monitor.ts`), with Refresh and a Live switch that reads them again every 5 seconds while the tab is visible. A person whose save failed gets a toast saying it is not saved, with the entry open again to save once more. The same notices sit under System on the Notifications page.
+- **When the database fails (hotfix 0.1.9).** `data_master` is never guessed: an unreadable setting fails the save. The database pool tries a failed connect twice more (250 and 750 ms, lib/prisma.ts), never a query, so nothing runs twice. Home tells Admins and Developers, worst first, and each notice says what to do (owner 2026-12-09): saves that gave up after five tries (Sync now tries them again; if they still fail, enter them again), then the errors the log holds for the last 24 hours, with a link to the log (Settings → Developer) for Developers. A save still waiting in the journal says nothing: it retries by itself and is logged as a warning, not an error. Developers watch both queues (the journal and the copy to the spreadsheets) on Settings → Developer → Queues (`lib/queue-monitor.ts`), with Refresh and a Live switch that reads them again every 5 seconds while the tab is visible. A person whose save failed gets a toast saying it is not saved, with the entry open again to save once more. The same notices sit under System on the Notifications page.
 - **Push, seconds after a save** (lib/sheet-sync.ts `drainOutbox`, run with `after()` once the response is sent): the queued rows are written one batch per tab with gsheet-orm `saveMany` (one read per spreadsheet; a transaction whose year changed moves to its year spreadsheet), the lists first, renames next, deletes with their tab. Each row then records `synced_at` = its `updated_at` and `sheet_hash`. A failure stays queued, is logged, and is tried again by the next save or the midnight job; one bad row is retried alone so it never holds back the others. Renames rewrite the name columns in Supabase and queue one bulk rename per tab for the spreadsheets.
 - **Pull, every night and on Sync now** (`pullTab`): each tab is read fresh (a row typed by hand gets its `app_id` here) and compared row by row (`decide`, lib/sheet-sync.rules.ts). Only the spreadsheet changed since the last match (its hash differs): the row comes in. Only the app changed (`updated_at` after `synced_at`): it goes out. Both: the newer wins; a hand edit has no time of its own, so it counts as made at the last match unless the row's `updated_at` cell was raised past the app's change. A row added by hand comes in; a row deleted by hand is deleted, unless the app changed it since. Values the sheet computes (readable ids, sums) are copied in without counting as a change. A row with a queued change waits for the push.
 - **Safety.** A spreadsheet that reads empty, or loses more than a fifth of a tab at once (at least 5 rows), deletes nothing; the run reports it (`dropsLookSafe`). Setting other spreadsheets in Settings marks every row as never copied, so the next sync (run at once) fills the new files instead of reading them as deleted.
-- **Switch.** Migration 0015 changes nothing by itself: `data_master` stays 'sheets' and the models keep using the spreadsheets until the first full import (`importTab`, each tab replaced in one transaction by `data_replace`) succeeds, in the midnight job or with Settings → Spreadsheets → Sync now. Then it is 'supabase' for good.
+- **Switch.** Migration 0015 changes nothing by itself: `data_master` stays 'sheets' and the models keep using the spreadsheets until the first full import (`importTab`, each tab replaced in one transaction by `data_replace`) has succeeded, in the midnight job or with Settings → Spreadsheets → Sync now. Then it is 'supabase' for good.
 - **Status.** Settings → Spreadsheets shows where the data lives, the last run (`app_settings.data_sync`), the changes waiting, hand edits, conflicts and kept deletes, and Sync now (Admins). Failures go to the server log (Settings → Developer).
 - **Speed.** Pages no longer wait for Google: a read is one Supabase query, a save one insert or update. The read cache (lib/sheets-cache.ts) stays. Google is read once a night per spreadsheet, and written once per save batch.
 - **Read budget (R1.10, measured 2026-12-07).** The service account may make about 60 reads and 60 writes a minute. Pages make none: Home, Transactions, Accounts, an account and Settings → Categories, on a computer and a phone, reached Google 0 times. Google is reached by the push after a save, the nightly job, and an Admin's Settings → Spreadsheets (save, Sync now). Every Sheets client counts its requests (gsheet-orm 0.12.0 `onRequest`, lib/sheets-usage.ts): a 429 is logged as `sheets.quota` once a minute, and `PRIME_LOG_SHEETS=1` prints each request to measure a path. A Table's layout is read before every Table read; the clients reuse it for 10 s (gsheet-orm 0.13.0 `metaTtlMs`, forgotten after any write of ours), which took Sync now on the development copy from 70 reads with four 429s to 20 reads in 14 s. gsheet-orm waits and retries a 429 (5 to 30 s); if it still fails, the two Admin paths answer `SHEETS_BUSY` ("try again in a minute"), never a raw error. A user's save never waits for Google, so a 429 cannot reach anyone else. Reads are one request per Table; a bulk read (`values.batchGet`) is kept for when it is needed ([8 IMPLEMENTATION](08-IMPLEMENTATION.md) §9).
@@ -174,44 +174,8 @@ Done:
 
 ---
 
-## 8. Current codebase (updated 2026-12-04, after the template cleanup)
-**Stack:** Next.js 16.5.0 (App Router, no `src/`), React 19.3, TypeScript strict, Tailwind 4, shadcn "base-maia" on `@base-ui/react` (its toast is the only toast system), next-themes, recharts, TanStack Table v9, zod 4, lucide. `cacheComponents`, `partialPrefetching` and `globalNotFound` are on, and `agentFeedback` makes `next dev` keep a managed block in the root `AGENTS.md` (committed). pnpm. Alias `@/*` points to the project root. TanStack Query 5, `uuid` (v7 ids) and `server-only` are installed (F3); Prisma 7 replaced `@supabase/supabase-js` on 2026-12-08 (docs/04-DATABASE.md §8). gsheet-orm (0.6.1) is installed from `github:mnugrohoe/gsheet-orm#claude`; `lib/db.ts` gives `defineModel` with the Prime defaults (`app_id`, UUID v7, id healing, `updated_at`, Tables only, no structure changes, 5-second read cache) and `defineShardedModel` for tabs split by year over the year spreadsheets (Q89); both are async getters, and the spreadsheets come from the Supabase `sheets` setting (Q98, `lib/sheets-config.ts`), and `lib/sheet-formulas.ts` holds the formula columns of each module (Q90). Node 22 or newer (`engines`). `sonner` and `dnd-kit` were removed with the demo files.
-
-**Current structure**
-```
-app/
-  [locale]/layout.tsx           root layout, providers only
-  [locale]/page.tsx             redirects to /dashboard
-  [locale]/(app)/layout.tsx     authenticated shell (components/app-shell.tsx)
-  [locale]/(app)/dashboard/     -> features/dashboard (placeholder)
-  [locale]/(app)/settings/      -> features/settings (placeholder)
-  global-not-found.tsx
-components/
-  app-shell.tsx                 sidebar shell; the tab bar joins in the App shell task
-  query-provider.tsx            TanStack Query provider, mounted in the root layout
-  sidebar/                      takes locale, messages and a user prop (null until login)
-  theme/, ui/
-features/dashboard/, features/settings/
-hooks/use-mobile.ts
-lib/env.ts                      checked server env, per group
-lib/prisma.ts                   server-only Prisma client (docs/04-DATABASE.md §8; supabase-js until 2026-12-08)
-lib/id.ts                       newAppId() (UUID v7), appIdSchema
-lib/action-result.ts            { ok, data } / { ok, error } and error codes
-lib/query/                      TanStack Query client (browser) and per-request server client
-lib/i18n/, lib/utils/
-messages/en.json
-proxy.ts
-public/                         Prime logos and icons, site.webmanifest (AVIF icons)
-```
-
-**Still open from the first snapshot (2026-11-23)**
-1. ✅ `/login` sits outside `(app)` (F5).
-2. ✅ The sidebar user comes from the session; the skeleton shows while it streams in (F5).
-3. Navigation points to routes that are built release by release.
-4. The PWA manifest uses `.avif` icons. PNG icons are needed for reliable install (PWA task).
-5. `hooks/use-mobile.ts` (shadcn) fails the `react-hooks/set-state-in-effect` lint rule. Fix it with the App shell task.
-
-Fixed in the cleanup: demo pages and template components removed, one toast system, `module/` replaced by `features/`, `[locale]` routing, sidebar user no longer hardcoded, "Performance" removed from the navigation.
+## 8. Stack and where to look
+Next.js 16 (App Router, `cacheComponents`), React 19, TypeScript strict, Tailwind 4, shadcn on `@base-ui/react`, TanStack Query, Table and Virtual, zod 4, Prisma 7, gsheet-orm (pinned to a commit in `package.json`), pnpm, Node 22 or newer. `package.json` holds the exact versions. The features and what each one owns are listed in their `manifest.ts` files and on the About page (§2).
 
 ### Legacy spreadsheet (the migration source, not the new schema)
 | Tab | Headers |

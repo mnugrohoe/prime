@@ -1,7 +1,7 @@
 # 10. FEATURE DEVELOPMENT: how to build a feature, and when it is done
 
-**Status:** DRAFT. Criteria for Foundation to R4 are ready for review. All open questions are answered.
-**Last updated:** 2026-12-04
+**Status:** The build steps and the acceptance criteria each release is checked against.
+**Last updated:** 2026-12-10
 **Related:** [3 ARCHITECTURE](03-ARCHITECTURE.md) · [4 DATABASE](04-DATABASE.md) · [5 API](05-API.md) · [6 AGENTS](06-AGENTS.md) · [8 IMPLEMENTATION](08-IMPLEMENTATION.md)
 
 ---
@@ -30,7 +30,7 @@ Work inside `features/<entity>/` with flat files (Q A2). Use the transaction fea
 ---
 
 ## 3. Acceptance criteria
-Numbers marked with a star are defaults I chose. Confirm or change them.
+A star (★) marks a default chosen by the assistant that the owner has not confirmed.
 
 ### 3.1 Foundation
 1. A user logs in with username and password. A wrong password shows a generic error (not which part was wrong).
@@ -67,7 +67,7 @@ Numbers marked with a star are defaults I chose. Confirm or change them.
 17. **Two members at once.** If two members save at the same moment, both transactions are saved and neither overwrites the other.
 18. **Language.** Every screen text exists in English first, then in `id`, `ko`, `ja`, `zh-Hans` and `zh-Hant` in the same change (the assistant drafts them; the owner reviews).
 19. **Permanent ids.** Every new row gets a UUID v7 `app_id` and an `updated_at`. A row added by hand gets an `app_id` the next time the app reads it, without changing any other cell. Deleting a row above it never changes its links.
-20. **Links by id.** Transactions store `account_app_id` and `category_app_id`. Renaming an account or category changes nothing in the transaction rows, and the helper name columns show the new name.
+20. **Links by id.** The app reads `account_app_id` and `category_app_id`. Renaming an account or category in the app keeps every link and rewrites the name shown in the transaction rows (Q101).
 
 ### 3.3 R2: recurring, debts, reminders 🟡
 1. **Recurring schedule.** `DAILY`, `WEEKLY`, `MONTHLY` and `YEARLY` with an interval work. A monthly day that does not exist (31st) falls on the last day of the month. Nothing is due after `end_date`.
@@ -91,7 +91,7 @@ Numbers marked with a star are defaults I chose. Confirm or change them.
 3. **Maintenance log.** Odometer is required for vehicles and not asked for other assets (Q56). Saving with a cost creates one expense linked by `source_type` and `source_app_id` (Q63).
 4. **Linked expense.** Editing the log updates the expense. Deleting the log deletes the expense. Opening the expense from the transaction list opens the maintenance or fuel form instead of the plain form.
 5. **Fuel entry.** Odometer is required and must not be lower than the last reading for that vehicle (the form shows the last value). Entering total cost calculates liters, and entering liters calculates total cost, using the price per liter. Changing the price updates the fuel type price.
-6. **Fuel expense.** Saving creates an `EXPENSE` in `Transportation/Travel` on the chosen account (Q55).
+6. **Fuel expense.** Saving creates an `EXPENSE` in `Fuel` on the chosen account (Q55).
 7. **Fuel economy.** KM per liter appears after the second full-tank entry and is computed between full tanks only.
 8. **Gas station.** The form suggests the nearest station from OpenStreetMap data when the phone allows location. The user can always type a name. The form still works with location denied.
 9. **Vehicle presets.** Adding a vehicle can create important dates for PKB tax (yearly), plate renewal (every 5 years) and insurance, linked to the asset (Q57).

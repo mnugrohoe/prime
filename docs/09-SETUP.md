@@ -1,7 +1,7 @@
 # 9. SETUP: accounts, environment and first run
 
-**Status:** DRAFT. Steps only, no code. The SQL and scripts are written when the owner says "start".
-**Last updated:** 2026-12-04
+**Status:** The setup steps as used for the development and production projects.
+**Last updated:** 2026-12-10
 **Related:** [4 DATABASE](04-DATABASE.md) · [11 AUTH & SECURITY](11-AUTH-SECURITY.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md)
 
 ---
@@ -76,7 +76,7 @@ Production address: https://primehome-app.vercel.app (default Vercel domain, own
 
 4. **Which branches deploy** (`vercel.json` → `git.deploymentEnabled`, owner 2026-12-06): `master` deploys to production; `claude` and `figmake` never deploy, so the assistant's commits do not build. Any other branch builds a preview. For a real test later, make a `preview` branch and give the Preview environment its own variables pointing at the development Supabase and spreadsheets (the Production variables are not shared with previews).
 5. **Deploy** (Deployments → Redeploy, or the push to `master`). Open the `*.vercel.app` address, sign in with one of the logins copied from development, and check Settings → Spreadsheets lists the 2025 and 2026 files.
-6. **Schedules**, when R1.2 adds the cron routes: 17:00 UTC (midnight WIB) and 05:00 UTC (12:00 WIB), protected by `CRON_SECRET`. Check the current Hobby limits and whether Schedules replace Cron Jobs ([13 INTEGRATIONS](13-INTEGRATIONS.md)).
+6. **Schedules**, protected by `CRON_SECRET`: the midnight job at 17:00 UTC (midnight WIB) is in `vercel.json`; the lunch job at 05:00 UTC (12:00 WIB) comes with R2.6. Check the current Hobby limits and whether Schedules replace Cron Jobs ([13 INTEGRATIONS](13-INTEGRATIONS.md)).
 
 ## 8. Development tools
 Set up the MCP servers and the `.mcp.json` template from [12 MCP CONNECTION](12-MCP-CONNECTION.md). Keep a **copy** of the spreadsheet (one copy per shard, or one open-ended shard such as `"years":[2026,null]`) and a separate development Supabase project for development.

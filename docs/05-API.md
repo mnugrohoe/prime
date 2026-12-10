@@ -1,7 +1,7 @@
 # 5. API: server actions, route handlers and cron endpoints
 
-**Status:** DRAFT. Contracts only, no code. Names may change when the code is written.
-**Last updated:** 2026-12-04
+**Status:** Contracts. R1 actions and the REST API are built; for later releases the names are plans and may change.
+**Last updated:** 2026-12-10
 **Related:** [3 ARCHITECTURE](03-ARCHITECTURE.md) · [4 DATABASE](04-DATABASE.md) · [11 AUTH & SECURITY](11-AUTH-SECURITY.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md)
 
 ---
@@ -36,7 +36,7 @@
 | Feature | Actions and queries | Who |
 |---|---|---|
 | auth | `login`, `logout`, `requestPasswordReset(email)`, `resetPassword(token, newPassword)`, `requestUnlock(username)` (always answers "sent") | public (login and reset), member (logout) |
-| users (members) | `listMembers`, `createMember` (username, name, role, person, email, starting password), `saveMember` (name, role, person, email, email alerts; a role change ends sessions), `setMemberLocked(id, locked)` (unlock closes open unlock requests), `resetMemberPassword(id, password)`, `endSessionsOf(id)` (raises `session_version`, Q78); later `sendPasswordReset` (F7). Refuses a change of your own role, locking yourself, and leaving no unlocked Admin or Developer | Admin, Developer |
+| users (members) | `listMembers`, `createMember` (username, name, role, person, email, starting password), `saveMember` (name, role, person, email, email alerts; a role change ends sessions), `setMemberLocked(id, locked)` (unlock closes open unlock requests), `resetMemberPassword(id, password)`, `endSessionsOf(id)` (raises `session_version`, Q78); `sendPasswordReset`. Refuses a change of your own role, locking yourself, and leaving no unlocked Admin or Developer | Admin, Developer |
 | settings | `saveProfile` (name, language, timezone, number format), `saveAlerts` (email, receive email, daily digest push, instant push, to-do push), `changePassword` (current and new; raises `session_version`, so other devices sign out), `signOutOtherDevices`, `registerPushSubscription`, `removePushSubscription` (R2) | member |
 | settings (app) | `saveSheets` (main and year spreadsheets; rejects overlapping years and spreadsheets the service account cannot open, `SHEETS_ACCESS`), `saveEmailSender` (address, name, on or off), later the AI provider list | Admin |
 | settings (data) | `latestJobRuns`, `GET /api/export/data` (non-secret Supabase data as JSON) | Admin |
@@ -101,7 +101,7 @@ Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_t
 | `/api/push/subscribe` | POST, DELETE | Save or remove a push subscription | session |
 | `/api/export/data` | GET | Download non-secret Supabase data (Q51 d) | Admin |
 | `/api/reports/pdf` | GET | Server-generated PDF (R4) | session |
-| `/api/cron/midnight` | GET | Mirror, exchange rates, auto-pay bills' payments, reminder rows, balance and wealth by day, the learned category words | cron secret |
+| `/api/cron/midnight` | GET | Sync with the spreadsheets, exchange rates, auto-pay bills' payments, reminder rows, balance and wealth by day, the learned category words | cron secret |
 | `/api/cron/lunch` | GET | Send the daily digest | cron secret |
 | `/api/v1/{resource}`, `/api/v1/{resource}/{appId}` | GET, POST, PATCH, PUT, DELETE | The REST API for scripts and other apps: every feature, one item or up to 200, lists with filters ([18 REST API](18-REST-API.md)) | API key |
 | `/api/v1/openapi.json` | GET | OpenAPI 3.1 description of the REST API | public |

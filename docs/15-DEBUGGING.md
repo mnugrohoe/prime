@@ -1,7 +1,7 @@
 # 15. DEBUGGING: known pitfalls and recovery
 
-**Status:** DRAFT. Grows as problems are found.
-**Last updated:** 2026-12-04
+**Status:** Grows as problems are found.
+**Last updated:** 2026-12-10
 **Related:** [3 ARCHITECTURE](03-ARCHITECTURE.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md) · [14 TESTING & QA](14-TESTING-QA.md)
 
 | Symptom | Likely cause | Check or fix |
@@ -32,7 +32,7 @@
 | Login redirects loop under `/id` | Auth proxy and i18n proxy conflict | Check the proxy order and the matcher |
 | A new entry is saved but not in the list; it is in the spreadsheet | Before 0.1.9 a failed read of `data_master` counted as 'sheets', so the save went to the spreadsheet (seen after the Prisma switch, 2026-12-09) | Settings → Spreadsheets → Sync now pulls it in. Since 0.1.9 `dataMaster()` retries once, then fails the save |
 | Home says saves have not reached the database | Their apply failed for a passing reason and they wait in `write_queue` (lib/write-queue.ts) | They are replayed after the next save; Sync now tries at once, those that gave up included. `last_error` and the log (`writes.*`) say why |
-| Mirror is out of date | The midnight job failed | Read the last `job_runs` row, run the job again (safe to repeat) |
+| The spreadsheets are behind the app | The push failed or the midnight job did not run | Settings → Spreadsheets shows what waits; press Sync now. Then read the last `job_runs` row |
 
 ## Recovery
 - **Sheet damaged:** use the sheet's version history, or let the sync write it again: Supabase keeps the data. A spreadsheet that suddenly misses many rows deletes nothing (Settings → Spreadsheets says so).

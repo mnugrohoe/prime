@@ -13,7 +13,7 @@ One household: the owner, the owner's wife and their kid. They use it mostly on 
 Keep the family's monthly cash flow stable and prevent expensive surprises (missed bills, asset or vehicle breakdowns, forgotten important dates) from one shared place. Success is measured by expense logging, expense reporting and bills paid on time (PRD §2).
 
 ## Positioning
-Built for this one family on the spreadsheet they already keep: Google Sheets stays the database the family can open, and the app adds the structure, checks, reminders and reports a sheet cannot give.
+Built for this one family on the spreadsheet they already keep: the spreadsheet stays something the family can open and edit, and the app adds the structure, checks, reminders and reports a sheet cannot give.
 
 ## Operating Context
 - Daily: record an expense, income or transfer on a phone in a few taps; check balances and this month's net.
@@ -22,7 +22,7 @@ Built for this one family on the spreadsheet they already keep: Google Sheets st
 - Base currency IDR (`Rp 1.250.000`), some accounts in USD; dates `dd/MM/yyyy`.
 
 ## Capabilities and Constraints
-- Next.js PWA; Google Sheets for domain data (one Table per entity, year shards for transactions), Supabase for users, sessions, reminders and a nightly mirror.
+- Next.js PWA; Supabase holds the household data, users and reminders; Google Sheets is kept in step with it (one Table per entity, one spreadsheet per year for transactions).
 - Separate phone and desktop layouts chosen by device; tablets get the phone layout.
 - UI in six languages: English (default), Indonesian, Korean, Japanese, Simplified and Traditional Chinese.
 - Releases in a fixed order (Foundation, then R1 to R4); the plan and its status are in [docs/08-IMPLEMENTATION.md](docs/08-IMPLEMENTATION.md) and on the Developer page `/progress`.
