@@ -843,6 +843,8 @@
     "amount": "Nominal",
     "person": "Orang",
     "analytics": "Akun analitik",
+    "bill": "Tagihan rutin",
+    "debt": "Utang/piutang",
     "suggested": "Saran:",
     "mostUsed": "Sering dipakai:",
     "addLine": "Tambah baris",

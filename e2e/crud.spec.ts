@@ -64,6 +64,12 @@ test("Reconcile: add, edit and delete an entry, each saved", async ({ page, base
   await form.locator("#tx-description").fill(marker);
   await form.locator("#tx-category").click();
   await page.getByRole("option").first().click();
+  // link it to the first recurring bill, under More (the option after None)
+  await form.getByRole("button", { name: t.moreFields }).click();
+  await form.locator("#tx-recurring").click();
+  await page.getByRole("option").nth(1).click();
+  const bill = (await form.locator("#tx-recurring").innerText()).trim();
+  expect(bill, "the development data has a recurring bill").not.toBe(en.common.none);
   await form.getByRole("button", { name: en.common.save, exact: true }).click();
   await expect(form).toBeHidden();
   await expect(page.getByText(t.saved).first()).toBeVisible();
@@ -84,6 +90,11 @@ test("Reconcile: add, edit and delete an entry, each saved", async ({ page, base
   await expect(rows.first()).toContainText("67.890");
   await page.reload();
   await expect(await rowsWith(page, marker)).toContainText("67.890");
+  // the link came back from the server, and More is open to show it
+  await (await rowsWith(page, marker)).first().click();
+  await expect(page.getByRole("dialog", { name: t.edit }).locator("#tx-recurring")).toHaveText(bill);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: t.edit })).toBeHidden();
 
   // delete, through the row's menu
   await deleteAll(page, marker);

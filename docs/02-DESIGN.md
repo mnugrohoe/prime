@@ -248,6 +248,7 @@ Transfer mode:
 - Totals (owner 2026-12-05): with more than one line on a side, every line takes its own amount and a box under the lines shows Out (From) and In (To), then "Out and In match" or "In is Rp 250.276 less than Out" while typing. One to one in one currency keeps one amount and To says "Same amount". Problems show in the form before saving (DESIGN.md §10 #11).
 - **Link and unlink** (owner 2026-12-05): rows entered one by one (older data, or a transfer entered as separate rows) are picked in the computer table and joined with **Link as one entry** in the selection bar. It is offered when the rows are of one date and make a transfer or split by their types; one of them may be an existing transfer or split, and the others join it (a fee found later joins its transfer). The server also checks a transfer balances. **Unlink entries** in a group's ⋯ menu (computer and phone) makes its rows stand alone again. Only `group_id` changes.
 - The type comes from the category, not from the user.
+- **Links** (owner, 2026-12-10): under More, a plain entry has Recurring bill, Debt and Analytics account, each with None. More opens by itself when one is set. A transfer or split offers none.
 
 ### 3.8 Accounts, balance and reconcile (R1)
 ```

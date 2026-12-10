@@ -16,6 +16,9 @@ export interface Lookups {
   categories: Category[];
   accounts: Account[];
   analytics: { appId: string; name: string; active: boolean }[];
+  /** Recurring bills and debts an entry may be linked to. */
+  bills: { appId: string; name: string; active: boolean }[];
+  debts: { appId: string; name: string; active: boolean }[];
   /** Rows per category, for the "often used" chips. */
   useCount: Record<string, number>;
   /** Rows per account, for the account's "often used" chips (owner 2026-12-09). */
@@ -246,6 +249,16 @@ export function withoutDraft(pages: TransactionPage[], before: TransactionPage[]
   const original = before.flatMap((page) => page.rows).find((row) => row.appId === appId);
   // the row was in this list before, so it goes back whatever the filter says (a search never takes a draft)
   return original ? inDateOrder(next, original) : next;
+}
+
+/**
+ * The pages after a draft's save: the row takes the id the server gave it, so it can be opened before
+ * the list is read again. A list that already read the saved row drops the draft.
+ */
+export function withSavedId(pages: TransactionPage[], draftId: string, appId: string): TransactionPage[] {
+  if (draftId === appId) return pages;
+  if (pages.some((page) => page.rows.some((row) => row.appId === appId))) return without(pages, draftId);
+  return pages.map((page) => ({ ...page, rows: page.rows.map((row) => (row.appId === draftId ? { ...row, appId } : row)) }));
 }
 
 /** Copies of the pages without the row of this id. */

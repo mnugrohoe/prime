@@ -155,7 +155,7 @@ function TransactionForm({
 }) {
   const { t, common, people, types, errors } = text;
   const editing = target.kind === "edit" ? target.entry : null;
-  /** The bill and debt a new entry pays: only a copy that keeps them (Pay bill, Record repayment). */
+  /** Where the bill and debt links start: the row edited, or a copy that keeps them (Pay bill, Record repayment). */
   const links =
     editing ?? (target.kind === "copy" && target.keepLinks ? target.entry : { recurringAppId: null, debtAppId: null });
   const categoryById = useMemo(() => new Map(lookups.categories.map((c) => [c.appId, c])), [lookups.categories]);
@@ -206,6 +206,10 @@ function TransactionForm({
   const [person, setPerson] = useState<Person>(source?.person ?? lookups.defaultPerson);
   const [description, setDescription] = useState(groupKind === "split" ? (sharedText ?? "") : (source?.description ?? ""));
   const [analyticsAppId, setAnalyticsAppId] = useState<string | null>(source?.analyticsAccountAppId ?? null);
+  const [recurringAppId, setRecurringAppId] = useState<string | null>(links.recurringAppId);
+  const [debtAppId, setDebtAppId] = useState<string | null>(links.debtAppId);
+  /** More starts open on an entry that has a link; decided once, as the form opens. */
+  const [moreOpen] = useState(() => [links.recurringAppId, links.debtAppId, source?.analyticsAccountAppId].some(Boolean));
   const [accountAppId, setAccountAppId] = useState<string | null>(source?.accountAppId ?? firstAccount);
   const [categoryAppId, setCategoryAppId] = useState<string | null>(source?.categoryAppId ?? null);
   const [categoryTouched, setCategoryTouched] = useState(source !== null);
@@ -394,8 +398,8 @@ function TransactionForm({
         categoryAppId: categoryAppId ?? "",
         accountAppId: accountAppId ?? "",
         amount: amount ?? 0,
-        recurringAppId: links.recurringAppId,
-        debtAppId: links.debtAppId,
+        recurringAppId,
+        debtAppId,
         analyticsAccountAppId: analyticsAppId,
       };
       const draft: Transaction = {
@@ -452,8 +456,8 @@ function TransactionForm({
               categoryAppId: categoryAppId ?? "",
               accountAppId: accountAppId ?? "",
               amount: amount ?? 0,
-              recurringAppId: editing.recurringAppId,
-              debtAppId: editing.debtAppId,
+              recurringAppId,
+              debtAppId,
               analyticsAccountAppId: analyticsAppId,
             },
             target.kind === "edit" ? (target.savedDate ?? editing.date) : editing.date,
@@ -494,8 +498,8 @@ function TransactionForm({
           categoryAppId: categoryAppId ?? "",
           accountAppId: accountAppId ?? "",
           amount: amount ?? 0,
-          recurringAppId: links.recurringAppId,
-          debtAppId: links.debtAppId,
+          recurringAppId,
+          debtAppId,
           analyticsAccountAppId: analyticsAppId,
         }),
         t.saved,
@@ -515,7 +519,20 @@ function TransactionForm({
       />
     </Field>
   );
-  const showAnalytics = mode !== "TRANSFER" && !(editingType && isTransfer(editingType));
+  // links belong to one row: a transfer takes none, and a split's lines are not linked from this form
+  const showLinks = mode !== "TRANSFER" && !split && !(editingType && isTransfer(editingType));
+  const linkFields = [
+    { id: "tx-recurring", label: t.bill, value: recurringAppId, onChange: setRecurringAppId, rows: lookups.bills },
+    { id: "tx-debt", label: t.debt, value: debtAppId, onChange: setDebtAppId, rows: lookups.debts },
+    {
+      id: "tx-analytics",
+      label: t.analytics,
+      value: analyticsAppId,
+      onChange: setAnalyticsAppId,
+      rows: lookups.analytics,
+      error: errorFor("analyticsAccountAppId"),
+    },
+  ];
   const canSplit = !editing && mode !== "TRANSFER" && !split;
 
   function remove() {
@@ -784,31 +801,34 @@ function TransactionForm({
         </div>
 
         {/* everything past the core fields waits under More (owner 2026-12-08, audit 011) */}
-        {(showAnalytics || canSplit) && (
-          <Collapsible defaultOpen={analyticsAppId != null} className="flex flex-col gap-4">
+        {(showLinks || canSplit) && (
+          <Collapsible defaultOpen={moreOpen} className="flex flex-col gap-4">
             <CollapsibleTrigger
               render={<Button type="button" variant="ghost" className="-ml-2 self-start text-muted-foreground data-[panel-open]:[&_svg]:rotate-180" />}
             >
               <ChevronDownIcon className="transition-transform" /> {t.moreFields}
             </CollapsibleTrigger>
             <CollapsibleContent className="flex flex-col gap-4">
-              {showAnalytics && (
-          <Field id="tx-analytics" label={t.analytics} error={errorFor("analyticsAccountAppId")}>
-            <ChoiceSelect<string | null>
-              id="tx-analytics"
-              search={common.listSearch}
-              value={analyticsAppId}
-              onValueChange={setAnalyticsAppId}
-              disabled={linked}
-              choices={[
-                { value: null, label: common.none },
-                ...lookups.analytics
-                  .filter((a) => a.active || a.appId === analyticsAppId)
-                  .map((a) => ({ value: a.appId, label: a.name })),
-              ]}
-            />
-          </Field>
-              )}
+              {showLinks &&
+                linkFields.map((link) => (
+                  <Field key={link.id} id={link.id} label={link.label} error={link.error}>
+                    <ChoiceSelect<string | null>
+                      id={link.id}
+                      search={common.listSearch}
+                      value={link.value}
+                      onValueChange={link.onChange}
+                      disabled={linked}
+                      choices={[
+                        { value: null, label: common.none },
+                        // a closed one stays listed while the entry is linked to it
+                        ...link.rows
+                          .filter((row) => row.active || row.appId === link.value)
+                          .map((row) => ({ value: row.appId, label: row.name })),
+                      ]}
+                      {...describedBy(link.id, link.error)}
+                    />
+                  </Field>
+                ))}
               {canSplit && (
                 <Button type="button" variant="outline" className="self-start" onClick={startSplit}>
                   <PlusIcon /> {t.startSplit}

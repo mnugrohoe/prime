@@ -6,6 +6,13 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ## 0.1.12 · 2026-12-10
 
+### Added
+- The entry form shows which recurring bill and debt an entry is linked to, under More, where you can set, change or remove the link. More opens by itself when the entry has a link.
+
+### Fixed
+- Editing an entry right after adding it no longer fails: for a few seconds the new row could not be saved again.
+- A split no longer offers an Analytics account that was never saved.
+
 ### Changed
 - The project documents were rewritten where they were out of date or unclear. Nothing changes in the app.
 

@@ -835,6 +835,8 @@
     "amount": "金額",
     "person": "人員",
     "analytics": "分析帳戶",
+    "bill": "定期帳單",
+    "debt": "借貸",
     "suggested": "建議：",
     "mostUsed": "常用：",
     "addLine": "新增一列",

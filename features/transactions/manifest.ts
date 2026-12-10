@@ -7,7 +7,7 @@ export const manifest = defineManifest({
   category: "finance",
   status: "stable",
   since: "0.1.0",
-  depends: ["accounts", "analytics-accounts", "auth", "categories", "exchange-rates", "users"],
+  depends: ["accounts", "analytics-accounts", "auth", "categories", "debts", "exchange-rates", "recurring", "users"],
   routes: ["/transactions", "/api/transactions/import-template"],
   data: ["transaction"],
   services: ["supabase", "sheets"],

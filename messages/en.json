@@ -848,6 +848,8 @@
     "amount": "Amount",
     "person": "Person",
     "analytics": "Analytics account",
+    "bill": "Recurring bill",
+    "debt": "Debt",
     "suggested": "Suggested:",
     "mostUsed": "Often used:",
     "addLine": "Add line",

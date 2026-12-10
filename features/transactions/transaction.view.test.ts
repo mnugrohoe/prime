@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TransactionType } from "@/lib/domain";
 import { amountSchema, splitInputSchema, transferInputSchema } from "./transaction.schema";
-import { dayLabel, emptyFilter, fitsFilter, toListRows, toQueryFilter, withDraft, withoutDraft, mostUsedAccounts, transactionListsKey, transactionsKey } from "./transaction.view";
+import { dayLabel, emptyFilter, fitsFilter, toListRows, toQueryFilter, withDraft, withoutDraft, withSavedId, mostUsedAccounts, transactionListsKey, transactionsKey } from "./transaction.view";
 import type { Transaction } from "./transaction.rules";
 
 const id = (n: number) => `01890a5d-ac96-774b-bcce-b302099a80${String(n).padStart(2, "0")}`;
@@ -149,6 +149,15 @@ describe("a row shown before the server answers", () => {
     expect(fitsFilter(row("x", 6, 50), { ...emptyFilter(), from: "2026-12-01", to: "2026-12-06" })).toBe(true);
     expect(fitsFilter(row("x", 6, 50), emptyFilter({ from: "2026-12-07", to: "2026-12-31" }))).toBe(false);
     expect(fitsFilter(row("x", 6, 50), emptyFilter({ from: "2026-12-06", to: "2026-12-06" }))).toBe(true);
+  });
+
+  it("takes the server's id once saved, or leaves when the saved row is already read", () => {
+    const pages = [{ rows: [row("pending-1", 6), row("a", 5)], cursor: null }];
+    expect(ids(withSavedId(pages, "pending-1", "real"))).toEqual([["real", "a"]]);
+    const read = [{ rows: [row("pending-1", 6), row("real", 6)], cursor: null }];
+    expect(ids(withSavedId(read, "pending-1", "real"))).toEqual([["real"]]);
+    // an edit keeps its id
+    expect(withSavedId(pages, "a", "a")).toBe(pages);
   });
 
   it("goes back after a failed save: a new row leaves, an edited row returns, another draft stays", () => {

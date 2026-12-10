@@ -16,6 +16,7 @@ import {
   toQueryFilter,
   withDraft,
   withoutDraft,
+  withSavedId,
   transactionListsKey,
   transactionsKey,
   type ListFilter,
@@ -360,7 +361,7 @@ export function useTransactionList({
 
   /** Opens the form on a plain row or a leg; `legCount` is the size of its transfer or split. */
   function openEntry(row: ListRow, legCount: number) {
-    if (pending.includes(row.entry.appId)) return;
+    if (pending.includes(row.entry.appId) || row.entry.appId.startsWith("pending-")) return;
     setTarget({ kind: "edit", entry: row.entry, legCount });
   }
 
@@ -415,6 +416,12 @@ export function useTransactionList({
       setTarget(retry);
       return;
     }
+    // a new row still carries its temporary id: an edit of it would answer "gone" until the list is read again
+    const [appId] = result.data.appIds;
+    if (appId)
+      queryClient.setQueriesData<InfiniteData<TransactionPage>>({ queryKey: transactionListsKey }, (now) =>
+        now && Array.isArray(now.pages) ? { ...now, pages: withSavedId(now.pages, draft.appId, appId) } : now,
+      );
     toast.add({ title: message, type: "success" });
     saved(result.data.appIds);
   }

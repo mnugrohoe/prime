@@ -835,6 +835,8 @@
     "amount": "金額",
     "person": "人物",
     "analytics": "分析アカウント",
+    "bill": "定期支払い",
+    "debt": "貸し借り",
     "suggested": "提案:",
     "mostUsed": "よく使う:",
     "addLine": "行を追加",
