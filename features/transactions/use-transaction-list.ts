@@ -335,8 +335,10 @@ export function useTransactionList({
   }
 
   // only rows in view count as selected, so a changed filter never deletes rows the user cannot see
-  const selectedRows = groupedRows.filter((r) => selected.has(r.id));
-  const allSelected = groupedRows.length > 0 && selectedRows.length === groupedRows.length;
+  // a row still being saved takes no action, so it never counts as selected
+  const selectable = groupedRows.filter((r) => !pending.includes(r.entry.appId));
+  const selectedRows = selectable.filter((r) => selected.has(r.id));
+  const allSelected = selectable.length > 0 && selectedRows.length === selectable.length;
 
   function toggleSelected(id: string, on: boolean) {
     setSelected((current) => {
@@ -388,7 +390,8 @@ export function useTransactionList({
     let before: [QueryKey, InfiniteData<TransactionPage> | undefined][] = [];
     let result: ActionResult<{ appIds: string[] }>;
     try {
-      await queryClient.cancelQueries({ queryKey: transactionListsKey });
+      // a list still on its first read keeps reading: cancelled, it would show a skeleton for the whole save
+      await queryClient.cancelQueries({ queryKey: transactionListsKey, predicate: (q) => q.state.data !== undefined });
       before = queryClient.getQueriesData<InfiniteData<TransactionPage>>({ queryKey: transactionListsKey });
       for (const [queryKey, data] of before) {
         const listFilter = queryKey[2] as ListFilter | undefined;

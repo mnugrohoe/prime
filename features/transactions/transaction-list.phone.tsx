@@ -359,14 +359,15 @@ function PhoneRow({
   const isGroup = row.kind === "group";
   const person = people[row.entry.person];
   const canCopy = row.kind === "single" && row.entry.sourceType == null && onCopy;
-  /** Shown before the server has saved it. */
+  /** Being saved: dimmed, and nothing in it can be tapped until the server answers. */
   const busy = list.pending.includes(row.entry.appId);
   return (
     <li
       ref={measure}
       data-index={index}
       aria-busy={busy || undefined}
-      className={cn("flex items-center gap-1 px-2 transition-colors duration-1000", frame, lit && "bg-highlight", leg && "pl-10", busy && "opacity-60")}
+      inert={busy}
+      className={cn("flex items-center gap-1 px-2 transition-colors duration-1000", frame, lit && "bg-highlight", leg && "pl-10", busy && "opacity-50")}
     >
       <button
         type="button"

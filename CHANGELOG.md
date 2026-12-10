@@ -14,6 +14,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - A split no longer offers an Analytics account that was never saved.
 
 ### Changed
+- While an entry is being saved, its row is faded and cannot be tapped, selected or deleted until the save finishes.
 - The project documents were rewritten where they were out of date or unclear. Nothing changes in the app.
 
 ## 0.1.11 · 2026-12-10

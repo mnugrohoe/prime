@@ -151,6 +151,13 @@ describe("a row shown before the server answers", () => {
     expect(fitsFilter(row("x", 6, 50), emptyFilter({ from: "2026-12-06", to: "2026-12-06" }))).toBe(true);
   });
 
+  it("keeps an edited row in a searched list while it saves; a new one waits for the server", () => {
+    const pages = [{ rows: [row("a", 6)], cursor: null }];
+    const searched = { ...emptyFilter(), text: "bensin" };
+    expect(ids(withDraft(pages, row("a", 6, 70), searched))).toEqual([["a"]]);
+    expect(ids(withDraft(pages, row("new", 6), searched))).toEqual([["a"]]);
+  });
+
   it("takes the server's id once saved, or leaves when the saved row is already read", () => {
     const pages = [{ rows: [row("pending-1", 6), row("a", 5)], cursor: null }];
     expect(ids(withSavedId(pages, "pending-1", "real"))).toEqual([["real", "a"]]);

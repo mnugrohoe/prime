@@ -80,11 +80,21 @@ test("Reconcile: add, edit and delete an entry, each saved", async ({ page, base
   await expect(rows.first()).toContainText("12.345");
 
   // edit: a plain row saves in the background, the path that failed
+  await page.waitForLoadState("networkidle"); // the search has answered
   await rows.first().click();
   const edit = page.getByRole("dialog", { name: t.edit });
   await edit.locator("#tx-amount").fill("67890");
+  // the save is held back a little, to see the row while it runs
+  await page.route("**/*", async (route) => {
+    if (route.request().method() === "POST") await new Promise((done) => setTimeout(done, 3_000));
+    await route.continue();
+  });
   await edit.getByRole("button", { name: en.common.save, exact: true }).click();
   await expect(edit).toBeHidden();
+  const saving = page.locator("tr[inert]:visible").filter({ hasText: marker });
+  await expect(saving).toHaveAttribute("aria-busy", "true");
+  await expect(saving).toHaveCount(0, { timeout: 30_000 });
+  await page.unrouteAll({ behavior: "wait" });
   await expect(page.getByText(t.notSaved)).toHaveCount(0);
   // after the server's answer the list reads again and still shows the new amount
   await expect(rows.first()).toContainText("67.890");

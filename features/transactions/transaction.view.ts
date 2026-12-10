@@ -233,11 +233,13 @@ export function fitsFilter(row: Transaction, filter: ListFilter): boolean {
 /**
  * The loaded pages with a row saved before the server answers (docs/17-PERFORMANCE.md #2): any row with
  * its id is taken out, and the row goes in at the top of its day when the filter takes it. A row older
- * than every loaded row waits for its page, unless this is the last page.
+ * than every loaded row waits for its page, unless this is the last page. An edited row stays in a
+ * searched list: only the server can say whether it still matches, and it is shown while it saves.
  */
 export function withDraft(pages: TransactionPage[], draft: Transaction, filter: ListFilter): TransactionPage[] {
   const next = without(pages, draft.appId);
-  return fitsFilter(draft, filter) ? inDateOrder(next, draft) : next;
+  const here = pages.some((page) => page.rows.some((row) => row.appId === draft.appId));
+  return fitsFilter(draft, here ? { ...filter, text: "" } : filter) ? inDateOrder(next, draft) : next;
 }
 
 /**

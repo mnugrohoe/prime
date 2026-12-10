@@ -440,7 +440,7 @@ export function TransactionListDesktop({
             variant="outline"
             size="sm"
             className="text-destructive"
-            onClick={() => list.askDelete(tableRows.filter((r) => r.depth === 0 && selected.has(r.id)).map(pick))}
+            onClick={() => list.askDelete(tableRows.filter((r) => r.depth === 0 && selected.has(r.id) && !list.pending.includes(r.original.entry.appId)).map(pick))}
           >
             <Trash2Icon /> {t.deleteSelected}
           </Button>
@@ -528,8 +528,10 @@ export function TransactionListDesktop({
                     ref={measure}
                     data-index={item.index}
                     onClick={() => openRow(row)}
+                    // being saved: dimmed, and nothing in it can be clicked or focused until the server answers
                     aria-busy={busy || undefined}
-                    className={`cursor-pointer transition-colors duration-1000 ${lit ? "bg-highlight" : ""} ${busy ? "opacity-60" : ""}`}
+                    inert={busy}
+                    className={`transition-colors duration-1000 ${lit ? "bg-highlight" : ""} ${busy ? "opacity-50" : "cursor-pointer"}`}
                   >
                     {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id} className={`${cellPadding} ${columnClass(cell.column.id)} whitespace-normal`}>
