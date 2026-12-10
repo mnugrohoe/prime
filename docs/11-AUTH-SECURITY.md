@@ -1,6 +1,6 @@
 # 11. AUTHENTICATION & SECURITY
 
-**Status:** Built, except the app lock (after R2).
+**Status:** Built, except the app lock (later, Q106).
 **Last updated:** 2026-12-10
 **Related:** [1 PRD](01-PRD.md) · [4 DATABASE](04-DATABASE.md) · [5 API](05-API.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md)
 
@@ -22,7 +22,7 @@
 ## 3. Login and session ✅
 - Username and password. A signed cookie holds a 30-day session with the user id, role, person, timezone, locale and `session_version`, never a password (Q P4 a, Q78).
 - No session means a redirect to login. A session on `/login` redirects to the dashboard.
-- Passkey or fingerprint app lock comes after R2 (Q8 b).
+- Passkey or fingerprint app lock comes later (Q8 b, Q106).
 - Built in F5: HttpOnly, SameSite Lax cookie (Secure in production), 30-day expiry, bcrypt cost 12 (`bcryptjs`). The login answer is the same for an unknown user, a malformed username and a wrong password, and an unknown username is checked against a placeholder hash so the timing does not tell them apart. A locked account gets the locked message. After login the user returns to the page they asked for (`?next=`, local paths only).
 - **Username or email** (owner, 2026-12-06): the sign-in field takes either; an `@` means an email, matched without case (emails are unique by `lower(email)`). The answer stays the same for every miss. "Request unlock" and "Forgot password?" take either too.
 

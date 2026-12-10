@@ -135,7 +135,7 @@ One page per section (`/settings/profile`, `/settings/alerts`, `/settings/securi
 Settings
  Profile      name, language, timezone (default: phone), region format
  Alerts       email address, receive email (on/off), push (on/off), instant notice (on/off)
- Security     change password, app lock (after R2)
+ Security     change password, app lock (later)
  --- Admin only ---
  Members      list, add member, role, person, lock/unlock, new password, sign out everywhere
  App          sender Gmail address and name, email on/off

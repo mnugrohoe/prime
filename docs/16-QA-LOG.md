@@ -429,5 +429,17 @@ Points where the draft ([`DESIGN.md`](../DESIGN.md) §0) shows something the pla
 
 ---
 
+## Round 12 (Q103 to Q108): the plan ahead, answered 2026-12-10 → [8 IMPLEMENTATION](08-IMPLEMENTATION.md)
+★ marks the recommended option.
+
+| ID | Question | Options | Answer | Status |
+|---|---|---|---|---|
+| Q103 | What is built next | (a★) R2 reminders. (b) Finish budget and reports. (c) Assets and fuel (R3) | (a) R2 reminders | ✅ |
+| Q104 | Order of the reminder channels | (a★) Inbox in the app, then push, then email. (b) Push first. (c) Email first | (a) Inbox, then push, then email | ✅ |
+| Q105 | Shared to-do list in R2 (changes the release of Q81) | (a) Stays in R2. (b★) After the reminders run. (c) Dropped | (b) After the reminders run | ✅ |
+| Q106 | App lock (passkey, fingerprint) after R2 (changes Q8 b) | (a) Stays after R2. (b★) Moves to Later | (b) Later | ✅ |
+| Q107 | Does the family still edit data in the spreadsheet | (a) Yes, keep the sync two-way. (b) No, make it one way, app to sheet | (a) The sync stays two-way | ✅ |
+| Q108 | Two budget lines of one category overlap (confirms Q62) | (a★) The later `start_date` wins. (b) They add up | (a) The later start wins | ✅ |
+
 ## Small points still open (not numbered yet)
 None.

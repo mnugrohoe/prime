@@ -10,7 +10,7 @@ This is the single plan of record. Section 1 lists what to do next. Sections 3 t
 - **Who:** O = owner, C = coding assistant, O+C = together.
 - **Step mark:** ✅ done, 🟡 started, no mark = not started.
 - v1 is everything up to R4. The "Out of scope for v1" list in the [1 PRD](01-PRD.md) sets the boundary.
-- The release order is Foundation, R1, R2, app lock, R3, R4 (Q27). The owner has pulled some later work forward; the step tables show it.
+- The release order is Foundation, R1, R2 (reminders), to-do, R3, R4 (Q27, changed by Q105 and Q106). The owner has pulled some later work forward; the step tables show it.
 - This file says where things stand. The history of each decision is in the [1 PRD](01-PRD.md) change log and in git.
 
 ---
@@ -28,8 +28,9 @@ The Developer page **Project progress** (`/progress`, `features/progress`) reads
 
 **Coding**
 1. Mark R1 done once owner steps 3 and 4 pass, and fix whatever they find.
-2. Finish R2: reminder rows (R2.4), Web Push (R2.5), lunch job (R2.6), inbox and Today block (R2.7), instant notice (R2.8), to-do (R2.9, R2.10), then the R2 check (R2.11).
-3. Close the gaps in the R4 pages built early: the budget overlap rule (R4.3, Q62) and debt netting in wealth (R4.5, Q65).
+2. R2 reminders (Q103), in this order (Q104): reminder rows (R2.4), inbox and Today block (R2.7), Web Push (R2.5), instant notice (R2.8), lunch job with the email copy (R2.6), R2 check (R2.11).
+3. Shared to-do list (R2.9, R2.10), once the reminders run (Q105).
+4. Close the gaps in the R4 pages built early: the budget overlap rule, where the later start wins (R4.3, Q108), and debt netting in wealth (R4.5, Q65).
 
 ---
 
@@ -85,8 +86,8 @@ Done when: every R1 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 
 ---
 
-## 5. R2: recurring, debts, reminders, to-do (about 14 sessions) 🟡
-Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) 3.3 passes.
+## 5. R2: recurring, debts, reminders (about 11 sessions) 🟡
+Done when: criteria 1 to 12 in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) 3.3 pass. The steps are listed in build order (Q104).
 
 | Step | What | Main files | Closes |
 |---|---|---|---|
@@ -94,19 +95,19 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 | R2.2 ✅ | Recurring list, bill history, add, edit, delete, "Pay bill" prefill. Later added: auto pay | `features/recurring/*` | 10: 3.3 #3 |
 | R2.3 ✅ | Debts: Borrowed and Lent, progress from the linked entries (Q66), Record repayment and Record more | `features/debts/*` | 10: 3.3 #4 |
 | R2.4 | Reminder rows in Supabase, schedules `7,3,1` and `every:2x3` (Q86), a midnight job step that is safe to run twice, shared "done" and per-user "read" | `features/reminders/*` | 10: 3.3 #5, #6 |
-| R2.5 | Web Push: VAPID, service worker, subscribe route, removal of expired subscriptions, unlock request push to the Admin (Q79) | `lib/push.ts`, `public/sw.js`, `app/api/push/subscribe/route.ts` | 10: 3.3 #11, #12 |
-| R2.6 | Lunch job: one digest per user by push and email, and the other email types | `app/api/cron/lunch/route.ts`, `features/reminders/*` | 10: 3.3 #7, #8 |
 | R2.7 | Inbox (Overdue, Today, This week), "see all", Today block on the dashboard. The Notifications page of 0.1.11 shows computed notices only; it has no reminder rows yet | `features/reminders/*`, `features/notifications/*` | 10: 3.3 #10 |
+| R2.5 | Web Push: VAPID, service worker, subscribe route, removal of expired subscriptions, unlock request push to the Admin (Q79) | `lib/push.ts`, `public/sw.js`, `app/api/push/subscribe/route.ts` | 10: 3.3 #11, #12 |
 | R2.8 | Instant notice after a transaction save, generic text, logged (Q71) | `features/transactions/transaction.actions.ts` | 10: 3.3 #9 |
-| R2.9 | To-do (Q81): model, rules, list with All, Mine, Open, Done, quick-add, edit, delete, copy to the spreadsheet | `features/todos/*` | 10: 3.3 #13 |
-| R2.10 | To-do push to the assignee's logins with `todo_push` on (Q82), after the response | `features/todos/*` | 10: 3.3 #14 |
+| R2.6 | Lunch job: one digest per user by push and email, and the other email types | `app/api/cron/lunch/route.ts`, `features/reminders/*` | 10: 3.3 #7, #8 |
 | R2.11 | R2 check | | Done when |
 
-## 6. After R2: app lock (about 3 sessions)
-| Step | What |
-|---|---|
-| L1 | Passkey or fingerprint registration and check (WebAuthn); the Supabase table already exists |
-| L2 | Lock screen on app open, fallback to the password, switch in Settings |
+## 6. After the reminders: to-do (about 3 sessions)
+Done when: criteria 13 and 14 in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) 3.3 pass (Q105).
+
+| Step | What | Main files | Closes |
+|---|---|---|---|
+| R2.9 | To-do (Q81): model, rules, list with All, Mine, Open, Done, quick-add, edit, delete, copy to the spreadsheet | `features/todos/*` | 10: 3.3 #13 |
+| R2.10 | To-do push to the assignee's logins with `todo_push` on (Q82), after the response | `features/todos/*` | 10: 3.3 #14 |
 
 ---
 
@@ -128,7 +129,7 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 |---|---|---|
 | R4.1 | Important dates screen, recipients, reminders | 10: 3.5 #1 |
 | R4.2 | Calendar month view with day details (in, out, net) | 10: 3.5 #2 |
-| R4.3 🟡 | Budgets. Done: month view and budget lines. Open: the overlap rule (Q62); today, overlapping lines of one category add up | 10: 3.5 #3 |
+| R4.3 🟡 | Budgets. Done: month view and budget lines. Open: the overlap rule (Q62); today, overlapping lines of one category add up (the later start must win, Q108) | 10: 3.5 #3 |
 | R4.4 | Reports: cash flow, categories against budget, accounts, analytics accounts, month comparison, person filter. Reference: the legacy "Dashboard Monthly" tab (month picker, four total tiles, cash flow line, a chart and table each for income, savings and expense, bars per account). Prime's chart rules apply ([`DESIGN.md`](../DESIGN.md) §3) | 10: 3.5 #4, #7 |
 | R4.5 🟡 | Wealth and its history. Done: wealth by day on Accounts and each account's balance by day ([2 DESIGN](02-DESIGN.md) §3.8). Open: debt netting (Q65) and the Reports → Wealth tab. Reference: the legacy "Account Summary" tab; its donut becomes a sorted bar list | 10: 3.5 #5 |
 | R4.6 | PDF of the selected report, made on the server with a JavaScript library; check React 19 and Next.js 16 support first (Q88) | 10: 3.5 #6 |
@@ -140,6 +141,7 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 
 ## 9. Later (after v1)
 - More automated tests ([14 TESTING & QA](14-TESTING-QA.md), Q99): controllers with the in-memory Sheets driver, then a Supabase fake.
+- **App lock** (moved here by Q106): passkey or fingerprint registration and check (WebAuthn, the Supabase table already exists), a lock screen on app open with the password as fallback, and a switch in Settings.
 - Google Calendar sync, chatbot with receipt reading, property extras, Sentry.
 - **Card generator** (owner note, 2026-12-10): the user places the text, background and logo on a card. It needs file storage for backgrounds and logos, which the [1 PRD](01-PRD.md) lists as out of scope, so that line must change first. Not designed yet.
 - **Bulk read for the sync** (owner, 2026-12-07: "keep it, not implement until needed"): a gsheet-orm `readMany` would read every Table of a spreadsheet in one request. Build it when the reads grow: more year spreadsheets, a more frequent sync, or `sheets.quota` in the server log.

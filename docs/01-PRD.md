@@ -117,13 +117,13 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
   - Receivers: per user in Supabase user settings with `email` and `receive_email` (opt-in). Members without an email, or who opt out, are skipped.
   - Sender: a dedicated Gmail account. The **App Password stays in a server environment variable**. The sender address, display name and notification toggles are configurable in Admin App Settings (Q52).
 
-### Shared to-do list (R2, Q81, Q82)
+### Shared to-do list (after R2, Q81, Q82, Q105)
 - A shared household to-do list in its own `todo` tab, mirrored nightly like the other tabs. Fields: `title`, optional `notes`, `assignee` (the person enum), optional `due_date`, `status` (`OPEN`, `DONE`), `completed_at`, plus `app_id` and `updated_at`.
 - A simple list with filters All, Mine, Open and Done, a quick-add line and one-tap completion. Named "To-do" in the app, separate from the maintenance Tasks screen.
 - Optional instant Web Push to the assignee when a to-do is assigned or completed, with a per-user toggle and generic lock-screen text. To-dos are not in the daily digest in v1.
 
 ### Authentication
-- Standard credential login, 30-day session. Passkey and fingerprint app lock come **after R2**.
+- Standard credential login, 30-day session. Passkey and fingerprint app lock come **later, after v1** (Q106).
 - A `session_version` on each user is carried in the session. Raising it (password reset, Admin lock, Admin "End sessions") signs that user out everywhere, for example after a lost phone (Q78).
 - In Foundation an unlock request reaches Admin by email only. The push is added in R2 (Q79).
 - Password reset is email-based through Gmail SMTP with an App Password (Q6, Q7). Lock after repeated failed logins, with a "request unlock" page that notifies Admin.
@@ -143,11 +143,11 @@ Focus on **expense logging**, **expense reporting** and **bills paid on time** (
 |---|---|
 | Foundation | Login, Admin and members, 30-day session, Gmail SMTP password reset, lockout and unlock request, shell with bottom tab bar, PWA, i18n skeleton, new spreadsheet file (owner) and one-time migration script |
 | R1 | Expense logging first: accounts, categories, transactions (list, filters, form with calculator, `GroupID` transfers and splits, opening balance and adjustment rows), exchange rate job |
-| R2 | Recurring and debts, "Pay bill", reminder rows, midnight and lunch jobs, daily digest, inbox, email types, instant notice, **shared to-do list** |
-| After R2 | Passkey and fingerprint app lock |
+| R2 | Recurring and debts, "Pay bill", reminder rows, midnight and lunch jobs, daily digest, inbox, email types, instant notice |
+| After R2 | **Shared to-do list** (Q105) |
 | R3 | Assets, maintenance rules and log, vendors, Tasks, service cost to expense, **fuel log with fuel types** |
 | R4 | Important dates, calendar view, budget and reports (including wealth history, Q60), PDF export |
-| Later | More automated tests, Google Calendar sync, chatbot and receipt text recognition, property extras, Sentry |
+| Later | Passkey and fingerprint app lock (Q106), more automated tests, Google Calendar sync, chatbot and receipt text recognition, property extras, Sentry |
 
 ---
 
@@ -310,5 +310,6 @@ Last answers merged (Q72 to Q76):
 - 2026-12-09: Hotfix 0.1.10: on a database without migration 0002 (production), the replay's raw `write_claim` call fails with Prisma P2010 / Postgres 42883, which the missing-table check (P2021 only) did not catch, so every save, Sync now and midnight logged a `writes.replay` error and Home warned Admins. `isMissingJournal` (`lib/write-queue.rules.ts`) now also knows P2010 with 42883 or 42P01.
 - 2026-12-09: Owner requests in 0.1.10. (1) Learned keywords: the midnight job works out again, from all entries, which words of a description go to which category (3 entries or more, 80 % in one category) and keeps them in `app_settings.category_learned`; the entry form suggests from them when no keyword matches ([19 CATEGORIES](19-CATEGORIES.md) §4). (2) "Most used" accounts under the Account field. (3) The calculator groups digits as they are typed and keeps the total when the keypad closes, Enter no longer needed. (4) Home's Add and Pay open the entry form on Home itself. (5) Auto pay on a recurring bill (`auto_pay`, Prisma migration 0003, a new column in the `recurring` Table): the midnight job records the payment of each period due in the last 7 days, dated its due day, as Shared; on by default for a new bill on a credit card ([4 DATABASE](04-DATABASE.md)). Applied on development (database and spreadsheet); production needs migrations 0002 and 0003 and `pnpm sheets:setup --yes` before the `master` push.
 - 2026-12-09: Owner requests in 0.1.11. (1) The calculator keeps its own sum and changes the field only on ⏎ (owner: "calc only change input state when enter press"); Enter always applies, even with a key focused. (2) Write errors: a save still waiting in the journal is silent (a warning in the log, not counted on Home); Home warns only about saves that gave up, and each notice says what to do; a failed save's toast says "Not saved" with the entry open again. (3) Settings → Developer → Queues monitors the write journal and the spreadsheet queue (owner: "a queue job can be monitored in the dev UI"). (4) A Notifications page with a nav by category, each with its latest 20; See all on Home opens it.
+- 2026-12-10: Plan round 12 (Q103 to Q108): R2 reminders are next, in the order inbox, push, email; the to-do list follows them; the app lock moves to Later; the spreadsheet sync stays two-way; the later of two overlapping budget lines wins.
 - 2026-12-10: Documents tidied (owner): stale and ambiguous sentences rewritten to match the app; the plan now lists only what is left, with its history kept here and in git.
 - 2026-12-10: Fix in 0.1.11: a plain entry saved on Reconcile (or on Transactions after the graph or calendar) never reached the server. The list's background save drew its draft into every query under `transactions`, Reconcile's sums and the summary included, and threw on their missing pages. Lists now have their own key (`["transactions", "list", filter]`), the whole optimistic step fails into the "Not saved" toast, and a failed save takes back only its own draft. UI and REST share the same server actions; only the client's optimistic step differed. Saving is now tested end to end (owner: "as long as in dev it's okay"): `e2e/crud.spec.ts`, opt-in with `E2E_WRITE=1`, against the development data only ([14 TESTING](14-TESTING-QA.md) §1).
