@@ -441,5 +441,14 @@ Points where the draft ([`DESIGN.md`](../DESIGN.md) §0) shows something the pla
 | Q107 | Does the family still edit data in the spreadsheet | (a) Yes, keep the sync two-way. (b) No, make it one way, app to sheet | (a) The sync stays two-way | ✅ |
 | Q108 | Two budget lines of one category overlap (confirms Q62) | (a★) The later `start_date` wins. (b) They add up | (a) The later start wins | ✅ |
 
+## Round 13 (Q109 to Q111): the first reminders, answered 2026-12-10 → [8 IMPLEMENTATION](08-IMPLEMENTATION.md) §5
+★ marks the recommended option. Stated with the questions and not objected to: a bill's reminder is done by itself once its payment is recorded.
+
+| ID | Question | Options | Answer | Status |
+|---|---|---|---|---|
+| Q109 | What the first reminders cover (maintenance and important dates are not built yet) | (a★) Recurring bills and credit card due dates. (b) Recurring bills only. (c) (a) plus budgets gone over | (a) Bills and card due dates | ✅ |
+| Q110 | Are bills with auto pay reminded | (a★) No, they record themselves. (b) Yes | (a) No | ✅ |
+| Q111 | A bill with an empty reminder schedule | (a★) Reminds 3 days before, 1 day before and on the due day. (b) No reminder | (a) 3 days, 1 day and the due day | ✅ |
+
 ## Small points still open (not numbered yet)
 None.
