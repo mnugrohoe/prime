@@ -4,7 +4,7 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
-## 0.1.12 · 2026-12-10
+## 0.1.12 · 2026-12-11
 
 ### Added
 - The entry form shows which recurring bill and debt an entry is linked to, under More, where you can set, change or remove the link. More opens by itself when the entry has a link.
