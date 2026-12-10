@@ -132,3 +132,33 @@ export function evaluateAmount(expression: string, format: NumberFormat = "id"):
   const result = sum();
   return result !== null && i === tokens.length && Number.isFinite(result) ? result : null;
 }
+
+/** Short unit names for English and Indonesian (owner 2026-12-10: "K M B rb jt Mil"), smallest first. */
+const shortUnits: Record<"en" | "id", [number, string][]> = {
+  en: [[1e3, "K"], [1e6, "M"], [1e9, "B"], [1e12, "T"]],
+  id: [[1e3, "rb"], [1e6, "jt"], [1e9, "Mil"], [1e12, "T"]],
+};
+
+/**
+ * An amount shortened for a small space on a phone (owner 2026-12-10): `Rp 3,8 jt`, `Rp 12 K`. Below a
+ * thousand it is written in full. English and Indonesian use the owner's units with the user's decimal
+ * sign; Korean, Japanese and Chinese count in their own units (만, 万, 億), as Intl writes them. One
+ * decimal below 10 of a unit, none above, so a row keeps its width.
+ * @param locale - the Intl locale of the app's language (`id-ID`, `en-GB`, `ko-KR`, ...)
+ */
+export function formatMoneyShort(amount: number, currency: Currency, format: NumberFormat, locale: string): string {
+  const size = Math.abs(amount);
+  if (size < 1000) return formatMoney(amount, currency, format);
+  const p = moneyParts(amount, currency, format);
+  const units = locale.startsWith("id") ? shortUnits.id : locale.startsWith("en") ? shortUnits.en : null;
+  if (!units) {
+    return `${p.sign}${p.symbol}${new Intl.NumberFormat(locale, { notation: "compact", maximumSignificantDigits: 3 }).format(size)}`;
+  }
+  const [unit, name] = units.findLast(([at]) => size >= at)!;
+  const scaled = size / unit;
+  const digits = scaled < 10 ? 1 : 0;
+  const number = new Intl.NumberFormat(format === "id" ? "id-ID" : "en-US", { maximumFractionDigits: digits }).format(
+    Math.floor(scaled * 10 ** digits) / 10 ** digits,
+  );
+  return `${p.sign}${p.symbol}${number} ${name}`;
+}

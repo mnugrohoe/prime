@@ -21,8 +21,12 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Category cards have one column per entry tab: Expense, Income, Transfer and Office.
 - Analytics accounts fills the page's width like the other pages.
 - "Use this device's time zone" is a small link under the time zone.
+- Home's net worth shows how much it changed this month as well as the percent, green when it grew and red when it fell.
+- Needs attention reads more easily: the name in bold, the detail smaller, the amounts standing out.
+- On a phone, Spending by category and Where the money is show the name on its own line, with a shorter amount (Rp 3,8 jt) and its percent under the bar.
 
 ### Fixed
+- An account's Month by month table stays inside its card; months are named short (Dec 26).
 - Editing or adding an entry on the Reconcile page, or on Transactions after opening the graph or calendar, saves again. Before, the form closed and nothing was saved, with no message.
 - If a save fails, only that entry goes back in the list; another save still running keeps its row.
 - Fewer database and spreadsheet calls: editing a split or transfer, linking rows, deleting many rows and the API's bulk changes each use one read and one write instead of one per row. A spreadsheet push that Google turns away (quota, outage) now waits for the next run instead of retrying every row alone.

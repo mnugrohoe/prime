@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { CalendarClockIcon, CircleCheckIcon, CreditCardIcon, TriangleAlertIcon } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { Money } from "@/components/money";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
-import { formatMoney, type NumberFormat } from "@/lib/money";
+import type { NumberFormat } from "@/lib/money";
 import { cn } from "cn";
 
 // Home's cards in the draft's grid (owner 2026-12-07, DESIGN.md §5): stat tiles, spending by category
@@ -138,6 +139,11 @@ export type AttentionItem =
   | { kind: "card"; key: string; name: string; amount: number; days: number }
   | { kind: "budget"; key: string; name: string; spent: number; budget: number };
 
+/** A message with `{name}` placeholders, each replaced by its node: an amount drawn in its place. */
+function fill(template: string, values: Record<string, React.ReactNode>): React.ReactNode[] {
+  return template.split(/\{(\w+)\}/).map((part, i) => (i % 2 === 1 ? <Fragment key={i}>{values[part] ?? `{${part}}`}</Fragment> : part));
+}
+
 /**
  * What needs a look, as notices (components/reui/alert): destructive for an overdue bill or a budget gone
  * over, the plain notice for a payment coming due. One quiet notice says when nothing does. The list is
@@ -171,7 +177,10 @@ export function AttentionList({
     );
   }
   const when = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  const idr = (amount: number) => formatMoney(amount, "IDR", format);
+  // the amounts stand out of the line in the text color, the words around them stay quiet (owner 2026-12-10)
+  const amount = (value: number, currency: Currency = "IDR") => (
+    <Money amount={value} currency={currency} format={format} className="font-medium text-foreground" />
+  );
   return (
     <ul className="flex flex-col gap-2">
       {items.slice(0, limit).map((item) => {
@@ -182,25 +191,29 @@ export function AttentionList({
           problem = item.overdue;
           detail = (
             <span>
-              {(item.overdue ? text.overdue : text.due).replace("{when}", when.format(item.days, "day"))} ·{" "}
-              <Money amount={item.amount} currency={item.currency} format={format} className="text-foreground" />
+              {(item.overdue ? text.overdue : text.due).replace("{when}", when.format(item.days, "day"))} · {amount(item.amount, item.currency)}
               {item.missed > 1 && ` · ${text.missed.replace("{count}", String(item.missed))}`}
             </span>
           );
         } else if (item.kind === "card") {
           icon = <CreditCardIcon aria-hidden />;
-          detail = `${text.card.replace("{when}", when.format(item.days, "day"))} · ${text.owes.replace("{amount}", idr(item.amount))}`;
+          detail = (
+            <span>
+              {text.card.replace("{when}", when.format(item.days, "day"))} · {fill(text.owes, { amount: amount(item.amount) })}
+            </span>
+          );
         } else {
           icon = <TriangleAlertIcon aria-hidden />;
           problem = true;
-          detail = text.over.replace("{spent}", idr(item.spent)).replace("{budget}", idr(item.budget));
+          detail = <span>{fill(text.over, { spent: amount(item.spent), budget: amount(item.budget) })}</span>;
         }
         return (
           <li key={item.key}>
             <Alert variant={problem ? "destructive" : "default"} role={undefined}>
               {icon}
-              <AlertTitle className="truncate">{item.name}</AlertTitle>
-              <AlertDescription className="tabular-nums">{detail}</AlertDescription>
+              {/* the name first and strong, the detail a step down (owner 2026-12-10: "no text hierarchy") */}
+              <AlertTitle className="truncate font-semibold">{item.name}</AlertTitle>
+              <AlertDescription className="block text-xs tabular-nums">{detail}</AlertDescription>
               {item.kind === "bill" && payButton && <AlertAction>{payButton(item)}</AlertAction>}
             </Alert>
           </li>

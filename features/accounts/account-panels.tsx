@@ -2,7 +2,7 @@ import { TitleWithTip } from "@/components/info-tip";
 import Link from "next/link";
 import { Money } from "@/components/money";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, formatMoneyShort } from "@/lib/money";
 import { FlowChart, HistoryChart } from "./account-charts-lazy";
 import type { AccountData, AccountsData } from "./accounts.data";
 
@@ -64,8 +64,12 @@ export function WealthPanel({ data, className }: { data: AccountsData; className
   );
 }
 
-/** The accounts with money in them, largest first, as a sorted bar list (R4.5: a donut breaks the two-series rule). */
-export function SharesPanel({ data, className }: { data: AccountsData; className?: string }) {
+/**
+ * The accounts with money in them, largest first, as a sorted bar list (R4.5: a donut breaks the two-series rule).
+ * On a phone (owner 2026-12-10) the name keeps the top line, and the amount, shortened (3,8 jt), and the
+ * share sit smaller under the bar's right end.
+ */
+export function SharesPanel({ data, className, phone = false }: { data: AccountsData; className?: string; phone?: boolean }) {
   const { messages, format, locale } = data;
   const t = messages.accounts;
   const { top, other, belowZero } = data.shares;
@@ -78,6 +82,35 @@ export function SharesPanel({ data, className }: { data: AccountsData; className
     <Panel id="accounts-shares" title={t.charts.shares} hint={t.charts.sharesHint} aboutTip={messages.common.aboutTip} className={className}>
       {rows.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{t.charts.sharesEmpty}</p>
+      ) : phone ? (
+        <ul className="flex flex-col">
+          {rows.map((row) => {
+            const body = (
+              <>
+                <span className="truncate text-sm">{row.name}</span>
+                <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-muted">
+                  <span className="block h-full rounded-full bg-chart-1" style={{ width: `${Math.max(row.share * 100, 1)}%` }} />
+                </span>
+                <span className="flex items-baseline justify-end gap-1 text-xs tabular-nums">
+                  <span>{formatMoneyShort(row.value, "IDR", format, intlLocales[locale])}</span>
+                  <span className="w-9 text-right text-muted-foreground">{percent.format(row.share)}</span>
+                </span>
+              </>
+            );
+            const cell = "flex min-h-11 flex-col gap-1.5 py-1.5";
+            return (
+              <li key={row.key}>
+                {row.href ? (
+                  <Link href={row.href} className={`${cell} -mx-2 rounded-md px-2 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring`}>
+                    {body}
+                  </Link>
+                ) : (
+                  <div className={cell}>{body}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       ) : (
         // a grid: name, amount and share line up in columns, each row's bar under it (owner 2026-12-08, audit 011)
         <ul className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3">
@@ -142,7 +175,8 @@ export function MonthPanel({ data, className }: { data: AccountData; className?:
   const t = messages.accounts.charts;
   const savings = account.type === "SAVINGS";
   const months = data.flows.slice(-6).reverse();
-  const name = new Intl.DateTimeFormat(intlLocales[locale], { month: "short", year: "numeric", timeZone: "UTC" });
+  // "Dec 26", as the cash flow chart names its months: a narrow card keeps room for the amounts
+  const name = new Intl.DateTimeFormat(intlLocales[locale], { month: "short", year: "2-digit", timeZone: "UTC" });
   const gain = data.flows.reduce((sum, f) => sum + f.gain, 0);
   const base = account.balance - gain;
   const gainShare = new Intl.NumberFormat(intlLocales[locale], { style: "percent", maximumFractionDigits: 2, signDisplay: "exceptZero" }).format(base > 0 ? gain / base : 0);
@@ -158,26 +192,29 @@ export function MonthPanel({ data, className }: { data: AccountData; className?:
           </span>
         </div>
       )}
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="text-xs text-muted-foreground">
-            <th scope="col" className="py-1.5 text-left font-medium">{t.month}</th>
-            <th scope="col" className="py-1.5 text-right font-medium">{t.moneyIn}</th>
-            <th scope="col" className="py-1.5 text-right font-medium">{t.moneyOut}</th>
-            <th scope="col" className="py-1.5 text-right font-medium">{savings ? t.gain : t.net}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y">
-          {months.map((flow) => (
-            <tr key={flow.month}>
-              <th scope="row" className="py-2 text-left font-normal whitespace-nowrap">{name.format(new Date(`${flow.month}-01T00:00:00Z`))}</th>
-              <td className="py-2 pl-2 text-right">{money(flow.in)}</td>
-              <td className="py-2 pl-2 text-right">{money(flow.out)}</td>
-              <td className="py-2 pl-2 text-right font-medium">{money(savings ? flow.gain : flow.in - flow.out, true)}</td>
+      {/* the table never runs past the card: on a narrow screen it scrolls inside it (owner 2026-12-10) */}
+      <div className="-mx-4 overflow-x-auto px-4">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-xs text-muted-foreground">
+              <th scope="col" className="py-1.5 text-left font-medium">{t.month}</th>
+              <th scope="col" className="py-1.5 text-right font-medium">{t.moneyIn}</th>
+              <th scope="col" className="py-1.5 text-right font-medium">{t.moneyOut}</th>
+              <th scope="col" className="py-1.5 text-right font-medium">{savings ? t.gain : t.net}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y">
+            {months.map((flow) => (
+              <tr key={flow.month}>
+                <th scope="row" className="py-2 text-left font-normal whitespace-nowrap">{name.format(new Date(`${flow.month}-01T00:00:00Z`))}</th>
+                <td className="py-2 pl-2 text-right">{money(flow.in)}</td>
+                <td className="py-2 pl-2 text-right">{money(flow.out)}</td>
+                <td className="py-2 pl-2 text-right font-medium">{money(savings ? flow.gain : flow.in - flow.out, true)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Panel>
   );
 }

@@ -146,6 +146,7 @@ Done when: every R2 criterion in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 ## 9. Later (after v1)
 - More automated tests ([14 TESTING & QA](14-TESTING-QA.md), Q99): controllers with the in-memory Sheets driver, then a Supabase fake. Unit tests of the pure rules run since 2026-12-06.
 - Google Calendar sync, chatbot with receipt reading, property extras, Sentry.
+- **Card generator, customizable (owner note, 2026-12-10).** When cards are generated, the user places the parts themselves: where the text sits, the background, the text, a logo, and the like. It needs file storage on the server for backgrounds and logos (for example Supabase Storage), which the PRD lists as out of scope today ([1 PRD](01-PRD.md), Out of scope: "permanent document and photo storage"), so building it first means taking that out of the list. Not designed yet.
 - **Bulk read for the sync, only when needed (owner, 2026-12-07: "keep it, not implement until needed").** A gsheet-orm `readMany` on `values.batchGet` would read every Table of a spreadsheet in one request: Sync now from about 20 reads to about 4, and a save's push from 8 requests to about 3. Not built: Sync now already stays at a third of the quota with no 429 (R1.10). Build it when the reads grow again: more year spreadsheets, a sync that runs more often, or `sheets.quota` showing up in the server log.
 
 ## 10. Rules that apply to every step

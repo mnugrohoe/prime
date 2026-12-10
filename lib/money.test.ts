@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateAmount, formatMoney, groupTyped, roundMoney, signedAmount, toIdr } from "./money";
+import { evaluateAmount, formatMoney, formatMoneyShort, groupTyped, roundMoney, signedAmount, toIdr } from "./money";
 
 describe("signedAmount", () => {
   it("adds income, transfers in and office income", () => {
@@ -81,5 +81,25 @@ describe("groupTyped", () => {
   });
   it("never changes the value", () => {
     for (const text of ["12500+7500", "1.250.0", "999999,99", "(1000-250)/5"]) expect(evaluateAmount(groupTyped(text))).toBe(evaluateAmount(text));
+  });
+});
+
+describe("formatMoneyShort", () => {
+  it("shortens with the owner's units and the user's decimal sign", () => {
+    expect(formatMoneyShort(3_806_225, "IDR", "id", "id-ID")).toBe("Rp 3,8 jt");
+    expect(formatMoneyShort(3_806_225, "IDR", "en", "en-GB")).toBe("Rp 3.8 M");
+    expect(formatMoneyShort(12_500, "IDR", "id", "id-ID")).toBe("Rp 12 rb");
+    expect(formatMoneyShort(1_500_000_000, "IDR", "id", "id-ID")).toBe("Rp 1,5 Mil");
+    expect(formatMoneyShort(1_500_000_000, "IDR", "en", "en-GB")).toBe("Rp 1.5 B");
+    expect(formatMoneyShort(-250_000, "IDR", "id", "id-ID")).toBe("-Rp 250 rb");
+  });
+  it("never rounds up past what was spent, and writes small amounts in full", () => {
+    expect(formatMoneyShort(1_999_999, "IDR", "id", "id-ID")).toBe("Rp 1,9 jt");
+    expect(formatMoneyShort(999, "IDR", "id", "id-ID")).toBe("Rp 999");
+    expect(formatMoneyShort(152, "USD", "en", "en-GB")).toBe("$152.00");
+  });
+  it("counts in the language's own units in Korean, Japanese and Chinese", () => {
+    expect(formatMoneyShort(3_806_225, "IDR", "id", "ko-KR")).toBe("Rp 381만");
+    expect(formatMoneyShort(1_500_000_000, "IDR", "id", "ja-JP")).toBe("Rp 15億");
   });
 });

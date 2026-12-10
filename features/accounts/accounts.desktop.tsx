@@ -74,8 +74,9 @@ export function AccountDetailDesktop({ data }: { data: AccountData }) {
         </div>
       </header>
       <div className="grid grid-cols-12 gap-4">
-        <BalancePanel data={data} className="col-span-12 lg:col-span-8" />
-        <MonthPanel data={data} className="col-span-12 lg:col-span-4" />
+        {/* the month table takes five columns: four amounts with sen do not fit in four (owner 2026-12-10) */}
+        <BalancePanel data={data} className="col-span-12 lg:col-span-7" />
+        <MonthPanel data={data} className="col-span-12 lg:col-span-5" />
         <FlowPanel data={data} className="col-span-12" />
       </div>
       <section aria-labelledby="account-transactions" className="flex flex-col gap-3">

@@ -1,7 +1,7 @@
 import { TitleWithTip } from "@/components/info-tip";
 import { cn } from "cn";
 import Link from "next/link";
-import { ChevronRightIcon, RefreshCwIcon, TrendingDownIcon, TrendingUpIcon, TriangleAlertIcon } from "lucide-react";
+import { ChevronRightIcon, MinusIcon, RefreshCwIcon, TrendingDownIcon, TrendingUpIcon, TriangleAlertIcon } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Money } from "@/components/money";
@@ -456,21 +456,26 @@ export function Attention({ data }: { data: DashboardData }) {
 }
 
 /**
- * Net worth against the month's start: an arrow and the percentage; the amount waits in the tooltip and for
- * screen readers (owner 2026-12-08, audit 011).
+ * Net worth against the month's start: an arrow, the amount and the percentage, green when it grew and rose
+ * when it fell, then "this month" (owner 2026-12-10, was the arrow and percentage alone, audit 011).
  */
 function Trend({ change, now, data }: { change: number; now: number; data: DashboardData }) {
   const t = data.messages.dashboard.stats;
   const start = now - change;
   const ratio = start !== 0 ? change / Math.abs(start) : 0;
   const percent = new Intl.NumberFormat(intlLocales[data.locale], { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(ratio);
-  const amount = t.thisMonth.replace("{amount}", `${change > 0 ? "+" : ""}${formatMoney(change, "IDR", data.format)}`);
-  const Icon = change < 0 ? TrendingDownIcon : TrendingUpIcon;
+  const tone = change > 0 ? "income" : change < 0 ? "expense" : "plain";
+  const Icon = change > 0 ? TrendingUpIcon : change < 0 ? TrendingDownIcon : MinusIcon;
+  // "{amount} this month" in every language: the amount drawn in its place, the words around it as they are
+  const [before = "", after = ""] = t.thisMonth.split("{amount}");
+  const color = tone === "income" ? "text-income" : tone === "expense" ? "text-expense" : "";
   return (
-    <span title={amount} className="inline-flex items-center gap-1">
-      <Icon aria-hidden className="size-4" />
-      <span className="tabular-nums">{percent}</span>
-      <span className="sr-only">{amount}</span>
+    <span className="inline-flex flex-wrap items-center gap-x-1">
+      <Icon aria-hidden className={cn("size-4 shrink-0", color)} />
+      {before.trim() && <span>{before.trim()}</span>}
+      <Money amount={change} currency="IDR" format={data.format} tone={tone} signed />
+      <span className={cn("tabular-nums", color)}>({percent})</span>
+      {after.trim() && <span>{after.trim()}</span>}
     </span>
   );
 }

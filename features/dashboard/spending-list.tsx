@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { ChevronRightIcon, EllipsisIcon } from "lucide-react";
-import { FormSheetContent } from "@/components/device";
+import { FormSheetContent, useDevice } from "@/components/device";
 import { Sheet, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { Messages } from "@/lib/i18n/messages";
-import { formatMoney, type NumberFormat } from "@/lib/money";
+import { formatMoney, formatMoneyShort, type NumberFormat } from "@/lib/money";
 import { cn } from "cn";
 import { BudgetMeter } from "@/features/budgets/client";
 import { IconByName, isCategoryIcon } from "@/features/categories/client";
@@ -18,6 +18,8 @@ import type { SpendRow } from "./dashboard-cards";
 // of the month's spending, and in the sheet each subcategory its share of the group. A row with a budget
 // draws the Budget page's bar (owner 2026-12-09: the two charts differed): spent against its own budget,
 // darker past it, with the month's pace; a row without one, its spending against the largest row.
+// On a phone (owner 2026-12-10) the name keeps the top line to itself, and the amount, shortened (3,8 jt),
+// and the share sit smaller under the bar's right end.
 
 type SpendingText = Messages["dashboard"]["spending"];
 
@@ -38,6 +40,7 @@ export function SpendingList({
   pace: number;
 }) {
   const [open, setOpen] = useState<SpendRow | null>(null);
+  const phone = useDevice() === "phone";
   const total = rows.reduce((sum, r) => sum + r.spent, 0) + other;
   const pct = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
   const share = (part: number, whole: number) => pct.format(whole > 0 ? part / whole : 0);
@@ -50,13 +53,22 @@ export function SpendingList({
         {all.map((row) => {
           const over = row.budget !== null && row.spent > row.budget;
           const detail = row.budget !== null || (row.parts?.length ?? 0) > 0;
-          // the icon is a tile the height of both lines, the name over the bar (owner 2026-12-10)
+          const amounts = (
+            <>
+              <span className={cn("whitespace-nowrap tabular-nums", over && "text-destructive")}>
+                {phone ? formatMoneyShort(row.spent, "IDR", format, locale) : idr(row.spent)}
+              </span>
+              <span className={cn("text-right text-xs text-muted-foreground tabular-nums", phone ? "w-11" : "w-12")}>{share(row.spent, total)}</span>
+            </>
+          );
+          // the icon is a tile the height of the lines, the name over the bar (owner 2026-12-10)
           const body = (
             <>
               <span
                 aria-hidden
                 className={cn(
-                  "row-span-2 flex size-10 items-center justify-center rounded-lg bg-muted [&_svg]:size-5",
+                  phone ? "row-span-3" : "row-span-2",
+                  "flex size-10 items-center justify-center rounded-lg bg-muted [&_svg]:size-5",
                   row.key === "other" && "text-muted-foreground",
                 )}
               >
@@ -64,11 +76,14 @@ export function SpendingList({
               </span>
               <span className="flex min-w-0 items-baseline justify-between gap-3 text-sm">
                 <span className={cn("min-w-0 truncate font-medium", row.key === "other" && "text-muted-foreground")}>{row.name}</span>
-                <span className="flex shrink-0 items-center gap-1">
-                  <span className={cn("whitespace-nowrap tabular-nums", over && "text-destructive")}>{idr(row.spent)}</span>
-                  <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">{share(row.spent, total)}</span>
-                  {detail && <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />}
-                </span>
+                {phone ? (
+                  detail && <ChevronRightIcon aria-hidden className="size-4 shrink-0 self-center text-muted-foreground" />
+                ) : (
+                  <span className="flex shrink-0 items-center gap-1">
+                    {amounts}
+                    {detail && <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />}
+                  </span>
+                )}
               </span>
               {row.budget !== null ? (
                 <BudgetMeter
@@ -86,6 +101,7 @@ export function SpendingList({
                   />
                 </span>
               )}
+              {phone && <span className="col-start-2 flex items-baseline justify-end gap-1 text-xs">{amounts}</span>}
             </>
           );
           return (

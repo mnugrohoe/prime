@@ -30,7 +30,7 @@ export function AccountsPhone({ data }: { data: AccountsData }) {
       ) : (
         <>
           <WealthPanel data={data} />
-          <SharesPanel data={data} />
+          <SharesPanel data={data} phone />
           <AccountsBody data={data} />
         </>
       )}
