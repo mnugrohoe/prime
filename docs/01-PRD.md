@@ -14,7 +14,7 @@
 Help a user and their family keep monthly cash flow stable, and prevent unexpected costs (missed bills, asset or vehicle breakdowns, forgotten important moments), through one central place usable personally or together with family.
 
 **One-sentence concept 🟡**
-Prime is a shared household PWA that keeps monthly cash flow stable by tracking spending against a budget, and by reminding the family of bills, maintenance and important dates before they become expensive surprises.
+Prime (Personal Resource & Inventory Management) is a shared household PWA that keeps monthly cash flow stable by tracking spending against a budget, and by reminding the family of bills, maintenance and important dates before they become expensive surprises.
 
 **Users ✅**
 - One household: the owner, wife and kid. Devices today: 3 to 4 Android phones, built as standard PWA and Web Push so iPhone works later.
@@ -320,3 +320,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-14: Card installments (owner): recorded month by month, not the whole purchase up front. New installment on Debts makes a borrowed debt and a monthly auto pay bill on the card; the card's limit counts the open amount, its balance only what was charged. Also: pick a linked entry as a debt's principal; no loan money to record on a debt with a bill; new office entries default to the Office Balance analytics account. Version 0.1.13.
 - 2026-12-14: Date range (owner): first pick is the start, second the end, third clears both; only the picked ends are drawn. Month grids stay January to December under years newest first.
 - 2026-12-14: One date component for every single date (owner): DateField picks a day or a month; budgets and the design system use it instead of the browser's picker.
+- 2026-12-14: Prime is described as Personal Resource & Inventory Management (owner), in the documents only (README and the concept sentence). The app's own texts are unchanged.
