@@ -6,7 +6,8 @@ import { toSheetWrites } from "./transaction.sheet";
 import { toWrite } from "./transaction.rules";
 import { transactionInputSchema, type TransactionValues } from "./transaction.schema";
 
-// Rows a job writes, not a person: the payments of auto-pay bills (features/recurring/recurring.autopay.ts).
+// Rows the app writes by itself, not from the entry form: the payments of auto-pay bills
+// (features/recurring/recurring.autopay.ts) and what a new installment records (features/debts).
 // Not a server action, so no browser can call it; the caller checks the links. Through the model, like
 // every write (docs/06-AGENTS.md §3), so the spreadsheets get the rows too.
 
