@@ -8,6 +8,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ### Added
 - New installment on Debts: a credit card purchase paid monthly. One form makes the debt, with what is still open, and a monthly bill that records each charge. The card's balance holds only what was charged; its limit also counts the installments still to come.
+- Guide, on Profile and in the account menu: step by step for a monthly card purchase, money borrowed or lent, and analytics accounts.
 - On a debt, Mark as principal picks an entry already linked as the money the debt started with, so it is not counted twice.
 - New office entries are tagged to the Office Balance analytics account.
 

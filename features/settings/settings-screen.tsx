@@ -38,6 +38,7 @@ import { SheetsForm } from "./sheets-form";
 import { getSyncStatus, SyncPanel } from "@/features/sync";
 import { ApiKeysPanel, canRevoke, grantableRoles, keyState, listKeys, seesAllKeys } from "@/features/api-keys";
 import { AboutPanel } from "@/features/about";
+import { GuidePanel } from "@/features/guide";
 
 // Settings (F9, docs/02-DESIGN.md §3.4): one page per section, listed in the sidebar while in
 // Settings. Your account for everyone; household data for members, its management for Admins;
@@ -241,6 +242,8 @@ async function SectionBody({
         />
       );
     }
+    case "guide":
+      return <GuidePanel messages={messages} locale={await getLocale()} />;
     case "about":
       return <AboutPanel t={messages.about} appName={messages.app.name} locale={intlLocales[await getLocale()]} aboutTip={messages.common.aboutTip} />;
     case "developer": {

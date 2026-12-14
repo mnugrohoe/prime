@@ -107,7 +107,8 @@
       "designSystem": "Sistem desain",
       "progress": "Progres proyek",
       "apiKeys": "Kunci API",
-      "about": "Tentang"
+      "about": "Tentang",
+      "guide": "Panduan"
     },
     "toggleSidebar": "Tampilkan atau sembunyikan menu",
     "topBar": "Lokasi halaman",
@@ -122,7 +123,8 @@
     "darkMode": "Mode gelap",
     "lightMode": "Mode terang",
     "logOut": "Keluar",
-    "loading": "Memuat pengguna"
+    "loading": "Memuat pengguna",
+    "guide": "Panduan"
   },
   "people": {
     "Suami": "Suami",
@@ -467,6 +469,40 @@
     "about": {
       "title": "Tentang",
       "description": "Versi Prime, perubahan di tiap versi, dan fiturnya."
+    },
+    "guide": {
+      "title": "Panduan",
+      "description": "Cara mengerjakan hal yang butuh beberapa langkah.",
+      "open": "Buka {page}",
+      "installment": {
+        "title": "Belanja kartu kredit yang dicicil per bulan",
+        "steps": {
+          "s1": "Buka {debts} lalu pilih {newInstallment}.",
+          "s2": "Isi nama, kartu, tagihan per bulan, jumlah bulan, tanggal tagihan pertama, dan kategori, lalu simpan.",
+          "s3": "Jangan catat belanjanya sebagai pengeluaran. Prime mencatat tagihan tiap bulan pada tanggalnya, malam hari.",
+          "s4": "Saldo kartu hanya berisi yang sudah ditagih. Sisa limit juga dikurangi bulan yang belum ditagih.",
+          "s5": "Sudah berjalan beberapa bulan? Isi sisa bulannya saja dan tanggal tagihan berikutnya."
+        }
+      },
+      "debt": {
+        "title": "Uang dipinjam atau dipinjamkan",
+        "steps": {
+          "s1": "Buka {debts} lalu pilih {addDebt}.",
+          "s2": "Kalau uang pinjamannya sudah ada di Transaksi, buka entri itu, pilih utangnya di {more}, lalu buka utangnya dan pilih {principal} pada entri tersebut. Jadi hanya dihitung sekali.",
+          "s3": "Pilih {repay} untuk tiap pembayaran kembali. Untuk utang yang dibayar tagihan bulanan, tombol yang sama mencatat pembayaran tagihannya.",
+          "s4": "Pilih {increase} kalau ada tambahan uang pada utang yang sama."
+        }
+      },
+      "analytics": {
+        "title": "Memantau acara atau proyek",
+        "steps": {
+          "s1": "Buka {analytics} lalu pilih {addAnalytics}. Anggaran dan tanggal boleh dikosongkan.",
+          "s2": "Di sebuah entri, buka {more} lalu pilih akun analitiknya.",
+          "s3": "Kalau ada akun bernama Office Balance, entri Kantor yang baru masuk ke sana dengan sendirinya.",
+          "s4": "Akun yang menerima lebih banyak daripada yang terpakai menampilkan Surplus."
+        }
+      },
+      "install": "Untuk memasang Prime di layar utama, buka {profile} lalu pilih {install}."
     }
   },
   "designDraft": {

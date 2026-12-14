@@ -170,6 +170,6 @@ Done when: every topic below is in the guide in all six languages and the owner 
 
 | Step | What | Main files | Closes |
 |---|---|---|---|
-| G1 | The guide page (Settings → Guide, also in the account menu) with three topics: a monthly credit card purchase, money borrowed or lent, an analytics account | `features/guide/*` | |
+| G1 ✅ | The guide page (Settings → Guide, also in the account menu) with three topics: a monthly credit card purchase, money borrowed or lent, an analytics account | `features/guide/*` | |
 | G2 | "How to" links to a topic from the empty states and info tips of Debts and Analytics accounts | `features/debts/*`, `features/analytics-accounts/*` | |
 | G3 | The other topics: transfers and splits, reconcile, budget, recurring bills and auto pay, date ranges, each with its link | `features/guide/*` | |

@@ -12,6 +12,7 @@ import { manifest as debts } from "./debts/manifest";
 import { manifest as designDraft } from "./design-draft/manifest";
 import { manifest as designSystem } from "./design-system/manifest";
 import { manifest as exchangeRates } from "./exchange-rates/manifest";
+import { manifest as guide } from "./guide/manifest";
 import { manifest as jobs } from "./jobs/manifest";
 import { manifest as more } from "./more/manifest";
 import { manifest as notifications } from "./notifications/manifest";
@@ -40,6 +41,7 @@ export const featureManifests: readonly FeatureManifest[] = [
   settings,
   users,
   apiKeys,
+  guide,
   about,
   auth,
   api,

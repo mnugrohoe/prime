@@ -107,7 +107,8 @@
       "designSystem": "设计系统",
       "progress": "项目进度",
       "apiKeys": "API 密钥",
-      "about": "关于"
+      "about": "关于",
+      "guide": "指南"
     },
     "toggleSidebar": "显示或隐藏菜单",
     "topBar": "当前位置",
@@ -122,7 +123,8 @@
     "darkMode": "深色模式",
     "lightMode": "浅色模式",
     "logOut": "退出登录",
-    "loading": "正在加载用户"
+    "loading": "正在加载用户",
+    "guide": "指南"
   },
   "people": {
     "Suami": "丈夫",
@@ -459,6 +461,40 @@
     "about": {
       "title": "关于",
       "description": "Prime 的版本、每个版本的变化及其功能。"
+    },
+    "guide": {
+      "title": "指南",
+      "description": "需要几个步骤的操作怎么做。",
+      "open": "打开{page}",
+      "installment": {
+        "title": "按月分期的信用卡消费",
+        "steps": {
+          "s1": "打开{debts}，选择{newInstallment}。",
+          "s2": "填写名称、信用卡、每月扣款额、期数、首次扣款日和类别，然后保存。",
+          "s3": "不要把这笔消费本身记为支出。Prime 会在每个扣款日的夜间记录当月扣款。",
+          "s4": "信用卡余额只包含已扣的部分。剩余额度还会减去尚未扣款的月份。",
+          "s5": "已经还了几期？只填剩余期数和下次扣款日。"
+        }
+      },
+      "debt": {
+        "title": "借入或借出的钱",
+        "steps": {
+          "s1": "打开{debts}，选择{addDebt}。",
+          "s2": "如果借款已经在交易里，打开该记录，在{more}中选择这笔债务，再打开债务，在该记录上选择{principal}。这样只计算一次。",
+          "s3": "每次还款选择{repay}。由每月账单偿还的债务，同一个按钮会记录账单付款。",
+          "s4": "同一笔债务增加金额时，选择{increase}。"
+        }
+      },
+      "analytics": {
+        "title": "跟踪一项活动或项目",
+        "steps": {
+          "s1": "打开{analytics}，选择{addAnalytics}。预算和日期可不填。",
+          "s2": "在记录中打开{more}，选择分析账户。",
+          "s3": "如果有名为 Office Balance 的账户，新的办公记录会自动归入它。",
+          "s4": "收入多于支出的账户会显示盈余。"
+        }
+      },
+      "install": "要把 Prime 放到主屏幕，请打开{profile}，选择{install}。"
     }
   },
   "designDraft": {

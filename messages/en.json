@@ -107,7 +107,8 @@
       "designSystem": "Design system",
       "progress": "Project progress",
       "apiKeys": "API keys",
-      "about": "About"
+      "about": "About",
+      "guide": "Guide"
     },
     "toggleSidebar": "Show or hide the menu",
     "topBar": "Where you are",
@@ -122,7 +123,8 @@
     "darkMode": "Dark mode",
     "lightMode": "Light mode",
     "logOut": "Log out",
-    "loading": "Loading user"
+    "loading": "Loading user",
+    "guide": "Guide"
   },
   "people": {
     "Suami": "Husband",
@@ -471,6 +473,40 @@
     "about": {
       "title": "About",
       "description": "Prime's version, what changed in each version, and its features."
+    },
+    "guide": {
+      "title": "Guide",
+      "description": "How to do the things that take a few steps.",
+      "open": "Open {page}",
+      "installment": {
+        "title": "A credit card purchase paid monthly",
+        "steps": {
+          "s1": "Open {debts} and choose {newInstallment}.",
+          "s2": "Enter a name, the card, the charge per month, the number of months, the first charge date and a category, then save.",
+          "s3": "Do not enter the purchase itself as an expense. Prime records each month's charge on its date, overnight.",
+          "s4": "The card's balance holds only what was charged. The limit left also subtracts the months still to come.",
+          "s5": "Some months already paid? Enter only the months left and the next charge date."
+        }
+      },
+      "debt": {
+        "title": "Money borrowed or lent",
+        "steps": {
+          "s1": "Open {debts} and choose {addDebt}.",
+          "s2": "If the loan money is already in Transactions, open that entry, pick the debt under {more}, then open the debt and choose {principal} on the entry. It is then counted once.",
+          "s3": "Choose {repay} for each payment back. For a debt paid by a monthly bill, the same button records the bill's payment.",
+          "s4": "Choose {increase} when more money goes on the same debt."
+        }
+      },
+      "analytics": {
+        "title": "Follow an event or a project",
+        "steps": {
+          "s1": "Open {analytics} and choose {addAnalytics}. A budget and dates are optional.",
+          "s2": "On an entry, open {more} and pick the analytics account.",
+          "s3": "If one account is named Office Balance, new Office entries go to it by themselves.",
+          "s4": "An account that received more than it spent shows Surplus."
+        }
+      },
+      "install": "To put Prime on your home screen, open {profile} and choose {install}."
     }
   },
   "designDraft": {

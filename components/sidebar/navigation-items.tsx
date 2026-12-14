@@ -23,6 +23,7 @@ import {
   TagsIcon,
   FolderKanbanIcon,
   BugIcon,
+  CircleHelpIcon,
   UsersIcon,
   ShapesIcon,
   ListChecksIcon,
@@ -124,6 +125,7 @@ const settingsIcons: Record<SettingsSection, React.ReactNode> = {
   emailSender: <MailIcon />,
   data: <DatabaseIcon />,
   apiKeys: <KeySquareIcon />,
+  guide: <CircleHelpIcon />,
   about: <InfoIcon />,
 };
 

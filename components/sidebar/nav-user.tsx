@@ -18,6 +18,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import {
+  CircleHelpIcon,
   EllipsisVerticalIcon,
   LogOutIcon,
   MoonIcon,
@@ -112,6 +113,12 @@ export function NavUser({
                 className={isMobile ? "min-h-11" : undefined}
               >
                 <Settings2Icon /> {messages.settings}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                render={<Link href={localizePath(locale, "/settings/guide")} />}
+                className={isMobile ? "min-h-11" : undefined}
+              >
+                <CircleHelpIcon /> {messages.guide}
               </DropdownMenuItem>
               <DropdownMenuCheckboxItem
                 checked={isDark}

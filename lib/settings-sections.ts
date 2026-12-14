@@ -16,6 +16,7 @@ export const settingsSections = [
   { key: "emailSender", group: "household", access: "admin" },
   { key: "data", group: "household", access: "admin" },
   { key: "developer", group: "developer", access: "developer" },
+  { key: "guide", group: "app", access: "member" },
   { key: "about", group: "app", access: "member" },
 ] as const satisfies readonly { key: string; group: string; access: Access }[];
 
