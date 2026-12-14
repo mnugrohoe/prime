@@ -66,6 +66,15 @@ describe("DateRangeField", () => {
     expect(onChange).toHaveBeenCalledWith({ from: "2026-01-01", to: "2026-03-31" });
   });
 
+  it("clears both months on a third pick", async () => {
+    const { user } = setup();
+    await open(user);
+    for (const name of ["Jan 2026", "Mar 2026", "May 2026"]) await user.click(screen.getByRole("button", { name }));
+    for (const name of ["Jan 2026", "Feb 2026", "Mar 2026", "May 2026"])
+      expect(screen.getByRole("button", { name }).getAttribute("aria-pressed")).toBe("false");
+    expect((screen.getByRole("button", { name: "Apply" }) as HTMLButtonElement).disabled).toBe(true);
+  }, SLOW);
+
   it("changes nothing on Cancel, and clears with the named empty choice", async () => {
     const { onChange, user } = setup({ from: "2026-11-01", to: "2026-11-30" }, "All time");
     await open(user);
@@ -109,11 +118,13 @@ describe("DateRangeField", () => {
     await user.click(screen.getByRole("button", { name: "Apply" }));
     expect(onChange).toHaveBeenLastCalledWith({ from: iso(5), to: iso(20) });
 
-    // a tap inside a finished range starts a new one; the next tap ends it
+    // a third tap clears both ends; the next two set them again
     await open(user);
     await user.click(screen.getByRole("tab", { name: "Day" }));
     await tap(3);
     await tap(12);
+    await tap(8);
+    expect((screen.getByRole("button", { name: "Apply" }) as HTMLButtonElement).disabled).toBe(true);
     await tap(8);
     await tap(10);
     await user.click(screen.getByRole("button", { name: "Apply" }));

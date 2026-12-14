@@ -5,7 +5,7 @@
 // state, and the grids draw it. ReUI's effects that copied the value in and out are gone.
 /* eslint-disable react-hooks/set-state-in-effect */
 
-import type { ChangeEvent, ComponentProps } from "react"
+import type { ChangeEvent } from "react"
 import {
   createContext,
   useCallback,
@@ -23,12 +23,12 @@ import {
   parse,
   subMonths,
 } from "date-fns"
-import type { DateRange, DayButton } from "react-day-picker"
+import type { DateRange } from "react-day-picker"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "cn"
 import { Button } from "@/components/ui/button"
-import { Calendar, CalendarDayButton } from "@/components/ui/calendar"
+import { Calendar } from "@/components/ui/calendar"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -324,7 +324,6 @@ export function useDateSelector({
   const [calendarMonth, setCalendarMonth] = useState(
     () => value?.startDate || defaultMonth || new Date()
   )
-  const [hoverDate, setHoverDate] = useState<Date | undefined>()
 
   const years = useMemo(() => {
     // Prime: newest year first, so this year is on top without scrolling
@@ -363,7 +362,10 @@ export function useDateSelector({
   const handleDayClick = useCallback(
     (day: Date) => {
       if (filterType === "between" && allowRange) {
-        if (!selectedDate || selectedEndDate) {
+        if (selectedDate && selectedEndDate) {
+          // Prime: a third pick clears both ends (owner 2026-12-14)
+          commit(empty)
+        } else if (!selectedDate) {
           commit({ ...currentValue, startDate: day, endDate: undefined })
         } else if (isBefore(day, selectedDate)) {
           commit({ ...currentValue, startDate: day, endDate: selectedDate })
@@ -374,7 +376,7 @@ export function useDateSelector({
         commit({ ...currentValue, startDate: day, endDate: undefined })
       }
     },
-    [filterType, allowRange, selectedDate, selectedEndDate, currentValue, commit]
+    [filterType, allowRange, selectedDate, selectedEndDate, currentValue, commit, empty]
   )
 
   const handlePeriodSelect = useCallback(
@@ -388,7 +390,9 @@ export function useDateSelector({
         ...(periodType === "half-year" && { halfYear: value }),
       }
       if (filterType === "between" && allowRange) {
-        if (!rangeStart || rangeEnd) {
+        if (rangeStart && rangeEnd) {
+          commit(empty)
+        } else if (!rangeStart) {
           commit({ ...one, rangeStart: { year, value }, rangeEnd: undefined })
         } else if (year * 100 + value < rangeStart.year * 100 + rangeStart.value) {
           commit({ ...currentValue, rangeStart: { year, value }, rangeEnd: rangeStart })
@@ -399,13 +403,15 @@ export function useDateSelector({
         commit({ ...one, rangeStart: undefined, rangeEnd: undefined })
       }
     },
-    [filterType, allowRange, rangeStart, rangeEnd, periodType, currentValue, commit]
+    [filterType, allowRange, rangeStart, rangeEnd, periodType, currentValue, commit, empty]
   )
 
   const handleYearSelect = useCallback(
     (year: number) => {
       if (filterType === "between" && allowRange) {
-        if (!rangeStart || rangeEnd) {
+        if (rangeStart && rangeEnd) {
+          commit(empty)
+        } else if (!rangeStart) {
           commit({ ...currentValue, year, rangeStart: { year, value: 0 }, rangeEnd: undefined })
         } else if (year < rangeStart.year) {
           commit({ ...currentValue, rangeStart: { year, value: 0 }, rangeEnd: rangeStart })
@@ -416,7 +422,7 @@ export function useDateSelector({
         commit({ ...currentValue, year, rangeStart: undefined, rangeEnd: undefined })
       }
     },
-    [filterType, allowRange, rangeStart, rangeEnd, currentValue, commit]
+    [filterType, allowRange, rangeStart, rangeEnd, currentValue, commit, empty]
   )
 
   // a new period type or filter type starts with nothing picked
@@ -475,7 +481,6 @@ export function useDateSelector({
     selectedHalfYear,
     rangeStart,
     rangeEnd,
-    hoverDate,
     years,
     currentValue,
     allowRange,
@@ -486,7 +491,6 @@ export function useDateSelector({
     setSelectedDate,
     setSelectedEndDate,
     setCalendarMonth,
-    setHoverDate,
 
     // Actions
     commit,
@@ -691,8 +695,6 @@ interface DateSelectorDayPickerProps {
   selectedEndDate?: Date
   onDayClick: (day: Date) => void
   isRange: boolean
-  onDayHover?: (day: Date | undefined) => void
-  hoverDate?: Date
   showTwoMonths?: boolean
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
   className?: string
@@ -704,8 +706,6 @@ function DateSelectorDayPicker({
   selectedEndDate,
   onDayClick,
   isRange,
-  onDayHover,
-  hoverDate,
   showTwoMonths = true,
   weekStartsOn,
   className,
@@ -718,7 +718,8 @@ function DateSelectorDayPicker({
     ? selectedDate && selectedEndDate
       ? { from: selectedDate, to: selectedEndDate }
       : selectedDate
-        ? { from: selectedDate, to: hoverDate || selectedDate }
+        ? // Prime: only the picked ends are drawn, never a preview under the pointer
+          { from: selectedDate, to: selectedDate }
         : undefined
     : selectedDate
 
@@ -731,28 +732,6 @@ function DateSelectorDayPicker({
   }
   // Prime: showOutsideDays is off, so a month shows only its own days; owner 2026-12-07: a range that
   // ends in December read as if it reached into November and January.
-
-  // Create custom DayButton component with hover support
-  const CustomDayButton = useCallback(
-    (props: ComponentProps<typeof DayButton>) => {
-      return (
-        <CalendarDayButton
-          {...props}
-          onMouseEnter={() => {
-            if (isRange && onDayHover && props.day) {
-              onDayHover(props.day.date)
-            }
-          }}
-          onMouseLeave={() => {
-            if (isRange && onDayHover) {
-              onDayHover(undefined)
-            }
-          }}
-        />
-      )
-    },
-    [isRange, onDayHover]
-  )
 
   // Create custom formatters for i18n
   const formatters = {
@@ -788,9 +767,6 @@ function DateSelectorDayPicker({
             month: "flex flex-col items-center min-w-0 flex-1",
             nav: "hidden",
           }}
-          components={{
-            DayButton: CustomDayButton,
-          }}
         />
       ) : (
         <Calendar
@@ -807,9 +783,6 @@ function DateSelectorDayPicker({
             months: "flex flex-wrap items-start justify-between gap-5 w-full",
             month: "flex flex-col items-center min-w-0 flex-1",
             nav: "hidden",
-          }}
-          components={{
-            DayButton: CustomDayButton,
           }}
         />
       )}
@@ -1031,13 +1004,11 @@ export function DateSelector({
     selectedHalfYear,
     rangeStart,
     rangeEnd,
-    hoverDate,
     years,
     currentValue,
     setPeriodType,
     setFilterType,
     setCalendarMonth,
-    setHoverDate,
     commit,
     clearSelection,
     handleDayClick,
@@ -1231,8 +1202,6 @@ export function DateSelector({
               selectedEndDate={selectedEndDate}
               onDayClick={handleDayClick}
               isRange={filterType === "between" && allowRange}
-              onDayHover={setHoverDate}
-              hoverDate={hoverDate}
               showTwoMonths={showTwoMonths}
               weekStartsOn={weekStartsOn}
             />
