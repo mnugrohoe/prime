@@ -2,7 +2,7 @@
   "app": {
     "name": "Prime",
     "tagline": "家庭の管理",
-    "description": "家計のお金、資産、リマインダーをひとつの場所で。"
+    "description": "Personal Resource & Inventory Management：家計のお金、資産、リマインダーをひとつの場所で。"
   },
   "auth": {
     "login": {
@@ -189,7 +189,13 @@
       "empty": "今月の支出はまだありません。",
       "meter": "予算 {budget} のうち {spent}",
       "partsOf": "{name}の内訳",
-      "direct": "サブカテゴリなし"
+      "direct": "サブカテゴリなし",
+      "category": "カテゴリ",
+      "spent": "支出",
+      "share": "割合",
+      "budget": "予算",
+      "overBudget": "予算超過",
+      "untouched": "予算あり・支出はまだなし："
     },
     "attention": {
       "title": "確認が必要",
@@ -673,7 +679,8 @@
     },
     "dates": "日付",
     "noDates": "日付なし",
-    "noEnd": "終了日なし"
+    "noEnd": "終了日なし",
+    "surplus": "黒字 {amount}"
   },
   "accounts": {
     "title": "口座",
@@ -1130,7 +1137,8 @@
     },
     "search": {
       "entries": "{count} 件",
-      "oneEntry": "1 件"
+      "oneEntry": "1 件",
+      "total": "合計"
     },
     "moreFields": "その他",
     "notSaved": "保存されていません。入力内容をもう一度開きました。保存を押してもう一度お試しください。"

@@ -2,7 +2,7 @@
   "app": {
     "name": "Prime",
     "tagline": "家庭管理",
-    "description": "家庭的錢、資產和提醒，集中在一處。"
+    "description": "Personal Resource & Inventory Management：家庭的錢、資產和提醒，集中在一處。"
   },
   "auth": {
     "login": {
@@ -189,7 +189,13 @@
       "empty": "本月還沒有支出。",
       "meter": "預算 {budget} 中已用 {spent}",
       "partsOf": "{name}明細",
-      "direct": "不在子分類中"
+      "direct": "不在子分類中",
+      "category": "類別",
+      "spent": "支出",
+      "share": "占比",
+      "budget": "預算",
+      "overBudget": "超出預算",
+      "untouched": "有預算、尚未支出："
     },
     "attention": {
       "title": "需要注意",
@@ -673,7 +679,8 @@
     },
     "dates": "日期",
     "noDates": "不設日期",
-    "noEnd": "不設結束日期"
+    "noEnd": "不設結束日期",
+    "surplus": "盈餘 {amount}"
   },
   "accounts": {
     "title": "帳戶",
@@ -1130,7 +1137,8 @@
     },
     "search": {
       "entries": "{count} 筆",
-      "oneEntry": "1 筆"
+      "oneEntry": "1 筆",
+      "total": "合計"
     },
     "moreFields": "更多",
     "notSaved": "未儲存。您的項目已重新開啟：點按「儲存」再試一次。"

@@ -2,7 +2,7 @@
   "app": {
     "name": "Prime",
     "tagline": "Manajemen Rumah",
-    "description": "Keuangan, aset, dan pengingat rumah tangga di satu tempat."
+    "description": "Personal Resource & Inventory Management: keuangan, aset, dan pengingat rumah tangga di satu tempat."
   },
   "auth": {
     "login": {
@@ -189,7 +189,13 @@
       "empty": "Belum ada pengeluaran bulan ini.",
       "meter": "{spent} dari anggaran {budget}",
       "partsOf": "Rincian {name}",
-      "direct": "Tanpa subkategori"
+      "direct": "Tanpa subkategori",
+      "category": "Kategori",
+      "spent": "Terpakai",
+      "share": "Porsi",
+      "budget": "Anggaran",
+      "overBudget": "Lewat anggaran",
+      "untouched": "Ada anggaran, belum terpakai:"
     },
     "attention": {
       "title": "Perlu perhatian",
@@ -681,7 +687,8 @@
     },
     "dates": "Tanggal",
     "noDates": "Tanpa tanggal",
-    "noEnd": "Tanpa tanggal akhir"
+    "noEnd": "Tanpa tanggal akhir",
+    "surplus": "Surplus {amount}"
   },
   "accounts": {
     "title": "Rekening",
@@ -1138,7 +1145,8 @@
     },
     "search": {
       "entries": "{count} entri",
-      "oneEntry": "1 entri"
+      "oneEntry": "1 entri",
+      "total": "Total"
     },
     "moreFields": "Lainnya",
     "notSaved": "Belum tersimpan. Entri Anda terbuka lagi: tekan Simpan untuk mencoba sekali lagi."

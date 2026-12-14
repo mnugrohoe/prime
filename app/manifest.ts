@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Prime",
     short_name: "Prime",
-    description: "Household money, assets and reminders in one place.",
+    description: "Personal Resource & Inventory Management: household money, assets and reminders in one place.",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",

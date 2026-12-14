@@ -109,8 +109,8 @@ export function HistoryChart({
         {/* Flat fill (DESIGN.md §9): the line carries the reading, the fill only ties it to the axis. */}
         <Area
           dataKey="value"
-          // straight between points: a smoothed curve would show values no day had
-          type="linear"
+          // smooth (owner, 2026-12-14); monotone never rises or dips past a day's own value
+          type="monotone"
           stroke="var(--color-value)"
           strokeWidth={2}
           fill="var(--color-value)"

@@ -12,7 +12,7 @@ import { axisTick, ChartTable, valueLabel } from "@/components/chart-parts";
 import { Money } from "@/components/money";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney } from "@/lib/money";
-import { AttentionList, BudgetMeter as BudgetBar, SpendingList, Sparkline, StatTile } from "@/features/dashboard/dashboard-cards";
+import { AttentionList, BudgetMeter as BudgetBar, SpendingMap, Sparkline, StatTile } from "@/features/dashboard/dashboard-cards";
 import { RunningNetChart, RunningNetDetails } from "@/features/dashboard/running-net-chart";
 import { FlowChart, type ChartText } from "@/features/accounts/account-charts";
 
@@ -137,7 +137,7 @@ export function AreaChartSpecimen({ t, dash, charts, locale }: { t: T; dash: Das
                 Straight between points, as on Accounts: a smoothed curve shows values no month had. */}
             <Area
               dataKey="value"
-              type="linear"
+              type="monotone"
               stroke="var(--color-value)"
               strokeWidth={2}
               fill="var(--color-value)"
@@ -205,15 +205,15 @@ export function CategoryChartSpecimen({ t }: { t: T }) {
 
 // ---------------------------------------------------------------- spending against budgets
 
-// Home's spending by category (features/dashboard/spending-list.tsx): a row with a budget draws the Budget
-// page's bar (spent against its own budget, darker past it, the month's pace marked); one without, its
-// spending against the largest row.
+// Home's spending by category (features/dashboard/spending-map.tsx): a treemap, a tile per category sized by
+// its spending; the budget's bar is in the sheet a tile opens.
 export function BudgetMeter({ t, dash }: { t: T; dash: Dash }) {
   const c = t.demo.categories;
   return (
     <div className="flex flex-col gap-3">
       <SampleTag text={t.sample} />
-      <SpendingList locale="en-US"
+      <SpendingMap locale="en-US"
+        tableLabel={t.showTable}
         pace={0.55}
         rows={[
           { key: "groceries", name: c.groceries, spent: 2_480_000, budget: 3_000_000 },

@@ -242,3 +242,54 @@ export function attention(bills: BillDue[], cards: CardDue[], spending: Category
     .map((s) => ({ kind: "budget" as const, key: `budget-${s.categoryAppId}`, categoryAppId: s.categoryAppId, spent: s.spent, budget: s.budget! }));
   return [...dated, ...over];
 }
+
+export interface TreemapBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * A box per value inside one rectangle, its area the value's share, kept as close to square as the values
+ * allow (squarified treemap). `ratio` is the rectangle's width over its height. Boxes are in percent of
+ * the rectangle, in the order of the values; a value of zero or less gets an empty box.
+ */
+export function treemap(values: number[], ratio: number): TreemapBox[] {
+  const boxes = values.map(() => ({ x: 0, y: 0, width: 0, height: 0 }));
+  const order = values.map((_, i) => i).filter((i) => values[i]! > 0).sort((a, b) => values[b]! - values[a]!);
+  const total = order.reduce((sum, i) => sum + values[i]!, 0);
+  // the rectangle is `ratio` wide and 1 high, so the areas add up to `ratio`
+  const area = (i: number) => (values[i]! / total) * ratio;
+  const free = { x: 0, y: 0, width: ratio, height: 1 };
+  let next = 0;
+  while (next < order.length) {
+    const side = Math.min(free.width, free.height);
+    // how far the row's least square box is from a square: 1 is a square
+    const worst = (row: number[]) => {
+      const sum = row.reduce((s, i) => s + area(i), 0);
+      return Math.max(...row.map((i) => Math.max((side * side * area(i)) / (sum * sum), (sum * sum) / (side * side * area(i)))));
+    };
+    const row = [order[next++]!];
+    while (next < order.length && worst([...row, order[next]!]) <= worst(row)) row.push(order[next++]!);
+    const thickness = row.reduce((s, i) => s + area(i), 0) / side;
+    const column = free.width >= free.height;
+    let offset = 0;
+    for (const i of row) {
+      const length = area(i) / thickness;
+      const box = column
+        ? { x: free.x, y: free.y + offset, width: thickness, height: length }
+        : { x: free.x + offset, y: free.y, width: length, height: thickness };
+      boxes[i] = { x: (box.x / ratio) * 100, y: box.y * 100, width: (box.width / ratio) * 100, height: box.height * 100 };
+      offset += length;
+    }
+    if (column) {
+      free.x += thickness;
+      free.width -= thickness;
+    } else {
+      free.y += thickness;
+      free.height -= thickness;
+    }
+  }
+  return boxes;
+}

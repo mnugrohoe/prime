@@ -210,16 +210,16 @@ export function TransactionListPhone({
                     )}
                   >
                     <ChevronRightIcon aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform", header.open && "rotate-90")} />
-                    <span className="min-w-0 truncate">{header.label}</span>
-                    <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">{header.count}</span>
-                    <Money
-                      amount={header.total}
-                      currency="IDR"
-                      format={lookups.format}
-                      tone={header.total < 0 ? "expense" : "income"}
-                      signed
-                      className="ml-auto shrink-0 text-xs font-normal"
-                    />
+                    <span className="flex min-w-0 flex-col py-1">
+                      <span className="flex min-w-0 items-baseline gap-2">
+                        <span className="min-w-0 truncate">{header.label}</span>
+                        <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">{header.count}</span>
+                      </span>
+                      <span className="flex items-baseline gap-1 text-xs font-normal text-muted-foreground">
+                        {t.search.total}
+                        <Money amount={header.total} currency="IDR" format={lookups.format} tone={header.total < 0 ? "expense" : "income"} signed />
+                      </span>
+                    </span>
                   </button>
                 </li>
               );

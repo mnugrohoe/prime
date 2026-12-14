@@ -2,7 +2,7 @@
   "app": {
     "name": "Prime",
     "tagline": "Home Management",
-    "description": "Household money, assets and reminders in one place."
+    "description": "Personal Resource & Inventory Management: household money, assets and reminders in one place."
   },
   "auth": {
     "login": {
@@ -189,7 +189,13 @@
       "empty": "Nothing spent this month yet.",
       "meter": "{spent} of the {budget} budget",
       "partsOf": "What makes up {name}",
-      "direct": "Not in a subcategory"
+      "direct": "Not in a subcategory",
+      "category": "Category",
+      "spent": "Spent",
+      "share": "Share",
+      "budget": "Budget",
+      "overBudget": "Over budget",
+      "untouched": "Budgeted, nothing spent yet:"
     },
     "attention": {
       "title": "Needs attention",
@@ -686,7 +692,8 @@
     },
     "dates": "Dates",
     "noDates": "No dates",
-    "noEnd": "No end date"
+    "noEnd": "No end date",
+    "surplus": "Surplus {amount}"
   },
   "accounts": {
     "title": "Accounts",
@@ -1143,7 +1150,8 @@
     },
     "search": {
       "entries": "{count} entries",
-      "oneEntry": "1 entry"
+      "oneEntry": "1 entry",
+      "total": "Total"
     },
     "moreFields": "More",
     "notSaved": "Not saved. Your entry is open again: press Save to try once more."

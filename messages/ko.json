@@ -2,7 +2,7 @@
   "app": {
     "name": "Prime",
     "tagline": "가정 관리",
-    "description": "가계의 돈, 자산, 알림을 한곳에서."
+    "description": "Personal Resource & Inventory Management: 가계의 돈, 자산, 알림을 한곳에서."
   },
   "auth": {
     "login": {
@@ -189,7 +189,13 @@
       "empty": "이번 달 지출이 아직 없습니다.",
       "meter": "예산 {budget} 중 {spent}",
       "partsOf": "{name} 세부 내역",
-      "direct": "하위 카테고리 없음"
+      "direct": "하위 카테고리 없음",
+      "category": "카테고리",
+      "spent": "지출",
+      "share": "비중",
+      "budget": "예산",
+      "overBudget": "예산 초과",
+      "untouched": "예산은 있고 아직 지출 없음:"
     },
     "attention": {
       "title": "확인 필요",
@@ -673,7 +679,8 @@
     },
     "dates": "날짜",
     "noDates": "날짜 없음",
-    "noEnd": "종료일 없음"
+    "noEnd": "종료일 없음",
+    "surplus": "흑자 {amount}"
   },
   "accounts": {
     "title": "계좌",
@@ -1130,7 +1137,8 @@
     },
     "search": {
       "entries": "{count}건",
-      "oneEntry": "1건"
+      "oneEntry": "1건",
+      "total": "합계"
     },
     "moreFields": "더 보기",
     "notSaved": "저장되지 않았습니다. 항목이 다시 열렸습니다. 저장을 눌러 한 번 더 시도하세요."

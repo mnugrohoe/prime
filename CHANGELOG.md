@@ -13,6 +13,11 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ### Changed
 - Date range: a third pick clears the range instead of starting a new one, and the days no longer preview a range under the pointer.
+- Spending by category on Home is a map of tiles sized by what was spent: hover or tap a tile for its amount, budget and subcategories.
+- Line charts are drawn smooth.
+- An analytics account that received more than it spent shows Surplus instead of a negative amount.
+- In Transactions, a group's total sits beside its name, apart from the amounts.
+- Prime's page and install descriptions start with Personal Resource & Inventory Management.
 - A budget's start and end month use the same picker as every other date.
 - A debt paid by a monthly bill no longer offers to record the loan money, and Post repayment records the bill's payment.
 

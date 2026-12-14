@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChartTable } from "@/components/chart-parts";
 import { formatMoney, type NumberFormat } from "@/lib/money";
+import { smoothPath } from "@/lib/smooth-path";
 
 // Under Home's net (owner 2026-12-07: the panel felt empty beside the cash flow chart): the month's
 // net added up day by day, as one teal line with a flat fill to zero (DESIGN.md §9). The x axis is the
@@ -38,9 +39,9 @@ export function RunningNetChart({
   // percent of the box; 4 % air above and below so the 2 px line is never cut
   const x = (i: number) => (days === 1 ? 50 : (i / (days - 1)) * 100);
   const y = (v: number) => 96 - ((v - low) / span) * 92;
-  const line = points.map((p, i) => `${x(i).toFixed(2)},${y(p.value).toFixed(2)}`).join(" ");
+  const line = smoothPath(points.map((p, i) => [x(i), y(p.value)]));
   const zero = y(0);
-  const area = `${x(0)},${zero} ${line} ${x(points.length - 1).toFixed(2)},${zero}`;
+  const area = `${line}L${x(points.length - 1).toFixed(2)},${zero}L${x(0)},${zero}Z`;
   const short = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const money = (v: number) => `${v > 0 ? "+" : ""}${formatMoney(v, "IDR", format)}`;
   const shown = hover === null ? null : points[hover]!;
@@ -66,11 +67,11 @@ export function RunningNetChart({
           {low < 0 && (
             <line x1={0} x2={100} y1={zero} y2={zero} stroke="var(--muted-foreground)" strokeDasharray="3 3" strokeOpacity={0.6} vectorEffect="non-scaling-stroke" />
           )}
-          <polygon points={area} fill="var(--chart-1)" fillOpacity={0.12} />
+          <path d={area} fill="var(--chart-1)" fillOpacity={0.12} />
           {today !== undefined && today < points.length && (
             <line x1={x(today - 1)} x2={x(today - 1)} y1={0} y2={100} stroke="var(--muted-foreground)" strokeDasharray="2 3" strokeOpacity={0.8} vectorEffect="non-scaling-stroke" />
           )}
-          <polyline points={line} fill="none" stroke="var(--chart-1)" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path d={line} fill="none" stroke="var(--chart-1)" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
         {today !== undefined && today < points.length && todayLabel && (
           // at the top of its mark, on the side with room

@@ -6,6 +6,7 @@ import { Money } from "@/components/money";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import type { NumberFormat } from "@/lib/money";
+import { smoothPath } from "@/lib/smooth-path";
 import { cn } from "cn";
 
 // Home's cards in the draft's grid (owner 2026-12-07, DESIGN.md §5): stat tiles, spending by category
@@ -25,11 +26,11 @@ export function Sparkline({ points, className }: { points: number[]; className?:
   const min = Math.min(...points);
   const span = Math.max(...points) - min || 1;
   const step = 100 / (points.length - 1);
-  const line = points.map((v, i) => `${(i * step).toFixed(2)},${(30 - ((v - min) / span) * 26).toFixed(2)}`).join(" ");
+  const line = smoothPath(points.map((v, i) => [i * step, 30 - ((v - min) / span) * 26]));
   return (
     <svg aria-hidden viewBox="0 0 100 32" preserveAspectRatio="none" className={cn("h-10 w-full overflow-visible", className)}>
-      <polygon points={`0,32 ${line} 100,32`} fill="var(--chart-1)" fillOpacity={0.12} />
-      <polyline points={line} fill="none" stroke="var(--chart-1)" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      <path d={`${line}L100,32L0,32Z`} fill="var(--chart-1)" fillOpacity={0.12} />
+      <path d={line} fill="none" stroke="var(--chart-1)" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -120,7 +121,7 @@ export interface SpendRow {
   parts?: { key: string; name: string; spent: number }[];
 }
 
-export { SpendingList } from "./spending-list";
+export { SpendingMap } from "./spending-map";
 
 export type AttentionItem =
   | {

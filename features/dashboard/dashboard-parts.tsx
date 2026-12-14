@@ -16,7 +16,7 @@ import { formatMoney } from "@/lib/money";
 import { intlLocales } from "@/lib/i18n/config";
 import { FlowChart } from "@/features/accounts/account-charts-lazy";
 import type { DashboardData, RecentEntry } from "./dashboard.data";
-import { AttentionList, BudgetMeter, SpendingList, Sparkline, StatTile } from "./dashboard-cards";
+import { AttentionList, BudgetMeter, SpendingMap, Sparkline, StatTile } from "./dashboard-cards";
 import { RunningNetChart, RunningNetDetails } from "./running-net-chart";
 import { Shortcuts as ShortcutsCard } from "./shortcuts";
 import { PayButton } from "./home-entry";
@@ -434,7 +434,17 @@ export function SpendingHeader({ data }: { data: DashboardData }) {
 export function Spending({ data }: { data: DashboardData }) {
   const t = data.messages.dashboard.spending;
   if (data.spending.rows.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">{t.empty}</p>;
-  return <SpendingList rows={data.spending.rows} other={data.spending.other} format={data.format} locale={intlLocales[data.locale]} text={t} pace={data.dayOfMonth / data.daysInMonth} />;
+  return (
+    <SpendingMap
+      rows={data.spending.rows}
+      other={data.spending.other}
+      format={data.format}
+      locale={intlLocales[data.locale]}
+      text={t}
+      tableLabel={data.messages.accounts.charts.showTable}
+      pace={data.dayOfMonth / data.daysInMonth}
+    />
+  );
 }
 
 /** Needs attention's See all opens the notifications page (owner 2026-12-09). */

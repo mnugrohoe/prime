@@ -511,7 +511,8 @@ export function TransactionListDesktop({
                           <span className="shrink-0 font-normal tabular-nums">
                             ({header.count === 1 ? t.search.oneEntry : t.search.entries.replace("{count}", String(header.count))})
                           </span>
-                          <span className="ml-auto shrink-0 text-foreground">
+                          <span className="flex shrink-0 items-baseline gap-1 border-l pl-2 font-normal">
+                            {t.search.total}
                             <Money amount={header.total} currency="IDR" format={lookups.format} tone={header.total < 0 ? "expense" : "income"} signed />
                           </span>
                         </button>

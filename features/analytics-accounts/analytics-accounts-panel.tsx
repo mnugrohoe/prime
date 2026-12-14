@@ -91,14 +91,16 @@ export function AnalyticsAccountsPanel({
                     <span className={account.active ? "" : "text-muted-foreground"}>{account.name}</span>
                     {!account.active && <Badge variant="secondary">{common.inactive}</Badge>}
                   </span>
-                  <span className={`font-heading text-xl font-semibold tabular-nums ${over ? "text-destructive" : ""}`}>{formatMoney(spent, "IDR", format)}</span>
+                  <span className={`font-heading text-xl font-semibold tabular-nums ${over ? "text-destructive" : ""}`}>
+                    {spent < 0 ? t.surplus.replace("{amount}", formatMoney(-spent, "IDR", format)) : formatMoney(spent, "IDR", format)}
+                  </span>
                   {account.budgetIdr !== null && (
                     <>
                       <span aria-hidden className="h-1.5 rounded-full bg-muted">
-                        <span className={`block h-full rounded-full ${over ? "bg-destructive" : "bg-primary"}`} style={{ width: `${Math.min(1, spent / account.budgetIdr) * 100}%` }} />
+                        <span className={`block h-full rounded-full ${over ? "bg-destructive" : "bg-primary"}`} style={{ width: `${Math.max(0, Math.min(1, spent / account.budgetIdr)) * 100}%` }} />
                       </span>
                       <span className="text-xs text-muted-foreground tabular-nums">
-                        {t.spentOf.replace("{spent}", formatMoney(spent, "IDR", format)).replace("{budget}", formatMoney(account.budgetIdr, "IDR", format))}
+                        {t.spentOf.replace("{spent}", formatMoney(Math.max(0, spent), "IDR", format)).replace("{budget}", formatMoney(account.budgetIdr, "IDR", format))}
                       </span>
                     </>
                   )}
@@ -140,7 +142,9 @@ export function AnalyticsAccountsPanel({
                     )}
                   </span>
                   <span className={`text-sm tabular-nums ${over ? "text-destructive" : "text-muted-foreground"}`}>
-                    {account.budgetIdr !== null
+                    {spent < 0
+                      ? t.surplus.replace("{amount}", formatMoney(-spent, "IDR", format))
+                      : account.budgetIdr !== null
                       ? t.spentOf
                           .replace("{spent}", formatMoney(spent, "IDR", format))
                           .replace("{budget}", formatMoney(account.budgetIdr, "IDR", format))
@@ -236,7 +240,9 @@ function AnalyticsAccountForm({
       <SheetHeader>
         <SheetTitle>{account ? t.edit : t.add}</SheetTitle>
         {account && (
-          <SheetDescription className="tabular-nums">{t.spent.replace("{spent}", formatMoney(spent, "IDR", format))}</SheetDescription>
+          <SheetDescription className="tabular-nums">
+            {spent < 0 ? t.surplus.replace("{amount}", formatMoney(-spent, "IDR", format)) : t.spent.replace("{spent}", formatMoney(spent, "IDR", format))}
+          </SheetDescription>
         )}
       </SheetHeader>
       <div className="flex flex-col gap-4 px-6">
