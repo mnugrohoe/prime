@@ -85,6 +85,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { AmountInput } from "@/components/amount-input";
 import { PasswordInput } from "@/components/password-input";
 import { ChoiceSelect } from "@/components/choice-select";
+import { DateField } from "@/components/date-field";
 import { DateRangeField } from "@/components/date-range-field";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { ColorPicker } from "@/components/reui/color-picker";
@@ -681,13 +682,18 @@ function Inputs({ text }: { text: ShowcaseText }) {
   const d = text.t.demo;
   const [color, setColor] = useState("");
   const [range, setRange] = useState<DayRange | null>({ from: "2026-11-01", to: "2026-11-30" });
+  const [day, setDay] = useState("2026-11-23");
+  const [month, setMonth] = useState("2026-11");
   return (
     <Specimen name={d.specimens.inputInField} file="components/form-field.tsx" className="grid items-start gap-4 sm:grid-cols-3">
       <Field id="ds-desc" label={text.tx.description} hint={d.descriptionHint}>
         <Input id="ds-desc" placeholder="Indomaret" {...describedBy("ds-desc", undefined, d.descriptionHint)} />
       </Field>
       <Field id="ds-date" label={text.tx.date}>
-        <Input id="ds-date" type="date" defaultValue="2026-11-23" />
+        <DateField id="ds-date" value={day} onChange={setDay} locale={intlLocales[text.tabBar.locale]} common={text.common} />
+      </Field>
+      <Field id="ds-month" label={d.monthField}>
+        <DateField id="ds-month" period="month" value={month} onChange={setMonth} locale={intlLocales[text.tabBar.locale]} common={text.common} />
       </Field>
       {/* components/date-range-field.tsx: ReUI's date selector in a popover, a bottom drawer on a phone */}
       <Field id="ds-range" label={d.dateRange}>

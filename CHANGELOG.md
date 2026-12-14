@@ -13,6 +13,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ### Changed
 - Date range: a third pick clears the range instead of starting a new one, and the days no longer preview a range under the pointer.
+- A budget's start and end month use the same picker as every other date.
 - A debt paid by a monthly bill no longer offers to record the loan money, and Post repayment records the bill's payment.
 
 ## 0.1.12 · 2026-12-11

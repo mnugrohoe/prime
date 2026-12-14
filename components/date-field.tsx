@@ -13,13 +13,16 @@ import type { Messages } from "@/lib/i18n/messages";
 import { DateSelector, dateTriggerClass, preload, selectorText, weekStart } from "./date-range-field";
 import { localDate, localDay, rangeLabel } from "./date-range.rules";
 
-// One date, in the same control as a range (owner 2026-12-09: "single date picker and range picker have
+// One date or one month, in the same control as a range (owner 2026-12-09: "single date picker and range picker have
 // different UI, UX fail"): the select box's face with the day in words, the same calendar in a popover on a
 // computer and a bottom drawer on a phone, and the same Cancel and Apply. Days only; a tap picks the day,
-// Apply sets it. The value is a calendar day, `yyyy-MM-dd`, or "" for none.
+// Apply sets it. The value is a calendar day, `yyyy-MM-dd`, or "" for none. `period="month"` picks a whole
+// month from the month grid instead, and the value is `yyyy-MM` (owner 2026-12-14: one component for every
+// single date, never the browser's own picker).
 
 export function DateField({
   id,
+  period = "day",
   value,
   onChange,
   locale: localeProp,
@@ -33,6 +36,8 @@ export function DateField({
   ...aria
 }: {
   id: string;
+  /** What is picked: a day, or a whole month. */
+  period?: "day" | "month";
   value: string;
   onChange: (value: string) => void;
   /** Intl locale (`en-GB`, `id-ID`); by default the page's language. */
@@ -60,7 +65,19 @@ export function DateField({
   const isMobile = useIsMobile();
   const i18n = useMemo(() => selectorText(locale, rangeText, cancelText), [locale, rangeText, cancelText]);
   const thisYear = new Date().getFullYear();
-  const words = (day: string) => rangeLabel({ from: day, to: day }, locale);
+  const monthly = period === "month";
+  const choose_ = monthly ? text.monthChoose : text.choose;
+  /** The draft or value as a day: a month is its first. */
+  const asDay = (picked: string) => (monthly ? `${picked}-01` : picked);
+  const words = (picked: string) => {
+    if (!monthly) return rangeLabel({ from: picked, to: picked }, locale);
+    const [year, month] = picked.split("-").map(Number) as [number, number];
+    return rangeLabel({ from: asDay(picked), to: localDay(new Date(year, month, 0)) }, locale);
+  };
+  const draftDate = draft ? localDate(asDay(draft)) : undefined;
+  // years are listed newest first, so the month grid reaches only one year ahead unless the value is further
+  const lastYear = maxYear ?? Math.max(thisYear + (monthly ? 1 : 5), draftDate?.getFullYear() ?? thisYear);
+  const firstYear = minYear ?? Math.min(thisYear - 10, draftDate?.getFullYear() ?? thisYear);
 
   function openChange(next: boolean) {
     // each opening starts from the set day
@@ -76,23 +93,33 @@ export function DateField({
   const face = (
     <>
       <CalendarIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-      <span className="truncate tabular-nums">{value ? words(value) : (clearLabel ?? text.choose)}</span>
+      <span className="truncate tabular-nums">{value ? words(value) : (clearLabel ?? choose_)}</span>
     </>
   );
   const triggerClass = cn(dateTriggerClass, !value && "text-muted-foreground", className);
   const selector = (
     <DateSelector
-      value={{ period: "day", operator: "is", startDate: draft ? localDate(draft) : undefined }}
-      onChange={(next) => next.startDate && setDraft(localDay(next.startDate))}
+      value={
+        monthly
+          ? { period: "month", operator: "is", year: draftDate?.getFullYear(), month: draftDate?.getMonth() }
+          : { period: "day", operator: "is", startDate: draftDate }
+      }
+      onChange={(next) => {
+        if (!monthly) {
+          if (next.startDate) setDraft(localDay(next.startDate));
+        } else if (next.year !== undefined && next.month !== undefined) {
+          setDraft(localDay(new Date(next.year, next.month, 1)).slice(0, 7));
+        }
+      }}
       presetMode="is"
       showFilterToggle={false}
       showInput={false}
       showTwoMonths={false}
-      periodTypes={["day"]}
-      defaultPeriodType="day"
-      defaultMonth={draft ? localDate(draft) : undefined}
-      minYear={minYear ?? thisYear - 10}
-      maxYear={maxYear ?? thisYear + 5}
+      periodTypes={[period]}
+      defaultPeriodType={period}
+      defaultMonth={draftDate}
+      minYear={firstYear}
+      maxYear={lastYear}
       i18n={i18n}
       weekStartsOn={weekStart(locale)}
       className="sm:w-72"
@@ -100,7 +127,7 @@ export function DateField({
   );
   const summary = (
     <p className="min-w-0 text-sm tabular-nums" aria-live="polite">
-      {draft ? words(draft) : <span className="text-muted-foreground">{text.choose}</span>}
+      {draft ? words(draft) : <span className="text-muted-foreground">{choose_}</span>}
     </p>
   );
   const buttons = (tall: boolean) => (
@@ -128,9 +155,9 @@ export function DateField({
         <Drawer open={open} onOpenChange={openChange}>
           <DrawerContent initialFocus={hintRef}>
             <DrawerHeader>
-              <DrawerTitle>{text.dialog}</DrawerTitle>
+              <DrawerTitle>{monthly ? text.monthChoose : text.dialog}</DrawerTitle>
               <DrawerDescription ref={hintRef} tabIndex={-1} className="outline-none">
-                {text.hint}
+                {monthly ? text.monthHint : text.hint}
               </DrawerDescription>
             </DrawerHeader>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3">{selector}</div>
@@ -149,9 +176,9 @@ export function DateField({
       <PopoverTrigger id={id} disabled={disabled} {...aria} className={triggerClass} onPointerEnter={preload} onFocus={preload}>
         {face}
       </PopoverTrigger>
-      <PopoverContent align={align} aria-label={text.dialog} initialFocus={hintRef} className="w-auto gap-3">
+      <PopoverContent align={align} aria-label={monthly ? text.monthChoose : text.dialog} initialFocus={hintRef} className="w-auto gap-3">
         <p ref={hintRef} tabIndex={-1} className="text-xs text-muted-foreground outline-none">
-          {text.hint}
+          {monthly ? text.monthHint : text.hint}
         </p>
         {selector}
         <div className="flex items-center gap-2 border-t pt-3">

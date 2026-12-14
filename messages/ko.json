@@ -530,7 +530,9 @@
     "dateField": {
       "choose": "날짜 선택",
       "dialog": "날짜 선택",
-      "hint": "날짜를 누른 다음 적용하세요."
+      "hint": "날짜를 누른 다음 적용하세요.",
+      "monthChoose": "월 선택",
+      "monthHint": "월을 누른 다음 적용을 누르세요."
     },
     "dateRange": {
       "choose": "날짜 선택",

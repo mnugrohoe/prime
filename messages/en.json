@@ -543,7 +543,9 @@
     "dateField": {
       "choose": "Choose a date",
       "dialog": "Choose a date",
-      "hint": "Tap a day, then Apply."
+      "hint": "Tap a day, then Apply.",
+      "monthChoose": "Choose a month",
+      "monthHint": "Tap a month, then Apply."
     },
     "dateRange": {
       "choose": "Choose dates",
@@ -1543,7 +1545,8 @@
         "started": "Started: a teal ring",
         "todo": "To do: a grey ring",
         "note": "The line is teal up to the last step done. The step text names its status too."
-      }
+      },
+      "monthField": "Month"
     }
   },
   "progress": {

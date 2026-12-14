@@ -530,7 +530,9 @@
     "dateField": {
       "choose": "选择日期",
       "dialog": "选择日期",
-      "hint": "点按一天，然后点按“应用”。"
+      "hint": "点按一天，然后点按“应用”。",
+      "monthChoose": "选择月份",
+      "monthHint": "点选月份，然后点应用。"
     },
     "dateRange": {
       "choose": "选择日期",

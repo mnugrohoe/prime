@@ -538,7 +538,9 @@
     "dateField": {
       "choose": "Pilih tanggal",
       "dialog": "Pilih tanggal",
-      "hint": "Ketuk satu hari, lalu Terapkan."
+      "hint": "Ketuk satu hari, lalu Terapkan.",
+      "monthChoose": "Pilih bulan",
+      "monthHint": "Ketuk bulan, lalu Terapkan."
     },
     "dateRange": {
       "choose": "Pilih tanggal",

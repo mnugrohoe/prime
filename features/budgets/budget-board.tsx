@@ -7,12 +7,12 @@ import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TargetIcon } from "lucide-
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
+import { DateField } from "@/components/date-field";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { EmptyState } from "@/components/states";
 import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
@@ -390,10 +390,10 @@ function BudgetForm({
         </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field id="budget-start" label={t.start}>
-            <Input id="budget-start" type="month" value={start} onChange={(e) => setStart(e.target.value)} required />
+            <DateField id="budget-start" period="month" value={start} onChange={setStart} common={common} />
           </Field>
-          <Field id="budget-end" label={t.end} hint={t.noEnd} error={orderError}>
-            <Input id="budget-end" type="month" value={end} onChange={(e) => setEnd(e.target.value)} {...describedBy("budget-end", orderError, t.noEnd)} />
+          <Field id="budget-end" label={t.end} error={orderError}>
+            <DateField id="budget-end" period="month" value={end} onChange={setEnd} clearLabel={t.noEnd} common={common} {...describedBy("budget-end", orderError)} />
           </Field>
         </div>
         {result && !result.ok && !result.error.details?.fields && (
