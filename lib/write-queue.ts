@@ -1,5 +1,6 @@
 import "server-only";
 import { recordLog } from "./app-log";
+import { authorStatement, currentAuthor, type Author } from "./change-author";
 import { dataTable } from "./data-store.rules";
 import type { Prisma } from "./generated/prisma/client";
 import { prisma } from "./prisma";
@@ -19,6 +20,9 @@ import { afterFailure, isMissingJournal, isPermanentWriteError, MAX_WRITE_TRIES 
 
 type Rec = Record<string, unknown>;
 type Tx = Prisma.TransactionClient;
+
+/** One write with its author (`by`, for the change history; absent on entries journaled before it). */
+type Journaled = WritePayload & { by?: Author };
 
 /** One write, in the plain shape the table holds (days as text, `app_id`, `updated_at` set). */
 export type WritePayload =
@@ -78,9 +82,10 @@ async function apply(tx: Tx, tab: string, payload: WritePayload): Promise<{ rows
 }
 
 /** Applies a write, its outbox entries and (when it was journaled) its removal from the journal, at once. */
-async function applyAndSettle(id: bigint | null, tab: string, payload: WritePayload): Promise<Rec[]> {
+async function applyAndSettle(id: bigint | null, tab: string, payload: Journaled): Promise<Rec[]> {
   const { rows } = await prisma().$transaction(
     async (tx) => {
+      await authorStatement(tx, payload.by ?? { source: "unknown", userId: null, keyId: null });
       const out = await apply(tx, tab, payload);
       for (const part of chunks(out.outbox, 500)) await tx.sync_outbox.createMany({ data: part.map((e) => dbRow("sync_outbox", { ...e })) as never });
       if (id !== null) await tx.write_queue.delete({ where: { id } });
@@ -98,7 +103,8 @@ const describe = (error: unknown) => (error instanceof Error ? `${error.name}: $
  * passing reason: the write then waits in the journal for a replay. Throws when the journal cannot be
  * written (Supabase unreachable) or the write can never pass.
  */
-export async function writeThrough(tab: string, payload: WritePayload): Promise<Rec[] | null> {
+export async function writeThrough(tab: string, write: WritePayload): Promise<Rec[] | null> {
+  const payload: Journaled = { ...write, by: await currentAuthor() };
   let id: bigint | null = null;
   try {
     const entry = await prisma().write_queue.create({

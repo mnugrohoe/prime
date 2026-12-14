@@ -21,7 +21,7 @@ Update this list in the same commit that finishes or adds a step.
 The Developer page **Project progress** (`/progress`, `features/progress`) reads this file on every visit: the numbered lists under **Owner** and **Coding**, every table with a `Step` column, and the bullets of section 9. Keep those shapes, or the page loses them.
 
 **Owner**
-1. Confirm that the production database has migrations 0002 to 0004 and that `pnpm sheets:setup --yes` ran on the production spreadsheets. Vercel's build does not migrate ([9 SETUP](09-SETUP.md) §3), and this file has no record that it was done.
+1. Confirm that the production database has migrations 0002 to 0004 and that `pnpm sheets:setup --yes` ran on the production spreadsheets. Vercel's build does not migrate ([9 SETUP](09-SETUP.md) §3), and this file has no record that it was done. Run `pnpm db:migrate` for production with 0005 (change history) too.
 2. Confirm that production has the readable links of Q101 (names in the link columns, ids last). The steps are in [9 SETUP](09-SETUP.md) §9; this file has no record that they ran on production.
 3. Make one transfer between two currencies on the phone, for example to CIMB USD (R1.11, criterion 6).
 4. Log real expenses for a week (R1.11). R1 is done after that.
@@ -154,7 +154,7 @@ Requested by the owner after Foundation; details in the [1 PRD](01-PRD.md) chang
 - REST API with per-user keys ([18 REST API](18-REST-API.md)).
 - Category groups, icons and learned keywords ([19 CATEGORIES](19-CATEGORIES.md)).
 - Import from Excel on Transactions.
-- Notifications page, queue monitor for Developers, About page with the changelog.
+- Notifications page, queue monitor and change history for Developers, About page with the changelog.
 
 ## 11. Rules that apply to every step
 - Work on `claude` in small commits and push it without asking. Push `master` only when the owner asks ([6 AGENTS](06-AGENTS.md) §7).

@@ -9,7 +9,7 @@ export const manifest = defineManifest({
   since: "0.1.0",
   depends: ["about", "accounts", "api-keys", "auth", "guide", "sync", "users"],
   routes: ["/settings", "/settings/[section]"],
-  data: ["job_runs"],
+  data: ["job_runs", "change_log"],
   services: ["supabase"],
   docs: ["docs/02-DESIGN.md §3.4"],
 });

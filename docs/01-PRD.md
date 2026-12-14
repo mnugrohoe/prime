@@ -324,4 +324,5 @@ Last answers merged (Q72 to Q76):
 - 2026-12-14: Owner's screen notes, in 0.1.13: an analytics account that received more than it spent reads Surplus instead of a negative Spent; a transaction group's total sits beside its name; Spending by category is a treemap; line charts are smooth.
 - 2026-12-14: Owner: the treemap shows every category, with no "Other" (0.1.14).
 - 2026-12-14: Owner: New installment takes a one-time admin fee, outside the debt, and records it and a charge already due on save (0.1.14).
+- 2026-12-14: Owner: a history of every create, update and delete (table `change_log`, filled by a database trigger, migration 0005), shown on Settings → Developer and kept a year (0.1.14).
 - 2026-12-14: A user guide is planned in stages (owner): a Guide page reached from Profile and the account menu, then links from the pages, then the other topics (8 IMPLEMENTATION §12).

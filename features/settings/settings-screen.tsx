@@ -26,6 +26,8 @@ import { readQueues } from "@/lib/queue-monitor";
 import { QueueMonitor } from "./queue-monitor";
 import { AlertsForm } from "./alerts-form";
 import { DeveloperPanel } from "./developer-panel";
+import { ChangeHistory } from "./change-history";
+import { readChanges } from "@/lib/change-log";
 import { TestEmailForm } from "./test-email-form";
 import { EmailSenderForm } from "./email-sender-form";
 import { jobs, latestJobRuns } from "./job-run.model";
@@ -247,7 +249,7 @@ async function SectionBody({
     case "about":
       return <AboutPanel t={messages.about} appName={messages.app.name} locale={intlLocales[await getLocale()]} aboutTip={messages.common.aboutTip} />;
     case "developer": {
-      const [runs, logs, own, queues] = await Promise.all([latestJobRuns(), latestLogs(), findUserById(user.id), readQueues()]);
+      const [runs, logs, own, queues, changes] = await Promise.all([latestJobRuns(), latestLogs(), findUserById(user.id), readQueues(), readChanges()]);
       return (
         <div className="flex flex-col gap-6">
           <DeveloperPanel
@@ -266,6 +268,12 @@ async function SectionBody({
           <QueueMonitor
             queues={queues}
             t={t.developer.queues}
+            aboutTip={messages.common.aboutTip}
+            time={(at) => formatDateTime(at.toISOString(), user.timezone)}
+          />
+          <ChangeHistory
+            changes={changes}
+            t={t.developer.history}
             aboutTip={messages.common.aboutTip}
             time={(at) => formatDateTime(at.toISOString(), user.timezone)}
           />

@@ -10,6 +10,7 @@ import { nameLinks } from "./sheet-formulas";
 import { prisma } from "./prisma";
 import { plainRows } from "./prisma-rows";
 import { upsertRows } from "./prisma-sql";
+import { authorStatement, sheetAuthor } from "./change-author";
 
 // Keeps the spreadsheets in step with Supabase (owner, 2026-12-06; docs/03-ARCHITECTURE.md §5).
 // - Push (`drainOutbox`): the queued changes are written to the spreadsheets seconds after a save, one
@@ -324,7 +325,7 @@ export async function pullTab(spec: ModelSpec): Promise<TabPull> {
   }
 
   for (let i = 0; i < upserts.length; i += 500) {
-    await upsertRows(table, upserts.slice(i, i + 500));
+    await upsertRows(table, upserts.slice(i, i + 500), sheetAuthor);
   }
   await markSynced(table, marks);
   if (pushes.length) {
@@ -340,7 +341,9 @@ export async function pullTab(spec: ModelSpec): Promise<TabPull> {
   }
   if (drops.length && dropsLookSafe(drops.length, dbRows.length)) {
     for (let i = 0; i < drops.length; i += 200) {
-      await dataModel(table).deleteMany({ where: { app_id: { in: drops.slice(i, i + 200) } } });
+      const db = prisma();
+      const model = (db as unknown as Record<string, { deleteMany(args: object): ReturnType<typeof authorStatement> }>)[table]!;
+      await db.$transaction([authorStatement(db, sheetAuthor), model.deleteMany({ where: { app_id: { in: drops.slice(i, i + 200) } } })]);
     }
     out.dropped = drops.length;
   } else {

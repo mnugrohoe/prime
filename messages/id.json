@@ -416,6 +416,25 @@
       "logsEmpty": "Tidak ada error server yang tercatat.",
       "clearLogs": "Hapus log",
       "warning": "Peringatan",
+      "history": {
+        "title": "Riwayat perubahan",
+        "hint": "50 perubahan terakhir pada data keluarga: siapa, dari mana, dan tiap nilai dari lama ke baru. Disimpan setahun.",
+        "empty": "Belum ada perubahan yang tercatat.",
+        "unavailable": "Database ini belum punya riwayat: jalankan migrasinya.",
+        "ops": {
+          "create": "Ditambah",
+          "update": "Diubah",
+          "delete": "Dihapus",
+          "replace": "Diimpor"
+        },
+        "sources": {
+          "web": "Aplikasi",
+          "api": "API",
+          "sheet": "Sinkron spreadsheet",
+          "system": "Proses sistem",
+          "unknown": "Tidak diketahui"
+        }
+      },
       "queues": {
         "title": "Antrean",
         "hint": "Simpanan yang menunggu masuk database, dan perubahan yang menunggu masuk spreadsheet. Keduanya mencoba ulang sendiri; tidak ada orang lain yang diberi tahu selama menunggu. 50 yang tertua dari masing-masing.",

@@ -397,6 +397,25 @@
       "logsEmpty": "No server errors logged.",
       "clearLogs": "Clear the log",
       "warning": "Warning",
+      "history": {
+        "title": "Change history",
+        "hint": "The latest 50 changes to the household's data: who, from where, and each value from old to new. Kept for a year.",
+        "empty": "No changes recorded yet.",
+        "unavailable": "This database has no history yet: run its migration.",
+        "ops": {
+          "create": "Added",
+          "update": "Changed",
+          "delete": "Deleted",
+          "replace": "Imported"
+        },
+        "sources": {
+          "web": "App",
+          "api": "API",
+          "sheet": "Spreadsheet sync",
+          "system": "System job",
+          "unknown": "Unknown"
+        }
+      },
       "queues": {
         "title": "Queues",
         "hint": "Saves waiting to reach the database, and changes waiting to reach the spreadsheets. Both retry by themselves; nobody else is told while they wait. The oldest 50 of each.",

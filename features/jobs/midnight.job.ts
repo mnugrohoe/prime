@@ -10,6 +10,7 @@ import { finishJobRun, startJobRun } from "@/features/settings";
 import { pruneApiWrites } from "@/features/api-keys";
 import { relearnKeywords } from "@/features/categories";
 import { runAutoPay } from "@/features/recurring";
+import { pruneChanges } from "@/lib/change-log";
 
 // The midnight job (R1.2, docs/05-API.md §4): 17:00 UTC, midnight WIB. Steps in order, each recorded,
 // a failed step never stopping the next: rates first (queued for the spreadsheets like any save), then
@@ -56,6 +57,11 @@ export async function runMidnightJob(): Promise<{ status: "SUCCESS" | "FAILED"; 
   // the REST API's write log keeps 90 days (docs/18-REST-API.md §5)
   steps.apiLog = await run("apiLog", async () => {
     await pruneApiWrites();
+    return {};
+  });
+  // the change history keeps a year
+  steps.changeLog = await run("changeLog", async () => {
+    await pruneChanges();
     return {};
   });
   // after the sync, so the hand-typed rows teach too (owner 2026-12-09)

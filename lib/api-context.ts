@@ -26,6 +26,11 @@ export function apiUser(): unknown {
   return store.getStore()?.user;
 }
 
+/** The key an API request came with; undefined elsewhere. */
+export function apiKeyId(): string | undefined {
+  return store.getStore()?.keyId;
+}
+
 export function inApiRequest(): boolean {
   return store.getStore() !== undefined;
 }
