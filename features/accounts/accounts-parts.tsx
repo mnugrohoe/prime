@@ -120,7 +120,7 @@ export function AccountCards({
 }) {
   const t = messages.accounts;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {accounts.map((account) => (
         <li key={account.appId}>
           {/* a right click or a long press opens Edit account and Reconcile (owner 2026-12-08) */}

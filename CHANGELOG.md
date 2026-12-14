@@ -4,6 +4,11 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.14 · 2026-12-14
+
+### Fixed
+- On a phone, a credit card with open installments no longer makes its card on Accounts wider than the screen.
+
 ## 0.1.13 · 2026-12-14
 
 ### Added
