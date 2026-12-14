@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, cardInstallments, debtCategoryName, debtProgress, installmentPlan } from "./debt.rules";
+import { addMonths, cardInstallments, debtCategoryName, debtProgress, installmentEntries, installmentPlan } from "./debt.rules";
 
 const row = (appId: string, amount: number, income: boolean) => ({ appId, day: "2026-12-01", amount, income });
 
@@ -43,6 +43,29 @@ describe("installmentPlan", () => {
   it("ends on the last monthly charge, on the month's last day when it is shorter", () => {
     expect(addMonths(utc("2026-01-31"), 1)).toEqual(utc("2026-02-28"));
     expect(installmentPlan(500_000, 12, utc("2026-12-14"))).toEqual({ total: 6_000_000, endDate: utc("2027-11-14") });
+  });
+});
+
+describe("installmentEntries", () => {
+  const plan = {
+    name: "Bike",
+    monthly: 1_000_000,
+    adminFee: 1_000_000,
+    adminCategoryAppId: "fees",
+    categoryAppId: "installments",
+    accountAppId: "card",
+    firstDate: utc("2026-01-12"),
+  };
+  const links = { billAppId: "bill", debtAppId: "debt" };
+
+  it("writes the fee outside the debt and links each due charge to the bill and the debt", () => {
+    const [fee, charge] = installmentEntries(plan, links, [utc("2026-01-12")]);
+    expect(fee).toEqual({ person: "Bersama", accountAppId: "card", date: utc("2026-01-12"), categoryAppId: "fees", amount: 1_000_000, description: "Bike (admin)" });
+    expect(charge).toMatchObject({ amount: 1_000_000, categoryAppId: "installments", recurringAppId: "bill", debtAppId: "debt" });
+  });
+
+  it("writes nothing without a fee before the first charge is due", () => {
+    expect(installmentEntries({ ...plan, adminFee: null }, links, [])).toEqual([]);
   });
 });
 

@@ -477,8 +477,8 @@
         "title": "Belanja kartu kredit yang dicicil per bulan",
         "steps": {
           "s1": "Buka {debts} lalu pilih {newInstallment}.",
-          "s2": "Isi nama, kartu, tagihan per bulan, jumlah bulan, tanggal tagihan pertama, dan kategori, lalu simpan.",
-          "s3": "Jangan catat belanjanya sebagai pengeluaran. Prime mencatat tagihan tiap bulan pada tanggalnya, malam hari.",
+          "s2": "Isi nama, kartu, tagihan per bulan, jumlah bulan, tanggal tagihan pertama, dan kategori, serta biaya admin sekali jika ada, lalu simpan.",
+          "s3": "Jangan catat pembelian atau biaya adminnya sebagai pengeluaran. Prime mencatat biaya admin dan tagihan yang sudah jatuh tempo saat disimpan, dan tagihan berikutnya pada tanggalnya, tengah malam.",
           "s4": "Saldo kartu hanya berisi yang sudah ditagih. Sisa limit juga dikurangi bulan yang belum ditagih.",
           "s5": "Sudah berjalan beberapa bulan? Isi sisa bulannya saja dan tanggal tagihan berikutnya."
         }
@@ -1540,14 +1540,16 @@
     "soon": "Segera hadir",
     "installment": {
       "add": "Cicilan baru",
-      "hint": "Untuk pembelian dengan kartu kredit yang dibayar bulanan. Ini membuat utang dan tagihan bulanan yang mencatat tiap tagihan. Jangan catat pembeliannya lagi.",
+      "hint": "Untuk pembelian dengan kartu kredit yang dibayar bulanan. Ini membuat utang dan tagihan bulanan yang mencatat tiap tagihan. Biaya admin dan tagihan yang sudah jatuh tempo dicatat saat disimpan. Jangan catat pembeliannya lagi.",
       "card": "Kartu kredit",
       "monthly": "Tagihan per bulan",
       "months": "Jumlah bulan",
       "firstDate": "Tagihan pertama",
       "category": "Kategori",
       "summary": "Total {total}, tagihan terakhir {date}.",
-      "monthsError": "Isi 2 sampai 120 bulan."
+      "monthsError": "Isi 2 sampai 120 bulan.",
+      "adminFee": "Biaya admin sekali (opsional)",
+      "adminCategory": "Kategori biaya admin"
     },
     "setStart": "Jadikan pokok",
     "billHint": "Dibayar oleh tagihan bulanan {name}."

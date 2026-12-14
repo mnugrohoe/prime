@@ -66,6 +66,41 @@ export function installmentPlan(monthly: number, months: number, firstDate: Date
 }
 
 /**
+ * The entries a new installment writes at once (owner, 2026-12-14): the one-time admin fee, dated the first
+ * charge and outside the debt, then each charge already due, linked to the bill and the debt. The midnight
+ * job finds those periods paid and records only the later ones.
+ */
+export function installmentEntries(
+  plan: {
+    name: string;
+    monthly: number;
+    adminFee: number | null;
+    adminCategoryAppId: string | null;
+    categoryAppId: string;
+    accountAppId: string;
+    firstDate: Date;
+  },
+  links: { billAppId: string; debtAppId: string },
+  due: Date[],
+) {
+  const base = { person: "Bersama" as const, accountAppId: plan.accountAppId };
+  const fee =
+    plan.adminFee !== null && plan.adminCategoryAppId !== null
+      ? [{ ...base, date: plan.firstDate, categoryAppId: plan.adminCategoryAppId, amount: plan.adminFee, description: `${plan.name} (admin)` }]
+      : [];
+  const charges = due.map((date) => ({
+    ...base,
+    date,
+    categoryAppId: plan.categoryAppId,
+    amount: plan.monthly,
+    description: plan.name,
+    recurringAppId: links.billAppId,
+    debtAppId: links.debtAppId,
+  }));
+  return [...fee, ...charges];
+}
+
+/**
  * What installments still take of each card's limit (owner 2026-12-14): the card's balance holds only the
  * charges already made, so the open amount of every borrowed debt with a bill on the card counts too. A
  * debt with several bills counts once.

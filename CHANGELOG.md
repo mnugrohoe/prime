@@ -7,6 +7,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ## 0.1.14 · 2026-12-14
 
 ### Changed
+- New installment takes a one-time admin fee, outside the debt. The fee and a charge already due are recorded when you save.
 - Spending by category on Home shows every category, no longer the top five and "Other".
 
 ### Fixed

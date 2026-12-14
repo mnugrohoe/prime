@@ -481,8 +481,8 @@
         "title": "A credit card purchase paid monthly",
         "steps": {
           "s1": "Open {debts} and choose {newInstallment}.",
-          "s2": "Enter a name, the card, the charge per month, the number of months, the first charge date and a category, then save.",
-          "s3": "Do not enter the purchase itself as an expense. Prime records each month's charge on its date, overnight.",
+          "s2": "Enter a name, the card, the charge per month, the number of months, the first charge date and a category, plus the one-time admin fee if there is one, then save.",
+          "s3": "Do not enter the purchase itself or the admin fee as an expense. Prime records the fee and a charge already due on save, and each later charge on its date, overnight.",
           "s4": "The card's balance holds only what was charged. The limit left also subtracts the months still to come.",
           "s5": "Some months already paid? Enter only the months left and the next charge date."
         }
@@ -1821,14 +1821,16 @@
     "soon": "Coming soon",
     "installment": {
       "add": "New installment",
-      "hint": "For a purchase on a credit card paid monthly. It makes the debt and a monthly bill that records each charge. Do not enter the purchase itself.",
+      "hint": "For a purchase on a credit card paid monthly. It makes the debt and a monthly bill that records each charge. The admin fee and a charge already due are recorded when you save. Do not enter the purchase itself.",
       "card": "Credit card",
       "monthly": "Charge per month",
       "months": "Months",
       "firstDate": "First charge",
       "category": "Category",
       "summary": "{total} in all, last charge {date}.",
-      "monthsError": "Enter 2 to 120 months."
+      "monthsError": "Enter 2 to 120 months.",
+      "adminFee": "One-time admin fee (optional)",
+      "adminCategory": "Admin fee category"
     },
     "setStart": "Mark as principal",
     "billHint": "Paid by the monthly bill {name}."

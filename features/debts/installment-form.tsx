@@ -29,6 +29,8 @@ export function InstallmentForm({ lookups, text, onDone }: { lookups: Lookups; t
   const [categoryAppId, setCategoryAppId] = useState<string | null>(categories.find((c) => c.name === "Installments")?.appId ?? null);
   const [firstDate, setFirstDate] = useState(lookups.today);
   const [description, setDescription] = useState("");
+  const [adminFee, setAdminFee] = useState<number | null>(null);
+  const [adminCategoryAppId, setAdminCategoryAppId] = useState<string | null>(categories.find((c) => c.name === "Bank & Admin Fees")?.appId ?? null);
   const [result, setResult] = useState<ActionResult<unknown> | null>(null);
   const [pending, startTransition] = useTransition();
   const fields = fieldErrorsOf(result);
@@ -37,6 +39,8 @@ export function InstallmentForm({ lookups, text, onDone }: { lookups: Lookups; t
   const monthsError = fields.months ? t.installment.monthsError : undefined;
   const cardError = fields.accountAppId ? errors.VALIDATION : undefined;
   const categoryError = fields.categoryAppId ? errors.VALIDATION : undefined;
+  const adminError = fields.adminFee ? t.errors.amount : undefined;
+  const adminCategoryError = fields.adminCategoryAppId ? errors.VALIDATION : undefined;
   const currency = cards.find((a) => a.appId === accountAppId)?.currency ?? "IDR";
   const first = parseDay(firstDate);
   const count = Number(months);
@@ -55,6 +59,9 @@ export function InstallmentForm({ lookups, text, onDone }: { lookups: Lookups; t
             categoryAppId: categoryAppId ?? "",
             firstDate,
             description,
+            // empty or 0 is no fee
+            adminFee: adminFee || null,
+            adminCategoryAppId: adminCategoryAppId ?? "",
           });
           setResult(saved);
           if (saved.ok) {
@@ -118,6 +125,32 @@ export function InstallmentForm({ lookups, text, onDone }: { lookups: Lookups; t
             {...describedBy("inst-category", categoryError)}
           />
         </Field>
+        <Field id="inst-admin" label={t.installment.adminFee} error={adminError}>
+          <AmountInput
+            id="inst-admin"
+            value={adminFee}
+            onValueChange={setAdminFee}
+            currency={currency}
+            format={lookups.format}
+            invalidText={common.calculatorInvalid}
+            resultText={common.calculatorResult}
+            calculator={common.calculator}
+            {...describedBy("inst-admin", adminError)}
+          />
+        </Field>
+        {!!adminFee && (
+          <Field id="inst-admin-category" label={t.installment.adminCategory} error={adminCategoryError}>
+            <ChoiceSelect<string | null>
+              id="inst-admin-category"
+              search={common.listSearch}
+              value={adminCategoryAppId}
+              onValueChange={setAdminCategoryAppId}
+              placeholder={t.installment.adminCategory}
+              choices={categories.map((c) => ({ value: c.appId, label: c.name }))}
+              {...describedBy("inst-admin-category", adminCategoryError)}
+            />
+          </Field>
+        )}
         <Field id="inst-description" label={t.descriptionLabel}>
           <Input id="inst-description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} />
         </Field>

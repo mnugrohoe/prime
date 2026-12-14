@@ -22,16 +22,24 @@ export const debtInputSchema = z.object({
 
 export type DebtValues = z.input<typeof debtInputSchema>;
 
+/** Money at most 2 decimals, as an entry takes it: the charges and the fee become entries. */
+const entryAmount = z.number().positive().lt(1_000_000_000).refine((n) => Math.round(n * 100) === n * 100, { message: "decimals" });
+
 /** A new card installment: one form that makes the debt and its monthly auto pay bill. */
-export const installmentInputSchema = z.object({
-  name: z.string().trim().min(1).max(60),
-  /** One month's charge, fees and interest included. */
-  monthly: z.number().positive().lt(1_000_000_000),
-  months: z.number().int().min(2).max(120),
-  accountAppId: appIdSchema,
-  categoryAppId: appIdSchema,
-  firstDate: day,
-  description: optionalText(200),
-});
+export const installmentInputSchema = z
+  .object({
+    name: z.string().trim().min(1).max(60),  
+    /** One month's charge, fees and interest included. */  
+    monthly: entryAmount,  
+    months: z.number().int().min(2).max(120),  
+    accountAppId: appIdSchema,  
+    categoryAppId: appIdSchema,  
+    firstDate: day,  
+    description: optionalText(200),  
+    /** A fee charged once, with the first charge: an expense of its own, outside the debt. */  
+    adminFee: entryAmount.nullable().default(null),  
+    adminCategoryAppId: optionalLink,
+  })
+  .refine((data) => data.adminFee === null || data.adminCategoryAppId !== null, { path: ["adminCategoryAppId"], message: "missing" });
 
 export type InstallmentValues = z.input<typeof installmentInputSchema>;

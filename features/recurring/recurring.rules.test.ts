@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendarDate as d } from "@/lib/dates";
+import { calendarDate as d, todayIn } from "@/lib/dates";
 import { autoPayDue, billState, firstIndex, lastIndex, periodAt, periodIndexOf, type Schedule } from "./recurring.rules";
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
@@ -111,6 +111,10 @@ describe("autoPayDue", () => {
     return autoPayDue(state, today).map((p) => day(p.due));
   };
 
+  // the midnight job starts at 17:00 UTC, which is 00:00 of the next day in Jakarta
+  it("pays it from the first run of the due day", () => {
+    expect(due([pay(2026, 11, 5)], todayIn("Asia/Jakarta", new Date("2026-12-04T17:00:00Z")))).toEqual(["2026-12-05"]);
+  });
   it("pays the period due today", () => expect(due([pay(2026, 11, 5)], d(2026, 12, 5))).toEqual(["2026-12-05"]));
   it("catches up a period missed in the last week", () => expect(due([pay(2026, 11, 5)], d(2026, 12, 9))).toEqual(["2026-12-05"]));
   it("leaves a period paid, not yet due, or overdue for longer", () => {
