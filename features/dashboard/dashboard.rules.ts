@@ -253,14 +253,17 @@ export interface TreemapBox {
 /**
  * A box per value inside one rectangle, its area the value's share, kept as close to square as the values
  * allow (squarified treemap). `ratio` is the rectangle's width over its height. Boxes are in percent of
- * the rectangle, in the order of the values; a value of zero or less gets an empty box.
+ * the rectangle, in the order of the values; a value of zero or less gets an empty box. `minShare` is the
+ * least share of the total a value is drawn with, so a small one still has a tile to see and tap.
  */
-export function treemap(values: number[], ratio: number): TreemapBox[] {
+export function treemap(values: number[], ratio: number, minShare = 0): TreemapBox[] {
   const boxes = values.map(() => ({ x: 0, y: 0, width: 0, height: 0 }));
   const order = values.map((_, i) => i).filter((i) => values[i]! > 0).sort((a, b) => values[b]! - values[a]!);
-  const total = order.reduce((sum, i) => sum + values[i]!, 0);
+  const floor = order.reduce((sum, i) => sum + values[i]!, 0) * minShare;
+  const size = (i: number) => Math.max(values[i]!, floor);
+  const total = order.reduce((sum, i) => sum + size(i), 0);
   // the rectangle is `ratio` wide and 1 high, so the areas add up to `ratio`
-  const area = (i: number) => (values[i]! / total) * ratio;
+  const area = (i: number) => (size(i) / total) * ratio;
   const free = { x: 0, y: 0, width: ratio, height: 1 };
   let next = 0;
   while (next < order.length) {

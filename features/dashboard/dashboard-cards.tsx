@@ -113,7 +113,7 @@ export function StatTile({
 export interface SpendRow {
   key: string;
   name: string;
-  /** The category's icon key (features/categories/category.icons.ts); null for "Other". */
+  /** The category's icon key (features/categories/category.icons.ts); null when the category is gone. */
   icon?: string | null;
   spent: number;
   budget: number | null;

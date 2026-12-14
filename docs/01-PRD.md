@@ -322,4 +322,5 @@ Last answers merged (Q72 to Q76):
 - 2026-12-14: One date component for every single date (owner): DateField picks a day or a month; budgets and the design system use it instead of the browser's picker.
 - 2026-12-14: Prime is described as Personal Resource & Inventory Management (owner), in README, the concept sentence, and the app's page and install descriptions.
 - 2026-12-14: Owner's screen notes, in 0.1.13: an analytics account that received more than it spent reads Surplus instead of a negative Spent; a transaction group's total sits beside its name; Spending by category is a treemap; line charts are smooth.
+- 2026-12-14: Owner: the treemap shows every category, with no "Other" (0.1.14).
 - 2026-12-14: A user guide is planned in stages (owner): a Guide page reached from Profile and the account menu, then links from the pages, then the other topics (8 IMPLEMENTATION §12).

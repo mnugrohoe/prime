@@ -220,8 +220,9 @@ export function BudgetMeter({ t, dash }: { t: T; dash: Dash }) {
           { key: "foodBeverage", name: c.foodBeverage, spent: 1_350_000, budget: 1_200_000 },
           { key: "transportation", name: c.transportation, spent: 980_000, budget: 1_500_000 },
           { key: "electricity", name: c.electricity, spent: 640_000, budget: null },
+          { key: "fuel", name: c.fuel, spent: 300_000, budget: null },
+          { key: "other", name: c.other, spent: 40_000, budget: null },
         ]}
-        other={410_000}
         format="id"
         text={dash.spending}
       />

@@ -6,6 +6,9 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ## 0.1.14 · 2026-12-14
 
+### Changed
+- Spending by category on Home shows every category, no longer the top five and "Other".
+
 ### Fixed
 - On a phone, a credit card with open installments no longer makes its card on Accounts wider than the screen.
 

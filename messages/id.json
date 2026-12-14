@@ -187,7 +187,6 @@
     "spending": {
       "title": "Pengeluaran per kategori",
       "of": "dari {budget}",
-      "other": "Lainnya",
       "empty": "Belum ada pengeluaran bulan ini.",
       "meter": "{spent} dari anggaran {budget}",
       "partsOf": "Rincian {name}",

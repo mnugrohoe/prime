@@ -43,8 +43,6 @@ const RECENT = 6;
 const FLOW_MONTHS = 12;
 /** Bills and card payments this many days ahead count as due soon. */
 const SOON_DAYS = 7;
-/** Categories named in the spending card before the rest fold into "Other". */
-const TOP_CATEGORIES = 5;
 
 export async function loadDashboard() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)
@@ -123,8 +121,6 @@ export async function loadDashboard() {
     return parent && category.has(parent) ? parent : null;
   };
   const top = groupSpending(spending, parentOf).filter((s) => s.spent > 0 || s.budget !== null);
-  const named = top.slice(0, TOP_CATEGORIES);
-  const other = top.slice(TOP_CATEGORIES).reduce((sum, s) => sum + s.spent, 0);
 
   return {
     messages,
@@ -159,7 +155,7 @@ export async function loadDashboard() {
     },
     budget: budgetTotal(spending),
     spending: {
-      rows: named.map(
+      rows: top.map(
         (s): SpendRow => ({
           key: s.categoryAppId,
           name: category.get(s.categoryAppId)?.name ?? "?",
@@ -173,7 +169,6 @@ export async function loadDashboard() {
               : [],
         }),
       ),
-      other,
       total: spending.reduce((sum, s) => sum + s.spent, 0),
     },
     attention: attentionItems(attention(bills, cards, spending, SOON_DAYS), category, currencyOf, billById),

@@ -187,7 +187,6 @@
     "spending": {
       "title": "カテゴリ別の支出",
       "of": "予算 {budget}",
-      "other": "その他",
       "empty": "今月の支出はまだありません。",
       "meter": "予算 {budget} のうち {spent}",
       "partsOf": "{name}の内訳",

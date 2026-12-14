@@ -437,7 +437,6 @@ export function Spending({ data }: { data: DashboardData }) {
   return (
     <SpendingMap
       rows={data.spending.rows}
-      other={data.spending.other}
       format={data.format}
       locale={intlLocales[data.locale]}
       text={t}

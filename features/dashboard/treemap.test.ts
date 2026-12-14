@@ -17,6 +17,13 @@ describe("treemap", () => {
     });
   });
 
+  it("draws a small value with at least the minimum share", () => {
+    const [large, small] = treemap([999, 1], 2, 0.1);
+    const share = (b: { width: number; height: number }) => (b.width * b.height) / 10_000;
+    expect(share(small!)).toBeCloseTo(100 / 1099);
+    expect(share(large!)).toBeCloseTo(999 / 1099);
+  });
+
   it("fills the box with one value and leaves zero empty", () => {
     expect(treemap([0, 5], 2)).toEqual([
       { x: 0, y: 0, width: 0, height: 0 },

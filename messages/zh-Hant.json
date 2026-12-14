@@ -187,7 +187,6 @@
     "spending": {
       "title": "按類別支出",
       "of": "預算 {budget}",
-      "other": "其他",
       "empty": "本月還沒有支出。",
       "meter": "預算 {budget} 中已用 {spent}",
       "partsOf": "{name}明細",

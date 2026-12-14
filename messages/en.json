@@ -187,7 +187,6 @@
     "spending": {
       "title": "Spending by category",
       "of": "of {budget}",
-      "other": "Other",
       "empty": "Nothing spent this month yet.",
       "meter": "{spent} of the {budget} budget",
       "partsOf": "What makes up {name}",
