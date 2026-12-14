@@ -32,6 +32,8 @@ export interface AccountWithBalance extends Account {
   balanceIdr: number | null;
   /** Card limit left, or the savings target still to go; null for other types. */
   remaining: number | null;
+  /** Card installments not charged yet: they take limit, not balance. 0 for other accounts. */
+  installments: number;
   rowCount: number;
 }
 
@@ -47,6 +49,7 @@ export function withBalance(
   balance: number,
   rowCount: number,
   rates: Record<string, number>,
+  installments = 0,
 ): AccountWithBalance {
   const rounded = roundMoney(balance);
   const rate = rates[account.currency];
@@ -54,7 +57,8 @@ export function withBalance(
     ...account,
     balance: rounded,
     balanceIdr: rate === undefined ? null : roundMoney(toIdr(rounded, account.currency, rate)),
-    remaining: remainingOf(account, rounded),
+    remaining: remainingOf(account, account.type === "CREDIT_CARD" ? rounded - installments : rounded),
+    installments: account.type === "CREDIT_CARD" ? installments : 0,
     rowCount,
   };
 }

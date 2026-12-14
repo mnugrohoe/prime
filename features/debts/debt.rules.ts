@@ -51,3 +51,37 @@ export function debtCategoryName(type: DebtType, action: "repay" | "more"): "Loa
   const outgoing = type === "BORROWED" ? action === "repay" : action === "more";
   return outgoing ? "Loan Expense" : "Loan Income";
 }
+
+/** `months` after a calendar date, on the same day of the month, or on the month's last day. */
+export function addMonths(date: Date, months: number): Date {
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth() + months;
+  const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month, Math.min(date.getUTCDate(), last)));
+}
+
+/** A card installment: what it costs in all, and the day of its last monthly charge. */
+export function installmentPlan(monthly: number, months: number, firstDate: Date): { total: number; endDate: Date } {
+  return { total: Math.round(monthly * months * 100) / 100, endDate: addMonths(firstDate, months - 1) };
+}
+
+/**
+ * What installments still take of each card's limit (owner 2026-12-14): the card's balance holds only the
+ * charges already made, so the open amount of every borrowed debt with a bill on the card counts too. A
+ * debt with several bills counts once.
+ */
+export function cardInstallments(
+  debts: { appId: string; type: DebtType; amount: number; initialTransactionAppId: string | null }[],
+  rows: Record<string, DebtEntry[]>,
+  bills: { accountAppId: string; debtAppId: string | null }[],
+): Record<string, number> {
+  const owed: Record<string, number> = {};
+  for (const debt of debts) {
+    if (debt.type !== "BORROWED") continue;
+    const bill = bills.find((b) => b.debtAppId === debt.appId);
+    if (!bill) continue;
+    const { remaining } = debtProgress(debt, rows[debt.appId] ?? []);
+    owed[bill.accountAppId] = (owed[bill.accountAppId] ?? 0) + remaining;
+  }
+  return owed;
+}

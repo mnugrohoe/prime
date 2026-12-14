@@ -816,7 +816,8 @@
       "entries": "거래",
       "menu": "{name} 작업",
       "actions": "작업"
-    }
+    },
+    "installmentsOpen": "할부 {amount}"
   },
   "transactions": {
     "title": "거래",
@@ -1483,7 +1484,20 @@
     "entryRepay": "상환",
     "entryMore": "원금 증액",
     "linkAsset": "자산에 연결",
-    "soon": "곧 제공"
+    "soon": "곧 제공",
+    "installment": {
+      "add": "새 할부",
+      "hint": "신용카드로 사고 매달 나눠 내는 구매용입니다. 부채와 매달 청구를 기록하는 고지서를 만듭니다. 구매 자체는 따로 입력하지 마세요.",
+      "card": "신용카드",
+      "monthly": "월 청구액",
+      "months": "개월 수",
+      "firstDate": "첫 청구일",
+      "category": "카테고리",
+      "summary": "총 {total}, 마지막 청구일 {date}.",
+      "monthsError": "2~120개월을 입력하세요."
+    },
+    "setStart": "원금으로 지정",
+    "billHint": "월 고지서 {name}(으)로 납부됩니다."
   },
   "about": {
     "version": "버전 {version}",

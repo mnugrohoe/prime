@@ -1,7 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import type { Currency, Person } from "@/lib/domain";
+import { cardInstallments, listDebts } from "@/features/debts";
 import { getRates } from "@/features/exchange-rates";
+import { listRecurring } from "@/features/recurring";
 import { getLedger } from "@/features/transactions";
 import { accountModel } from "./account.model";
 import { loggedRead, sheetsCacheEntry } from "@/lib/sheets-cache";
@@ -36,10 +38,11 @@ async function readAccounts(): Promise<Account[]> {
 }
 
 export const listAccountsWithBalances = cache(async (): Promise<AccountWithBalance[]> => {
-  const [accounts, ledger, rates] = await Promise.all([listAccounts(), getLedger(), getRates()]);
+  const [accounts, ledger, rates, debts, bills] = await Promise.all([listAccounts(), getLedger(), getRates(), listDebts(), listRecurring()]);
+  const installments = cardInstallments(debts, ledger.debts, bills);
   return accounts.map((account) => {
     const sums = ledger.accounts[account.appId] ?? { balance: 0, rowCount: 0 };
-    return withBalance(account, sums.balance, sums.rowCount, rates);
+    return withBalance(account, sums.balance, sums.rowCount, rates, installments[account.appId]);
   });
 });
 

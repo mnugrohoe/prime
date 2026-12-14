@@ -27,7 +27,7 @@ export function cardProgress(account: AccountWithBalance, t: Messages["accounts"
   }
   if (account.type === "CREDIT_CARD" && account.creditLimit !== null && account.creditLimit > 0) {
     // spending makes a card's balance negative; a positive balance is money paid in ahead
-    const ratio = Math.max(0, -account.balance) / account.creditLimit;
+    const ratio = Math.max(0, account.installments - account.balance) / account.creditLimit;
     return { label: t.limitUsed, ratio, percent: percentText(ratio, format) };
   }
   return null;

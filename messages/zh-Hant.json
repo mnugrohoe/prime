@@ -816,7 +816,8 @@
       "entries": "交易",
       "menu": "{name}的操作",
       "actions": "操作"
-    }
+    },
+    "installmentsOpen": "分期未還 {amount}"
   },
   "transactions": {
     "title": "交易",
@@ -1483,7 +1484,20 @@
     "entryRepay": "還款",
     "entryMore": "本金增加",
     "linkAsset": "關聯資產",
-    "soon": "即將推出"
+    "soon": "即將推出",
+    "installment": {
+      "add": "新增分期",
+      "hint": "適用於用信用卡購買、按月償還的消費。會建立一筆欠款和一個每月記帳的帳單。請勿另外記錄這筆購買。",
+      "card": "信用卡",
+      "monthly": "每月扣款",
+      "months": "期數（月）",
+      "firstDate": "首次扣款日",
+      "category": "類別",
+      "summary": "共 {total}，最後一次扣款 {date}。",
+      "monthsError": "請輸入 2 到 120 個月。"
+    },
+    "setStart": "設為本金",
+    "billHint": "由每月帳單「{name}」償還。"
   },
   "about": {
     "version": "版本 {version}",

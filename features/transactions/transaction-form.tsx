@@ -29,7 +29,7 @@ import {
   updateTransfer,
   type Saved,
 } from "./transaction.actions";
-import { groupShape, type Transaction } from "./transaction.rules";
+import { groupShape, officeAnalyticsId, type Transaction } from "./transaction.rules";
 import { mostUsedAccounts, type Lookups } from "./transaction.view";
 import type { TransactionsText } from "./transaction-list-parts";
 import {
@@ -213,6 +213,10 @@ function TransactionForm({
   const [accountAppId, setAccountAppId] = useState<string | null>(source?.accountAppId ?? firstAccount);
   const [categoryAppId, setCategoryAppId] = useState<string | null>(source?.categoryAppId ?? null);
   const [categoryTouched, setCategoryTouched] = useState(source !== null);
+  const [analyticsTouched, setAnalyticsTouched] = useState(editing !== null);
+  /** A new office entry is tagged by itself, until the field is changed by hand. */
+  const analytics =
+    analyticsAppId ?? (analyticsTouched ? null : officeAnalyticsId(categoryById.get(categoryAppId ?? "")?.type, lookups.analytics));
   // amounts are above 0: a 0 in a prefilled entry (Record more) leaves the field empty
   const [amount, setAmount] = useState<number | null>(source?.amount || null);
   const [split, setSplit] = useState(groupKind === "split");
@@ -400,7 +404,7 @@ function TransactionForm({
         amount: amount ?? 0,
         recurringAppId,
         debtAppId,
-        analyticsAccountAppId: analyticsAppId,
+        analyticsAccountAppId: analytics,
       };
       const draft: Transaction = {
         ...values,
@@ -458,7 +462,7 @@ function TransactionForm({
               amount: amount ?? 0,
               recurringAppId,
               debtAppId,
-              analyticsAccountAppId: analyticsAppId,
+              analyticsAccountAppId: analytics,
             },
             target.kind === "edit" ? (target.savedDate ?? editing.date) : editing.date,
           ),
@@ -500,7 +504,7 @@ function TransactionForm({
           amount: amount ?? 0,
           recurringAppId,
           debtAppId,
-          analyticsAccountAppId: analyticsAppId,
+          analyticsAccountAppId: analytics,
         }),
         t.saved,
       );
@@ -527,8 +531,11 @@ function TransactionForm({
     {
       id: "tx-analytics",
       label: t.analytics,
-      value: analyticsAppId,
-      onChange: setAnalyticsAppId,
+      value: analytics,
+      onChange: (next: string | null) => {
+        setAnalyticsAppId(next);
+        setAnalyticsTouched(true);
+      },
       rows: lookups.analytics,
       error: errorFor("analyticsAccountAppId"),
     },

@@ -1,5 +1,5 @@
 import { toCalendarDate } from "@/lib/dates";
-import { isTransfer, signOf, type Currency, type Person, type TransactionType } from "@/lib/domain";
+import { isOffice, isTransfer, signOf, type Currency, type Person, type TransactionType } from "@/lib/domain";
 import { modeOf } from "@/features/categories/category.rules";
 import type { SplitInput, TransactionFilter, TransactionInput, TransferInput } from "./transaction.schema";
 
@@ -385,4 +385,12 @@ export function flowSummary(
     months: [...months].sort(([a], [b]) => a.localeCompare(b)).map(([month, sums]) => ({ month, in: Math.round(sums.in), out: Math.round(sums.out) })),
     days,
   };
+}
+
+/** New office entries are tagged to the analytics account of this name (owner, 2026-12-14). */
+const OFFICE_ANALYTICS = "office balance";
+
+export function officeAnalyticsId(type: TransactionType | undefined, accounts: { appId: string; name: string; active: boolean }[]): string | null {
+  if (!type || !isOffice(type)) return null;
+  return accounts.find((a) => a.active && a.name.trim().toLowerCase() === OFFICE_ANALYTICS)?.appId ?? null;
 }

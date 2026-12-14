@@ -4,6 +4,16 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.13 · 2026-12-14
+
+### Added
+- New installment on Debts: a credit card purchase paid monthly. One form makes the debt, with what is still open, and a monthly bill that records each charge. The card's balance holds only what was charged; its limit also counts the installments still to come.
+- On a debt, Mark as principal picks an entry already linked as the money the debt started with, so it is not counted twice.
+- New office entries are tagged to the Office Balance analytics account.
+
+### Changed
+- A debt paid by a monthly bill no longer offers to record the loan money, and Post repayment records the bill's payment.
+
 ## 0.1.12 · 2026-12-11
 
 ### Added

@@ -21,3 +21,17 @@ export const debtInputSchema = z.object({
 });
 
 export type DebtValues = z.input<typeof debtInputSchema>;
+
+/** A new card installment: one form that makes the debt and its monthly auto pay bill. */
+export const installmentInputSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  /** One month's charge, fees and interest included. */
+  monthly: z.number().positive().lt(1_000_000_000),
+  months: z.number().int().min(2).max(120),
+  accountAppId: appIdSchema,
+  categoryAppId: appIdSchema,
+  firstDate: day,
+  description: optionalText(200),
+});
+
+export type InstallmentValues = z.input<typeof installmentInputSchema>;

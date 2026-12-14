@@ -816,7 +816,8 @@
       "entries": "取引",
       "menu": "{name}の操作",
       "actions": "操作"
-    }
+    },
+    "installmentsOpen": "分割残高 {amount}"
   },
   "transactions": {
     "title": "取引",
@@ -1483,7 +1484,20 @@
     "entryRepay": "返済",
     "entryMore": "元本の増額",
     "linkAsset": "資産に紐付け",
-    "soon": "近日公開"
+    "soon": "近日公開",
+    "installment": {
+      "add": "新しい分割払い",
+      "hint": "クレジットカードで購入して毎月支払う場合に使います。借入と、毎月の請求を記録する定期支払いを作成します。購入自体は入力しないでください。",
+      "card": "クレジットカード",
+      "monthly": "毎月の請求額",
+      "months": "回数（月）",
+      "firstDate": "初回請求日",
+      "category": "カテゴリ",
+      "summary": "合計 {total}、最終請求日 {date}。",
+      "monthsError": "2〜120か月で入力してください。"
+    },
+    "setStart": "元本にする",
+    "billHint": "毎月の支払い「{name}」で返済します。"
   },
   "about": {
     "version": "バージョン {version}",

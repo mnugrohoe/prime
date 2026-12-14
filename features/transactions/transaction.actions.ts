@@ -15,6 +15,7 @@ import { findGroupRows, findRowsOfGroups, findTransactionRow, findTransactionRow
 import {
   groupShape,
   isLinkedToLog,
+  officeAnalyticsId,
   splitLines,
   toWrite,
   transferBalance,
@@ -189,7 +190,17 @@ export async function createSplit(input: SplitValues): Promise<ActionResult<Save
   await requireSession();
   const parsed = splitInputSchema.safeParse(input);
   if (!parsed.success) return validationFailed(parsed.error);
-  const lines = splitLines(parsed.data, newAppId());
+  let lines = splitLines(parsed.data, newAppId());
+  try {
+    // the split form has no analytics field: office lines take the default here
+    const [categories, analytics] = await Promise.all([listCategories(), listAnalyticsAccounts()]);
+    lines = lines.map((line) => ({
+      ...line,
+      analytics_account_app_id: officeAnalyticsId(categories.find((c) => c.appId === line.category_app_id)?.type, analytics),
+    }));
+  } catch (error) {
+    return storageFailed("transactions.createSplit", error);
+  }
   return (await safeLinksProblem(lines, "single")) ?? createRows(lines, "transactions.createSplit");
 }
 

@@ -816,7 +816,8 @@
       "entries": "交易",
       "menu": "{name}的操作",
       "actions": "操作"
-    }
+    },
+    "installmentsOpen": "分期未还 {amount}"
   },
   "transactions": {
     "title": "交易",
@@ -1483,7 +1484,20 @@
     "entryRepay": "还款",
     "entryMore": "本金增加",
     "linkAsset": "关联资产",
-    "soon": "即将推出"
+    "soon": "即将推出",
+    "installment": {
+      "add": "新建分期",
+      "hint": "适用于用信用卡购买、按月偿还的消费。会创建一笔欠款和一个每月记账的账单。请勿再单独记录这笔购买。",
+      "card": "信用卡",
+      "monthly": "每月扣款",
+      "months": "期数（月）",
+      "firstDate": "首次扣款日",
+      "category": "类别",
+      "summary": "共 {total}，最后一次扣款 {date}。",
+      "monthsError": "请输入 2 到 120 个月。"
+    },
+    "setStart": "设为本金",
+    "billHint": "由每月账单“{name}”偿还。"
   },
   "about": {
     "version": "版本 {version}",

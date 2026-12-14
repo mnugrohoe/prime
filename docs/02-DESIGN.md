@@ -248,7 +248,7 @@ Transfer mode:
 - Totals (owner 2026-12-05): with more than one line on a side, every line takes its own amount and a box under the lines shows Out (From) and In (To), then "Out and In match" or "In is Rp 250.276 less than Out" while typing. One to one in one currency keeps one amount and To says "Same amount". Problems show in the form before saving (DESIGN.md §10 #11).
 - **Link and unlink** (owner 2026-12-05): rows entered one by one (older data, or a transfer entered as separate rows) are picked in the computer table and joined with **Link as one entry** in the selection bar. It is offered when the rows are of one date and make a transfer or split by their types; one of them may be an existing transfer or split, and the others join it (a fee found later joins its transfer). The server also checks a transfer balances. **Unlink entries** in a group's ⋯ menu (computer and phone) makes its rows stand alone again. Only `group_id` changes.
 - The type comes from the category, not from the user.
-- **Links** (owner, 2026-12-10): under More, a plain entry has Recurring bill, Debt and Analytics account, each with None. More opens by itself when one is set. A transfer or split offers none.
+- **Links** (owner, 2026-12-10): under More, a plain entry has Recurring bill, Debt and Analytics account, each with None. More opens by itself when one is set. A transfer or split offers none. A new office entry, a split line too, starts on the analytics account named Office Balance (owner, 2026-12-14).
 
 ### 3.8 Accounts, balance and reconcile (R1)
 ```
@@ -294,7 +294,7 @@ On a computer it is a table with Type, Keywords, Reports, Wealth, Used (entries)
 **Analytics accounts** sit next to Categories in the Finance group: name, optional IDR budget, dates (one date range picker, "No dates" to clear it, and "No end date" for one still running), and the amount spent so far (expenses minus refunds, in IDR).
 
 ### 3.10 Bills: recurring and debts (R2) 🟡
-**Built (2026-12-08):** Recurring (`/recurring`) and Debts (`/debts`) are two sidebar items, not tabs. Recurring adds a Later section (due after this month) and Ended; Pay dates the entry inside the period it pays (the oldest overdue one, else the next, never before today). A row opens the bill with its schedule and its last 12 periods. Debts shows what you owe and what is owed to you, then Borrowed, Lent and Settled; remaining is worked out from the linked entries by direction (Q66), not from the sheet's `payment` column, which adds every linked row. Record repayment starts from the last repayment (an installment), Record more from empty; a debt with no starting entry offers "Record the money", which saves it and sets `initial_transaction_app_id` so it is not counted twice.
+**Built (2026-12-08):** Recurring (`/recurring`) and Debts (`/debts`) are two sidebar items, not tabs. Recurring adds a Later section (due after this month) and Ended; Pay dates the entry inside the period it pays (the oldest overdue one, else the next, never before today). A row opens the bill with its schedule and its last 12 periods. Debts shows what you owe and what is owed to you, then Borrowed, Lent and Settled; remaining is worked out from the linked entries by direction (Q66), not from the sheet's `payment` column, which adds every linked row. Record repayment starts from the last repayment (an installment), Record more from empty; a debt with no starting entry offers "Record the money", which saves it and sets `initial_transaction_app_id` so it is not counted twice; a linked entry that moves money the debt's way can be picked instead (Mark as principal, owner 2026-12-14).
 ```
 Bills                        [ + Add ]
 [ Recurring ][ Debts ]
@@ -327,6 +327,8 @@ Debts                       [ + Add ]
 Debt detail: [Record repayment] [Record more]
 ```
 - "Record repayment" opens the transaction form with the `Loan Expense` (borrowed) or `Loan Income` (lent) category and the debt link (Q66).
+- **Card installments** (owner, 2026-12-14): a purchase paid monthly on a credit card is counted month by month, never as one entry up front. **New installment** on Debts takes the name, card, charge per month, months, first charge and category, and makes a borrowed debt for the whole amount and a monthly auto pay bill on the card that ends with the last charge and points to the debt. The card's balance holds only what was charged; "Limit left" and "Limit used" also count what is still open, and the card says how much is in installments.
+- A debt paid by a monthly bill names the bill, offers no "Record the money" (that money never passed through an account), and "Record repayment" records the bill's payment (its category, account and link), so auto pay does not charge the period again.
 
 ### 3.11 Inbox and Today block (R2) 🟡
 ```

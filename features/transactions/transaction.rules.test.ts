@@ -12,6 +12,7 @@ import {
   transferLegs,
   transferRoleOf,
   type TransactionRead,
+  officeAnalyticsId,
 } from "./transaction.rules";
 import type { TransferInput } from "./transaction.schema";
 
@@ -241,5 +242,16 @@ describe("flowSummary", () => {
       { month: "2026-12", in: 0, out: 160200 },
     ]);
     expect(summary.days["2026-12-01"]).toEqual({ in: 0, out: 160200, count: 2 });
+  });
+});
+
+describe("officeAnalyticsId", () => {
+  const accounts = [{ appId: "o", name: "Office Balance", active: true }];
+
+  it("tags office entries to Office Balance, and nothing else", () => {
+    expect(officeAnalyticsId("OFFICE_INCOME", accounts)).toBe("o");
+    expect(officeAnalyticsId("OFFICE_EXPENSE", accounts)).toBe("o");
+    expect(officeAnalyticsId("EXPENSE", accounts)).toBeNull();
+    expect(officeAnalyticsId("OFFICE_EXPENSE", [{ ...accounts[0]!, active: false }])).toBeNull();
   });
 });

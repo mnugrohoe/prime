@@ -45,7 +45,11 @@ export async function loadAccountsContext() {
 export function remainingLine(account: AccountWithBalance, t: Messages["accounts"], format: NumberFormat): string | null {
   if (account.remaining === null) return null;
   const amount = formatMoney(account.remaining, account.currency, format);
-  if (account.type === "CREDIT_CARD") return t.limitLeft.replace("{amount}", amount);
+  if (account.type === "CREDIT_CARD") {
+    const left = t.limitLeft.replace("{amount}", amount);
+    if (account.installments <= 0) return left;
+    return `${left} · ${t.installmentsOpen.replace("{amount}", formatMoney(account.installments, account.currency, format))}`;
+  }
   return account.remaining <= 0 ? t.targetReached : t.targetLeft.replace("{amount}", amount);
 }
 

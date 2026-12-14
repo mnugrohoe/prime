@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireSession } from "@/features/auth";
+import { listRecurring } from "@/features/recurring";
 import { getLedger, loadLookups, transactionsText } from "@/features/transactions";
 import { toIsoDay } from "@/lib/dates";
 import { getMessages } from "@/lib/i18n/dictionaries";
@@ -18,12 +19,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export async function DebtsScreen() {
   const user = await requireSession();
-  const [messages, debts, ledger, lookups] = await Promise.all([getMessages(), listDebts(), getLedger(), loadLookups(user)]);
+  const [messages, debts, ledger, lookups, bills] = await Promise.all([getMessages(), listDebts(), getLedger(), loadLookups(user), listRecurring()]);
   return (
     <DebtsBoard
       debts={debts.map((debt) => {
         const rows = ledger.debts[debt.appId] ?? [];
+        const bill = bills.find((b) => b.debtAppId === debt.appId && b.active);
         return {
+          bill: bill
+            ? { appId: bill.appId, name: bill.name, amount: bill.amount, categoryAppId: bill.categoryAppId, accountAppId: bill.accountAppId }
+            : null,
           appId: debt.appId,
           name: debt.name,
           type: debt.type,

@@ -3,7 +3,7 @@
 import { DateField } from "@/components/date-field";
 import { TitleWithTip } from "@/components/info-tip";
 import { useState, useTransition } from "react";
-import { HandCoinsIcon, PlusIcon } from "lucide-react";
+import { CreditCardIcon, HandCoinsIcon, PlusIcon } from "lucide-react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import { EntrySheet, prefilledEntry, type FormTarget, type Lookups, type Transac
 import { deleteDebt, saveDebt } from "./debt.actions";
 import { DebtCards, DebtGraph } from "./debts-views";
 import { debtCategoryName, debtTypes, type DebtProgress, type DebtType } from "./debt.rules";
+import { InstallmentForm } from "./installment-form";
 
 // Debts (docs/02-DESIGN.md §3.10): what you owe and what is owed to you on top, then Borrowed, Lent and
 // Settled. A row opens the debt: its entries, Record repayment, Record more and Edit. A new debt is not
@@ -50,6 +51,8 @@ export interface DebtItem extends DebtProgress {
   accountAppId: string | null;
   remarks: string | null;
   initialTransactionAppId: string | null;
+  /** The monthly bill that pays it (an installment), when there is one. */
+  bill: { appId: string; name: string; amount: number; categoryAppId: string; accountAppId: string } | null;
   entries: { appId: string; day: string; amount: number; income: boolean; accountAppId: string; description: string | null }[];
 }
 
@@ -68,6 +71,8 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
   const [open, setOpen] = useState<DebtItem | null>(null);
   const [editing, setEditing] = useState<DebtItem | "new" | null>(null);
   const [recording, setRecording] = useState<{ target: FormTarget; debt: DebtItem; action: Action } | null>(null);
+  const [installment, setInstallment] = useState(false);
+  const hasCard = lookups.accounts.some((a) => a.active && a.type === "CREDIT_CARD");
   const currencyOf = (debt: DebtItem) => lookups.accounts.find((a) => a.appId === debt.accountAppId)?.currency ?? "IDR";
   const money = (debt: DebtItem, amount: number) => formatMoney(amount, currencyOf(debt), lookups.format);
   const fallbackAccount =
@@ -91,6 +96,8 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
       return;
     }
     setOpen(null);
+    // a repayment of an installment is the bill's payment, so the bill counts it and does not charge it again
+    const bill = action === "repay" ? debt.bill : null;
     setRecording({
       debt,
       action,
@@ -104,9 +111,10 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
         entry: prefilledEntry({
           date: action === "start" ? debt.date : lookups.today,
           person: lookups.defaultPerson,
-          categoryAppId: category.appId,
-          accountAppId: debt.accountAppId ?? fallbackAccount,
-          amount: action === "repay" ? repaymentGuess(debt) : action === "start" ? debt.amount : 0,
+          categoryAppId: bill?.categoryAppId ?? category.appId,
+          accountAppId: bill?.accountAppId ?? debt.accountAppId ?? fallbackAccount,
+          amount: bill ? Math.min(bill.amount, debt.remaining) : action === "repay" ? repaymentGuess(debt) : action === "start" ? debt.amount : 0,
+          recurringAppId: bill?.appId ?? null,
           description: debt.name,
           debtAppId: debt.appId,
         }),
@@ -114,6 +122,7 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
     });
   }
 
+  /** Saves the debt with the entry it started with: a new one, or one already linked (picked in the list). */
   async function markStart(debt: DebtItem, appIds: string[]) {
     const first = appIds[0];
     if (!first) return;
@@ -128,6 +137,7 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
       initialTransactionAppId: first,
     });
     if (!saved.ok) toast.add({ title: text.errors[saved.error.code] ?? text.errors.STORAGE, type: "error" });
+    else setOpen(null);
   }
 
   return (
@@ -135,10 +145,15 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
       {/* one header: title, then Add and the view switch in one row (audit 009 #5) */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <TitleWithTip title={t.title} tip={t.description} aboutLabel={text.common.aboutTip.replace("{title}", t.title)} className="font-heading text-xl font-semibold" />
-        <div className="flex items-center justify-between gap-2 sm:justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
           <Button onClick={() => setEditing("new")}>
             <PlusIcon /> {t.add}
           </Button>
+          {hasCard && (
+            <Button variant="outline" onClick={() => setInstallment(true)}>
+              <CreditCardIcon /> {t.installment.add}
+            </Button>
+          )}
           {debts.length > 0 && <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} />}
         </div>
       </header>
@@ -214,12 +229,19 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
               lookups={lookups}
               text={text}
               onRecord={(action) => record(open, action)}
+              onStart={(appId) => markStart(open, [appId])}
               onEdit={() => {
                 setEditing(open);
                 setOpen(null);
               }}
             />
           )}
+        </FormSheetContent>
+      </Sheet>
+
+      <Sheet open={installment} onOpenChange={setInstallment}>
+        <FormSheetContent className="sm:max-w-md">
+          {installment && <InstallmentForm lookups={lookups} text={text} onDone={() => setInstallment(false)} />}
         </FormSheetContent>
       </Sheet>
 
@@ -256,6 +278,7 @@ function DebtDetail({
   lookups,
   text,
   onRecord,
+  onStart,
   onEdit,
 }: {
   debt: DebtItem;
@@ -263,6 +286,7 @@ function DebtDetail({
   lookups: Lookups;
   text: DebtsText;
   onRecord: (action: Action) => void;
+  onStart: (entryAppId: string) => void;
   onEdit: () => void;
 }) {
   const { t } = text;
@@ -300,7 +324,9 @@ function DebtDetail({
             </>
           )}
         </dl>
-        {!debt.initialTransactionAppId && (
+        {debt.bill && <p className="text-sm text-muted-foreground">{t.billHint.replace("{name}", debt.bill.name)}</p>}
+        {/* an installment's money never passes through an account, so there is nothing to record */}
+        {!debt.initialTransactionAppId && !debt.bill && (
           <div className="flex flex-col gap-2 rounded-xl border border-dashed p-3">
             <p className="text-sm text-muted-foreground">{t.startHint}</p>
             <Button variant="outline" className="self-start" onClick={() => onRecord("start")}>
@@ -345,6 +371,12 @@ function DebtDetail({
                     )}
                     {money(debt, entry.amount)}
                   </span>
+                  {/* money the debt's way may be the money it started with, entered by hand */}
+                  {entry.appId && entry.appId !== debt.initialTransactionAppId && !repayment(entry.income) && (
+                    <Button variant="ghost" size="sm" onClick={() => onStart(entry.appId)}>
+                      {t.setStart}
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>

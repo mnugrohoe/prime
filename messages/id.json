@@ -824,7 +824,8 @@
       "entries": "Transaksi",
       "menu": "Aksi untuk {name}",
       "actions": "Aksi"
-    }
+    },
+    "installmentsOpen": "{amount} dalam cicilan"
   },
   "transactions": {
     "title": "Transaksi",
@@ -1491,7 +1492,20 @@
     "entryRepay": "Pelunasan",
     "entryMore": "Tambahan pokok",
     "linkAsset": "Tautkan ke aset",
-    "soon": "Segera hadir"
+    "soon": "Segera hadir",
+    "installment": {
+      "add": "Cicilan baru",
+      "hint": "Untuk pembelian dengan kartu kredit yang dibayar bulanan. Ini membuat utang dan tagihan bulanan yang mencatat tiap tagihan. Jangan catat pembeliannya lagi.",
+      "card": "Kartu kredit",
+      "monthly": "Tagihan per bulan",
+      "months": "Jumlah bulan",
+      "firstDate": "Tagihan pertama",
+      "category": "Kategori",
+      "summary": "Total {total}, tagihan terakhir {date}.",
+      "monthsError": "Isi 2 sampai 120 bulan."
+    },
+    "setStart": "Jadikan pokok",
+    "billHint": "Dibayar oleh tagihan bulanan {name}."
   },
   "about": {
     "version": "Versi {version}",

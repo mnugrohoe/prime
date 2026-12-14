@@ -829,7 +829,8 @@
       "entries": "Entries",
       "menu": "Actions for {name}",
       "actions": "Actions"
-    }
+    },
+    "installmentsOpen": "{amount} in installments"
   },
   "transactions": {
     "title": "Transactions",
@@ -1771,7 +1772,20 @@
     "entryRepay": "Repayment",
     "entryMore": "Principal increase",
     "linkAsset": "Link to an asset",
-    "soon": "Coming soon"
+    "soon": "Coming soon",
+    "installment": {
+      "add": "New installment",
+      "hint": "For a purchase on a credit card paid monthly. It makes the debt and a monthly bill that records each charge. Do not enter the purchase itself.",
+      "card": "Credit card",
+      "monthly": "Charge per month",
+      "months": "Months",
+      "firstDate": "First charge",
+      "category": "Category",
+      "summary": "{total} in all, last charge {date}.",
+      "monthsError": "Enter 2 to 120 months."
+    },
+    "setStart": "Mark as principal",
+    "billHint": "Paid by the monthly bill {name}."
   },
   "about": {
     "version": "Version {version}",

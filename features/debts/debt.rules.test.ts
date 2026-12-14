@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { debtCategoryName, debtProgress } from "./debt.rules";
+import { addMonths, cardInstallments, debtCategoryName, debtProgress, installmentPlan } from "./debt.rules";
 
 const row = (appId: string, amount: number, income: boolean) => ({ appId, day: "2026-12-01", amount, income });
 
@@ -34,5 +34,32 @@ describe("debtCategoryName", () => {
     expect(debtCategoryName("BORROWED", "more")).toBe("Loan Income");
     expect(debtCategoryName("LENT", "repay")).toBe("Loan Income");
     expect(debtCategoryName("LENT", "more")).toBe("Loan Expense");
+  });
+});
+
+const utc = (day: string) => new Date(`${day}T00:00:00Z`);
+
+describe("installmentPlan", () => {
+  it("ends on the last monthly charge, on the month's last day when it is shorter", () => {
+    expect(addMonths(utc("2026-01-31"), 1)).toEqual(utc("2026-02-28"));
+    expect(installmentPlan(500_000, 12, utc("2026-12-14"))).toEqual({ total: 6_000_000, endDate: utc("2027-11-14") });
+  });
+});
+
+describe("cardInstallments", () => {
+  const debt = { appId: "d", type: "BORROWED" as const, amount: 6_000_000, initialTransactionAppId: null };
+
+  it("counts what is still open on the card that pays the bill, once per debt", () => {
+    const bills = [
+      { accountAppId: "card", debtAppId: "d" },
+      { accountAppId: "card", debtAppId: "d" },
+      { accountAppId: "bank", debtAppId: null },
+    ];
+    expect(cardInstallments([debt], { d: [row("a", 500_000, false)] }, bills)).toEqual({ card: 5_500_000 });
+  });
+
+  it("leaves out money lent and debts without a bill", () => {
+    expect(cardInstallments([{ ...debt, type: "LENT" }], {}, [{ accountAppId: "card", debtAppId: "d" }])).toEqual({});
+    expect(cardInstallments([debt], {}, [])).toEqual({});
   });
 });
