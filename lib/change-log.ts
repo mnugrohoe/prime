@@ -1,5 +1,7 @@
 import "server-only";
 import { prisma } from "./prisma";
+// "the table or function is not there yet": also true before migration 0005
+import { isMissingJournal } from "./write-queue.rules";
 import { fieldChanges, type FieldChange } from "./change-log.rules";
 import type { Author } from "./change-author";
 
@@ -19,8 +21,6 @@ export interface ChangeEntry {
   fields: FieldChange[];
 }
 
-/** The table is not there yet: the migration has not run on this database. */
-const isMissingTable = (error: unknown) => (error as { code?: string }).code === "P2021";
 
 /** The latest changes, newest first; null when the database has no history table yet. */
 export async function readChanges(limit = 50): Promise<ChangeEntry[] | null> {
@@ -44,7 +44,7 @@ export async function readChanges(limit = 50): Promise<ChangeEntry[] | null> {
       fields: fieldChanges(r.before as Record<string, unknown> | null, r.after as Record<string, unknown> | null),
     }));
   } catch (error) {
-    if (isMissingTable(error)) return null;
+    if (isMissingJournal(error)) return null;
     throw error;
   }
 }
@@ -54,6 +54,6 @@ export async function pruneChanges(now = new Date()): Promise<void> {
   try {
     await prisma().change_log.deleteMany({ where: { at: { lt: new Date(now.getTime() - KEEP_DAYS * 86_400_000) } } });
   } catch (error) {
-    if (!isMissingTable(error)) throw error;
+    if (!isMissingJournal(error)) throw error;
   }
 }
