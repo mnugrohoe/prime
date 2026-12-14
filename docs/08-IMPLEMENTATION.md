@@ -1,7 +1,7 @@
 # 8. IMPLEMENTATION: plan, build steps and to-do list
 
 **Status:** Foundation is done. R1 waits for the owner's check. Parts of R2 and R4 are built ahead of order. Estimates are rough and count 2-hour sessions.
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-14
 **Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [5 API](05-API.md) · [9 SETUP](09-SETUP.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md)
 
 This is the single plan of record. Section 1 lists what to do next. Sections 3 to 8 cut each release into steps of about one session, each ending in one or a few small commits on `claude`.
@@ -31,6 +31,7 @@ The Developer page **Project progress** (`/progress`, `features/progress`) reads
 2. R2 reminders (Q103), in this order (Q104): reminder rows (R2.4), inbox and Today block (R2.7), Web Push (R2.5), instant notice (R2.8), lunch job with the email copy (R2.6), R2 check (R2.11).
 3. Shared to-do list (R2.9, R2.10), once the reminders run (Q105).
 4. Close the gaps in the R4 pages built early: the budget overlap rule, where the later start wins (R4.3, Q108), and debt netting in wealth (R4.5, Q65).
+5. User guide, one stage at a time, each checked by the owner before the next (section 12).
 
 ---
 
@@ -163,3 +164,12 @@ Requested by the owner after Foundation; details in the [1 PRD](01-PRD.md) chang
 - UI work follows the root [`DESIGN.md`](../DESIGN.md) and passes its §10 check. Desktop layouts start from the Figma draft (`design/figma-draft/`, [`DESIGN.md`](../DESIGN.md) §0) with Prime's colors and fonts.
 - A new or changed pure rule gets a test; `pnpm test` passes before every commit (Q99).
 - A changed decision updates its document in the same commit, with a line in the [1 PRD](01-PRD.md) change log. A finished step updates this file.
+
+## 12. User guide
+Done when: every topic below is in the guide in all six languages and the owner has read it on the phone. One stage at a time; the next starts when the owner has checked the last (owner, 2026-12-14). Where it lives and how it is written: [2 DESIGN](02-DESIGN.md) §3.4.
+
+| Step | What | Main files | Closes |
+|---|---|---|---|
+| G1 | The guide page (Settings → Guide, also in the account menu) with three topics: a monthly credit card purchase, money borrowed or lent, an analytics account | `features/guide/*` | |
+| G2 | "How to" links to a topic from the empty states and info tips of Debts and Analytics accounts | `features/debts/*`, `features/analytics-accounts/*` | |
+| G3 | The other topics: transfers and splits, reconcile, budget, recurring bills and auto pay, date ranges, each with its link | `features/guide/*` | |
