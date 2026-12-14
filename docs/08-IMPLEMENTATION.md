@@ -21,7 +21,7 @@ Update this list in the same commit that finishes or adds a step.
 The Developer page **Project progress** (`/progress`, `features/progress`) reads this file on every visit: the numbered lists under **Owner** and **Coding**, every table with a `Step` column, and the bullets of section 9. Keep those shapes, or the page loses them.
 
 **Owner**
-1. Confirm that the production database has migrations 0002 to 0004 and that `pnpm sheets:setup --yes` ran on the production spreadsheets. Vercel's build does not migrate ([9 SETUP](09-SETUP.md) §3), and this file has no record that it was done. Run `pnpm db:migrate` for production with 0005 (change history) too.
+1. Confirm that `pnpm sheets:setup --yes` ran on the production spreadsheets; this file has no record that it was done. The production database has every migration up to 0005 (checked 2026-12-14). Vercel's build does not migrate ([9 SETUP](09-SETUP.md) §3).
 2. Confirm that production has the readable links of Q101 (names in the link columns, ids last). The steps are in [9 SETUP](09-SETUP.md) §9; this file has no record that they ran on production.
 3. Make one transfer between two currencies on the phone, for example to CIMB USD (R1.11, criterion 6).
 4. Log real expenses for a week (R1.11). R1 is done after that.
