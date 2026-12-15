@@ -209,7 +209,7 @@ export function ReplyView({
         </div>
       );
     case "text":
-      return <Markdown source={reply.markdown} />;
+      return <Markdown source={reply.markdown} labels={{ copy: t.copy, copied: t.copied }} />;
     case "unknown":
       return <p>{t.unknown}</p>;
     default:

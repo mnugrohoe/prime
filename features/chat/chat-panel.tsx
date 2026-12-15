@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowUpIcon, CalendarDaysIcon, ClipboardCheckIcon, SparklesIcon } from "lucide-react";
 import { cn } from "cn";
@@ -224,7 +224,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
               const separator = dayStarts.has(message.id);
               const time = <span className="px-1 text-[0.6875rem] text-muted-foreground tabular-nums">{timeLabel(message.at, timeZone, intlLocale)}</span>;
               return (
-                <div key={message.id} className="flex flex-col gap-4">
+                <Fragment key={message.id}>
                   {separator && (
                     <MessageScrollerItem messageId={`day-${day}`} className="flex justify-center">
                       <DayJump
@@ -260,7 +260,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
                                 format={format}
                                 live={message.id === lastId}
                                 undone={message.payload.reply.kind === "saved" && undone.has(message.payload.reply.appId)}
-                                busy={busy}
+                                busy={busy || detached}
                                 onPick={(appId) => start(async () => settle(await pickOption({ messageId: message.id, appId })))}
                                 onUndo={() => start(async () => settle(await undoSave(message.id)))}
                                 choices={choices}
@@ -276,7 +276,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
                       </Message>
                     )}
                   </MessageScrollerItem>
-                </div>
+                </Fragment>
               );
             })}
             {busy && (

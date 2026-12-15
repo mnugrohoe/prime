@@ -11,20 +11,22 @@ import { parseMarkdown, type Block, type Inline } from "./chat.markdown";
 // blocks with a copy button. The text is parsed to data first (chat.markdown.ts) and drawn with React, so
 // there is no HTML injection.
 
-export function Markdown({ source }: { source: string }) {
+type Labels = { copy: string; copied: string };
+
+export function Markdown({ source, labels }: { source: string; labels: { copy: string; copied: string } }) {
   const blocks = useMemo(() => parseMarkdown(source), [source]);
   return (
     <div className="flex flex-col gap-3 break-words [&>:first-child]:mt-0">
-      <Blocks blocks={blocks} />
+      <Blocks blocks={blocks} labels={labels} />
     </div>
   );
 }
 
-function Blocks({ blocks }: { blocks: Block[] }) {
+function Blocks({ blocks, labels }: { blocks: Block[]; labels: Labels }) {
   return (
     <>
       {blocks.map((block, n) => (
-        <BlockView key={n} block={block} />
+        <BlockView key={n} block={block} labels={labels} />
       ))}
     </>
   );
@@ -32,7 +34,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
 
 const HEADING = ["text-xl font-semibold", "text-lg font-semibold", "text-base font-semibold", "text-base font-medium", "text-sm font-medium", "text-sm font-medium"];
 
-function BlockView({ block }: { block: Block }) {
+function BlockView({ block, labels }: { block: Block; labels: Labels }) {
   switch (block.t) {
     case "p":
       return (
@@ -49,7 +51,7 @@ function BlockView({ block }: { block: Block }) {
       );
     }
     case "code":
-      return <ChatCode lang={block.lang} code={block.v} />;
+      return <ChatCode lang={block.lang} code={block.v} labels={labels} />;
     case "list": {
       const Tag = block.ordered ? "ol" : "ul";
       return (
@@ -59,7 +61,7 @@ function BlockView({ block }: { block: Block }) {
               <Inlines nodes={item.c} />
               {item.sub && (
                 <div className="mt-1">
-                  <BlockView block={item.sub} />
+                  <BlockView block={item.sub} labels={labels} />
                 </div>
               )}
             </li>
@@ -78,7 +80,7 @@ function BlockView({ block }: { block: Block }) {
     case "quote":
       return (
         <blockquote className="flex flex-col gap-2 border-l-2 pl-4 text-muted-foreground">
-          <Blocks blocks={block.c} />
+          <Blocks blocks={block.c} labels={labels} />
         </blockquote>
       );
     case "hr":
@@ -135,14 +137,14 @@ function InlineView({ node }: { node: Inline }) {
 
 // shadcn's CodeBlock with Shiki colours (lib/highlighter.tsx loads a language the first time it is used). A
 // language it does not know stays plain.
-function ChatCode({ lang, code }: { lang: string; code: string }) {
+function ChatCode({ lang, code, labels }: { lang: string; code: string; labels: Labels }) {
   const lines = useHighlightedCode(code, lang);
   return (
     <CodeBlock size="sm" className="my-1">
       <CodeBlockHeader>
         <CodeBlockTitle className="font-mono text-muted-foreground">{lang || "text"}</CodeBlockTitle>
         <CodeBlockActions>
-          <CodeBlockCopyButton value={code} />
+          <CodeBlockCopyButton value={code} copyLabel={labels.copy} copiedLabel={labels.copied} />
         </CodeBlockActions>
       </CodeBlockHeader>
       <CodeBlockContent>

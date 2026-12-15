@@ -110,3 +110,9 @@ export async function chooseOption(user: CurrentUser, draft: Draft, field: "acco
   return continueDraft(user, withChoice(draft, field, option));
 }
 
+
+/** For each message: whether the dictionary reads it now (a phrase taught since is no longer a miss). */
+export async function canRead(user: CurrentUser, messages: string[]): Promise<boolean[]> {
+  const context = await readerContext(user);
+  return messages.map((message) => routeMessage(message, context) !== null);
+}

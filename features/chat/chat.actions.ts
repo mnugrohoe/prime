@@ -5,7 +5,7 @@ import { fail, ok, storageFailed, type ActionResult } from "@/lib/action-result"
 import { chooseOption, replyTo, undoneIds, type BotReply, type Named } from "@/features/assistant";
 import { requireAccess } from "@/features/auth";
 import { listAccounts } from "@/features/accounts";
-import { fullName, listCategories, normalizeKeyword, saveCategory } from "@/features/categories";
+import { fullName, isGroup, listCategories, normalizeKeyword, saveCategory } from "@/features/categories";
 import { deleteTransaction, getTransaction, updateTransaction } from "@/features/transactions";
 import { toIsoDay } from "@/lib/dates";
 import { startOfDay } from "./chat.days";
@@ -136,7 +136,7 @@ export async function correctSave(input: { messageId: string; field: "account" |
     if (field === "account") name = (await listAccounts()).find((a) => a.appId === appId && a.active)?.name;
     else {
       const categories = await listCategories();
-      const found = categories.find((c) => c.appId === appId && c.active);
+      const found = categories.find((c) => c.appId === appId && c.active && !isGroup(c, categories));
       name = found ? fullName(found, categories) : undefined;
     }
     if (!name) return fail("VALIDATION", "Not one of the options");

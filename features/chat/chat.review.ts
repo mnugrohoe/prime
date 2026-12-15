@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import { canRead } from "@/features/assistant";
 import { requireAccess } from "@/features/auth";
 import { listCategories } from "@/features/categories";
 import { findTransactionRows } from "@/features/transactions";
@@ -27,9 +28,12 @@ export async function loadReview(): Promise<ReviewData> {
   const lines = messages.map((m) =>
     m.payload.author === "member" ? { author: "member" as const, text: m.payload.text } : { author: "bot" as const, unknown: m.payload.reply.kind === "unknown" },
   );
+  // a phrase taught since (added as a keyword) is no longer a miss
+  const missed = misses(lines);
+  const readable = await canRead(user, missed.map((m) => m.phrase)).catch(() => missed.map(() => false));
   return {
     numbers: review(events, current.map((t) => ({ appId: t.id, updatedAt: t.updated_at }))),
-    misses: misses(lines),
+    misses: missed.filter((_, i) => !readable[i]),
     categories: categories.filter((c) => c.active).map((c) => ({ appId: c.appId, name: c.name })),
   };
 }
