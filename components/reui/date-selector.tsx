@@ -832,8 +832,8 @@ function DateSelectorPeriodGrid({
               gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
             }}
           >
-            {items.map((item, index) => {
-              const isSelected =
+            {/* Prime: newest first inside a year too, as the years are: Dec, Nov ... Jan (owner 2026-12-15) */}
+            {items.map((item, index) => ({ item, index })).reverse().map(({ item, index }) => {              const isSelected =
                 selectedYear === year && selectedValue === index
               const isRangeStart =
                 rangeStart?.year === year && rangeStart?.value === index
