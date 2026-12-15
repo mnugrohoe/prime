@@ -1,0 +1,221 @@
+import { describe, expect, it } from "vitest";
+import { draftFrom, nextGap, withChoice } from "./assistant.draft";
+import { decide, readMessage, routeMessage, type ReaderContext } from "./assistant.reader";
+
+// How people really type (owner 2026-12-15, from his own chat): run-together words, units with a space, the
+// answer to "which account?" typed as a bare name, two items in one message, missing fields, odd structure.
+// What the dictionary does not read yet is a `GAP` case written as `it.fails`: when one is fixed the case
+// turns red until it is made a normal `it`.
+
+const category = (appId: string, name: string, keywords: string[] = [], over: Partial<ReaderContext["categories"][number]> = {}) => ({
+  appId, name, fullName: name, type: "EXPENSE", active: true, keywords, group: false, ...over,
+});
+
+const context: ReaderContext = {
+  today: new Date("2026-12-15T00:00:00Z"),
+  accounts: [
+    { appId: "a-mcc", name: "Mandiri CC", active: true },
+    { appId: "a-bcc", name: "BCA CC", active: true },
+    { appId: "a-bsv", name: "BCA Savings", active: true },
+    { appId: "a-ci", name: "Cash Istri", active: true },
+    { appId: "a-cs", name: "Cash Suami", active: true },
+    { appId: "a-old", name: "Jenius", active: false },
+  ],
+  categories: [
+    category("c-food", "Dining", ["kopi", "makan", "martabak", "sempol"]),
+    category("c-shop", "Groceries", ["indomaret", "alfamart", "susu"]),
+    category("c-fuel", "Fuel", ["bensin"]),
+    category("c-gaji", "Salary", ["gaji"], { type: "INCOME" }),
+  ],
+  learned: {},
+};
+
+const read = (text: string) => readMessage(text, context);
+const route = (text: string) => routeMessage(text, context);
+
+describe("amount written the way people write it", () => {
+  const amount = (text: string) => read(text).amount;
+  it.each([
+    ["kopi 25rb", 25_000],
+    ["25rb kopi", 25_000],
+    ["kopi 25 rb", 25_000],
+    ["kopi 25ribu", 25_000],
+    ["KOPI 25RB CASH", 25_000],
+    ["kopi Rp25.000", 25_000],
+    ["kopi rp. 25.000", 25_000],
+    ["kopi 25000 cash", 25_000],
+    ["kopi 25rb!!", 25_000],
+    ["kopi ☕ 25rb", 25_000],
+    ["kopi 1,5jt", 1_500_000],
+    ["kopi 1.5jt", 1_500_000],
+    ["kopi 1jt", 1_000_000],
+  ])("%s", (text, value) => {
+    expect(amount(text)).toEqual({ kind: "one", value });
+  });
+  it.fails("GAP: no space between the word and the number (kopi25rb)", () => {
+    expect(amount("kopi25rb")).toEqual({ kind: "one", value: 25_000 });
+  });
+  it.fails("GAP: Indonesian decimals after thousands (Rp 1.250.000,50)", () => {
+    expect(amount("belanja Rp 1.250.000,50")).toEqual({ kind: "one", value: 1_250_000.5 });
+  });
+  it.fails("GAP: a mixed unit (1jt500rb)", () => {
+    expect(amount("servis 1jt500rb")).toEqual({ kind: "one", value: 1_500_000 });
+  });
+  it("two amounts are many, never a guess", () => {
+    expect(amount("kopi 25rb dan roti 10rb")).toEqual({ kind: "many", values: [25_000, 10_000] });
+  });
+  it("a count is not an amount", () => {
+    expect(amount("makan 3 orang 90rb")).toEqual({ kind: "one", value: 90_000 });
+    expect(amount("kopi 2 gelas")).toEqual({ kind: "none" });
+  });
+});
+
+describe("the answer to 'which account?' typed as a bare name", () => {
+  const account = (text: string) => read(text).account;
+  it("a full name is one account", () => {
+    expect(account("mandiri cc")).toEqual({ kind: "one", value: { appId: "a-mcc", name: "Mandiri CC" } });
+    expect(account("Mandiri-CC")).toMatchObject({ kind: "one" });
+    expect(account("pake bca savings")).toMatchObject({ kind: "one", value: { appId: "a-bsv" } });
+  });
+  it("a word two accounts share is many, so the bot can ask which", () => {
+    expect(account("cc")).toMatchObject({ kind: "many" });
+    expect(account("bca")).toMatchObject({ kind: "many" });
+    expect(account("cash")).toMatchObject({ kind: "many" });
+  });
+  it("one telling word is enough", () => {
+    expect(account("istri")).toMatchObject({ kind: "one", value: { appId: "a-ci" } });
+    expect(account("cash suami")).toMatchObject({ kind: "one", value: { appId: "a-cs" } });
+    expect(account("savings")).toMatchObject({ kind: "one", value: { appId: "a-bsv" } });
+  });
+  it("an inactive account is never picked", () => {
+    expect(account("jenius")).toEqual({ kind: "none" });
+  });
+  it("a bare answer is not a transaction, so the router must hand it to the pending question", () => {
+    // today a lone account name has no amount, so it routes to nothing: the member's typed answer is lost
+    expect(route("mandiri cc")).toBeNull();
+  });
+});
+
+describe("missing fields are named, never guessed", () => {
+  const gaps = (text: string) => {
+    const d = decide(read(text));
+    return d.action === "unclear" ? d.gaps.map((g) => `${g.field}:${g.reason}`) : [];
+  };
+  it("no account", () => expect(gaps("kopi 25rb")).toEqual(["account:none"]));
+  it("no category", () => expect(gaps("25rb cash istri")).toEqual(["category:none"]));
+  it("no account and no category", () => expect(gaps("25rb")).toEqual(["account:none", "category:none"]));
+  it("an ambiguous account", () => expect(gaps("kopi 25rb cc")).toEqual(["account:many"]));
+  it("two amounts", () => expect(gaps("kopi 25rb 30rb cash istri")).toEqual(["amount:many"]));
+  it("two dates", () => expect(gaps("kopi 25rb cash istri kemarin dan 3 hari lalu")).toEqual(["date:many"]));
+  it("an impossible date", () => expect(gaps("kopi 25rb cash istri 31/02")).toEqual(["date:none"]));
+  it("two categories", () => expect(gaps("kopi dan bensin 50rb cash istri")).toEqual(["category:many"]));
+  it("a complete message saves", () => {
+    expect(decide(read("jajan martabak 25rb cash istri"))).toMatchObject({ action: "save", amount: 25_000, account: { name: "Cash Istri" }, category: { name: "Dining" } });
+  });
+});
+
+describe("dates people say", () => {
+  const day = (text: string) => read(text).date;
+  it.each([
+    ["kopi 25rb kemarin", "2026-12-14"],
+    ["kopi 25rb kemarin lusa", "2026-12-13"],
+    ["kopi 25rb 3 hari lalu", "2026-12-12"],
+    ["kopi 25rb tgl 3", "2026-12-03"],
+    ["kopi 25rb tgl 20", "2026-11-20"],
+    ["kopi 25rb 10/12", "2026-12-10"],
+    ["kopi 25rb 10/12/2026", "2026-12-10"],
+    ["kopi 25rb tadi pagi", "2026-12-15"],
+  ])("%s", (text, value) => {
+    expect(day(text)).toEqual({ kind: "one", value });
+  });
+  it.fails("GAP: abbreviations and month names (kmrn, 3 hr lalu, 12 des)", () => {
+    expect(day("kopi 25rb kmrn")).toEqual({ kind: "one", value: "2026-12-14" });
+    expect(day("kopi 25rb 12 des")).toEqual({ kind: "one", value: "2026-12-12" });
+  });
+  it.fails("GAP: a date word it does not know is silently today (senin, minggu lalu)", () => {
+    // it saves today without a word; the saved reply shows the date and has Undo, but it should ask
+    expect(day("kopi 25rb senin")).toMatchObject({ kind: "one" });
+    expect(read("kopi 25rb senin").dateAssumed).toBe(false);
+  });
+});
+
+describe("two items in one message", () => {
+  it("is read as many amounts today, so the bot can only ask", () => {
+    const r = read("indomaret 20rb, sempol 10rb, susu jahe 25rb pake cash istri");
+    expect(r.amount).toMatchObject({ kind: "many" });
+    expect(r.account).toMatchObject({ kind: "one", value: { name: "Cash Istri" } });
+  });
+  it.fails("GAP: it should split into one transaction per item sharing the account", () => {
+    const d = decide(read("indomaret 20rb, sempol 10rb, susu jahe 25rb pake cash istri"));
+    expect(d.action).toBe("save");
+  });
+});
+
+describe("odd structure", () => {
+  it("extra spaces, new lines and capitals do not matter", () => {
+    expect(decide(read("  KOPI   25rb \n cash   istri  "))).toMatchObject({ action: "save", amount: 25_000 });
+  });
+  it("a word that only contains a keyword is not that keyword (ngopi is not kopi)", () => {
+    expect(read("ngopi 25rb cash istri").category).toEqual({ kind: "none" });
+  });
+  it("small talk and empty input go to nothing", () => {
+    for (const text of ["halo", "terima kasih", "?", "ok", "kopi", "   "]) expect(route(text)).toBeNull();
+  });
+  it("only an amount is a transaction with two gaps", () => {
+    expect(route("25rb")).toMatchObject({ kind: "transaction" });
+  });
+});
+
+describe("questions", () => {
+  it.each([
+    ["saldo", "get_balances"],
+    ["berapa saldo?", "get_balances"],
+    ["what is my balance", "get_balances"],
+    ["sisa budget bulan ini", "get_budget_left"],
+    ["tagihan minggu ini", "get_bills_due"],
+    ["pengeluaran bulan ini", "get_spending"],
+    ["todo saya", "get_todos"],
+    ["tugas apa hari ini", "get_todos"],
+  ])("%s", (text, tool) => {
+    expect(route(text)).toMatchObject({ kind: "tool", tool });
+  });
+  it("a balance of one account carries the account", () => {
+    expect(route("saldo mandiri cc")).toMatchObject({ tool: "get_balances", input: { account: "Mandiri CC" } });
+    expect(route("saldo cc")).toMatchObject({ tool: "get_balances", input: {} });
+  });
+  it("a to-do is added from natural phrases", () => {
+    expect(route("todo: beli galon")).toMatchObject({ tool: "add_todo", input: { title: "beli galon" } });
+    expect(route("ingatkan saya bayar listrik")).toMatchObject({ tool: "add_todo", input: { title: "bayar listrik" } });
+    expect(route("remind me to pay rent")).toMatchObject({ tool: "add_todo", input: { title: "pay rent" } });
+  });
+  it.fails("GAP: English 'how much did I spend'", () => {
+    expect(route("how much did I spend this month")).toMatchObject({ tool: "get_spending" });
+  });
+  it.fails("GAP: two questions in one message (saldo dan tagihan)", () => {
+    // the router answers only the first thing it matches; a person expects both
+    expect(route("saldo dan tagihan")).toMatchObject({ tool: "get_balances" });
+  });
+});
+
+describe("waiting for an answer: the draft fills one gap at a time", () => {
+  const cash = { appId: "a-ci", name: "Cash Istri" };
+  const dining = { appId: "c-food", name: "Dining" };
+  it("asks the account first, then the category, then saves", () => {
+    let draft = draftFrom(read("25rb"));
+    expect(nextGap(draft)).toBe("account");
+    draft = withChoice(draft, "account", cash);
+    expect(nextGap(draft)).toBe("category");
+    draft = withChoice(draft, "category", dining);
+    expect(nextGap(draft)).toBeNull();
+    expect(draft).toMatchObject({ amount: 25_000, account: cash, category: dining });
+  });
+  it("keeps what was read while it waits", () => {
+    const draft = draftFrom(read("kopi 25rb kemarin"));
+    expect(nextGap(draft)).toBe("account");
+    expect(draft).toMatchObject({ amount: 25_000, date: "2026-12-14", category: dining });
+  });
+  it("a second account or amount in the text leaves the field open instead of guessing", () => {
+    expect(nextGap(draftFrom(read("kopi 25rb 30rb cash istri")))).toBe("amount");
+    expect(draftFrom(read("kopi 25rb cc")).account).toBeNull();
+  });
+});

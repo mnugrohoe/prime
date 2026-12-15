@@ -63,7 +63,8 @@ function parseNumber(token: string): number | null {
   return null;
 }
 
-const AMOUNT = new RegExp(`(?:(rp)\\.?\\s*)?${WORD}(\\d[\\d.,]*)\\s*(rb|ribu|k|jt|juta|mio)?${END}`, "giu");
+// "Rp25.000" has the digits right after the letters, so the word boundary sits before "Rp" and not before the digits
+const AMOUNT = new RegExp(`(?:${WORD}(rp)\\.?\\s*|${WORD})(\\d[\\d.,]*)\\s*(rb|ribu|k|jt|juta|mio)?${END}`, "giu");
 
 /** The amounts a text names: with Rp or a unit, or from a thousand up. Small bare numbers ("2 orang") are not amounts. */
 function readAmounts(text: string): { values: number[]; spans: [number, number][] } {
@@ -153,26 +154,38 @@ function best<T>(text: string, items: { item: T; phrases: string[] }[]): { found
   let top = 0;
   let found: T[] = [];
   let phrase: string | null = null;
+  const matched = new Map<T, [number, number][]>();
   for (const { item, phrases } of items) {
     let score = 0;
     let longest = "";
+    const spans: [number, number][] = [];
     for (const p of phrases) {
-      if (p && phraseIn(text, p)) {
+      if (!p) continue;
+      for (const m of text.matchAll(new RegExp(`${WORD}${escape(p)}${END}`, "giu"))) spans.push([m.index!, m.index! + m[0].length]);
+      if (phraseIn(text, p)) {
         score += p.length;
         if (p.length > longest.length) longest = p;
       }
     }
     if (score === 0) continue;
+    matched.set(item, spans);
     if (score > top) {
       top = score;
       found = [item];
       phrase = longest;
     } else if (score === top) found.push(item);
   }
+  // another item matched in a different place of the text ("kopi dan bensin") is a second reading, not a lesser one;
+  // only a match inside the winner's own words ("indomaret" inside "indomaret point") is outscored
+  const taken = found.flatMap((item) => matched.get(item) ?? []);
+  for (const [item, spans] of matched) {
+    if (found.includes(item)) continue;
+    if (spans.some(([a, b]) => !taken.some(([x, y]) => a < y && b > x))) found.push(item);
+  }
   return { found, phrase };
 }
 
-const words = (name: string) => name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
+const words = (name: string) => name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2);
 
 function readAccount(text: string, accounts: ReaderContext["accounts"]): { slot: Slot<Named>; phrase: string | null } {
   const active = accounts.filter((a) => a.active);
