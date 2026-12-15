@@ -1,7 +1,7 @@
 # 8. IMPLEMENTATION: plan, build steps and to-do list
 
-**Status:** Foundation is done. R1 waits for the owner's check. Parts of R2 and R4 are built ahead of order. Estimates are rough and count 2-hour sessions.
-**Last updated:** 2026-12-14
+**Status:** Foundation is done. R1 waits for the owner's check. R2 is built (v0.1.16 is on `master`) but not tried on a phone, and its check (R2.11) is open. The chatbot comes next, before R3 (section 6b). Parts of R4 are built ahead of order. Estimates are rough and count 2-hour sessions.
+**Last updated:** 2026-12-15
 **Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [5 API](05-API.md) · [9 SETUP](09-SETUP.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md)
 
 This is the single plan of record. Section 1 lists what to do next. Sections 3 to 8 cut each release into steps of about one session, each ending in one or a few small commits on `claude`.
@@ -21,15 +21,15 @@ Update this list in the same commit that finishes or adds a step.
 The Developer page **Project progress** (`/progress`, `features/progress`) reads this file on every visit: the numbered lists under **Owner** and **Coding**, every table with a `Step` column, and the bullets of section 9. Keep those shapes, or the page loses them.
 
 **Owner**
-1. Confirm that `pnpm sheets:setup --yes` ran on the production spreadsheets; this file has no record that it was done. The production database has every migration up to 0005 (checked 2026-12-14); 0006 (card reminders) still has to be applied before 0.1.15 goes to `master`, or the card rows fail. Vercel's build does not migrate ([9 SETUP](09-SETUP.md) §3).
+1. Confirm that `pnpm sheets:setup --yes` ran on the production spreadsheets; this file has no record that it was done. The production database has every migration up to 0007 (applied 2026-12-15, owner approved) and `master` carries v0.1.16. Run `pnpm sheets:setup --yes` on the production spreadsheets for the new `todo` tab, and set `VAPID_*` and `CRON_SECRET` on Vercel. Vercel's build does not migrate ([9 SETUP](09-SETUP.md) §3).
 2. Confirm that production has the readable links of Q101 (names in the link columns, ids last). The steps are in [9 SETUP](09-SETUP.md) §9; this file has no record that they ran on production.
 3. Make one transfer between two currencies on the phone, for example to CIMB USD (R1.11, criterion 6).
 4. Log real expenses for a week (R1.11). R1 is done after that.
 
 **Coding**
 1. Mark R1 done once owner steps 3 and 4 pass, and fix whatever they find.
-2. R2 reminders (Q103), in this order (Q104): reminder rows (R2.4), inbox and Today block (R2.7), Web Push (R2.5), instant notice (R2.8), lunch job with the email copy (R2.6), R2 check (R2.11).
-3. Shared to-do list (R2.9, R2.10), once the reminders run (Q105). Built 2026-12-15.
+2. R2 reminders (Q103) are built, in the order of Q104: reminder rows (R2.4), inbox and Today block (R2.7), Web Push (R2.5), instant notice (R2.8), lunch job with the email copy (R2.6). Left: the R2 check (R2.11), which is the HANDOVER tests T9 to T12 on a phone.
+3. The shared to-do list (R2.9, R2.10, Q105) is built; its check is in R2.11.
 4. The chatbot (C1 to C7, section 6b), in the app and on Telegram, before R3 (Q112, owner 2026-12-15).
 5. Close the gaps in the R4 pages built early: the budget overlap rule, where the later start wins (R4.3, Q108), and debt netting in wealth (R4.5, Q65).
 6. User guide, one stage at a time, each checked by the owner before the next (section 12).
@@ -101,9 +101,9 @@ Done when: criteria 1 to 12 in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.m
 | R2.5 🟡 | Web Push: VAPID, service worker, subscribing per device (server actions), removal of expired subscriptions, a test push, unlock request push to the Admin (Q79). Built 2026-12-15; not yet tried on a phone ([HANDOVER](HANDOVER.md)) | `lib/push.ts`, `public/sw.js`, `features/reminders/push*` | 10: 3.3 #11, #12 |
 | R2.8 🟡 | Instant notice after a transaction save, generic text, logged (Q71). Built 2026-12-15: sent after the response to the other members with `instant_push` on, one notice for a bulk save or an import; edits send none. Not yet tried on a phone ([HANDOVER](HANDOVER.md)) | `features/transactions/transaction.actions.ts` | 10: 3.3 #9 |
 | R2.6 🟡 | Built 2026-12-15 (`/api/cron/lunch`, 05:00 UTC in `vercel.json`, safe to run twice by a 20-hour check in the notification log; the push says only the counts). Not yet run ([HANDOVER](HANDOVER.md)). Lunch job: one digest per user by push and email, and the other email types. Run `syncReminders()` first, so a bill paid that morning is not sent. Send only what the live list shows: an unpaid card's row stays `PENDING` after its due date | `app/api/cron/lunch/route.ts`, `features/reminders/*` | 10: 3.3 #7, #8 |
-| R2.11 | R2 check | | Done when |
+| R2.11 | R2 check: the HANDOVER tests T9 to T12 on a phone (push, instant notice, lunch job, to-do) and the browser look at Notifications and Home | | Done when |
 
-## 6. After the reminders: to-do (about 3 sessions)
+## 6. After the reminders: to-do (about 3 sessions) 🟡
 Done when: criteria 13 and 14 in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md) 3.3 pass (Q105).
 
 | Step | What | Main files | Closes |

@@ -31,7 +31,7 @@ For a new Claude Code session (cloud or another computer). State on 2026-12-15: 
 
 **P1: regressions**
 
-- [x] T4. `pnpm test`. **Passed 2026-12-15** with `--maxWorkers=1`: 556 passed, 1 skipped (T0, gated). Run again 2026-12-15 in the cloud sandbox: same, 556 passed, 1 skipped. Run it again if code changes.
+- [x] T4. `pnpm test`. **Passed 2026-12-15** with `--maxWorkers=1`: 556 passed, 1 skipped (T0, gated). Run again 2026-12-15 in the cloud sandbox: same, 556 passed, 1 skipped. Run again 2026-12-15 before the `master` push: 573 passed, 1 skipped, tsc and `pnpm lint` clean. Run it again if code changes.
 - [ ] T5. `pnpm test:e2e e2e/notifications.spec.ts`
 - [ ] T6. `pnpm test:e2e e2e/home-entry.spec.ts`
 - [x] T7. `pnpm lint`. **Passed 2026-12-15** in the cloud sandbox: no errors, 25 s. `pnpm exec next typegen` then `pnpm exec tsc --noEmit` also clean.
@@ -56,6 +56,6 @@ Before `master`, in this order:
 - [x] O2. **Done 2026-12-15** (owner approved). Apply migrations 0006 and 0007 to **production** (`pnpm db:migrate` against it, docs/09-SETUP.md; Vercel's build does not migrate). Without 0007 nobody can sign in. Both only add, so the old app keeps working.
 - [ ] O3. `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on Vercel production, or push stays off there.
 - [ ] O4. Tell the household everyone signs in once more; the Admin knows their password.
-- [ ] O5. Ask for the `master` push, then sign in on production: Security shows city and country.
+- [x] O5. `master` pushed 2026-12-15 (v0.1.16, owner asked). Still to do: sign in on production and see that Security shows city and country.
 
 Known, development only: a push subscription made before 0007 has no session, so logging out keeps it; turning push off and on fixes it.
