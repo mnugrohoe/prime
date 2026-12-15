@@ -4,7 +4,7 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
-## 0.1.18 · 2026-12-15
+## 0.1.18 · 2026-12-16
 
 ### Added
 - The Assistant chat now looks like Claude's: it fills the screen, only the messages scroll, and the bot's answers can show tables, lists, links and code. Balances, spending, budget, bills and to-dos come as real tables.
