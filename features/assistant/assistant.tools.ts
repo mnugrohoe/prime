@@ -193,3 +193,19 @@ export async function runAssistantTool(name: string, rawInput: unknown): Promise
     return { error: "failed" };
   }
 }
+
+/**
+ * The read tools as a plain list, in the shape every tool door shares: a name, a description and a JSON Schema for
+ * the input. A model's function calling and an MCP server's `tools/list` are both thin layers over this list and over
+ * `runAssistantTool`, so a new door adds no tool logic. Write tools are left out on purpose: a door that can write
+ * goes through the draft and save rule (assistant.draft.ts), never straight to `addTransaction`.
+ */
+export function toolCatalog(): { name: string; description: string; inputSchema: object }[] {
+  return assistantTools
+    .filter((tool) => !tool.writes)
+    .map((tool) => {
+      const inputSchema = { ...(z.toJSONSchema(tool.input as z.ZodType) as Record<string, unknown>) };
+      delete inputSchema.$schema;
+      return { name: tool.name, description: tool.description, inputSchema };
+    });
+}

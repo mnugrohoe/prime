@@ -60,3 +60,46 @@ export function misses(lines: { author: "member" | "bot"; text?: string; unknown
   });
   return [...seen.entries()].map(([phrase, count]) => ({ phrase, count })).sort((a, b) => b.count - a.count || a.phrase.localeCompare(b.phrase)).slice(0, limit);
 }
+
+export interface FallbackRow {
+  reason: string;
+  outcome: string;
+  verdict: string | null;
+  tokensIn: number | null;
+  tokensOut: number | null;
+}
+
+export interface FallbackLine {
+  reason: string;
+  calls: number;
+  /** The model gave a usable reading. */
+  read: number;
+  /** The member tapped the model's guess / chose another / has not answered. */
+  accepted: number;
+  other: number;
+  waiting: number;
+  /** Timeout, error, bad answer, over the cap, or not a transaction. */
+  failed: number;
+  tokens: number;
+}
+
+/**
+ * Why the dictionary needed a model, per reason (Q125). A reason with many calls and few accepted guesses is the next
+ * thing to teach the dictionary (a pattern or a keyword); the fewer calls, the cheaper the assistant. No text, no amounts.
+ */
+export function fallbackLines(rows: FallbackRow[]): FallbackLine[] {
+  const lines = new Map<string, FallbackLine>();
+  for (const row of rows) {
+    const line = lines.get(row.reason) ?? { reason: row.reason, calls: 0, read: 0, accepted: 0, other: 0, waiting: 0, failed: 0, tokens: 0 };
+    line.calls += 1;
+    line.tokens += (row.tokensIn ?? 0) + (row.tokensOut ?? 0);
+    if (row.outcome === "valid") {
+      line.read += 1;
+      if (row.verdict === "accepted") line.accepted += 1;
+      else if (row.verdict === "chose_other") line.other += 1;
+      else line.waiting += 1;
+    } else line.failed += 1;
+    lines.set(row.reason, line);
+  }
+  return [...lines.values()].sort((a, b) => b.calls - a.calls);
+}

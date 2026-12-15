@@ -57,6 +57,42 @@ export function ChatReview({ data, text }: { data: ReviewData; text: ChatText })
           </div>
         ))}
       </dl>
+      <section className="flex flex-col gap-2" aria-labelledby="chat-model">
+        <h2 id="chat-model" className="text-base font-semibold">
+          {t.model.title}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t.model.hint}</p>
+        {data.fallbacks.length === 0 ? (
+          <p className="rounded-xl border p-4 text-center text-sm text-muted-foreground">{t.model.empty}</p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border">
+            <table className="w-full text-sm">
+              <thead className="text-xs text-muted-foreground">
+                <tr>
+                  <th className="p-2 text-left font-medium">{t.model.reason}</th>
+                  <th className="p-2 text-right font-medium">{t.model.calls}</th>
+                  <th className="p-2 text-right font-medium">{t.model.accepted}</th>
+                  <th className="p-2 text-right font-medium">{t.model.other}</th>
+                  <th className="p-2 text-right font-medium">{t.model.failed}</th>
+                  <th className="p-2 text-right font-medium">{t.model.tokens}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.fallbacks.map((line) => (
+                  <tr key={line.reason} className="border-t">
+                    <td className="p-2">{t.model.reasons[line.reason as "no_route" | "category_none"] ?? line.reason}</td>
+                    <td className="p-2 text-right tabular-nums">{line.calls}</td>
+                    <td className="p-2 text-right tabular-nums">{line.accepted}</td>
+                    <td className="p-2 text-right tabular-nums">{line.other}</td>
+                    <td className="p-2 text-right tabular-nums">{line.failed}</td>
+                    <td className="p-2 text-right tabular-nums">{line.tokens}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
       <section className="flex flex-col gap-2" aria-labelledby="chat-misses">
         <h2 id="chat-misses" className="text-base font-semibold">
           {t.misses}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { misses, review, type EventRow } from "./chat.review.rules";
+import { fallbackLines, misses, review, type EventRow } from "./chat.review.rules";
 
 const at = (s: string) => new Date(`2026-12-15T10:00:${s}Z`);
 const ev = (kind: string, id: string | null = null, sec = "00", detail: string | null = null): EventRow => ({ kind, detail, transactionAppId: id, at: at(sec) });
@@ -35,5 +35,20 @@ describe("misses", () => {
       { author: "bot" as const, unknown: true },
     ];
     expect(misses(lines)).toEqual([{ phrase: "beli pulsa", count: 2 }, { phrase: "xyz", count: 1 }]);
+  });
+});
+
+describe("fallbackLines", () => {
+  const row = (reason: string, outcome: string, verdict: string | null = null) => ({ reason, outcome, verdict, tokensIn: 10, tokensOut: 2 });
+  it("counts per reason: guesses taken, others chosen, waiting, and calls that were no use", () => {
+    const lines = fallbackLines([
+      row("category_none", "valid", "accepted"),
+      row("category_none", "valid", "chose_other"),
+      row("category_none", "valid"),
+      row("category_none", "timeout"),
+      row("no_route", "not_a_transaction"),
+    ]);
+    expect(lines[0]).toEqual({ reason: "category_none", calls: 4, read: 3, accepted: 1, other: 1, waiting: 1, failed: 1, tokens: 48 });
+    expect(lines[1]).toMatchObject({ reason: "no_route", calls: 1, failed: 1 });
   });
 });

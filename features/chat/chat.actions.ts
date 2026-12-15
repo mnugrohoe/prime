@@ -11,6 +11,7 @@ import { toIsoDay } from "@/lib/dates";
 import { startOfDay } from "./chat.days";
 import { isRepeat } from "./chat.events.rules";
 import { recordEvent, recordRepeat } from "./chat.events";
+import { fallbackHooks, recordFallbacks, recordVerdict } from "./chat.fallback";
 import { appendMessage, chatDaysOfMonth, readMessages, type ChatMessage } from "./chat.store";
 
 // The chat's write side (C5), a beta for Developers only: every action checks the role itself, because a
@@ -36,9 +37,11 @@ export async function sendMessage(input: string): Promise<Sent> {
     const before = lastLine?.payload.author === "member" ? { text: lastLine.payload.text, at: lastLine.at } : undefined;
     const member = await appendMessage(user.id, { author: "member", text: parsed.data });
     // a failing read or save becomes an error reply, never a message that went unanswered
-    const reply: BotReply = await replyTo(user, parsed.data, pending).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
+    const { hooks, attempts } = await fallbackHooks(user.id).catch(() => ({ hooks: undefined, attempts: [] }));
+    const reply: BotReply = await replyTo(user, parsed.data, pending, hooks).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);
+    await recordFallbacks(user.id, member.id, bot.id, attempts);
     if (isRepeat(before, parsed.data, Date.now())) await recordRepeat(user.id, bot.id);
     return ok({ member, bot });
   } catch (error) {
@@ -65,6 +68,7 @@ export async function pickOption(input: { messageId: string; appId: string }): P
     const reply = await chooseOption(user, ask, ask.field, option).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);
+    await recordVerdict(user.id, last.id, parsed.data.appId);
     return ok({ bot });
   } catch (error) {
     return storageFailed("chat.pick", error);

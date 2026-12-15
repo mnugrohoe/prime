@@ -44,6 +44,7 @@ export const prismaFieldMap = {
   chat_conversations: {created_at: "time", updated_at: "time"},
   chat_messages: {created_at: "time"},
   chat_events: {created_at: "time"},
+  assistant_fallbacks: {created_at: "time"},
 } satisfies FieldMap;
 
 export const prismaNullableMap: Record<string, string[]> = {
@@ -89,6 +90,7 @@ export const prismaNullableMap: Record<string, string[]> = {
   chat_conversations: [],
   chat_messages: [],
   chat_events: ["message_id", "detail", "transaction_app_id"],
+  assistant_fallbacks: ["message_id", "bot_message_id", "suggested_account_app_id", "suggested_category_app_id", "verdict", "model", "latency_ms", "tokens_in", "tokens_out"],
 };
 
 export type PrismaTable = keyof typeof prismaFieldMap;

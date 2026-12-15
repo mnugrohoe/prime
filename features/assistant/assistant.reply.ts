@@ -8,7 +8,8 @@ import { todayIn } from "@/lib/dates";
 import { TOP } from "./assistant.rules";
 import { answerAsk, draftFrom, nextGap, shareAnswer, withChoice, type BotReply, type Draft, type Pending } from "./assistant.draft";
 import { splitItems } from "./assistant.items";
-import { readMessage, routeAll, type Named, type ReaderContext } from "./assistant.reader";
+import { readWithModel, type ModelAttempt, type ModelProvider } from "./assistant.model";
+import { readMessage, routeAll, type Named, type Reading, type ReaderContext } from "./assistant.reader";
 import { runAssistantTool, type AssistantToolName } from "./assistant.tools";
 
 // One answer to one message (C3, Q113): the same core for the app now and Telegram later. The dictionary
@@ -36,7 +37,13 @@ async function readerContext(user: CurrentUser): Promise<ReaderContext> {
   };
 }
 
-export async function replyTo(user: CurrentUser, message: string, pending?: Pending): Promise<BotReply> {
+/** What the chat hands in for the model fallback: the provider (null when it is off) and where each attempt is reported. */
+export interface FallbackHooks {
+  model: ModelProvider | null;
+  note: (attempt: ModelAttempt) => void;
+}
+
+export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks): Promise<BotReply> {
   const context = await readerContext(user);
   const routes = routeAll(message, context);
   const route = routes[0] ?? null;
@@ -47,7 +54,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     if (answered?.kind === "fill") return continueBatch(user, pending.done ?? [], answered.draft, shareAnswer(pending.field, answered.draft, rest), context);
     if (answered?.kind === "again") return { kind: "ask", field: answered.field, draft: answered.draft, options: answered.options, ...(pending.done?.length ? { done: pending.done } : {}), ...(rest.length ? { rest } : {}) };
   }
-  if (!route) return { kind: "unknown" };
+  if (!route) return (await modelReply(user, message, context, "no_route", undefined, hooks)) ?? { kind: "unknown" };
   if (routes.length > 1 && routes.every((r) => r.kind === "tool")) {
     const items: { tool: AssistantToolName; data: Record<string, unknown> }[] = [];
     for (const r of routes) {
@@ -69,6 +76,11 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   // two or more items in one message: each is filled in, and one save takes them all
   const items = splitItems(message, context);
   if (items) return continueBatch(user, [], items[0]!, items.slice(1), context);
+  // an amount with no category the dictionary knows: the model may suggest one, which is asked first, never saved
+  if (route.reading.category.kind === "none") {
+    const reply = await modelReply(user, message, context, "category_none", route.reading, hooks);
+    if (reply) return reply;
+  }
   const draft = draftFrom(route.reading);
   // two accounts or two categories read from the text: they are the options, not the whole list
   const reading = route.reading;
@@ -77,6 +89,23 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     category: reading.category.kind === "many" ? reading.category.values : null,
   };
   return continueDraft(user, draft, context, hint);
+}
+
+/**
+ * The model fallback for one message. It reads, and the member decides: the category is asked with the model's guess
+ * on top (one tap to accept), so a model-read entry never saves by itself. Null when the model is off,
+ * failed or found no transaction, and the caller answers as it would without a model.
+ */
+async function modelReply(user: CurrentUser, message: string, context: ReaderContext, reason: "no_route" | "category_none", base: Reading | undefined, hooks?: FallbackHooks): Promise<BotReply | null> {
+  if (!hooks?.model) return null;
+  const attempt = await readWithModel(hooks.model, message, context, reason, base);
+  hooks.note(attempt);
+  if (!attempt.result) return null;
+  const { draft, suggestedCategory } = attempt.result;
+  // the category came from the model (the dictionary had none), so it is always asked, guess first; the rest is asked after as usual
+  const options = await fallbackOptions(user, "category", context);
+  const listed = suggestedCategory ? [suggestedCategory, ...options.filter((o) => o.appId !== suggestedCategory.appId)].slice(0, TOP) : options;
+  return { kind: "ask", field: "category", draft: { ...draft, category: null }, options: listed };
 }
 
 /** Saves a complete draft, or asks for the first thing it lacks. */

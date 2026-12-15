@@ -1,0 +1,27 @@
+---
+name: assistant-fallback
+description: Use when changing the chat assistant's model fallback (Gemini), reading its fallback table, or deciding what to teach the dictionary so the model is called less. Covers the rules the model works under, the table that records why it was called, and the loop that shrinks AI use.
+---
+
+# Assistant model fallback
+
+The dictionary reads a chat message first (`features/assistant/assistant.reader.ts`). A model is asked only when the dictionary cannot settle it, and only to READ the message. Code decides, asks and saves.
+
+## Rules (all in code, none in a prompt the member can change)
+1. Off by default. `ASSISTANT_MODEL=gemini` plus `GEMINI_API_KEY` (server env only, never printed, never in the repo) switch it on; `GEMINI_MODEL` picks the model; `ASSISTANT_MODEL_DAILY_CAP` (default 50 per member per day) limits calls.
+2. The model gets the one message and the names of active accounts and non-group categories. Never a balance, history, user name, email or another message.
+3. Its answer is JSON in a fixed shape (`modelReadingSchema`). Anything else is `invalid_json`. Its names are matched to the household's rows by code (`matchName`); an unknown or ambiguous name is a gap. An id it makes up is never used.
+4. It never overrides what the dictionary already read, and a model-read entry never saves by itself: the category is asked with its guess first, one tap to accept.
+5. It has no write tools. The tool list for any door (function calling now, an MCP server later) is `toolCatalog()` in `assistant.tools.ts`, read tools only.
+6. A failure (timeout, error, bad JSON, capped) falls back to the plain "I cannot read that" reply. The chat never fails because of the model.
+
+## The table: why the model was called (`assistant_fallbacks`, migration 0010)
+One row per call: `reason` (`no_route` = could not tell it was an entry, `category_none` = amount read but no category known), `outcome`, which fields the model `filled`, the ids it was matched to, the member's `verdict` (`accepted` / `chose_other`), the model id, latency and tokens. No message text, no amounts (Q123, Q124, Q125). `/chat/review` shows it per reason.
+
+## The loop that reduces AI use
+1. Open `/chat/review` (Developer) and read "Why the model was asked". Take the reason with the most calls.
+2. For `category_none` with accepted guesses: add the word as a category keyword (the Add as keyword button on a missed phrase, or the category's keywords). For `no_route`: find the sentence shape in the Developer's own chat and add a pattern to `assistant.reader.ts`.
+3. Add a case to `assistant.human.test.ts` first, then the rule. Run `pnpm exec vitest run features/assistant`.
+4. Watch the reason's call count fall. A reason that stays high with few accepted guesses means the model is not helping there: switch that reason off rather than keep paying for it.
+
+Never read production chats or point this at the production database without the owner's word (docs/06-AGENTS.md §5).

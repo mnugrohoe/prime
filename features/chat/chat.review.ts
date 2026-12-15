@@ -5,7 +5,7 @@ import { requireAccess } from "@/features/auth";
 import { listCategories } from "@/features/categories";
 import { findTransactionRows } from "@/features/transactions";
 import { readMessages } from "./chat.store";
-import { misses, review, type Review } from "./chat.review.rules";
+import { fallbackLines, misses, review, type FallbackLine, type Review } from "./chat.review.rules";
 
 // The chat review for a Developer (C7b, Q123): counts from `chat_events`, and the phrases the bot could not
 // read, taken from the Developer's own chat when the page opens. Nothing of another member's chat, and nothing new stored.
@@ -15,6 +15,7 @@ const DAYS = 30;
 export interface ReviewData {
   numbers: Review;
   misses: { phrase: string; count: number }[];
+  fallbacks: FallbackLine[];
   categories: { appId: string; name: string }[];
 }
 
@@ -24,7 +25,12 @@ export async function loadReview(): Promise<ReviewData> {
   const rows = await prisma().chat_events.findMany({ where: { user_id: user.id, created_at: { gte: since } }, orderBy: { created_at: "asc" } });
   const events = rows.map((r) => ({ kind: r.kind, detail: r.detail, transactionAppId: r.transaction_app_id, at: r.created_at }));
   const saved = [...new Set(events.filter((e) => e.kind === "saved" && e.transactionAppId).map((e) => e.transactionAppId!))];
-  const [current, messages, categories] = await Promise.all([findTransactionRows(saved), readMessages(user.id, 300), listCategories()]);
+  const [current, messages, categories, fallbackRows] = await Promise.all([
+    findTransactionRows(saved),
+    readMessages(user.id, 300),
+    listCategories(),
+    prisma().assistant_fallbacks.findMany({ where: { user_id: user.id, created_at: { gte: since } } }),
+  ]);
   const lines = messages.map((m) =>
     m.payload.author === "member" ? { author: "member" as const, text: m.payload.text } : { author: "bot" as const, unknown: m.payload.reply.kind === "unknown" },
   );
@@ -34,6 +40,7 @@ export async function loadReview(): Promise<ReviewData> {
   return {
     numbers: review(events, current.map((t) => ({ appId: t.id, updatedAt: t.updated_at }))),
     misses: missed.filter((_, i) => !readable[i]),
+    fallbacks: fallbackLines(fallbackRows.map((r) => ({ reason: r.reason, outcome: r.outcome, verdict: r.verdict, tokensIn: r.tokens_in, tokensOut: r.tokens_out }))),
     categories: categories.filter((c) => c.active).map((c) => ({ appId: c.appId, name: c.name })),
   };
 }

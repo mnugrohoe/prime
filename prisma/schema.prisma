@@ -584,6 +584,7 @@ model users {
   sessions                                          sessions[]
   chat_conversations                                chat_conversations[]
   chat_events                                       chat_events[]
+  assistant_fallbacks                               assistant_fallbacks[]
   reminder_reads                                    reminder_reads[]
   reminders                                         reminders[]
   unlock_requests_unlock_requests_handled_byTousers unlock_requests[]       @relation("unlock_requests_handled_byTousers")
@@ -670,4 +671,26 @@ model chat_events {
 
   @@index([user_id, created_at(sort: Desc)], map: "chat_events_user_idx")
   @@index([transaction_app_id], map: "chat_events_transaction_idx", where: raw("(transaction_app_id IS NOT NULL)"))
+}
+
+model assistant_fallbacks {
+  id                        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                   String   @db.Uuid
+  message_id                String?  @db.Uuid
+  bot_message_id            String?  @db.Uuid
+  reason                    String
+  outcome                   String
+  filled                    String[] @default([])
+  suggested_account_app_id  String?
+  suggested_category_app_id String?
+  verdict                   String?
+  model                     String?
+  latency_ms                Int?
+  tokens_in                 Int?
+  tokens_out                Int?
+  created_at                DateTime @default(now()) @db.Timestamptz(6)
+  users                     users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id, created_at(sort: Desc)], map: "assistant_fallbacks_user_idx")
+  @@index([bot_message_id], map: "assistant_fallbacks_bot_message_idx", where: raw("(bot_message_id IS NOT NULL)"))
 }
