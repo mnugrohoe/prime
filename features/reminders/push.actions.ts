@@ -42,16 +42,22 @@ export async function hasPushSubscription(endpoint: string): Promise<boolean> {
   return (await prisma().push_subscriptions.count({ where: { endpoint: String(endpoint), user_id: user.id } })) > 0;
 }
 
-/** Developer: a test notice to your own devices (Settings → Developer). */
-export async function sendTestPush(): Promise<ActionResult<{ sent: number; failed: number }>> {
+/**
+ * Developer: a test notice to your own devices (Settings → Developer). `sample` "unlock" sends the words
+ * of the real notice an Admin gets when someone asks to be unlocked, to see how it reads on a lock screen.
+ */
+export async function sendTestPush(sample: "plain" | "unlock" = "plain"): Promise<ActionResult<{ sent: number; failed: number }>> {
   const user = await requireAccess("developer");
   try {
     return ok(
       await sendPush(
         [user.id],
         async (locale) => {
-          const { settings } = await messagesFor(locale);
-          return { title: "Prime", body: settings.developer.testPush.body, url: localizePath(hasLocale(locale) ? locale : defaultLocale, "/notifications") };
+          const { settings, auth } = await messagesFor(locale);
+          const to = (path: string) => localizePath(hasLocale(locale) ? locale : defaultLocale, path);
+          return sample === "unlock"
+            ? { title: "Prime", body: auth.unlock.push, url: to("/settings/members") }
+            : { title: "Prime", body: settings.developer.testPush.body, url: to("/notifications") };
         },
         "TEST",
       ),

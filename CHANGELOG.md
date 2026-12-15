@@ -13,6 +13,9 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Every page on a phone marks its tab and has a way back.
 - Categories and Analytics accounts are in their own Setup group. One icon for each page everywhere.
 - Calendars keep the same height in every month, so the month arrows no longer jump on a computer.
+- Budget: tap a row to see what is left, edit it or open its transactions; every row says what is left; Add is at the top.
+- Settings, Developer: a second test push shows how the unlock request notice reads on a lock screen.
+- Accounts on a phone: the accounts come first; an account opens on its transactions, with the charts under Summary.
 
 ### Fixed
 - Auto pay bills no longer report an error in the overnight job after recording the payment.

@@ -46,6 +46,8 @@ interface Row {
   isGroup: boolean;
   budget: number;
   spent: number;
+  /** The category and, for a group, its children: what the row's spending is made of. */
+  categoryIds: string[];
 }
 
 interface Line {
@@ -83,6 +85,7 @@ export function BudgetBoard({
   format,
   locale,
   path,
+  transactionsPath,
   text,
 }: {
   monthKey: string;
@@ -99,17 +102,32 @@ export function BudgetBoard({
   locale: string;
   /** The page's address with the locale, for the month links. */
   path: string;
+  transactionsPath: string;
   text: BudgetText;
 }) {
   const { t } = text;
   const [editing, setEditing] = useState<Line | "new" | null>(null);
   const [view, setView] = useViewMode("budget", modes, "list");
+  const [opened, setOpened] = useState<Row | null>(null);
   const money = (amount: number) => formatMoney(amount, "IDR", format);
   const total = rows.reduce((sum, r) => ({ budget: sum.budget + r.budget, spent: sum.spent + r.spent }), { budget: 0, spent: 0 });
   const [year, month] = monthKey.split("-").map(Number) as [number, number];
   const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
   // the pace mark only means something in the month that is running
   const pace = monthKey === todayKey ? day / days : null;
+  const [from, to] = [`${monthKey}-01`, lastDay(monthKey)];
+  /** The budget line behind a row in this month: the latest started. */
+  const lineOf = (row: Row) =>
+    lines.filter((l) => l.categoryAppId === row.categoryAppId && l.start <= to && (!l.end || l.end >= from)).sort((a, b) => b.start.localeCompare(a.start))[0];
+  // the whole row opens it, over the content so the meter stays a meter for a screen reader
+  const open = (row: Row) => (
+    <button
+      type="button"
+      aria-label={row.name}
+      onClick={() => setOpened(row)}
+      className="absolute inset-0 cursor-pointer rounded-lg outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+    />
+  );
 
   return (
     <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
@@ -125,6 +143,9 @@ export function BudgetBoard({
           aboutLabel={text.common.aboutTip.replace("{title}", t.title)}
           className="font-heading text-xl font-semibold"
         />
+        <Button onClick={() => setEditing("new")}>
+          <PlusIcon /> {t.add}
+        </Button>
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -138,7 +159,12 @@ export function BudgetBoard({
           <Link href={`${path}?month=${shiftMonthKey(monthKey, 1)}`} aria-label={t.nextMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>
             <ChevronRightIcon />
           </Link>
-          {monthKey !== todayKey && (
+          {/* keeps its place in the running month, so the row never grows or wraps (audit 013 B4) */}
+          {monthKey === todayKey ? (
+            <span aria-hidden className={cn(buttonVariants({ variant: "ghost" }), "invisible")}>
+              {t.thisMonth}
+            </span>
+          ) : (
             <Link href={path} className={buttonVariants({ variant: "ghost" })}>
               {t.thisMonth}
             </Link>
@@ -153,7 +179,15 @@ export function BudgetBoard({
           <FlowChart points={history} currency="IDR" format={format} locale={locale} text={text.charts} labels={{ in: t.graph.budget, out: t.graph.spent }} />
         </section>
       ) : rows.length === 0 ? (
-        <EmptyState icon={<TargetIcon />} caption={t.empty} />
+        <EmptyState
+          icon={<TargetIcon />}
+          caption={t.empty}
+          action={
+            <Button onClick={() => setEditing("new")}>
+              <PlusIcon /> {t.add}
+            </Button>
+          }
+        />
       ) : (
         <section aria-labelledby="budget-month" className="flex flex-col gap-3">
           <h2 id="budget-month" className="sr-only">
@@ -189,7 +223,7 @@ export function BudgetBoard({
               {rows.map((row) => {
                 const over = row.spent > row.budget;
                 return (
-                  <li key={row.categoryAppId} className="flex flex-col gap-1 rounded-xl border bg-card p-4">
+                  <li key={row.categoryAppId} className="relative flex flex-col gap-1 rounded-xl border bg-card p-4">
                     <span className="flex items-center justify-between gap-2 text-sm font-medium">
                       <span className="flex min-w-0 items-center gap-2">
                         <span aria-hidden className="shrink-0 [&_svg]:size-[1.1em]">
@@ -209,6 +243,7 @@ export function BudgetBoard({
                     <span className={cn("text-xs tabular-nums", over ? "text-destructive" : "text-muted-foreground")}>
                       {over ? t.overBy.replace("{amount}", money(row.spent - row.budget)) : t.left.replace("{amount}", money(row.budget - row.spent))}
                     </span>
+                    {open(row)}
                   </li>
                 );
               })}
@@ -222,7 +257,7 @@ export function BudgetBoard({
                 const percent = Math.round((row.spent / row.budget) * 100);
                 return (
                   // the icon is a tile down the row's lines, the name over the bar (owner 2026-12-10)
-                  <li key={row.categoryAppId} className="-mt-px grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 border-t py-3">
+                  <li key={row.categoryAppId} className="relative -mt-px grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 border-t py-3">
                     <span aria-hidden className="row-span-3 flex size-10 items-center justify-center self-center rounded-lg bg-muted [&_svg]:size-5">
                       <IconByName name={row.icon} />
                     </span>
@@ -234,9 +269,13 @@ export function BudgetBoard({
                     <div className="col-span-2">
                       <BudgetMeter className="my-1.5" spent={row.spent} budget={row.budget} pace={pace} label={row.name} valueText={usedText(t, row)} />
                     </div>
-                    <span className="col-span-2 text-xs text-muted-foreground tabular-nums">
-                      {t.spentOf.replace("{spent}", money(row.spent)).replace("{budget}", money(row.budget))}
+                    <span className="col-span-2 flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground tabular-nums">
+                      <span>{t.spentOf.replace("{spent}", money(row.spent)).replace("{budget}", money(row.budget))}</span>
+                      <span className={cn("font-medium", over ? "text-destructive" : "text-foreground")}>
+                        {over ? t.overBy.replace("{amount}", money(row.spent - row.budget)) : t.left.replace("{amount}", money(row.budget - row.spent))}
+                      </span>
                     </span>
+                    {open(row)}
                   </li>
                 );
               })}
@@ -249,7 +288,7 @@ export function BudgetBoard({
         {/* Add sits on top of the lines it adds to (owner 2026-12-08, audit 011) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TitleWithTip as="h2" id="budget-lines" title={t.lines} tip={t.linesHint} aboutLabel={text.common.aboutTip.replace("{title}", t.lines)} className="font-heading text-base font-semibold" />
-          <Button onClick={() => setEditing("new")}>
+          <Button variant="outline" onClick={() => setEditing("new")}>
             <PlusIcon /> {t.add}
           </Button>
         </div>
@@ -279,6 +318,42 @@ export function BudgetBoard({
           </ul>
         )}
       </section>
+
+      <Sheet open={opened !== null} onOpenChange={(value) => !value && setOpened(null)}>
+        <FormSheetContent className="sm:max-w-md">
+          {opened !== null && (
+            <>
+              <SheetHeader>
+                <SheetTitle>{opened.name}</SheetTitle>
+              </SheetHeader>
+              <div className="flex flex-col gap-1 px-6 tabular-nums">
+                <span className={cn("font-heading text-2xl font-semibold", opened.spent > opened.budget && "text-destructive")}>
+                  {opened.spent > opened.budget ? t.overBy.replace("{amount}", money(opened.spent - opened.budget)) : t.left.replace("{amount}", money(opened.budget - opened.spent))}
+                </span>
+                <BudgetMeter className="my-1.5" spent={opened.spent} budget={opened.budget} pace={pace} label={opened.name} valueText={usedText(t, opened)} />
+                <span className="text-sm text-muted-foreground">{t.spentOf.replace("{spent}", money(opened.spent)).replace("{budget}", money(opened.budget))}</span>
+              </div>
+              <SheetFooter>
+                <Link href={`${transactionsPath}?categories=${opened.categoryIds.join(",")}&from=${from}&to=${to}`} className={buttonVariants()}>
+                  {t.seeTransactions}
+                </Link>
+                {lineOf(opened) && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setEditing(lineOf(opened)!);
+                      setOpened(null);
+                    }}
+                  >
+                    {t.edit}
+                  </Button>
+                )}
+              </SheetFooter>
+            </>
+          )}
+        </FormSheetContent>
+      </Sheet>
 
       <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <FormSheetContent className="sm:max-w-md">

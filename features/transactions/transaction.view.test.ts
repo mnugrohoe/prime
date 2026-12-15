@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TransactionType } from "@/lib/domain";
 import { amountSchema, splitInputSchema, transferInputSchema } from "./transaction.schema";
-import { dayLabel, emptyFilter, fitsFilter, toListRows, toQueryFilter, withDraft, withoutDraft, withSavedId, mostUsedAccounts, transactionListsKey, transactionsKey } from "./transaction.view";
+import { dayLabel, emptyFilter, fitsFilter, toListRows, toQueryFilter, withDraft, withoutDraft, withSavedId, mostUsedAccounts, transactionListsKey, transactionsKey, linkedFilter } from "./transaction.view";
 import type { Transaction } from "./transaction.rules";
 
 const id = (n: number) => `01890a5d-ac96-774b-bcce-b302099a80${String(n).padStart(2, "0")}`;
@@ -198,3 +198,15 @@ describe("mostUsedAccounts", () => {
     expect(mostUsedAccounts(accounts, { bca: 1 }, 3).map((a) => a.appId)).toEqual(["bca"]);
   });
 });
+
+describe("linkedFilter", () => {
+  const id = "0197a0d2-1111-7000-8000-000000000001";
+  it("reads a budget's link and ignores anything else", () => {
+    expect(linkedFilter(new URLSearchParams(`categories=${id},nope&from=2026-12-01&to=2026-12-31`))).toEqual({
+      period: { from: "2026-12-01", to: "2026-12-31" },
+      categories: { not: false, ids: [id] },
+    });
+    expect(linkedFilter(new URLSearchParams("add=EXPENSE&from=yesterday"))).toBeNull();
+  });
+});
+

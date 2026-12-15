@@ -415,7 +415,7 @@
       "saved": "Tata letak diubah"
     },
     "developer": {
-      "testPush": {"title": "Uji notifikasi", "hint": "Mengirim pemberitahuan ke setiap perangkat yang notifikasinya Anda nyalakan.", "send": "Kirim notifikasi uji", "sending": "Mengirim…", "sent": "Terkirim ke {sent} perangkat, {failed} gagal.", "none": "Belum ada perangkat dengan notifikasi. Nyalakan dulu di Peringatan.", "failed": "Uji tidak bisa dikirim.", "body": "Ini uji dari Prime."},
+      "testPush": {"title": "Uji notifikasi", "hint": "Mengirim pemberitahuan ke setiap perangkat yang notifikasinya Anda nyalakan.", "sendUnlock": "Kirim contoh permintaan buka kunci", "send": "Kirim notifikasi uji", "sending": "Mengirim…", "sent": "Terkirim ke {sent} perangkat, {failed} gagal.", "none": "Belum ada perangkat dengan notifikasi. Nyalakan dulu di Peringatan.", "failed": "Uji tidak bisa dikirim.", "body": "Ini uji dari Prime."},
       "title": "Alat developer",
       "description": "Untuk menjalankan Prime: mode debug, error server dan tugas terjadwal. Hanya Developer yang melihat halaman ini.",
       "debug": "Mode debug",
@@ -756,6 +756,7 @@
     "surplus": "Surplus {amount}"
   },
   "accounts": {
+    "summary": "Ringkasan",
     "title": "Rekening",
     "description": "Semua rekening beserta saldonya, dijumlah dari transaksinya.",
     "add": "Tambah rekening",
@@ -1385,6 +1386,7 @@
     "nothing": "Tidak ada."
   },
   "budget": {
+    "seeTransactions": "Lihat transaksi",
     "title": "Anggaran",
     "description": "Batas belanja tiap kategori dalam sebulan, dan yang sudah terpakai.",
     "prevMonth": "Bulan sebelumnya",

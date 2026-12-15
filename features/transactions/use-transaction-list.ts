@@ -8,21 +8,7 @@ import { toast } from "@/components/ui/toast";
 import { persons, type TransactionType } from "@/lib/domain";
 import { deleteTransactions, fetchTransactions, linkRows, unlinkGroup } from "./transaction.actions";
 import { groupShape, type Transaction } from "./transaction.rules";
-import {
-  dayLabel,
-  emptyFilter,
-  pageParams,
-  toListRows,
-  toQueryFilter,
-  withDraft,
-  withoutDraft,
-  withSavedId,
-  transactionListsKey,
-  transactionsKey,
-  type ListFilter,
-  type ListRow,
-  type Lookups,
-} from "./transaction.view";
+import { dayLabel, emptyFilter, pageParams, toListRows, toQueryFilter, withDraft, withoutDraft, withSavedId, transactionListsKey, transactionsKey, type ListFilter, type ListRow, type Lookups, linkedFilter } from "./transaction.view";
 import { entryModes, type EntryMode } from "@/features/categories/client";
 import { sameRange } from "@/components/date-range.rules";
 import type { FormTarget } from "./transaction-form";
@@ -182,11 +168,12 @@ export function useTransactionList({
     const params = new URLSearchParams(window.location.search);
     const add = params.get("add");
     const open = params.get("open");
-    if (!add && !open) return;
+    const linked = linkedFilter(params);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read the link once after hydration
+    if (linked) setFilter((current) => ({ ...current, ...linked }));
+    if (!add && !open && !linked) return;
     setLink({ add: add && add in entryModes ? (add as EntryMode) : undefined, open: open ?? undefined });
-    params.delete("add");
-    params.delete("open");
+    for (const name of ["add", "open", "categories", "from", "to"]) params.delete(name);
     const rest = params.toString();
     window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
   }, []);

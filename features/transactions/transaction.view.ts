@@ -293,3 +293,14 @@ export function mostUsedAccounts<A extends { appId: string; name: string; active
     .sort((a, b) => (useCount[b.appId] ?? 0) - (useCount[a.appId] ?? 0) || a.name.localeCompare(b.name))
     .slice(0, limit);
 }
+
+/** The filters a link may carry (`?categories=a,b&from=…&to=…`, from a budget), or null when it has none. */
+export function linkedFilter(params: URLSearchParams): Partial<ListFilter> | null {
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  const [from, to] = [params.get("from") ?? "", params.get("to") ?? ""];
+  const ids = (params.get("categories") ?? "").split(",").filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+  const period = day.test(from) && day.test(to) ? { from, to } : null;
+  if (!period && ids.length === 0) return null;
+  return { period, categories: ids.length ? { not: false, ids } : null };
+}
+

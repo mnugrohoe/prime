@@ -384,7 +384,7 @@
       "description": "여행이나 리모델링처럼 거래에 붙일 행사와 프로젝트."
     },
     "developer": {
-      "testPush": {"title": "푸시 테스트", "hint": "푸시를 켠 모든 기기에 알림을 보냅니다.", "send": "테스트 알림 보내기", "sending": "보내는 중…", "sent": "{sent}대에 전송, {failed}대 실패.", "none": "푸시를 켠 기기가 없습니다. 먼저 알림 설정에서 켜세요.", "failed": "테스트를 보내지 못했습니다.", "body": "Prime에서 보낸 테스트입니다."},
+      "testPush": {"title": "푸시 테스트", "hint": "푸시를 켠 모든 기기에 알림을 보냅니다.", "sendUnlock": "잠금 해제 요청 예시 보내기", "send": "테스트 알림 보내기", "sending": "보내는 중…", "sent": "{sent}대에 전송, {failed}대 실패.", "none": "푸시를 켠 기기가 없습니다. 먼저 알림 설정에서 켜세요.", "failed": "테스트를 보내지 못했습니다.", "body": "Prime에서 보낸 테스트입니다."},
       "title": "개발자 도구",
       "description": "Prime 운영용: 디버그 모드, 서버 오류, 예약 작업. 개발자만 이 페이지를 봅니다.",
       "debug": "디버그 모드",
@@ -748,6 +748,7 @@
     "surplus": "흑자 {amount}"
   },
   "accounts": {
+    "summary": "요약",
     "title": "계좌",
     "description": "모든 계좌와 거래를 합산한 잔액.",
     "add": "계좌 추가",
@@ -1377,6 +1378,7 @@
     "nothing": "없음."
   },
   "budget": {
+    "seeTransactions": "거래 보기",
     "title": "예산",
     "description": "카테고리마다 한 달에 쓸 수 있는 금액과 지금까지 쓴 금액입니다.",
     "prevMonth": "이전 달",

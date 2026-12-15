@@ -384,7 +384,7 @@
       "description": "為交易加上標籤的活動和專案，例如一趟旅行或一次裝修。"
     },
     "developer": {
-      "testPush": {"title": "推播測試", "hint": "向你開啟了推播的所有裝置傳送通知。", "send": "傳送測試推播", "sending": "傳送中…", "sent": "已傳送到 {sent} 台裝置，{failed} 台失敗。", "none": "沒有開啟推播的裝置。請先在提醒設定中開啟。", "failed": "無法傳送測試。", "body": "這是來自 Prime 的測試。"},
+      "testPush": {"title": "推播測試", "hint": "向你開啟了推播的所有裝置傳送通知。", "sendUnlock": "傳送解鎖請求範例", "send": "傳送測試推播", "sending": "傳送中…", "sent": "已傳送到 {sent} 台裝置，{failed} 台失敗。", "none": "沒有開啟推播的裝置。請先在提醒設定中開啟。", "failed": "無法傳送測試。", "body": "這是來自 Prime 的測試。"},
       "title": "開發者工具",
       "description": "用於執行 Prime：除錯模式、伺服器錯誤和排程工作。只有開發者能看到此頁面。",
       "debug": "除錯模式",
@@ -748,6 +748,7 @@
     "surplus": "盈餘 {amount}"
   },
   "accounts": {
+    "summary": "概覽",
     "title": "帳戶",
     "description": "每個帳戶及其餘額，由交易加總而來。",
     "add": "新增帳戶",
@@ -1377,6 +1378,7 @@
     "nothing": "無。"
   },
   "budget": {
+    "seeTransactions": "查看交易",
     "title": "預算",
     "description": "每個類別一個月可以花多少，以及已經花了多少。",
     "prevMonth": "上個月",

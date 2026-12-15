@@ -4,6 +4,7 @@ import { Money } from "@/components/money";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { formatMoney, formatMoneyShort } from "@/lib/money";
 import { FlowChart, HistoryChart } from "./account-charts-lazy";
+import { FlowSheet } from "./flow-sheet";
 import type { AccountData, AccountsData } from "./accounts.data";
 
 // The dashboard panels of the accounts pages (owner request 2026-12-06): framed like Home's tiles
@@ -170,7 +171,7 @@ export function BalancePanel({ data, className }: { data: AccountData; className
  * account also shows its gain or loss, what it earned by itself (interest, fees, a change in value),
  * without the money moved in or out and the opening balance, and the sum of those months on top.
  */
-export function MonthPanel({ data, className }: { data: AccountData; className?: string }) {
+export function MonthPanel({ data, className, phone = false }: { data: AccountData; className?: string; phone?: boolean }) {
   const { messages, format, account, locale } = data;
   const t = messages.accounts.charts;
   const savings = account.type === "SAVINGS";
@@ -180,7 +181,16 @@ export function MonthPanel({ data, className }: { data: AccountData; className?:
   const gain = data.flows.reduce((sum, f) => sum + f.gain, 0);
   const base = account.balance - gain;
   const gainShare = new Intl.NumberFormat(intlLocales[locale], { style: "percent", maximumFractionDigits: 2, signDisplay: "exceptZero" }).format(base > 0 ? gain / base : 0);
-  const money = (amount: number, signed = false) => <Money amount={amount} currency={account.currency} format={format} signed={signed} className="text-sm" />;
+  // a phone shows them short, as "Where the money is" does, so four columns fit (audit 013 A4)
+  const money = (amount: number, signed = false) =>
+    phone ? (
+      <span className="text-sm whitespace-nowrap tabular-nums" title={formatMoney(amount, account.currency, format)}>
+        {signed && amount > 0 ? "+" : ""}
+        {formatMoneyShort(amount, account.currency, format, intlLocales[locale])}
+      </span>
+    ) : (
+      <Money amount={amount} currency={account.currency} format={format} signed={signed} className="text-sm" />
+    );
   return (
     <Panel id="account-months" title={t.months} hint={savings ? t.gainHint : undefined} aboutTip={messages.common.aboutTip} className={className}>
       {savings && (
@@ -215,6 +225,7 @@ export function MonthPanel({ data, className }: { data: AccountData; className?:
           </tbody>
         </table>
       </div>
+      {phone && <FlowSheet title={t.flows} chart={{ points: data.flows, currency: account.currency, format, locale: intlLocales[locale], text: t }} />}
     </Panel>
   );
 }

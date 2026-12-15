@@ -396,7 +396,7 @@
       "description": "Events and projects to tag transactions with, such as a trip or a renovation."
     },
     "developer": {
-      "testPush": {"title": "Test push", "hint": "Sends a notice to every device where you turned push on.", "send": "Send test push", "sending": "Sending…", "sent": "Sent to {sent} devices, {failed} failed.", "none": "No device has push on. Turn it on under Alerts first.", "failed": "The test could not be sent.", "body": "This is a test from Prime."},
+      "testPush": {"title": "Test push", "hint": "Sends a notice to every device where you turned push on.", "sendUnlock": "Send unlock request sample", "send": "Send test push", "sending": "Sending…", "sent": "Sent to {sent} devices, {failed} failed.", "none": "No device has push on. Turn it on under Alerts first.", "failed": "The test could not be sent.", "body": "This is a test from Prime."},
       "title": "Developer tools",
       "description": "For running Prime: debug mode, server errors and scheduled jobs. Only Developers see this page.",
       "debug": "Debug mode",
@@ -761,6 +761,7 @@
     "surplus": "Surplus {amount}"
   },
   "accounts": {
+    "summary": "Summary",
     "title": "Accounts",
     "description": "Every account with its balance, summed from its transactions.",
     "add": "Add account",
@@ -1666,6 +1667,7 @@
     "nothing": "Nothing listed."
   },
   "budget": {
+    "seeTransactions": "See transactions",
     "title": "Budget",
     "description": "What each category may spend in a month, and what it has spent.",
     "prevMonth": "Previous month",

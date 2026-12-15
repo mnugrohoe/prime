@@ -2,6 +2,7 @@ import { BackLink } from "@/components/back-link";
 import { TitleWithTip } from "@/components/info-tip";
 import { WalletIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AccountCard } from "@/components/account-card";
 import { EmptyState } from "@/components/states";
 import { localizePath } from "@/lib/i18n/config";
@@ -10,7 +11,7 @@ import { AddAccountButton, EditAccountButton, ReconcileButton } from "./account-
 import { cardLines } from "./account-card-lines";
 import { accountsText, remainingLine } from "./accounts-parts";
 import { AccountsBody } from "./accounts-body";
-import { BalancePanel, FlowPanel, MonthPanel, SharesPanel, WealthPanel } from "./account-panels";
+import { BalancePanel, MonthPanel, SharesPanel, WealthPanel } from "./account-panels";
 import type { AccountData, AccountsData } from "./accounts.data";
 
 // Accounts on a phone or tablet (DESIGN.md §5): the total in a panel like Home's, the cards in one
@@ -29,9 +30,10 @@ export function AccountsPhone({ data }: { data: AccountsData }) {
         <EmptyState icon={<WalletIcon />} caption={t.empty} />
       ) : (
         <>
+          {/* finding an account is what this page is opened for: the accounts first (audit 013 A1) */}
+          <AccountsBody data={data} />
           <WealthPanel data={data} />
           <SharesPanel data={data} phone />
-          <AccountsBody data={data} />
         </>
       )}
     </div>
@@ -72,15 +74,21 @@ export function AccountDetailPhone({ data }: { data: AccountData }) {
           {debug && <code className="text-xs break-all">app_id {account.appId}</code>}
         </div>
       )}
-      <BalancePanel data={data} />
-      <MonthPanel data={data} />
-      <FlowPanel data={data} />
-      <section aria-labelledby="account-transactions" className="flex flex-col gap-3">
-        <h2 id="account-transactions" className="font-heading text-base font-semibold">
-          {t.transactions}
-        </h2>
-        <TransactionsBoard filter={{ accountAppId: account.appId }} lockedAccountAppId={account.appId} />
-      </section>
+      {/* the entries first, the charts a tab away: under a list that loads as it scrolls they were never
+          reached (audit 013 A2) */}
+      <Tabs defaultValue="entries" className="gap-4">
+        <TabsList>
+          <TabsTrigger value="entries">{t.transactions}</TabsTrigger>
+          <TabsTrigger value="summary">{t.summary}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="entries">
+          <TransactionsBoard filter={{ accountAppId: account.appId }} lockedAccountAppId={account.appId} />
+        </TabsContent>
+        <TabsContent value="summary" className="flex flex-col gap-5">
+          <BalancePanel data={data} />
+          <MonthPanel data={data} phone />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

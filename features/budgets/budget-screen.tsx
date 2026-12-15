@@ -59,6 +59,7 @@ export async function BudgetScreen({ searchParams }: { searchParams: Promise<Rec
     name: byId.get(row.categoryAppId)?.name ?? "?",
     icon: byId.has(row.categoryAppId) ? categoryIcon(byId.get(row.categoryAppId)!) : "tag",
     isGroup: categories.some((c) => c.parentAppId === row.categoryAppId),
+    categoryIds: [row.categoryAppId, ...categories.filter((c) => c.parentAppId === row.categoryAppId).map((c) => c.appId)],
   }));
   // the Graph mode: the six months up to the one shown, budgeted spending against the budgets
   const history = Array.from({ length: 6 }, (_, i) => shiftMonthKey(monthKey, i - 5)).map((key) => {
@@ -96,6 +97,7 @@ export async function BudgetScreen({ searchParams }: { searchParams: Promise<Rec
       format={(own?.numberFormat ?? "id") as NumberFormat}
       locale={intlLocales[locale]}
       path={localizePath(locale, "/budget")}
+      transactionsPath={localizePath(locale, "/transactions")}
       history={history}
       text={{ views: messages.common.views, charts: messages.accounts.charts, t: messages.budget, common: messages.common, errors: messages.errors }}
     />

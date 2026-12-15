@@ -384,7 +384,7 @@
       "description": "给交易打标签的活动和项目，如一次旅行或一次装修。"
     },
     "developer": {
-      "testPush": {"title": "推送测试", "hint": "向你开启了推送的所有设备发送通知。", "send": "发送测试推送", "sending": "发送中…", "sent": "已发送到 {sent} 台设备，{failed} 台失败。", "none": "没有开启推送的设备。请先在提醒设置中开启。", "failed": "无法发送测试。", "body": "这是来自 Prime 的测试。"},
+      "testPush": {"title": "推送测试", "hint": "向你开启了推送的所有设备发送通知。", "sendUnlock": "发送解锁请求示例", "send": "发送测试推送", "sending": "发送中…", "sent": "已发送到 {sent} 台设备，{failed} 台失败。", "none": "没有开启推送的设备。请先在提醒设置中开启。", "failed": "无法发送测试。", "body": "这是来自 Prime 的测试。"},
       "title": "开发者工具",
       "description": "用于运行 Prime：调试模式、服务器错误和计划任务。只有开发者能看到此页面。",
       "debug": "调试模式",
@@ -748,6 +748,7 @@
     "surplus": "盈余 {amount}"
   },
   "accounts": {
+    "summary": "概览",
     "title": "账户",
     "description": "每个账户及其余额，由交易汇总而来。",
     "add": "添加账户",
@@ -1377,6 +1378,7 @@
     "nothing": "无。"
   },
   "budget": {
+    "seeTransactions": "查看交易",
     "title": "预算",
     "description": "每个类别一个月可以花多少，以及已经花了多少。",
     "prevMonth": "上个月",
