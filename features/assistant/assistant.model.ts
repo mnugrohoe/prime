@@ -11,7 +11,10 @@ import type { Named, Reading, ReaderContext } from "./assistant.reader";
 // (assistant.gemini.ts); another model is another `ModelProvider`.
 
 /** Why the dictionary gave up: kept per call so development can teach the dictionary the reason and ask the model less. */
-export type FallbackReason = "no_route" | "category_none";
+export type FallbackReason = "no_route" | "category_none" | "partial_route";
+/** Why the dictionary could not answer, said by the model in fixed words (never the message): kept for development, never shown. */
+export const fallbackGaps = ["synonym", "multi_question", "needs_new_tool", "advice_or_chat", "other"] as const;
+export type FallbackGap = (typeof fallbackGaps)[number];
 export type FallbackOutcome = "valid" | "not_a_transaction" | "invalid_json" | "timeout" | "error" | "capped";
 
 /** What a provider returns: the model's text (JSON) and what it cost, or why there is none. */
@@ -20,7 +23,7 @@ export type ProviderResult =
   | { ok: false; outcome: "timeout" | "error" | "capped"; model: string };
 
 export interface ModelProvider {
-  read(request: { system: string; user: string; schema: object }): Promise<ProviderResult>;
+  read(request: { system: string; user: string; schema: object; /** Longer than a read when the model writes an answer. */ timeoutMs?: number }): Promise<ProviderResult>;
 }
 
 /** The shape the model must answer in. */
@@ -107,6 +110,10 @@ export interface ModelAttempt {
   tokensIn: number | null;
   tokensOut: number | null;
   result: ModelDraft | null;
+  /** Set when a model answered in its own words (assistant.answer.ts). */
+  gap?: FallbackGap | null;
+  tools?: string[];
+  dictionaryTools?: string[];
 }
 
 /** Asks the provider and checks the answer. Never throws: every failure is an outcome. */

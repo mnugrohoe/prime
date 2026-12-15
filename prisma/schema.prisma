@@ -708,6 +708,9 @@ model assistant_fallbacks {
   suggested_account_app_id  String?
   suggested_category_app_id String?
   verdict                   String?
+  gap                       String?
+  tools                     String[] @default([])
+  dictionary_tools          String[] @default([])
   model                     String?
   latency_ms                Int?
   tokens_in                 Int?

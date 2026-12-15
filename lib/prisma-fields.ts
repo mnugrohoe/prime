@@ -96,7 +96,7 @@ export const prismaNullableMap: Record<string, string[]> = {
   telegram_links: [],
   telegram_link_codes: [],
   telegram_updates: [],
-  assistant_fallbacks: ["message_id", "bot_message_id", "suggested_account_app_id", "suggested_category_app_id", "verdict", "model", "latency_ms", "tokens_in", "tokens_out"],
+  assistant_fallbacks: ["message_id", "bot_message_id", "suggested_account_app_id", "suggested_category_app_id", "verdict", "gap", "model", "latency_ms", "tokens_in", "tokens_out"],
 };
 
 export type PrismaTable = keyof typeof prismaFieldMap;

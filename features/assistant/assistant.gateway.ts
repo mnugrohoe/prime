@@ -25,7 +25,7 @@ export const fromGatewayChoice = (choice: string): string | null => (choice.star
 
 export function gatewayProvider(model: string, fetcher: typeof fetch = fetch): ModelProvider {
   return {
-    async read({ system, user, schema }): Promise<ProviderResult> {
+    async read({ system, user, schema, timeoutMs }): Promise<ProviderResult> {
       try {
         const response = await fetcher(`${API}/chat/completions`, {
           method: "POST",
@@ -39,7 +39,7 @@ export function gatewayProvider(model: string, fetcher: typeof fetch = fetch): M
             ],
             response_format: { type: "json_schema", json_schema: { name: "reading", strict: true, schema } },
           }),
-          signal: AbortSignal.timeout(TIMEOUT_MS),
+          signal: AbortSignal.timeout(timeoutMs ?? TIMEOUT_MS),
         });
         if (!response.ok) return { ok: false, outcome: "error", model: `gw:${model}` };
         const body = (await response.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };

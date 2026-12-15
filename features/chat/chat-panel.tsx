@@ -1,12 +1,13 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
-import { ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, SparklesIcon } from "lucide-react";
+import { ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, MicIcon, PlusIcon, SparklesIcon, SquareIcon } from "lucide-react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Message, MessageAvatar, MessageContent } from "@/components/ui/message";
 import {
@@ -51,7 +52,7 @@ interface Props {
   reviewHref: string;
   choices: Choices;
   /** The models the key can use and the one picked before ("off": the dictionary alone). */
-  models: { id: string; label: string }[];
+  models: { id: string; label: string; featured?: boolean }[];
   model: string;
   /** Null when Telegram is not set up on this server; otherwise whether this member linked a chat. */
   telegram: { linked: boolean } | null;
@@ -316,8 +317,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
         </div>
       )}
       <form onSubmit={send} className="shrink-0 px-4 pt-2 pb-3">
-        <div className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-3xl border bg-card p-2 shadow-sm focus-within:ring-2 focus-within:ring-ring/40">
-          {models.length > 0 && <ModelPicker models={models} value={model} text={text} onChange={pickModel} />}
+        <div className="mx-auto flex w-full max-w-3xl flex-col rounded-3xl border bg-card p-2 shadow-sm focus-within:ring-2 focus-within:ring-ring/40">
           <textarea
             ref={field}
             value={draft}
@@ -329,11 +329,17 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
             maxLength={500}
             autoComplete="off"
             enterKeyHint="send"
-            className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-3 py-2 text-base outline-none placeholder:text-muted-foreground md:text-sm"
+            className="max-h-40 min-h-10 w-full resize-none bg-transparent px-3 py-2 text-base outline-none placeholder:text-muted-foreground md:text-sm"
           />
-          <Button type="submit" size="icon" disabled={busy || !draft.trim()} aria-label={text.send} className="size-10 shrink-0 rounded-full">
-            <ArrowUpIcon />
-          </Button>
+          <div className="flex items-center gap-1">
+            <QuickMenu text={text} onPick={(example) => { setDraft((d) => (d ? `${d} ${example}` : example)); field.current?.focus(); }} />
+            <div className="flex-1" />
+            {models.length > 0 && <ModelPicker models={models} value={model} text={text} onChange={pickModel} />}
+            <VoiceButton text={text} lang={intlLocale} onText={(spoken) => setDraft((d) => (d ? `${d} ${spoken}` : spoken).slice(0, 500))} />
+            <Button type="submit" size="icon" disabled={busy || !draft.trim()} aria-label={text.send} className="size-9 shrink-0 rounded-full">
+              <ArrowUpIcon />
+            </Button>
+          </div>
         </div>
       </form>
     </div>
@@ -364,29 +370,113 @@ function Progress({ text, model }: { text: ChatText; model: string | null }) {
   );
 }
 
-/** Which model reads what the dictionary cannot, like the picker in Claude's box. "Dictionary only" is the default and costs nothing. */
-function ModelPicker({ models, value, text, onChange }: { models: { id: string; label: string }[]; value: string; text: ChatText; onChange: (id: string) => void }) {
-  const options = [{ id: "off", label: text.model.off }, ...models];
-  const current = options.find((o) => o.id === value) ?? options[0]!;
+/** The plus of Claude's box: questions the bot reads today, dropped into the field to edit or send. */
+function QuickMenu({ text, onPick }: { text: ChatText; onPick: (example: string) => void }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="sm" aria-label={text.model.label} className="h-10 max-w-36 shrink-0 gap-1 rounded-full px-3 text-muted-foreground" />}>
+      <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="icon" aria-label={text.composer.add} className="size-9 shrink-0 rounded-full text-muted-foreground" />}>
+        <PlusIcon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" side="top">
+        <DropdownMenuGroup>
+          <p className="px-2 py-1.5 text-xs text-muted-foreground">{text.composer.quick}</p>
+          {EXAMPLES.map((example) => (
+            <DropdownMenuItem key={example} onClick={() => onPick(example)}>
+              {example}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+interface Recognition {
+  lang: string;
+  interimResults: boolean;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+/** Dictation with the browser's own speech recognition (nothing is sent to this app); hidden where the browser has none. */
+function VoiceButton({ text, lang, onText }: { text: ChatText; lang: string; onText: (spoken: string) => void }) {
+  // the browser either has speech recognition or not; the server render assumes not
+  const supported = useSyncExternalStore(
+    () => () => undefined,
+    () => "SpeechRecognition" in window || "webkitSpeechRecognition" in window,
+    () => false,
+  );
+  const [listening, setListening] = useState(false);
+  const recognition = useRef<Recognition | null>(null);
+  useEffect(() => () => recognition.current?.stop(), []);
+  if (!supported) return null;
+  const toggle = () => {
+    if (listening) return recognition.current?.stop();
+    const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+    const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition!;
+    const r = new Ctor();
+    r.lang = lang;
+    r.interimResults = false;
+    r.onresult = (e) => onText(Array.from(e.results, (x) => x[0]?.transcript ?? "").join(" ").trim());
+    r.onerror = () => toast.add({ title: text.composer.voiceFail, type: "error" });
+    r.onend = () => setListening(false);
+    recognition.current = r;
+    setListening(true);
+    r.start();
+  };
+  return (
+    <Button type="button" variant={listening ? "secondary" : "ghost"} size="icon" onClick={toggle} aria-pressed={listening} aria-label={listening ? text.composer.voiceStop : text.composer.voice} className="size-9 shrink-0 rounded-full text-muted-foreground">
+      {listening ? <SquareIcon className="animate-pulse" /> : <MicIcon />}
+    </Button>
+  );
+}
+
+/** Which model reads what the dictionary cannot, like the picker in Claude's box. "Dictionary only" is the default and costs nothing. */
+function ModelPicker({ models, value, text, onChange }: { models: { id: string; label: string; featured?: boolean }[]; value: string; text: ChatText; onChange: (id: string) => void }) {
+  const [all, setAll] = useState(false);
+  const options = [{ id: "off", label: text.model.off }, ...models];
+  const current = options.find((o) => o.id === value) ?? options[0]!;
+  // what is picked stays on the menu even when it is not a featured model
+  const shown = options.filter((o) => o.id === "off" || ("featured" in o && o.featured) || o.id === current.id);
+  return (
+    <>
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="sm" aria-label={text.model.label} className="h-9 max-w-52 shrink-0 gap-1 rounded-full px-3 text-muted-foreground" />}>
         <SparklesIcon data-icon="inline-start" />
         <span className="truncate">{current.label}</span>
         <ChevronDownIcon data-icon="inline-end" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="max-h-72 overflow-y-auto">
         <DropdownMenuGroup>
-          {options.map((option) => (
+          {shown.map((option) => (
             <DropdownMenuItem key={option.id} onClick={() => onChange(option.id)}>
               <span className="flex-1">{option.label}</span>
               {option.id === current.id && <CheckIcon aria-hidden />}
             </DropdownMenuItem>
           ))}
+          {options.length > shown.length && <DropdownMenuItem onClick={() => setAll(true)}>{text.model.all}</DropdownMenuItem>}
         </DropdownMenuGroup>
         <p className="px-2 py-1.5 text-xs text-muted-foreground">{text.model.hint}</p>
       </DropdownMenuContent>
     </DropdownMenu>
+    <Dialog open={all} onOpenChange={setAll}>
+      <DialogContent closeLabel={text.model.close} className="max-h-[80dvh] overflow-y-auto sm:max-w-md">
+        <DialogTitle>{text.model.allTitle}</DialogTitle>
+        <p className="text-sm text-muted-foreground">{text.model.allHint}</p>
+        <div className="flex flex-col gap-1">
+          {options.map((option) => (
+            <Button key={option.id} type="button" variant={option.id === current.id ? "secondary" : "ghost"} className="justify-start" onClick={() => { onChange(option.id); setAll(false); }}>
+              <span className="flex-1 truncate text-left">{option.label}</span>
+              {option.id === current.id && <CheckIcon data-icon="inline-end" />}
+            </Button>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }
 

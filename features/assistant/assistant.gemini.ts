@@ -28,6 +28,8 @@ export function modelProvider(choice?: string | null): ModelProvider | null {
 export interface ModelOption {
   id: string;
   label: string;
+  /** Shown in the picker itself; the rest are behind "Show all models". */
+  featured?: boolean;
 }
 
 let listed: { at: number; options: ModelOption[] } | null = null;
@@ -54,7 +56,7 @@ export async function listGeminiModels(fetcher: typeof fetch = fetch): Promise<M
 
 export function geminiProvider(key: string, model: string, fetcher: typeof fetch = fetch): ModelProvider {
   return {
-    async read({ system, user, schema }): Promise<ProviderResult> {
+    async read({ system, user, schema, timeoutMs }): Promise<ProviderResult> {
       try {
         const response = await fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
           method: "POST",
@@ -64,7 +66,7 @@ export function geminiProvider(key: string, model: string, fetcher: typeof fetch
             contents: [{ role: "user", parts: [{ text: user }] }],
             generationConfig: { temperature: 0, responseMimeType: "application/json", responseJsonSchema: schema },
           }),
-          signal: AbortSignal.timeout(TIMEOUT_MS),
+          signal: AbortSignal.timeout(timeoutMs ?? TIMEOUT_MS),
         });
         if (!response.ok) return { ok: false, outcome: "error", model };
         const body = (await response.json()) as {

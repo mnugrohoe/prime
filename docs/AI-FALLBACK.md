@@ -23,6 +23,9 @@ The dictionary reads a chat message first (`features/assistant/assistant.reader.
 ## The table: why the model was called (`assistant_fallbacks`, migration 0010)
 One row per call: `reason` (`no_route` = could not tell it was an entry, `category_none` = amount read but no category known), `outcome`, which fields the model `filled`, the ids it was matched to, the member's `verdict` (`accepted` / `chose_other`), the model id, latency and tokens. No message text, no amounts (Q123, Q124, Q125). `/chat/review` shows it per reason.
 
+## Answer mode (Q127)
+When no route fits and a model is picked, `assistant.answer.ts` asks the model for a plan (which read tools, plus a developer note: `gap` and `dictionary_tools`), runs the tools, then asks it to write the answer from the results alone. The note never reaches the chat; `recordFallbacks` keeps it. Read tools only; never a write.
+
 ## The loop that reduces AI use
 1. Open `/chat/review` (Developer) and read "Why the model was asked". Take the reason with the most calls.
 2. For `category_none` with accepted guesses: add the word as a category keyword (the Add as keyword button on a missed phrase, or the category's keywords). For `no_route`: find the sentence shape in the Developer's own chat and add a pattern to `assistant.reader.ts`.

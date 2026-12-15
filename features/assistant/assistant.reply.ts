@@ -8,7 +8,8 @@ import { todayIn } from "@/lib/dates";
 import { TOP } from "./assistant.rules";
 import { answerAsk, draftFrom, nextGap, shareAnswer, withChoice, type BotReply, type Draft, type Pending } from "./assistant.draft";
 import { splitItems } from "./assistant.items";
-import { readWithModel, type ModelAttempt, type ModelProvider } from "./assistant.model";
+import { answerWithModel } from "./assistant.answer";
+import { readWithModel, type FallbackReason, type ModelAttempt, type ModelProvider } from "./assistant.model";
 import { readMessage, routeAll, type Named, type Reading, type ReaderContext } from "./assistant.reader";
 import { runAssistantTool, type AssistantToolName } from "./assistant.tools";
 
@@ -54,7 +55,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     if (answered?.kind === "fill") return continueBatch(user, pending.done ?? [], answered.draft, shareAnswer(pending.field, answered.draft, rest), context);
     if (answered?.kind === "again") return { kind: "ask", field: answered.field, draft: answered.draft, options: answered.options, ...(pending.done?.length ? { done: pending.done } : {}), ...(rest.length ? { rest } : {}) };
   }
-  if (!route) return (await modelReply(user, message, context, "no_route", undefined, hooks)) ?? { kind: "unknown" };
+  if (!route) return (await modelReply(user, message, context, "no_route", undefined, hooks)) ?? (await modelAnswer(message, context, "no_route", hooks)) ?? { kind: "unknown" };
   if (routes.length > 1 && routes.every((r) => r.kind === "tool")) {
     const items: { tool: AssistantToolName; data: Record<string, unknown> }[] = [];
     for (const r of routes) {
@@ -89,6 +90,13 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     category: reading.category.kind === "many" ? reading.category.values : null,
   };
   return continueDraft(user, draft, context, hint);
+}
+
+/** Not an entry and no route: a model may still answer in its own words, from the read tools alone (assistant.answer.ts). */
+async function modelAnswer(message: string, context: ReaderContext, reason: FallbackReason, hooks?: FallbackHooks): Promise<BotReply | null> {
+  if (!hooks?.model) return null;
+  const markdown = await answerWithModel(hooks.model, message, context.today.toISOString().slice(0, 10), reason, hooks.note);
+  return markdown ? { kind: "text", markdown } : null;
 }
 
 /**

@@ -8,10 +8,22 @@ import type { ModelProvider } from "./assistant.model";
 
 export const anyModelKey = () => hasModelKey() || hasGatewayKey();
 
-/** Both lists for the picker: Gemini models straight from Google, then the gateway's. */
+/**
+ * The picker lists the newest model of each kind the free key can use (featured); every other model is behind "Show all models".
+ * Google's own "-latest" names always point at its newest Flash and Flash-Lite, both in the free tier (Pro answers "quota
+ * exceeded" on a free key). The gateway's models are paid and need a card on the Vercel account: they are in the full list
+ * and stand behind the pick as the automatic fallback.
+ */
+const FREE_LATEST = /^gemini-(flash|flash-lite)-latest$/;
+
 export async function listModels(): Promise<ModelOption[]> {
   const [gemini, gateway] = await Promise.all([listGeminiModels(), listGatewayModels()]);
-  return [...gemini, ...gateway.map((m) => ({ id: gatewayChoice(m.id), label: `${m.label}` }))];
+  const featured = gemini
+    .filter((m) => FREE_LATEST.test(m.id))
+    .map((m) => ({ id: m.id, label: m.id.includes("lite") ? "Gemini Flash-Lite" : "Gemini Flash", featured: true }))
+    .sort((a, b) => a.label.length - b.label.length);
+  const rest = gemini.filter((m) => !FREE_LATEST.test(m.id));
+  return [...featured, ...rest, ...gateway.map((m) => ({ id: gatewayChoice(m.id), label: m.label }))];
 }
 
 /** Tries the first provider and, when it errors or times out, the second once. Another outcome (a bad answer) is not retried. */
