@@ -163,6 +163,16 @@ export function ReplyView({
   switch (reply.kind) {
     case "answer":
       return <Answer reply={reply} t={t} format={format} />;
+    case "answers":
+      return (
+        <div className="flex flex-col gap-4">
+          {reply.items.map((item, n) => (
+            <div key={`${item.tool}-${n}`}>
+              <Answer reply={{ kind: "answer", tool: item.tool, data: item.data }} t={t} format={format} />
+            </div>
+          ))}
+        </div>
+      );
     case "saved":
       return (
         <div className="flex flex-col gap-2">

@@ -1,4 +1,4 @@
-import type { Named, Reading } from "./assistant.reader";
+import type { Named, Reading, Route } from "./assistant.reader";
 import type { AssistantToolName } from "./assistant.tools";
 
 // What the assistant answers (C3, Q115): a structured reply, never finished sentences, so the words are
@@ -39,8 +39,54 @@ export function withChoice(draft: Draft, field: "account" | "category", option: 
   return { ...draft, [field]: option };
 }
 
+/** What a typed message does to the question the bot is waiting on. */
+export type Answered =
+  | { kind: "fill"; draft: Draft }
+  /** The text names more than one: the question is asked again with just those. */
+  | { kind: "again"; field: DraftField; draft: Draft; options: Named[] };
+
+/**
+ * The member typed a message while the bot waits for an account, a category, an amount or a day. When the text
+ * answers it, the answer fills the draft (and any other gap the text happens to fill); two readings ask again with
+ * those two; anything else is a new message and gets `null`. Never a guess: a tool question ("saldo"), a to-do,
+ * or a text with its own amount (when the amount is not what is asked) starts something new.
+ */
+export function answerAsk(pending: { field: DraftField; draft: Draft }, reading: Reading, route: Route | null): Answered | null {
+  const { field, draft } = pending;
+  if (route && route.kind === "tool") return null;
+  if (field !== "amount" && reading.amount.kind !== "none") return null;
+  const next: Draft = { ...draft };
+  const merge = () => {
+    if (next.account === null && reading.account.kind === "one") next.account = reading.account.value;
+    if (next.category === null && reading.category.kind === "one") next.category = reading.category.value;
+    if (next.amount === null && reading.amount.kind === "one") next.amount = reading.amount.value;
+    if (next.date === null && !reading.dateAssumed && reading.date.kind === "one") next.date = reading.date.value;
+  };
+  if (field === "account" || field === "category") {
+    const slot = reading[field];
+    if (slot.kind === "many") return { kind: "again", field, draft, options: slot.values };
+    if (slot.kind !== "one") return null;
+    next[field] = slot.value;
+    merge();
+    return { kind: "fill", draft: next };
+  }
+  if (field === "amount") {
+    if (reading.amount.kind !== "one") return null;
+    next.amount = reading.amount.value;
+    merge();
+    return { kind: "fill", draft: next };
+  }
+  // a day: it has to be said, an assumed today is not an answer
+  if (reading.dateAssumed || reading.date.kind !== "one") return null;
+  next.date = reading.date.value;
+  merge();
+  return { kind: "fill", draft: next };
+}
+
 export type BotReply =
   | { kind: "answer"; tool: AssistantToolName; data: Record<string, unknown> }
+  // several questions in one message ("saldo dan tagihan"), each answered by its tool, in the order asked
+  | { kind: "answers"; items: { tool: AssistantToolName; data: Record<string, unknown> }[] }
   | { kind: "saved"; appId: string; amount: number; currency: string; date: string; account: string; category: string; description: string }
   | { kind: "todoSaved"; appId: string; title: string; assignee: string; dueDate: string | null }
   | { kind: "ask"; field: DraftField; draft: Draft; options: Named[] }

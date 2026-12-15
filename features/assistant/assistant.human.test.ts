@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { draftFrom, nextGap, withChoice } from "./assistant.draft";
-import { decide, readMessage, routeMessage, type ReaderContext } from "./assistant.reader";
+import { answerAsk, draftFrom, nextGap, withChoice, type DraftField } from "./assistant.draft";
+import { decide, readMessage, routeAll, routeMessage, type ReaderContext } from "./assistant.reader";
 
 // How people really type (owner 2026-12-15, from his own chat): run-together words, units with a space, the
 // answer to "which account?" typed as a bare name, two items in one message, missing fields, odd structure.
@@ -213,7 +213,6 @@ describe("questions", () => {
   });
   it("a balance of one account carries the account", () => {
     expect(route("saldo mandiri cc")).toMatchObject({ tool: "get_balances", input: { account: "Mandiri CC" } });
-    expect(route("saldo cc")).toMatchObject({ tool: "get_balances", input: {} });
   });
   it("a to-do is added from natural phrases", () => {
     expect(route("todo: beli galon")).toMatchObject({ tool: "add_todo", input: { title: "beli galon" } });
@@ -224,9 +223,18 @@ describe("questions", () => {
     expect(route("how much did I spend this month")).toMatchObject({ tool: "get_spending" });
     expect(route("tagihan minggu ini")).toMatchObject({ tool: "get_bills_due" });
   });
-  it.fails("GAP: two questions in one message (saldo dan tagihan)", () => {
-    // the router answers only the first thing it matches; a person expects both
-    expect(route("saldo dan tagihan")).toMatchObject({ tool: "get_balances" });
+  it("two questions in one message are both answered, in the order asked", () => {
+    const tools = (text: string) => routeAll(text, context).map((r) => (r.kind === "tool" ? r.tool : r.kind));
+    expect(tools("saldo dan tagihan")).toEqual(["get_balances", "get_bills_due"]);
+    expect(tools("tagihan sama saldo")).toEqual(["get_bills_due", "get_balances"]);
+    expect(tools("saldo, sisa budget dan todo saya")).toEqual(["get_balances", "get_budget_left", "get_todos"]);
+    // one question stays one, and an amount makes it a transaction whatever else is said
+    expect(tools("saldo")).toEqual(["get_balances"]);
+    expect(tools("kopi 25rb saldo")).toEqual(["transaction"]);
+  });
+  it("a balance of two accounts that share a word shows exactly those two", () => {
+    expect(route("saldo cc")).toMatchObject({ tool: "get_balances", input: { accounts: ["Mandiri CC", "BCA CC"] } });
+    expect(route("saldo bca")).toMatchObject({ tool: "get_balances", input: { accounts: ["BCA CC", "BCA Savings"] } });
   });
 });
 
@@ -250,5 +258,49 @@ describe("waiting for an answer: the draft fills one gap at a time", () => {
   it("a second account or amount in the text leaves the field open instead of guessing", () => {
     expect(nextGap(draftFrom(read("kopi 25rb 30rb cash istri")))).toBe("amount");
     expect(draftFrom(read("kopi 25rb cc")).account).toBeNull();
+  });
+});
+
+describe("a typed answer to the question the bot is waiting on", () => {
+  const waiting = (message: string) => {
+    const draft = draftFrom(read(message));
+    return { field: nextGap(draft) as DraftField, draft };
+  };
+  const answer = (pending: ReturnType<typeof waiting>, text: string) => answerAsk(pending, read(text), route(text));
+
+  it("the owner's real chat: kopi, then the account typed, saves", () => {
+    const pending = waiting("beli kopi fore 1lt 85rb");
+    expect(pending.field).toBe("account");
+    const result = answer(pending, "mandiri cc");
+    expect(result).toMatchObject({ kind: "fill", draft: { amount: 85_000, account: { name: "Mandiri CC" }, category: { name: "Dining" } } });
+    expect(result?.kind === "fill" && nextGap(result.draft)).toBeNull();
+  });
+  it("a name two accounts share asks again with just those", () => {
+    const result = answer(waiting("kopi 25rb"), "cc");
+    expect(result).toMatchObject({ kind: "again", field: "account" });
+    expect(result?.kind === "again" && result.options.map((o) => o.name)).toEqual(["Mandiri CC", "BCA CC"]);
+    // and answering that with more words settles it
+    expect(answer(waiting("kopi 25rb"), "bca cc")).toMatchObject({ kind: "fill", draft: { account: { name: "BCA CC" } } });
+  });
+  it("a category typed as the answer", () => {
+    expect(answer(waiting("25rb cash istri"), "makan")).toMatchObject({ kind: "fill", draft: { category: { name: "Dining" } } });
+  });
+  it("an amount or a day typed as the answer", () => {
+    expect(answer({ field: "amount", draft: { ...draftFrom(read("kopi cash istri")), amount: null } }, "25rb")).toMatchObject({ kind: "fill", draft: { amount: 25_000 } });
+    expect(answer({ field: "date", draft: { ...draftFrom(read("kopi 25rb cash istri")), date: null } }, "kemarin")).toMatchObject({ kind: "fill", draft: { date: "2026-12-14" } });
+    // no day said is not an answer: today is only assumed
+    expect(answer({ field: "date", draft: { ...draftFrom(read("kopi 25rb cash istri")), date: null } }, "makan")).toBeNull();
+  });
+  it("one reply can fill another missing gap too", () => {
+    const result = answer(waiting("25rb"), "makan pake cash istri");
+    expect(result).toMatchObject({ kind: "fill", draft: { account: { name: "Cash Istri" }, category: { name: "Dining" } } });
+  });
+  it("a question, a to-do, a new amount or small talk is a new message, never an answer", () => {
+    const pending = waiting("kopi 25rb");
+    expect(answer(pending, "saldo")).toBeNull();
+    expect(answer(pending, "todo: beli galon")).toBeNull();
+    expect(answer(pending, "bensin 50rb cash istri")).toBeNull();
+    expect(answer(pending, "halo")).toBeNull();
+    expect(answer(pending, "batal")).toBeNull();
   });
 });

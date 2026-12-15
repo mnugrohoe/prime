@@ -17,6 +17,8 @@ export function replyEvent(reply: BotReply): ReplyEvent {
   switch (reply.kind) {
     case "answer":
       return { kind: "answer", detail: reply.tool, transactionAppId: null };
+    case "answers":
+      return { kind: "answer", detail: "multi", transactionAppId: null };
     case "text":
       return { kind: "answer", detail: "text", transactionAppId: null };
     case "saved":

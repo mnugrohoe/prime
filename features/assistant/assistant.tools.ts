@@ -54,9 +54,15 @@ export const getBalances = define({
   name: "get_balances",
   description: "Balances of the active accounts and their total in IDR. Give `account` for one account.",
   writes: false,
-  input: z.object({ account: z.string().trim().max(80).optional() }),
-  async run(_user, { account }) {
+  input: z.object({ account: z.string().trim().max(80).optional(), accounts: z.array(z.string().trim().max(80)).max(5).optional() }),
+  async run(_user, { account, accounts }) {
     const all = await listAccountsWithBalances();
+    // several named accounts ("cc" fits two): exactly those, each matched by name like a single one
+    if (accounts && accounts.length > 0) {
+      const chosen = accounts.map((name) => matchName(all.filter((a) => a.active), name));
+      const items = chosen.flatMap((c) => (c.kind === "one" ? [c.item] : []));
+      return items.length > 0 ? balancesSummary(items) : { error: "no_such_account", accounts: top(all.filter((a) => a.active).map((a) => a.name)).rows };
+    }
     if (!account) return balancesSummary(all);
     const found = matchName(all.filter((a) => a.active), account);
     if (found.kind === "none") return { error: "no_such_account", accounts: top(all.filter((a) => a.active).map((a) => a.name)).rows };

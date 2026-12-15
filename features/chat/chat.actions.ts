@@ -28,11 +28,15 @@ export async function sendMessage(input: string): Promise<Sent> {
   if (!parsed.success) return fail("VALIDATION", "Write a message of 1 to 500 characters");
   try {
     // the member's last line, to tell a rephrase from a new question (opened here, never stored again)
-    const lastLine = (await readMessages(user.id, 4)).findLast((m) => m.payload.author === "member");
+    const recent = await readMessages(user.id, 4);
+    const lastLine = recent.findLast((m) => m.payload.author === "member");
+    // a question the bot is still waiting on: only when it is the very last message
+    const tail = recent.at(-1)?.payload;
+    const pending = tail?.author === "bot" && tail.reply.kind === "ask" ? { field: tail.reply.field, draft: tail.reply.draft } : undefined;
     const before = lastLine?.payload.author === "member" ? { text: lastLine.payload.text, at: lastLine.at } : undefined;
     const member = await appendMessage(user.id, { author: "member", text: parsed.data });
     // a failing read or save becomes an error reply, never a message that went unanswered
-    const reply: BotReply = await replyTo(user, parsed.data).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
+    const reply: BotReply = await replyTo(user, parsed.data, pending).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);
     if (isRepeat(before, parsed.data, Date.now())) await recordRepeat(user.id, bot.id);

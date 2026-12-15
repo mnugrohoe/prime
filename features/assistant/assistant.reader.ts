@@ -370,7 +370,7 @@ export function brief(message: string, reading: Reading, gaps: Gap[]): string {
 /* ------------------------------------- questions and to-dos ------------------------------------- */
 
 export type Route =
-  | { kind: "tool"; tool: "get_balances"; input: { account?: string } }
+  | { kind: "tool"; tool: "get_balances"; input: { account?: string; accounts?: string[] } }
   | { kind: "tool"; tool: "get_spending"; input: { category?: string } }
   | { kind: "tool"; tool: "get_budget_left"; input: Record<string, never> }
   | { kind: "tool"; tool: "get_bills_due"; input: Record<string, never> }
@@ -381,27 +381,52 @@ export type Route =
 const TODO_ADD = /^\s*(?:todo|to-do|to do|tugas|ingatkan(?: saya| aku)?|remind me to)\s*[:\-]?\s+(.{2,200})$/iu;
 const has = (text: string, re: string) => new RegExp(`${WORD}(?:${re})${END}`, "iu").test(text);
 
+/** Question words per tool, in the order a tool is tried when the message names only one. */
+const QUESTIONS: { tool: "get_bills_due" | "get_budget_left" | "get_balances" | "get_spending" | "get_todos"; words: string }[] = [
+  { tool: "get_bills_due", words: "tagihan|bills?|jatuh tempo|due" },
+  { tool: "get_budget_left", words: "budget|anggaran" },
+  { tool: "get_balances", words: "saldo|balances?|sisa uang|uang saya" },
+  { tool: "get_spending", words: "pengeluaran|spending|spent|spend|habis berapa|keluar berapa" },
+  { tool: "get_todos", words: "todos?|to-dos?|tugas|to do" },
+];
+
+function questionRoute(tool: (typeof QUESTIONS)[number]["tool"], message: string, reading: Reading): Route {
+  switch (tool) {
+    case "get_bills_due":
+    case "get_budget_left":
+      return { kind: "tool", tool, input: {} };
+    case "get_balances":
+      // two accounts in the text ("cc") are both shown, never all of them and never a guess of one
+      return { kind: "tool", tool, input: reading.account.kind === "one" ? { account: reading.account.value.name } : reading.account.kind === "many" ? { accounts: reading.account.values.map((a) => a.name) } : {} };
+    case "get_spending":
+      return { kind: "tool", tool, input: reading.category.kind === "one" ? { category: reading.category.value.name } : {} };
+    case "get_todos":
+      return { kind: "tool", tool, input: { scope: has(message, "semua|all|everyone|everybody") ? "all" : "mine" } };
+  }
+}
+
 /**
- * Where a message goes before any model: a to-do to add, a question one tool answers (no model call, the
- * answer is the tool's summary), or a transaction. A message that names an amount is a transaction.
- * Anything else comes back as `null`: it is for a model.
+ * Where a message goes before any model: a to-do to add, the questions one or more tools answer (no model
+ * call, the answer is the tools' summaries, in the order the member asked them), or a transaction. A message
+ * that names an amount is a transaction. Anything else comes back empty: it is for a model.
  */
-export function routeMessage(message: string, context: ReaderContext): Route | null {
+export function routeAll(message: string, context: ReaderContext): Route[] {
   const todo = message.match(TODO_ADD);
   // "todo saya" and "tugas saya apa" ask for the list; a title does not start with such a word
-  if (todo && !/^(?:saya|aku|kita|semua|all|my|me|mine|list|daftar|hari ini|today)(?:\s|$)/iu.test(todo[1]!) && !has(message, "apa|what|which")) return { kind: "tool", tool: "add_todo", input: { title: todo[1]!.trim() } };
+  if (todo && !/^(?:saya|aku|kita|semua|all|my|me|mine|list|daftar|hari ini|today)(?:\s|$)/iu.test(todo[1]!) && !has(message, "apa|what|which")) return [{ kind: "tool", tool: "add_todo", input: { title: todo[1]!.trim() } }];
   const reading = readMessage(message, context);
-  if (reading.amount.kind !== "none") return { kind: "transaction", reading };
-  if (has(message, "tagihan|bills?|jatuh tempo|due")) return { kind: "tool", tool: "get_bills_due", input: {} };
-  if (has(message, "budget|anggaran")) return { kind: "tool", tool: "get_budget_left", input: {} };
-  if (has(message, "saldo|balances?|sisa uang|uang saya")) {
-    return { kind: "tool", tool: "get_balances", input: reading.account.kind === "one" ? { account: reading.account.value.name } : {} };
-  }
-  if (has(message, "pengeluaran|spending|spent|spend|habis berapa|keluar berapa")) {
-    return { kind: "tool", tool: "get_spending", input: reading.category.kind === "one" ? { category: reading.category.value.name } : {} };
-  }
-  if (has(message, "todos?|to-dos?|tugas|to do")) {
-    return { kind: "tool", tool: "get_todos", input: { scope: has(message, "semua|all|everyone|everybody") ? "all" : "mine" } };
-  }
-  return null;
+  if (reading.amount.kind !== "none") return [{ kind: "transaction", reading }];
+  return QUESTIONS.flatMap((q) => {
+    const at = new RegExp(`${WORD}(?:${q.words})${END}`, "iu").exec(message)?.index;
+    return at === undefined ? [] : [{ at, route: questionRoute(q.tool, message, reading) }];
+  })
+    .sort((a, b) => a.at - b.at)
+    .map((q) => q.route);
+}
+
+/** The first thing the message asks for, or null: `routeAll` for a caller that answers one thing. */
+export function routeMessage(message: string, context: ReaderContext): Route | null {
+  const routes = routeAll(message, context);
+  // a message that matched several questions starts with the one it named first only when asked for one
+  return routes[0] ?? null;
 }

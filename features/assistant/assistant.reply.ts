@@ -6,9 +6,9 @@ import { createTransaction, getLedger } from "@/features/transactions";
 import { persons } from "@/lib/domain";
 import { todayIn } from "@/lib/dates";
 import { TOP } from "./assistant.rules";
-import { draftFrom, nextGap, withChoice, type BotReply, type Draft } from "./assistant.draft";
-import { routeMessage, type Named, type ReaderContext } from "./assistant.reader";
-import { runAssistantTool } from "./assistant.tools";
+import { answerAsk, draftFrom, nextGap, withChoice, type BotReply, type Draft, type DraftField } from "./assistant.draft";
+import { readMessage, routeAll, type Named, type ReaderContext } from "./assistant.reader";
+import { runAssistantTool, type AssistantToolName } from "./assistant.tools";
 
 // One answer to one message (C3, Q113): the same core for the app now and Telegram later. The dictionary
 // reads the message first (assistant.reader.ts); no model is asked yet (C2), so a message it cannot place
@@ -35,10 +35,26 @@ async function readerContext(user: CurrentUser): Promise<ReaderContext> {
   };
 }
 
-export async function replyTo(user: CurrentUser, message: string): Promise<BotReply> {
+export async function replyTo(user: CurrentUser, message: string, pending?: { field: DraftField; draft: Draft }): Promise<BotReply> {
   const context = await readerContext(user);
-  const route = routeMessage(message, context);
+  const routes = routeAll(message, context);
+  const route = routes[0] ?? null;
+  // the bot is waiting on an answer: a typed one counts as much as a tap
+  if (pending) {
+    const answered = answerAsk(pending, readMessage(message, context), route);
+    if (answered?.kind === "fill") return continueDraft(user, answered.draft, context);
+    if (answered?.kind === "again") return { kind: "ask", field: answered.field, draft: answered.draft, options: answered.options };
+  }
   if (!route) return { kind: "unknown" };
+  if (routes.length > 1 && routes.every((r) => r.kind === "tool")) {
+    const items: { tool: AssistantToolName; data: Record<string, unknown> }[] = [];
+    for (const r of routes) {
+      if (r.kind !== "tool") continue;
+      const data = await runAssistantTool(r.tool, r.input);
+      if (!data.error) items.push({ tool: r.tool, data });
+    }
+    return items.length > 0 ? { kind: "answers", items } : { kind: "error", code: "failed" };
+  }
   if (route.kind === "tool") {
     const data = await runAssistantTool(route.tool, route.input);
     if (route.tool === "add_todo") {
@@ -114,5 +130,5 @@ export async function chooseOption(user: CurrentUser, draft: Draft, field: "acco
 /** For each message: whether the dictionary reads it now (a phrase taught since is no longer a miss). */
 export async function canRead(user: CurrentUser, messages: string[]): Promise<boolean[]> {
   const context = await readerContext(user);
-  return messages.map((message) => routeMessage(message, context) !== null);
+  return messages.map((message) => routeAll(message, context).length > 0);
 }

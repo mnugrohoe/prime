@@ -67,20 +67,29 @@ test("Chat: times, a day separator that opens the date jump, and examples after 
 });
 
 // Feedback (owner 2026-12-15): the chips under a saved reply fix it in place, and the review shows the counts.
-test("Chat: a saved reply can be corrected from its chips, then undone", async ({ page }) => {
+test("Chat: a saved reply can be corrected from its chips, then undone", async ({ page }, info) => {
   test.skip(!process.env.E2E_WRITE, "adds and removes one transaction; set E2E_WRITE=1");
+  test.skip(info.project.name !== "desktop", "both layouts share one chat, so a stateful test runs once");
   const errors = watchErrors(page);
   await page.goto("/chat");
-  await page.getByRole("textbox", { name: t.placeholder }).fill("e2e kopi 25rb cash");
+  // its own entry: never the chips of an older one, which would change a real transaction
+  const composer = page.getByRole("textbox", { name: t.placeholder });
+  await composer.fill("e2e kopi 85rb");
   await page.keyboard.press("Enter");
+  await expect(page.getByText(t.ask.account).last()).toBeVisible();
+  const saved = page.getByText(/^Saved /);
+  const savedBefore = await saved.count();
+  await page.locator('[data-slot="message-content"]').last().getByRole("button").first().click();
+  await expect(saved).toHaveCount(savedBefore + 1);
   const chip = page.getByRole("button", { name: new RegExp(`^${en.chat.answer.cols.category}:`) }).last();
   await expect(chip).toBeVisible();
   await chip.click();
-  const items = page.getByRole("menuitem");
-  await items.nth(1).click();
+  await page.getByRole("menuitem").nth(1).click();
   await expect(page.getByText(/^Changed to /).last()).toBeVisible();
+  const undone = page.getByText(t.undone);
+  const before = await undone.count();
   await page.getByRole("button", { name: t.undo }).last().click();
-  await expect(page.getByText(t.undone).last()).toBeVisible();
+  await expect(undone).toHaveCount(before + 1);
   expect(errors).toEqual([]);
 });
 
@@ -91,5 +100,29 @@ test("Chat review: the numbers and the missed phrases show", async ({ page }) =>
   await expect(page.getByText(t.review.replies, { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: t.review.misses })).toBeVisible();
   await expectNoSidewaysScroll(page);
+  expect(errors).toEqual([]);
+});
+
+// The bot waits for the account and the member types it (owner 2026-12-15: "mandiri cc" used to get "cannot read").
+test("Chat: an account typed as the answer to 'Which account?' saves, then Undo", async ({ page }, info) => {
+  test.skip(!process.env.E2E_WRITE, "adds and removes one transaction; set E2E_WRITE=1");
+  test.skip(info.project.name !== "desktop", "both layouts share one chat, so a stateful test runs once");
+  const errors = watchErrors(page);
+  await page.goto("/chat");
+  const composer = page.getByRole("textbox", { name: t.placeholder });
+  await composer.fill("e2e kopi 85rb");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(t.ask.account).last()).toBeVisible();
+  // the options listed under the question: type the first one's name instead of tapping it
+  const name = (await page.locator('[data-slot="message-content"]').last().getByRole("button").first().innerText()).trim();
+  const saved = page.getByText(/^Saved /);
+  const savedBefore = await saved.count();
+  await composer.fill(name);
+  await page.keyboard.press("Enter");
+  await expect(saved).toHaveCount(savedBefore + 1);
+  const undone = page.getByText(t.undone);
+  const before = await undone.count();
+  await page.getByRole("button", { name: t.undo }).last().click();
+  await expect(undone).toHaveCount(before + 1);
   expect(errors).toEqual([]);
 });
