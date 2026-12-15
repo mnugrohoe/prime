@@ -8,6 +8,7 @@ import type { Messages } from "@/lib/i18n/messages";
 import type { NumberFormat } from "@/lib/money";
 import { smoothPath } from "@/lib/smooth-path";
 import { cn } from "cn";
+import { dueGroup } from "./dashboard.rules";
 
 // Home's cards in the draft's grid (owner 2026-12-07, DESIGN.md §5): stat tiles, spending by category
 // against the budgets, and what needs attention. Plain markup with no data reads, so the design system
@@ -123,6 +124,9 @@ export interface SpendRow {
 
 export { SpendingMap } from "./spending-map";
 
+/** The item's reminder row, when the job has written one: what "Done" and "read" act on. */
+type ItemReminder = { id: string; unread: boolean };
+
 export type AttentionItem =
   | {
       kind: "bill";
@@ -136,8 +140,9 @@ export type AttentionItem =
       missed: number;
       /** What Pay fills the entry form with (Home, owner 2026-12-09); none in the design system's samples. */
       pay?: { accountAppId: string; categoryAppId: string; debtAppId: string | null; due: string };
+      reminder?: ItemReminder;
     }
-  | { kind: "card"; key: string; name: string; amount: number; days: number }
+  | { kind: "card"; key: string; cardAppId?: string; name: string; amount: number; days: number; reminder?: ItemReminder }
   | { kind: "budget"; key: string; name: string; spent: number; budget: number };
 
 /** A message with `{name}` placeholders, each replaced by its node: an amount drawn in its place. */
@@ -158,10 +163,19 @@ export function AttentionList({
   text,
   limit = 5,
   payButton,
+  doneButton,
+  title,
+  grouped = false,
 }: {
   items: AttentionItem[];
   /** A bill's Pay: on Home it opens the payment right there, dated today (owner 2026-12-08, 2026-12-09). */
   payButton?: (item: Extract<AttentionItem, { kind: "bill" }>) => React.ReactNode;
+  /** A reminder's Done, for the whole household (R2.7). */
+  doneButton?: (item: AttentionItem & { reminder?: ItemReminder }) => React.ReactNode;
+  /** An item's name, as a link to what it is about; the name alone without it. */
+  title?: (item: AttentionItem) => React.ReactNode;
+  /** Headings for Overdue, Today and This week (the notifications page). */
+  grouped?: boolean;
   limit?: number;
   format: NumberFormat;
   /** Intl locale (`en-GB`), for "tomorrow" and "in 3 days". */
@@ -184,7 +198,10 @@ export function AttentionList({
   );
   return (
     <ul className="flex flex-col gap-2">
-      {items.slice(0, limit).map((item) => {
+      {items.slice(0, limit).map((item, index, shown) => {
+        const group = grouped ? dueGroup(item) : null;
+        const heading = group && (index === 0 || dueGroup(shown[index - 1]!) !== group) ? text.groups[group] : null;
+        const reminder = item.kind === "budget" ? undefined : item.reminder;
         let icon = <CalendarClockIcon aria-hidden />;
         let problem = false;
         let detail: React.ReactNode;
@@ -209,13 +226,28 @@ export function AttentionList({
           detail = <span>{fill(text.over, { spent: amount(item.spent), budget: amount(item.budget) })}</span>;
         }
         return (
-          <li key={item.key}>
+          <li key={item.key} className="flex flex-col gap-2">
+            {heading && <h2 className="px-1 pt-1 text-sm font-medium text-muted-foreground">{heading}</h2>}
             <Alert variant={problem ? "destructive" : "default"} role={undefined}>
               {icon}
               {/* the name first and strong, the detail a step down (owner 2026-12-10: "no text hierarchy") */}
-              <AlertTitle className="truncate font-semibold">{item.name}</AlertTitle>
+              <AlertTitle className="flex items-center gap-1.5 font-semibold">
+                {/* this member has not opened it yet */}
+                {reminder?.unread && (
+                  <>
+                    <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />
+                    <span className="sr-only">{text.unread}</span>
+                  </>
+                )}
+                <span className="truncate">{title ? title(item) : item.name}</span>
+              </AlertTitle>
               <AlertDescription className="block text-xs tabular-nums">{detail}</AlertDescription>
-              {item.kind === "bill" && payButton && <AlertAction>{payButton(item)}</AlertAction>}
+              {((item.kind === "bill" && payButton) || (reminder && doneButton)) && (
+                <AlertAction className="flex items-center gap-1">
+                  {reminder && doneButton?.(item)}
+                  {item.kind === "bill" && payButton?.(item)}
+                </AlertAction>
+              )}
             </Alert>
           </li>
         );

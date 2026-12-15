@@ -13,12 +13,13 @@ export async function markDone(reminderId: string): Promise<ActionResult<null>> 
   if (!z.uuid().safeParse(reminderId).success) return fail("NOT_FOUND", "Reminder gone");
   try {
     const db = prisma().reminders;
-    const { count } = await db.updateMany({
-      where: { id: reminderId, status: "PENDING" },
+    const row = await db.findUnique({ where: { id: reminderId } });
+    if (!row) return fail("NOT_FOUND", "Reminder gone");
+    // the list shows a bill once, so its older open periods are done with it; already settled is fine
+    await db.updateMany({
+      where: { source_type: row.source_type, source_id: row.source_id, due_date: { lte: row.due_date }, status: "PENDING" },
       data: { status: "DONE", done_by: user.id, done_at: new Date() },
     });
-    // already settled by someone else is fine
-    if (count === 0 && !(await db.findUnique({ where: { id: reminderId } }))) return fail("NOT_FOUND", "Reminder gone");
     return ok(null);
   } catch (error) {
     return storageFailed("reminders.done", error);

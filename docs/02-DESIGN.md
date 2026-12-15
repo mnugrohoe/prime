@@ -333,6 +333,8 @@ Debt detail: [Record repayment] [Record more]
 - A debt paid by a monthly bill names the bill, offers no "Record the money" (that money never passed through an account), and "Record repayment" records the bill's payment (its category, account and link), so auto pay does not charge the period again.
 
 ### 3.11 Inbox and Today block (R2) 🟡
+**Built (R2.7, 2026-12-15):** one list, not two. Home's Needs attention is the Today block (still the first five) and Notifications is the inbox; both stay worked out live, joined to the reminder rows. A bill shows once however many periods it missed (to be confirmed by the owner), and Done settles its older periods too. Done shows only where a row exists (overdue, or inside the reminder days). Overdue, Today and This week are headings inside the category tabs; budgets follow them.
+
 ```
 Notifications              [See all]
  Today

@@ -209,7 +209,10 @@
       "over": "予算超過: {budget} のうち {spent}",
       "missed": "未払い {count} 回",
       "more": "ほか {count} 件",
-      "pay": "支払う"
+      "pay": "支払う",
+      "done": "完了",
+      "unread": "未読",
+      "groups": { "overdue": "期限切れ", "today": "今日", "week": "今週" }
     },
     "running": "日ごとの累計収支",
     "runningDay": "日付",

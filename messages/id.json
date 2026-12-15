@@ -209,7 +209,10 @@
       "over": "Melebihi anggaran: {spent} dari {budget}",
       "missed": "{count} belum dibayar",
       "more": "{count} lainnya",
-      "pay": "Bayar"
+      "pay": "Bayar",
+      "done": "Selesai",
+      "unread": "Belum dibaca",
+      "groups": { "overdue": "Terlambat", "today": "Hari ini", "week": "Minggu ini" }
     },
     "running": "Selisih berjalan, per hari",
     "runningDay": "Tanggal",

@@ -13,7 +13,7 @@ import { getSyncStatus, syncNotice, type SyncNotice } from "@/features/sync";
 import { listBudgets } from "@/features/budgets";
 import { listRecurring } from "@/features/recurring";
 import { attention, billsDue, budgetsFor, cardDues, spendingThisMonth, type ToIdr } from "./dashboard.rules";
-import { attentionItems } from "./dashboard.data";
+import { attentionItems, joinReminders } from "./dashboard.data";
 import type { HomeEntryData } from "./home-entry";
 
 // What needs attention, without the rest of Home: for the notifications page (features/notifications,
@@ -45,7 +45,7 @@ export async function loadAttention() {
   };
   const spending = spendingThisMonth(ledger.spending, budgetsFor(budgets, today), toIdrOrNull, today);
   const items = attentionItems(
-    attention(billsDue(billRows, ledger.payments, today, SOON_DAYS), cardDues(accounts, today), spending, SOON_DAYS),
+    await joinReminders(attention(billsDue(billRows, ledger.payments, today, SOON_DAYS), cardDues(accounts, today), spending, SOON_DAYS), user.id),
     new Map(categories.map((c) => [c.appId, c])),
     currencyOf,
     new Map(billRows.map((b) => [b.appId, b])),

@@ -209,7 +209,10 @@
       "over": "超出预算：{budget} 中已用 {spent}",
       "missed": "{count} 期未付",
       "more": "另有 {count} 项",
-      "pay": "支付"
+      "pay": "支付",
+      "done": "完成",
+      "unread": "未读",
+      "groups": { "overdue": "已逾期", "today": "今天", "week": "本周" }
     },
     "running": "逐日累计净额",
     "runningDay": "日期",

@@ -247,6 +247,7 @@ export function AttentionSpecimen({ t, dash, locale }: { t: T; dash: Dash; local
         format="id"
         locale={locale}
         text={dash.attention}
+        grouped
       />
       <AttentionList items={[]} format="id" locale={locale} text={dash.attention} />
     </div>

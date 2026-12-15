@@ -35,6 +35,8 @@ export async function NotificationsScreen() {
           locale={intlLocales[data.locale]}
           t={messages.notifications}
           attention={messages.dashboard.attention}
+          appLocale={data.locale}
+          failed={messages.errors.STORAGE}
         />
       </div>
     </HomeEntryProvider>

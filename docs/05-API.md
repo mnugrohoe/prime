@@ -66,7 +66,7 @@ Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_t
 |---|---|
 | recurring | `listRecurring`, `createRecurring`, `updateRecurring`, `deleteRecurring`, `listPeriods(recurringId, range)` (status computed), `prefillPayment(recurringId)` (returns a draft for the transaction form, writes nothing) |
 | debts | `listDebts`, `createDebt`, `updateDebt`, `deleteDebt` |
-| reminders | `listInbox`, `listAll`, `markDone(reminderId)`, `markRead(reminderId)` |
+| reminders | `reminderStates(keys, userId)` (the lists are worked out live and joined to their rows), `markDone(reminderId)`, `markRead(reminderId)` |
 | todos | `listTodos(filter)` (`ALL`, `MINE`, `OPEN`, `DONE`), `createTodo`, `updateTodo`, `setTodoStatus(todoId, status)` (sets or clears `completed_at`), `deleteTodo`. Create, a changed assignee, and completion send the to-do push after the response (Q81, Q82) |
 
 ### R3

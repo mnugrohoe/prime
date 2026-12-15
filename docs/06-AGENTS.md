@@ -9,6 +9,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 ---
 
 ## 1. Before you write anything
+0. Read [HANDOVER](HANDOVER.md): checks an earlier session left open, to run only after asking the owner.
 1. This repo uses a Next.js version that differs from older knowledge. Read the relevant guide in `node_modules/next/dist/docs/` first and follow its deprecation notices.
 2. Read [8 IMPLEMENTATION](08-IMPLEMENTATION.md) §1 for what is next, then [1 PRD](01-PRD.md), [3 ARCHITECTURE](03-ARCHITECTURE.md), [4 DATABASE](04-DATABASE.md) and the root [`DESIGN.md`](../DESIGN.md) before any UI work, then the screen's page in the Figma draft (`design/figma-draft/`, [`DESIGN.md`](../DESIGN.md) §0). A reference such as (Q30) is explained in [16 Q&A LOG](16-QA-LOG.md). If a decision is missing or an open question (❓) blocks the work, **ask the owner. Do not guess.**
 3. For planning and Q&A requests, change no code. Start coding when the owner asks for it.

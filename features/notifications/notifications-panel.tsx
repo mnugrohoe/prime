@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Messages } from "@/lib/i18n/messages";
 import type { NumberFormat } from "@/lib/money";
-import { AttentionList, PayButton, type AttentionItem } from "@/features/dashboard/client";
+import { AttentionList, doneButton, itemTitle, PayButton, type AttentionItem } from "@/features/dashboard/client";
+import type { Locale } from "@/lib/i18n/config";
 import { categoryCounts, inCategory, NOTIFICATION_LIMIT, visibleCategories, type NotificationCategory } from "./notification.rules";
 
 // The notifications page's list (owner 2026-12-09): a nav by category (underlined tabs, DESIGN.md §9), each
@@ -17,6 +18,8 @@ export function NotificationsPanel({
   locale,
   t,
   attention,
+  appLocale,
+  failed,
 }: {
   items: AttentionItem[];
   /** The Admin's notice about saves and the spreadsheets, drawn on the server; null for everyone else. */
@@ -26,6 +29,9 @@ export function NotificationsPanel({
   locale: string;
   t: Messages["notifications"];
   attention: Messages["dashboard"]["attention"];
+  appLocale: Locale;
+  /** Shown when "Done" could not be saved. */
+  failed: string;
 }) {
   const counts = categoryCounts(items, system !== null);
   const categories = visibleCategories(counts);
@@ -38,6 +44,9 @@ export function NotificationsPanel({
       locale={locale}
       text={attention}
       limit={NOTIFICATION_LIMIT}
+      grouped
+      doneButton={doneButton(attention.done, failed)}
+      title={itemTitle(appLocale)}
       payButton={(bill) => <PayButton bill={bill} label={attention.pay} />}
     />
   );

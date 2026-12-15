@@ -16,6 +16,9 @@ import {
   spendingThisMonth,
   wealthTrend,
   type CardAccount,
+  dueGroup,
+  withReminders,
+  type Attention,
 } from "./dashboard.rules";
 
 const today = calendarDate(2026, 12, 7);
@@ -224,5 +227,23 @@ describe("attention", () => {
       ],
     );
     expect(items.map((i) => i.key)).toEqual(["bill-water-2026-12-03", "card-visa", "bill-net-2026-12-10", "budget-food"]);
+  });
+});
+
+describe("withReminders", () => {
+  const bill: Attention = { kind: "bill", key: "b", billAppId: "b1", name: "Net", amount: 1, accountAppId: "a", due: "2026-12-20", days: 2, overdue: false, missed: 0 };
+  const card: Attention = { kind: "card", key: "c", cardAppId: "c1", name: "Visa", amount: 1, due: "2026-12-19", days: 1, overdue: false };
+  const state = (done: boolean, byMember: boolean) => () => ({ id: "r1", done, byMember, read: false });
+
+  it("marks an open item with its row and leaves one without a row alone", () => {
+    expect(withReminders([bill], state(false, false))).toEqual([{ ...bill, reminder: { id: "r1", unread: true } }]);
+    expect(withReminders([bill], () => undefined)).toEqual([bill]);
+  });
+  it("hides what a member marked done, and a card the job found paid", () => {
+    expect(withReminders([bill, card], state(true, true))).toEqual([]);
+    expect(withReminders([bill, card], state(true, false))).toEqual([bill]);
+  });
+  it("groups by date", () => {
+    expect([dueGroup({ ...bill, overdue: true }), dueGroup({ ...card, days: 0 }), dueGroup(card), dueGroup({ kind: "budget" })]).toEqual(["overdue", "today", "week", null]);
   });
 });

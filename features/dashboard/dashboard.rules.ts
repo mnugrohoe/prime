@@ -224,8 +224,40 @@ export function billsDue(bills: Recurring[], payments: Ledger["payments"], today
 
 export type Attention =
   | { kind: "bill"; key: string; billAppId: string; name: string; amount: number; accountAppId: string; due: string; days: number; overdue: boolean; missed: number }
-  | { kind: "card"; key: string; name: string; amount: number; days: number; overdue: false }
+  | { kind: "card"; key: string; cardAppId: string; name: string; amount: number; due: string; days: number; overdue: false }
   | { kind: "budget"; key: string; categoryAppId: string; spent: number; budget: number };
+
+/** The reminder source behind a dated item, as its row is stored (features/reminders); none for a budget. */
+export function reminderSource(item: Attention): { sourceType: "RECURRING" | "CARD_DUE"; sourceId: string; dueDay: string } | null {
+  if (item.kind === "bill") return { sourceType: "RECURRING", sourceId: item.billAppId, dueDay: item.due };
+  if (item.kind === "card") return { sourceType: "CARD_DUE", sourceId: item.cardAppId, dueDay: item.due };
+  return null;
+}
+
+/**
+ * The list with its reminder rows (R2.7). An item a member marked done is gone for everyone. A card the
+ * job found paid is gone too: its balance alone cannot tell a paid statement. A bill's payment is read
+ * live, so the job's "done" never hides one.
+ */
+export function withReminders<T extends Attention>(
+  items: T[],
+  stateOf: (source: NonNullable<ReturnType<typeof reminderSource>>) => { id: string; done: boolean; byMember: boolean; read: boolean } | undefined,
+): (T & { reminder?: { id: string; unread: boolean } })[] {
+  return items.flatMap((item) => {
+    const source = reminderSource(item);
+    const state = source ? stateOf(source) : undefined;
+    if (!state) return [item];
+    if (state.done && (state.byMember || item.kind === "card")) return [];
+    // a row already done has nothing left to mark
+    return [state.done ? item : { ...item, reminder: { id: state.id, unread: !state.read } }];
+  });
+}
+
+/** Where a dated item sits in the inbox (10: 3.3 #10); null for a budget, which has no date. */
+export function dueGroup(item: { kind: string; days?: number; overdue?: boolean }): "overdue" | "today" | "week" | null {
+  if (item.kind === "budget" || item.days === undefined) return null;
+  return item.overdue ? "overdue" : item.days <= 0 ? "today" : "week";
+}
 
 /** What needs a look, worst first: overdue bills, then bills and card payments by due day, then budgets gone over. */
 export function attention(bills: BillDue[], cards: CardDue[], spending: CategorySpend[], horizon = 7): Attention[] {
@@ -233,7 +265,7 @@ export function attention(bills: BillDue[], cards: CardDue[], spending: Category
     ...bills.map((b) => ({ kind: "bill" as const, key: `bill-${b.appId}-${b.due}`, billAppId: b.appId, name: b.name, amount: b.amount, accountAppId: b.accountAppId, due: b.due, days: b.days, overdue: b.overdue, missed: b.missed })),
     ...cards
       .filter((c) => c.days <= horizon)
-      .map((c) => ({ kind: "card" as const, key: `card-${c.appId}`, name: c.name, amount: c.owed, days: c.days, overdue: false as const })),
+      .map((c) => ({ kind: "card" as const, key: `card-${c.appId}`, cardAppId: c.appId, name: c.name, amount: c.owed, due: c.due, days: c.days, overdue: false as const })),
   ].sort((a, b) => Number(b.overdue) - Number(a.overdue) || a.days - b.days);
   const over: Attention[] = spending
     .filter((s) => s.budget !== null && s.spent > s.budget)

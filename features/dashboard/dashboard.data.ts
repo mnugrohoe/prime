@@ -1,3 +1,5 @@
+import { recordLog } from "@/lib/app-log";
+import { keyOf, reminderStates, type ReminderState } from "@/features/reminders";
 import { monthRange, toIsoDay, todayIn } from "@/lib/dates";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { intlLocales } from "@/lib/i18n/config";
@@ -17,6 +19,8 @@ import { readWealthDays } from "@/features/accounts/account-history.queries";
 import { liveWealth, wealthSeries } from "@/features/accounts/account-history.rules";
 import {
   attention,
+  reminderSource,
+  withReminders,
   billsDue,
   budgetTotal,
   budgetsFor,
@@ -171,26 +175,37 @@ export async function loadDashboard() {
       ),
       total: spending.reduce((sum, s) => sum + s.spent, 0),
     },
-    attention: attentionItems(attention(bills, cards, spending, SOON_DAYS), category, currencyOf, billById),
+    attention: attentionItems(await joinReminders(attention(bills, cards, spending, SOON_DAYS), user.id), category, currencyOf, billById),
   };
 }
 
 export type DashboardData = Awaited<ReturnType<typeof loadDashboard>>;
 export type RecentEntry = DashboardData["latest"][number];
 
+/** The list joined to its reminder rows. Without them (the database is away) it still shows, live. */
+export async function joinReminders(items: ReturnType<typeof attention>, userId: string) {
+  const sources = items.flatMap((item) => reminderSource(item) ?? []);
+  const states = await reminderStates(sources, userId).catch(async (error) => {
+    await recordLog("dashboard.reminders", error instanceof Error ? `${error.name}: ${error.message}` : String(error));
+    return new Map<string, ReminderState>();
+  });
+  return withReminders(items, (source) => states.get(keyOf(source)));
+}
+
 /**
  * Home's attention list as the cards show it, also on the notifications page (features/notifications):
  * names looked up, a bill with its currency and what Pay fills the entry form with.
  */
 export function attentionItems(
-  items: ReturnType<typeof attention>,
+  items: Awaited<ReturnType<typeof joinReminders>>,
   category: Map<string, { name: string }>,
   currencyOf: Map<string, Currency>,
   billById: Map<string, Pick<Recurring, "categoryAppId" | "debtAppId">>,
 ): AttentionItem[] {
   return items.map((item): AttentionItem => {
     if (item.kind === "budget") return { kind: "budget", key: item.key, name: category.get(item.categoryAppId)?.name ?? "?", spent: item.spent, budget: item.budget };
-    if (item.kind === "card") return { kind: "card", key: item.key, name: item.name, amount: item.amount, days: item.days };
+    if (item.kind === "card")
+      return { kind: "card", key: item.key, cardAppId: item.cardAppId, name: item.name, amount: item.amount, days: item.days, reminder: item.reminder };
     const { accountAppId, due, ...bill } = item;
     const row = billById.get(item.billAppId);
     return {
