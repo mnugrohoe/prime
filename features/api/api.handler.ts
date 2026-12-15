@@ -61,9 +61,9 @@ function answer(result: ActionResult<unknown>, success = 200, headers?: Record<s
   return result.ok ? json(success, { data: result.data }, headers) : failure(result.error.code, result.error.message, result.error.details, headers);
 }
 
-/** Who the key signs in as, or null when it cannot be used. */
-async function signIn(request: NextRequest): Promise<{ key: ApiKey; user: CurrentUser } | null> {
-  const raw = keyFromHeaders(request.headers.get("authorization"), request.headers.get("x-api-key"));
+/** Who the key signs in as, or null when it cannot be used. The MCP door uses it too (features/mcp). */
+export async function signInWithKey(headers: Headers): Promise<{ key: ApiKey; user: CurrentUser } | null> {
+  const raw = keyFromHeaders(headers.get("authorization"), headers.get("x-api-key"));
   if (!raw) return null;
   const key = await findKeyByHash(hashKey(raw));
   if (!key || keyState(key, new Date()) !== "active") return null;
@@ -189,9 +189,9 @@ const isRedirect = (error: unknown) => typeof (error as { digest?: unknown })?.d
 
 export async function handleApi(request: NextRequest, method: Method, resourceName: string, id?: string): Promise<Response> {
   const started = Date.now();
-  let signedIn: Awaited<ReturnType<typeof signIn>>;
+  let signedIn: Awaited<ReturnType<typeof signInWithKey>>;
   try {
-    signedIn = await signIn(request);
+    signedIn = await signInWithKey(request.headers);
   } catch (error) {
     void recordLog("api.auth", error instanceof Error ? `${error.name}: ${error.message}` : String(error));
     return failure("STORAGE", "The key could not be checked. Try again.");

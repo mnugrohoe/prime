@@ -6,6 +6,7 @@ import { manifest as api } from "./api/manifest";
 import { manifest as apiKeys } from "./api-keys/manifest";
 import { manifest as assistant } from "./assistant/manifest";
 import { manifest as chat } from "./chat/manifest";
+import { manifest as mcp } from "./mcp/manifest";
 import { manifest as telegram } from "./telegram/manifest";
 import { manifest as auth } from "./auth/manifest";
 import { manifest as budgets } from "./budgets/manifest";
@@ -55,6 +56,7 @@ export const featureManifests: readonly FeatureManifest[] = [
   jobs,
   assistant,
   chat,
+  mcp,
   telegram,
   reminders,
   todos,
