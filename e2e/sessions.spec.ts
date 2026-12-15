@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import pg from "pg";
@@ -19,7 +20,8 @@ const people = { member: { id: "", username: "" }, admin: { id: "", username: ""
 
 test.beforeAll(async ({}, info) => {
   if (!write) return;
-  process.loadEnvFile(".env.local");
+  // a cloud session has the variables set and no file
+  if (existsSync(".env.local")) process.loadEnvFile(".env.local");
   db = new pg.Client({ connectionString: process.env.DATABASE_URL ?? process.env.SUPABASE_DB_URL });
   await db.connect();
   const hash = await bcrypt.hash(password, 10);

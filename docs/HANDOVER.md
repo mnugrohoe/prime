@@ -1,75 +1,56 @@
-# HANDOVER: checks still to run
+# HANDOVER: finish the checks before `master`
 
-**Before running anything below, ask the owner whether this session may run the full checks** (owner, 2026-12-15). This PC has crashed under heavy commands: run one at a time, never the whole e2e suite.
+For a new Claude Code session (cloud or another computer). State on 2026-12-15: branch `claude` is 11+ commits ahead of `master` (card reminders, notification inbox, Web Push, session manager, version 0.1.15). **Not safe to push to `master` yet**: no page of this work has been opened in a browser, `pnpm build` has not run, and production has neither migration 0006 nor 0007.
 
-## Test plan (2026-12-15), in order of urgency
+## Prompt to paste
 
-Tick a box only when the check ran and passed; write the result beside it. One command at a time. The owner allowed this run on 2026-12-15.
+> Read `docs/HANDOVER.md` and `docs/06-AGENTS.md`, work on branch `claude`, and run the test plan in order of urgency. You may run the full checks in it, one command at a time. Tick each box only when it ran and passed, write the result beside it, fix what fails, commit and push `claude`. Do not push `master` and never touch the production database or the real household spreadsheet. Reply in simple Indonesian.
+
+## Setup
+
+1. `git fetch origin && git switch claude && git pull`
+2. Node 22 or newer, then `pnpm install` (pnpm 12.16.1, see `package.json`).
+3. Variables, **development project only, never production**: copy `.env.local` to the other computer, or set them in the cloud environment's settings. Never commit or print them.
+   - Needed for T0 to T2: `AUTH_SECRET`, `SUPABASE_DB_URL` (or `DATABASE_URL`).
+   - Needed for more pages, push and cron: `SHEET_ID`, `GSHEET_SPREADSHEET_SHARDS`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GMAIL_APP_PASSWORD`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET` (docs/09-SETUP.md).
+4. `pnpm db:status`: it must reach the development database and list 0006 and 0007 as applied. A cloud sandbox may block the Postgres port; then T0, T1, T2, T5, T6 and T8 cannot run there, so say so and do the rest.
+5. For the browser tests: `pnpm exec playwright install chrome` (the config uses the installed Chrome). The development project needs the login `dev`.
+
+**On the owner's PC** (8 GB): it restarted by itself four times on 2026-12-15 (Kernel-Power 41 at 09:06, 09:55, 11:21, 11:43), the last two while T1 ran. Do not run T1 to T3, T5 or T6 there unless the owner agrees again. Commit before any heavy command. A dev server killed this way left a broken cache: delete `.next/dev`.
+
+## Test plan, in order of urgency
 
 **P0: a failure locks everyone out or stops the deploy**
 
-This PC restarted by itself four times on 2026-12-15 (Kernel-Power 41 at 09:06, 09:55, 11:21, 11:43), the last two while T1 ran. **Run T1 to T3, T5 and T6 on another machine**, or here only after the owner agrees again.
-
-- [x] T0. The sign-in actions against development, no server: `DEV_DB_TEST=1 pnpm exec vitest run lib/sign-in.dev --environment=node`. **Passed 2026-12-15**: two sign-ins listed, sign one out, sign out others, log out (copied cookie refused), an Admin signs a member's device out, a member cannot. Does not cover pages, the proxy or the buttons
-- [ ] T1. Sign-in and sessions, desktop: `E2E_WRITE=1 pnpm test:e2e e2e/sessions.spec.ts --project=desktop` (two temporary logins on development, removed afterwards: sign in twice, both listed, sign one out, log out, an Admin signs a member's device out, an old cookie is refused). **Not finished**: the spec has never completed a run
+- [x] T0. Sign-in actions against development, no server: `DEV_DB_TEST=1 pnpm exec vitest run lib/sign-in.dev --environment=node`. **Passed 2026-12-15**: two sign-ins listed, sign one out, sign out others, log out (copied cookie refused), an Admin signs a member's device out, a member cannot. Does not cover pages, the proxy or the buttons.
+- [ ] T1. Sign-in and sessions in the browser, desktop: `E2E_WRITE=1 pnpm test:e2e e2e/sessions.spec.ts --project=desktop`. **The spec has never completed a run**, so a failure may be the spec's own selectors. It adds two temporary logins and removes them; if a run is killed, delete users whose name starts `e2e-member-` or `e2e-admin-`.
 - [ ] T2. The same on the phone layout: `--project=phone`
 - [ ] T3. `pnpm build`
 
 **P1: regressions**
 
-- [x] T4. `pnpm test`. **Passed 2026-12-15** with `--maxWorkers=1`: 556 passed, 1 skipped (T0, gated), 105 s
+- [x] T4. `pnpm test`. **Passed 2026-12-15** with `--maxWorkers=1`: 556 passed, 1 skipped (T0, gated). Run it again if code changes.
 - [ ] T5. `pnpm test:e2e e2e/notifications.spec.ts`
 - [ ] T6. `pnpm test:e2e e2e/home-entry.spec.ts`
-- [ ] T7. `pnpm lint` (over 10 minutes here)
+- [ ] T7. `pnpm lint` (over 10 minutes on the owner's PC; changed files passed)
 
-**P2: by eye and by hand**
+**P2: by eye** (phone and desktop, light and dark, development data)
 
-- [ ] T8. Security, Members, Notifications and Home, phone and desktop, light and dark (details in the sections below)
-- [ ] T9. Push on a real Android phone (owner; needs the phone)
+- [ ] T8a. Settings → Security: the current browser is marked "This device" with browser and system named; sign another out, its next click lands on login; after log out and sign in the old row is gone.
+- [ ] T8b. Members: an Admin sees each member's devices and can sign one out; the open sheet updates.
+- [ ] T8c. With a bill due within 3 days (run `/api/cron/midnight` with `CRON_SECRET` first): Home's Needs attention shows Done and the unread dot; Notifications shows Overdue, Today and This week, budgets under their own heading; a tap on the name opens the bill or card and clears the dot; Done removes it for every member; `/design/system` shows the grouped list.
+- [ ] T8d. The `DESIGN.md` §10 check on Home, Notifications and Security.
 
-**Owner, before and after `master`** (not run by an AI session)
+## Only the owner
 
-- [ ] O1. Apply migrations 0006 and 0007 to production
-- [ ] O2. VAPID keys on Vercel production
-- [ ] O3. Tell the household to sign in again; the Admin knows their password
-- [ ] O4. After deploy: sign in, and Security shows city and country
+- [ ] T9. Push on an Android phone: install Prime, Settings → Alerts, turn on "Push on this phone", Settings → Developer → Send test push, tap the notice (opens Notifications). Block notifications and send again: the row leaves `push_subscriptions`. Lock a test login from another browser and request an unlock: the Admin's phone gets the push, with no name on the lock screen.
 
-## Open after R2.7 (2026-12-15, version 0.1.15, branch `claude`)
+Before `master`, in this order:
 
-Quick checks passed: Vitest for `dashboard`, `reminders`, `notifications`, the manifests and `lib/i18n`; `tsc --noEmit`; ESLint on the changed files. **R2.7 has not been opened in a browser.**
+- [ ] O1. T1 to T3 passed (or sign-in tried by hand: PC and phone, both listed, sign one out).
+- [ ] O2. Apply migrations 0006 and 0007 to **production** (`pnpm db:migrate` against it, docs/09-SETUP.md; Vercel's build does not migrate). Without 0007 nobody can sign in. Both only add, so the old app keeps working.
+- [ ] O3. `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on Vercel production, or push stays off there.
+- [ ] O4. Tell the household everyone signs in once more; the Admin knows their password.
+- [ ] O5. Ask for the `master` push, then sign in on production: Security shows city and country.
 
-Full checks, in this order:
-
-1. `pnpm test` (on 2026-12-15 three `date-range-field` tests failed in the full run under load and passed alone: `pnpm exec vitest run components/date-range-field --testTimeout=30000`).
-2. `pnpm lint` (over 10 minutes on this PC).
-3. `pnpm test:e2e e2e/notifications.spec.ts`, then `pnpm test:e2e e2e/home-entry.spec.ts`.
-4. By eye, phone and desktop, light and dark, on development data with a bill due within 3 days (run `/api/cron/midnight` first, so it has a reminder row): Home's Needs attention shows Done and the unread dot; Notifications shows Overdue, Today and This week; a tap on the name opens the bill or card and clears the dot; Done removes the item for every member; `/design/system` shows the grouped list. Budgets sit under their own heading.
-5. The `DESIGN.md` §10 check on Home and Notifications.
-
-## Open after R2.5 (2026-12-15)
-
-Quick checks passed (Vitest for the touched features and `lib/push`, `tsc`, ESLint on changed files). **No push has reached a real device**, and the pages were not opened in a browser.
-
-- `pnpm build` once (new dependency `web-push` on the server, new `headers()` in `next.config.ts`).
-- On Android: install Prime, Settings → Alerts, turn on "Push on this phone", then Settings → Developer → Send test push. Tap the notice: it opens Notifications.
-- Block notifications for the site, send again: the row leaves `push_subscriptions` once the push service rejects it.
-- From another browser, lock a test login and request an unlock: the Admin's phone gets the push, with no name on the lock screen.
-
-## Open after the session manager (2026-12-15)
-
-Quick checks passed; a throwaway test on development covered start, list, revoke (with its push row) and prune. **Not opened in a browser.**
-
-- Settings → Security marks the current browser "This device", with browser and system named.
-- Members: an Admin sees each member's devices and can sign one out; the open sheet updates.
-- Log out, sign in again: the old row is gone from the list.
-- After deploy to production only: city and country appear (Vercel headers).
-- `pnpm test:e2e` uses the new session row in `e2e/global-setup.ts`.
-
-## Before `master`
-
-- **First, sign-in on development** (not yet tried; if it fails after deploy, nobody can get in): sign in on two browsers, both show under Settings → Security, sign one out, and its next click lands on the login page.
-- A push subscription made before 0007 has no session, so logging out keeps it. Development only; turning push off and on again fixes it.
-
-- Apply migrations 0006 and 0007 to production **before** the push: without 0007 nobody can sign in, without 0006 card reminders fail.
-- Tell the household: everyone signs in once more after the update. Make sure the Admin knows their password first.
-- Put `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on Vercel production, or push stays off there.
+Known, development only: a push subscription made before 0007 has no session, so logging out keeps it; turning push off and on fixes it.

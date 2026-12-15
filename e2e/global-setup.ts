@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import pg from "pg";
 import type { FullConfig } from "@playwright/test";
 import { SESSION_COOKIE, signSession, type SessionPayload } from "../lib/session-token";
@@ -7,7 +7,8 @@ import { SESSION_COOKIE, signSession, type SessionPayload } from "../lib/session
 // install guide marked as seen so it never covers a page. Reads .env.local: the development Supabase
 // project only (docs/06-AGENTS.md §5). The token stays on this machine (e2e/.auth is not committed).
 export default async function globalSetup(config: FullConfig) {
-  process.loadEnvFile(".env.local");
+  // a cloud session has the variables set and no file
+  if (existsSync(".env.local")) process.loadEnvFile(".env.local");
   // plain pg: Playwright loads this file as CommonJS, which the generated Prisma client is not
   const url = process.env.DATABASE_URL ?? process.env.SUPABASE_DB_URL;
   if (!url) throw new Error("e2e: DATABASE_URL or SUPABASE_DB_URL must be set in .env.local");

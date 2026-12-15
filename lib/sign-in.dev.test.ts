@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { expect, it, vi } from "vitest";
@@ -26,7 +27,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 it.skipIf(process.env.DEV_DB_TEST !== "1")("signs in, lists, and signs devices out", async () => {
-  process.loadEnvFile(".env.local");
+  // a cloud session has the variables set and no file
+  if (existsSync(".env.local")) process.loadEnvFile(".env.local");
   const { prisma } = await import("./prisma");
   const auth = await import("@/features/auth/auth.actions");
   const { getCurrentUser } = await import("@/features/auth/auth.queries");
