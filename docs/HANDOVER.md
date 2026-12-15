@@ -25,15 +25,15 @@ For a new Claude Code session (cloud or another computer). State on 2026-12-15: 
 **P0: a failure locks everyone out or stops the deploy**
 
 - [x] T0. Sign-in actions against development, no server: `DEV_DB_TEST=1 pnpm exec vitest run lib/sign-in.dev --environment=node`. **Passed 2026-12-15**: two sign-ins listed, sign one out, sign out others, log out (copied cookie refused), an Admin signs a member's device out, a member cannot. Does not cover pages, the proxy or the buttons.
-- [ ] T1. Sign-in and sessions in the browser, desktop: `E2E_WRITE=1 pnpm test:e2e e2e/sessions.spec.ts --project=desktop`. **The spec has never completed a run**, so a failure may be the spec's own selectors. It adds two temporary logins and removes them; if a run is killed, delete users whose name starts `e2e-member-` or `e2e-admin-`.
-- [ ] T2. The same on the phone layout: `--project=phone`
-- [x] T3. `pnpm build`. **Passed 2026-12-15** (cloud sandbox, no `.env.local` loaded; all routes listed).
+- [x] T1. **Passed 2026-12-15** (home PC, production build on port 3005 with `E2E_BASE_URL`; the spec's two sign-out selectors matched "Sign out other devices" and "Sign out everywhere" too, fixed). Sign-in and sessions in the browser, desktop: `E2E_WRITE=1 pnpm test:e2e e2e/sessions.spec.ts --project=desktop`. **The spec has never completed a run**, so a failure may be the spec's own selectors. It adds two temporary logins and removes them; if a run is killed, delete users whose name starts `e2e-member-` or `e2e-admin-`.
+- [x] T2. **Passed 2026-12-15**, same run, phone layout: `--project=phone`
+- [x] T3. `pnpm build`. **Passed 2026-12-15, again at 159ba82 on the home PC** (cloud sandbox, no `.env.local` loaded; all routes listed).
 
 **P1: regressions**
 
-- [x] T4. `pnpm test`. **Passed 2026-12-15** with `--maxWorkers=1`: 556 passed, 1 skipped (T0, gated). Run again 2026-12-15 in the cloud sandbox: same, 556 passed, 1 skipped. Run again 2026-12-15 before the `master` push: 573 passed, 1 skipped, tsc and `pnpm lint` clean. Run it again if code changes.
-- [ ] T5. `pnpm test:e2e e2e/notifications.spec.ts`
-- [ ] T6. `pnpm test:e2e e2e/home-entry.spec.ts`
+- [x] T4. `pnpm test`. **Passed 2026-12-15 again after syncing to 159ba82: 627 passed, 1 skipped; `tsc` and `pnpm lint` clean; T0 passed again.** Earlier the same day with `--maxWorkers=1`: 556 passed, 1 skipped (T0, gated). Run again 2026-12-15 in the cloud sandbox: same, 556 passed, 1 skipped. Run again 2026-12-15 before the `master` push: 573 passed, 1 skipped, tsc and `pnpm lint` clean. Run it again if code changes.
+- [x] T5. **Passed 2026-12-15** (desktop and phone; it failed first because the new notification pop-up covered Home, so `e2e/global-setup.ts` now sets `prime.pushPrompt.never`). `pnpm test:e2e e2e/notifications.spec.ts`
+- [x] T6. **Passed 2026-12-15** (desktop and phone, same pop-up fix). `pnpm test:e2e e2e/home-entry.spec.ts`
 - [x] T7. `pnpm lint`. **Passed 2026-12-15** in the cloud sandbox: no errors, 25 s. `pnpm exec next typegen` then `pnpm exec tsc --noEmit` also clean.
 
 **P2: by eye** (phone and desktop, light and dark, development data)
@@ -52,7 +52,7 @@ For a new Claude Code session (cloud or another computer). State on 2026-12-15: 
 
 Before `master`, in this order:
 
-- [ ] O1. T1 to T3 passed (or sign-in tried by hand: PC and phone, both listed, sign one out).
+- [x] O1. T1 to T3 passed (2026-12-15) (or sign-in tried by hand: PC and phone, both listed, sign one out).
 - [x] O2. **Done 2026-12-15** (owner approved). Apply migrations 0006 and 0007 to **production** (`pnpm db:migrate` against it, docs/09-SETUP.md; Vercel's build does not migrate). Without 0007 nobody can sign in. Both only add, so the old app keeps working.
 - [ ] O3. `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on Vercel production, or push stays off there.
 - [ ] O4. Tell the household everyone signs in once more; the Admin knows their password.
@@ -66,3 +66,12 @@ Known, development only: a push subscription made before 0007 has no session, so
 - [ ] T14. `/chat` as a Developer on phone and desktop: send "kopi 25rb cash", "saldo", "sisa budget", "todo: beli galon"; tap an option when it asks for an account; Undo a save (the transaction disappears); log in as a Member: no menu item, and `/chat` goes to Home. Not looked at in a browser yet.
 - [ ] T15. Look in `chat_messages` on development: `payload` must read `v1.` and base64, never the text.
 - [ ] T16. On a phone: the notification pop-up shows once; Allow turns push on; three transactions entered in a row by one login give the other login one notice, not three. Sen are small and raised on Accounts, Budget, Debts, Recurring and Home.
+
+## Full check on the home PC, 2026-12-15 (owner asked: sync, perf, every test)
+
+Branch `claude` fast-forwarded to `159ba82`; development database (not production: `.env.local` and `.env.production` name different projects), migrations up to date. The PC (6 GB) did not restart.
+
+- Passed: `tsc`, `pnpm lint`, `pnpm test` (627), T0, `pnpm build`, and the browser specs `accounts`, `date-range`, `reconcile`, `notifications`, `home-entry`, `sessions` on desktop and phone (full run with `E2E_WRITE=1`: 9 passed, 6 skipped, 1 failed, the failure being `crud`; `sessions` then passed on its own, 2 of 2).
+- **Open: `e2e/crud.spec.ts` fails.** The edit step expects the saved row to be dimmed and `inert` while the save runs (`tr[inert]`, `aria-busy`, line 95); it never is, on a production build and on the dev server. The code path (`saveInBackground`, `list.pending`) reads right and was not changed since 0.1.16, so it may be the spec or a real regression in what the row shows while saving. Not found yet. After a failed run the delete step can also time out ("element was detached" on the row menu); no `e2e-crud-` row is left in `data_transaction` (checked).
+- `pnpm perf` numbers are in docs/17-PERFORMANCE.md §4. `/chat` LCP is 7 s.
+- Still not run, needs a phone or a person: T8a to T8d, T10 to T12, T13 to T16 (browser by eye, lunch job, two logins, push on Android).

@@ -46,7 +46,7 @@ test.afterAll(async () => {
 /** A browser of its own, signed in through the login form. */
 async function signIn(browser: Browser, origin: string, username: string): Promise<{ page: Page; errors: string[] }> {
   const context = await browser.newContext({
-    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "prime.installGuide.seen", value: "1" }] }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "prime.installGuide.seen", value: "1" }, { name: "prime.pushPrompt.never", value: "1" }] }] },
   });
   const page = await context.newPage();
   const errors = watchErrors(page);
@@ -83,7 +83,7 @@ test("sign-in, the device list and signing devices out", async ({ browser, baseU
   // both listed, one of them this device
   await openSecurity(first.page, 2);
   await expect(first.page.getByText(s.thisDevice).locator("visible=true")).toHaveCount(1);
-  const signOut = first.page.getByRole("button", { name: new RegExp(`^${s.signOut} `) }).locator("visible=true");
+  const signOut = first.page.getByRole("button", { name: new RegExp(`^${s.signOut} (?!other devices|everywhere)`) }).locator("visible=true");
   await expect(signOut).toHaveCount(1);
   await expect(signOut).toContainText(phone ? "Android" : "Chrome");
 
@@ -109,7 +109,7 @@ test("sign-in, the device list and signing devices out", async ({ browser, baseU
   await admin.page.getByRole("button").filter({ hasText: `@${people.member.username}` }).locator("visible=true").click();
   const sheet = admin.page.getByRole("dialog");
   await expect(sheet.getByRole("heading", { name: count(1) })).toBeVisible();
-  await sheet.getByRole("button", { name: new RegExp(`^${s.signOut} `) }).click();
+  await sheet.getByRole("button", { name: new RegExp(`^${s.signOut} (?!other devices|everywhere)`) }).click();
   await expect(sheet.getByRole("heading", { name: count(0) })).toBeVisible();
   await expectSignedOut(again.page);
 

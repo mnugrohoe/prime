@@ -50,7 +50,7 @@ export default async function globalSetup(config: FullConfig) {
       cookies: [
         { name: SESSION_COOKIE, value: token, domain: new URL(origin).hostname, path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" },
       ],
-      origins: [{ origin, localStorage: [{ name: "prime.installGuide.seen", value: "1" }] }],
+      origins: [{ origin, localStorage: [{ name: "prime.installGuide.seen", value: "1" }, { name: "prime.pushPrompt.never", value: "1" }] }],
     }),
   );
 }

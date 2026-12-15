@@ -55,6 +55,8 @@ CLS stays at 0.011 to 0.022 everywhere. A plain save: the row shows **0.1 s** af
 
 Server: a page's HTML is done in about 0.3 s once warm. Production function start: about 1.3 s cold, 0.26 s warm, from Indonesia to `hnd1`.
 
+Last measurement, 2026-12-15 (v0.1.17 plus the chat beta, owner asked, no comparison run): production build served locally on port 3005, development data, mobile, DevTools throttling, second run. Dashboard LCP 2.30 s, TBT 401 ms, 763 KB; Transactions LCP 2.31 s, TBT 367 ms, 697 KB; Accounts LCP 2.37 s, TBT 711 ms, 888 KB; Profile LCP 2.14 s, TBT 185 ms, 677 KB; **Chat LCP 6.98 s**, TBT 286 ms, 661 KB. CLS 0.011 everywhere. Against 2026-12-07 the pages are 60 to 130 KB heavier (Dashboard 645 → 763 KB, Accounts 824 → 888 KB) and the Dashboard's TBT is higher (285–296 → 401 ms); LCP holds at 2.1 to 2.4 s. `/chat` (Developers only) is the one page over the 2.5 s target; not yet looked into, a lead for later.
+
 ## 5. The 35 points
 
 Status: ✅ done, ❌ not done, ➖ not needed here. Order of the open points is by impact.
