@@ -71,7 +71,7 @@ export async function listGatewayModels(fetcher: typeof fetch = fetch): Promise<
     if (!response.ok) return [];
     const body = (await response.json()) as { data?: { id?: string; name?: string; type?: string }[] };
     const options = (body.data ?? [])
-      .filter((m) => m.id && isGatewayModelId(m.id) && FAMILIES.some((f) => m.id!.startsWith(f)) && (!m.type || m.type === "language") && !/embed|image|video|tts|transcri|audio|speech|realtime|moderation|gemma/.test(m.id))
+      .filter((m) => m.id && isGatewayModelId(m.id) && FAMILIES.some((f) => m.id!.startsWith(f)) && (!m.type || m.type === "language") && !/embed|image|video|tts|transcri|audio|speech|realtime|moderation|gemma|batch/.test(m.id))
       .map((m) => ({ id: m.id!, label: m.name || m.id! }))
       .sort((a, b) => a.id.localeCompare(b.id))
       .slice(0, 40);
