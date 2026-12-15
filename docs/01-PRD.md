@@ -334,3 +334,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-15: Navigation (antislop audit 012, owner approved all nine): quick action order and groups, one icon per page, a tab and a way back on every phone page, a notification bell on the phone's Home, a Setup group.
 - 2026-12-15: Accounts and Budget UX (antislop audit 013, all eight): budget row details with a link to its transactions, and the phone's account pages reordered.
 - 2026-12-15: R2.8 instant notice, R2.6 lunch job (push and email digest) and R2.9, R2.10 to-do built, untried on a phone. Plan change (owner): the chatbot, in the app and on Telegram, comes before R3 (Q112, Q113; docs/08 §6b).
+- 2026-12-15: Chatbot plan settled (owner): several model providers with a switch and an automatic fallback (Q114); saves at once with Undo only when nothing is ambiguous (Q115); each member has their own history with each bot, members chat with each other and in groups (Q116). Open: Q117 to Q119. See docs/08 §6b.

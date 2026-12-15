@@ -113,19 +113,21 @@ Done when: criteria 13 and 14 in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 
 ---
 
-## 6b. Chatbot, before R3 (about 6 sessions) 🟡
-Owner request 2026-12-15 (Q112, Q113): build a chatbot before the R3 assets, usable in the app and on Telegram. One assistant core, two doors. Open choices are Q114 to Q116; nothing below is built.
-Done when: a member can add a transaction, ask a balance, a budget or the bills due in plain Indonesian or English, in the app and on Telegram, and nothing is written before the member confirms.
+## 6b. Chatbot, before R3 (about 10 sessions) 🟡
+Owner request 2026-12-15 (Q112, Q113), answers Q114 to Q116 the same day: one assistant core, two doors (the app and Telegram); several model providers with a switch and an automatic fallback; saves at once with Undo only when nothing is ambiguous; every member has a separate history with each bot, and members can chat with each other and in groups with a bot. Open: Q117 to Q119. Nothing below is built.
+**Libraries, not from scratch** (checked 2026-12-15, check the versions again when starting): the Vercel AI SDK (`ai` with its provider packages and `createProviderRegistry`, tool calling and streaming; the fallback to the next provider is our own loop, because the gateway's fallbacks need Vercel's AI Gateway), grammY for Telegram (its Vercel hosting guide covers the webhook), Supabase Realtime for messages between members (Q117). Add a package only when its step starts, and read the Next.js 16 notes in `node_modules/next/dist/docs/` first.
+Done when: a member can add a transaction, ask a balance, a budget or the bills due in plain Indonesian or English, in the app and on Telegram; a clear message is saved with Undo, an unclear one is asked about first; a failing provider is skipped without the member noticing; two members can chat, and a group can have a bot in it.
 
 | Step | What | Main files | Closes |
 |---|---|---|---|
-| C1 | Core `features/assistant`: the messages in and out, the tools it may call (read: balances, spending, budget left, bills due, to-dos; write: add a transaction, add a to-do) on top of the existing queries and actions, always as the signed-in member | `features/assistant/*` | Q112 |
-| C2 | The model call with tool use (Q114), a short system prompt that knows the member's person and language, a size limit per message and a daily limit per member | `features/assistant/*` | Q114 |
-| C3 | Writes ask first: the bot shows what it understood ("Expense 35.000, Food, BCA, today. Save?") and saves only after a yes (Q115) | `features/assistant/*` | Q115 |
-| C4 | The in-app door: a chat page and a button on every page, same device layouts as the rest | `features/assistant/*`, `app/[locale]/(app)/assistant` | Q113 |
-| C5 | The Telegram door: a webhook route checked by Telegram's secret token, linking a chat to a member by a code made in Settings (Q116), a reply per message | `app/api/telegram/route.ts` | Q113, Q116 |
-| C6 | Settings: the model's key and the Telegram bot token as app settings or env values (never logged), a switch to turn it off, a log of what it did | `features/settings/*` | |
-| C7 | Chatbot check, then R3 | | Done when |
+| C1 | Core `features/assistant`: the tools it may call (read: balances, spending, budget left, bills due, to-dos; write: add a transaction, add a to-do) on top of the existing queries and actions, always as the signed-in member | `features/assistant/*` | Q112 |
+| C2 | Providers: a registry of Claude, OpenAI, Gemini and others, each with its own key and an on/off switch in Settings; an ordered list, a member's pick for a chat, and an automatic switch to the next on an error or a limit; a size limit per message and a daily limit per member | `features/assistant/*` | Q114 |
+| C3 | The save rule (Q115): the model returns what it understood and how sure it is; clear and complete (amount, account, category and date all known, one reading only) saves at once with Undo; anything else asks one short question first. A rule in code checks it, not the model's own word | `features/assistant/*` | Q115 |
+| C4 | Chats: conversations (a member with a bot, two members, a group), who is in them, messages; a member sees only their own conversations; migration `0008` on development first | `prisma/migrations/*`, `features/chat/*` | Q116 |
+| C5 | The in-app door: the chat list and a conversation on both device layouts, a button on every page, messages between members arriving at once (Q117) | `features/chat/*`, `app/[locale]/(app)/chat` | Q113, Q116 |
+| C6 | The Telegram door: a webhook route checked by Telegram's secret token, a chat linked to a member by a one-time code from Settings, a reply per message, the same history as the app | `app/api/telegram/route.ts` | Q113 |
+| C7 | Settings and safety: provider keys and the bot token as server values (never logged or sent to the browser), what may leave Prime (Q119), a switch to turn the bots off, a log of what a bot did and Undo of a bot's save | `features/settings/*` | Q119 |
+| C8 | Chatbot check, then R3 | | Done when |
 
 ---
 

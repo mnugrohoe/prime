@@ -457,9 +457,12 @@ Points where the draft ([`DESIGN.md`](../DESIGN.md) §0) shows something the pla
 |---|---|---|---|---|
 | Q112 | Build a chatbot before the R3 assets | (a) Assets first. (b★) Chatbot first | (b) Chatbot first (owner request) | ✅ |
 | Q113 | Where it runs | (a) In the app only. (b) Telegram only. (c★) Both, one core with two doors | (c) In the app or on Telegram (owner request) | ✅ |
-| Q114 | What answers | (a★) The Claude API with tool use, calling Prime's own actions. (b) Fixed commands only, no model | | 🟡 |
-| Q115 | Does it write without asking | (a★) Never: it shows what it understood and saves after a yes. (b) Saves at once, with Undo | | 🟡 |
-| Q116 | Who may use the Telegram bot | (a★) Only chats linked to a member by a one-time code from Settings. (b) Any chat that knows the bot | | 🟡 |
+| Q114 | What answers | (a★) The Claude API with tool use, calling Prime's own actions. (b) Fixed commands only, no model. | Several model providers (Claude, ChatGPT, Gemini and others), switchable by hand, and switching by itself to the next one when one fails (owner 2026-12-15) | ✅ |
+| Q115 | Does it write without asking | (a) Never. (b) Saves at once, with Undo. | When the context is clear and nothing is ambiguous, it saves at once and offers Undo; when anything is unclear it must ask first (owner 2026-12-15) | ✅ |
+| Q116 | Who may use the bots, and what is kept | (a) Only chats linked to a member by a one-time code. (b) Any chat. | Every member has their own chat history with each bot; members can also chat with each other, one to one or in a group, and a bot can sit in a group (owner 2026-12-15). Telegram chats are linked to a member by a one-time code from Settings (assumed, not asked) | ✅ |
+| Q117 | How a message reaches the other member's screen at once | (a★) Supabase Realtime, already in the project. (b) The page asks again every few seconds | | 🟡 |
+| Q118 | Bots: one assistant whose model can be switched, or several bots each with its own model and name | (a★) One assistant, any member may pick the model in a chat. (b) A bot per provider | | 🟡 |
+| Q119 | What may leave Prime to a model provider | (a★) Only what the question needs (a balance, a month's spending), never the password, keys or the spreadsheet; each provider can be switched off in Settings. (b) Anything the tools return | | 🟡 |
 
 ## Small points still open (not numbered yet)
 None.
