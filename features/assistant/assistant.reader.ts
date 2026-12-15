@@ -58,6 +58,8 @@ const UNITS: Record<string, number> = { rb: 1e3, ribu: 1e3, k: 1e3, jt: 1e6, jut
 /** `25.000`, `25,000`, `1,5`, `1.5` → a number: three digits after the only mark kinds are thousands. */
 function parseNumber(token: string): number | null {
   if (/^\d+$/.test(token)) return Number(token);
+  if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(token)) return Number(token.replace(/\./g, "").replace(",", "."));
+  if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(token)) return Number(token.replace(/,/g, ""));
   if (/^\d{1,3}([.,]\d{3})+$/.test(token)) return Number(token.replace(/[.,]/g, ""));
   if (/^\d+[.,]\d{1,2}$/.test(token)) return Number(token.replace(",", "."));
   return null;
@@ -66,18 +68,38 @@ function parseNumber(token: string): number | null {
 // "Rp25.000" has the digits right after the letters, so the word boundary sits before "Rp" and not before the digits
 const AMOUNT = new RegExp(`(?:${WORD}(rp)\\.?\\s*|${WORD})(\\d[\\d.,]*)\\s*(rb|ribu|k|jt|juta|mio)?${END}`, "giu");
 
+// "1jt500rb": a million and some thousands written together
+const COMPOUND = new RegExp(`${WORD}(\\d+(?:[.,]\\d+)?)\\s*(?:jt|juta)(\\d{1,3})\\s*(?:rb|ribu|k)?${END}`, "giu");
+// "kopi25rb": a number glued to the word before it counts only with a unit, so "bca2" is never an amount
+const GLUED = /(?<=\p{L})(\d[\d.,]*)\s*(rb|ribu|jt|juta|k|mio)(?![\p{L}\p{N}])/giu;
+
 /** The amounts a text names: with Rp or a unit, or from a thousand up. Small bare numbers ("2 orang") are not amounts. */
 function readAmounts(text: string): { values: number[]; spans: [number, number][] } {
   const values: number[] = [];
   const spans: [number, number][] = [];
-  for (const m of text.matchAll(AMOUNT)) {
+  const add = (value: number, start: number, end: number) => {
+    if (!values.includes(value)) values.push(value);
+    spans.push([start, end]);
+  };
+  let rest = text;
+  for (const m of text.matchAll(COMPOUND)) {
+    const millions = parseNumber(m[1]!);
+    if (millions === null) continue;
+    add(Math.round((millions * 1e6 + Number(m[2]) * 1e3) * 100) / 100, m.index!, m.index! + m[0].length);
+    rest = cut(rest, [[m.index!, m.index! + m[0].length]]);
+  }
+  for (const m of rest.matchAll(AMOUNT)) {
     const base = parseNumber(m[2]!.replace(/[.,]+$/, ""));
     if (base === null) continue;
     const unit = m[3] ? UNITS[m[3].toLowerCase()]! : 1;
     const value = Math.round(base * unit * 100) / 100;
     if (!m[1] && !m[3] && value < 1000) continue;
-    if (!values.includes(value)) values.push(value);
-    spans.push([m.index!, m.index! + m[0].length]);
+    add(value, m.index!, m.index! + m[0].length);
+  }
+  for (const m of rest.matchAll(GLUED)) {
+    const base = parseNumber(m[1]!.replace(/[.,]+$/, ""));
+    if (base === null) continue;
+    add(Math.round(base * UNITS[m[2]!.toLowerCase()]! * 100) / 100, m.index!, m.index! + m[0].length);
   }
   return { values, spans };
 }
@@ -109,14 +131,46 @@ function dayOfMonth(today: Date, day: number, month?: number, year?: number): Da
   return date.getUTCMonth() === mo - 1 && date.getUTCDate() === day ? date : null;
 }
 
+const MONTHS = "jan(?:uari)?|january|feb(?:ruari)?|february|mar(?:et)?|march|apr(?:il)?|mei|may|jun(?:i)?|june|jul(?:i)?|july|agu(?:stus)?|aug(?:ust)?|sep(?:t(?:ember)?)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|des(?:ember)?|dec(?:ember)?";
+const MONTH_STARTS = ["jan", "feb", "mar", "apr", "mei", "may", "jun", "jul", "agu", "aug", "sep", "okt", "oct", "nov", "des", "dec"];
+const MONTH_NUMBER: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
+
+/** "12 des", "des 12", "3 May 2026". With no year, a day still to come means last year, as "tgl 20" means last month. */
+function monthDay(today: Date, day: number, name: string, year?: string): Date | null {
+  const month = MONTH_NUMBER[MONTH_STARTS.find((m) => name.toLowerCase().startsWith(m)) ?? ""];
+  if (!month) return null;
+  const y = year ? Number(year) : today.getUTCFullYear();
+  const date = dayOfMonth(today, day, month, y);
+  if (date && !year && date.getTime() > today.getTime()) return dayOfMonth(today, day, month, y - 1);
+  return date;
+}
+
+const WEEKDAYS: Record<string, number> = {
+  "hari minggu": 0,
+  senin: 1, selasa: 2, rabu: 3, kamis: 4, jumat: 5, "jum'at": 5, sabtu: 6,
+  sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6,
+};
+
+/** The latest such weekday on or before today; "last monday" and "senin lalu" mean strictly before today. */
+function weekday(today: Date, target: number, before: boolean): Date {
+  let back = (today.getUTCDay() - target + 7) % 7;
+  if (before && back === 0) back = 7;
+  return ago(today, back);
+}
+
 const DATES: DatePattern[] = [
   { re: new RegExp(`${WORD}(\\d{4})-(\\d{2})-(\\d{2})${END}`, "gu"), at: (m, t) => dayOfMonth(t, +m[3]!, +m[2]!, +m[1]!) },
   { re: new RegExp(`${WORD}(\\d{1,2})/(\\d{1,2})/(\\d{4})${END}`, "gu"), at: (m, t) => dayOfMonth(t, +m[1]!, +m[2]!, +m[3]!) },
   { re: new RegExp(`${WORD}(\\d{1,2})/(\\d{1,2})${END}`, "gu"), at: (m, t) => dayOfMonth(t, +m[1]!, +m[2]!) },
-  { re: new RegExp(`${WORD}(\\d{1,3})\\s*(?:hari lalu|hari yang lalu|days? ago)${END}`, "giu"), at: (m, t) => ago(t, +m[1]!) },
-  { re: new RegExp(`${WORD}(?:kemarin lusa|day before yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 2) },
-  { re: new RegExp(`${WORD}(?:kemarin|yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 1) },
+  { re: new RegExp(`${WORD}(\\d{1,3})\\s*(?:hari lalu|hari yang lalu|hr lalu|hr yang lalu|days? ago)${END}`, "giu"), at: (m, t) => ago(t, +m[1]!) },
+  { re: new RegExp(`${WORD}(?:kemarin lusa|kemaren lusa|day before yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 2) },
+  { re: new RegExp(`${WORD}(?:kemarin|kemaren|kmrn|semalam|yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 1) },
   { re: new RegExp(`${WORD}(?:hari ini|today|tadi)${END}`, "giu"), at: (_m, t) => ago(t, 0) },
+  // "last week" is not a day: the date stays open and the bot asks
+  { re: new RegExp(`${WORD}(?:minggu lalu|seminggu lalu|minggu kemarin|minggu yang lalu|last week)${END}`, "giu"), at: () => null },
+  { re: new RegExp(`${WORD}(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MONTHS})\\.?(?:\\s+(\\d{4}))?${END}`, "giu"), at: (m, t) => monthDay(t, +m[1]!, m[2]!, m[3]) },
+  { re: new RegExp(`${WORD}(${MONTHS})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?${END}`, "giu"), at: (m, t) => monthDay(t, +m[2]!, m[1]!, m[3]) },
+  { re: new RegExp(`${WORD}(last\\s+)?(?:hari\\s+)?(${Object.keys(WEEKDAYS).join("|")})(\\s+lalu)?${END}`, "giu"), at: (m, t) => weekday(t, WEEKDAYS[m[2]!.toLowerCase()]!, !!(m[1] || m[3])) },
   { re: new RegExp(`${WORD}(?:tgl|tanggal|on the)\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?${END}`, "giu"), at: (m, t) => dayOfMonth(t, +m[1]!) },
 ];
 
@@ -227,10 +281,10 @@ function readCategory(text: string, categories: ReaderContext["categories"], lea
 
 const FILLER = /(?<![\p{L}\p{N}])(?:via|pakai|pake|pakek|dengan|using|with|from|dari|di|on|rp|tgl|tanggal)(?![\p{L}\p{N}])/giu;
 
+/** Blanks the spans with spaces of the same length, so the positions of everything else stay valid. */
 function cut(text: string, spans: [number, number][]): string {
-  const sorted = [...spans].sort((a, b) => b[0] - a[0]);
   let out = text;
-  for (const [a, b] of sorted) out = out.slice(0, a) + " " + out.slice(b);
+  for (const [a, b] of spans) out = out.slice(0, a) + " ".repeat(b - a) + out.slice(b);
   return out;
 }
 
@@ -343,7 +397,7 @@ export function routeMessage(message: string, context: ReaderContext): Route | n
   if (has(message, "saldo|balances?|sisa uang|uang saya")) {
     return { kind: "tool", tool: "get_balances", input: reading.account.kind === "one" ? { account: reading.account.value.name } : {} };
   }
-  if (has(message, "pengeluaran|spending|spent|habis berapa|keluar berapa")) {
+  if (has(message, "pengeluaran|spending|spent|spend|habis berapa|keluar berapa")) {
     return { kind: "tool", tool: "get_spending", input: reading.category.kind === "one" ? { category: reading.category.value.name } : {} };
   }
   if (has(message, "todos?|to-dos?|tugas|to do")) {

@@ -52,14 +52,24 @@ describe("amount written the way people write it", () => {
   ])("%s", (text, value) => {
     expect(amount(text)).toEqual({ kind: "one", value });
   });
-  it.fails("GAP: no space between the word and the number (kopi25rb)", () => {
+  it("a number glued to the word before it, with a unit (kopi25rb)", () => {
     expect(amount("kopi25rb")).toEqual({ kind: "one", value: 25_000 });
+    expect(amount("kopi25rb cash")).toEqual({ kind: "one", value: 25_000 });
   });
-  it.fails("GAP: Indonesian decimals after thousands (Rp 1.250.000,50)", () => {
+  it("decimals after thousands, in both styles", () => {
     expect(amount("belanja Rp 1.250.000,50")).toEqual({ kind: "one", value: 1_250_000.5 });
+    expect(amount("belanja Rp 1,250,000.50")).toEqual({ kind: "one", value: 1_250_000.5 });
   });
-  it.fails("GAP: a mixed unit (1jt500rb)", () => {
+  it("a million and thousands written together (1jt500rb)", () => {
     expect(amount("servis 1jt500rb")).toEqual({ kind: "one", value: 1_500_000 });
+    // spaced out it may be two items: left as many
+    expect(amount("servis 1jt 500rb")).toEqual({ kind: "many", values: [1_000_000, 500_000] });
+  });
+  it("a size, a weight or a glued digit is never an amount (from the owner's own chat: 1lt)", () => {
+    expect(amount("beli kopi fore 1lt 85rb")).toEqual({ kind: "one", value: 85_000 });
+    expect(amount("beras 2kg 30rb")).toEqual({ kind: "one", value: 30_000 });
+    expect(amount("air 500ml")).toEqual({ kind: "none" });
+    expect(amount("bca2")).toEqual({ kind: "none" });
   });
   it("two amounts are many, never a guess", () => {
     expect(amount("kopi 25rb dan roti 10rb")).toEqual({ kind: "many", values: [25_000, 10_000] });
@@ -128,14 +138,36 @@ describe("dates people say", () => {
   ])("%s", (text, value) => {
     expect(day(text)).toEqual({ kind: "one", value });
   });
-  it.fails("GAP: abbreviations and month names (kmrn, 3 hr lalu, 12 des)", () => {
-    expect(day("kopi 25rb kmrn")).toEqual({ kind: "one", value: "2026-12-14" });
-    expect(day("kopi 25rb 12 des")).toEqual({ kind: "one", value: "2026-12-12" });
+  it.each([
+    ["kopi 25rb kmrn", "2026-12-14"],
+    ["kopi 25rb kemaren", "2026-12-14"],
+    ["kopi 25rb semalam", "2026-12-14"],
+    ["kopi 25rb 3 hr lalu", "2026-12-12"],
+    ["kopi 25rb 12 des", "2026-12-12"],
+    ["kopi 25rb 3 desember 2025", "2025-12-03"],
+    ["kopi 25rb des 12", "2026-12-12"],
+    ["kopi 25rb 3 mei", "2026-05-03"],
+    ["kopi 25rb 20 des", "2025-12-20"],
+    ["kopi 25rb senin", "2026-12-14"],
+    ["kopi 25rb hari selasa", "2026-12-15"],
+    ["kopi 25rb senin lalu", "2026-12-14"],
+    ["kopi 25rb last friday", "2026-12-11"],
+    ["kopi 25rb hari minggu", "2026-12-13"],
+  ])("%s", (text, value) => {
+    expect(day(text)).toEqual({ kind: "one", value });
+    expect(read(text).dateAssumed).toBe(false);
   });
-  it.fails("GAP: a date word it does not know is silently today (senin, minggu lalu)", () => {
-    // it saves today without a word; the saved reply shows the date and has Undo, but it should ask
-    expect(day("kopi 25rb senin")).toMatchObject({ kind: "one" });
-    expect(read("kopi 25rb senin").dateAssumed).toBe(false);
+  it("a week is not a day: the date stays open so the bot asks", () => {
+    expect(day("kopi 25rb minggu lalu")).toEqual({ kind: "none" });
+    expect(day("kopi 25rb last week")).toEqual({ kind: "none" });
+    // "this week" and a word that merely contains a month do not become a date
+    expect(read("kopi 25rb minggu ini").dateAssumed).toBe(true);
+    expect(read("martabak 25rb").dateAssumed).toBe(true);
+    expect(read("mei 25rb").dateAssumed).toBe(true);
+  });
+  it("the saved line still shows today for a date word it does not know", () => {
+    // not read, so today is assumed; the saved reply names the date and has Undo
+    expect(read("kopi 25rb besok lusa").dateAssumed).toBe(true);
   });
 });
 
@@ -188,8 +220,9 @@ describe("questions", () => {
     expect(route("ingatkan saya bayar listrik")).toMatchObject({ tool: "add_todo", input: { title: "bayar listrik" } });
     expect(route("remind me to pay rent")).toMatchObject({ tool: "add_todo", input: { title: "pay rent" } });
   });
-  it.fails("GAP: English 'how much did I spend'", () => {
+  it("English: how much did I spend", () => {
     expect(route("how much did I spend this month")).toMatchObject({ tool: "get_spending" });
+    expect(route("tagihan minggu ini")).toMatchObject({ tool: "get_bills_due" });
   });
   it.fails("GAP: two questions in one message (saldo dan tagihan)", () => {
     // the router answers only the first thing it matches; a person expects both
