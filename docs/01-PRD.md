@@ -331,3 +331,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-15: An unpaid bill is one reminder, for its latest unpaid month (owner).
 - 2026-12-15: R2.5 Web Push: subscribing uses server actions, not `/api/push/subscribe`; push is turned on per device; a test push is on Settings → Developer.
 - 2026-12-15: Session manager (owner): signed-in devices and where they come from, with sign-out per device; own devices for everyone, all members' for an Admin; everyone signs in once more at the release (migration 0007).
+- 2026-12-15: Navigation (antislop audit 012, owner approved all nine): quick action order and groups, one icon per page, a tab and a way back on every phone page, a notification bell on the phone's Home, a Setup group.

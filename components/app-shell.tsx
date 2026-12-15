@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar, type SidebarUser } from "@/components/sidebar";
 import { StatesProvider } from "@/components/states";
-import { TabBar } from "@/components/tabbar";
+import { PhoneBack, TabBar } from "@/components/tabbar";
 import { TopBar, TopBarProvider } from "@/components/top-bar";
 import { OfflineBanner } from "@/components/offline-banner";
 import { DebugBar } from "@/components/debug-bar";
@@ -82,6 +82,11 @@ async function DeviceShell({
             <main
               className={cn("mx-auto w-full max-w-360 flex-1", phone && "pt-[env(safe-area-inset-top)] pb-[calc(4.5rem+env(safe-area-inset-bottom))]")}
             >
+              {phone && (
+                <Suspense fallback={null}>
+                  <PhoneBack locale={locale} home={messages.nav.items.dashboard} more={messages.nav.tabs.more} />
+                </Suspense>
+              )}
               <StatesProvider messages={messages.states} homeHref={homeHref}>
                 {children}
               </StatesProvider>

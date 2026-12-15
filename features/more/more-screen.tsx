@@ -84,7 +84,7 @@ export async function MoreScreen() {
                   href={localizePath(locale, item.url)}
                   className="group/tile flex flex-col items-center gap-1.5 rounded-xl py-1 text-center text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary transition-colors group-hover/tile:bg-accent [&_svg]:size-5">
+                  <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground transition-colors group-hover/tile:bg-accent [&_svg]:size-5">
                     {item.icon}
                   </span>
                   <span className="line-clamp-2">{nav.items[item.key]}</span>

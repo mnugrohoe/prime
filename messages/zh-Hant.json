@@ -67,6 +67,7 @@
   },
   "nav": {
     "groups": {
+      "setup": "基礎資料",
       "overview": "總覽",
       "finance": "財務",
       "assets": "資產",
@@ -217,6 +218,9 @@
     },
     "running": "逐日累計淨額",
     "runningDay": "日期",
+    "shortcutsAdd": "新增",
+    "shortcutsOpen": "開啟",
+    "unreadCount": "{count} 則未讀",
     "seeMore": "查看更多",
     "addIncome": "新增收入",
     "soon": "即將推出",

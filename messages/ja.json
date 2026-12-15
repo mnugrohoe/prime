@@ -67,6 +67,7 @@
   },
   "nav": {
     "groups": {
+      "setup": "マスタ",
       "overview": "概要",
       "finance": "家計",
       "assets": "資産",
@@ -217,6 +218,9 @@
     },
     "running": "日ごとの累計収支",
     "runningDay": "日付",
+    "shortcutsAdd": "追加",
+    "shortcutsOpen": "開く",
+    "unreadCount": "未読 {count} 件",
     "seeMore": "もっと見る",
     "addIncome": "収入を追加",
     "soon": "近日公開",

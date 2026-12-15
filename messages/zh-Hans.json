@@ -67,6 +67,7 @@
   },
   "nav": {
     "groups": {
+      "setup": "基础数据",
       "overview": "概览",
       "finance": "财务",
       "assets": "资产",
@@ -217,6 +218,9 @@
     },
     "running": "逐日累计净额",
     "runningDay": "日期",
+    "shortcutsAdd": "添加",
+    "shortcutsOpen": "打开",
+    "unreadCount": "{count} 条未读",
     "seeMore": "查看更多",
     "addIncome": "添加收入",
     "soon": "即将推出",

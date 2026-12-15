@@ -63,7 +63,8 @@ export function MonthCalendar({
   const days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
   const lead = (first.getUTCDay() + 6) % 7;
   const cells = [...Array<null>(lead).fill(null), ...Array.from({ length: days }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`)];
-  while (cells.length % 7) cells.push(null);
+  // always six weeks, so changing month never moves the page under the arrows
+  while (cells.length < 42) cells.push(null);
   const byDay = new Map<string, CalendarEvent[]>();
   for (const event of events) byDay.set(event.day, [...(byDay.get(event.day) ?? []), event]);
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });

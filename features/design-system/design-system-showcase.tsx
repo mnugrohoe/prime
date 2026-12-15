@@ -1,8 +1,8 @@
 "use client";
 
+import { BackLink } from "@/components/back-link";
 import { useState, type ReactNode } from "react";
 import {
-  ArrowLeftIcon,
   ArrowLeftRightIcon,
   BellIcon,
   CalendarDaysIcon,
@@ -354,9 +354,7 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <a href="#breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeftIcon className="size-4" aria-hidden /> {d.allAccounts}
-          </a>
+          <BackLink href="#breadcrumb" label={d.allAccounts} />
         </Specimen>
       );
     case "collapsible":

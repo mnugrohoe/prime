@@ -67,6 +67,7 @@
   },
   "nav": {
     "groups": {
+      "setup": "기본 목록",
       "overview": "개요",
       "finance": "재정",
       "assets": "자산",
@@ -217,6 +218,9 @@
     },
     "running": "일별 누적 순액",
     "runningDay": "날짜",
+    "shortcutsAdd": "추가",
+    "shortcutsOpen": "열기",
+    "unreadCount": "읽지 않음 {count}건",
     "seeMore": "더 보기",
     "addIncome": "수입 추가",
     "soon": "곧 제공",

@@ -67,6 +67,7 @@
   },
   "nav": {
     "groups": {
+      "setup": "Setup",
       "overview": "Overview",
       "finance": "Finance",
       "assets": "Assets",
@@ -217,6 +218,9 @@
     },
     "running": "Running net, day by day",
     "runningDay": "Day",
+    "shortcutsAdd": "Add",
+    "shortcutsOpen": "Open",
+    "unreadCount": "{count} unread",
     "seeMore": "See more",
     "addIncome": "Add income",
     "soon": "Coming soon",

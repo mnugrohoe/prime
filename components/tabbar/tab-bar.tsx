@@ -1,9 +1,10 @@
 "use client";
 
+import { activeTab } from "./tab.rules";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeftRightIcon, CircleUserRoundIcon, HouseIcon, WalletIcon } from "lucide-react";
+import { CircleUserRoundIcon, HouseIcon, ListIcon, WalletIcon } from "lucide-react";
 import { cn } from "cn";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { getColorByString, getInitials } from "@/lib/utils";
@@ -22,7 +23,7 @@ export type TabBarText = Pick<Messages["nav"]["items"], "dashboard" | "transacti
 
 const tabs = [
   { key: "dashboard", url: "/dashboard", icon: <HouseIcon /> },
-  { key: "transactions", url: "/transactions", icon: <ArrowLeftRightIcon /> },
+  { key: "transactions", url: "/transactions", icon: <ListIcon /> },
   { key: "accounts", url: "/accounts", icon: <WalletIcon /> },
   // Profile (was More, renamed 2026-12-08): your profile, the settings and every page; Settings counts as it
   { key: "more", url: "/more", icon: <CircleUserRoundIcon /> },
@@ -80,8 +81,7 @@ function Tabs({
     >
       <ul className="flex px-2">
         {tabs.map((tab) => {
-          const active =
-            route === tab.url || route.startsWith(`${tab.url}/`) || (tab.key === "more" && route.startsWith("/settings"));
+          const active = activeTab(route) === tab.key;
           return (
             <li key={tab.key} className="flex flex-1">
               <Link

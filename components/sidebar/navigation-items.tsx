@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRightIcon,
+  ListIcon,
   WalletIcon,
   TargetIcon,
   RefreshCwIcon,
@@ -68,14 +68,19 @@ const allNavigations: NavGroup[] = [
       {
         key: "transactions",
         url: "/transactions",
-        icon: <ArrowLeftRightIcon />,
+        icon: <ListIcon />,
         built: true,
       },
       { key: "accounts", url: "/accounts", icon: <WalletIcon />, built: true },
       { key: "budget", url: "/budget", icon: <TargetIcon />, built: true },
       { key: "recurring", url: "/recurring", icon: <RefreshCwIcon />, built: true },
       { key: "debts", url: "/debts", icon: <HandCoinsIcon />, built: true },
-      // out of Settings into the sidebar (owner, 2026-12-08): they are used along with the money pages
+    ],
+  },
+  {
+    // the lists the money pages are built from, apart from daily money (antislop audit 012 #7)
+    key: "setup",
+    items: [
       { key: "categories", url: "/categories", icon: <TagsIcon />, built: true },
       { key: "analyticsAccounts", url: "/analytics-accounts", icon: <FolderKanbanIcon />, built: true },
     ],
@@ -167,10 +172,12 @@ export function visibleNavigations(role: Role, route: string): NavGroup[] {
 
 /**
  * Every page this user may open, for the phone's More page (owner request 2026-12-05): the app's groups
- * without Home (the tab bar has it), then the Settings groups. No back link.
+ * without Home (the tab bar has it; Notifications stays, antislop audit 012 #1), then the Settings groups.
+ * No back link.
  */
 export function moreNavigations(role: Role): NavGroup[] {
-  return [...allNavigations.filter((group) => group.key !== "overview"), ...settingsNavigations.filter((group) => group.key !== "back")]
+  const app = allNavigations.map((group) => ({ ...group, items: group.items.filter((item) => item.key !== "dashboard") }));
+  return [...app, ...settingsNavigations.filter((group) => group.key !== "back")]
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => item.built && canAccess(role, item.access ?? "member")),

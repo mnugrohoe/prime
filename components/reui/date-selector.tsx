@@ -759,6 +759,8 @@ function DateSelectorDayPicker({
           onDayClick={handleDayTap}
           numberOfMonths={isMobile ? 1 : showTwoMonths ? 2 : 1}
           showOutsideDays={false}
+          // Prime: always six weeks, so the popover keeps its height and the month arrows stay put
+          fixedWeeks
           weekStartsOn={weekStartsOn}
           formatters={formatters}
           className="w-full shrink-0 p-0"
@@ -776,6 +778,8 @@ function DateSelectorDayPicker({
           onDayClick={handleDayTap}
           numberOfMonths={isMobile ? 1 : showTwoMonths ? 2 : 1}
           showOutsideDays={false}
+          // Prime: always six weeks, so the popover keeps its height and the month arrows stay put
+          fixedWeeks
           weekStartsOn={weekStartsOn}
           formatters={formatters}
           className="w-full shrink-0 p-0"

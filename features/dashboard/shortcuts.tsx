@@ -7,10 +7,10 @@ import {
   ChevronRightIcon,
   HandCoinsIcon,
   ListIcon,
-  PiggyBankIcon,
+  TargetIcon,
   ReceiptTextIcon,
-  RepeatIcon,
-  ShapesIcon,
+  RefreshCwIcon,
+  FolderKanbanIcon,
   TagsIcon,
   TrendingUpIcon,
   WalletIcon,
@@ -28,6 +28,9 @@ import { useHomeEntry } from "./home-entry";
 export interface ShortcutsText {
   title: string;
   seeMore: string;
+  /** Headings in See more: what opens a form, and what opens a page. */
+  add: string;
+  open: string;
   close: string;
   labels: Record<ShortcutKey, string>;
 }
@@ -46,15 +49,15 @@ type ShortcutKey =
 
 const items: { key: ShortcutKey; url: string; icon: React.ReactNode; add?: EntryMode }[] = [
   { key: "expense", url: "/transactions?add=EXPENSE", icon: <ReceiptTextIcon />, add: "EXPENSE" },
+  { key: "income", url: "/transactions?add=INCOME", icon: <TrendingUpIcon />, add: "INCOME" },
   { key: "transfer", url: "/transactions?add=TRANSFER", icon: <ArrowLeftRightIcon />, add: "TRANSFER" },
+  { key: "recurring", url: "/recurring", icon: <RefreshCwIcon /> },
+  { key: "budget", url: "/budget", icon: <TargetIcon /> },
+  { key: "debts", url: "/debts", icon: <HandCoinsIcon /> },
   { key: "transactions", url: "/transactions", icon: <ListIcon /> },
   { key: "accounts", url: "/accounts", icon: <WalletIcon /> },
-  { key: "income", url: "/transactions?add=INCOME", icon: <TrendingUpIcon />, add: "INCOME" },
-  { key: "budget", url: "/budget", icon: <PiggyBankIcon /> },
-  { key: "recurring", url: "/recurring", icon: <RepeatIcon /> },
-  { key: "debts", url: "/debts", icon: <HandCoinsIcon /> },
   { key: "categories", url: "/categories", icon: <TagsIcon /> },
-  { key: "analytics", url: "/analytics-accounts", icon: <ShapesIcon /> },
+  { key: "analytics", url: "/analytics-accounts", icon: <FolderKanbanIcon /> },
 ];
 
 const ON_CARD = 4;
@@ -75,7 +78,15 @@ export function Shortcuts({ locale, text }: { locale: Locale; text: ShortcutsTex
           </DialogTrigger>
           <DialogContent closeLabel={text.close}>
             <DialogTitle>{text.title}</DialogTitle>
-            <Grid list={items} href={href} text={text} onOpen={() => setAll(false)} />
+            {[
+              { title: text.add, list: items.filter((item) => item.add) },
+              { title: text.open, list: items.filter((item) => !item.add) },
+            ].map((group) => (
+              <div key={group.title} className="flex flex-col gap-2">
+                <h3 className="text-sm font-medium">{group.title}</h3>
+                <Grid list={group.list} href={href} text={text} onOpen={() => setAll(false)} />
+              </div>
+            ))}
           </DialogContent>
         </Dialog>
       </div>
@@ -100,7 +111,7 @@ function Grid({
   const face = "group/short flex w-full flex-col items-center gap-1.5 rounded-xl py-1 text-center text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring";
   const inner = (item: (typeof items)[number]) => (
     <>
-      <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary transition-colors group-hover/short:bg-accent [&_svg]:size-5">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground transition-colors group-hover/short:bg-accent [&_svg]:size-5">
         {item.icon}
       </span>
       <span className="line-clamp-2">{text.labels[item.key]}</span>

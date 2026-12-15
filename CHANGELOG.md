@@ -8,6 +8,11 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ### Changed
 - In Settings, Security, "sign out other devices" now sits under the list of devices.
+- On a phone: a bell with the unread count on Home, and Notifications on Profile.
+- Quick actions start with Expense, Income, Transfer and Recurring; See more groups Add and Open.
+- Every page on a phone marks its tab and has a way back.
+- Categories and Analytics accounts are in their own Setup group. One icon for each page everywhere.
+- Calendars keep the same height in every month, so the month arrows no longer jump on a computer.
 
 ### Fixed
 - Auto pay bills no longer report an error in the overnight job after recording the payment.

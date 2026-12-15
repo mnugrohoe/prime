@@ -1,8 +1,8 @@
+import { BackLink } from "@/components/back-link";
 import { TitleWithTip } from "@/components/info-tip";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeftIcon, DownloadIcon, TriangleAlertIcon } from "lucide-react";
+import { DownloadIcon, TriangleAlertIcon } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/reui/alert";
 import { getDevice } from "@/lib/device";
 import { buttonVariants } from "@/components/ui/button";
@@ -110,12 +110,7 @@ export async function SettingsScreen({ params }: { params: SectionParams }) {
     <div className="flex max-w-2xl flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
       {/* a phone has no sidebar: back to the More page, where every setting is listed */}
       {device === "phone" && (
-        <Link
-          href={localizePath(locale, "/more")}
-          className="-mb-3 -ml-2 flex min-h-11 items-center gap-1.5 self-start rounded-md px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ArrowLeftIcon className="size-4" /> {messages.nav.tabs.more}
-        </Link>
+        <BackLink href={localizePath(locale, "/more")} label={messages.nav.tabs.more} className="-mb-3" />
       )}
       <header>
         <TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />

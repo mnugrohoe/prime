@@ -1,6 +1,6 @@
+import { BackLink } from "@/components/back-link";
 import { TitleWithTip } from "@/components/info-tip";
-import Link from "next/link";
-import { ArrowLeftIcon, WalletIcon } from "lucide-react";
+import { WalletIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AccountCard } from "@/components/account-card";
 import { EmptyState } from "@/components/states";
@@ -45,12 +45,7 @@ export function AccountDetailPhone({ data }: { data: AccountData }) {
   return (
     <div data-ux="phone" className="flex flex-col gap-5 p-4">
       <div className="flex items-center justify-between gap-3">
-        <Link
-          href={localizePath(locale, "/accounts")}
-          className="-ml-2 flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ArrowLeftIcon className="size-4" /> {t.back}
-        </Link>
+        <BackLink href={localizePath(locale, "/accounts")} label={t.back} />
         <div className="flex gap-2">
           <ReconcileButton href={localizePath(locale, `/accounts/${account.appId}/reconcile`)} label={t.reconcile.button} />
           <EditAccountButton account={account} hasRows={account.rowCount > 0} today={today} format={format} text={accountsText(messages)} />

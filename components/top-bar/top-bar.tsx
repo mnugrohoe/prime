@@ -66,7 +66,7 @@ function crumbsFor(route: string, text: TopBarText, page: PageTitle | null): Cru
   const [first, second] = route.split("/").filter(Boolean);
   if (first === "settings") {
     const section = second ? sectionFromSlug(second) : undefined;
-    return section ? [{ label: text.settings }, { label: text.items[section] }] : [{ label: text.settings }];
+    return section ? [{ label: text.settings, href: "/settings" }, { label: text.items[section] }] : [{ label: text.settings }];
   }
   if (first === "design" && second === "system") return [{ label: text.items.designSystem }];
   if (first === "dashboard") return [{ label: text.items.dashboard }];

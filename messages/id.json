@@ -67,6 +67,7 @@
   },
   "nav": {
     "groups": {
+      "setup": "Pengaturan data",
       "overview": "Ringkasan",
       "finance": "Keuangan",
       "assets": "Aset",
@@ -217,6 +218,9 @@
     },
     "running": "Selisih berjalan, per hari",
     "runningDay": "Tanggal",
+    "shortcutsAdd": "Tambah",
+    "shortcutsOpen": "Buka",
+    "unreadCount": "{count} belum dibaca",
     "seeMore": "Lihat lainnya",
     "addIncome": "Tambah pemasukan",
     "soon": "Segera hadir",

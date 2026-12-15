@@ -1,3 +1,4 @@
+import { BellIcon } from "lucide-react";
 import { TitleWithTip } from "@/components/info-tip";
 import { cn } from "cn";
 import Link from "next/link";
@@ -31,6 +32,26 @@ export function Greeting({ data }: { data: DashboardData }) {
       <p className="text-sm text-muted-foreground">{t.greeting.replace("{name}", data.firstName)}</p>
       <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
     </header>
+  );
+}
+
+/** Phone only: the way to Notifications, with how many reminders are still unread (antislop audit 012 #1). */
+export function NotificationBell({ data }: { data: DashboardData }) {
+  const unread = data.attention.filter((item) => item.kind !== "budget" && item.reminder?.unread).length;
+  const name = data.messages.nav.items.notifications;
+  return (
+    <Link
+      href={localizePath(data.locale, "/notifications")}
+      aria-label={unread ? `${name}: ${data.messages.dashboard.unreadCount.replace("{count}", String(unread))}` : name}
+      className="relative flex size-11 shrink-0 items-center justify-center rounded-full border bg-card outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <BellIcon className="size-5" aria-hidden />
+      {unread > 0 && (
+        <span aria-hidden className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1 text-xs font-medium text-background tabular-nums">
+          {unread}
+        </span>
+      )}
+    </Link>
   );
 }
 
@@ -168,6 +189,8 @@ export function Shortcuts({ data }: { data: DashboardData }) {
       text={{
         title: m.dashboard.shortcuts,
         seeMore: m.dashboard.seeMore,
+        add: m.dashboard.shortcutsAdd,
+        open: m.dashboard.shortcutsOpen,
         close: m.common.close,
         labels: {
           expense: m.dashboard.addExpense,

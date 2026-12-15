@@ -8,6 +8,7 @@ import {
   AttentionHeader,
   Greeting,
   NetPanel,
+  NotificationBell,
   RecentHeader,
   RecentList,
   Shortcuts,
@@ -29,7 +30,10 @@ export function DashboardPhone({ data }: { data: DashboardData }) {
   const t = data.messages.dashboard;
   return (
     <div data-ux="phone" className="flex flex-col gap-4 p-4">
-      <Greeting data={data} />
+      <div className="flex items-end justify-between gap-3">
+        <Greeting data={data} />
+        <NotificationBell data={data} />
+      </div>
       <SyncNotice data={data} />
       <NetPanel data={data} />
       <Shortcuts data={data} />
