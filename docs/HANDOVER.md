@@ -18,6 +18,8 @@ For a new Claude Code session (cloud or another computer). State on 2026-12-15: 
 
 **On the owner's PC** (8 GB): it restarted by itself four times on 2026-12-15 (Kernel-Power 41 at 09:06, 09:55, 11:21, 11:43), the last two while T1 ran. Do not run T1 to T3, T5 or T6 there unless the owner agrees again. Commit before any heavy command. A dev server killed this way left a broken cache: delete `.next/dev`.
 
+**Cloud run 2026-12-15 (blocked part):** `pnpm db:status` returned P1001, the sandbox cannot reach the Supabase pooler port. T0, T1, T2, T5, T6, T8 were **not run** and stay unticked. The owner's `.env.local` could not be proven to be the development project from here, so it was not used for any test. `pnpm install` also needed gsheet-orm's pinned commit from a local clone (the tarball URL returns 403 in the sandbox); `package.json` and the lockfile were restored afterwards.
+
 ## Test plan, in order of urgency
 
 **P0: a failure locks everyone out or stops the deploy**
@@ -25,14 +27,14 @@ For a new Claude Code session (cloud or another computer). State on 2026-12-15: 
 - [x] T0. Sign-in actions against development, no server: `DEV_DB_TEST=1 pnpm exec vitest run lib/sign-in.dev --environment=node`. **Passed 2026-12-15**: two sign-ins listed, sign one out, sign out others, log out (copied cookie refused), an Admin signs a member's device out, a member cannot. Does not cover pages, the proxy or the buttons.
 - [ ] T1. Sign-in and sessions in the browser, desktop: `E2E_WRITE=1 pnpm test:e2e e2e/sessions.spec.ts --project=desktop`. **The spec has never completed a run**, so a failure may be the spec's own selectors. It adds two temporary logins and removes them; if a run is killed, delete users whose name starts `e2e-member-` or `e2e-admin-`.
 - [ ] T2. The same on the phone layout: `--project=phone`
-- [ ] T3. `pnpm build`
+- [x] T3. `pnpm build`. **Passed 2026-12-15** (cloud sandbox, no `.env.local` loaded; all routes listed).
 
 **P1: regressions**
 
-- [x] T4. `pnpm test`. **Passed 2026-12-15** with `--maxWorkers=1`: 556 passed, 1 skipped (T0, gated). Run it again if code changes.
+- [x] T4. `pnpm test`. **Passed 2026-12-15** with `--maxWorkers=1`: 556 passed, 1 skipped (T0, gated). Run again 2026-12-15 in the cloud sandbox: same, 556 passed, 1 skipped. Run it again if code changes.
 - [ ] T5. `pnpm test:e2e e2e/notifications.spec.ts`
 - [ ] T6. `pnpm test:e2e e2e/home-entry.spec.ts`
-- [ ] T7. `pnpm lint` (over 10 minutes on the owner's PC; changed files passed)
+- [x] T7. `pnpm lint`. **Passed 2026-12-15** in the cloud sandbox: no errors, 25 s. `pnpm exec next typegen` then `pnpm exec tsc --noEmit` also clean.
 
 **P2: by eye** (phone and desktop, light and dark, development data)
 
