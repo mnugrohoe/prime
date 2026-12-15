@@ -5,6 +5,7 @@ import { recordLog } from "@/lib/app-log";
 import { runAsApi } from "@/lib/api-context";
 import { origin } from "./mcp.oauth.handlers";
 import { authenticate, hit, RATE_LIMIT, RATE_WINDOW_SECONDS, type McpCaller } from "./mcp.auth";
+import { GUIDE } from "./mcp.guide";
 import { registerResourceTools } from "./mcp.resources";
 import { registerTools } from "./mcp.tools";
 
@@ -53,7 +54,7 @@ export async function handleMcp(request: Request): Promise<Response> {
     return refuse(500, "-32603", "The call could not be counted. Try again.");
   }
 
-  const server = new McpServer({ name: "prime", version: "0.1.18" }, { instructions: "Prime, a household finance app. Amounts are in IDR unless a tool says otherwise." });
+  const server = new McpServer({ name: "prime", version: "0.1.18" }, { instructions: GUIDE });
   registerTools(server);
   registerResourceTools(server, caller);
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });

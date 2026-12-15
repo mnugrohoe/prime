@@ -9,7 +9,7 @@ import { ChatPhone } from "./chat.phone";
 // The assistant chat (C5), a beta for Developers: one conversation with the bot (docs/08-IMPLEMENTATION.md §6b).
 
 export async function generateMetadata(): Promise<Metadata> {
-  await requireAccess("developer");
+  await requireAccess("member");
   const { chat } = await getMessages();
   return { title: chat.title };
 }

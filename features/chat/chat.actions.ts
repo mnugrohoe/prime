@@ -19,17 +19,17 @@ import { appendMessage, chatDaysOfMonth, readMessages, type ChatMessage } from "
 
 /** The chat's work is in chat.service.ts; each action checks the role, then calls it. */
 export async function sendMessage(input: string, model?: string): Promise<Sent> {
-  return handleMessage(await requireAccess("developer"), input, model);
+  return handleMessage(await requireAccess("member"), input, model);
 }
 
 /** A tap on an option under an `ask`. */
 export async function pickOption(input: { messageId: string; appId: string }): Promise<Sent> {
-  return handlePick(await requireAccess("developer"), input);
+  return handlePick(await requireAccess("member"), input);
 }
 
 /** Undo of a saved transaction (Q115): deletes the row the bot made, once. */
 export async function undoSave(messageId: string): Promise<Sent> {
-  return handleUndo(await requireAccess("developer"), messageId);
+  return handleUndo(await requireAccess("member"), messageId);
 }
 
 const dayText = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -37,7 +37,7 @@ const monthText = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 
 /** The messages from a day on (the date jump), or the latest when no day is given. */
 export async function chatFrom(day?: string): Promise<ActionResult<{ messages: ChatMessage[] }>> {
-  const user = await requireAccess("developer");
+  const user = await requireAccess("member");
   if (day !== undefined && !dayText.safeParse(day).success) return fail("VALIDATION", "Bad day");
   try {
     return ok({ messages: await readMessages(user.id, 60, day ? startOfDay(day, user.timezone) : undefined) });
@@ -48,7 +48,7 @@ export async function chatFrom(day?: string): Promise<ActionResult<{ messages: C
 
 /** The days of a month that have chat, for the dots on the jump calendar. */
 export async function chatDays(month: string): Promise<ActionResult<{ days: string[] }>> {
-  const user = await requireAccess("developer");
+  const user = await requireAccess("member");
   if (!monthText.safeParse(month).success) return fail("VALIDATION", "Bad month");
   try {
     return ok({ days: await chatDaysOfMonth(user.id, month, user.timezone) });
@@ -65,7 +65,7 @@ const correction = z.object({ messageId: z.uuid(), field: z.enum(["account", "ca
  * fix is kept as a reply and as feedback. The nightly job then learns the words from the corrected row.
  */
 export async function correctSave(input: { messageId: string; field: "account" | "category"; appId: string }): Promise<Sent> {
-  const user = await requireAccess("developer");
+  const user = await requireAccess("member");
   const parsed = correction.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", "Bad choice");
   const { messageId, field, appId } = parsed.data;

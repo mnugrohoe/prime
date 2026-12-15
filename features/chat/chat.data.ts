@@ -6,6 +6,7 @@ import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
 import type { NumberFormat } from "@/lib/money";
 import { listAccounts } from "@/features/accounts";
+import { canAccess } from "@/lib/roles";
 import { requireAccess } from "@/features/auth";
 import { fullName, isGroup, listCategories } from "@/features/categories";
 import { findUserSettings } from "@/features/users";
@@ -35,7 +36,7 @@ export interface ChatData {
 
 /** The chat's data for either layout. Developers only while it is a beta (owner 2026-12-15). */
 export async function loadChat(): Promise<ChatData> {
-  const user = await requireAccess("developer");
+  const user = await requireAccess("member");
   const [messages, texts, settings, locale, accounts, categories, models, jar] = await Promise.all([
     readMessages(user.id),
     getMessages(),
@@ -55,7 +56,7 @@ export async function loadChat(): Promise<ChatData> {
     intlLocale: intlLocales[locale],
     today: dayKey(new Date(), user.timezone),
     reviewHref: localizePath(locale, "/chat/review"),
-    telegram: telegramReady() ? { linked: await isLinked(user.id).catch(() => false) } : null,
+    telegram: telegramReady() && canAccess(user.role, "developer") ? { linked: await isLinked(user.id).catch(() => false) } : null,
     models,
     model: models.some((m) => m.id === picked) ? picked : "off",
     choices: {

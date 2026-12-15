@@ -1,7 +1,7 @@
 "use client";
 
 import { SenText } from "@/components/money";
-import type { BotReply } from "@/features/assistant/client";
+import { repairMarkdown, type BotReply } from "@/features/assistant/client";
 import { ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -242,7 +242,7 @@ export function ReplyView({
         </div>
       );
     case "text":
-      return <Markdown source={reply.markdown} labels={{ copy: t.copy, copied: t.copied }} />;
+      return <Markdown source={repairMarkdown(reply.markdown)} labels={{ copy: t.copy, copied: t.copied }} />;
     case "unknown":
       return <p>{t.unknown}</p>;
     default:
