@@ -17,7 +17,7 @@ This PC restarted by itself four times on 2026-12-15 (Kernel-Power 41 at 09:06, 
 
 **P1: regressions**
 
-- [ ] T4. `pnpm test`
+- [x] T4. `pnpm test`. **Passed 2026-12-15** with `--maxWorkers=1`: 556 passed, 1 skipped (T0, gated), 105 s
 - [ ] T5. `pnpm test:e2e e2e/notifications.spec.ts`
 - [ ] T6. `pnpm test:e2e e2e/home-entry.spec.ts`
 - [ ] T7. `pnpm lint` (over 10 minutes here)
