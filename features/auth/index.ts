@@ -6,6 +6,7 @@ export { revokeOwnSession } from "./session.actions";
 export { sessionViews } from "./session.view";
 export {
   getCurrentUser,
+  toCurrentUser,
   requireAccess,
   requireAdmin,
   requireDeveloper,

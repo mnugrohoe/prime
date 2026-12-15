@@ -13,7 +13,7 @@ export type FeatureCategory = "overview" | "finance" | "settings" | "platform" |
 export type FeatureStatus = "stable" | "beta" | "experimental" | "internal";
 
 /** An outside service the feature cannot work without. */
-export type FeatureService = "supabase" | "sheets" | "gmail" | "brandfetch" | "exchange-rates" | "vercel-cron";
+export type FeatureService = "supabase" | "sheets" | "gmail" | "brandfetch" | "exchange-rates" | "vercel-cron" | "telegram";
 
 export interface FeatureManifest {
   /** The folder name under `features/`. */

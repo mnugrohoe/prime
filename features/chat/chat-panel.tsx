@@ -23,6 +23,7 @@ import { savedChanges, undoneIds, type BotReply } from "@/features/assistant/cli
 import type { ActionResult } from "@/lib/action-result";
 import type { NumberFormat } from "@/lib/money";
 import { MODEL_COOKIE } from "./chat.model-cookie";
+import { TelegramLink } from "./chat-telegram";
 import { chatFrom, correctSave, pickOption, sendMessage, undoSave } from "./chat.actions";
 import { dayKey, dayLabel, previousDay, timeLabel } from "./chat.days";
 import type { ChatMessage } from "./chat.store";
@@ -52,6 +53,8 @@ interface Props {
   /** The models the key can use and the one picked before ("off": the dictionary alone). */
   models: { id: string; label: string }[];
   model: string;
+  /** Null when Telegram is not set up on this server; otherwise whether this member linked a chat. */
+  telegram: { linked: boolean } | null;
   className?: string;
 }
 
@@ -63,7 +66,7 @@ export function ChatPanel(props: Props) {
   );
 }
 
-function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref, choices, models, model: initialModel, className }: Props) {
+function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref, choices, models, model: initialModel, telegram, className }: Props) {
   const [model, setModel] = useState(initialModel);
   const [messages, setMessages] = useState(initial);
   const [draft, setDraft] = useState("");
@@ -211,6 +214,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
             </Button>
           }
         />
+        {telegram && <TelegramLink linked={telegram.linked} text={text} />}
         <Link href={reviewHref} aria-label={text.review.open} className={buttonVariants({ variant: "ghost", size: "icon" })}>
           <ClipboardCheckIcon aria-hidden />
         </Link>

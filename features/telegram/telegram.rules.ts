@@ -1,0 +1,170 @@
+import { z } from "zod";
+import type { BotReply } from "@/features/assistant/client";
+import { formatDate } from "@/lib/dates";
+import type { Currency } from "@/lib/domain";
+import type { Messages } from "@/lib/i18n/messages";
+import { formatMoney, type NumberFormat } from "@/lib/money";
+
+// What the Telegram door says and understands (C6, Q126). Pure: no network, no database. A reply is written in
+// Telegram's HTML subset (escaping `& < >` is the whole rule there), tables as a monospaced block, and the taps
+// (an account or category, Undo) as inline buttons whose data fits Telegram's 64 bytes: a message id and an index.
+
+type ChatText = Messages["chat"];
+
+/** The parts of an update this door reads; anything else is ignored. */
+export const updateSchema = z.object({
+  update_id: z.number().int(),
+  message: z
+    .object({
+      message_id: z.number().int(),
+      text: z.string().max(4096).optional(),
+      chat: z.object({ id: z.number().int(), type: z.string() }),
+      from: z.object({ id: z.number().int(), is_bot: z.boolean().optional() }).optional(),
+    })
+    .optional(),
+  callback_query: z
+    .object({
+      id: z.string(),
+      data: z.string().max(64).optional(),
+      from: z.object({ id: z.number().int() }),
+      message: z.object({ message_id: z.number().int(), chat: z.object({ id: z.number().int(), type: z.string() }) }).optional(),
+    })
+    .optional(),
+});
+export type TelegramUpdate = z.infer<typeof updateSchema>;
+
+export type Tap = { kind: "pick"; messageId: string; index: number } | { kind: "undo"; messageId: string };
+
+export const pickData = (messageId: string, index: number) => `p:${messageId}:${index}`;
+export const undoData = (messageId: string) => `u:${messageId}`;
+
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function parseTap(data: string | undefined): Tap | null {
+  const parts = (data ?? "").split(":");
+  if (parts[0] === "p" && parts.length === 3 && uuid.test(parts[1]!) && /^\d{1,2}$/.test(parts[2]!)) return { kind: "pick", messageId: parts[1]!, index: Number(parts[2]) };
+  if (parts[0] === "u" && parts.length === 2 && uuid.test(parts[1]!)) return { kind: "undo", messageId: parts[1]! };
+  return null;
+}
+
+/** `/start CODE` links the chat; `/start` alone, `/help`, `/stop` are commands. A code is 8 letters or digits. */
+export function parseCommand(text: string): { command: "start" | "help" | "stop"; arg: string } | null {
+  const match = /^\/(start|help|stop)(?:@\w+)?(?:\s+(\S+))?\s*$/i.exec(text.trim());
+  return match ? { command: match[1]!.toLowerCase() as "start" | "help" | "stop", arg: match[2] ?? "" } : null;
+}
+
+export const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+const fill = (template: string, values: Record<string, string | number>) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), template);
+const day = (iso: string) => formatDate(new Date(`${iso}T00:00:00Z`));
+
+/** Rows as aligned monospaced text; the first column left, the others right. */
+export function monoTable(head: string[], rows: string[][]): string {
+  const all = [head, ...rows];
+  const widths = head.map((_, c) => Math.max(...all.map((r) => [...(r[c] ?? "")].length)));
+  const line = (r: string[]) => r.map((cell, c) => (c === 0 ? cell.padEnd(widths[c]!) : cell.padStart(widths[c]!))).join("  ").trimEnd();
+  return `<pre>${escapeHtml([line(head), ...rows.map(line)].join("\n"))}</pre>`;
+}
+
+export interface Button {
+  text: string;
+  data: string;
+}
+export interface Rendered {
+  html: string;
+  /** Rows of buttons under the message, or none. */
+  buttons: Button[][];
+}
+
+interface AnswerData {
+  more?: number;
+  totalIdr?: number;
+  leftIdr?: number;
+  accounts?: { name: string; currency: string; balance: number }[];
+  categories?: { name: string; spentIdr?: number; leftIdr?: number }[];
+  bills?: { name: string; amountIdr: number; due: string; overdue: boolean }[];
+  todos?: { title: string; assignee: string; dueDate: string | null; overdue: boolean }[];
+}
+
+function answerHtml(tool: string, raw: Record<string, unknown>, t: ChatText, format: NumberFormat): string {
+  const d = raw as AnswerData;
+  const idr = (n: number) => formatMoney(n, "IDR", format);
+  const cols = t.answer.cols;
+  const head = (title: string, total?: string) => `<b>${escapeHtml(title)}</b>${total ? ` · ${escapeHtml(total)}` : ""}`;
+  const more = d.more ? `\n${escapeHtml(fill(t.answer.more, { count: d.more }))}` : "";
+  const leftText = (n: number) => fill(n >= 0 ? t.answer.left : t.answer.over, { amount: idr(Math.abs(n)) });
+  const body = (title: string, table: string, rows: number, total?: string) => (rows === 0 ? `${head(title)}\n${escapeHtml(t.answer.nothing)}` : `${head(title, total)}\n${table}${more}`);
+  switch (tool) {
+    case "get_balances": {
+      const rows = (d.accounts ?? []).map((a) => [a.name, formatMoney(a.balance, a.currency as Currency, format)]);
+      return body(t.answer.balances, monoTable([cols.account, cols.balance], rows), rows.length, fill(t.answer.total, { amount: idr(d.totalIdr ?? 0) }));
+    }
+    case "get_spending": {
+      const rows = (d.categories ?? []).map((c) => [c.name, idr(c.spentIdr ?? 0)]);
+      return body(t.answer.spending, monoTable([cols.category, cols.spent], rows), rows.length, fill(t.answer.total, { amount: idr(d.totalIdr ?? 0) }));
+    }
+    case "get_budget_left": {
+      const rows = (d.categories ?? []).map((c) => [c.name, leftText(c.leftIdr ?? 0)]);
+      return body(t.answer.budget, monoTable([cols.category, cols.left], rows), rows.length, leftText(d.leftIdr ?? 0));
+    }
+    case "get_bills_due": {
+      const rows = (d.bills ?? []).map((b) => [b.name, b.overdue ? t.answer.overdue : day(b.due), idr(b.amountIdr)]);
+      return body(t.answer.bills, monoTable([cols.bill, cols.due, cols.amount], rows), rows.length);
+    }
+    case "get_todos": {
+      const rows = (d.todos ?? []).map((x) => [x.title, x.assignee, x.overdue ? t.answer.overdue : x.dueDate ? day(x.dueDate) : "–"]);
+      return body(t.answer.todos, monoTable([cols.todo, cols.assignee, cols.due], rows), rows.length);
+    }
+    default:
+      return escapeHtml(t.unknown);
+  }
+}
+
+/** One bot reply as Telegram text and buttons. `messageId` is the stored bot message the buttons belong to. */
+export function renderReply(reply: BotReply, t: ChatText, format: NumberFormat, messageId: string): Rendered {
+  const plain = (text: string): Rendered => ({ html: escapeHtml(text), buttons: [] });
+  switch (reply.kind) {
+    case "answer":
+      return { html: answerHtml(reply.tool, reply.data, t, format), buttons: [] };
+    case "answers":
+      return { html: reply.items.map((item) => answerHtml(item.tool, item.data, t, format)).join("\n\n"), buttons: [] };
+    case "saved":
+      return {
+        html: escapeHtml(fill(t.saved, { amount: formatMoney(reply.amount, reply.currency as Currency, format), category: reply.category, account: reply.account, date: day(reply.date) })),
+        buttons: [[{ text: t.undo, data: undoData(messageId) }]],
+      };
+    case "savedMany": {
+      const lines = reply.items.map((i) => `• ${escapeHtml(i.description || i.category)} · ${escapeHtml(formatMoney(i.amount, i.currency as Currency, format))} · ${escapeHtml(i.category)} · ${escapeHtml(i.account)}`);
+      return { html: `${escapeHtml(fill(t.savedMany, { count: reply.items.length }))}\n${lines.join("\n")}`, buttons: [[{ text: t.undo, data: undoData(messageId) }]] };
+    }
+    case "todoSaved":
+      return plain(fill(t.todoSaved, { assignee: reply.assignee, title: reply.title }));
+    case "undone":
+      return plain(t.undone);
+    case "corrected":
+      return plain(fill(t.corrected, { name: reply.name }));
+    case "text":
+      // Markdown has no Telegram form; the plain text is sent as it is
+      return plain(reply.markdown);
+    case "ask": {
+      const about = (reply.done || reply.rest) && reply.draft.description ? `${escapeHtml(fill(t.askItem, { item: reply.draft.description }))}\n` : "";
+      const buttons = reply.options.slice(0, 8).map((option, i) => [{ text: option.name, data: pickData(messageId, i) }]);
+      return { html: `${about}${escapeHtml(t.ask[reply.field])}`, buttons };
+    }
+    case "unknown":
+      return plain(t.unknown);
+    default:
+      return plain(t.failed);
+  }
+}
+
+/** Telegram's help text, the first thing a linked or unlinked chat can read. */
+export const helpLines = {
+  unlinked: "Open the chat in the Prime app, choose Link Telegram, then send me: /start CODE",
+  linked: "Write “kopi 25rb cash”, “saldo”, “sisa budget”, “tagihan” or “todo: beli galon”. /stop unlinks this chat.",
+  beta: "The assistant is a beta for Developers only.",
+  linkedNow: "Linked. You can write to me now.",
+  badCode: "That code is wrong or has expired. Get a new one in the app.",
+  stopped: "Unlinked. Nothing more will be read from this chat.",
+  groups: "Write to me in a private chat.",
+} as const;

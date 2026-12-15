@@ -7,7 +7,7 @@ export const manifest = defineManifest({
   category: "experimental",
   status: "beta",
   since: "0.1.17",
-  depends: ["accounts", "assistant", "auth", "categories", "transactions", "users"],
+  depends: ["accounts", "assistant", "auth", "categories", "telegram", "transactions", "users"],
   routes: ["/chat"],
   data: ["chat_conversations", "chat_events", "chat_messages"],
   services: ["supabase"],

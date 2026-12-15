@@ -44,6 +44,11 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     const origin = originOf(await headers());
     after(() => touchSession(row.id, origin));
   }
+  return toCurrentUser(user);
+});
+
+/** The narrow user the app passes around, from a stored one. A door with no cookie (the Telegram webhook) builds it for a user it has already checked. */
+export function toCurrentUser(user: AppUser): CurrentUser {
   return {
     id: user.id,
     name: user.displayName,
@@ -53,7 +58,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     locale: user.locale,
     debugMode: user.role === "DEVELOPER" && user.debugMode,
   };
-});
+}
 
 /** Path of the route that clears a dead cookie and opens the login page. */
 async function signOutPath(): Promise<string> {

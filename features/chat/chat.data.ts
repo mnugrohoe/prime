@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { isLinked, telegramReady } from "@/features/telegram";
 import { listGeminiModels, type ModelOption } from "@/features/assistant";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
@@ -27,6 +28,8 @@ export interface ChatData {
   /** The models the member can pick (empty without a key: the selector is then hidden) and the one picked before. */
   models: ModelOption[];
   model: string;
+  /** Null when Telegram is not set up here; else whether this member linked a chat. */
+  telegram: { linked: boolean } | null;
   choices: { accounts: { appId: string; name: string }[]; categories: { appId: string; name: string }[] };
 }
 
@@ -52,6 +55,7 @@ export async function loadChat(): Promise<ChatData> {
     intlLocale: intlLocales[locale],
     today: dayKey(new Date(), user.timezone),
     reviewHref: localizePath(locale, "/chat/review"),
+    telegram: telegramReady() ? { linked: await isLinked(user.id).catch(() => false) } : null,
     models,
     model: models.some((m) => m.id === picked) ? picked : "off",
     choices: {
