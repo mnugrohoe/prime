@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { recordLog } from "@/lib/app-log";
 import { runAsApi } from "@/lib/api-context";
+import { origin } from "./mcp.oauth.handlers";
 import { authenticate, hit, RATE_LIMIT, RATE_WINDOW_SECONDS, type McpCaller } from "./mcp.auth";
 import { registerResourceTools } from "./mcp.resources";
 import { registerTools } from "./mcp.tools";
@@ -11,7 +12,13 @@ import { registerTools } from "./mcp.tools";
 // JSON answer, nothing kept between calls), so it runs the same on a laptop and on Vercel. Every tool runs as the caller's member
 // through the app's own actions (lib/api-context.ts), so a tool can do what that member can do and nothing more.
 
-const SECURITY = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+const SECURITY = {
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+  // a browser-based client (the MCP Inspector) calls this from another origin; the credential is a bearer token, never a cookie
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Expose-Headers": "WWW-Authenticate, Mcp-Session-Id",
+};
 
 function refuse(status: number, code: string, message: string, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify({ jsonrpc: "2.0", error: { code, message }, id: null }), {
@@ -20,10 +27,15 @@ function refuse(status: number, code: string, message: string, headers: Record<s
   });
 }
 
-/** What a 401 tells a client about where to sign in. Slice 3 adds the OAuth metadata address here. */
-const unauthorized = () => refuse(401, "-32001", "Send a valid API key as Authorization: Bearer <key>.", { "WWW-Authenticate": 'Bearer realm="prime"' });
+/** What a 401 tells a client about where to sign in (RFC 9728): the address of the resource metadata, which names the authorization server. */
+function unauthorized(): Response {
+  const base = origin();
+  const challenge = base ? `Bearer realm="prime", resource_metadata="${base}/.well-known/oauth-protected-resource/api/mcp"` : 'Bearer realm="prime"';
+  return refuse(401, "-32001", "Sign in with OAuth, or send a valid API key as Authorization: Bearer <key>.", { "WWW-Authenticate": challenge });
+}
 
 export async function handleMcp(request: Request): Promise<Response> {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...SECURITY, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, X-API-Key, Mcp-Protocol-Version, Mcp-Session-Id", "Access-Control-Max-Age": "86400" } });
   // stateless: there is no stream to open and no session to close
   if (request.method !== "POST") return refuse(405, "-32000", "Use POST.", { Allow: "POST" });
   let caller: McpCaller | null;

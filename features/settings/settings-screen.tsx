@@ -41,6 +41,8 @@ import { getDevicePreference } from "@/lib/device";
 import { SecurityForm, SignOutOthers } from "./security-form";
 import { SheetsForm } from "./sheets-form";
 import { getSyncStatus, SyncPanel } from "@/features/sync";
+import { ConnectedApps } from "@/features/mcp/consent";
+import { canAccess } from "@/lib/roles";
 import { ApiKeysPanel, canRevoke, grantableRoles, keyState, listKeys, seesAllKeys } from "@/features/api-keys";
 import { AboutPanel } from "@/features/about";
 import { GuidePanel } from "@/features/guide";
@@ -237,6 +239,7 @@ async function SectionBody({
       const now = new Date();
       const day = (date: Date) => formatDateTime(date.toISOString(), user.timezone).slice(0, 10);
       return (
+        <div className="flex flex-col gap-6">
         <ApiKeysPanel
           grantable={grantable}
           docsPath="/api/v1/openapi.json"
@@ -256,6 +259,8 @@ async function SectionBody({
           }))}
           text={{ t: messages.apiKeys, common: messages.common, roles: messages.roles, errors }}
         />
+        {canAccess(user.role, "developer") && <ConnectedApps formatTime={(iso) => formatDateTime(iso, user.timezone)} userId={user.id} all />}
+        </div>
       );
     }
     case "guide":

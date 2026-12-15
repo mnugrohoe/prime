@@ -48,6 +48,9 @@ export const prismaFieldMap = {
   telegram_link_codes: {expires_at: "time"},
   telegram_updates: {update_id: "bigint", created_at: "time"},
   assistant_fallbacks: {created_at: "time"},
+  oauth_clients: {created_at: "time"},
+  oauth_codes: {expires_at: "time", used_at: "time"},
+  oauth_tokens: {access_expires_at: "time", refresh_expires_at: "time", created_at: "time", last_used_at: "time", rotated_at: "time", revoked_at: "time"},
 } satisfies FieldMap;
 
 export const prismaNullableMap: Record<string, string[]> = {
@@ -97,6 +100,9 @@ export const prismaNullableMap: Record<string, string[]> = {
   telegram_link_codes: [],
   telegram_updates: [],
   assistant_fallbacks: ["message_id", "bot_message_id", "suggested_account_app_id", "suggested_category_app_id", "verdict", "gap", "model", "latency_ms", "tokens_in", "tokens_out"],
+  oauth_clients: [],
+  oauth_codes: ["used_at"],
+  oauth_tokens: ["last_used_at", "rotated_at", "revoked_at"],
 };
 
 export type PrismaTable = keyof typeof prismaFieldMap;
