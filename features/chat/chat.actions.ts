@@ -8,6 +8,7 @@ import { listAccounts } from "@/features/accounts";
 import { fullName, isGroup, listCategories, normalizeKeyword, saveCategory } from "@/features/categories";
 import { deleteTransaction, getTransaction, updateTransaction } from "@/features/transactions";
 import { toIsoDay } from "@/lib/dates";
+import { recordLog } from "@/lib/app-log";
 import { startOfDay } from "./chat.days";
 import { isRepeat } from "./chat.events.rules";
 import { recordEvent, recordRepeat } from "./chat.events";
@@ -37,7 +38,11 @@ export async function sendMessage(input: string, model?: string): Promise<Sent> 
     const before = lastLine?.payload.author === "member" ? { text: lastLine.payload.text, at: lastLine.at } : undefined;
     const member = await appendMessage(user.id, { author: "member", text: parsed.data });
     // a failing read or save becomes an error reply, never a message that went unanswered
-    const { hooks, attempts } = await fallbackHooks(user.id, typeof model === "string" ? model.slice(0, 80) : undefined).catch(() => ({ hooks: undefined, attempts: [] }));
+    const { hooks, attempts } = await fallbackHooks(user.id, typeof model === "string" ? model.slice(0, 80) : undefined).catch(async (error) => {
+      // the model is skipped, never the reply; the log says why (a stale database client or a missing table shows up here)
+      await recordLog("chat.fallback", error instanceof Error ? `${error.name}: ${error.message}` : String(error), "warn");
+      return { hooks: undefined, attempts: [] };
+    });
     const reply: BotReply = await replyTo(user, parsed.data, pending, hooks).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);
