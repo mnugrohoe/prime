@@ -3,6 +3,7 @@ import { roundMoney } from "@/lib/money";
 import type { Ledger } from "@/features/transactions";
 import type { Series } from "@/features/accounts/account-history.rules";
 import { billState } from "@/features/recurring/recurring.rules";
+import { nextDueDate } from "@/features/accounts/account.rules";
 import type { Recurring } from "@/features/recurring";
 import type { Budget } from "@/features/budgets";
 
@@ -172,13 +173,10 @@ export function cardsOwed(accounts: CardAccount[]): number {
 
 /** The next payment day of each active card that owes money, soonest first. A day the month lacks is its last. */
 export function cardDues(accounts: CardAccount[], today: Date): CardDue[] {
-  const y = today.getUTCFullYear();
-  const m = today.getUTCMonth() + 1;
   return accounts
     .filter((a) => a.active && a.type === "CREDIT_CARD" && a.dueDay !== null && a.balance < 0)
     .map((a) => {
-      let due = calendarDate(y, m, Math.min(a.dueDay!, daysIn(y, m)));
-      if (due < today) due = calendarDate(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, Math.min(a.dueDay!, daysIn(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1)));
+      const due = nextDueDate(a.dueDay!, today);
       return { appId: a.appId, name: a.name, owed: -(a.balanceIdr ?? 0), due: toIsoDay(due), days: daysFrom(today, due) };
     })
     .sort((a, b) => a.days - b.days || a.name.localeCompare(b.name));

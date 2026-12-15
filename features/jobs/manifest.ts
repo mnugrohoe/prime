@@ -3,11 +3,11 @@ import { defineManifest } from "@/lib/feature-manifest";
 export const manifest = defineManifest({
   key: "jobs",
   name: "Midnight job",
-  summary: "The nightly run: exchange rates, the spreadsheet sync and the balance history.",
+  summary: "The nightly run: exchange rates, the spreadsheet sync, reminder rows and the balance history.",
   category: "platform",
   status: "internal",
   since: "0.1.2",
-  depends: ["accounts", "api-keys", "categories", "exchange-rates", "recurring", "settings", "sync"],
+  depends: ["accounts", "api-keys", "categories", "exchange-rates", "recurring", "reminders", "settings", "sync"],
   routes: ["/api/cron/midnight"],
   data: [],
   services: ["vercel-cron"],

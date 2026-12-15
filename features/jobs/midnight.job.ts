@@ -10,6 +10,7 @@ import { finishJobRun, startJobRun } from "@/features/settings";
 import { pruneApiWrites } from "@/features/api-keys";
 import { relearnKeywords } from "@/features/categories";
 import { runAutoPay } from "@/features/recurring";
+import { syncReminders } from "@/features/reminders";
 import { pruneChanges } from "@/lib/change-log";
 
 // The midnight job (R1.2, docs/05-API.md §4): 17:00 UTC, midnight WIB. Steps in order, each recorded,
@@ -20,7 +21,8 @@ import { pruneChanges } from "@/lib/change-log";
 // into the older year spreadsheets (lib/sheet-lists.ts), so their formulas see the
 // new rates; then balance and wealth by day for the accounts charts (features/accounts/account-history.job.ts);
 // last, the words of the descriptions learned again for the category suggestion (features/categories/
-// category.learn.ts, owner 2026-12-09). Reminder rows join in R2.4. Safe to run twice: each step only refreshes or settles differences.
+// category.learn.ts, owner 2026-12-09). Reminder rows (features/reminders, R2.4) are written right after
+// the cache expires. Safe to run twice: each step only refreshes or settles differences.
 
 type Step = { ok: boolean; [key: string]: unknown };
 
@@ -52,6 +54,8 @@ export async function runMidnightJob(): Promise<{ status: "SUCCESS" | "FAILED"; 
   steps.lists = await run("lists", async () => ({ ...(await copyListsToYearFiles()) }));
   // new rates, hand edits and healed ids: pages read again on their next view
   revalidateTag(SHEETS_TAG, { expire: 0 });
+  // after the expiry too, so it reads the sync's and auto pay's payments
+  steps.reminders = await run("reminders", async () => ({ ...(await syncReminders()) }));
   // after the expiry, so it sums the rows at the new rates; then the charts read the new days
   steps.history = await run("history", async () => ({ ...(await rebuildHistory()) }));
   // the REST API's write log keeps 90 days (docs/18-REST-API.md §5)

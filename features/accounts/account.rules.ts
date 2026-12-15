@@ -1,5 +1,6 @@
 import type { Currency, Person } from "@/lib/domain";
 import { roundMoney, toIdr } from "@/lib/money";
+import { calendarDate } from "@/lib/dates";
 
 // Pure rules of accounts (docs/04-DATABASE.md §3 and §5). No Sheets calls.
 
@@ -35,6 +36,28 @@ export interface AccountWithBalance extends Account {
   /** Card installments not charged yet: they take limit, not balance. 0 for other accounts. */
   installments: number;
   rowCount: number;
+}
+
+/** A card's payment or statement day in a month (1 to 12, rolling over); a day the month lacks is its last. */
+export function dayOfMonthIn(year: number, month: number, day: number): Date {
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return calendarDate(year, month, Math.min(day, last));
+}
+
+/** The next payment day on or after today. */
+export function nextDueDate(dueDay: number, today: Date): Date {
+  const y = today.getUTCFullYear();
+  const m = today.getUTCMonth() + 1;
+  const due = dayOfMonthIn(y, m, dueDay);
+  return due < today ? dayOfMonthIn(y, m + 1, dueDay) : due;
+}
+
+/** The last statement day before a payment day: what was owed then is what that payment covers. */
+export function statementBefore(statementDay: number, due: Date): Date {
+  const y = due.getUTCFullYear();
+  const m = due.getUTCMonth() + 1;
+  const sameMonth = dayOfMonthIn(y, m, statementDay);
+  return sameMonth < due ? sameMonth : dayOfMonthIn(y, m - 1, statementDay);
 }
 
 /** Card: limit plus balance (spending makes it negative). Savings: target minus balance. */
