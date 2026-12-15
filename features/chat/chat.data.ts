@@ -1,4 +1,6 @@
 import "server-only";
+import { cookies } from "next/headers";
+import { listGeminiModels, type ModelOption } from "@/features/assistant";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
 import type { NumberFormat } from "@/lib/money";
@@ -7,6 +9,7 @@ import { requireAccess } from "@/features/auth";
 import { fullName, isGroup, listCategories } from "@/features/categories";
 import { findUserSettings } from "@/features/users";
 import { dayKey } from "./chat.days";
+import { MODEL_COOKIE } from "./chat.model-cookie";
 import { readMessages, type ChatMessage } from "./chat.store";
 
 export interface ChatData {
@@ -21,20 +24,26 @@ export interface ChatData {
   /** The review page (C7b) in the member's language. */
   reviewHref: string;
   /** What the chips under a saved reply offer. */
+  /** The models the member can pick (empty without a key: the selector is then hidden) and the one picked before. */
+  models: ModelOption[];
+  model: string;
   choices: { accounts: { appId: string; name: string }[]; categories: { appId: string; name: string }[] };
 }
 
 /** The chat's data for either layout. Developers only while it is a beta (owner 2026-12-15). */
 export async function loadChat(): Promise<ChatData> {
   const user = await requireAccess("developer");
-  const [messages, texts, settings, locale, accounts, categories] = await Promise.all([
+  const [messages, texts, settings, locale, accounts, categories, models, jar] = await Promise.all([
     readMessages(user.id),
     getMessages(),
     findUserSettings(user.id),
     getLocale(),
     listAccounts(),
     listCategories(),
+    listGeminiModels(),
+    cookies(),
   ]);
+  const picked = jar.get(MODEL_COOKIE)?.value ?? "off";
   return {
     messages,
     text: texts.chat,
@@ -43,6 +52,8 @@ export async function loadChat(): Promise<ChatData> {
     intlLocale: intlLocales[locale],
     today: dayKey(new Date(), user.timezone),
     reviewHref: localizePath(locale, "/chat/review"),
+    models,
+    model: models.some((m) => m.id === picked) ? picked : "off",
     choices: {
       accounts: accounts.filter((a) => a.active).map((a) => ({ appId: a.appId, name: a.name })),
       categories: categories.filter((c) => c.active && !isGroup(c, categories)).map((c) => ({ appId: c.appId, name: fullName(c, categories) })),

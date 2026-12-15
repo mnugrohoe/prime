@@ -23,7 +23,7 @@ const text = z.string().trim().min(1).max(MAX_LENGTH);
 
 type Sent = ActionResult<{ member?: ChatMessage; bot: ChatMessage }>;
 
-export async function sendMessage(input: string): Promise<Sent> {
+export async function sendMessage(input: string, model?: string): Promise<Sent> {
   const user = await requireAccess("developer");
   const parsed = text.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", "Write a message of 1 to 500 characters");
@@ -37,7 +37,7 @@ export async function sendMessage(input: string): Promise<Sent> {
     const before = lastLine?.payload.author === "member" ? { text: lastLine.payload.text, at: lastLine.at } : undefined;
     const member = await appendMessage(user.id, { author: "member", text: parsed.data });
     // a failing read or save becomes an error reply, never a message that went unanswered
-    const { hooks, attempts } = await fallbackHooks(user.id).catch(() => ({ hooks: undefined, attempts: [] }));
+    const { hooks, attempts } = await fallbackHooks(user.id, typeof model === "string" ? model.slice(0, 80) : undefined).catch(() => ({ hooks: undefined, attempts: [] }));
     const reply: BotReply = await replyTo(user, parsed.data, pending, hooks).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);

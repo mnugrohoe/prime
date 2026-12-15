@@ -46,6 +46,14 @@ describe("the model fallback", () => {
     expect(made?.draft.account).toBeNull();
     expect(made?.filled).toEqual(["amount"]);
   });
+  it("the description comes back properly written: typos fixed, a capital first letter", () => {
+    const base = readMessage("kpoi susu 25rb", context);
+    const draft = toDraft(JSON.parse(answer({ description: "Kopi susu" })), context, base)!.draft;
+    expect(draft.description).toBe("Kopi susu");
+    // no wording from the model: what was typed stays
+    expect(toDraft(JSON.parse(answer({})), context, base)!.draft.description).toBe(base.description);
+    expect(systemPrompt(context)).toMatch(/typos/);
+  });
   it("what the dictionary already read is never overridden by the model", () => {
     const base = readMessage("kopi 40rb cash istri", context);
     const draft = toDraft(JSON.parse(answer({ amount: 999, account: "BCA CC", category: "Fuel" })), context, base)!.draft;

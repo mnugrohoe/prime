@@ -8,7 +8,7 @@ description: Use when changing the chat assistant's model fallback (Gemini), rea
 The dictionary reads a chat message first (`features/assistant/assistant.reader.ts`). A model is asked only when the dictionary cannot settle it, and only to READ the message. Code decides, asks and saves.
 
 ## Rules (all in code, none in a prompt the member can change)
-1. Off by default. `ASSISTANT_MODEL=gemini` plus `GEMINI_API_KEY` (server env only, never printed, never in the repo) switch it on; `GEMINI_MODEL` picks the model; `ASSISTANT_MODEL_DAILY_CAP` (default 50 per member per day) limits calls.
+1. Off by default. `GEMINI_API_KEY` (server env only, never printed, never in the repo) makes the model picker appear in the chat; each member's default is "Dictionary only" (no AI) and the models offered come from the API's own list, so a new Gemini model needs no code change; `GEMINI_MODEL` only sets the model used when none is picked, `ASSISTANT_MODEL=off` switches it off for everyone; `ASSISTANT_MODEL_DAILY_CAP` (default 50 per member per day) limits calls.
 2. The model gets the one message and the names of active accounts and non-group categories. Never a balance, history, user name, email or another message.
 3. Its answer is JSON in a fixed shape (`modelReadingSchema`). Anything else is `invalid_json`. Its names are matched to the household's rows by code (`matchName`); an unknown or ambiguous name is a gap. An id it makes up is never used.
 4. It never overrides what the dictionary already read, and a model-read entry never saves by itself: the category is asked with its guess first, one tap to accept.

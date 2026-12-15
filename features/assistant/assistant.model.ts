@@ -51,7 +51,8 @@ export function systemPrompt(context: ReaderContext): string {
     "amount is a plain positive number in rupiah (25rb is 25000, 1jt is 1000000). Use null when no amount is written.",
     `date is YYYY-MM-DD, resolved from today (${context.today.toISOString().slice(0, 10)}); null when the message names no day.`,
     "account and category must be copied exactly from the lists below, or null when none fits. Never invent a name.",
-    "description is the item in the member's own words, short; null when there is none.",
+    "The message may have typos, slang or no capitals. Read through them (\"kpoi\" is \"kopi\", \"mkn siang\" is \"makan siang\").",
+    "description is the item written properly: typos fixed, slang spelled out, sentence case with a capital first letter, short, in the message's own language, without the amount, account or day. null when there is none.",
     `Accounts: ${accounts.join("; ")}`,
     `Categories: ${categories.join("; ")}`,
   ].join("\n");
@@ -92,7 +93,8 @@ export function toDraft(reading: ModelReading, context: ReaderContext, base?: Re
     date: take("date", own.date, reading.date),
     account: take("account", own.account, suggestedAccount),
     category: take("category", own.category, suggestedCategory),
-    description: base?.description || reading.description || "",
+    // the model's clean wording wins over the typed one (typos fixed, capitals); the typed one stays when the model gave none
+    description: reading.description?.trim() || base?.description || "",
   };
   return { draft, suggestedAccount, suggestedCategory, filled };
 }

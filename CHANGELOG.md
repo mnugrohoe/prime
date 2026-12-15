@@ -15,7 +15,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 - The assistant reads more of how people write: "kopi25rb", "1jt500rb", "1.250.000,50", month names, weekdays ("senin", "last friday"), "3 hr lalu"; "saldo cc" shows just the CC accounts.
 - You can answer the bot's question by typing ("mandiri cc" after "Which account?"), not only by tapping. Two questions in one message ("saldo dan tagihan") are both answered. A list ("indomaret 20rb, sempol 10rb, susu jahe 25rb pake cash istri") saves one entry each, asks once for a shared account, and one Undo takes them all back.
-- An optional AI fallback for the chat (Gemini, off by default): when the dictionary cannot read a message, a model reads it and the bot asks you to confirm the category with its guess on top. Every call is recorded with the reason (no text, no amounts) and shown on the chat review page, so the dictionary can learn from it and the model is called less.
+- An optional AI fallback for the chat (Gemini, picked from a selector in the chat box, off until picked, also fixes typos and capitals in the description): when the dictionary cannot read a message, a model reads it and the bot asks you to confirm the category with its guess on top. Every call is recorded with the reason (no text, no amounts) and shown on the chat review page, so the dictionary can learn from it and the model is called less.
 
 ## 0.1.17 · 2026-12-15
 

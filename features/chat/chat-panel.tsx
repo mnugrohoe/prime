@@ -2,11 +2,12 @@
 
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowUpIcon, CalendarDaysIcon, ClipboardCheckIcon, SparklesIcon } from "lucide-react";
+import { ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, SparklesIcon } from "lucide-react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Message, MessageAvatar, MessageContent } from "@/components/ui/message";
 import {
   MessageScroller,
@@ -21,6 +22,7 @@ import { toast } from "@/components/ui/toast";
 import { savedChanges, undoneIds, type BotReply } from "@/features/assistant/client";
 import type { ActionResult } from "@/lib/action-result";
 import type { NumberFormat } from "@/lib/money";
+import { MODEL_COOKIE } from "./chat.model-cookie";
 import { chatFrom, correctSave, pickOption, sendMessage, undoSave } from "./chat.actions";
 import { dayKey, dayLabel, previousDay, timeLabel } from "./chat.days";
 import type { ChatMessage } from "./chat.store";
@@ -47,6 +49,9 @@ interface Props {
   today: string;
   reviewHref: string;
   choices: Choices;
+  /** The models the key can use and the one picked before ("off": the dictionary alone). */
+  models: { id: string; label: string }[];
+  model: string;
   className?: string;
 }
 
@@ -58,7 +63,8 @@ export function ChatPanel(props: Props) {
   );
 }
 
-function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref, choices, className }: Props) {
+function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref, choices, models, model: initialModel, className }: Props) {
+  const [model, setModel] = useState(initialModel);
   const [messages, setMessages] = useState(initial);
   const [draft, setDraft] = useState("");
   const [busy, start] = useTransition();
@@ -126,8 +132,13 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
         return;
       }
       setMessages((list) => [...list, { id: pending, at: new Date().toISOString(), payload: { author: "member", text: clean } }]);
-      settle(await sendMessage(clean), pending);
+      settle(await sendMessage(clean, model), pending);
     });
+  }
+
+  function pickModel(id: string) {
+    setModel(id);
+    document.cookie = `${MODEL_COOKIE}=${encodeURIComponent(id)}; path=/; max-age=31536000; samesite=lax`;
   }
 
   function send(event: React.FormEvent) {
@@ -306,6 +317,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
       )}
       <form onSubmit={send} className="shrink-0 px-4 pt-2 pb-3">
         <div className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-3xl border bg-card p-2 shadow-sm focus-within:ring-2 focus-within:ring-ring/40">
+          {models.length > 0 && <ModelPicker models={models} value={model} text={text} onChange={pickModel} />}
           <textarea
             ref={field}
             value={draft}
@@ -325,6 +337,32 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
         </div>
       </form>
     </div>
+  );
+}
+
+/** Which model reads what the dictionary cannot, like the picker in Claude's box. "Dictionary only" is the default and costs nothing. */
+function ModelPicker({ models, value, text, onChange }: { models: { id: string; label: string }[]; value: string; text: ChatText; onChange: (id: string) => void }) {
+  const options = [{ id: "off", label: text.model.off }, ...models];
+  const current = options.find((o) => o.id === value) ?? options[0]!;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="sm" aria-label={text.model.label} className="h-10 max-w-36 shrink-0 gap-1 rounded-full px-3 text-muted-foreground" />}>
+        <SparklesIcon data-icon="inline-start" />
+        <span className="truncate">{current.label}</span>
+        <ChevronDownIcon data-icon="inline-end" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" side="top" className="max-h-72 overflow-y-auto">
+        <DropdownMenuGroup>
+          {options.map((option) => (
+            <DropdownMenuItem key={option.id} onClick={() => onChange(option.id)}>
+              <span className="flex-1">{option.label}</span>
+              {option.id === current.id && <CheckIcon aria-hidden />}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+        <p className="px-2 py-1.5 text-xs text-muted-foreground">{text.model.hint}</p>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

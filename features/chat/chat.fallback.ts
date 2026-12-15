@@ -15,9 +15,9 @@ const dailyCap = () => {
 };
 
 /** The hooks for one message: the provider (a "capped" stub once the member used today's calls), and where attempts are kept. */
-export async function fallbackHooks(userId: string): Promise<{ hooks: FallbackHooks; attempts: ModelAttempt[] }> {
+export async function fallbackHooks(userId: string, choice?: string): Promise<{ hooks: FallbackHooks; attempts: ModelAttempt[] }> {
   const attempts: ModelAttempt[] = [];
-  const provider = modelProvider();
+  const provider = modelProvider(choice);
   let model: ModelProvider | null = provider;
   if (provider) {
     const since = new Date(Date.now() - 86_400_000);

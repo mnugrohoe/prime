@@ -1,7 +1,7 @@
 // Public door of the assistant feature (C1): the tools a chat may call, and the one that runs them.
 export { assistantTools, runAssistantTool, toolCatalog, type AssistantToolName } from "./assistant.tools";
 export { canRead, chooseOption, replyTo, type FallbackHooks } from "./assistant.reply";
-export { modelProvider } from "./assistant.gemini";
+export { hasModelKey, isModelId, listGeminiModels, modelProvider, type ModelOption } from "./assistant.gemini";
 export type { ModelAttempt, ModelProvider } from "./assistant.model";
 export { savedChanges, undoneIds, type BotReply, type Draft } from "./assistant.draft";
 export type { Named } from "./assistant.reader";

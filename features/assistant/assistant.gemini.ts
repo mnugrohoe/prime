@@ -2,20 +2,53 @@ import "server-only";
 import type { ModelProvider, ProviderResult } from "./assistant.model";
 
 // Gemini as the first model provider (C2, Q125): one plain HTTPS call to the Generative Language API with the key
-// in a header, structured JSON output, and a timeout. No SDK. The key and the model come from server env vars
-// only: GEMINI_API_KEY, GEMINI_MODEL (default below) and ASSISTANT_MODEL=gemini to switch the fallback on.
-// Off by default, and a missing key behaves as off. What is sent: the member's one message and the names of the
-// household's accounts and categories, never a balance, history, name or email.
+// in a header, structured JSON output, and a timeout. No SDK. The key is a server env var (GEMINI_API_KEY); the model
+// is the member's choice in the chat (a selector like Claude's, filled from the API's own list, so a new model
+// appears without a code change). GEMINI_MODEL only sets the model used when none is chosen. The member's default is
+// "off" (dictionary only); ASSISTANT_MODEL=off is a kill switch for everyone. What is sent: the member's one
+// message and the names of the household's accounts and categories, never a balance, history, name or email.
 
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest";
 const TIMEOUT_MS = 8_000;
+const API = "https://generativelanguage.googleapis.com/v1beta";
 
-/** The provider when the fallback is switched on and has a key, else null (the chat then answers as before). */
-export function modelProvider(): ModelProvider | null {
-  if (process.env.ASSISTANT_MODEL !== "gemini") return null;
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return null;
-  return geminiProvider(key, process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL);
+/** A model id the API could have: letters, digits, dots and dashes, so no choice can reach another path. */
+export const isModelId = (id: string) => /^gemini-[a-z0-9][a-z0-9.-]{0,60}$/.test(id);
+
+export const hasModelKey = () => Boolean(process.env.GEMINI_API_KEY) && process.env.ASSISTANT_MODEL !== "off";
+
+/** The provider for the member's choice ("off" or nothing: none), or null without a key or when switched off. */
+export function modelProvider(choice?: string | null): ModelProvider | null {
+  if (!hasModelKey() || !choice || choice === "off") return null;
+  const key = process.env.GEMINI_API_KEY!;
+  return geminiProvider(key, isModelId(choice) ? choice : process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL);
+}
+
+export interface ModelOption {
+  id: string;
+  label: string;
+}
+
+let listed: { at: number; options: ModelOption[] } | null = null;
+
+/** The models the key can use for text, from the API's own list (an hour in memory), newest names first. Empty without a key or when the call fails. */
+export async function listGeminiModels(fetcher: typeof fetch = fetch): Promise<ModelOption[]> {
+  if (!hasModelKey()) return [];
+  if (listed && Date.now() - listed.at < 3_600_000) return listed.options;
+  try {
+    const response = await fetcher(`${API}/models?pageSize=100`, { headers: { "x-goog-api-key": process.env.GEMINI_API_KEY! }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!response.ok) return [];
+    const body = (await response.json()) as { models?: { name?: string; displayName?: string; supportedGenerationMethods?: string[] }[] };
+    const options = (body.models ?? [])
+      .filter((m) => m.name?.startsWith("models/gemini-") && m.supportedGenerationMethods?.includes("generateContent"))
+      .map((m) => ({ id: m.name!.slice("models/".length), label: m.displayName || m.name!.slice("models/".length) }))
+      .filter((m) => isModelId(m.id) && !/embedding|tts|image|live|audio|robotics|computer-use|vision|transcribe|nano-banana|omni|customtools/.test(m.id))
+      .sort((x, y) => y.id.localeCompare(x.id));
+    listed = { at: Date.now(), options };
+    return options;
+  } catch {
+    return [];
+  }
 }
 
 export function geminiProvider(key: string, model: string, fetcher: typeof fetch = fetch): ModelProvider {

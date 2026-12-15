@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const { geminiProvider, modelProvider } = await import("./assistant.gemini");
+const { geminiProvider, isModelId, listGeminiModels, modelProvider } = await import("./assistant.gemini");
 
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -25,15 +25,39 @@ describe("Gemini provider", () => {
     expect(await run(async () => { throw new TypeError("fetch failed"); })).toMatchObject({ ok: false, outcome: "error" });
     expect(await run(async () => { throw new DOMException("t", "TimeoutError"); })).toMatchObject({ ok: false, outcome: "timeout" });
   });
-  it("is off unless switched on and given a key", () => {
+  it("is off unless a model is picked, a key is set and nothing switched it off", () => {
     const keep = { ...process.env };
-    delete process.env.ASSISTANT_MODEL;
     delete process.env.GEMINI_API_KEY;
-    expect(modelProvider()).toBeNull();
-    process.env.ASSISTANT_MODEL = "gemini";
-    expect(modelProvider()).toBeNull();
+    delete process.env.ASSISTANT_MODEL;
+    expect(modelProvider("gemini-2.5-flash")).toBeNull();
     process.env.GEMINI_API_KEY = "k";
-    expect(modelProvider()).not.toBeNull();
+    expect(modelProvider()).toBeNull();
+    expect(modelProvider("off")).toBeNull();
+    expect(modelProvider("gemini-2.5-flash")).not.toBeNull();
+    process.env.ASSISTANT_MODEL = "off";
+    expect(modelProvider("gemini-2.5-flash")).toBeNull();
+    process.env = keep;
+  });
+  it("a model id can only be a gemini name, never a path", () => {
+    expect(isModelId("gemini-2.5-flash")).toBe(true);
+    expect(isModelId("gemini-3-pro-preview")).toBe(true);
+    for (const bad of ["../x", "gemini-1/../x", "gpt-4", "gemini-", "gemini-a b", ""]) expect(isModelId(bad)).toBe(false);
+  });
+  it("lists the text models the key can use, newest names first, without embedding or image models", async () => {
+    const keep = { ...process.env };
+    process.env.GEMINI_API_KEY = "k";
+    delete process.env.ASSISTANT_MODEL;
+    const models = [
+      { name: "models/gemini-2.5-flash", displayName: "Gemini 2.5 Flash", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/gemini-3-flash", displayName: "Gemini 3 Flash", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/gemini-embedding-001", supportedGenerationMethods: ["embedContent"] },
+      { name: "models/gemini-2.5-flash-image", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/imagen-4", supportedGenerationMethods: ["predict"] },
+    ];
+    const fetcher = vi.fn(async () => reply({ models }));
+    const options = await listGeminiModels(fetcher as unknown as typeof fetch);
+    expect(options.map((o) => o.id)).toEqual(["gemini-3-flash", "gemini-2.5-flash"]);
+    expect(options[0]!.label).toBe("Gemini 3 Flash");
     process.env = keep;
   });
 });
