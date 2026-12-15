@@ -4,7 +4,7 @@ import { activeTab } from "./tab.rules";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { CircleUserRoundIcon, HouseIcon, ListIcon, WalletIcon } from "lucide-react";
+import { CircleUserRoundIcon, HouseIcon, ListIcon, MessageCircleIcon, WalletIcon } from "lucide-react";
 import { cn } from "cn";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { getColorByString, getInitials } from "@/lib/utils";
@@ -16,7 +16,7 @@ import type { Messages } from "@/lib/i18n/messages";
 // are tabs (DESIGN.md §9); Bills and Assets join when their pages ship. Owner 2026-12-08 (audit 011): a
 // larger icon over a small caption, and Profile shows your avatar.
 
-export type TabBarText = Pick<Messages["nav"]["items"], "dashboard" | "transactions" | "accounts"> & {
+export type TabBarText = Pick<Messages["nav"]["items"], "dashboard" | "transactions" | "accounts" | "chat"> & {
   more: string;
   label: string;
 };
@@ -24,6 +24,8 @@ export type TabBarText = Pick<Messages["nav"]["items"], "dashboard" | "transacti
 const tabs = [
   { key: "dashboard", url: "/dashboard", icon: <HouseIcon /> },
   { key: "transactions", url: "/transactions", icon: <ListIcon /> },
+  // the Assistant sits in the middle, raised like a notch (owner 2026-12-16): the thumb reaches it first
+  { key: "chat", url: "/chat", icon: <MessageCircleIcon /> },
   { key: "accounts", url: "/accounts", icon: <WalletIcon /> },
   // Profile (was More, renamed 2026-12-08): your profile, the settings and every page; Settings counts as it
   { key: "more", url: "/more", icon: <CircleUserRoundIcon /> },
@@ -82,6 +84,22 @@ function Tabs({
       <ul className="flex px-2">
         {tabs.map((tab) => {
           const active = activeTab(route) === tab.key;
+          if (tab.key === "chat") {
+            return (
+              <li key={tab.key} className="flex flex-1 justify-center">
+                <Link
+                  href={localizePath(locale, tab.url)}
+                  aria-current={active ? "page" : undefined}
+                  className="group/tab -mt-4 flex min-w-0 flex-col items-center gap-0.5 text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:font-medium aria-[current=page]:text-sidebar-active-foreground"
+                >
+                  <span className="flex size-14 items-center justify-center rounded-full border-4 border-sidebar bg-primary text-primary-foreground shadow-md transition-transform group-active/tab:scale-95 group-aria-[current=page]/tab:ring-2 group-aria-[current=page]/tab:ring-sidebar-active-foreground [&_svg]:size-7">
+                    {tab.icon}
+                  </span>
+                  <span className="max-w-full truncate px-0.5">{text.chat}</span>
+                </Link>
+              </li>
+            );
+          }
           return (
             <li key={tab.key} className="flex flex-1">
               <Link

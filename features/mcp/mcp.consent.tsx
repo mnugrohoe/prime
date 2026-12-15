@@ -40,7 +40,7 @@ export async function ConsentScreen({ params }: { params: AuthorizeParams }) {
             </p>
             <p className="text-sm">{t.reads}</p>
             <label className="flex items-start gap-3 text-sm">
-              <input type="checkbox" name="write" defaultChecked={false} className="mt-1 size-4" />
+              <input type="checkbox" name="write" defaultChecked={false} className="mt-1 size-5 accent-primary" />
               <span className="flex flex-col gap-0.5">
                 <span className="font-medium">{t.writeLabel}</span>
                 <span className="text-muted-foreground">{t.writeHint}</span>
@@ -55,10 +55,10 @@ export async function ConsentScreen({ params }: { params: AuthorizeParams }) {
             {request.state !== null && <input type="hidden" name="state" value={request.state} />}
           </CardContent>
           <CardFooter className="justify-end gap-2">
-            <Button type="submit" name="decision" value="deny" variant="outline">
+            <Button type="submit" name="decision" value="deny" variant="outline" className="min-h-11 md:min-h-8">
               {t.deny}
             </Button>
-            <Button type="submit" name="decision" value="allow">
+            <Button type="submit" name="decision" value="allow" className="min-h-11 md:min-h-8">
               {t.allow}
             </Button>
           </CardFooter>

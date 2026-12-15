@@ -386,7 +386,7 @@ const QUESTIONS: { tool: "get_bills_due" | "get_budget_left" | "get_balances" | 
   { tool: "get_bills_due", words: "tagihan|bills?|jatuh tempo|due" },
   { tool: "get_budget_left", words: "budget|anggaran|over|overbudget|melebihi|kelebihan|jebol" },
   { tool: "get_balances", words: "saldo|balances?|sisa uang|uang saya" },
-  { tool: "get_spending", words: "pengeluaran|spending|spent|spend|habis berapa|keluar berapa" },
+  { tool: "get_spending", words: "pengeluaran|spending|spent|spend|habis berapa|keluar berapa|boncos|menguras|terboros|paling boros" },
   { tool: "get_todos", words: "todos?|to-dos?|tugas|to do" },
 ];
 

@@ -322,6 +322,7 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
               dashboard: text.nav.dashboard,
               transactions: text.nav.transactions,
               accounts: text.nav.accounts,
+              chat: text.nav.chat,
               more: text.tabBar.more,
               label: text.t.demo.tabBarSample,
             }}

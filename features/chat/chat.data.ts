@@ -24,7 +24,10 @@ export interface ChatData {
   /** Today as `yyyy-MM-dd` in that zone, read once on the server so the first paint matches. */
   today: string;
   /** The review page (C7b) in the member's language. */
-  reviewHref: string;
+  /** Null for a member: the review page is for Developers. */
+  reviewHref: string | null;
+  /** Admins and Developers can export their chat to a file. */
+  canExport: boolean;
   /** What the chips under a saved reply offer. */
   /** The models the member can pick (empty without a key: the selector is then hidden) and the one picked before. */
   models: ModelOption[];
@@ -55,7 +58,8 @@ export async function loadChat(): Promise<ChatData> {
     timeZone: user.timezone,
     intlLocale: intlLocales[locale],
     today: dayKey(new Date(), user.timezone),
-    reviewHref: localizePath(locale, "/chat/review"),
+    canExport: canAccess(user.role, "admin"),
+    reviewHref: canAccess(user.role, "developer") ? localizePath(locale, "/chat/review") : null,
     telegram: telegramReady() && canAccess(user.role, "developer") ? { linked: await isLinked(user.id).catch(() => false) } : null,
     models,
     model: models.some((m) => m.id === picked) ? picked : "off",

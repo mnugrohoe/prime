@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
-import { ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, MicIcon, PlusIcon, SparklesIcon, SquareIcon } from "lucide-react";
+import { ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, DownloadIcon, MicIcon, PlusIcon, SparklesIcon, SquareIcon } from "lucide-react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
@@ -49,7 +49,8 @@ interface Props {
   timeZone: string;
   intlLocale: string;
   today: string;
-  reviewHref: string;
+  reviewHref: string | null;
+  canExport: boolean;
   choices: Choices;
   /** The models the key can use and the one picked before ("off": the dictionary alone). */
   models: { id: string; label: string; featured?: boolean }[];
@@ -67,7 +68,7 @@ export function ChatPanel(props: Props) {
   );
 }
 
-function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref, choices, models, model: initialModel, telegram, className }: Props) {
+function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref, canExport, choices, models, model: initialModel, telegram, className }: Props) {
   const [model, setModel] = useState(initialModel);
   const [messages, setMessages] = useState(initial);
   const [draft, setDraft] = useState("");
@@ -216,9 +217,16 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
           }
         />
         {telegram && <TelegramLink linked={telegram.linked} text={text} />}
-        <Link href={reviewHref} aria-label={text.review.open} className={buttonVariants({ variant: "ghost", size: "icon" })}>
-          <ClipboardCheckIcon aria-hidden />
-        </Link>
+        {canExport && (
+          <a href="/api/chat/export" download aria-label={text.export} className={buttonVariants({ variant: "ghost", size: "icon" })}>
+            <DownloadIcon aria-hidden />
+          </a>
+        )}
+        {reviewHref && (
+          <Link href={reviewHref} aria-label={text.review.open} className={buttonVariants({ variant: "ghost", size: "icon" })}>
+            <ClipboardCheckIcon aria-hidden />
+          </Link>
+        )}
       </div>
       {/* shadcn's MessageScroller owns the scrolling (follows new messages, jump to latest); it spans the full width so
           its scrollbar sits at the screen edge, and the text stays in a centred column */}
@@ -316,7 +324,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
           </Button>
         </div>
       )}
-      <form onSubmit={send} className="shrink-0 px-4 pt-2 pb-3">
+      <form onSubmit={send} className="shrink-0 px-4 pt-2 pb-6 md:pb-3">
         <div className="mx-auto flex w-full max-w-3xl flex-col rounded-3xl border bg-card p-2 shadow-sm focus-within:ring-2 focus-within:ring-ring/40">
           <textarea
             ref={field}
@@ -336,7 +344,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
             <div className="flex-1" />
             {models.length > 0 && <ModelPicker models={models} value={model} text={text} onChange={pickModel} />}
             <VoiceButton text={text} lang={intlLocale} onText={(spoken) => setDraft((d) => (d ? `${d} ${spoken}` : spoken).slice(0, 500))} />
-            <Button type="submit" size="icon" disabled={busy || !draft.trim()} aria-label={text.send} className="size-9 shrink-0 rounded-full">
+            <Button type="submit" size="icon" disabled={busy || !draft.trim()} aria-label={text.send} className="size-11 shrink-0 rounded-full md:size-9">
               <ArrowUpIcon />
             </Button>
           </div>
@@ -374,7 +382,7 @@ function Progress({ text, model }: { text: ChatText; model: string | null }) {
 function QuickMenu({ text, onPick }: { text: ChatText; onPick: (example: string) => void }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="icon" aria-label={text.composer.add} className="size-9 shrink-0 rounded-full text-muted-foreground" />}>
+      <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="icon" aria-label={text.composer.add} className="size-11 shrink-0 rounded-full text-muted-foreground md:size-9" />}>
         <PlusIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top">
@@ -428,8 +436,8 @@ function VoiceButton({ text, lang, onText }: { text: ChatText; lang: string; onT
     r.start();
   };
   return (
-    <Button type="button" variant={listening ? "secondary" : "ghost"} size="icon" onClick={toggle} aria-pressed={listening} aria-label={listening ? text.composer.voiceStop : text.composer.voice} className="size-9 shrink-0 rounded-full text-muted-foreground">
-      {listening ? <SquareIcon className="animate-pulse" /> : <MicIcon />}
+    <Button type="button" variant={listening ? "secondary" : "ghost"} size="icon" onClick={toggle} aria-pressed={listening} aria-label={listening ? text.composer.voiceStop : text.composer.voice} className="size-11 shrink-0 rounded-full text-muted-foreground md:size-9">
+      {listening ? <SquareIcon className="motion-safe:animate-pulse" /> : <MicIcon />}
     </Button>
   );
 }
@@ -444,7 +452,7 @@ function ModelPicker({ models, value, text, onChange }: { models: { id: string; 
   return (
     <>
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="sm" aria-label={text.model.label} className="h-9 max-w-52 shrink-0 gap-1 rounded-full px-3 text-muted-foreground" />}>
+      <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="sm" aria-label={text.model.label} className="h-11 max-w-52 shrink-0 gap-1 rounded-full px-3 text-muted-foreground md:h-9" />}>
         <SparklesIcon data-icon="inline-start" />
         <span className="truncate">{current.label}</span>
         <ChevronDownIcon data-icon="inline-end" />

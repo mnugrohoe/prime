@@ -1,16 +1,17 @@
 // Pure: which phone tab a page belongs to (antislop audit 012 #2). A page reached from Profile marks
 // Profile; Notifications is opened from Home's bell, so it marks Home.
 
-export type TabKey = "dashboard" | "transactions" | "accounts" | "more";
+export type TabKey = "dashboard" | "transactions" | "chat" | "accounts" | "more";
 
 /** The pages the phone reaches through Profile. */
-export const PROFILE_PAGES = ["/settings", "/budget", "/recurring", "/debts", "/todo", "/chat", "/categories", "/analytics-accounts", "/progress", "/design"];
+export const PROFILE_PAGES = ["/settings", "/budget", "/recurring", "/debts", "/todo", "/categories", "/analytics-accounts", "/progress", "/design"];
 
 const under = (route: string, base: string) => route === base || route.startsWith(`${base}/`);
 
 export function activeTab(route: string): TabKey | null {
   if (under(route, "/dashboard") || under(route, "/notifications")) return "dashboard";
   if (under(route, "/transactions")) return "transactions";
+  if (under(route, "/chat")) return "chat";
   if (under(route, "/accounts")) return "accounts";
   return under(route, "/more") || PROFILE_PAGES.some((page) => under(route, page)) ? "more" : null;
 }

@@ -44,6 +44,13 @@ export async function AboutPanel({ t, appName, locale, aboutTip }: { t: AboutTex
         {commit && <p className="font-mono text-xs text-muted-foreground">{t.build.replace("{commit}", commit)}</p>}
       </section>
 
+      <section aria-labelledby="about-beta" className="flex flex-col gap-1 rounded-xl border p-4">
+        <h2 id="about-beta" className="text-sm font-medium">
+          {t.betaTitle}
+        </h2>
+        <p className="text-xs text-muted-foreground">{t.betaNote}</p>
+      </section>
+
       <section aria-labelledby="about-changes" className="flex flex-col gap-3">
         <h2 id="about-changes" className="font-heading text-base font-semibold">
           {t.whatsNew}

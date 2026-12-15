@@ -61,6 +61,7 @@ const allNavigations: NavGroup[] = [
     key: "overview",
     items: [
       { key: "dashboard", url: "/dashboard", icon: <LayoutDashboardIcon />, built: true },
+      { key: "chat", url: "/chat", icon: <MessageCircleIcon />, built: true, access: "member" },
       { key: "notifications", url: "/notifications", icon: <BellIcon />, built: true },
     ],
   },
@@ -116,7 +117,6 @@ const allNavigations: NavGroup[] = [
     // the owner's Figma draft, viewable while the screens are built (DESIGN.md §0); Developers only
     key: "experimental",
     items: [
-      { key: "chat", url: "/chat", icon: <MessageCircleIcon />, built: true, access: "member" },
       { key: "progress", url: "/progress", icon: <ListChecksIcon />, built: true, access: "developer" },
       { key: "designSystem", url: "/design/system", icon: <ShapesIcon />, built: true, access: "developer" },
       { key: "designDraft", url: "/design/draft", icon: <PaletteIcon />, built: true, access: "developer" },

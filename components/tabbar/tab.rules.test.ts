@@ -7,6 +7,8 @@ describe("phone tabs", () => {
     expect(activeTab("/settings/security")).toBe("more");
     expect(activeTab("/notifications")).toBe("dashboard");
     expect(activeTab("/accounts/abc/reconcile")).toBe("accounts");
+    expect(activeTab("/chat")).toBe("chat");
+    expect(activeTab("/chat/review")).toBe("chat");
     expect(activeTab("/budgets-old")).toBeNull();
   });
   it("gives the Profile pages and Notifications a way back", () => {

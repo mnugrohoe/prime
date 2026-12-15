@@ -49,6 +49,7 @@ async function DeviceShell({
     dashboard: messages.nav.tabs.home,
     transactions: messages.nav.items.transactions,
     accounts: messages.nav.items.accounts,
+    chat: messages.nav.items.chat,
     more: messages.nav.tabs.more,
     label: messages.nav.tabs.label,
   };
