@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { Money } from "@/components/money";
+import { Money, SenText } from "@/components/money";
 import { AccountCard } from "@/components/account-card";
 import { AccountCardMenu, AccountRowMenu } from "./account-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -79,7 +79,7 @@ export function ByType({
               </h2>
               <p className="text-sm text-muted-foreground tabular-nums">
                 <span className="sr-only">{messages.accounts.typeTotal.replace("{type}", messages.accountTypes[type])} </span>
-                {formatMoney(ofType.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0), "IDR", format)}
+                <SenText format={format}>{formatMoney(ofType.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0), "IDR", format)}</SenText>
               </p>
             </div>
             {render(ofType)}
@@ -194,7 +194,7 @@ export function AccountTable({
                   </TableHead>
                   <TableHead className="h-8 text-right text-xs font-medium text-muted-foreground tabular-nums">
                     <span className="sr-only">{t.typeTotal.replace("{type}", messages.accountTypes[type])} </span>
-                    {formatMoney(rows.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0), "IDR", format)}
+                    <SenText format={format}>{formatMoney(rows.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0), "IDR", format)}</SenText>
                   </TableHead>
                   <TableHead colSpan={3} className="h-8" />
                 </TableRow>
@@ -215,13 +215,15 @@ export function AccountTable({
                     {/* another currency shows its IDR value under it, as the type total counts it */}
                     {account.currency !== "IDR" && (
                       <span className="block text-xs text-muted-foreground tabular-nums">
-                        {account.balanceIdr === null
-                          ? t.noRate.replace("{currency}", account.currency)
-                          : formatMoney(account.balanceIdr, "IDR", format)}
+                        <SenText format={format}>
+                          {account.balanceIdr === null ? t.noRate.replace("{currency}", account.currency) : formatMoney(account.balanceIdr, "IDR", format)}
+                        </SenText>
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">{remainingLine(account, t, format) ?? "—"}</TableCell>
+                  <TableCell className="text-muted-foreground tabular-nums">
+                    <SenText format={format}>{remainingLine(account, t, format) ?? "—"}</SenText>
+                  </TableCell>
                   <TableCell className="text-right text-muted-foreground tabular-nums">{account.rowCount}</TableCell>
                   <TableCell className="py-0 text-right">
                     <AccountRowMenu {...menuProps(account, locale, today, format, messages)} />
@@ -272,9 +274,9 @@ export function AccountRows({
                   <Money amount={account.balance} currency={account.currency} format={format} className="text-sm" />
                   {account.currency !== "IDR" && (
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      {account.balanceIdr === null
-                        ? t.noRate.replace("{currency}", account.currency)
-                        : formatMoney(account.balanceIdr, "IDR", format)}
+                      <SenText format={format}>
+                        {account.balanceIdr === null ? t.noRate.replace("{currency}", account.currency) : formatMoney(account.balanceIdr, "IDR", format)}
+                      </SenText>
                     </span>
                   )}
                 </span>

@@ -65,3 +65,4 @@ Known, development only: a push subscription made before 0007 has no session, so
 - [ ] T13. `CHAT_ENCRYPTION_KEY` on Vercel production (`openssl rand -base64 32`), or the chat page errors there (only Developers see it). Migration 0008 is already on production.
 - [ ] T14. `/chat` as a Developer on phone and desktop: send "kopi 25rb cash", "saldo", "sisa budget", "todo: beli galon"; tap an option when it asks for an account; Undo a save (the transaction disappears); log in as a Member: no menu item, and `/chat` goes to Home. Not looked at in a browser yet.
 - [ ] T15. Look in `chat_messages` on development: `payload` must read `v1.` and base64, never the text.
+- [ ] T16. On a phone: the notification pop-up shows once; Allow turns push on; three transactions entered in a row by one login give the other login one notice, not three. Sen are small and raised on Accounts, Budget, Debts, Recurring and Home.

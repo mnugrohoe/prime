@@ -1,6 +1,6 @@
 import { TitleWithTip } from "@/components/info-tip";
 import Link from "next/link";
-import { Money } from "@/components/money";
+import { Money, SenText } from "@/components/money";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { formatMoney, formatMoneyShort } from "@/lib/money";
 import { FlowChart, HistoryChart } from "./account-charts-lazy";
@@ -119,7 +119,9 @@ export function SharesPanel({ data, className, phone = false }: { data: Accounts
             const body = (
               <>
                 <span className="truncate text-sm">{row.name}</span>
-                <span className="text-right text-sm tabular-nums">{formatMoney(row.value, "IDR", format)}</span>
+                <span className="text-right text-sm tabular-nums">
+                  <SenText format={format}>{formatMoney(row.value, "IDR", format)}</SenText>
+                </span>
                 <span className="w-10 text-right text-xs text-muted-foreground tabular-nums">{percent.format(row.share)}</span>
                 <span aria-hidden className="col-span-3 block h-1.5 overflow-hidden rounded-full bg-muted">
                   <span className="block h-full rounded-full bg-chart-1" style={{ width: `${Math.max(row.share * 100, 1)}%` }} />
@@ -143,7 +145,7 @@ export function SharesPanel({ data, className, phone = false }: { data: Accounts
       )}
       {belowZero < 0 && (
         <p className="mt-auto border-t pt-3 text-xs text-muted-foreground tabular-nums">
-          {t.charts.belowZero.replace("{amount}", formatMoney(belowZero, "IDR", format))}
+          <SenText format={format}>{t.charts.belowZero.replace("{amount}", formatMoney(belowZero, "IDR", format))}</SenText>
         </p>
       )}
     </Panel>

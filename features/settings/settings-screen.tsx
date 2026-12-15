@@ -26,6 +26,7 @@ import { latestLogs } from "@/lib/app-log";
 import { readQueues } from "@/lib/queue-monitor";
 import { QueueMonitor } from "./queue-monitor";
 import { AlertsForm } from "./alerts-form";
+import { pushPublicKey } from "@/features/reminders";
 import { PushToggle, TestPush } from "@/features/reminders/client";
 import { DeveloperPanel } from "./developer-panel";
 import { ChangeHistory } from "./change-history";
@@ -120,14 +121,6 @@ export async function SettingsScreen({ params }: { params: SectionParams }) {
   );
 }
 
-/** The key a browser subscribes to push with; null when the environment lacks the pair. */
-function vapidPublicKey(): string | null {
-  try {
-    return serverEnv("push").VAPID_PUBLIC_KEY;
-  } catch {
-    return null;
-  }
-}
 
 async function SectionBody({
   section,
@@ -160,7 +153,7 @@ async function SectionBody({
         </>
       ) : (
         <>
-          <PushToggle publicKey={vapidPublicKey()} t={t.alerts.push} />
+          <PushToggle publicKey={pushPublicKey()} t={t.alerts.push} />
           <AlertsForm values={own} t={t} errors={errors} />
         </>
       );

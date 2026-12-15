@@ -2,7 +2,7 @@ import { TitleWithTip } from "@/components/info-tip";
 import { WalletIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { TopBarTitle } from "@/components/top-bar";
-import { Money } from "@/components/money";
+import { Money, SenText } from "@/components/money";
 import { EmptyState } from "@/components/states";
 import { formatMoney } from "@/lib/money";
 import { TransactionsBoard } from "@/features/transactions";
@@ -62,9 +62,14 @@ export function AccountDetailDesktop({ data }: { data: AccountData }) {
             <span className="text-sm text-muted-foreground">{t.balance}</span>
             <Money amount={account.balance} currency={account.currency} format={format} className="font-heading text-[32px] font-semibold" />
             {account.currency !== "IDR" && account.balanceIdr !== null && (
-              <span className="text-sm text-muted-foreground tabular-nums">{formatMoney(account.balanceIdr, "IDR", format)}</span>
+              <span className="text-sm text-muted-foreground tabular-nums">
+                <SenText format={format}>{formatMoney(account.balanceIdr, "IDR", format)}</SenText>
+              </span>
             )}
-            {remaining && <span className="text-sm text-muted-foreground tabular-nums">{remaining}</span>}
+            {remaining && <span className="text-sm text-muted-foreground tabular-nums">
+                <SenText format={format}>{remaining}</SenText>
+              </span>
+            }
             {debug && <code className="text-xs break-all text-muted-foreground">app_id {account.appId}</code>}
           </div>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { SenText } from "@/components/money";
 import { useState } from "react";
 import { TriangleAlertIcon } from "lucide-react";
 import { ChartTable } from "@/components/chart-table";
@@ -114,7 +115,7 @@ export function SpendingMap({
                   <TooltipContent>
                     <span className="flex flex-col gap-0.5">
                       <span className="font-medium">{row.name}</span>
-                      <span className="tabular-nums">{`${idr(row.spent)} · ${share(row.spent, total)}`}</span>
+                      <span className="tabular-nums"><SenText format={format}>{`${idr(row.spent)} · ${share(row.spent, total)}`}</SenText></span>
                       {row.budget !== null && <span className="tabular-nums">{budgetLine(row)}</span>}
                       {over(row) && <span>{text.overBudget}</span>}
                     </span>
@@ -146,8 +147,8 @@ export function SpendingMap({
               </SheetHeader>
               <div className="flex flex-col gap-4 px-4 pb-6">
                 <p className="flex flex-wrap items-baseline gap-x-2">
-                  <span className={cn("font-heading text-2xl font-semibold whitespace-nowrap tabular-nums", over(open) && "text-destructive")}>{idr(open.spent)}</span>
-                  {open.budget !== null && <span className="text-sm text-muted-foreground tabular-nums">{text.of.replace("{budget}", idr(open.budget))}</span>}
+                  <span className={cn("font-heading text-2xl font-semibold whitespace-nowrap tabular-nums", over(open) && "text-destructive")}><SenText format={format}>{idr(open.spent)}</SenText></span>
+                  {open.budget !== null && <span className="text-sm text-muted-foreground tabular-nums"><SenText format={format}>{text.of.replace("{budget}", idr(open.budget))}</SenText></span>}
                   <span className="text-sm text-muted-foreground tabular-nums">· {share(open.spent, total)}</span>
                 </p>
                 {open.budget !== null && <BudgetMeter spent={open.spent} budget={open.budget} pace={pace} label={open.name} valueText={budgetLine(open)} />}
@@ -157,7 +158,7 @@ export function SpendingMap({
                       <li key={part.key} className="flex min-h-11 items-center justify-between gap-4 px-3 py-2 text-sm">
                         <span className="min-w-0 truncate">{part.key === open.key ? text.direct : part.name}</span>
                         <span className="flex items-center gap-2">
-                          <span className="whitespace-nowrap tabular-nums">{idr(part.spent)}</span>
+                          <span className="whitespace-nowrap tabular-nums"><SenText format={format}>{idr(part.spent)}</SenText></span>
                           <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">{share(part.spent, open.spent)}</span>
                         </span>
                       </li>

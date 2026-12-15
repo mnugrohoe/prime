@@ -13,6 +13,8 @@ import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { localizePath, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { HOME_PATH, logout, requireSession } from "@/features/auth";
+import { pushPublicKey } from "@/features/reminders";
+import { PushPrompt } from "@/features/reminders/client";
 import { InstallGuideOnce } from "@/features/settings";
 
 // The app's frame, one per device (DESIGN.md §5): the server reads the device (lib/device.ts) and sends
@@ -101,6 +103,7 @@ async function DeviceShell({
             </Suspense>
           </>
         )}
+        <PushPrompt publicKey={pushPublicKey()} waitForGuide={phone} t={messages.settings.alerts.prompt} />
         <Suspense fallback={null}>
           <DebugBar t={messages.settings.developer.bar} />
         </Suspense>

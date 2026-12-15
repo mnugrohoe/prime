@@ -9,6 +9,14 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ### Added
 - An Assistant chat, still a beta that only Developers see: ask for a balance, this month's spending, the budget left, bills due or open to-dos, or write "kopi 25rb cash" to add a transaction (with Undo) or "todo: beli galon" to add a to-do. Messages are stored encrypted.
 
+- A pop-up a few seconds after you open Prime asks you to allow notifications, once per phone or computer. Not now waits a week; Don't ask again stops it.
+
+### Changed
+- The sen of every amount, also inside sentences such as "Spent Rp 1.200,50 of Rp 3.000.000", is now drawn small and raised, like on the big numbers.
+
+### Fixed
+- Adding several transactions in a row no longer sends a notice for each one. Others get one notice, then no more for 10 minutes, and a phone shows only one new-transaction notice at a time.
+
 ## 0.1.16 · 2026-12-15
 
 ### Changed

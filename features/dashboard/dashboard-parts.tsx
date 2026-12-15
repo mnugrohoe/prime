@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronRightIcon, MinusIcon, RefreshCwIcon, TrendingDownIcon, TrendingUpIcon, TriangleAlertIcon } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { buttonVariants } from "@/components/ui/button";
-import { Money } from "@/components/money";
+import { Money, SenText } from "@/components/money";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { signOf } from "@/lib/domain";
 import { localizePath, type Locale } from "@/lib/i18n/config";
@@ -392,7 +392,7 @@ export function StatTiles({ data, className, moneyClassName }: { data: Dashboard
         label={t.bills}
         value={bills.count}
         problem={bills.overdue > 0}
-        detail={bills.overdue > 0 ? t.billsOverdue.replace("{count}", String(bills.overdue)) : bills.count > 0 ? t.billsTotal.replace("{amount}", idr(bills.amount)) : t.billsNone}
+        detail={bills.overdue > 0 ? t.billsOverdue.replace("{count}", String(bills.overdue)) : bills.count > 0 ? <SenText format={data.format}>{t.billsTotal.replace("{amount}", idr(bills.amount))}</SenText> : t.billsNone}
       />
       <StatTile
         className={className}
@@ -414,7 +414,7 @@ export function StatTiles({ data, className, moneyClassName }: { data: Dashboard
         detail={
           budget ? (
             <>
-              {t.budgetOf.replace("{spent}", idr(budget.spent)).replace("{budget}", idr(budget.budget))} · <span className="whitespace-nowrap">{pace}</span>
+              <SenText format={data.format}>{t.budgetOf.replace("{spent}", idr(budget.spent)).replace("{budget}", idr(budget.budget))}</SenText> · <span className="whitespace-nowrap">{pace}</span>
             </>
           ) : (
             t.budgetNone

@@ -1,5 +1,6 @@
 "use client";
 
+import { SenText } from "@/components/money";
 import { DateField } from "@/components/date-field";
 import { TitleWithTip } from "@/components/info-tip";
 import { useState, useTransition } from "react";
@@ -166,11 +167,11 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
           <dl className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             <div className="flex items-baseline justify-between gap-4 rounded-xl border p-4 sm:flex-col sm:justify-start sm:gap-1">
               <dt className="text-sm text-muted-foreground">{t.youOwe}</dt>
-              <dd className="font-heading text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl">{formatMoney(owe, "IDR", lookups.format)}</dd>
+              <dd className="font-heading text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl"><SenText format={lookups.format}>{formatMoney(owe, "IDR", lookups.format)}</SenText></dd>
             </div>
             <div className="flex items-baseline justify-between gap-4 rounded-xl border p-4 sm:flex-col sm:justify-start sm:gap-1">
               <dt className="text-sm text-muted-foreground">{t.owedToYou}</dt>
-              <dd className="font-heading text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl">{formatMoney(owed, "IDR", lookups.format)}</dd>
+              <dd className="font-heading text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl"><SenText format={lookups.format}>{formatMoney(owed, "IDR", lookups.format)}</SenText></dd>
             </div>
           </dl>
           {view === "cards" && <DebtCards groups={groups} text={text} money={money} onOpen={setOpen} />}
@@ -200,9 +201,11 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
                             </span>
                           </span>
                           <span className="text-sm tabular-nums">
-                            {debt.settled
-                              ? money(debt, debt.principal)
-                              : t.remainingOf.replace("{remaining}", money(debt, debt.remaining)).replace("{principal}", money(debt, debt.principal))}
+                            <SenText format={lookups.format}>
+                              {debt.settled
+                                ? money(debt, debt.principal)
+                                : t.remainingOf.replace("{remaining}", money(debt, debt.remaining)).replace("{principal}", money(debt, debt.principal))}
+                            </SenText>
                           </span>
                         </span>
                         {!debt.settled && (
@@ -304,9 +307,9 @@ function DebtDetail({
       <div className="flex flex-col gap-4 px-6">
         <div className="flex flex-col gap-0.5">
           <span className="font-heading text-2xl font-semibold tabular-nums">
-            {debt.settled ? t.settled : t.remainingOf.replace("{remaining}", money(debt, debt.remaining)).replace("{principal}", money(debt, debt.principal))}
+            <SenText format={lookups.format}>{debt.settled ? t.settled : t.remainingOf.replace("{remaining}", money(debt, debt.remaining)).replace("{principal}", money(debt, debt.principal))}</SenText>
           </span>
-          <span className="text-sm text-muted-foreground tabular-nums">{t.repaidOf.replace("{repaid}", money(debt, debt.repaid))}</span>
+          <span className="text-sm text-muted-foreground tabular-nums"><SenText format={lookups.format}>{t.repaidOf.replace("{repaid}", money(debt, debt.repaid))}</SenText></span>
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted-foreground">{t.account}</dt>
@@ -369,7 +372,7 @@ function DebtDetail({
                     ) : (
                       <Badge variant={repayment(entry.income) ? "secondary" : "outline"}>{repayment(entry.income) ? t.entryRepay : t.entryMore}</Badge>
                     )}
-                    {money(debt, entry.amount)}
+                    <SenText format={lookups.format}>{money(debt, entry.amount)}</SenText>
                   </span>
                   {/* money the debt's way may be the money it started with, entered by hand */}
                   {entry.appId && entry.appId !== debt.initialTransactionAppId && !repayment(entry.income) && (

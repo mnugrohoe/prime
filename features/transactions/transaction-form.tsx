@@ -1,5 +1,6 @@
 "use client";
 
+import { SenText } from "@/components/money";
 import { DateField } from "@/components/date-field";
 import { useMemo, useState, useTransition } from "react";
 import { ChevronDownIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
@@ -723,7 +724,7 @@ function TransactionForm({
                 <PlusIcon /> {t.addLine}
               </Button>
               <span className="text-sm tabular-nums text-muted-foreground">
-                {t.splitTotal.replace("{amount}", formatMoney(splitTotal, currency, lookups.format))}
+                <SenText format={lookups.format}>{t.splitTotal.replace("{amount}", formatMoney(splitTotal, currency, lookups.format))}</SenText>
               </span>
             </div>
             {fields.lines && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { SenText } from "@/components/money";
 import { TitleWithTip } from "@/components/info-tip";
 import { useState, useTransition } from "react";
 import Link from "next/link";
@@ -200,11 +201,11 @@ export function BudgetBoard({
               {t.spentOf.split(/({spent}|{budget})/).map((part, i) =>
                 part === "{spent}" ? (
                   <span key={i} className="font-heading text-2xl font-semibold whitespace-nowrap">
-                    {money(total.spent)}
+                    <SenText format={format}>{money(total.spent)}</SenText>
                   </span>
                 ) : part === "{budget}" ? (
                   <span key={i} className="text-sm whitespace-nowrap text-muted-foreground">
-                    {money(total.budget)}
+                    <SenText format={format}>{money(total.budget)}</SenText>
                   </span>
                 ) : part.trim() ? (
                   <span key={i} className="text-sm text-muted-foreground">
@@ -215,7 +216,7 @@ export function BudgetBoard({
             </p>
             <BudgetMeter className="my-1.5" spent={total.spent} budget={total.budget} pace={pace} label={t.total} valueText={usedText(t, total)} />
             <span className={cn("text-sm tabular-nums", total.spent > total.budget ? "text-destructive" : "text-muted-foreground")}>
-              {total.spent > total.budget ? t.overBy.replace("{amount}", money(total.spent - total.budget)) : t.left.replace("{amount}", money(total.budget - total.spent))}
+              <SenText format={format}>{total.spent > total.budget ? t.overBy.replace("{amount}", money(total.spent - total.budget)) : t.left.replace("{amount}", money(total.budget - total.spent))}</SenText>
             </span>
           </div>
           {view === "cards" ? (
@@ -238,10 +239,10 @@ export function BudgetBoard({
                     </span>
                     <BudgetMeter className="my-1.5" spent={row.spent} budget={row.budget} pace={pace} label={row.name} valueText={usedText(t, row)} />
                     <span className="text-sm text-muted-foreground tabular-nums">
-                      {t.spentOf.replace("{spent}", money(row.spent)).replace("{budget}", money(row.budget))}
+                      <SenText format={format}>{t.spentOf.replace("{spent}", money(row.spent)).replace("{budget}", money(row.budget))}</SenText>
                     </span>
                     <span className={cn("text-xs tabular-nums", over ? "text-destructive" : "text-muted-foreground")}>
-                      {over ? t.overBy.replace("{amount}", money(row.spent - row.budget)) : t.left.replace("{amount}", money(row.budget - row.spent))}
+                      <SenText format={format}>{over ? t.overBy.replace("{amount}", money(row.spent - row.budget)) : t.left.replace("{amount}", money(row.budget - row.spent))}</SenText>
                     </span>
                     {open(row)}
                   </li>
@@ -270,9 +271,9 @@ export function BudgetBoard({
                       <BudgetMeter className="my-1.5" spent={row.spent} budget={row.budget} pace={pace} label={row.name} valueText={usedText(t, row)} />
                     </div>
                     <span className="col-span-2 flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground tabular-nums">
-                      <span>{t.spentOf.replace("{spent}", money(row.spent)).replace("{budget}", money(row.budget))}</span>
+                      <span><SenText format={format}>{t.spentOf.replace("{spent}", money(row.spent)).replace("{budget}", money(row.budget))}</SenText></span>
                       <span className={cn("font-medium", over ? "text-destructive" : "text-foreground")}>
-                        {over ? t.overBy.replace("{amount}", money(row.spent - row.budget)) : t.left.replace("{amount}", money(row.budget - row.spent))}
+                        <SenText format={format}>{over ? t.overBy.replace("{amount}", money(row.spent - row.budget)) : t.left.replace("{amount}", money(row.budget - row.spent))}</SenText>
                       </span>
                     </span>
                     {open(row)}
@@ -311,7 +312,7 @@ export function BudgetBoard({
                         : t.openEnded.replace("{start}", monthName(line.start.slice(0, 7), locale, "short"))}
                     </span>
                   </span>
-                  <span className="text-sm tabular-nums">{money(line.amountIdr)}</span>
+                  <span className="text-sm tabular-nums"><SenText format={format}>{money(line.amountIdr)}</SenText></span>
                 </button>
               </li>
             ))}
@@ -328,10 +329,10 @@ export function BudgetBoard({
               </SheetHeader>
               <div className="flex flex-col gap-1 px-6 tabular-nums">
                 <span className={cn("font-heading text-2xl font-semibold", opened.spent > opened.budget && "text-destructive")}>
-                  {opened.spent > opened.budget ? t.overBy.replace("{amount}", money(opened.spent - opened.budget)) : t.left.replace("{amount}", money(opened.budget - opened.spent))}
+                  <SenText format={format}>{opened.spent > opened.budget ? t.overBy.replace("{amount}", money(opened.spent - opened.budget)) : t.left.replace("{amount}", money(opened.budget - opened.spent))}</SenText>
                 </span>
                 <BudgetMeter className="my-1.5" spent={opened.spent} budget={opened.budget} pace={pace} label={opened.name} valueText={usedText(t, opened)} />
-                <span className="text-sm text-muted-foreground">{t.spentOf.replace("{spent}", money(opened.spent)).replace("{budget}", money(opened.budget))}</span>
+                <span className="text-sm text-muted-foreground"><SenText format={format}>{t.spentOf.replace("{spent}", money(opened.spent)).replace("{budget}", money(opened.budget))}</SenText></span>
               </div>
               <SheetFooter>
                 <Link href={`${transactionsPath}?categories=${opened.categoryIds.join(",")}&from=${from}&to=${to}`} className={buttonVariants()}>

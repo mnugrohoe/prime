@@ -97,7 +97,7 @@ import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncreme
 import type { DayRange } from "@/components/date-range.rules";
 import { intlLocales } from "@/lib/i18n/config";
 import { describedBy, Field } from "@/components/form-field";
-import { Money } from "@/components/money";
+import { Money, SenText } from "@/components/money";
 import type { Messages } from "@/lib/i18n/messages";
 import { getColorByString } from "@/lib/utils/color";
 import { cn } from "cn";
@@ -920,6 +920,11 @@ function Cards({ text }: { text: ShowcaseText }) {
           </CardContent>
           <CardFooter className="text-xs text-muted-foreground">{d.entries.replace("{count}", "174")}</CardFooter>
         </Card>
+      </Specimen>
+      <Specimen name={d.specimens.senText} className="block">
+        <p className="text-sm tabular-nums">
+          <SenText format="id">{"Spent Rp 1.234.567,89 of Rp 3.000.000, Rp 1.765.432,11 left"}</SenText>
+        </p>
       </Specimen>
       <Specimen name={d.specimens.listRows} className="block">
         <ul className="flex flex-col divide-y rounded-xl border">

@@ -16,6 +16,8 @@ export interface PushNotice {
   body: string;
   /** The page a tap opens, a path on this site. */
   url: string;
+  /** Notices with one tag replace each other on a device instead of piling up; the kind by default. */
+  tag?: string;
 }
 
 /** Who sends, for the push services (RFC 8292). The site, never a person's address. */
@@ -23,6 +25,11 @@ const SUBJECT = "https://primehome-app.vercel.app";
 const TIMEOUT_MS = 10_000;
 /** A push service keeps a notice this long for a phone that is off. */
 const TTL_SECONDS = 24 * 60 * 60;
+
+async function withTag(notice: (locale: string) => PushNotice | Promise<PushNotice>, locale: string, kind: PushKind): Promise<PushNotice> {
+  const made = await notice(locale);
+  return { ...made, tag: made.tag ?? kind.toLowerCase() };
+}
 
 /**
  * Sends to every subscribed device of the members, each in the member's own language. Locked logins get
@@ -48,7 +55,7 @@ export async function sendPush(
       try {
         await sendNotification(
           { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },
-          JSON.stringify(await notice(row.users.locale)),
+          JSON.stringify(await withTag(notice, row.users.locale, kind)),
           { vapidDetails, timeout: TIMEOUT_MS, TTL: TTL_SECONDS },
         );
       } catch (failure) {

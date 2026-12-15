@@ -6,6 +6,9 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(notice.title || "Prime", {
       body: notice.body,
       icon: "/icons/icon-192.png",
+      // one notice per kind on a device: a new one replaces the last instead of piling up
+      tag: notice.tag,
+      renotify: false,
       data: { url: notice.url || "/" },
     }),
   );

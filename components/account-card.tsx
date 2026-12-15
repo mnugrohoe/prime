@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { cn } from "cn";
-import { Money } from "@/components/money";
+import { Money, SenText } from "@/components/money";
 import { accountBrands, cardLook } from "@/lib/account-brands";
 import { logoSources } from "@/lib/account-logos";
 import { logoShapes } from "@/lib/card-shapes";
@@ -173,7 +173,7 @@ export function AccountCard({
       <div className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="truncate text-sm font-semibold">{account.name}</span>
-          <span className="truncate text-xs font-medium">{detail ?? typeLabel}</span>
+          <span className="truncate text-xs font-medium"><SenText format={format}>{detail ?? typeLabel}</SenText></span>
         </div>
         {network && (
           <svg role="img" aria-label={network.label} viewBox="0 0 24 24" className="size-8 shrink-0 fill-current">

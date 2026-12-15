@@ -1,5 +1,6 @@
 "use client";
 
+import { SenText } from "@/components/money";
 import { useState, useTransition } from "react";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
@@ -156,7 +157,7 @@ export function InstallmentForm({ lookups, text, onDone }: { lookups: Lookups; t
         </Field>
         {plan && (
           <p className="text-sm text-muted-foreground tabular-nums">
-            {t.installment.summary.replace("{total}", formatMoney(plan.total, currency, lookups.format)).replace("{date}", formatDate(plan.endDate))}
+            <SenText format={lookups.format}>{t.installment.summary.replace("{total}", formatMoney(plan.total, currency, lookups.format)).replace("{date}", formatDate(plan.endDate))}</SenText>
           </p>
         )}
       </div>

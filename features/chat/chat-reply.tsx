@@ -1,5 +1,6 @@
 "use client";
 
+import { SenText } from "@/components/money";
 import type { BotReply } from "@/features/assistant/client";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/dates";
@@ -38,14 +39,16 @@ interface Todos extends Listed {
   todos: { title: string; assignee: string; dueDate: string | null; overdue: boolean }[];
 }
 
-function Rows({ rows, more, t }: { rows: { key: string; left: React.ReactNode; right?: React.ReactNode }[]; more?: number; t: ChatText }) {
+function Rows({ rows, more, t, format }: { rows: { key: string; left: React.ReactNode; right?: React.ReactNode }[]; more?: number; t: ChatText; format: NumberFormat }) {
   if (rows.length === 0) return <p>{t.answer.nothing}</p>;
   return (
     <ul className="flex flex-col gap-1">
       {rows.map((row) => (
         <li key={row.key} className="flex items-baseline justify-between gap-4">
           <span className="min-w-0 truncate">{row.left}</span>
-          {row.right !== undefined && <span className="shrink-0 tabular-nums">{row.right}</span>}
+          {row.right !== undefined && (
+            <span className="shrink-0 tabular-nums">{typeof row.right === "string" ? <SenText format={format}>{row.right}</SenText> : row.right}</span>
+          )}
         </li>
       ))}
       {more ? <li className="text-muted-foreground">{fill(t.answer.more, { count: more })}</li> : null}
@@ -67,7 +70,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       return (
         <>
           {heading(t.answer.balances, fill(t.answer.total, { amount: idr(d.totalIdr) }))}
-          <Rows t={t} more={d.more} rows={d.accounts.map((a) => ({ key: a.name, left: a.name, right: formatMoney(a.balance, a.currency as Currency, format) }))} />
+          <Rows t={t} format={format} more={d.more} rows={d.accounts.map((a) => ({ key: a.name, left: a.name, right: formatMoney(a.balance, a.currency as Currency, format) }))} />
         </>
       );
     }
@@ -76,7 +79,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       return (
         <>
           {heading(t.answer.spending, fill(t.answer.total, { amount: idr(d.totalIdr) }))}
-          <Rows t={t} more={d.more} rows={d.categories.map((c) => ({ key: c.name, left: c.name, right: idr(c.spentIdr) }))} />
+          <Rows t={t} format={format} more={d.more} rows={d.categories.map((c) => ({ key: c.name, left: c.name, right: idr(c.spentIdr) }))} />
         </>
       );
     }
@@ -86,7 +89,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       return (
         <>
           {heading(t.answer.budget, left(d.leftIdr))}
-          <Rows t={t} more={d.more} rows={d.categories.map((c) => ({ key: c.name, left: c.name, right: left(c.leftIdr) }))} />
+          <Rows t={t} format={format} more={d.more} rows={d.categories.map((c) => ({ key: c.name, left: c.name, right: left(c.leftIdr) }))} />
         </>
       );
     }
@@ -97,6 +100,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
           {heading(t.answer.bills)}
           <Rows
             t={t}
+            format={format}
             more={d.more}
             rows={d.bills.map((b) => ({
               key: `${b.name}-${b.due}`,
@@ -114,6 +118,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
           {heading(t.answer.todos)}
           <Rows
             t={t}
+            format={format}
             more={d.more}
             rows={d.todos.map((x) => ({
               key: `${x.title}-${x.dueDate ?? ""}`,
@@ -156,12 +161,14 @@ export function ReplyView({
       return (
         <div className="flex flex-col gap-2">
           <p>
+            <SenText format={format}>
             {fill(t.saved, {
               amount: formatMoney(reply.amount, reply.currency as Currency, format),
               category: reply.category,
               account: reply.account,
               date: day(reply.date),
             })}
+            </SenText>
           </p>
           {!undone && (
             <Button type="button" variant="outline" size="sm" className="self-start" disabled={busy} onClick={onUndo}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { SenText } from "@/components/money";
 import { useRef, useState, useTransition } from "react";
 import { DownloadIcon, FileSpreadsheetIcon } from "lucide-react";
 import { cn } from "cn";
@@ -11,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "@/components/ui/toast";
 import type { ActionResult } from "@/lib/action-result";
 import { formatDate, parseDay } from "@/lib/dates";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, type NumberFormat } from "@/lib/money";
 import { commitImport, previewImport, type ImportPreview, type ImportRefusal } from "./transaction-import.actions";
 import { IMPORT_MAX_BYTES, type ImportRow } from "./transaction-import.rules";
 import type { Lookups } from "./transaction.view";
@@ -196,7 +197,7 @@ function ImportForm({ lookups, text, onDone }: { lookups: Lookups; text: Transac
                 </TableHeader>
                 <TableBody>
                   {rows.map((row) => (
-                    <PreviewRow key={row.line} row={row} text={text} amount={amountText(row, currencyOf, lookups)} people={people} />
+                    <PreviewRow key={row.line} row={row} text={text} amount={amountText(row, currencyOf, lookups)} format={lookups.format} people={people} />
                   ))}
                 </TableBody>
               </Table>
@@ -236,11 +237,13 @@ function PreviewRow({
   row,
   text,
   amount,
+  format,
   people,
 }: {
   row: ImportRow;
   text: TransactionsText;
   amount: string;
+  format: NumberFormat;
   people: TransactionsText["people"];
 }) {
   const m = text.t.import;
@@ -253,7 +256,9 @@ function PreviewRow({
       <TableCell>{row.person ? people[row.person] : "—"}</TableCell>
       <TableCell>{row.shown.account || "—"}</TableCell>
       <TableCell>{row.kind === "transfer" ? `→ ${row.shown.toAccount}` : row.shown.category || "—"}</TableCell>
-      <TableCell className="text-right whitespace-nowrap tabular-nums">{amount || "—"}</TableCell>
+      <TableCell className="text-right whitespace-nowrap tabular-nums">
+        <SenText format={format}>{amount || "—"}</SenText>
+      </TableCell>
       <TableCell className="max-w-56 truncate" title={row.description}>
         {row.description}
       </TableCell>

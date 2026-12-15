@@ -279,6 +279,7 @@
     },
     "alerts": {
       "push": {"label": "Push on this phone", "hint": "Notices on this device, also when Prime is closed.", "unsupported": "This browser cannot receive push notices.", "install": "Add Prime to the Home Screen first (Settings, Profile), then turn this on there.", "denied": "Notifications are blocked for Prime. Allow them in the browser's site settings.", "notSetUp": "Push is not set up on the server.", "failed": "Could not change it. Please try again."},
+      "prompt": {"title":"Turn on notifications?","body":"Prime can tell you when a bill is due, a to-do is for you, or someone adds a transaction. Amounts and names never show on your lock screen.","allow":"Allow notifications","later":"Not now","never":"Don't ask again","failed":"Could not turn it on. Try again from Settings, Alerts."},
       "title": "Alerts",
       "description": "What Prime may send you. Push needs the app installed on your phone.",
       "email": "Email address",
@@ -1513,6 +1514,7 @@
         "buttonVariants": "Button variants",
         "buttonSizes": "Button sizes, icon, disabled",
         "inputInField": "Input in Field",
+        "senText": "Amounts inside a sentence (sen small and raised)",
         "listRows": "List rows in one container",
         "empty": "Empty",
         "loading": "Loading (Skeleton)",

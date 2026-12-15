@@ -1,3 +1,4 @@
+import { SenText } from "@/components/money";
 import { BackLink } from "@/components/back-link";
 import { TitleWithTip } from "@/components/info-tip";
 import { WalletIcon } from "lucide-react";
@@ -70,7 +71,11 @@ export function AccountDetailPhone({ data }: { data: AccountData }) {
               {messages.common.inactive}
             </Badge>
           )}
-          {remaining && <span>{remaining}</span>}
+          {remaining && (
+            <span>
+              <SenText format={format}>{remaining}</SenText>
+            </span>
+          )}
           {debug && <code className="text-xs break-all">app_id {account.appId}</code>}
         </div>
       )}

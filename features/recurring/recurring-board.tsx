@@ -1,5 +1,6 @@
 "use client";
 
+import { SenText } from "@/components/money";
 import { DateField } from "@/components/date-field";
 import { InfoTip, TitleWithTip } from "@/components/info-tip";
 import { useEffect, useState, useTransition } from "react";
@@ -21,7 +22,7 @@ import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch
 import type { ActionResult } from "@/lib/action-result";
 import { formatDate } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, type NumberFormat } from "@/lib/money";
 import { isGroup, treeOrder } from "@/features/categories/client";
 import { EntrySheet, prefilledEntry, type FormTarget, type Lookups, type TransactionsText } from "@/features/transactions/client";
 import { deleteRecurring, saveRecurring } from "./recurring.actions";
@@ -189,7 +190,7 @@ export function RecurringBoard({
                 </span>
                 {/* the amount stays beside the name; the dates wrap under it (audit 009 #8) */}
                 <span className={cn("shrink-0 text-sm whitespace-nowrap tabular-nums", section === "paid" || section === "ended" ? "text-muted-foreground" : "")}>
-                  {money(bill, bill.amount)}
+                  <SenText format={lookups.format}>{money(bill, bill.amount)}</SenText>
                 </span>
               </button>
               {payable(bill) && (
@@ -264,6 +265,7 @@ export function RecurringBoard({
               categoryName={lookups.categories.find((c) => c.appId === open.categoryAppId)?.name ?? "—"}
               accountName={accountName(open.accountAppId)}
               money={money}
+              format={lookups.format}
               locale={lookups.locale}
               text={text}
               onPay={payable(open) ? () => pay(open) : null}
@@ -302,6 +304,7 @@ function BillDetail({
   categoryName,
   accountName,
   money,
+  format,
   locale,
   text,
   onPay,
@@ -312,6 +315,7 @@ function BillDetail({
   categoryName: string;
   accountName: string;
   money: (bill: Pick<BillItem, "accountAppId" | "isVariable">, amount: number) => string;
+  format: NumberFormat;
   locale: string;
   text: RecurringText;
   onPay: (() => void) | null;
@@ -323,7 +327,7 @@ function BillDetail({
       <SheetHeader>
         <SheetTitle>{bill.name}</SheetTitle>
         <SheetDescription className="tabular-nums">
-          {money(bill, bill.amount)} · {scheduleText(bill, t, locale)}
+          <SenText format={format}>{money(bill, bill.amount)}</SenText> · {scheduleText(bill, t, locale)}
         </SheetDescription>
       </SheetHeader>
       <div className="flex flex-col gap-4 px-6">
@@ -371,7 +375,7 @@ function BillDetail({
                     <span className="whitespace-nowrap">{t.due.replace("{date}", day(period.due))}</span>
                     {period.paidDay && (
                       <span className="text-xs whitespace-nowrap text-muted-foreground">
-                        {t.paidOn.replace("{date}", day(period.paidDay))} · {money({ ...bill, isVariable: false }, period.paidAmount ?? 0)}
+                        {t.paidOn.replace("{date}", day(period.paidDay))} · <SenText format={format}>{money({ ...bill, isVariable: false }, period.paidAmount ?? 0)}</SenText>
                       </span>
                     )}
                   </span>
