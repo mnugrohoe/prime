@@ -40,6 +40,7 @@ export const prismaFieldMap = {
   users: {locked_at: "time", created_at: "time", last_login_at: "time"},
   wealth_day: {day: "day", value_idr: "decimal"},
   webauthn_credentials: {counter: "bigint", created_at: "time", last_used_at: "time"},
+  sessions: {created_at: "time", expires_at: "time", last_seen_at: "time", revoked_at: "time"},
 } satisfies FieldMap;
 
 export const prismaNullableMap: Record<string, string[]> = {
@@ -71,7 +72,7 @@ export const prismaNullableMap: Record<string, string[]> = {
   job_runs: ["finished_at", "details"],
   notification_log: ["user_id", "error"],
   password_reset_tokens: ["used_at"],
-  push_subscriptions: ["user_agent"],
+  push_subscriptions: ["user_agent", "session_id"],
   reminder_reads: [],
   reminders: ["done_by", "done_at"],
   schema_migrations: [],
@@ -81,6 +82,7 @@ export const prismaNullableMap: Record<string, string[]> = {
   users: ["person", "email", "locked_at", "last_login_at"],
   wealth_day: [],
   webauthn_credentials: ["device_name", "last_used_at"],
+  sessions: ["user_agent", "ip", "city", "region", "country", "revoked_at"],
 };
 
 export type PrismaTable = keyof typeof prismaFieldMap;

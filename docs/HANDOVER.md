@@ -27,13 +27,16 @@ Quick checks passed (Vitest for the touched features and `lib/push`, `tsc`, ESLi
 
 Quick checks passed; a throwaway test on development covered start, list, revoke (with its push row) and prune. **Not opened in a browser.**
 
-- Sign in on two browsers: both show under Settings → Security, one marked "This device". Sign the other out: its next click lands on the login page.
+- Settings → Security marks the current browser "This device", with browser and system named.
 - Members: an Admin sees each member's devices and can sign one out; the open sheet updates.
 - Log out, sign in again: the old row is gone from the list.
 - After deploy to production only: city and country appear (Vercel headers).
 - `pnpm test:e2e` uses the new session row in `e2e/global-setup.ts`.
 
 ## Before `master`
+
+- **First, sign-in on development** (not yet tried; if it fails after deploy, nobody can get in): sign in on two browsers, both show under Settings → Security, sign one out, and its next click lands on the login page.
+- A push subscription made before 0007 has no session, so logging out keeps it. Development only; turning push off and on again fixes it.
 
 - Apply migrations 0006 and 0007 to production **before** the push: without 0007 nobody can sign in, without 0006 card reminders fail.
 - Tell the household: everyone signs in once more after the update. Make sure the Admin knows their password first.

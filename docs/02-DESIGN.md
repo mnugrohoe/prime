@@ -349,7 +349,7 @@ Notifications              [See all]
 - The dashboard "Today" block shows the first three items of this list with a link to it.
 
 ### 3.12 Settings: alerts (R2 change)
-**Built (R2.5, 2026-12-15):** "Push on this phone" sits above the stored toggles and is about this device only. Developers send a test push from Settings → Developer. "End sessions", a lock and a new password set by an Admin or a reset link also remove the member's devices; logging out and changing your own password do not.
+**Built (R2.5, 2026-12-15):** "Push on this phone" sits above the stored toggles and is about this device only. Developers send a test push from Settings → Developer. "End sessions", a lock and a new password set by an Admin or a reset link also remove the member's devices. Since the session manager (migration 0007), so do logging out, signing a device out, and changing your own password (for the other devices).
 
 ```
 Alerts
