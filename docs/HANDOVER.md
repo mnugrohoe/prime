@@ -1,6 +1,6 @@
 # HANDOVER: finish the checks before `master`
 
-For a new Claude Code session (cloud or another computer). State on 2026-12-15: branch `claude` is 11+ commits ahead of `master` (card reminders, notification inbox, Web Push, session manager, version 0.1.15). **Not safe to push to `master` yet**: no page of this work has been opened in a browser, `pnpm build` has not run, and production has neither migration 0006 nor 0007.
+For a new Claude Code session (cloud or another computer). State on 2026-12-15: branch `claude` is 11+ commits ahead of `master` (card reminders, notification inbox, Web Push, session manager, version 0.1.15). Migrations 0006 and 0007 are on production, and the owner asked for the `master` push before T1 to T3 ran: **try sign-in on production first**, then finish the plan.
 
 ## Prompt to paste
 
@@ -50,7 +50,7 @@ For a new Claude Code session (cloud or another computer). State on 2026-12-15: 
 Before `master`, in this order:
 
 - [ ] O1. T1 to T3 passed (or sign-in tried by hand: PC and phone, both listed, sign one out).
-- [ ] O2. Apply migrations 0006 and 0007 to **production** (`pnpm db:migrate` against it, docs/09-SETUP.md; Vercel's build does not migrate). Without 0007 nobody can sign in. Both only add, so the old app keeps working.
+- [x] O2. **Done 2026-12-15** (owner approved). Apply migrations 0006 and 0007 to **production** (`pnpm db:migrate` against it, docs/09-SETUP.md; Vercel's build does not migrate). Without 0007 nobody can sign in. Both only add, so the old app keeps working.
 - [ ] O3. `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on Vercel production, or push stays off there.
 - [ ] O4. Tell the household everyone signs in once more; the Admin knows their password.
 - [ ] O5. Ask for the `master` push, then sign in on production: Security shows city and country.
