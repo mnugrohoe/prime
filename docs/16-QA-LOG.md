@@ -450,5 +450,16 @@ Points where the draft ([`DESIGN.md`](../DESIGN.md) §0) shows something the pla
 | Q110 | Are bills with auto pay reminded | (a★) No, they record themselves. (b) Yes | (a) No | ✅ |
 | Q111 | A bill with an empty reminder schedule | (a★) Reminds 3 days before, 1 day before and on the due day. (b) No reminder | (a) 3 days, 1 day and the due day | ✅ |
 
+## Round 14 (Q112 to Q116): the chatbot before R3, asked 2026-12-15 → [8 IMPLEMENTATION](08-IMPLEMENTATION.md) §6b
+★ marks the recommended option.
+
+| ID | Question | Options | Answer | Status |
+|---|---|---|---|---|
+| Q112 | Build a chatbot before the R3 assets | (a) Assets first. (b★) Chatbot first | (b) Chatbot first (owner request) | ✅ |
+| Q113 | Where it runs | (a) In the app only. (b) Telegram only. (c★) Both, one core with two doors | (c) In the app or on Telegram (owner request) | ✅ |
+| Q114 | What answers | (a★) The Claude API with tool use, calling Prime's own actions. (b) Fixed commands only, no model | | 🟡 |
+| Q115 | Does it write without asking | (a★) Never: it shows what it understood and saves after a yes. (b) Saves at once, with Undo | | 🟡 |
+| Q116 | Who may use the Telegram bot | (a★) Only chats linked to a member by a one-time code from Settings. (b) Any chat that knows the bot | | 🟡 |
+
 ## Small points still open (not numbered yet)
 None.

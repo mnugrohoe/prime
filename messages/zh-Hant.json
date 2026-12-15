@@ -65,6 +65,8 @@
       "signIn": "登入"
     }
   },
+  "pushText": {"instant": "新增了一筆交易。", "todoAssigned": "有一項待辦指派給你。", "todoDone": "一項待辦已完成。", "digest": "逾期 {overdue} 項,今天到期 {today} 項,即將到期 {soon} 項。", "digestSubject": "Prime:需要查看的事項", "digestIntro": "以下事項需要查看:", "digestOverdue": "已逾期", "digestToday": "今天到期", "digestSoon": "即將到期", "digestLine": "{title},{date}"},
+  "todo": {"title": "待辦", "description": "家裡還要做的事。做完後打勾。", "filters": {"all": "全部", "mine": "我的", "open": "未完成", "done": "已完成"}, "quickAdd": "新增待辦", "assignee": "負責人", "add": "新增", "adding": "新增中…", "added": "已新增待辦", "complete": "標記為完成", "reopen": "重新開啟", "edit": "編輯待辦", "overdue": "已逾期", "doneOn": "{date} 完成", "fields": {"title": "內容", "notes": "備註", "due": "截止日期", "noDue": "無截止日期"}, "deleteConfirm": "刪除這項待辦?", "errors": {"title": "請寫下要做的事。"}, "empty": {"all": "還沒有待辦。請在上方新增第一項。", "mine": "沒有你的待辦。", "open": "沒有未完成的事項。", "done": "還沒有已完成的事項。"}},
   "nav": {
     "groups": {
       "setup": "基礎資料",
@@ -88,6 +90,7 @@
       "budget": "預算",
       "recurring": "定期項目",
       "debts": "債務",
+      "todo": "待辦",
       "assets": "資產",
       "maintenance": "保養",
       "tasks": "任務",

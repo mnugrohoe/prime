@@ -27,6 +27,7 @@ import {
   UsersIcon,
   ShapesIcon,
   ListChecksIcon,
+  ClipboardListIcon,
   InfoIcon,
 } from "lucide-react";
 import { canAccess, type Access, type Role } from "@/lib/roles";
@@ -96,6 +97,7 @@ const allNavigations: NavGroup[] = [
   {
     key: "home",
     items: [
+      { key: "todo", url: "/todo", icon: <ClipboardListIcon />, built: true },
       {
         key: "importantDates",
         url: "/important-dates",

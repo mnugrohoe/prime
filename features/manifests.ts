@@ -20,6 +20,7 @@ import { manifest as progress } from "./progress/manifest";
 import { manifest as recurring } from "./recurring/manifest";
 import { manifest as reminders } from "./reminders/manifest";
 import { manifest as settings } from "./settings/manifest";
+import { manifest as todos } from "./todos/manifest";
 import { manifest as sync } from "./sync/manifest";
 import { manifest as transactions } from "./transactions/manifest";
 import { manifest as users } from "./users/manifest";
@@ -50,6 +51,7 @@ export const featureManifests: readonly FeatureManifest[] = [
   exchangeRates,
   jobs,
   reminders,
+  todos,
   progress,
   designSystem,
   designDraft,

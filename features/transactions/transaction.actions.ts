@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { updateEach } from "@/lib/data-store";
 import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
@@ -9,6 +10,7 @@ import { historyChanged, listAccounts } from "@/features/accounts";
 import { listAnalyticsAccounts } from "@/features/analytics-accounts";
 import { requireSession } from "@/features/auth";
 import { listCategories } from "@/features/categories";
+import { pushInstant } from "./instant-push";
 import { transactionModel } from "./transaction.model";
 import { toSheetWrites } from "./transaction.sheet";
 import { findGroupRows, findRowsOfGroups, findTransactionRow, findTransactionRows, listTransactions, summarizeTransactions, type TransactionPage } from "./transaction.queries";
@@ -116,10 +118,17 @@ async function linksProblem(
 }
 
 async function createRows(rows: TransactionWrite[], context: string): Promise<ActionResult<Saved>> {
+  const user = await requireSession();
   try {
     const model = await transactionModel();
     const created = await model.createMany(await toSheetWrites(rows));
     changed();
+    // the other members hear of it after the answer (R2.8); a save outside a request has no one to tell
+    try {
+      after(() => pushInstant(user.id));
+    } catch {
+      // outside a request there is no one to tell
+    }
     return ok({ appIds: created.map((row) => row.id) });
   } catch (error) {
     return storageFailed(context, error);

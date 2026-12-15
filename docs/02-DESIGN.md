@@ -362,6 +362,7 @@ Alerts
 Lock screen text of the instant notice: "A new transaction was added" (Q75).
 
 ### 3.12b To-do (R2, Q81) 🟡
+**Built (R2.9, R2.10, 2026-12-15):** the page is `/todo`, in the sidebar's Home group and under Profile on a phone. It opens on Open. A to-do's push says only that one was assigned or completed (Q75), goes to the assignee's logins (Bersama is every login), never to the member who made the change, and only with the To-do alert on.
 ```
 To-do                      [All] [Mine] [Open] [Done]
  [ + Add a to-do...                    ] [Suami v] [Add]

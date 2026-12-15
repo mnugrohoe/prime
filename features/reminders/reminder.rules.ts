@@ -157,3 +157,15 @@ export function planReminders(rows: Row[], wanted: Wanted[], statusOf: (row: Row
   const have = new Set(rows.map(keyOf));
   return { create: wanted.filter((w) => !have.has(keyOf(w))), update };
 }
+
+/** The open reminders of the lunch digest, by how close they are: `yyyy-MM-dd` days against today's. */
+export function digestCounts(dueDays: string[], today: string): { overdue: number; today: number; soon: number } {
+  return {
+    overdue: dueDays.filter((day) => day < today).length,
+    today: dueDays.filter((day) => day === today).length,
+    soon: dueDays.filter((day) => day > today).length,
+  };
+}
+
+/** Within the last 20 hours: the lunch job runs once a day, give or take an hour, and may be retried. */
+export const DIGEST_WINDOW_MS = 20 * 60 * 60 * 1000;

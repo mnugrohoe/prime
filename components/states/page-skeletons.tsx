@@ -446,6 +446,18 @@ export function RecurringSkeleton() {
   );
 }
 
+/** To-do: the header, the filters, the quick-add line, then the rows. */
+export function TodosSkeleton() {
+  return (
+    <PageFrame>
+      <ListHeader add={false} switcher={false} />
+      <Skeleton className="h-9 w-72 rounded-lg" />
+      <Skeleton className="h-11 w-full rounded-lg md:h-9" />
+      <ListRows count={5} />
+    </PageFrame>
+  );
+}
+
 /** Debts: the header, what you owe and what is owed to you, then the debts as cards. */
 export function DebtsSkeleton() {
   return (

@@ -6,6 +6,7 @@ import {
   cardPaid,
   cardReminders,
   cardStatus,
+  digestCounts,
   planReminders,
   reminderOffsets,
   type Bill,
@@ -122,5 +123,12 @@ describe("planReminders", () => {
   it("reopens a row the job settled when it is wanted again, never a member's", () => {
     expect(planReminders([{ ...row, status: "DONE" }], [want], () => "PENDING").update).toHaveLength(1);
     expect(planReminders([{ ...row, status: "DONE", doneBy: "u1" }], [want], () => "PENDING")).toEqual({ create: [], update: [] });
+  });
+});
+
+describe("digestCounts", () => {
+  it("sorts the open reminders into overdue, today and coming up", () => {
+    expect(digestCounts(["2026-12-10", "2026-12-15", "2026-12-15", "2026-12-18"], "2026-12-15")).toEqual({ overdue: 1, today: 2, soon: 1 });
+    expect(digestCounts([], "2026-12-15")).toEqual({ overdue: 0, today: 0, soon: 0 });
   });
 });

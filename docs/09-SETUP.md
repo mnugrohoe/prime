@@ -81,7 +81,7 @@ Production address: https://primehome-app.vercel.app (default Vercel domain, own
 
 4. **Which branches deploy** (`vercel.json` → `git.deploymentEnabled`, owner 2026-12-06): `master` deploys to production; `claude` and `figmake` never deploy, so the assistant's commits do not build. Any other branch builds a preview. For a real test later, make a `preview` branch and give the Preview environment its own variables pointing at the development Supabase and spreadsheets (the Production variables are not shared with previews).
 5. **Deploy** (Deployments → Redeploy, or the push to `master`). Open the `*.vercel.app` address, sign in with one of the logins copied from development, and check Settings → Spreadsheets lists the 2025 and 2026 files.
-6. **Schedules**, protected by `CRON_SECRET`: the midnight job at 17:00 UTC (midnight WIB) is in `vercel.json`; the lunch job at 05:00 UTC (12:00 WIB) comes with R2.6. Check the current Hobby limits and whether Schedules replace Cron Jobs ([13 INTEGRATIONS](13-INTEGRATIONS.md)).
+6. **Schedules**, protected by `CRON_SECRET`: the midnight job at 17:00 UTC (midnight WIB) is in `vercel.json`; the lunch job at 05:00 UTC (12:00 WIB, R2.6) is there too, as a second cron (Hobby allows daily jobs, with about an hour of slack). Check the current Hobby limits and whether Schedules replace Cron Jobs ([13 INTEGRATIONS](13-INTEGRATIONS.md)).
 
 ## 8. Development tools
 Set up the MCP servers and the `.mcp.json` template from [12 MCP CONNECTION](12-MCP-CONNECTION.md). Keep a **copy** of the spreadsheet (one copy per shard, or one open-ended shard such as `"years":[2026,null]`) and a separate development Supabase project for development.

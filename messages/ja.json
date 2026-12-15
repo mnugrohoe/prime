@@ -65,6 +65,8 @@
       "signIn": "サインイン"
     }
   },
+  "pushText": {"instant": "新しい取引が追加されました。", "todoAssigned": "ToDoが割り当てられました。", "todoDone": "ToDoが完了しました。", "digest": "期限切れ{overdue}件、今日が期限{today}件、もうすぐ{soon}件。", "digestSubject": "Prime: 確認が必要なもの", "digestIntro": "確認が必要なものです:", "digestOverdue": "期限切れ", "digestToday": "今日が期限", "digestSoon": "もうすぐ", "digestLine": "{title}、{date}"},
+  "todo": {"title": "ToDo", "description": "家族でまだやることです。終わったらチェックします。", "filters": {"all": "すべて", "mine": "自分", "open": "未完了", "done": "完了"}, "quickAdd": "ToDoを追加", "assignee": "担当", "add": "追加", "adding": "追加中…", "added": "ToDoを追加しました", "complete": "完了にする", "reopen": "未完了に戻す", "edit": "ToDoを編集", "overdue": "期限切れ", "doneOn": "{date}に完了", "fields": {"title": "内容", "notes": "メモ", "due": "期限", "noDue": "期限なし"}, "deleteConfirm": "このToDoを削除しますか?", "errors": {"title": "やることを入力してください。"}, "empty": {"all": "ToDoはまだありません。上から追加してください。", "mine": "あなたの分はありません。", "open": "未完了はありません。", "done": "完了したものはまだありません。"}},
   "nav": {
     "groups": {
       "setup": "マスタ",
@@ -88,6 +90,7 @@
       "budget": "予算",
       "recurring": "定期項目",
       "debts": "負債",
+      "todo": "ToDo",
       "assets": "資産",
       "maintenance": "メンテナンス",
       "tasks": "タスク",

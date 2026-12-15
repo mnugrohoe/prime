@@ -29,9 +29,10 @@ The Developer page **Project progress** (`/progress`, `features/progress`) reads
 **Coding**
 1. Mark R1 done once owner steps 3 and 4 pass, and fix whatever they find.
 2. R2 reminders (Q103), in this order (Q104): reminder rows (R2.4), inbox and Today block (R2.7), Web Push (R2.5), instant notice (R2.8), lunch job with the email copy (R2.6), R2 check (R2.11).
-3. Shared to-do list (R2.9, R2.10), once the reminders run (Q105).
-4. Close the gaps in the R4 pages built early: the budget overlap rule, where the later start wins (R4.3, Q108), and debt netting in wealth (R4.5, Q65).
-5. User guide, one stage at a time, each checked by the owner before the next (section 12).
+3. Shared to-do list (R2.9, R2.10), once the reminders run (Q105). Built 2026-12-15.
+4. The chatbot (C1 to C7, section 6b), in the app and on Telegram, before R3 (Q112, owner 2026-12-15).
+5. Close the gaps in the R4 pages built early: the budget overlap rule, where the later start wins (R4.3, Q108), and debt netting in wealth (R4.5, Q65).
+6. User guide, one stage at a time, each checked by the owner before the next (section 12).
 
 ---
 
@@ -98,8 +99,8 @@ Done when: criteria 1 to 12 in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.m
 | R2.4 ✅ | Reminder rows in Supabase, schedules `7,3,1` and `every:2x3` (Q86), a midnight job step that is safe to run twice, shared "done" and per-user "read". First sources: recurring bills and credit card due dates (Q109); auto pay bills are skipped (Q110); an empty schedule means 3 days before, 1 day before and the due day (Q111); recording the payment marks the reminder done. Card due dates need a new `source_type` (`CARD_DUE`, migration 0006). A card is paid once the money paid in since its statement day covers what was owed then; `every:2x3` reminds 4, 2 and 0 days before (owner, 2026-12-15). The form picker for the schedule (Q86) is not built yet | `features/reminders/*` | 10: 3.3 #5, #6 |
 | R2.7 🟡 | Inbox (Overdue, Today, This week), "see all", Today block on the dashboard: built 2026-12-15 on the live list joined to the reminder rows ([2 DESIGN](02-DESIGN.md) §3.11). Full checks and a look in the browser are still to do ([HANDOVER](HANDOVER.md)) | `features/reminders/*`, `features/notifications/*` | 10: 3.3 #10 |
 | R2.5 🟡 | Web Push: VAPID, service worker, subscribing per device (server actions), removal of expired subscriptions, a test push, unlock request push to the Admin (Q79). Built 2026-12-15; not yet tried on a phone ([HANDOVER](HANDOVER.md)) | `lib/push.ts`, `public/sw.js`, `features/reminders/push*` | 10: 3.3 #11, #12 |
-| R2.8 | Instant notice after a transaction save, generic text, logged (Q71) | `features/transactions/transaction.actions.ts` | 10: 3.3 #9 |
-| R2.6 | Lunch job: one digest per user by push and email, and the other email types. Run `syncReminders()` first, so a bill paid that morning is not sent. Send only what the live list shows: an unpaid card's row stays `PENDING` after its due date | `app/api/cron/lunch/route.ts`, `features/reminders/*` | 10: 3.3 #7, #8 |
+| R2.8 🟡 | Instant notice after a transaction save, generic text, logged (Q71). Built 2026-12-15: sent after the response to the other members with `instant_push` on, one notice for a bulk save or an import; edits send none. Not yet tried on a phone ([HANDOVER](HANDOVER.md)) | `features/transactions/transaction.actions.ts` | 10: 3.3 #9 |
+| R2.6 🟡 | Built 2026-12-15 (`/api/cron/lunch`, 05:00 UTC in `vercel.json`, safe to run twice by a 20-hour check in the notification log; the push says only the counts). Not yet run ([HANDOVER](HANDOVER.md)). Lunch job: one digest per user by push and email, and the other email types. Run `syncReminders()` first, so a bill paid that morning is not sent. Send only what the live list shows: an unpaid card's row stays `PENDING` after its due date | `app/api/cron/lunch/route.ts`, `features/reminders/*` | 10: 3.3 #7, #8 |
 | R2.11 | R2 check | | Done when |
 
 ## 6. After the reminders: to-do (about 3 sessions)
@@ -107,8 +108,24 @@ Done when: criteria 13 and 14 in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT
 
 | Step | What | Main files | Closes |
 |---|---|---|---|
-| R2.9 | To-do (Q81): model, rules, list with All, Mine, Open, Done, quick-add, edit, delete, copy to the spreadsheet | `features/todos/*` | 10: 3.3 #13 |
-| R2.10 | To-do push to the assignee's logins with `todo_push` on (Q82), after the response | `features/todos/*` | 10: 3.3 #14 |
+| R2.9 🟡 | To-do (Q81): model, rules, list with All, Mine, Open, Done, quick-add, edit, delete, copy to the spreadsheet. Built 2026-12-15; the `todo` tab is created on first use, so run `pnpm sheets:setup` on the spreadsheets before the first save on production | `features/todos/*` | 10: 3.3 #13 |
+| R2.10 🟡 | To-do push to the assignee's logins with `todo_push` on (Q82), after the response. Built 2026-12-15 | `features/todos/*` | 10: 3.3 #14 |
+
+---
+
+## 6b. Chatbot, before R3 (about 6 sessions) 🟡
+Owner request 2026-12-15 (Q112, Q113): build a chatbot before the R3 assets, usable in the app and on Telegram. One assistant core, two doors. Open choices are Q114 to Q116; nothing below is built.
+Done when: a member can add a transaction, ask a balance, a budget or the bills due in plain Indonesian or English, in the app and on Telegram, and nothing is written before the member confirms.
+
+| Step | What | Main files | Closes |
+|---|---|---|---|
+| C1 | Core `features/assistant`: the messages in and out, the tools it may call (read: balances, spending, budget left, bills due, to-dos; write: add a transaction, add a to-do) on top of the existing queries and actions, always as the signed-in member | `features/assistant/*` | Q112 |
+| C2 | The model call with tool use (Q114), a short system prompt that knows the member's person and language, a size limit per message and a daily limit per member | `features/assistant/*` | Q114 |
+| C3 | Writes ask first: the bot shows what it understood ("Expense 35.000, Food, BCA, today. Save?") and saves only after a yes (Q115) | `features/assistant/*` | Q115 |
+| C4 | The in-app door: a chat page and a button on every page, same device layouts as the rest | `features/assistant/*`, `app/[locale]/(app)/assistant` | Q113 |
+| C5 | The Telegram door: a webhook route checked by Telegram's secret token, linking a chat to a member by a code made in Settings (Q116), a reply per message | `app/api/telegram/route.ts` | Q113, Q116 |
+| C6 | Settings: the model's key and the Telegram bot token as app settings or env values (never logged), a switch to turn it off, a log of what it did | `features/settings/*` | |
+| C7 | Chatbot check, then R3 | | Done when |
 
 ---
 

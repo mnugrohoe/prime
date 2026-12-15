@@ -65,6 +65,8 @@
       "signIn": "登录"
     }
   },
+  "pushText": {"instant": "新增了一笔交易。", "todoAssigned": "有一项待办分配给你。", "todoDone": "一项待办已完成。", "digest": "逾期 {overdue} 项,今天到期 {today} 项,即将到期 {soon} 项。", "digestSubject": "Prime:需要查看的事项", "digestIntro": "以下事项需要查看:", "digestOverdue": "已逾期", "digestToday": "今天到期", "digestSoon": "即将到期", "digestLine": "{title},{date}"},
+  "todo": {"title": "待办", "description": "家里还要做的事。做完后打勾。", "filters": {"all": "全部", "mine": "我的", "open": "未完成", "done": "已完成"}, "quickAdd": "添加待办", "assignee": "负责人", "add": "添加", "adding": "添加中…", "added": "已添加待办", "complete": "标记为完成", "reopen": "重新打开", "edit": "编辑待办", "overdue": "已逾期", "doneOn": "{date} 完成", "fields": {"title": "内容", "notes": "备注", "due": "截止日期", "noDue": "无截止日期"}, "deleteConfirm": "删除这项待办?", "errors": {"title": "请写下要做的事。"}, "empty": {"all": "还没有待办。请在上方添加第一项。", "mine": "没有你的待办。", "open": "没有未完成的事项。", "done": "还没有已完成的事项。"}},
   "nav": {
     "groups": {
       "setup": "基础数据",
@@ -88,6 +90,7 @@
       "budget": "预算",
       "recurring": "定期项目",
       "debts": "债务",
+      "todo": "待办",
       "assets": "资产",
       "maintenance": "保养",
       "tasks": "任务",

@@ -41,6 +41,9 @@ For a new Claude Code session (cloud or another computer). State on 2026-12-15: 
 - [ ] T8a. Settings → Security: the current browser is marked "This device" with browser and system named; sign another out, its next click lands on login; after log out and sign in the old row is gone.
 - [ ] T8b. Members: an Admin sees each member's devices and can sign one out; the open sheet updates.
 - [ ] T8c. With a bill due within 3 days (run `/api/cron/midnight` with `CRON_SECRET` first): Home's Needs attention shows Done and the unread dot; Notifications shows Overdue, Today and This week, budgets under their own heading; a tap on the name opens the bill or card and clears the dot; Done removes it for every member; `/design/system` shows the grouped list.
+- [ ] T10. R2.6 lunch job on development: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/lunch` with a bill due within 3 days: a push with the counts and, with email on, an email listing it; run it twice, the second sends nothing. Not run.
+- [ ] T11. R2.8: with two logins, one adds a transaction, the other (instant notice on) gets "A new transaction was added"; the one who added gets nothing. Not run.
+- [ ] T12. R2.9, R2.10: `/todo` on phone and desktop: quick-add, tick, reopen, edit, delete; the assignee's phone gets the push, the actor's does not. The `todo` tab must exist in the dev spreadsheet (`pnpm sheets:setup`). Not run.
 - [ ] T8d. The `DESIGN.md` §10 check on Home, Notifications and Security.
 
 ## Only the owner

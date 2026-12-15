@@ -1,6 +1,7 @@
 "use server";
 
 import { createHash } from "node:crypto";
+import { after } from "next/server";
 import { readAppSettings, writeAppSettings } from "@/lib/app-settings";
 import { fail, ok, storageFailed, type ActionResult } from "@/lib/action-result";
 import { calendarDate } from "@/lib/dates";
@@ -11,6 +12,7 @@ import { historyChanged, listAccounts } from "@/features/accounts";
 import { requireSession, type CurrentUser } from "@/features/auth";
 import { listCategories } from "@/features/categories";
 import { findUserSettings } from "@/features/users";
+import { pushInstant } from "./instant-push";
 import { transactionModel } from "./transaction.model";
 import { toSheetWrites } from "./transaction.sheet";
 import type { TransactionRead } from "./transaction.rules";
@@ -148,6 +150,11 @@ export async function commitImport(formData: FormData): Promise<ActionResult<{ a
     const created = await model.createMany(await toSheetWrites(writes));
     sheetsChanged();
     historyChanged();
+    try {
+      after(() => pushInstant(user.id));
+    } catch {
+      // outside a request there is no one to tell
+    }
     // the rows are saved; a failed log write only means the same file is not refused next time
     try {
       const entry = { sha256: upload.sha256, at: new Date().toISOString(), by: user.name, rows };

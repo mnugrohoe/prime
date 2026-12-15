@@ -65,6 +65,8 @@
       "signIn": "Masuk"
     }
   },
+  "pushText": {"instant": "Ada transaksi baru.", "todoAssigned": "Ada to-do untukmu.", "todoDone": "Sebuah to-do sudah selesai.", "digest": "{overdue} terlambat, {today} jatuh tempo hari ini, {soon} akan datang.", "digestSubject": "Prime: yang perlu dilihat", "digestIntro": "Ini yang perlu dilihat:", "digestOverdue": "Terlambat", "digestToday": "Jatuh tempo hari ini", "digestSoon": "Akan datang", "digestLine": "{title}, {date}"},
+  "todo": {"title": "To-do", "description": "Yang masih harus dikerjakan rumah tangga. Centang kalau sudah selesai.", "filters": {"all": "Semua", "mine": "Punyaku", "open": "Terbuka", "done": "Selesai"}, "quickAdd": "Tambah to-do", "assignee": "Untuk", "add": "Tambah", "adding": "Menambah…", "added": "To-do ditambahkan", "complete": "Tandai selesai", "reopen": "Buka lagi", "edit": "Ubah to-do", "overdue": "Terlambat", "doneOn": "Selesai {date}", "fields": {"title": "Apa", "notes": "Catatan", "due": "Tenggat", "noDue": "Tanpa tenggat"}, "deleteConfirm": "Hapus to-do ini?", "errors": {"title": "Tulis apa yang harus dikerjakan."}, "empty": {"all": "Belum ada to-do. Tambahkan yang pertama di atas.", "mine": "Tidak ada untukmu.", "open": "Tidak ada yang terbuka. Bagus.", "done": "Belum ada yang selesai."}},
   "nav": {
     "groups": {
       "setup": "Pengaturan data",
@@ -88,6 +90,7 @@
       "budget": "Anggaran",
       "recurring": "Rutin",
       "debts": "Utang",
+      "todo": "To-do",
       "assets": "Aset",
       "maintenance": "Perawatan",
       "tasks": "Tugas",
