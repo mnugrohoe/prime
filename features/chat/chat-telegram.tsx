@@ -5,7 +5,7 @@ import { SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "@/components/ui/toast";
-import { linkTelegram, unlinkTelegram } from "@/features/telegram";
+import { linkTelegram, unlinkTelegram } from "@/features/telegram/telegram.actions";
 import type { ChatText } from "./chat-reply";
 
 // Links this member's Telegram chat to the assistant (C6): a one-time code to send to the bot, or unlinking.
