@@ -1,5 +1,7 @@
 "use server";
 
+import { after } from "next/server";
+import { pushUnlockRequest } from "./unlock-push";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -97,6 +99,7 @@ export async function requestUnlock(_prev: UnlockState, formData: FormData): Pro
       await createUnlockRequest(user.id);
       // a failed email is logged by sendEmail; the request itself is stored and shows in Members
       await emailUnlockRequest(user.username);
+      after(pushUnlockRequest);
     }
   } catch (error) {
     console.error(`[auth] unlock request failed: ${error instanceof Error ? error.message : String(error)}`);

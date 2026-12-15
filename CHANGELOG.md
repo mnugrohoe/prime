@@ -8,7 +8,8 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ### Added
 - Reminders are now written overnight for bills and credit card payments coming due, and marked done the night after they are paid.
-- Done on a bill or card payment in Notifications and on Home removes it for everyone. Notifications groups them as Overdue, Today and This week. The list to see them in comes next.
+- Done on a bill or card payment in Notifications and on Home removes it for everyone. Notifications groups them as Overdue, Today and This week.
+- Push notices can be turned on per phone in Settings, Alerts. Admins get one when someone asks to be unlocked. The list to see them in comes next.
 
 ## 0.1.14 · 2026-12-14
 

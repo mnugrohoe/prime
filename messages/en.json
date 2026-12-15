@@ -15,6 +15,7 @@
       "loading": "Loading sign-in form"
     },
     "unlock": {
+      "push": "Someone asks to be unlocked.",
       "request": "Request unlock",
       "sending": "Sending request…",
       "sent": "Request sent. The Admin will unlock the account; then sign in again.",
@@ -268,6 +269,7 @@
       }
     },
     "alerts": {
+      "push": {"label": "Push on this phone", "hint": "Notices on this device, also when Prime is closed.", "unsupported": "This browser cannot receive push notices.", "install": "Add Prime to the Home Screen first (Settings, Profile), then turn this on there.", "denied": "Notifications are blocked for Prime. Allow them in the browser's site settings.", "notSetUp": "Push is not set up on the server.", "failed": "Could not change it. Please try again."},
       "title": "Alerts",
       "description": "What Prime may send you. Push needs the app installed on your phone.",
       "email": "Email address",
@@ -389,6 +391,7 @@
       "description": "Events and projects to tag transactions with, such as a trip or a renovation."
     },
     "developer": {
+      "testPush": {"title": "Test push", "hint": "Sends a notice to every device where you turned push on.", "send": "Send test push", "sending": "Sending…", "sent": "Sent to {sent} devices, {failed} failed.", "none": "No device has push on. Turn it on under Alerts first.", "failed": "The test could not be sent.", "body": "This is a test from Prime."},
       "title": "Developer tools",
       "description": "For running Prime: debug mode, server errors and scheduled jobs. Only Developers see this page.",
       "debug": "Debug mode",

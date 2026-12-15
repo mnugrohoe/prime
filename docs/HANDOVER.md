@@ -14,6 +14,16 @@ Full checks, in this order:
 4. By eye, phone and desktop, light and dark, on development data with a bill due within 3 days (run `/api/cron/midnight` first, so it has a reminder row): Home's Needs attention shows Done and the unread dot; Notifications shows Overdue, Today and This week; a tap on the name opens the bill or card and clears the dot; Done removes the item for every member; `/design/system` shows the grouped list. Budgets sit under their own heading.
 5. The `DESIGN.md` §10 check on Home and Notifications.
 
+## Open after R2.5 (2026-12-15)
+
+Quick checks passed (Vitest for the touched features and `lib/push`, `tsc`, ESLint on changed files). **No push has reached a real device**, and the pages were not opened in a browser.
+
+- `pnpm build` once (new dependency `web-push` on the server, new `headers()` in `next.config.ts`).
+- On Android: install Prime, Settings → Alerts, turn on "Push on this phone", then Settings → Developer → Send test push. Tap the notice: it opens Notifications.
+- Block notifications for the site, send again: the row leaves `push_subscriptions` once the push service rejects it.
+- From another browser, lock a test login and request an unlock: the Admin's phone gets the push, with no name on the lock screen.
+
 ## Before `master`
 
 - Apply migration 0006 to production, or card reminders fail to save.
+- Put `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on Vercel production, or push stays off there.

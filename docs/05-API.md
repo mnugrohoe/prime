@@ -98,7 +98,7 @@ Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_t
 | Route | Method | Purpose | Auth |
 |---|---|---|---|
 | `/api/auth/signout` | GET | Deletes the session cookie and opens login. Used when a session is no longer valid (Q78). Signing out on purpose is the `logout` action | public |
-| `/api/push/subscribe` | POST, DELETE | Save or remove a push subscription | session |
+| (server actions) | | `subscribePush`, `unsubscribePush`, `hasPushSubscription`, `sendTestPush` (`features/reminders`): no push route | session |
 | `/api/export/data` | GET | Download non-secret Supabase data (Q51 d) | Admin |
 | `/api/reports/pdf` | GET | Server-generated PDF (R4) | session |
 | `/api/cron/midnight` | GET | Sync with the spreadsheets, exchange rates, auto-pay bills' payments, reminder rows, balance and wealth by day, the learned category words | cron secret |

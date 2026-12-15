@@ -46,6 +46,12 @@ export async function listManagerEmails(): Promise<{ id: string; email: string; 
   return data.map((u) => ({ id: u.id, email: u.email!, locale: u.locale }));
 }
 
+/** Every Admin and Developer who can sign in, with an email or not: who a push for them goes to. */
+export async function listManagerIds(): Promise<string[]> {
+  const data = await prisma().users.findMany({ where: { role: { in: ["ADMIN", "DEVELOPER"] }, locked_at: null }, select: { id: true } });
+  return data.map((u) => u.id);
+}
+
 /** A new token for the user; older unused ones stop working. Returns the token for the link only. */
 export async function createResetToken(userId: string): Promise<string> {
   const token = randomBytes(32).toString("base64url");

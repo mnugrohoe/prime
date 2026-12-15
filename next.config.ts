@@ -5,6 +5,19 @@ const nextConfig: NextConfig = {
   // Without this, Next.js blocks its JavaScript there, so nothing interactive works (the More button,
   // drawers, forms) while plain links still do. DEV_ORIGINS adds others, comma separated (a tunnel).
   allowedDevOrigins: ["192.168.*.*", ...(process.env.DEV_ORIGINS?.split(",").map((o) => o.trim()).filter(Boolean) ?? [])],
+  // the push service worker is never cached, so a new one reaches phones at once (R2.5)
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
+  },
   experimental: {
     agentFeedback: true,
     // The root layout sits under app/[locale], so unmatched URLs need app/global-not-found.tsx.

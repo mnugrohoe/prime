@@ -25,6 +25,7 @@ import { latestLogs } from "@/lib/app-log";
 import { readQueues } from "@/lib/queue-monitor";
 import { QueueMonitor } from "./queue-monitor";
 import { AlertsForm } from "./alerts-form";
+import { PushToggle, TestPush } from "@/features/reminders/client";
 import { DeveloperPanel } from "./developer-panel";
 import { ChangeHistory } from "./change-history";
 import { readChanges } from "@/lib/change-log";
@@ -123,6 +124,15 @@ export async function SettingsScreen({ params }: { params: SectionParams }) {
   );
 }
 
+/** The key a browser subscribes to push with; null when the environment lacks the pair. */
+function vapidPublicKey(): string | null {
+  try {
+    return serverEnv("push").VAPID_PUBLIC_KEY;
+  } catch {
+    return null;
+  }
+}
+
 async function SectionBody({
   section,
   user,
@@ -153,7 +163,10 @@ async function SectionBody({
           </section>
         </>
       ) : (
-        <AlertsForm values={own} t={t} errors={errors} />
+        <>
+          <PushToggle publicKey={vapidPublicKey()} t={t.alerts.push} />
+          <AlertsForm values={own} t={t} errors={errors} />
+        </>
       );
     }
     case "security":
@@ -277,6 +290,7 @@ async function SectionBody({
             aboutTip={messages.common.aboutTip}
             time={(at) => formatDateTime(at.toISOString(), user.timezone)}
           />
+          <TestPush t={t.developer.testPush} aboutTip={messages.common.aboutTip} />
           <TestEmailForm defaultTo={own?.email ?? ""} t={t.developer.testMail} aboutTip={messages.common.aboutTip} />
           <section aria-labelledby="job-runs" className="flex flex-col gap-2">
             <h2 id="job-runs" className="text-sm font-medium">

@@ -37,6 +37,11 @@ Notes: Gmail allows about 500 emails a day, far above a household's needs. Chang
 ## 5. Web Push
 Generate a VAPID key pair once. The private key stays in an environment variable. The public key is used by the browser.
 
+```
+pnpm exec web-push generate-vapid-keys
+```
+Put both in `.env.local` and on Vercel. Changing the pair later ends every device's subscription: each member turns push on again.
+
 ## 6. Environment variables
 Copy `.env.example` to `.env.local` and fill it in. `lib/env.ts` checks each group of variables the first time it is used and names the missing ones (never their values).
 

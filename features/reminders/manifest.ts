@@ -9,7 +9,7 @@ export const manifest = defineManifest({
   since: "0.1.15",
   depends: ["accounts", "auth", "categories", "recurring", "transactions"],
   routes: [],
-  data: ["reminders", "reminder_reads"],
+  data: ["reminders", "reminder_reads", "push_subscriptions"],
   services: ["supabase"],
   docs: ["docs/03-ARCHITECTURE.md §4", "docs/04-DATABASE.md §4"],
 });

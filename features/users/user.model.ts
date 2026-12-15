@@ -375,8 +375,10 @@ export async function setMemberPassword(id: string, passwordHash: string): Promi
   await endMemberSessions(id);
 }
 
-/** Ends every session of a login (Q78): raises session_version, retrying once if another change won. */
+/** Ends every session of a login (Q78): raises session_version, retrying once if another change won. Its
+ * devices also stop getting push notices (a lost phone). */
 export async function endMemberSessions(id: string): Promise<void> {
+  await prisma().push_subscriptions.deleteMany({ where: { user_id: id } });
   for (let attempt = 0; attempt < 2; attempt++) {
     const data = await prisma().users.findUniqueOrThrow({ where: { id }, select: { session_version: true } });
     if ((await raiseSessionVersion(id, data.session_version)) !== null) return;

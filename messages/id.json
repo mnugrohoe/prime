@@ -15,6 +15,7 @@
       "loading": "Memuat formulir masuk"
     },
     "unlock": {
+      "push": "Ada yang minta dibuka kuncinya.",
       "request": "Minta buka kunci",
       "sending": "Mengirim permintaan…",
       "sent": "Permintaan terkirim. Admin akan membuka kunci akun; setelah itu masuk lagi.",
@@ -264,6 +265,7 @@
       }
     },
     "alerts": {
+      "push": {"label": "Notifikasi di ponsel ini", "hint": "Pemberitahuan di perangkat ini, juga saat Prime ditutup.", "unsupported": "Peramban ini tidak bisa menerima notifikasi.", "install": "Tambahkan Prime ke Layar Utama dulu (Pengaturan, Profil), lalu nyalakan di sana.", "denied": "Notifikasi untuk Prime diblokir. Izinkan di pengaturan situs peramban.", "notSetUp": "Notifikasi belum disiapkan di server.", "failed": "Gagal mengubah. Silakan coba lagi."},
       "title": "Notifikasi",
       "description": "Apa saja yang boleh dikirim Prime. Push perlu aplikasi terpasang di ponsel.",
       "email": "Alamat email",
@@ -408,6 +410,7 @@
       "saved": "Tata letak diubah"
     },
     "developer": {
+      "testPush": {"title": "Uji notifikasi", "hint": "Mengirim pemberitahuan ke setiap perangkat yang notifikasinya Anda nyalakan.", "send": "Kirim notifikasi uji", "sending": "Mengirim…", "sent": "Terkirim ke {sent} perangkat, {failed} gagal.", "none": "Belum ada perangkat dengan notifikasi. Nyalakan dulu di Peringatan.", "failed": "Uji tidak bisa dikirim.", "body": "Ini uji dari Prime."},
       "title": "Alat developer",
       "description": "Untuk menjalankan Prime: mode debug, error server dan tugas terjadwal. Hanya Developer yang melihat halaman ini.",
       "debug": "Mode debug",
