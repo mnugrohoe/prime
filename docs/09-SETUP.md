@@ -57,7 +57,7 @@ Copy `.env.example` to `.env.local` and fill it in. `lib/env.ts` checks each gro
 | `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY` | local, Vercel | Web Push |
 | `CRON_SECRET` | Vercel | Protects the cron endpoints |
 | `NEXT_PUBLIC_BRANDFETCH_CLIENT_ID` | local, Vercel, optional | Bank and wallet logos for any account, and the "Another bank or wallet" search (below) |
-| AI provider keys | Vercel, later | Chatbot, only when it is built |
+| AI provider keys: `ANTHROPIC_API_KEYS`, `OPENAI_API_KEYS`, `GEMINI_API_KEYS`, `QWEN_API_KEYS`, `DEEPSEEK_API_KEYS` (one or more keys each, split by commas) | local, Vercel, later | Chatbot, only when it is built (docs/08 §6b C2) |
 
 Never prefix a secret with `NEXT_PUBLIC_`. The Brandfetch client id is not a secret: Brandfetch makes it for use in the browser.
 
