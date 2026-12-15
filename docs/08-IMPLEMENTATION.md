@@ -99,7 +99,7 @@ Done when: criteria 1 to 12 in [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.m
 | R2.7 🟡 | Inbox (Overdue, Today, This week), "see all", Today block on the dashboard: built 2026-12-15 on the live list joined to the reminder rows ([2 DESIGN](02-DESIGN.md) §3.11). Full checks and a look in the browser are still to do ([HANDOVER](HANDOVER.md)) | `features/reminders/*`, `features/notifications/*` | 10: 3.3 #10 |
 | R2.5 | Web Push: VAPID, service worker, subscribe route, removal of expired subscriptions, unlock request push to the Admin (Q79) | `lib/push.ts`, `public/sw.js`, `app/api/push/subscribe/route.ts` | 10: 3.3 #11, #12 |
 | R2.8 | Instant notice after a transaction save, generic text, logged (Q71) | `features/transactions/transaction.actions.ts` | 10: 3.3 #9 |
-| R2.6 | Lunch job: one digest per user by push and email, and the other email types. Run `syncReminders()` first, so a bill paid that morning is not sent | `app/api/cron/lunch/route.ts`, `features/reminders/*` | 10: 3.3 #7, #8 |
+| R2.6 | Lunch job: one digest per user by push and email, and the other email types. Run `syncReminders()` first, so a bill paid that morning is not sent. Send only what the live list shows: an unpaid card's row stays `PENDING` after its due date | `app/api/cron/lunch/route.ts`, `features/reminders/*` | 10: 3.3 #7, #8 |
 | R2.11 | R2 check | | Done when |
 
 ## 6. After the reminders: to-do (about 3 sessions)

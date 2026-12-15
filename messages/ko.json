@@ -212,7 +212,7 @@
       "pay": "납부",
       "done": "완료",
       "unread": "읽지 않음",
-      "groups": { "overdue": "기한 지남", "today": "오늘", "week": "이번 주" }
+      "groups": { "budgets": "예산", "overdue": "기한 지남", "today": "오늘", "week": "이번 주" }
     },
     "running": "일별 누적 순액",
     "runningDay": "날짜",

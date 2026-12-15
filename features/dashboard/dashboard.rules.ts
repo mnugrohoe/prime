@@ -253,9 +253,9 @@ export function withReminders<T extends Attention>(
   });
 }
 
-/** Where a dated item sits in the inbox (10: 3.3 #10); null for a budget, which has no date. */
-export function dueGroup(item: { kind: string; days?: number; overdue?: boolean }): "overdue" | "today" | "week" | null {
-  if (item.kind === "budget" || item.days === undefined) return null;
+/** Where an item sits in the inbox (10: 3.3 #10); budgets have no date, so their own group. */
+export function dueGroup(item: { kind: string; days?: number; overdue?: boolean }): "overdue" | "today" | "week" | "budgets" {
+  if (item.kind === "budget" || item.days === undefined) return "budgets";
   return item.overdue ? "overdue" : item.days <= 0 ? "today" : "week";
 }
 

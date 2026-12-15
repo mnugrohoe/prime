@@ -212,7 +212,7 @@
       "pay": "Pay",
       "done": "Done",
       "unread": "Unread",
-      "groups": { "overdue": "Overdue", "today": "Today", "week": "This week" }
+      "groups": { "budgets": "Budgets", "overdue": "Overdue", "today": "Today", "week": "This week" }
     },
     "running": "Running net, day by day",
     "runningDay": "Day",

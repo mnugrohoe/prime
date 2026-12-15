@@ -212,7 +212,7 @@
       "pay": "Bayar",
       "done": "Selesai",
       "unread": "Belum dibaca",
-      "groups": { "overdue": "Terlambat", "today": "Hari ini", "week": "Minggu ini" }
+      "groups": { "budgets": "Anggaran", "overdue": "Terlambat", "today": "Hari ini", "week": "Minggu ini" }
     },
     "running": "Selisih berjalan, per hari",
     "runningDay": "Tanggal",

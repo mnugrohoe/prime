@@ -244,6 +244,6 @@ describe("withReminders", () => {
     expect(withReminders([bill, card], state(true, false))).toEqual([bill]);
   });
   it("groups by date", () => {
-    expect([dueGroup({ ...bill, overdue: true }), dueGroup({ ...card, days: 0 }), dueGroup(card), dueGroup({ kind: "budget" })]).toEqual(["overdue", "today", "week", null]);
+    expect([dueGroup({ ...bill, overdue: true }), dueGroup({ ...card, days: 0 }), dueGroup(card), dueGroup({ kind: "budget" })]).toEqual(["overdue", "today", "week", "budgets"]);
   });
 });

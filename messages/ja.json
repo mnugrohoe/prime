@@ -212,7 +212,7 @@
       "pay": "支払う",
       "done": "完了",
       "unread": "未読",
-      "groups": { "overdue": "期限切れ", "today": "今日", "week": "今週" }
+      "groups": { "budgets": "予算", "overdue": "期限切れ", "today": "今日", "week": "今週" }
     },
     "running": "日ごとの累計収支",
     "runningDay": "日付",
