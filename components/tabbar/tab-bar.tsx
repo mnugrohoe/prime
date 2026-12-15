@@ -32,7 +32,7 @@ const tabs = [
 ] as const;
 
 const itemClass =
-  "group/tab flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "group/tab flex min-h-[calc(4rem-1px)] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 // the icon sits in a pill that fills for the active tab, like the sidebar's active item
 const pillClass =
   "flex h-8 w-14 items-center justify-center rounded-full transition-colors [&_svg]:size-6 group-hover/tab:bg-sidebar-accent group-aria-[current=page]/tab:bg-sidebar-active group-aria-[current=page]/tab:text-sidebar-active-foreground";
