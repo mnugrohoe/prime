@@ -461,11 +461,18 @@ export function TodosSkeleton() {
 /** The assistant chat: the title, the message log and the composer. */
 export function ChatSkeleton() {
   return (
-    <PageFrame>
-      <Skeleton className="h-7 w-36" />
-      <Skeleton className="h-[calc(100dvh-16rem)] w-full rounded-xl" />
-      <Skeleton className="h-11 w-full rounded-lg md:h-9" />
-    </PageFrame>
+    <div className="flex h-[calc(100dvh-var(--top-bar)-4.5rem)] flex-col md:h-[calc(100dvh-var(--top-bar))]">
+      <div className="border-b px-4 py-3">
+        <Skeleton className="h-6 w-32" />
+      </div>
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
+        <Skeleton className="ml-auto h-10 w-2/5 rounded-2xl" />
+        <Skeleton className="h-16 w-3/5 rounded-xl" />
+      </div>
+      <div className="mx-auto w-full max-w-3xl px-4 pb-3">
+        <Skeleton className="h-14 w-full rounded-3xl" />
+      </div>
+    </div>
   );
 }
 

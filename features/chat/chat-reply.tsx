@@ -2,7 +2,11 @@
 
 import { SenText } from "@/components/money";
 import type { BotReply } from "@/features/assistant/client";
+import { ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Markdown } from "./chat-markdown";
+import { ChatTable, type CellAlign } from "./chat-table";
 import { formatDate } from "@/lib/dates";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
@@ -39,38 +43,34 @@ interface Todos extends Listed {
   todos: { title: string; assignee: string; dueDate: string | null; overdue: boolean }[];
 }
 
-function Rows({ rows, more, t, format }: { rows: { key: string; left: React.ReactNode; right?: React.ReactNode }[]; more?: number; t: ChatText; format: NumberFormat }) {
-  if (rows.length === 0) return <p>{t.answer.nothing}</p>;
-  return (
-    <ul className="flex flex-col gap-1">
-      {rows.map((row) => (
-        <li key={row.key} className="flex items-baseline justify-between gap-4">
-          <span className="min-w-0 truncate">{row.left}</span>
-          {row.right !== undefined && (
-            <span className="shrink-0 tabular-nums">{typeof row.right === "string" ? <SenText format={format}>{row.right}</SenText> : row.right}</span>
-          )}
-        </li>
-      ))}
-      {more ? <li className="text-muted-foreground">{fill(t.answer.more, { count: more })}</li> : null}
-    </ul>
-  );
-}
+const Note = ({ more, t }: { more?: number; t: ChatText }) => (more ? <p className="-mt-1 text-sm text-muted-foreground">{fill(t.answer.more, { count: more })}</p> : null);
 
 function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer" }>; t: ChatText; format: NumberFormat }) {
   const idr = (n: number) => formatMoney(n, "IDR", format);
+  const money = (text: string) => <SenText format={format}>{text}</SenText>;
+  const cols = t.answer.cols;
   const heading = (title: string, total?: string) => (
     <p className="font-medium">
       {title}
-      {total ? <span className="text-muted-foreground"> · {total}</span> : null}
+      {total ? <span className="text-muted-foreground"> · {money(total)}</span> : null}
     </p>
   );
+  const table = (head: string[], align: CellAlign[], rows: { key: string; cells: React.ReactNode[] }[], more?: number) =>
+    rows.length === 0 ? (
+      <p>{t.answer.nothing}</p>
+    ) : (
+      <>
+        <ChatTable head={head} align={align} rows={rows} />
+        <Note more={more} t={t} />
+      </>
+    );
   switch (reply.tool) {
     case "get_balances": {
       const d = reply.data as unknown as Balances;
       return (
         <>
           {heading(t.answer.balances, fill(t.answer.total, { amount: idr(d.totalIdr) }))}
-          <Rows t={t} format={format} more={d.more} rows={d.accounts.map((a) => ({ key: a.name, left: a.name, right: formatMoney(a.balance, a.currency as Currency, format) }))} />
+          {table([cols.account, cols.balance], [null, "right"], d.accounts.map((a) => ({ key: a.name, cells: [a.name, money(formatMoney(a.balance, a.currency as Currency, format))] })), d.more)}
         </>
       );
     }
@@ -79,7 +79,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       return (
         <>
           {heading(t.answer.spending, fill(t.answer.total, { amount: idr(d.totalIdr) }))}
-          <Rows t={t} format={format} more={d.more} rows={d.categories.map((c) => ({ key: c.name, left: c.name, right: idr(c.spentIdr) }))} />
+          {table([cols.category, cols.spent], [null, "right"], d.categories.map((c) => ({ key: c.name, cells: [c.name, money(idr(c.spentIdr))] })), d.more)}
         </>
       );
     }
@@ -89,7 +89,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       return (
         <>
           {heading(t.answer.budget, left(d.leftIdr))}
-          <Rows t={t} format={format} more={d.more} rows={d.categories.map((c) => ({ key: c.name, left: c.name, right: left(c.leftIdr) }))} />
+          {table([cols.category, cols.left], [null, "right"], d.categories.map((c) => ({ key: c.name, cells: [c.name, <span key="v" className={c.leftIdr < 0 ? "text-destructive" : undefined}>{money(left(c.leftIdr))}</span>] })), d.more)}
         </>
       );
     }
@@ -98,16 +98,15 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       return (
         <>
           {heading(t.answer.bills)}
-          <Rows
-            t={t}
-            format={format}
-            more={d.more}
-            rows={d.bills.map((b) => ({
+          {table(
+            [cols.bill, cols.due, cols.amount],
+            [null, null, "right"],
+            d.bills.map((b) => ({
               key: `${b.name}-${b.due}`,
-              left: <>{b.name}<span className="text-muted-foreground"> · {b.overdue ? t.answer.overdue : fill(t.answer.due, { date: day(b.due) })}</span></>,
-              right: idr(b.amountIdr),
-            }))}
-          />
+              cells: [b.name, <span key="d" className={b.overdue ? "text-destructive" : undefined}>{b.overdue ? t.answer.overdue : day(b.due)}</span>, money(idr(b.amountIdr))],
+            })),
+            d.more,
+          )}
         </>
       );
     }
@@ -116,16 +115,15 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       return (
         <>
           {heading(t.answer.todos)}
-          <Rows
-            t={t}
-            format={format}
-            more={d.more}
-            rows={d.todos.map((x) => ({
+          {table(
+            [cols.todo, cols.assignee, cols.due],
+            [null, null, null],
+            d.todos.map((x) => ({
               key: `${x.title}-${x.dueDate ?? ""}`,
-              left: x.title,
-              right: x.overdue ? t.answer.overdue : x.dueDate ? day(x.dueDate) : undefined,
-            }))}
-          />
+              cells: [x.title, x.assignee, <span key="d" className={x.overdue ? "text-destructive" : undefined}>{x.overdue ? t.answer.overdue : x.dueDate ? day(x.dueDate) : "–"}</span>],
+            })),
+            d.more,
+          )}
         </>
       );
     }
@@ -144,6 +142,9 @@ export function ReplyView({
   busy,
   onPick,
   onUndo,
+  choices,
+  changes,
+  onCorrect,
 }: {
   reply: BotReply;
   t: ChatText;
@@ -153,6 +154,11 @@ export function ReplyView({
   busy: boolean;
   onPick: (appId: string) => void;
   onUndo: () => void;
+  /** The accounts and categories the chips under a saved reply offer. */
+  choices: Choices;
+  /** What the member changed on this saved transaction since. */
+  changes?: { account?: string; category?: string };
+  onCorrect: (field: "account" | "category", appId: string) => void;
 }) {
   switch (reply.kind) {
     case "answer":
@@ -164,16 +170,20 @@ export function ReplyView({
             <SenText format={format}>
             {fill(t.saved, {
               amount: formatMoney(reply.amount, reply.currency as Currency, format),
-              category: reply.category,
-              account: reply.account,
+              category: changes?.category ?? reply.category,
+              account: changes?.account ?? reply.account,
               date: day(reply.date),
             })}
             </SenText>
           </p>
           {!undone && (
-            <Button type="button" variant="outline" size="sm" className="self-start" disabled={busy} onClick={onUndo}>
-              {t.undo}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Chip label={t.answer.cols.category} value={changes?.category ?? reply.category} options={choices.categories} disabled={busy} onChoose={(appId) => onCorrect("category", appId)} />
+              <Chip label={t.answer.cols.account} value={changes?.account ?? reply.account} options={choices.accounts} disabled={busy} onChoose={(appId) => onCorrect("account", appId)} />
+              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onUndo}>
+                {t.undo}
+              </Button>
+            </div>
           )}
         </div>
       );
@@ -181,6 +191,8 @@ export function ReplyView({
       return <p>{fill(t.todoSaved, { assignee: reply.assignee, title: reply.title })}</p>;
     case "undone":
       return <p>{t.undone}</p>;
+    case "corrected":
+      return <p>{fill(t.corrected, { name: reply.name })}</p>;
     case "ask":
       return (
         <div className="flex flex-col gap-2">
@@ -196,9 +208,37 @@ export function ReplyView({
           )}
         </div>
       );
+    case "text":
+      return <Markdown source={reply.markdown} />;
     case "unknown":
       return <p>{t.unknown}</p>;
     default:
       return <p>{t.failed}</p>;
   }
+}
+
+export interface Choices {
+  accounts: { appId: string; name: string }[];
+  categories: { appId: string; name: string }[];
+}
+
+/** A chip showing what the bot picked; tapping it lists the others, and a pick fixes the saved transaction. */
+function Chip({ label, value, options, disabled, onChoose }: { label: string; value: string; options: { appId: string; name: string }[]; disabled: boolean; onChoose: (appId: string) => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button type="button" variant="outline" size="sm" disabled={disabled} />}>
+        <span className="text-muted-foreground">{label}:</span> {value}
+        <ChevronDownIcon aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
+        <DropdownMenuGroup>
+          {options.map((option) => (
+            <DropdownMenuItem key={option.appId} onClick={() => onChoose(option.appId)}>
+              {option.name}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }

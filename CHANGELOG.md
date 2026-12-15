@@ -4,6 +4,15 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.18 · 2026-12-15
+
+### Added
+- The Assistant chat now looks like Claude's: it fills the screen, only the messages scroll, and the bot's answers can show tables, lists, links and code. Balances, spending, budget, bills and to-dos come as real tables.
+- Each chat message shows its time, a pill per day (Today, Yesterday, the date) opens a calendar with a dot on days that have chat, and tapping a day jumps there.
+- Example questions to tap in an empty chat and after something the bot could not read.
+- Under a saved entry, Category and Account buttons fix it in place, next to Undo.
+- A chat review page for Developers: counts of what the bot did and did not understand, and the phrases it could not read, each with a one-tap way to add it as a keyword. No message text is stored for the counts.
+
 ## 0.1.17 · 2026-12-15
 
 ### Added

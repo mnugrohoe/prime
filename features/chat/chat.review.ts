@@ -1,0 +1,35 @@
+import "server-only";
+import { prisma } from "@/lib/prisma";
+import { requireAccess } from "@/features/auth";
+import { listCategories } from "@/features/categories";
+import { findTransactionRows } from "@/features/transactions";
+import { readMessages } from "./chat.store";
+import { misses, review, type Review } from "./chat.review.rules";
+
+// The chat review for a Developer (C7b, Q123): counts from `chat_events`, and the phrases the bot could not
+// read, taken from the Developer's own chat when the page opens. Nothing of another member's chat, and nothing new stored.
+
+const DAYS = 30;
+
+export interface ReviewData {
+  numbers: Review;
+  misses: { phrase: string; count: number }[];
+  categories: { appId: string; name: string }[];
+}
+
+export async function loadReview(): Promise<ReviewData> {
+  const user = await requireAccess("developer");
+  const since = new Date(Date.now() - DAYS * 86_400_000);
+  const rows = await prisma().chat_events.findMany({ where: { user_id: user.id, created_at: { gte: since } }, orderBy: { created_at: "asc" } });
+  const events = rows.map((r) => ({ kind: r.kind, detail: r.detail, transactionAppId: r.transaction_app_id, at: r.created_at }));
+  const saved = [...new Set(events.filter((e) => e.kind === "saved" && e.transactionAppId).map((e) => e.transactionAppId!))];
+  const [current, messages, categories] = await Promise.all([findTransactionRows(saved), readMessages(user.id, 300), listCategories()]);
+  const lines = messages.map((m) =>
+    m.payload.author === "member" ? { author: "member" as const, text: m.payload.text } : { author: "bot" as const, unknown: m.payload.reply.kind === "unknown" },
+  );
+  return {
+    numbers: review(events, current.map((t) => ({ appId: t.id, updatedAt: t.updated_at }))),
+    misses: misses(lines),
+    categories: categories.filter((c) => c.active).map((c) => ({ appId: c.appId, name: c.name })),
+  };
+}

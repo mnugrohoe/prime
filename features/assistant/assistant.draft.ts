@@ -45,10 +45,23 @@ export type BotReply =
   | { kind: "todoSaved"; appId: string; title: string; assignee: string; dueDate: string | null }
   | { kind: "ask"; field: DraftField; draft: Draft; options: Named[] }
   | { kind: "undone"; appId: string }
+  // a written answer in Markdown (tables, lists, code); the model door (C2) fills it, the screen draws it (features/chat/chat-markdown.tsx)
+  | { kind: "text"; markdown: string }
+  // the member fixed the category or the account of a saved transaction from its chips (the chat keeps this as feedback)
+  | { kind: "corrected"; appId: string; field: "account" | "category"; name: string }
   | { kind: "unknown" }
   | { kind: "error"; code: string };
 
 /** The ids of the transactions a conversation has undone, so a saved reply can show its Undo spent. */
 export function undoneIds(replies: BotReply[]): Set<string> {
   return new Set(replies.flatMap((r) => (r.kind === "undone" ? [r.appId] : [])));
+}
+
+/** What the member changed on saved transactions from their chips: the newest name per field, so a saved reply shows what is true now. */
+export function savedChanges(replies: BotReply[]): Map<string, { account?: string; category?: string }> {
+  const changes = new Map<string, { account?: string; category?: string }>();
+  for (const reply of replies) {
+    if (reply.kind === "corrected") changes.set(reply.appId, { ...changes.get(reply.appId), [reply.field]: reply.name });
+  }
+  return changes;
 }
