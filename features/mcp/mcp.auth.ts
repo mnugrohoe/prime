@@ -12,6 +12,8 @@ export interface McpCaller {
   access: "read" | "write";
   /** Names the caller in the audit and the rate limit. */
   id: string;
+  /** An API key's id is a row of api_keys, which the write audit points at; another kind of caller is audited differently. */
+  kind: "key" | "oauth";
   /** What the person sees in the list of connected apps. */
   label: string;
 }
@@ -20,7 +22,7 @@ export interface McpCaller {
 export async function authenticate(headers: Headers): Promise<McpCaller | null> {
   const signed = await signInWithKey(headers);
   if (!signed) return null;
-  return { user: signed.user, access: signed.key.access === "write" ? "write" : "read", id: signed.key.id, label: signed.key.name };
+  return { user: signed.user, access: signed.key.access === "write" ? "write" : "read", id: signed.key.id, kind: "key", label: signed.key.name };
 }
 
 export const RATE_LIMIT = 120;

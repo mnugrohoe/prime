@@ -4,6 +4,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { recordLog } from "@/lib/app-log";
 import { runAsApi } from "@/lib/api-context";
 import { authenticate, hit, RATE_LIMIT, RATE_WINDOW_SECONDS, type McpCaller } from "./mcp.auth";
+import { registerResourceTools } from "./mcp.resources";
 import { registerTools } from "./mcp.tools";
 
 // The MCP door (C8, Q127): one endpoint, `POST /api/mcp`, Streamable HTTP in its stateless form (a fresh server per request, a
@@ -42,6 +43,7 @@ export async function handleMcp(request: Request): Promise<Response> {
 
   const server = new McpServer({ name: "prime", version: "0.1.18" }, { instructions: "Prime, a household finance app. Amounts are in IDR unless a tool says otherwise." });
   registerTools(server);
+  registerResourceTools(server, caller);
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
   try {
