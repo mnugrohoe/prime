@@ -197,6 +197,28 @@ export function ReplyView({
           )}
         </div>
       );
+    case "savedMany":
+      return (
+        <div className="flex flex-col gap-2">
+          <p>{fill(t.savedMany, { count: String(reply.items.length) })}</p>
+          <ul className="flex flex-col gap-1">
+            {reply.items.map((item) => (
+              <li key={item.appId}>
+                <SenText format={format}>
+                  {`${item.description} · ${formatMoney(item.amount, item.currency as Currency, format)} · ${item.category} · ${item.account}`}
+                </SenText>
+              </li>
+            ))}
+          </ul>
+          {!undone && (
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onUndo}>
+                {t.undo}
+              </Button>
+            </div>
+          )}
+        </div>
+      );
     case "todoSaved":
       return <p>{fill(t.todoSaved, { assignee: reply.assignee, title: reply.title })}</p>;
     case "undone":
@@ -206,6 +228,7 @@ export function ReplyView({
     case "ask":
       return (
         <div className="flex flex-col gap-2">
+          {(reply.done || reply.rest) && reply.draft.description && <p className="text-muted-foreground">{fill(t.askItem, { item: reply.draft.description })}</p>}
           <p>{t.ask[reply.field]}</p>
           {live && reply.options.length > 0 && (
             <div className="flex flex-wrap gap-2">

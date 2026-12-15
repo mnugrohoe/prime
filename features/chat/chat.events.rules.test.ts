@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRepeat, replyEvent } from "./chat.events.rules";
+import { isRepeat, replyEvent, replyEvents } from "./chat.events.rules";
 
 describe("replyEvent", () => {
   it("keeps the kind and one detail, never a value", () => {
@@ -20,5 +20,19 @@ describe("isRepeat", () => {
     expect(isRepeat(prior, "kopi 25rb cash", Date.parse("2026-12-15T10:02:00Z"))).toBe(false);
     expect(isRepeat(prior, "saldo", Date.parse("2026-12-15T10:00:10Z"))).toBe(false);
     expect(isRepeat(undefined, "saldo", 0)).toBe(false);
+  });
+});
+
+describe("replyEvents", () => {
+  const item = (appId: string) => ({ appId, amount: 1, currency: "IDR", date: "2026-12-15", account: "A", category: "C", description: "d" });
+  it("a list save is one saved event per transaction, so each one joins its own edits", () => {
+    expect(replyEvents({ kind: "savedMany", items: [item("t1"), item("t2")] })).toEqual([
+      { kind: "saved", detail: "many", transactionAppId: "t1" },
+      { kind: "saved", detail: "many", transactionAppId: "t2" },
+    ]);
+  });
+  it("undoing a list is one undone event per transaction; one reply is one event", () => {
+    expect(replyEvents({ kind: "undone", appId: "t1", appIds: ["t1", "t2"] })).toHaveLength(2);
+    expect(replyEvents({ kind: "unknown" })).toEqual([replyEvent({ kind: "unknown" })]);
   });
 });

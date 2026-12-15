@@ -32,7 +32,7 @@ export async function sendMessage(input: string): Promise<Sent> {
     const lastLine = recent.findLast((m) => m.payload.author === "member");
     // a question the bot is still waiting on: only when it is the very last message
     const tail = recent.at(-1)?.payload;
-    const pending = tail?.author === "bot" && tail.reply.kind === "ask" ? { field: tail.reply.field, draft: tail.reply.draft } : undefined;
+    const pending = tail?.author === "bot" && tail.reply.kind === "ask" ? { field: tail.reply.field, draft: tail.reply.draft, done: tail.reply.done, rest: tail.reply.rest } : undefined;
     const before = lastLine?.payload.author === "member" ? { text: lastLine.payload.text, at: lastLine.at } : undefined;
     const member = await appendMessage(user.id, { author: "member", text: parsed.data });
     // a failing read or save becomes an error reply, never a message that went unanswered
@@ -62,7 +62,7 @@ export async function pickOption(input: { messageId: string; appId: string }): P
     const ask = last.payload.reply;
     const option: Named | undefined = ask.options.find((o) => o.appId === parsed.data.appId);
     if (!option || (ask.field !== "account" && ask.field !== "category")) return fail("VALIDATION", "Not one of the options");
-    const reply = await chooseOption(user, ask.draft, ask.field, option).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
+    const reply = await chooseOption(user, ask, ask.field, option).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);
     return ok({ bot });
@@ -78,12 +78,20 @@ export async function undoSave(messageId: string): Promise<Sent> {
   try {
     const messages = await readMessages(user.id);
     const saved = messages.find((m) => m.id === messageId);
-    if (!saved || saved.payload.author !== "bot" || saved.payload.reply.kind !== "saved") return fail("NOT_FOUND", "Nothing to undo");
-    const appId = saved.payload.reply.appId;
+    const savedReply = saved?.payload.author === "bot" ? saved.payload.reply : null;
+    if (!savedReply || (savedReply.kind !== "saved" && savedReply.kind !== "savedMany")) return fail("NOT_FOUND", "Nothing to undo");
+    const ids = savedReply.kind === "saved" ? [savedReply.appId] : savedReply.items.map((item) => item.appId);
     const replies = messages.flatMap((m) => (m.payload.author === "bot" ? [m.payload.reply] : []));
-    if (undoneIds(replies).has(appId)) return fail("CONFLICT", "Already undone");
-    const deleted = await deleteTransaction(appId);
-    const reply: BotReply = deleted.ok || deleted.error.code === "NOT_FOUND" ? { kind: "undone", appId } : { kind: "error", code: deleted.error.code };
+    const gone = undoneIds(replies);
+    const todo = ids.filter((id) => !gone.has(id));
+    if (todo.length === 0) return fail("CONFLICT", "Already undone");
+    // a row already gone counts as undone; any other failure stops with an error
+    let failed: string | null = null;
+    for (const id of todo) {
+      const deleted = await deleteTransaction(id);
+      if (!deleted.ok && deleted.error.code !== "NOT_FOUND") failed = deleted.error.code;
+    }
+    const reply: BotReply = failed === null ? { kind: "undone", appId: ids[0]!, ...(ids.length > 1 ? { appIds: ids } : {}) } : { kind: "error", code: failed };
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);
     return ok({ bot });

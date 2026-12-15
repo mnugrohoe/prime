@@ -2,14 +2,13 @@ import "server-only";
 import { recordLog } from "@/lib/app-log";
 import { prisma } from "@/lib/prisma";
 import type { BotReply } from "@/features/assistant";
-import { replyEvent, type EventKind } from "./chat.events.rules";
+import { replyEvents, type EventKind } from "./chat.events.rules";
 
 // The write side of the chat review (C7b, Q123): rows with no text and no amounts. A failing write is logged
 // and never fails the reply the member is waiting for.
 
 export async function recordEvent(userId: string, messageId: string | null, reply: BotReply): Promise<void> {
-  const event = replyEvent(reply);
-  await write(userId, messageId, event.kind, event.detail, event.transactionAppId);
+  for (const event of replyEvents(reply)) await write(userId, messageId, event.kind, event.detail, event.transactionAppId);
 }
 
 export async function recordRepeat(userId: string, messageId: string | null): Promise<void> {

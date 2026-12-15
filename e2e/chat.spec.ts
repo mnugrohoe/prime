@@ -126,3 +126,24 @@ test("Chat: an account typed as the answer to 'Which account?' saves, then Undo"
   await expect(undone).toHaveCount(before + 1);
   expect(errors).toEqual([]);
 });
+
+// Several items in one message: one question for the shared account, one save, one Undo for all of them.
+test("Chat: a list of items asks once for the account, saves them together, and Undo takes all back", async ({ page }, info) => {
+  test.skip(!process.env.E2E_WRITE, "adds and removes transactions; set E2E_WRITE=1");
+  test.skip(info.project.name !== "desktop", "both layouts share one chat, so a stateful test runs once");
+  const errors = watchErrors(page);
+  await page.goto("/chat");
+  const composer = page.getByRole("textbox", { name: t.placeholder });
+  await composer.fill("kopi 10rb, bensin 20rb");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(t.ask.account).last()).toBeVisible();
+  const saved = page.getByText(/^Saved 2 entries/);
+  const before = await saved.count();
+  await page.locator('[data-slot="message-content"]').last().getByRole("button").first().click();
+  await expect(saved).toHaveCount(before + 1);
+  const undone = page.getByText(t.undone);
+  const undoneBefore = await undone.count();
+  await page.getByRole("button", { name: t.undo }).last().click();
+  await expect(undone).toHaveCount(undoneBefore + 1);
+  expect(errors).toEqual([]);
+});

@@ -88,9 +88,12 @@ export type BotReply =
   // several questions in one message ("saldo dan tagihan"), each answered by its tool, in the order asked
   | { kind: "answers"; items: { tool: AssistantToolName; data: Record<string, unknown> }[] }
   | { kind: "saved"; appId: string; amount: number; currency: string; date: string; account: string; category: string; description: string }
+  // several items saved at once; one Undo takes them all back
+  | { kind: "savedMany"; items: { appId: string; amount: number; currency: string; date: string; account: string; category: string; description: string }[] }
   | { kind: "todoSaved"; appId: string; title: string; assignee: string; dueDate: string | null }
-  | { kind: "ask"; field: DraftField; draft: Draft; options: Named[] }
-  | { kind: "undone"; appId: string }
+  // `done` and `rest`: the other items of a message that listed several; the question is about `draft`
+  | { kind: "ask"; field: DraftField; draft: Draft; options: Named[]; done?: Draft[]; rest?: Draft[] }
+  | { kind: "undone"; appId: string; appIds?: string[] }
   // a written answer in Markdown (tables, lists, code); the model door (C2) fills it, the screen draws it (features/chat/chat-markdown.tsx)
   | { kind: "text"; markdown: string }
   // the member fixed the category or the account of a saved transaction from its chips (the chat keeps this as feedback)
@@ -100,7 +103,7 @@ export type BotReply =
 
 /** The ids of the transactions a conversation has undone, so a saved reply can show its Undo spent. */
 export function undoneIds(replies: BotReply[]): Set<string> {
-  return new Set(replies.flatMap((r) => (r.kind === "undone" ? [r.appId] : [])));
+  return new Set(replies.flatMap((r) => (r.kind === "undone" ? [r.appId, ...(r.appIds ?? [])] : [])));
 }
 
 /** What the member changed on saved transactions from their chips: the newest name per field, so a saved reply shows what is true now. */
@@ -110,4 +113,18 @@ export function savedChanges(replies: BotReply[]): Map<string, { account?: strin
     if (reply.kind === "corrected") changes.set(reply.appId, { ...changes.get(reply.appId), [reply.field]: reply.name });
   }
   return changes;
+}
+
+/** The other items of a message that listed several, kept with the question about one of them. */
+export interface Pending {
+  field: DraftField;
+  draft: Draft;
+  done?: Draft[];
+  rest?: Draft[];
+}
+
+/** An account or a day answered once holds for every item still waiting for it. Category and amount are each item's own. */
+export function shareAnswer(field: DraftField, draft: Draft, rest: Draft[]): Draft[] {
+  if (field !== "account" && field !== "date") return rest;
+  return rest.map((item) => (item[field] === null ? { ...item, [field]: draft[field] } : item));
 }

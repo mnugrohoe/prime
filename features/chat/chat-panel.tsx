@@ -259,7 +259,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
                                 text={text}
                                 format={format}
                                 live={message.id === lastId}
-                                undone={message.payload.reply.kind === "saved" && undone.has(message.payload.reply.appId)}
+                                undone={(message.payload.reply.kind === "saved" && undone.has(message.payload.reply.appId)) || (message.payload.reply.kind === "savedMany" && message.payload.reply.items.every((item) => undone.has(item.appId)))}
                                 busy={busy || detached}
                                 onPick={(appId) => start(async () => settle(await pickOption({ messageId: message.id, appId })))}
                                 onUndo={() => start(async () => settle(await undoSave(message.id)))}

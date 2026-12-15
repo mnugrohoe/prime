@@ -13,6 +13,9 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Under a saved entry, Category and Account buttons fix it in place, next to Undo.
 - A chat review page for Developers: counts of what the bot did and did not understand, and the phrases it could not read, each with a one-tap way to add it as a keyword. No message text is stored for the counts.
 
+- The assistant reads more of how people write: "kopi25rb", "1jt500rb", "1.250.000,50", month names, weekdays ("senin", "last friday"), "3 hr lalu"; "saldo cc" shows just the CC accounts.
+- You can answer the bot's question by typing ("mandiri cc" after "Which account?"), not only by tapping. Two questions in one message ("saldo dan tagihan") are both answered. A list ("indomaret 20rb, sempol 10rb, susu jahe 25rb pake cash istri") saves one entry each, asks once for a shared account, and one Undo takes them all back.
+
 ## 0.1.17 · 2026-12-15
 
 ### Added

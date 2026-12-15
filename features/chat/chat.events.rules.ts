@@ -17,6 +17,8 @@ export function replyEvent(reply: BotReply): ReplyEvent {
   switch (reply.kind) {
     case "answer":
       return { kind: "answer", detail: reply.tool, transactionAppId: null };
+    case "savedMany":
+      return { kind: "saved", detail: "many", transactionAppId: reply.items[0]?.appId ?? null };
     case "answers":
       return { kind: "answer", detail: "multi", transactionAppId: null };
     case "text":
@@ -36,6 +38,13 @@ export function replyEvent(reply: BotReply): ReplyEvent {
     case "error":
       return { kind: "error", detail: reply.code.slice(0, 40), transactionAppId: null };
   }
+}
+
+/** One event per transaction a reply saved or undid, so the review's join on each transaction stays right. */
+export function replyEvents(reply: BotReply): ReplyEvent[] {
+  if (reply.kind === "savedMany") return reply.items.map((item) => ({ kind: "saved", detail: "many", transactionAppId: item.appId }));
+  if (reply.kind === "undone" && reply.appIds && reply.appIds.length > 1) return reply.appIds.map((id) => ({ kind: "undone", detail: "many", transactionAppId: id }));
+  return [replyEvent(reply)];
 }
 
 const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();

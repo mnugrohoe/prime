@@ -2,11 +2,12 @@ import "server-only";
 import { listAccounts } from "@/features/accounts";
 import type { CurrentUser } from "@/features/auth";
 import { fullName, isGroup, listCategories, mostUsed, readLearnedKeywords } from "@/features/categories";
-import { createTransaction, getLedger } from "@/features/transactions";
+import { createTransaction, createTransactions, getLedger } from "@/features/transactions";
 import { persons } from "@/lib/domain";
 import { todayIn } from "@/lib/dates";
 import { TOP } from "./assistant.rules";
-import { answerAsk, draftFrom, nextGap, withChoice, type BotReply, type Draft, type DraftField } from "./assistant.draft";
+import { answerAsk, draftFrom, nextGap, shareAnswer, withChoice, type BotReply, type Draft, type Pending } from "./assistant.draft";
+import { splitItems } from "./assistant.items";
 import { readMessage, routeAll, type Named, type ReaderContext } from "./assistant.reader";
 import { runAssistantTool, type AssistantToolName } from "./assistant.tools";
 
@@ -35,15 +36,16 @@ async function readerContext(user: CurrentUser): Promise<ReaderContext> {
   };
 }
 
-export async function replyTo(user: CurrentUser, message: string, pending?: { field: DraftField; draft: Draft }): Promise<BotReply> {
+export async function replyTo(user: CurrentUser, message: string, pending?: Pending): Promise<BotReply> {
   const context = await readerContext(user);
   const routes = routeAll(message, context);
   const route = routes[0] ?? null;
   // the bot is waiting on an answer: a typed one counts as much as a tap
   if (pending) {
     const answered = answerAsk(pending, readMessage(message, context), route);
-    if (answered?.kind === "fill") return continueDraft(user, answered.draft, context);
-    if (answered?.kind === "again") return { kind: "ask", field: answered.field, draft: answered.draft, options: answered.options };
+    const rest = pending.rest ?? [];
+    if (answered?.kind === "fill") return continueBatch(user, pending.done ?? [], answered.draft, shareAnswer(pending.field, answered.draft, rest), context);
+    if (answered?.kind === "again") return { kind: "ask", field: answered.field, draft: answered.draft, options: answered.options, ...(pending.done?.length ? { done: pending.done } : {}), ...(rest.length ? { rest } : {}) };
   }
   if (!route) return { kind: "unknown" };
   if (routes.length > 1 && routes.every((r) => r.kind === "tool")) {
@@ -64,6 +66,9 @@ export async function replyTo(user: CurrentUser, message: string, pending?: { fi
     }
     return data.error ? { kind: "error", code: String(data.error) } : { kind: "answer", tool: route.tool, data };
   }
+  // two or more items in one message: each is filled in, and one save takes them all
+  const items = splitItems(message, context);
+  if (items) return continueBatch(user, [], items[0]!, items.slice(1), context);
   const draft = draftFrom(route.reading);
   // two accounts or two categories read from the text: they are the options, not the whole list
   const reading = route.reading;
@@ -87,6 +92,51 @@ export async function continueDraft(
     return { kind: "ask", field: gap, draft, options: hint[gap] ?? (await fallbackOptions(user, gap, context)) };
   }
   return { kind: "ask", field: gap, draft, options: [] };
+}
+
+/**
+ * Fills a message of several items one gap at a time, in order, and saves them all in one write once every item is
+ * complete. With one item this is continueDraft. Nothing is saved until the last gap is filled.
+ */
+export async function continueBatch(user: CurrentUser, done: Draft[], current: Draft, rest: Draft[], context?: ReaderContext): Promise<BotReply> {
+  if (done.length === 0 && rest.length === 0) return continueDraft(user, current, context);
+  const finished = [...done];
+  const queue = [...rest];
+  let item = current;
+  for (;;) {
+    const gap = nextGap(item);
+    if (gap === null) {
+      finished.push(item);
+      if (queue.length === 0) break;
+      item = queue.shift()!;
+      continue;
+    }
+    const ask = await continueDraft(user, item, context);
+    return ask.kind === "ask" ? { ...ask, done: finished, rest: queue } : ask;
+  }
+  return saveMany(user, finished);
+}
+
+async function saveMany(user: CurrentUser, drafts: Draft[]): Promise<BotReply> {
+  const complete = drafts.filter((d) => d.amount !== null && d.date !== null && d.account && d.category);
+  if (complete.length !== drafts.length) return { kind: "error", code: "incomplete" };
+  const result = await createTransactions(
+    complete.map((d) => ({ date: d.date!, person: personOf(user), categoryAppId: d.category!.appId, accountAppId: d.account!.appId, amount: d.amount!, description: d.description })),
+  );
+  if (!result.ok) return { kind: "error", code: result.error.code };
+  const accounts = await listAccounts();
+  return {
+    kind: "savedMany",
+    items: complete.map((d, i) => ({
+      appId: result.data.appIds[i]!,
+      amount: d.amount!,
+      currency: accounts.find((a) => a.appId === d.account!.appId)?.currency ?? "IDR",
+      date: d.date!,
+      account: d.account!.name,
+      category: d.category!.name,
+      description: d.description,
+    })),
+  };
 }
 
 /** With nothing read for an account or a category: the few the household uses most, never the whole list. */
@@ -122,8 +172,9 @@ async function saveDraft(user: CurrentUser, draft: Draft): Promise<BotReply> {
 }
 
 /** The member tapped an option of an `ask`: fill it in and go on. */
-export async function chooseOption(user: CurrentUser, draft: Draft, field: "account" | "category", option: Named): Promise<BotReply> {
-  return continueDraft(user, withChoice(draft, field, option));
+export async function chooseOption(user: CurrentUser, pending: { draft: Draft; done?: Draft[]; rest?: Draft[] }, field: "account" | "category", option: Named): Promise<BotReply> {
+  const draft = withChoice(pending.draft, field, option);
+  return continueBatch(user, pending.done ?? [], draft, shareAnswer(field, draft, pending.rest ?? []));
 }
 
 

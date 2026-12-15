@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { answerAsk, draftFrom, nextGap, withChoice, type DraftField } from "./assistant.draft";
+import { answerAsk, draftFrom, nextGap, shareAnswer, undoneIds, withChoice, type DraftField } from "./assistant.draft";
+import { splitItems } from "./assistant.items";
 import { decide, readMessage, routeAll, routeMessage, type ReaderContext } from "./assistant.reader";
 
 // How people really type (owner 2026-12-15, from his own chat): run-together words, units with a space, the
@@ -177,9 +178,24 @@ describe("two items in one message", () => {
     expect(r.amount).toMatchObject({ kind: "many" });
     expect(r.account).toMatchObject({ kind: "one", value: { name: "Cash Istri" } });
   });
-  it.fails("GAP: it should split into one transaction per item sharing the account", () => {
-    const d = decide(read("indomaret 20rb, sempol 10rb, susu jahe 25rb pake cash istri"));
-    expect(d.action).toBe("save");
+  it("a list is cut into one item each, sharing the account and the day said once", () => {
+    const items = splitItems("indomaret 20rb, sempol 10rb, susu jahe 25rb pake cash istri", context);
+    expect(items?.map((i) => [i.amount, i.description])).toEqual([[20_000, "indomaret"], [10_000, "sempol"], [25_000, "susu jahe"]]);
+    expect(items?.every((i) => i.account?.name === "Cash Istri")).toBe(true);
+    // a day said once is shared; one item can say its own
+    const days = splitItems("kopi 10rb, roti 5rb kemarin cash istri", context);
+    expect(days?.map((i) => i.date)).toEqual(["2026-12-14", "2026-12-14"]);
+  });
+  it("an item's own account wins over the shared one, and a gap stays a gap", () => {
+    const items = splitItems("kopi 10rb cash istri, bensin 50rb bca savings", context);
+    expect(items?.map((i) => i.account?.name)).toEqual(["Cash Istri", "BCA Savings"]);
+    expect(splitItems("kopi 10rb, roti 5rb", context)?.map((i) => i.account)).toEqual([null, null]);
+  });
+  it("decimals, one amount and ambiguous counts are not lists", () => {
+    expect(splitItems("kopi 1,5jt cash istri", context)).toBeNull();
+    expect(splitItems("kopi 25rb cash istri", context)).toBeNull();
+    // two amounts in one piece is not two items
+    expect(splitItems("kopi 25rb 30rb cash istri", context)).toBeNull();
   });
 });
 
@@ -302,5 +318,18 @@ describe("a typed answer to the question the bot is waiting on", () => {
     expect(answer(pending, "bensin 50rb cash istri")).toBeNull();
     expect(answer(pending, "halo")).toBeNull();
     expect(answer(pending, "batal")).toBeNull();
+  });
+});
+
+describe("a list waiting for an answer", () => {
+  it("an account answered once fills every item still waiting for it; a category stays each item's own", () => {
+    const items = splitItems("kopi 10rb, roti 5rb", context)!;
+    const [first, ...rest] = items;
+    const answered = { ...first!, account: { appId: "a-cie", name: "Cash Istri" } };
+    expect(shareAnswer("account", answered, rest).map((i) => i.account?.name)).toEqual(["Cash Istri"]);
+    expect(shareAnswer("category", answered, rest)).toEqual(rest);
+  });
+  it("one Undo of a list counts each transaction as undone", () => {
+    expect([...undoneIds([{ kind: "undone", appId: "t1", appIds: ["t1", "t2"] }])].sort()).toEqual(["t1", "t2"]);
   });
 });
