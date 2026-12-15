@@ -17,6 +17,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - You can answer the bot's question by typing ("mandiri cc" after "Which account?"), not only by tapping. Two questions in one message ("saldo dan tagihan") are both answered. A list ("indomaret 20rb, sempol 10rb, susu jahe 25rb pake cash istri") saves one entry each, asks once for a shared account, and one Undo takes them all back.
 - An optional AI fallback for the chat (Gemini, picked from a selector in the chat box, off until picked, also fixes typos and capitals in the description): when the dictionary cannot read a message, a model reads it and the bot asks you to confirm the category with its guess on top. Every call is recorded with the reason (no text, no amounts) and shown on the chat review page, so the dictionary can learn from it and the model is called less.
 - The assistant on Telegram (Developers, beta): get a code from the chat header, send it to your bot, then write to it like in the app, with buttons for the account, the category and Undo. Replies show Reading, Checking and Asking labels so a wait never looks stuck.
+- Vercel AI Gateway as a second AI provider: its models appear in the chat's model picker, and it steps in when the picked Gemini model fails.
 
 ## 0.1.17 · 2026-12-15
 

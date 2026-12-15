@@ -16,8 +16,8 @@ import { escapeHtml, helpLines, parseCommand, parseTap, renderReply, updateSchem
 // The webhook route answers Telegram at once and runs this after the response. Everything the member can do here is
 // what handleMessage, handlePick and handleUndo do for the app, run as that member (runAsApi).
 
-/** The model Telegram uses: none (the dictionary alone) unless GEMINI_MODEL names one; there is no picker here. */
-const modelChoice = () => process.env.GEMINI_MODEL || "off";
+/** The model Telegram uses: none (the dictionary alone) unless GEMINI_MODEL (or AI_GATEWAY_MODEL) names one; there is no picker here. */
+const modelChoice = () => process.env.GEMINI_MODEL || (process.env.AI_GATEWAY_MODEL ? `gw:${process.env.AI_GATEWAY_MODEL}` : "off");
 
 export async function handleUpdate(raw: unknown, door: ChatDoor): Promise<void> {
   const parsed = updateSchema.safeParse(raw);

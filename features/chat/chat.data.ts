@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { isLinked, telegramReady } from "@/features/telegram";
-import { listGeminiModels, type ModelOption } from "@/features/assistant";
+import { listModels, type ModelOption } from "@/features/assistant";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
 import type { NumberFormat } from "@/lib/money";
@@ -43,7 +43,7 @@ export async function loadChat(): Promise<ChatData> {
     getLocale(),
     listAccounts(),
     listCategories(),
-    listGeminiModels(),
+    listModels(),
     cookies(),
   ]);
   const picked = jar.get(MODEL_COOKIE)?.value ?? "off";

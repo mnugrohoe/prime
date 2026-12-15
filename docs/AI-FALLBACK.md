@@ -15,6 +15,11 @@ The dictionary reads a chat message first (`features/assistant/assistant.reader.
 5. It has no write tools. The tool list for any door (function calling now, an MCP server later) is `toolCatalog()` in `assistant.tools.ts`, read tools only.
 6. A failure (timeout, error, bad JSON, capped) falls back to the plain "I cannot read that" reply. The chat never fails because of the model.
 
+## Providers
+- **Gemini direct** (`GEMINI_API_KEY`): the picker lists the models the key can use.
+- **Vercel AI Gateway** (`AI_GATEWAY_API_KEY`, or on Vercel the deployment's own `VERCEL_OIDC_TOKEN` with no key): the picker also lists models from Google, Anthropic and OpenAI as `gw:provider/model`. It is also the automatic fallback: when the picked Gemini model errors or times out, the same reading is tried once through `AI_GATEWAY_MODEL` (default `google/gemini-3-flash`). A bad answer or a capped member is not retried.
+- Costs and budgets for the gateway are on Vercel; the per-member daily cap here still counts every call.
+
 ## The table: why the model was called (`assistant_fallbacks`, migration 0010)
 One row per call: `reason` (`no_route` = could not tell it was an entry, `category_none` = amount read but no category known), `outcome`, which fields the model `filled`, the ids it was matched to, the member's `verdict` (`accepted` / `chose_other`), the model id, latency and tokens. No message text, no amounts (Q123, Q124, Q125). `/chat/review` shows it per reason.
 

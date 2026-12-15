@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { recordLog } from "@/lib/app-log";
-import { modelProvider, type FallbackHooks, type ModelAttempt, type ModelProvider } from "@/features/assistant";
+import { modelFor, type FallbackHooks, type ModelAttempt, type ModelProvider } from "@/features/assistant";
 
 // The model fallback's side of the chat (C2, Q125): the daily cap, and one `assistant_fallbacks` row per call so
 // development can see WHY the dictionary needed a model and teach it that reason. The rows hold no message text
@@ -17,7 +17,7 @@ const dailyCap = () => {
 /** The hooks for one message: the provider (a "capped" stub once the member used today's calls), and where attempts are kept. */
 export async function fallbackHooks(userId: string, choice?: string): Promise<{ hooks: FallbackHooks; attempts: ModelAttempt[] }> {
   const attempts: ModelAttempt[] = [];
-  const provider = modelProvider(choice);
+  const provider = modelFor(choice);
   let model: ModelProvider | null = provider;
   if (provider) {
     const since = new Date(Date.now() - 86_400_000);
