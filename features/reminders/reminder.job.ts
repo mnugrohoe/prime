@@ -70,7 +70,7 @@ export async function syncReminders(): Promise<{ created: number; updated: numbe
   const plan = planReminders(existing, wanted, (row) => {
     const due = new Date(row.dueDay);
     return row.sourceType === "RECURRING"
-      ? billStatus(billById.get(row.sourceId), payments.get(row.sourceId) ?? [], due)
+      ? billStatus(billById.get(row.sourceId), payments.get(row.sourceId) ?? [], due, today)
       : cardStatus(cardById.get(row.sourceId), byAccount.get(row.sourceId) ?? [], due, today);
   });
 

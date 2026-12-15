@@ -328,3 +328,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-14: A user guide is planned in stages (owner): a Guide page reached from Profile and the account menu, then links from the pages, then the other topics (8 IMPLEMENTATION §12).
 - 2026-12-15: R2.4 reminder rows: a card is paid once the money paid in since its statement day covers what was owed then, and `every:2x3` reminds 4, 2 and 0 days before (owner). Card due dates are their own reminder source, `CARD_DUE` (migration 0006).
 - 2026-12-15: R2.7 inbox: Notifications and Home's Needs attention keep their live list, now with Done (shared) and unread (per member) from the reminder rows, grouped as Overdue, Today and This week. One line per bill.
+- 2026-12-15: An unpaid bill is one reminder, for its latest unpaid month (owner).

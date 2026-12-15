@@ -61,8 +61,12 @@ export function billReminders(bill: Bill, payments: Payment[], today: Date): Wan
   return due.map((day) => ({ sourceType: "RECURRING", sourceId: bill.appId, dueDay: toIsoDay(day), title: bill.name }));
 }
 
-/** Where a bill's row stands. A deleted bill, a changed schedule or a later payment leaves it skipped (Q54). */
-export function billStatus(bill: Bill | undefined, payments: Payment[], dueDate: Date): ReminderStatus {
+/**
+ * Where a bill's row stands. A deleted bill, a changed schedule or a later payment leaves it skipped (Q54),
+ * and so does a later unpaid period already overdue: an unpaid bill is one reminder, for its latest month
+ * (owner 2026-12-15).
+ */
+export function billStatus(bill: Bill | undefined, payments: Payment[], dueDate: Date, today: Date): ReminderStatus {
   if (!bill) return "SKIPPED";
   const index = periodIndexOf(bill, dueDate);
   const period = periodAt(bill, index);
@@ -70,7 +74,8 @@ export function billStatus(bill: Bill | undefined, payments: Payment[], dueDate:
   const paid = payments.map((p) => periodIndexOf(bill, p.date));
   if (paid.includes(index)) return "DONE";
   if (bill.autoPay || paid.some((i) => i > index)) return "SKIPPED";
-  return "PENDING";
+  const latest = billState(bill, payments, today).overdue.at(-1);
+  return latest && latest.due > dueDate ? "SKIPPED" : "PENDING";
 }
 
 export interface Card {

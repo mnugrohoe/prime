@@ -61,13 +61,19 @@ describe("billReminders", () => {
 
 describe("billStatus", () => {
   it("is done once the period is paid", () => {
-    expect(billStatus(bill, paidOctNov, day(12, 20))).toBe("PENDING");
-    expect(billStatus(bill, [{ date: day(12, 18), amount: 100 }], day(12, 20))).toBe("DONE");
+    expect(billStatus(bill, paidOctNov, day(12, 20), day(12, 18))).toBe("PENDING");
+    expect(billStatus(bill, [{ date: day(12, 18), amount: 100 }], day(12, 20), day(12, 18))).toBe("DONE");
   });
   it("is skipped when a later period is paid, the bill is gone or its day moved", () => {
-    expect(billStatus(bill, [{ date: day(12, 2), amount: 100 }], day(11, 20))).toBe("SKIPPED");
-    expect(billStatus(undefined, [], day(12, 20))).toBe("SKIPPED");
-    expect(billStatus({ ...bill, schedule: "25" }, [], day(12, 20))).toBe("SKIPPED");
+    expect(billStatus(bill, [{ date: day(12, 2), amount: 100 }], day(11, 20), day(12, 18))).toBe("SKIPPED");
+    expect(billStatus(undefined, [], day(12, 20), day(12, 18))).toBe("SKIPPED");
+    expect(billStatus({ ...bill, schedule: "25" }, [], day(12, 20), day(12, 18))).toBe("SKIPPED");
+  });
+  it("keeps one row for an unpaid bill, its latest month", () => {
+    // October to December unpaid
+    expect([day(10, 20), day(11, 20), day(12, 20)].map((due) => billStatus(bill, [], due, day(12, 22)))).toEqual(["SKIPPED", "SKIPPED", "PENDING"]);
+    // the next month coming up does not clear the overdue one
+    expect(billStatus(bill, [], day(11, 20), day(12, 18))).toBe("PENDING");
   });
 });
 
