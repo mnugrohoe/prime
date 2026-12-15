@@ -4,6 +4,7 @@ import { manifest as accounts } from "./accounts/manifest";
 import { manifest as analyticsAccounts } from "./analytics-accounts/manifest";
 import { manifest as api } from "./api/manifest";
 import { manifest as apiKeys } from "./api-keys/manifest";
+import { manifest as assistant } from "./assistant/manifest";
 import { manifest as auth } from "./auth/manifest";
 import { manifest as budgets } from "./budgets/manifest";
 import { manifest as categories } from "./categories/manifest";
@@ -50,6 +51,7 @@ export const featureManifests: readonly FeatureManifest[] = [
   sync,
   exchangeRates,
   jobs,
+  assistant,
   reminders,
   todos,
   progress,
