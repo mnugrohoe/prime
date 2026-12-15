@@ -9,7 +9,8 @@ import type { ModelProvider, ProviderResult } from "./assistant.model";
 // message and the names of the household's accounts and categories, never a balance, history, name or email.
 
 export const DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest";
-const TIMEOUT_MS = 8_000;
+// short: a member waiting on a reply should not wait longer than this for a guess the dictionary could not make
+const TIMEOUT_MS = 5_000;
 const API = "https://generativelanguage.googleapis.com/v1beta";
 
 /** A model id the API could have: letters, digits, dots and dashes, so no choice can reach another path. */

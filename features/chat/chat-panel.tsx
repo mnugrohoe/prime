@@ -296,11 +296,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
                   <MessageAvatar className="size-7 min-w-7 self-center bg-primary/10 text-primary">
                     <SparklesIcon className="size-4 animate-pulse" aria-hidden />
                   </MessageAvatar>
-                  <span className="flex gap-1" aria-hidden>
-                    <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:-0.3s]" />
-                    <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:-0.15s]" />
-                    <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60" />
-                  </span>
+                  <Progress text={text} model={model === "off" ? null : (models.find((m) => m.id === model)?.label ?? null)} />
                 </Message>
               </MessageScrollerItem>
             )}
@@ -337,6 +333,30 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
         </div>
       </form>
     </div>
+  );
+}
+
+/**
+ * What the bot is doing while a reply is on its way, so a wait never looks stuck. The reply is one round trip, so these are
+ * timed labels, not real stages: reading at once, checking the accounts after a moment, naming the model only when one is
+ * picked, and a plain "still working" when it takes long. The dots stay for the eye; a screen reader hears the label.
+ */
+function Progress({ text, model }: { text: ChatText; model: string | null }) {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const timers = [setTimeout(() => setStep(1), 1200), setTimeout(() => setStep(2), 2500), setTimeout(() => setStep(3), 6000)];
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  const label = step >= 3 ? text.progress.still : step === 2 && model ? text.progress.asking.replace("{model}", model) : step >= 1 ? text.progress.checking : text.progress.reading;
+  return (
+    <span className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+      <span className="flex gap-1" aria-hidden>
+        <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:-0.3s]" />
+        <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:-0.15s]" />
+        <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60" />
+      </span>
+      <span key={label} className="animate-in fade-in">{label}</span>
+    </span>
   );
 }
 
