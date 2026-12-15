@@ -274,6 +274,7 @@
       "emailNeeded": "添加邮箱地址才能接收邮件通知。"
     },
     "security": {
+      "sessions": {"title": "已登录设备（{count}）", "thisDevice": "本设备", "unknownDevice": "未知设备", "unknownPlace": "位置未知", "lastSeen": "活跃于 {time}", "signedIn": "登录于 {time}", "signOut": "退出登录", "failed": "无法让该设备退出，请重试。", "none": "没有已登录的设备。"},
       "title": "登录与安全",
       "description": "更改密码会让你在其他所有设备上退出登录。",
       "current": "当前密码",

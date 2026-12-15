@@ -468,6 +468,8 @@ model push_subscriptions {
   auth       String
   user_agent String?
   created_at DateTime @default(now()) @db.Timestamptz(6)
+  session_id String?   @db.Uuid
+  sessions   sessions? @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([user_id], map: "push_subscriptions_user_idx")
@@ -579,6 +581,7 @@ model users {
   notification_log                                  notification_log[]
   password_reset_tokens                             password_reset_tokens[]
   push_subscriptions                                push_subscriptions[]
+  sessions                                          sessions[]
   reminder_reads                                    reminder_reads[]
   reminders                                         reminders[]
   unlock_requests_unlock_requests_handled_byTousers unlock_requests[]       @relation("unlock_requests_handled_byTousers")
@@ -606,4 +609,23 @@ model webauthn_credentials {
   users         users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([user_id], map: "webauthn_credentials_user_idx")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sessions {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id            String               @db.Uuid
+  created_at         DateTime             @default(now()) @db.Timestamptz(6)
+  expires_at         DateTime             @db.Timestamptz(6)
+  last_seen_at       DateTime             @default(now()) @db.Timestamptz(6)
+  user_agent         String?
+  ip                 String?
+  city               String?
+  region             String?
+  country            String?
+  revoked_at         DateTime?            @db.Timestamptz(6)
+  users              users                @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  push_subscriptions push_subscriptions[]
+
+  @@index([user_id], map: "sessions_user_idx")
 }

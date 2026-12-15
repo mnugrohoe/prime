@@ -5,6 +5,7 @@ import { messagesFor } from "@/lib/i18n/dictionaries";
 import { defaultLocale, hasLocale, localizePath } from "@/lib/i18n/config";
 import { prisma } from "@/lib/prisma";
 import { sendPush } from "@/lib/push";
+import { readSessionCookie } from "@/lib/session";
 import { subscriptionSchema, type SubscriptionInput } from "@/lib/push.rules";
 import { requireAccess, requireSession } from "@/features/auth";
 
@@ -16,7 +17,7 @@ export async function subscribePush(input: SubscriptionInput, userAgent: string)
   const parsed = subscriptionSchema.safeParse(input);
   if (!parsed.success) return validationFailed(parsed.error);
   const { endpoint, keys } = parsed.data;
-  const row = { user_id: user.id, p256dh: keys.p256dh, auth: keys.auth, user_agent: String(userAgent).slice(0, 300) };
+  const row = { user_id: user.id, session_id: (await readSessionCookie())?.sid ?? null, p256dh: keys.p256dh, auth: keys.auth, user_agent: String(userAgent).slice(0, 300) };
   try {
     await prisma().push_subscriptions.upsert({ where: { endpoint }, create: { endpoint, ...row }, update: row });
     return ok(null);

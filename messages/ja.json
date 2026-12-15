@@ -274,6 +274,7 @@
       "emailNeeded": "メール通知を受け取るには、メールアドレスを追加してください。"
     },
     "security": {
+      "sessions": {"title": "ログイン中の端末（{count}）", "thisDevice": "この端末", "unknownDevice": "不明な端末", "unknownPlace": "場所不明", "lastSeen": "最終利用 {time}", "signedIn": "ログイン {time}", "signOut": "ログアウトさせる", "failed": "その端末をログアウトできませんでした。もう一度お試しください。", "none": "ログイン中の端末はありません。"},
       "title": "ログインとセキュリティ",
       "description": "パスワードを変更すると、ほかのすべての端末からログアウトします。",
       "current": "現在のパスワード",

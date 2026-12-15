@@ -274,6 +274,7 @@
       "emailNeeded": "新增電子郵件地址才能收到郵件通知。"
     },
     "security": {
+      "sessions": {"title": "已登入裝置（{count}）", "thisDevice": "本裝置", "unknownDevice": "未知裝置", "unknownPlace": "位置未知", "lastSeen": "活動於 {time}", "signedIn": "登入於 {time}", "signOut": "登出", "failed": "無法讓該裝置登出，請再試一次。", "none": "沒有已登入的裝置。"},
       "title": "登入與安全性",
       "description": "變更密碼會讓你在其他所有裝置上登出。",
       "current": "目前密碼",

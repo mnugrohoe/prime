@@ -12,6 +12,7 @@ import { relearnKeywords } from "@/features/categories";
 import { runAutoPay } from "@/features/recurring";
 import { syncReminders } from "@/features/reminders";
 import { pruneChanges } from "@/lib/change-log";
+import { pruneSessions } from "@/lib/sessions";
 
 // The midnight job (R1.2, docs/05-API.md §4): 17:00 UTC, midnight WIB. Steps in order, each recorded,
 // a failed step never stopping the next: rates first (queued for the spreadsheets like any save), then
@@ -66,6 +67,11 @@ export async function runMidnightJob(): Promise<{ status: "SUCCESS" | "FAILED"; 
   // the change history keeps a year
   steps.changeLog = await run("changeLog", async () => {
     await pruneChanges();
+    return {};
+  });
+  // signed-out and expired devices
+  steps.sessions = await run("sessions", async () => {
+    await pruneSessions();
     return {};
   });
   // after the sync, so the hand-typed rows teach too (owner 2026-12-09)

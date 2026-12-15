@@ -286,6 +286,7 @@
       "emailNeeded": "Add an email address to get email alerts."
     },
     "security": {
+      "sessions": {"title": "Devices signed in ({count})", "thisDevice": "This device", "unknownDevice": "Unknown device", "unknownPlace": "Unknown location", "lastSeen": "Active {time}", "signedIn": "Signed in {time}", "signOut": "Sign out", "failed": "Could not sign that device out. Please try again.", "none": "No device is signed in."},
       "title": "Sign-in and security",
       "description": "Changing your password signs you out on every other device.",
       "current": "Current password",

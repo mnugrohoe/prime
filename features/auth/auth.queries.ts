@@ -1,5 +1,9 @@
 import "server-only";
 import { cache } from "react";
+import { headers } from "next/headers";
+import { after } from "next/server";
+import { findLiveSession, touchSession } from "@/lib/sessions";
+import { isStale, originOf } from "@/lib/session-info.rules";
 import { redirect } from "next/navigation";
 import { readSessionCookie } from "@/lib/session";
 import { localizePath } from "@/lib/i18n/config";
@@ -23,15 +27,23 @@ export interface CurrentUser {
   debugMode: boolean;
 }
 
-/** Null for a missing, bad or expired token, a deleted or locked user, or a raised session_version (Q78). */
+/** Null for a missing, bad or expired token, a deleted or locked user, a raised session_version (Q78) or a
+ * device signed out from the session list. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   // a REST API request: the key's user, already checked (features/api/api.handler.ts)
   const fromKey = apiUser();
   if (fromKey) return fromKey as CurrentUser;
   const session = await readSessionCookie();
   if (!session) return null;
-  const user = await findUserById(session.userId);
+  const [user, row] = await Promise.all([findUserById(session.userId), findLiveSession(session.sid)]);
   if (!user || !sessionStillValid(session.sessionVersion, user.sessionVersion, user.locked)) return null;
+  // signed out from the list, or by a lock or password change
+  if (row?.userId !== user.id) return null;
+  if (isStale(row.lastSeenAt, new Date())) {
+    // read now: `after` cannot ask for the headers from a page
+    const origin = originOf(await headers());
+    after(() => touchSession(row.id, origin));
+  }
   return {
     id: user.id,
     name: user.displayName,

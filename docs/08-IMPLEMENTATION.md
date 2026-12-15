@@ -155,6 +155,7 @@ Requested by the owner after Foundation; details in the [1 PRD](01-PRD.md) chang
 - Category groups, icons and learned keywords ([19 CATEGORIES](19-CATEGORIES.md)).
 - Import from Excel on Transactions.
 - Notifications page, queue monitor and change history for Developers, About page with the changelog.
+- Session manager: signed-in devices with where they come from, sign-out per device (2026-12-15).
 
 ## 11. Rules that apply to every step
 - Work on `claude` in small commits and push it without asking. Push `master` only when the owner asks ([6 AGENTS](06-AGENTS.md) §7).

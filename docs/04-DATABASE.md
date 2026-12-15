@@ -286,7 +286,8 @@ Sample: `T01 | Buy gas refill | 3 kg tabung | Suami | 06/12/2026 | OPEN | | 04/1
 | users | `id` (uuid), `username` (unique, lowercase `a-z 0-9 . _ -`, 3 to 32), `display_name`, `password_hash`, `role` (`DEVELOPER`, `ADMIN`, `MEMBER`, migration 0007), `person` (`Suami`, `Istri`, `Kids`, null for an Admin or Developer), `debug_mode` (Developer only), `email`, `receive_email` (opt-in), `receive_push`, `instant_push` (Q71), `todo_push` (Q82, default on; `receive_push` and `instant_push` also default on, `receive_email` off), `timezone`, `locale`, `number_format` (`id` = 1.250.000,50 or `en` = 1,250,000.50, default `id`), `failed_attempts`, `locked_at`, `session_version` (integer, default 1, Q78), `created_at`, `last_login_at` |
 | password_reset_tokens | `id`, `user_id`, `token_hash`, `expires_at`, `used_at` |
 | unlock_requests | `id`, `user_id`, `created_at`, `handled_by`, `handled_at`. At most one open request (`handled_at` null) per user |
-| push_subscriptions | `id`, `user_id`, `endpoint`, `p256dh`, `auth`, `user_agent`, `created_at` |
+| push_subscriptions | `id`, `user_id`, `endpoint`, `p256dh`, `auth`, `user_agent`, `created_at`, `session_id` (the device's `sessions` row, migration 0007) |
+| sessions | `id`, `user_id`, `created_at`, `expires_at`, `last_seen_at`, `user_agent`, `ip`, `city`, `region`, `country`, `revoked_at`. One per signed-in device (11 AUTH & SECURITY §3); not part of the data download |
 | reminders | `id`, `source_type` (`RECURRING`, `CARD_DUE` from migration 0006, `MAINTENANCE`, `IMPORTANT_DATE`), `source_id`, `due_date`, `title`, `status` (`PENDING`, `DONE`, `SKIPPED`), `done_by`, `done_at`, `created_at`. Unique on `source_type` + `source_id` + `due_date` so a job can run twice safely |
 | reminder_reads | `reminder_id`, `user_id`, `read_at` |
 | webauthn_credentials | `id`, `user_id`, `credential_id` (unique), `public_key`, `counter`, `transports`, `device_name`, `created_at`, `last_used_at`. App lock passkeys (L1) |

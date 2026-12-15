@@ -12,7 +12,7 @@ beforeAll(async () => {
   ({ signSession, verifySessionToken } = await import("./session-token"));
 });
 
-const payload: SessionPayload = {
+const payload: SessionPayload = { sid: "s1",
   userId: "u1",
   role: "ADMIN",
   person: "Istri",
@@ -47,10 +47,12 @@ describe("session token", () => {
   it("refuses a token without a user or a session version", async () => {
     expect(await verifySessionToken(await sign({ role: "ADMIN", sessionVersion: 1 }))).toBeNull();
     expect(await verifySessionToken(await sign({ userId: "u1", role: "ADMIN" }))).toBeNull();
+    // made before the session manager: no device row
+    expect(await verifySessionToken(await sign({ userId: "u1", sessionVersion: 1 }))).toBeNull();
   });
 
   it("reads an unknown role as MEMBER and fills defaults", async () => {
-    const read = await verifySessionToken(await sign({ userId: "u1", sessionVersion: 1, role: "OWNER" }));
-    expect(read).toEqual({ userId: "u1", role: "MEMBER", person: null, timezone: "Asia/Jakarta", locale: "en", sessionVersion: 1 });
+    const read = await verifySessionToken(await sign({ userId: "u1", sessionVersion: 1, sid: "s1", role: "OWNER" }));
+    expect(read).toEqual({ userId: "u1", role: "MEMBER", person: null, timezone: "Asia/Jakarta", locale: "en", sessionVersion: 1, sid: "s1" });
   });
 });

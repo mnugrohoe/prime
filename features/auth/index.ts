@@ -2,6 +2,8 @@
 export { LoginScreen, generateMetadata } from "./login-screen";
 export { ForgotScreen, ResetScreen, generateForgotMetadata, generateResetMetadata } from "./reset-screens";
 export { logout } from "./auth.actions";
+export { revokeOwnSession } from "./session.actions";
+export { sessionViews } from "./session.view";
 export {
   getCurrentUser,
   requireAccess,

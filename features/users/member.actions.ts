@@ -1,10 +1,12 @@
 "use server";
 
+import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { requireAdmin } from "@/features/auth";
+import { revokeSessions } from "@/lib/sessions";
 import { sendLoginDetails, sendResetLink } from "@/features/auth/reset-email";
 import { findEmailOf } from "./reset.model";
 import {
@@ -194,5 +196,19 @@ export async function endSessionsOf(id: string): Promise<Result> {
     return ok(null);
   } catch (error) {
     return storageFailed("members.endSessions", error);
+  }
+}
+
+/** Signs one device of a login out; "End sessions" does all of them. */
+export async function revokeMemberSession(memberId: string, sessionId: string): Promise<Result> {
+  await requireAdmin();
+  try {
+    const found = await target(memberId);
+    if ("ok" in found) return found;
+    if (!z.uuid().safeParse(sessionId).success || !(await revokeSessions(memberId, { id: sessionId }))) return fail("NOT_FOUND", "Session gone");
+    changed();
+    return ok(null);
+  } catch (error) {
+    return storageFailed("users.revokeSession", error);
   }
 }

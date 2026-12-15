@@ -19,7 +19,8 @@ import {
   settingsSections,
   type SettingsSection,
 } from "@/lib/settings-sections";
-import { requireAccess, type CurrentUser } from "@/features/auth";
+import { requireAccess, revokeOwnSession, sessionViews, type CurrentUser } from "@/features/auth";
+import { SessionList } from "@/features/auth/client";
 import { findUserById, findUserSettings, listMembers, MembersPanel } from "@/features/users";
 import { latestLogs } from "@/lib/app-log";
 import { readQueues } from "@/lib/queue-monitor";
@@ -169,8 +170,17 @@ async function SectionBody({
         </>
       );
     }
-    case "security":
-      return <SecurityForm t={t} errors={errors} toggle={messages.common} />;
+    case "security": {
+      const views = await sessionViews([user.id], { locale: await getLocale(), timezone: user.timezone });
+      return (
+        <div className="flex flex-col gap-6">
+          <section className="border-b pb-6">
+            <SessionList sessions={views.get(user.id) ?? []} revoke={revokeOwnSession} t={t.security.sessions} />
+          </section>
+          <SecurityForm t={t} errors={errors} toggle={messages.common} />
+        </div>
+      );
+    }
     case "spreadsheets": {
       const [{ sheets }, sync] = await Promise.all([readAppSettings(["sheets"]), getSyncStatus()]);
       return (
@@ -200,6 +210,7 @@ async function SectionBody({
     }
     case "members": {
       const members = await listMembers();
+      const views = await sessionViews(members.map((m) => m.id), { locale: await getLocale(), timezone: user.timezone });
       return (
         <MembersPanel
           selfId={user.id}
@@ -215,8 +226,9 @@ async function SectionBody({
             failedAttempts: m.failedAttempts,
             lastLogin: m.lastLoginAt ? formatDateTime(m.lastLoginAt, user.timezone) : null,
             unlockRequested: m.unlockRequested,
+            sessions: views.get(m.id) ?? [],
           }))}
-          text={{ t: messages.members, common: messages.common, roles: messages.roles, people: messages.people, errors }}
+          text={{ t: messages.members, common: messages.common, roles: messages.roles, people: messages.people, errors, sessions: t.security.sessions }}
         />
       );
     }

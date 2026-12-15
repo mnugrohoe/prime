@@ -1,5 +1,6 @@
 "use client";
 
+import { SessionList, type SessionView } from "@/features/auth/client";
 import { useState, useTransition } from "react";
 import { PlusIcon, UsersIcon } from "lucide-react";
 import {
@@ -27,6 +28,7 @@ import { roles, type Role } from "@/lib/roles";
 import {
   createMember,
   endSessionsOf,
+  revokeMemberSession,
   resetMemberPassword,
   saveMember,
   sendMemberLogin,
@@ -53,6 +55,8 @@ export interface MemberView {
   /** dd/MM/yyyy HH:mm, or null for never. */
   lastLogin: string | null;
   unlockRequested: boolean;
+  /** The devices signed in to this login. */
+  sessions: SessionView[];
 }
 
 export interface MembersText {
@@ -61,6 +65,7 @@ export interface MembersText {
   roles: Messages["roles"];
   people: Messages["people"];
   errors: Messages["errors"];
+  sessions: Messages["settings"]["security"]["sessions"];
 }
 
 export function MembersPanel({ members, selfId, text }: { members: MemberView[]; selfId: string; text: MembersText }) {
@@ -112,7 +117,8 @@ export function MembersPanel({ members, selfId, text }: { members: MemberView[];
           {editing !== null && (
             <MemberForm
               key={editing === "new" ? "new" : editing.id}
-              member={editing === "new" ? null : editing}
+              // the list's current row, so a signed-out device leaves the open sheet too
+              member={editing === "new" ? null : (members.find((m) => m.id === editing.id) ?? editing)}
               isSelf={editing !== "new" && editing.id === selfId}
               text={text}
               onDone={() => setEditing(null)}
@@ -314,6 +320,7 @@ function MemberForm({
               </Button>
             )}
           </div>
+          <SessionList sessions={member.sessions} revoke={revokeMemberSession.bind(null, member.id)} t={text.sessions} />
           {!isSelf && (
             <div className="flex flex-col gap-2">
               <Field id="m-new-password" label={t.newPassword} hint={t.passwordHint} error={passwordError}>

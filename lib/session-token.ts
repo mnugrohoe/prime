@@ -18,6 +18,8 @@ export interface SessionPayload {
   locale: string;
   /** users.session_version when the session was made. A higher value in Supabase ends it (Q78). */
   sessionVersion: number;
+  /** `sessions.id`, this device's row. A token without one (made before the session manager) is refused. */
+  sid: string;
 }
 
 let key: Uint8Array | undefined;
@@ -47,7 +49,7 @@ export async function verifySessionToken(token: string | undefined): Promise<Ses
   try {
     const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
     const p = payload as Partial<SessionPayload>;
-    if (typeof p.userId !== "string" || typeof p.sessionVersion !== "number") return null;
+    if (typeof p.userId !== "string" || typeof p.sessionVersion !== "number" || typeof p.sid !== "string") return null;
     return {
       userId: p.userId,
       role: toRole(p.role),
@@ -55,6 +57,7 @@ export async function verifySessionToken(token: string | undefined): Promise<Ses
       timezone: p.timezone ?? "Asia/Jakarta",
       locale: p.locale ?? "en",
       sessionVersion: p.sessionVersion,
+      sid: p.sid,
     };
   } catch {
     return null;

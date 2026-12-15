@@ -19,6 +19,7 @@ import {
 } from "@/lib/sheets-config";
 import { sheetsChanged } from "@/lib/sheets-cache";
 import { createSession, readSessionCookie } from "@/lib/session";
+import { revokeSessions } from "@/lib/sessions";
 import { requireAdmin, requireDeveloper, requireSession } from "@/features/auth";
 import { historyChanged } from "@/features/accounts";
 import { forgetSheetCopies, runSync } from "@/features/sync";
@@ -97,6 +98,7 @@ export async function changePassword(_prev: SettingsState, formData: FormData): 
     );
     if (version === null) return fail("CONFLICT", "Session changed meanwhile");
     await refreshSession({ sessionVersion: version });
+    await revokeSessions(user.id, { except: (await readSessionCookie())?.sid });
   } catch (error) {
     return storageFailed("settings.changePassword", error);
   }
@@ -111,6 +113,7 @@ export async function signOutOtherDevices(): Promise<SettingsState> {
     const version = await raiseSessionVersion(user.id, current.sessionVersion);
     if (version === null) return fail("CONFLICT", "Session changed meanwhile");
     await refreshSession({ sessionVersion: version });
+    await revokeSessions(user.id, { except: (await readSessionCookie())?.sid });
   } catch (error) {
     return storageFailed("settings.signOutOtherDevices", error);
   }

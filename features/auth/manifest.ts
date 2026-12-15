@@ -9,7 +9,7 @@ export const manifest = defineManifest({
   since: "0.1.0",
   depends: ["users"],
   routes: ["/login", "/forgot-password", "/reset-password"],
-  data: [],
+  data: ["sessions"],
   services: ["supabase", "gmail"],
   docs: ["docs/11-AUTH-SECURITY.md", "docs/02-DESIGN.md §3.2"],
 });

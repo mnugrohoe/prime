@@ -23,7 +23,18 @@ Quick checks passed (Vitest for the touched features and `lib/push`, `tsc`, ESLi
 - Block notifications for the site, send again: the row leaves `push_subscriptions` once the push service rejects it.
 - From another browser, lock a test login and request an unlock: the Admin's phone gets the push, with no name on the lock screen.
 
+## Open after the session manager (2026-12-15)
+
+Quick checks passed; a throwaway test on development covered start, list, revoke (with its push row) and prune. **Not opened in a browser.**
+
+- Sign in on two browsers: both show under Settings → Security, one marked "This device". Sign the other out: its next click lands on the login page.
+- Members: an Admin sees each member's devices and can sign one out; the open sheet updates.
+- Log out, sign in again: the old row is gone from the list.
+- After deploy to production only: city and country appear (Vercel headers).
+- `pnpm test:e2e` uses the new session row in `e2e/global-setup.ts`.
+
 ## Before `master`
 
-- Apply migration 0006 to production, or card reminders fail to save.
+- Apply migrations 0006 and 0007 to production **before** the push: without 0007 nobody can sign in, without 0006 card reminders fail.
+- Tell the household: everyone signs in once more after the update. Make sure the Admin knows their password first.
 - Put `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on Vercel production, or push stays off there.

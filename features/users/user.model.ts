@@ -1,3 +1,4 @@
+import { revokeSessions } from "@/lib/sessions";
 import "server-only";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -353,6 +354,8 @@ export async function updateMember(
   } catch (error) {
     throw uniqueViolation(error);
   }
+  // the raised version ended them: the list says so too
+  if (roleChanged) await revokeSessions(id);
 }
 
 /** Locks a login now and ends its sessions. */
@@ -378,6 +381,7 @@ export async function setMemberPassword(id: string, passwordHash: string): Promi
 /** Ends every session of a login (Q78): raises session_version, retrying once if another change won. Its
  * devices also stop getting push notices (a lost phone). */
 export async function endMemberSessions(id: string): Promise<void> {
+  await revokeSessions(id);
   await prisma().push_subscriptions.deleteMany({ where: { user_id: id } });
   for (let attempt = 0; attempt < 2; attempt++) {
     const data = await prisma().users.findUniqueOrThrow({ where: { id }, select: { session_version: true } });

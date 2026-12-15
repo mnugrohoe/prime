@@ -5,7 +5,10 @@ import { pushUnlockRequest } from "./unlock-push";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createSession, deleteSession } from "@/lib/session";
+import { createSession, deleteSession, readSessionCookie } from "@/lib/session";
+import { revokeSessions, startSession } from "@/lib/sessions";
+import { originOf } from "@/lib/session-info.rules";
+import { headers } from "next/headers";
 import { defaultLocale, hasLocale, localizePath, type Locale } from "@/lib/i18n/config";
 import {
   createUnlockRequest,
@@ -73,7 +76,16 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: "STORAGE", username };
   }
 
+  let sid: string;
+  try {
+    sid = await startSession(user.id, originOf(await headers()));
+  } catch (error) {
+    console.error(`[auth] session start failed: ${error instanceof Error ? error.message : String(error)}`);
+    return { error: "STORAGE", username };
+  }
+
   await createSession({
+    sid,
     userId: user.id,
     role: user.role,
     person: user.person,
@@ -109,6 +121,9 @@ export async function requestUnlock(_prev: UnlockState, formData: FormData): Pro
 }
 
 export async function logout(formData: FormData): Promise<void> {
+  const session = await readSessionCookie();
+  // the cookie goes either way; a row left behind expires on its own
+  if (session) await revokeSessions(session.userId, { id: session.sid }).catch(() => false);
   await deleteSession();
   redirect(localizePath(localeFrom(formData.get("locale")), "/login"));
 }

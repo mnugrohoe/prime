@@ -18,9 +18,19 @@ export default async function globalSetup(config: FullConfig) {
       "select id, role, person, timezone, session_version from public.users where username = $1",
       ["dev"],
     )
-    .then((r) => r.rows[0])
+    .then((r) => r.rows[0]);
+  if (!user) {
+    await db.end();
+    throw new Error("e2e: no `dev` login in the development project (docs/09-SETUP.md)");
+  }
+  // a device row for the run, as signing in would make (the session list)
+  const sid = await db
+    .query<{ id: string }>(
+      "insert into public.sessions (user_id, expires_at, user_agent) values ($1, now() + interval '1 day', 'Prime e2e') returning id",
+      [user.id],
+    )
+    .then((r) => r.rows[0].id)
     .finally(() => db.end());
-  if (!user) throw new Error("e2e: no `dev` login in the development project (docs/09-SETUP.md)");
 
   const token = await signSession({
     userId: user.id,
@@ -29,6 +39,7 @@ export default async function globalSetup(config: FullConfig) {
     timezone: user.timezone,
     locale: "en",
     sessionVersion: user.session_version,
+    sid,
   });
   const origin = new URL(config.projects[0].use.baseURL ?? "http://localhost:3000").origin;
   mkdirSync("e2e/.auth", { recursive: true });

@@ -282,6 +282,7 @@
       "emailNeeded": "Isi alamat email untuk menerima notifikasi email."
     },
     "security": {
+      "sessions": {"title": "Perangkat yang login ({count})", "thisDevice": "Perangkat ini", "unknownDevice": "Perangkat tidak dikenal", "unknownPlace": "Lokasi tidak diketahui", "lastSeen": "Aktif {time}", "signedIn": "Login {time}", "signOut": "Keluarkan", "failed": "Perangkat itu gagal dikeluarkan. Silakan coba lagi.", "none": "Tidak ada perangkat yang login."},
       "title": "Masuk dan keamanan",
       "description": "Mengganti kata sandi akan mengeluarkan Anda dari semua perangkat lain.",
       "current": "Kata sandi saat ini",
