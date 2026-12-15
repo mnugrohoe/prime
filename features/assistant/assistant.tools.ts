@@ -130,7 +130,7 @@ export const addTransaction = define({
     const account = matchName(accounts.filter((a) => a.active), input.account);
     // plain income and expense only: transfers and office rows are not for a chat to write
     const usable = pickable(categories, ["EXPENSE", "INCOME"]);
-    // the member may say "Fuel" for "Transport › Fuel": the full name first, then the plain one
+    // the member may say "Fuel" for "Transport â€º Fuel": the full name first, then the plain one
     const category = matchName(usable.map((c) => ({ ...c, name: fullName(c, categories) })), input.category);
     const plain = category.kind === "one" ? category : matchName(usable, input.category);
     if (account.kind !== "one") return { status: "needs_input", field: "account", reason: account.kind, options: top(account.kind === "many" ? account.items.map((a) => a.name) : accounts.filter((a) => a.active).map((a) => a.name)).rows };
