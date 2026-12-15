@@ -327,7 +327,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
           </Button>
         </div>
       )}
-      <form onSubmit={send} className="shrink-0 px-4 pt-2 pb-6 md:pb-3">
+      <form onSubmit={send} className="shrink-0 px-4 pt-2 pb-5 md:pb-3">
         <div className="mx-auto flex w-full max-w-3xl flex-col rounded-3xl border bg-card p-2 shadow-sm focus-within:ring-2 focus-within:ring-ring/40">
           <textarea
             ref={field}
