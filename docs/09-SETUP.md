@@ -45,6 +45,8 @@ Put both in `.env.local` and on Vercel. Changing the pair later ends every devic
 ## 6. Environment variables
 Copy `.env.example` to `.env.local` and fill it in. `lib/env.ts` checks each group of variables the first time it is used and names the missing ones (never their values).
 
+The `.env.local` and `.env.example` files are split by comments into a SECRETS section (on Vercel, add each as a Sensitive variable) and a CONFIG section (plain variables), the way Vercel keeps them apart. Keep a new variable in the right section.
+
 | Name | Where | Purpose |
 |---|---|---|
 | `AUTH_SECRET` | local, Vercel | Signs the session cookie |
