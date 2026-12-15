@@ -327,7 +327,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
           </Button>
         </div>
       )}
-      <form onSubmit={send} className="shrink-0 px-4 pt-2 pb-5 md:pb-3">
+      <form onSubmit={send} className="shrink-0 px-4 pt-2 pb-6 md:pb-4">
         <div className="mx-auto flex w-full max-w-3xl flex-col rounded-3xl border bg-card p-2 shadow-sm focus-within:ring-2 focus-within:ring-ring/40">
           <textarea
             ref={field}
@@ -342,12 +342,12 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
             enterKeyHint="send"
             className="max-h-40 min-h-10 w-full resize-none bg-transparent px-3 py-2 text-base outline-none placeholder:text-muted-foreground md:text-sm"
           />
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <QuickMenu text={text} onPick={(example) => { setDraft((d) => (d ? `${d} ${example}` : example)); field.current?.focus(); }} />
             <ModelSlot models={models} model={model} text={text} onChange={pickModel} />
             <div className="flex-1" />
             <VoiceButton text={text} lang={intlLocale} onText={(spoken) => setDraft((d) => (d ? `${d} ${spoken}` : spoken).slice(0, 500))} />
-            <Button type="submit" size="icon" disabled={busy || !draft.trim()} aria-label={text.send} className="size-11 shrink-0 rounded-full md:size-9">
+            <Button type="submit" size="icon" disabled={busy || !draft.trim()} aria-label={text.send} className="size-12 shrink-0 rounded-full md:size-10">
               <ArrowUpIcon />
             </Button>
           </div>
@@ -390,7 +390,7 @@ function ModelSlot({ models, model, text, onChange }: { models: { id: string; la
 function QuickMenu({ text, onPick }: { text: ChatText; onPick: (example: string) => void }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button type="button" variant="secondary" size="icon" aria-label={text.composer.add} className="size-11 shrink-0 rounded-full md:size-9" />}>
+      <DropdownMenuTrigger render={<Button type="button" variant="secondary" size="icon" aria-label={text.composer.add} className="size-12 shrink-0 rounded-full md:size-10" />}>
         <PlusIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top">
@@ -444,7 +444,7 @@ function VoiceButton({ text, lang, onText }: { text: ChatText; lang: string; onT
     r.start();
   };
   return (
-    <Button type="button" variant="secondary" size="icon" onClick={toggle} aria-pressed={listening} aria-label={listening ? text.composer.voiceStop : text.composer.voice} className={cn("size-11 shrink-0 rounded-full md:size-9", listening && "bg-primary/15 text-primary")}>
+    <Button type="button" variant="secondary" size="icon" onClick={toggle} aria-pressed={listening} aria-label={listening ? text.composer.voiceStop : text.composer.voice} className={cn("size-12 shrink-0 rounded-full md:size-10", listening && "bg-primary/15 text-primary")}>
       {listening ? <SquareIcon className="motion-safe:animate-pulse" /> : <MicIcon />}
     </Button>
   );
@@ -460,7 +460,7 @@ function ModelPicker({ models, value, text, onChange }: { models: { id: string; 
   return (
     <>
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button type="button" variant="secondary" size="sm" aria-label={text.model.label} className="h-11 max-w-52 shrink-0 gap-1 rounded-full px-4 md:h-9" />}>
+      <DropdownMenuTrigger render={<Button type="button" variant="secondary" size="sm" aria-label={text.model.label} className="h-12 max-w-52 shrink-0 gap-2 rounded-full px-4 md:h-10" />}>
         <SparklesIcon data-icon="inline-start" />
         <span className="truncate">{current.label}</span>
         <ChevronDownIcon data-icon="inline-end" />

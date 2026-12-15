@@ -80,7 +80,7 @@ export async function ConsentScreen({ search }: { search: Record<string, string 
   const cancel = (
     <form action={decideConnection}>
       <RequestFields params={params} locale={locale} />
-      <Button type="submit" name="decision" value="deny" variant="outline" className="min-h-11 w-full md:min-h-8">
+      <Button type="submit" name="decision" value="deny" variant="outline" className="min-h-12 w-full md:min-h-8">
         {t.deny}
       </Button>
     </form>
@@ -88,7 +88,7 @@ export async function ConsentScreen({ search }: { search: Record<string, string 
   const another = (
     <form action={switchAccount}>
       <RequestFields params={params} locale={locale} />
-      <Button type="submit" variant="link" className="h-auto min-h-11 p-0 md:min-h-8">
+      <Button type="submit" variant="link" className="h-auto min-h-12 p-0 md:min-h-8">
         {t.switchAccount}
       </Button>
     </form>
@@ -143,10 +143,10 @@ export async function ConsentScreen({ search }: { search: Record<string, string 
           <p className="text-xs text-muted-foreground">{fill(t.returnTo, { host })}</p>
         </CardContent>
         <CardFooter className="justify-end gap-2">
-          <Button type="submit" name="decision" value="deny" variant="outline" className="min-h-11 md:min-h-8">
+          <Button type="submit" name="decision" value="deny" variant="outline" className="min-h-12 md:min-h-8">
             {t.deny}
           </Button>
-          <Button type="submit" name="decision" value="allow" className="min-h-11 md:min-h-8">
+          <Button type="submit" name="decision" value="allow" className="min-h-12 md:min-h-8">
             {t.allow}
           </Button>
         </CardFooter>
