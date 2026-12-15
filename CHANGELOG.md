@@ -4,6 +4,14 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.16 · 2026-12-15
+
+### Changed
+- In Settings, Security, "sign out other devices" now sits under the list of devices.
+
+### Fixed
+- Auto pay bills no longer report an error in the overnight job after recording the payment.
+
 ## 0.1.15 · 2026-12-15
 
 ### Added

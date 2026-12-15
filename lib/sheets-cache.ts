@@ -23,11 +23,18 @@ export function sheetsCacheEntry(): void {
   cacheLife("sheets");
 }
 
-/** After any write to the spreadsheets, or a change of which spreadsheets are used: in a server action or an API request. */
+/** After any write to the spreadsheets, or a change of which spreadsheets are used: in a server action, an API request or a job. */
 export function sheetsChanged(): void {
-  // updateTag works only in a server action; a route handler expires the tag at once the other way
+  // updateTag works only in a server action and throws in a route handler (the REST API, the midnight
+  // job's auto pay), which expires the tag at once the other way
   if (inApiRequest()) revalidateTag(SHEETS_TAG, { expire: 0 });
-  else updateTag(SHEETS_TAG);
+  else {
+    try {
+      updateTag(SHEETS_TAG);
+    } catch {
+      revalidateTag(SHEETS_TAG, { expire: 0 });
+    }
+  }
   revalidatePath("/", "layout");
 }
 

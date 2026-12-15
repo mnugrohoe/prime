@@ -20,7 +20,6 @@ export function SecurityForm({
   toggle: Pick<Messages["common"], "showPassword" | "hidePassword">;
 }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(changePassword, null);
-  const [outState, outAction, outPending] = useActionState<SettingsState>(signOutOtherDevices, null);
   const fields = fieldErrors(state);
   const s = t.security;
   const currentError = fields.current ? s.wrongCurrent : undefined;
@@ -75,16 +74,23 @@ export function SecurityForm({
           <FormStatus state={state} saved={s.changed} errors={errors} />
         </div>
       </form>
-
-      <form action={outAction} className="flex flex-col gap-3 border-t pt-4">
-        <p className="text-sm text-muted-foreground">{s.otherDevices}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" variant="outline" disabled={outPending}>
-            {outPending ? s.signingOut : s.signOutOthers}
-          </Button>
-          <FormStatus state={outState} saved={s.signedOut} errors={errors} />
-        </div>
-      </form>
     </div>
+  );
+}
+
+/** Signs every other device out; it sits under the device list it empties. */
+export function SignOutOthers({ t, errors }: { t: T; errors: Messages["errors"] }) {
+  const [state, action, pending] = useActionState<SettingsState>(signOutOtherDevices, null);
+  const s = t.security;
+  return (
+    <form action={action} className="flex flex-col gap-2">
+      <p className="text-sm text-muted-foreground">{s.otherDevices}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" variant="outline" disabled={pending}>
+          {pending ? s.signingOut : s.signOutOthers}
+        </Button>
+        <FormStatus state={state} saved={s.signedOut} errors={errors} />
+      </div>
+    </form>
   );
 }

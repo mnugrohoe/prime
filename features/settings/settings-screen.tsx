@@ -37,7 +37,7 @@ import { ProfileForm } from "./profile-form";
 import { InstallGuideButton } from "./install-guide";
 import { DeviceChoice } from "./device-choice";
 import { getDevicePreference } from "@/lib/device";
-import { SecurityForm } from "./security-form";
+import { SecurityForm, SignOutOthers } from "./security-form";
 import { SheetsForm } from "./sheets-form";
 import { getSyncStatus, SyncPanel } from "@/features/sync";
 import { ApiKeysPanel, canRevoke, grantableRoles, keyState, listKeys, seesAllKeys } from "@/features/api-keys";
@@ -174,8 +174,9 @@ async function SectionBody({
       const views = await sessionViews([user.id], { locale: await getLocale(), timezone: user.timezone });
       return (
         <div className="flex flex-col gap-6">
-          <section className="border-b pb-6">
+          <section className="flex flex-col gap-4 border-b pb-6">
             <SessionList sessions={views.get(user.id) ?? []} revoke={revokeOwnSession} t={t.security.sessions} />
+            <SignOutOthers t={t} errors={errors} />
           </section>
           <SecurityForm t={t} errors={errors} toggle={messages.common} />
         </div>
