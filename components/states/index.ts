@@ -16,5 +16,6 @@ export {
   RecurringSkeleton,
   SettingsSkeleton,
   TodosSkeleton,
+  ChatSkeleton,
   TransactionsSkeleton,
 } from "./page-skeletons";

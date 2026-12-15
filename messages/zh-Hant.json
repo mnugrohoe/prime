@@ -67,6 +67,7 @@
   },
   "pushText": {"instant": "新增了一筆交易。", "todoAssigned": "有一項待辦指派給你。", "todoDone": "一項待辦已完成。", "digest": "逾期 {overdue} 項,今天到期 {today} 項,即將到期 {soon} 項。", "digestSubject": "Prime:需要查看的事項", "digestIntro": "以下事項需要查看:", "digestOverdue": "已逾期", "digestToday": "今天到期", "digestSoon": "即將到期", "digestLine": "{title},{date}"},
   "todo": {"title": "待辦", "description": "家裡還要做的事。做完後打勾。", "filters": {"all": "全部", "mine": "我的", "open": "未完成", "done": "已完成"}, "quickAdd": "新增待辦", "assignee": "負責人", "add": "新增", "adding": "新增中…", "added": "已新增待辦", "complete": "標記為完成", "reopen": "重新開啟", "edit": "編輯待辦", "overdue": "已逾期", "doneOn": "{date} 完成", "fields": {"title": "內容", "notes": "備註", "due": "截止日期", "noDue": "無截止日期"}, "deleteConfirm": "刪除這項待辦?", "errors": {"title": "請寫下要做的事。"}, "empty": {"all": "還沒有待辦。請在上方新增第一項。", "mine": "沒有你的待辦。", "open": "沒有未完成的事項。", "done": "還沒有已完成的事項。"}},
+  "chat": {"title": "助手", "beta": "測試版", "description": "詢問你的資金狀況，或用日常語言記一筆帳。", "placeholder": "輸入訊息", "send": "傳送", "empty": "試試「kopi 25rb cash」、「saldo」、「sisa budget」或「todo: beli galon」。", "unknown": "我還看不懂這則訊息。請寫上金額、類別和帳戶，如「kopi 25rb cash」，或詢問餘額、預算、帳單、待辦。", "failed": "沒有成功，未儲存任何內容。", "stale": "這個問題已回答過了。", "saved": "已儲存：{date}，{account}，{category}，{amount}。", "todoSaved": "已為{assignee}新增待辦：{title}。", "undo": "復原", "undone": "已復原，該筆交易已刪除。", "ask": {"account": "哪個帳戶？", "category": "哪個類別？", "amount": "多少錢？請帶上金額重新傳送，如「kopi 25rb cash」。", "date": "哪一天？請帶上一個日期重新傳送，如「yesterday」或「10/12」。"}, "answer": {"total": "合計 {amount}", "more": "還有 {count} 項", "nothing": "沒有可顯示的內容。", "balances": "餘額", "spending": "本月支出", "budget": "本月剩餘預算", "bills": "到期帳單", "todos": "未完成待辦", "overdue": "已逾期", "left": "剩餘 {amount}", "over": "超出 {amount}", "due": "到期 {date}"}},
   "nav": {
     "groups": {
       "setup": "基礎資料",
@@ -91,6 +92,7 @@
       "recurring": "定期項目",
       "debts": "債務",
       "todo": "待辦",
+      "chat": "助手",
       "assets": "資產",
       "maintenance": "保養",
       "tasks": "任務",

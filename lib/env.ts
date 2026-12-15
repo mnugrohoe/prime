@@ -31,6 +31,12 @@ const groups = {
     VAPID_PUBLIC_KEY: z.string().min(1),
     VAPID_PRIVATE_KEY: z.string().min(1),
   }),
+  // 32 random bytes, base64 (`openssl rand -base64 32`): seals chat messages before they are stored (docs/09-SETUP.md).
+  chat: z.object({
+    CHAT_ENCRYPTION_KEY: z
+      .string()
+      .refine((value) => Buffer.from(value, "base64").length === 32, { message: "32 bytes in base64" }),
+  }),
   cron: z.object({
     CRON_SECRET: z.string().min(16),
   }),

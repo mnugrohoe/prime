@@ -67,6 +67,7 @@
   },
   "pushText": {"instant": "새 거래가 추가되었습니다.", "todoAssigned": "할 일이 지정되었습니다.", "todoDone": "할 일이 완료되었습니다.", "digest": "기한 지남 {overdue}건, 오늘 마감 {today}건, 곧 {soon}건.", "digestSubject": "Prime: 확인이 필요한 항목", "digestIntro": "확인이 필요한 항목입니다:", "digestOverdue": "기한 지남", "digestToday": "오늘 마감", "digestSoon": "곧 도래", "digestLine": "{title}, {date}"},
   "todo": {"title": "할 일", "description": "가족이 아직 해야 할 일입니다. 끝나면 체크하세요.", "filters": {"all": "전체", "mine": "내 것", "open": "진행 중", "done": "완료"}, "quickAdd": "할 일 추가", "assignee": "담당", "add": "추가", "adding": "추가 중…", "added": "할 일을 추가했습니다", "complete": "완료로 표시", "reopen": "다시 열기", "edit": "할 일 수정", "overdue": "기한 지남", "doneOn": "{date} 완료", "fields": {"title": "내용", "notes": "메모", "due": "마감일", "noDue": "마감일 없음"}, "deleteConfirm": "이 할 일을 삭제할까요?", "errors": {"title": "해야 할 일을 적어 주세요."}, "empty": {"all": "아직 할 일이 없습니다. 위에서 첫 항목을 추가하세요.", "mine": "내 할 일이 없습니다.", "open": "진행 중인 항목이 없습니다.", "done": "아직 완료한 항목이 없습니다."}},
+  "chat": {"title": "어시스턴트", "beta": "베타", "description": "돈에 대해 묻거나 쉬운 말로 내역을 추가하세요.", "placeholder": "메시지 입력", "send": "보내기", "empty": "“kopi 25rb cash”, “saldo”, “sisa budget”, “todo: beli galon”을 시도해 보세요.", "unknown": "아직 이해하지 못했어요. “kopi 25rb cash”처럼 금액, 카테고리, 계정을 함께 쓰거나 잔액, 예산, 청구서, 할 일을 물어보세요.", "failed": "처리하지 못했어요. 저장된 것이 없어요.", "stale": "이미 답한 질문이에요.", "saved": "{date}에 {account}에서 {category} {amount}을(를) 저장했어요.", "todoSaved": "{assignee}에게 할 일을 추가했어요: {title}.", "undo": "되돌리기", "undone": "되돌렸어요. 그 거래는 삭제되었어요.", "ask": {"account": "어느 계정인가요?", "category": "어느 카테고리인가요?", "amount": "얼마인가요? “kopi 25rb cash”처럼 금액과 함께 다시 보내 주세요.", "date": "어느 날인가요? “yesterday”나 “10/12”처럼 하루를 적어 다시 보내 주세요."}, "answer": {"total": "합계 {amount}", "more": "외 {count}개", "nothing": "표시할 내용이 없어요.", "balances": "잔액", "spending": "이번 달 지출", "budget": "이번 달 남은 예산", "bills": "납부 예정 청구서", "todos": "진행 중인 할 일", "overdue": "기한 지남", "left": "{amount} 남음", "over": "{amount} 초과", "due": "기한 {date}"}},
   "nav": {
     "groups": {
       "setup": "기본 목록",
@@ -91,6 +92,7 @@
       "recurring": "정기 항목",
       "debts": "부채",
       "todo": "할 일",
+      "chat": "어시스턴트",
       "assets": "자산",
       "maintenance": "유지보수",
       "tasks": "할 일",

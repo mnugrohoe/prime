@@ -28,6 +28,7 @@ import {
   ShapesIcon,
   ListChecksIcon,
   ClipboardListIcon,
+  MessageCircleIcon,
   InfoIcon,
 } from "lucide-react";
 import { canAccess, type Access, type Role } from "@/lib/roles";
@@ -115,6 +116,7 @@ const allNavigations: NavGroup[] = [
     // the owner's Figma draft, viewable while the screens are built (DESIGN.md §0); Developers only
     key: "experimental",
     items: [
+      { key: "chat", url: "/chat", icon: <MessageCircleIcon />, built: true, access: "developer" },
       { key: "progress", url: "/progress", icon: <ListChecksIcon />, built: true, access: "developer" },
       { key: "designSystem", url: "/design/system", icon: <ShapesIcon />, built: true, access: "developer" },
       { key: "designDraft", url: "/design/draft", icon: <PaletteIcon />, built: true, access: "developer" },

@@ -458,6 +458,17 @@ export function TodosSkeleton() {
   );
 }
 
+/** The assistant chat: the title, the message log and the composer. */
+export function ChatSkeleton() {
+  return (
+    <PageFrame>
+      <Skeleton className="h-7 w-36" />
+      <Skeleton className="h-[calc(100dvh-16rem)] w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-lg md:h-9" />
+    </PageFrame>
+  );
+}
+
 /** Debts: the header, what you owe and what is owed to you, then the debts as cards. */
 export function DebtsSkeleton() {
   return (

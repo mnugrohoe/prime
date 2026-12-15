@@ -4,6 +4,11 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.17 · 2026-12-15
+
+### Added
+- An Assistant chat, still a beta that only Developers see: ask for a balance, this month's spending, the budget left, bills due or open to-dos, or write "kopi 25rb cash" to add a transaction (with Undo) or "todo: beli galon" to add a to-do. Messages are stored encrypted.
+
 ## 0.1.16 · 2026-12-15
 
 ### Changed

@@ -582,6 +582,7 @@ model users {
   password_reset_tokens                             password_reset_tokens[]
   push_subscriptions                                push_subscriptions[]
   sessions                                          sessions[]
+  chat_conversations                                chat_conversations[]
   reminder_reads                                    reminder_reads[]
   reminders                                         reminders[]
   unlock_requests_unlock_requests_handled_byTousers unlock_requests[]       @relation("unlock_requests_handled_byTousers")
@@ -628,4 +629,29 @@ model sessions {
   push_subscriptions push_subscriptions[]
 
   @@index([user_id], map: "sessions_user_idx")
+}
+
+/// A member's chat (C4): one with the bot for now, `kind` leaves room for members and groups. Supabase only.
+model chat_conversations {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String          @db.Uuid
+  kind       String          @default("bot")
+  created_at DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at DateTime        @default(now()) @db.Timestamptz(6)
+  users      users           @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  messages   chat_messages[]
+
+  @@index([user_id, kind], map: "chat_conversations_user_idx")
+}
+
+/// One message. `payload` is sealed by the app (AES-256-GCM, features/chat/chat.crypto.ts): the database never holds the text.
+model chat_messages {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id String             @db.Uuid
+  author          String
+  payload         String
+  created_at      DateTime           @default(now()) @db.Timestamptz(6)
+  conversation    chat_conversations @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([conversation_id, created_at], map: "chat_messages_conversation_idx")
 }

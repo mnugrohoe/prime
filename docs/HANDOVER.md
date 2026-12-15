@@ -59,3 +59,9 @@ Before `master`, in this order:
 - [x] O5. `master` pushed 2026-12-15 (v0.1.16, owner asked). Still to do: sign in on production and see that Security shows city and country.
 
 Known, development only: a push subscription made before 0007 has no session, so logging out keeps it; turning push off and on fixes it.
+
+## Chat beta (C4, C5), added 2026-12-15
+
+- [ ] T13. `CHAT_ENCRYPTION_KEY` on Vercel production (`openssl rand -base64 32`), or the chat page errors there (only Developers see it). Migration 0008 is already on production.
+- [ ] T14. `/chat` as a Developer on phone and desktop: send "kopi 25rb cash", "saldo", "sisa budget", "todo: beli galon"; tap an option when it asks for an account; Undo a save (the transaction disappears); log in as a Member: no menu item, and `/chat` goes to Home. Not looked at in a browser yet.
+- [ ] T15. Look in `chat_messages` on development: `payload` must read `v1.` and base64, never the text.
