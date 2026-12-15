@@ -2,6 +2,38 @@
 
 **Before running anything below, ask the owner whether this session may run the full checks** (owner, 2026-12-15). This PC has crashed under heavy commands: run one at a time, never the whole e2e suite.
 
+## Test plan (2026-12-15), in order of urgency
+
+Tick a box only when the check ran and passed; write the result beside it. One command at a time. The owner allowed this run on 2026-12-15.
+
+**P0: a failure locks everyone out or stops the deploy**
+
+This PC restarted by itself four times on 2026-12-15 (Kernel-Power 41 at 09:06, 09:55, 11:21, 11:43), the last two while T1 ran. **Run T1 to T3, T5 and T6 on another machine**, or here only after the owner agrees again.
+
+- [x] T0. The sign-in actions against development, no server: `DEV_DB_TEST=1 pnpm exec vitest run lib/sign-in.dev --environment=node`. **Passed 2026-12-15**: two sign-ins listed, sign one out, sign out others, log out (copied cookie refused), an Admin signs a member's device out, a member cannot. Does not cover pages, the proxy or the buttons
+- [ ] T1. Sign-in and sessions, desktop: `E2E_WRITE=1 pnpm test:e2e e2e/sessions.spec.ts --project=desktop` (two temporary logins on development, removed afterwards: sign in twice, both listed, sign one out, log out, an Admin signs a member's device out, an old cookie is refused). **Not finished**: the spec has never completed a run
+- [ ] T2. The same on the phone layout: `--project=phone`
+- [ ] T3. `pnpm build`
+
+**P1: regressions**
+
+- [ ] T4. `pnpm test`
+- [ ] T5. `pnpm test:e2e e2e/notifications.spec.ts`
+- [ ] T6. `pnpm test:e2e e2e/home-entry.spec.ts`
+- [ ] T7. `pnpm lint` (over 10 minutes here)
+
+**P2: by eye and by hand**
+
+- [ ] T8. Security, Members, Notifications and Home, phone and desktop, light and dark (details in the sections below)
+- [ ] T9. Push on a real Android phone (owner; needs the phone)
+
+**Owner, before and after `master`** (not run by an AI session)
+
+- [ ] O1. Apply migrations 0006 and 0007 to production
+- [ ] O2. VAPID keys on Vercel production
+- [ ] O3. Tell the household to sign in again; the Admin knows their password
+- [ ] O4. After deploy: sign in, and Security shows city and country
+
 ## Open after R2.7 (2026-12-15, version 0.1.15, branch `claude`)
 
 Quick checks passed: Vitest for `dashboard`, `reminders`, `notifications`, the manifests and `lib/i18n`; `tsc --noEmit`; ESLint on the changed files. **R2.7 has not been opened in a browser.**
