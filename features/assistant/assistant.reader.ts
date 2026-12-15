@@ -1,0 +1,340 @@
+import { calendarDate, toIsoDay } from "@/lib/dates";
+import type { LearnedKeywords } from "@/features/categories";
+import { TOP, top } from "./assistant.rules";
+
+// The dictionary reader (C3, Q120): reads a chat message with the household's own words before any model
+// is asked. Amount (`25rb`, `1,5jt`, `Rp 25.000`), date (`kemarin`, `3 hari lalu`, `tgl 12`, `12/12`),
+// account (its name, or a word only it has) and category (its keywords and name, then the learned words)
+// are taken from the text, in Indonesian and English. What is read is never a guess: a word that fits two
+// accounts or two categories is "many", and a missing one is "none". `decide` then says whether the
+// message can be saved as it is, and `brief` writes the few lines a model needs for what is left, so the
+// model is not sent the lists. Pure; the category rules come in through the context.
+
+export type Slot<T> = { kind: "one"; value: T } | { kind: "many"; values: T[] } | { kind: "none" };
+
+export interface Named {
+  appId: string;
+  name: string;
+}
+
+export interface ReaderCategory extends Named {
+  type: string;
+  active: boolean;
+  keywords: string[];
+  /** True for a group: it is never picked, its children are. */
+  group: boolean;
+  /** "Parent › Child", for the options shown. */
+  fullName: string;
+}
+
+export interface ReaderContext {
+  /** Today in the member's time zone. */
+  today: Date;
+  accounts: (Named & { active: boolean })[];
+  categories: ReaderCategory[];
+  learned: LearnedKeywords;
+}
+
+export interface Reading {
+  amount: Slot<number>;
+  date: Slot<string>;
+  /** True when no date was said and today is used. */
+  dateAssumed: boolean;
+  account: Slot<Named>;
+  category: Slot<Named>;
+  /** What is left of the message once amount, date and account are taken out. */
+  description: string;
+}
+
+const WORD = "(?<![\\p{L}\\p{N}])";
+const END = "(?![\\p{L}\\p{N}])";
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const phraseIn = (text: string, phrase: string) => new RegExp(`${WORD}${escape(phrase)}${END}`, "iu").test(text);
+
+/* ---------------------------------------- amount ---------------------------------------- */
+
+const UNITS: Record<string, number> = { rb: 1e3, ribu: 1e3, k: 1e3, jt: 1e6, juta: 1e6, mio: 1e6 };
+
+/** `25.000`, `25,000`, `1,5`, `1.5` → a number: three digits after the only mark kinds are thousands. */
+function parseNumber(token: string): number | null {
+  if (/^\d+$/.test(token)) return Number(token);
+  if (/^\d{1,3}([.,]\d{3})+$/.test(token)) return Number(token.replace(/[.,]/g, ""));
+  if (/^\d+[.,]\d{1,2}$/.test(token)) return Number(token.replace(",", "."));
+  return null;
+}
+
+const AMOUNT = new RegExp(`(?:(rp)\\.?\\s*)?${WORD}(\\d[\\d.,]*)\\s*(rb|ribu|k|jt|juta|mio)?${END}`, "giu");
+
+/** The amounts a text names: with Rp or a unit, or from a thousand up. Small bare numbers ("2 orang") are not amounts. */
+function readAmounts(text: string): { values: number[]; spans: [number, number][] } {
+  const values: number[] = [];
+  const spans: [number, number][] = [];
+  for (const m of text.matchAll(AMOUNT)) {
+    const base = parseNumber(m[2]!.replace(/[.,]+$/, ""));
+    if (base === null) continue;
+    const unit = m[3] ? UNITS[m[3].toLowerCase()]! : 1;
+    const value = Math.round(base * unit * 100) / 100;
+    if (!m[1] && !m[3] && value < 1000) continue;
+    if (!values.includes(value)) values.push(value);
+    spans.push([m.index!, m.index! + m[0].length]);
+  }
+  return { values, spans };
+}
+
+/* ----------------------------------------- date ----------------------------------------- */
+
+interface DatePattern {
+  re: RegExp;
+  at: (m: RegExpMatchArray, today: Date) => Date | null;
+}
+
+const ago = (today: Date, days: number) => calendarDate(today.getUTCFullYear(), today.getUTCMonth() + 1, today.getUTCDate() - days);
+
+/** A day of this month, or of the last one when it is still to come. Null when the month lacks it. */
+function dayOfMonth(today: Date, day: number, month?: number, year?: number): Date | null {
+  if (day < 1 || day > 31) return null;
+  let y = year ?? today.getUTCFullYear();
+  let mo = month ?? today.getUTCMonth() + 1;
+  if (month === undefined) {
+    if (day > today.getUTCDate()) {
+      mo -= 1;
+      if (mo === 0) {
+        mo = 12;
+        y -= 1;
+      }
+    }
+  } else if (month < 1 || month > 12) return null;
+  const date = calendarDate(y, mo, day);
+  return date.getUTCMonth() === mo - 1 && date.getUTCDate() === day ? date : null;
+}
+
+const DATES: DatePattern[] = [
+  { re: new RegExp(`${WORD}(\\d{4})-(\\d{2})-(\\d{2})${END}`, "gu"), at: (m, t) => dayOfMonth(t, +m[3]!, +m[2]!, +m[1]!) },
+  { re: new RegExp(`${WORD}(\\d{1,2})/(\\d{1,2})/(\\d{4})${END}`, "gu"), at: (m, t) => dayOfMonth(t, +m[1]!, +m[2]!, +m[3]!) },
+  { re: new RegExp(`${WORD}(\\d{1,2})/(\\d{1,2})${END}`, "gu"), at: (m, t) => dayOfMonth(t, +m[1]!, +m[2]!) },
+  { re: new RegExp(`${WORD}(\\d{1,3})\\s*(?:hari lalu|hari yang lalu|days? ago)${END}`, "giu"), at: (m, t) => ago(t, +m[1]!) },
+  { re: new RegExp(`${WORD}(?:kemarin lusa|day before yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 2) },
+  { re: new RegExp(`${WORD}(?:kemarin|yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 1) },
+  { re: new RegExp(`${WORD}(?:hari ini|today|tadi)${END}`, "giu"), at: (_m, t) => ago(t, 0) },
+  { re: new RegExp(`${WORD}(?:tgl|tanggal|on the)\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?${END}`, "giu"), at: (m, t) => dayOfMonth(t, +m[1]!) },
+];
+
+function readDates(text: string, today: Date): { days: string[]; spans: [number, number][] } {
+  const days: string[] = [];
+  const spans: [number, number][] = [];
+  for (const { re, at } of DATES) {
+    for (const m of text.matchAll(re)) {
+      const start = m.index!;
+      const end = start + m[0].length;
+      // a longer pattern already took this text ("12/12/2026" holds "12/12")
+      if (spans.some(([a, b]) => start < b && end > a)) continue;
+      spans.push([start, end]);
+      const date = at(m, today);
+      if (date) {
+        const iso = toIsoDay(date);
+        if (!days.includes(iso)) days.push(iso);
+      }
+    }
+  }
+  return { days, spans };
+}
+
+/* ------------------------------------ names and keywords ------------------------------------ */
+
+function slot<T>(values: T[]): Slot<T> {
+  return values.length === 0 ? { kind: "none" } : values.length === 1 ? { kind: "one", value: values[0]! } : { kind: "many", values };
+}
+
+/**
+ * The item whose phrases the text holds, scored by the letters matched: the full name beats a word of it.
+ * Two items with the best score are "many". `shared` phrases (a word two accounts both have) match both.
+ */
+function best<T>(text: string, items: { item: T; phrases: string[] }[]): { found: T[]; phrase: string | null } {
+  let top = 0;
+  let found: T[] = [];
+  let phrase: string | null = null;
+  for (const { item, phrases } of items) {
+    let score = 0;
+    let longest = "";
+    for (const p of phrases) {
+      if (p && phraseIn(text, p)) {
+        score += p.length;
+        if (p.length > longest.length) longest = p;
+      }
+    }
+    if (score === 0) continue;
+    if (score > top) {
+      top = score;
+      found = [item];
+      phrase = longest;
+    } else if (score === top) found.push(item);
+  }
+  return { found, phrase };
+}
+
+const words = (name: string) => name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
+
+function readAccount(text: string, accounts: ReaderContext["accounts"]): { slot: Slot<Named>; phrase: string | null } {
+  const active = accounts.filter((a) => a.active);
+  const items = active.map((a) => {
+    const full = a.name.trim().toLowerCase();
+    // a word of the name stands for the account only when it is in no other active account's name
+    const own = words(a.name).filter((w) => !active.some((o) => o !== a && words(o.name).includes(w)));
+    // a word two accounts share still points at both, so "bca" alone is "many", not a guess
+    const shared = words(a.name).filter((w) => !own.includes(w));
+    return { item: { appId: a.appId, name: a.name }, phrases: [full, ...own, ...shared] };
+  });
+  const { found, phrase } = best(text, items);
+  return { slot: slot(found), phrase };
+}
+
+function readCategory(text: string, categories: ReaderContext["categories"], learned: LearnedKeywords): Slot<Named> {
+  const usable = categories.filter((c) => c.active && !c.group && (c.type === "EXPENSE" || c.type === "INCOME"));
+  const items = usable.map((c) => ({
+    item: { appId: c.appId, name: c.fullName },
+    phrases: [...c.keywords.map((k) => k.trim().toLowerCase()), c.name.trim().toLowerCase()],
+  }));
+  const { found } = best(text, items);
+  if (found.length > 0) return slot(found);
+  // no keyword or name: the words the household's own entries tie to a category
+  let hit: { category: string; count: number; length: number } | null = null;
+  const byId = new Map(usable.map((c) => [c.appId, c]));
+  for (const word of new Set(text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3))) {
+    const learnedHit = learned[word];
+    if (!learnedHit || !byId.has(learnedHit.category)) continue;
+    if (!hit || learnedHit.count > hit.count || (learnedHit.count === hit.count && word.length > hit.length)) {
+      hit = { category: learnedHit.category, count: learnedHit.count, length: word.length };
+    }
+  }
+  const category = hit && byId.get(hit.category);
+  return category ? { kind: "one", value: { appId: category.appId, name: category.fullName } } : { kind: "none" };
+}
+
+/* ------------------------------------------ reading ------------------------------------------ */
+
+const FILLER = /(?<![\p{L}\p{N}])(?:via|pakai|pake|pakek|dengan|using|with|from|dari|di|on|rp|tgl|tanggal)(?![\p{L}\p{N}])/giu;
+
+function cut(text: string, spans: [number, number][]): string {
+  const sorted = [...spans].sort((a, b) => b[0] - a[0]);
+  let out = text;
+  for (const [a, b] of sorted) out = out.slice(0, a) + " " + out.slice(b);
+  return out;
+}
+
+/** What a message says about one transaction. Nothing is invented: what is not there is "none". */
+export function readMessage(message: string, context: ReaderContext): Reading {
+  const text = message.trim();
+  const dates = readDates(text, context.today);
+  const amounts = readAmounts(cut(text, dates.spans));
+  const account = readAccount(text, context.accounts);
+  const category = readCategory(text, context.categories, context.learned);
+  const left = cut(text, [...dates.spans, ...amounts.spans.map(([a, b]) => [a, b] as [number, number])]);
+  let description = left.replace(FILLER, " ");
+  if (account.phrase) description = description.replace(new RegExp(`${WORD}${escape(account.phrase)}${END}`, "giu"), " ");
+  description = description.replace(/\s+/g, " ").trim();
+  return {
+    amount: slot(amounts.values),
+    // a date was said but is not a real day ("31/02"): none, never today
+    date: dates.spans.length === 0 ? { kind: "one", value: toIsoDay(context.today) } : slot(dates.days),
+    dateAssumed: dates.spans.length === 0,
+    account: account.slot,
+    category,
+    description,
+  };
+}
+
+/* ------------------------------------------ deciding ------------------------------------------ */
+
+export type Field = "amount" | "date" | "account" | "category";
+
+export interface Gap {
+  field: Field;
+  reason: "none" | "many";
+  /** The readings it could be, cut to a few. */
+  options: string[];
+}
+
+export type Decision =
+  | { action: "save"; amount: number; date: string; account: Named; category: Named; description: string }
+  | { action: "unclear"; gaps: Gap[] };
+
+/**
+ * Clear and complete (Q115): one amount, one date, one account and one category, each read from the text
+ * with a single reading. An unsaid date is today. Anything else is a gap, and `gaps` lists each.
+ */
+export function decide(reading: Reading): Decision {
+  const gaps: Gap[] = [];
+  const check = <T>(field: Field, s: Slot<T>, label: (v: T) => string) => {
+    if (s.kind === "one") return;
+    gaps.push({ field, reason: s.kind, options: s.kind === "many" ? top(s.values.map(label)).rows : [] });
+  };
+  check("amount", reading.amount, String);
+  check("date", reading.date, (d) => d);
+  check("account", reading.account, (a) => a.name);
+  check("category", reading.category, (c) => c.name);
+  if (gaps.length > 0 || reading.amount.kind !== "one" || reading.date.kind !== "one" || reading.account.kind !== "one" || reading.category.kind !== "one") {
+    return { action: "unclear", gaps };
+  }
+  return {
+    action: "save",
+    amount: reading.amount.value,
+    date: reading.date.value,
+    account: reading.account.value,
+    category: reading.category.value,
+    description: reading.description,
+  };
+}
+
+/**
+ * The few lines a model gets for an unclear message (Q119, Q120): the message, what the dictionary read,
+ * and each gap with its options. Never the lists of accounts and categories. A gap with no options says
+ * so, and the model may name one; the name is matched again to a real account or category before a save.
+ */
+export function brief(message: string, reading: Reading, gaps: Gap[]): string {
+  const known: string[] = [];
+  if (reading.amount.kind === "one") known.push(`amount=${reading.amount.value}`);
+  if (!reading.dateAssumed && reading.date.kind === "one") known.push(`date=${reading.date.value}`);
+  if (reading.account.kind === "one") known.push(`account=${reading.account.value.name}`);
+  if (reading.category.kind === "one") known.push(`category=${reading.category.value.name}`);
+  const missing = gaps.map((g) => (g.options.length > 0 ? `${g.field}: one of ${g.options.slice(0, TOP).join(" | ")}` : `${g.field}: not found`));
+  return [`msg: ${message.trim()}`, known.length ? `read: ${known.join("; ")}` : "read: nothing", `need: ${missing.join("; ")}`].join("\n");
+}
+
+/* ------------------------------------- questions and to-dos ------------------------------------- */
+
+export type Route =
+  | { kind: "tool"; tool: "get_balances"; input: { account?: string } }
+  | { kind: "tool"; tool: "get_spending"; input: { category?: string } }
+  | { kind: "tool"; tool: "get_budget_left"; input: Record<string, never> }
+  | { kind: "tool"; tool: "get_bills_due"; input: Record<string, never> }
+  | { kind: "tool"; tool: "get_todos"; input: { scope: "mine" | "all" } }
+  | { kind: "tool"; tool: "add_todo"; input: { title: string } }
+  | { kind: "transaction"; reading: Reading };
+
+const TODO_ADD = /^\s*(?:todo|to-do|to do|tugas|ingatkan(?: saya| aku)?|remind me to)\s*[:\-]?\s+(.{2,200})$/iu;
+const has = (text: string, re: string) => new RegExp(`${WORD}(?:${re})${END}`, "iu").test(text);
+
+/**
+ * Where a message goes before any model: a to-do to add, a question one tool answers (no model call, the
+ * answer is the tool's summary), or a transaction. A message that names an amount is a transaction.
+ * Anything else comes back as `null`: it is for a model.
+ */
+export function routeMessage(message: string, context: ReaderContext): Route | null {
+  const todo = message.match(TODO_ADD);
+  // "todo saya" and "tugas saya apa" ask for the list; a title does not start with such a word
+  if (todo && !/^(?:saya|aku|kita|semua|all|my|me|mine|list|daftar|hari ini|today)(?:\s|$)/iu.test(todo[1]!) && !has(message, "apa|what|which")) return { kind: "tool", tool: "add_todo", input: { title: todo[1]!.trim() } };
+  const reading = readMessage(message, context);
+  if (reading.amount.kind !== "none") return { kind: "transaction", reading };
+  if (has(message, "tagihan|bills?|jatuh tempo|due")) return { kind: "tool", tool: "get_bills_due", input: {} };
+  if (has(message, "budget|anggaran")) return { kind: "tool", tool: "get_budget_left", input: {} };
+  if (has(message, "saldo|balances?|sisa uang|uang saya")) {
+    return { kind: "tool", tool: "get_balances", input: reading.account.kind === "one" ? { account: reading.account.value.name } : {} };
+  }
+  if (has(message, "pengeluaran|spending|spent|habis berapa|keluar berapa")) {
+    return { kind: "tool", tool: "get_spending", input: reading.category.kind === "one" ? { category: reading.category.value.name } : {} };
+  }
+  if (has(message, "todos?|to-dos?|tugas|to do")) {
+    return { kind: "tool", tool: "get_todos", input: { scope: has(message, "semua|all|everyone|everybody") ? "all" : "mine" } };
+  }
+  return null;
+}
