@@ -169,8 +169,8 @@ const DATES: DatePattern[] = [
   // "senin kemaren" is that Monday, so the weekday is read before "kemaren" alone
   { re: new RegExp(`${WORD}(last\\s+)?(?:hari\\s+)?(${Object.keys(WEEKDAYS).join("|")})(\\s+(?:lalu|kemarin|kemaren))?${END}`, "giu"), at: (m, t) => weekday(t, WEEKDAYS[m[2]!.toLowerCase()]!, !!(m[1] || m[3])) },
   { re: new RegExp(`${WORD}(?:kemarin lusa|kemaren lusa|day before yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 2) },
-  { re: new RegExp(`${WORD}(?:kemarin|kemaren|kmrn|semalam|semalem|yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 1) },
-  { re: new RegExp(`${WORD}(?:hari ini|today|(?:tadi|td)(?:\\s+(?:pagi|siang|sore|malam|malem))?)${END}`, "giu"), at: (_m, t) => ago(t, 0) },
+  { re: new RegExp(`${WORD}(?:kemarin|kemaren|kmrn|semalam|semalem|(?:tadi|td)\\s+(?:malam|malem)|yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 1) },
+  { re: new RegExp(`${WORD}(?:hari ini|today|(?:tadi|td)(?:\\s+(?:pagi|siang|sore))?)${END}`, "giu"), at: (_m, t) => ago(t, 0) },
   // "last week" is not a day: the date stays open and the bot asks
   { re: new RegExp(`${WORD}(?:minggu lalu|seminggu lalu|minggu kemarin|minggu yang lalu|last week)${END}`, "giu"), at: () => null },
   { re: new RegExp(`${WORD}(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MONTHS})\\.?(?:\\s+(\\d{4}))?${END}`, "giu"), at: (m, t) => monthDay(t, +m[1]!, m[2]!, m[3]) },

@@ -25,6 +25,7 @@ describe("casual typing: dates", () => {
     expect(read("makan 30rb semalem").date).toEqual({ kind: "one", value: "2026-12-15" });
     expect(read("makan 30rb senin kemaren").date).toEqual({ kind: "one", value: "2026-12-14" });
     expect(read("makan 30rb td pagi").description).toBe("makan");
+    expect(read("makan 30rb tadi malam")).toMatchObject({ date: { kind: "one", value: "2026-12-15" }, description: "makan" });
   });
 });
 
