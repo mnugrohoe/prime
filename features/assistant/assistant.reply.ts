@@ -2,12 +2,13 @@ import "server-only";
 import { listAccounts } from "@/features/accounts";
 import type { CurrentUser } from "@/features/auth";
 import { fullName, isGroup, listCategories, mostUsed, readLearnedKeywords } from "@/features/categories";
-import { createTransaction, createTransactions, getLedger } from "@/features/transactions";
+import { createTransaction, createTransactions, createTransfer, getLedger } from "@/features/transactions";
 import { persons } from "@/lib/domain";
 import { todayIn } from "@/lib/dates";
 import { TOP } from "./assistant.rules";
 import { answerAsk, draftFrom, nextGap, shareAnswer, withChoice, type BotReply, type Draft, type Pending } from "./assistant.draft";
 import { splitItems } from "./assistant.items";
+import { readTransfer } from "./assistant.transfer";
 import { answerWithModel } from "./assistant.answer";
 import { readWithModel, type FallbackReason, type ModelAttempt, type ModelProvider } from "./assistant.model";
 import { readMessage, routeAll, type Named, type Reading, type ReaderContext } from "./assistant.reader";
@@ -55,6 +56,9 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     if (answered?.kind === "fill") return continueBatch(user, pending.done ?? [], answered.draft, shareAnswer(pending.field, answered.draft, rest), context);
     if (answered?.kind === "again") return { kind: "ask", field: answered.field, draft: answered.draft, options: answered.options, ...(pending.done?.length ? { done: pending.done } : {}), ...(rest.length ? { rest } : {}) };
   }
+  // money that only moves between own accounts is read before the expense rules
+  const transfer = route?.kind === "tool" ? null : readTransfer(message, context);
+  if (transfer) return continueDraft(user, transfer.draft, context, { account: transfer.fromOptions, category: null, toAccount: transfer.toOptions });
   if (!route) return (await modelReply(user, message, context, "no_route", undefined, hooks)) ?? (await modelAnswer(message, context, "no_route", hooks)) ?? { kind: "unknown" };
   if (routes.length > 1 && routes.every((r) => r.kind === "tool")) {
     const items: { tool: AssistantToolName; data: Record<string, unknown> }[] = [];
@@ -121,12 +125,14 @@ export async function continueDraft(
   user: CurrentUser,
   draft: Draft,
   context?: ReaderContext,
-  hint: { account: Named[] | null; category: Named[] | null } = { account: null, category: null },
+  hint: { account: Named[] | null; category: Named[] | null; toAccount?: Named[] | null } = { account: null, category: null },
 ): Promise<BotReply> {
   const gap = nextGap(draft);
   if (gap === null) return saveDraft(user, draft);
-  if (gap === "account" || gap === "category") {
-    return { kind: "ask", field: gap, draft, options: hint[gap] ?? (await fallbackOptions(user, gap, context)) };
+  if (gap === "account" || gap === "category" || gap === "toAccount") {
+    const other = gap === "account" ? draft.transfer?.to : gap === "toAccount" ? draft.account : null;
+    const options = hint[gap] ?? (await fallbackOptions(user, gap === "category" ? "category" : "account", context, other?.appId));
+    return { kind: "ask", field: gap, draft, options };
   }
   return { kind: "ask", field: gap, draft, options: [] };
 }
@@ -177,14 +183,42 @@ async function saveMany(user: CurrentUser, drafts: Draft[]): Promise<BotReply> {
 }
 
 /** With nothing read for an account or a category: the few the household uses most, never the whole list. */
-async function fallbackOptions(user: CurrentUser, field: "account" | "category", context?: ReaderContext): Promise<Named[]> {
+async function fallbackOptions(user: CurrentUser, field: "account" | "category", context?: ReaderContext, except?: string): Promise<Named[]> {
   const ctx = context ?? (await readerContext(user));
-  if (field === "account") return ctx.accounts.filter((a) => a.active).slice(0, TOP).map((a) => ({ appId: a.appId, name: a.name }));
+  if (field === "account") return ctx.accounts.filter((a) => a.active && a.appId !== except).slice(0, TOP).map((a) => ({ appId: a.appId, name: a.name }));
   const [categories, ledger] = await Promise.all([listCategories(), getLedger()]);
   return mostUsed(categories, ledger.categoryUse, ["EXPENSE", "INCOME"], TOP).map((c) => ({ appId: c.appId, name: fullName(c, categories) }));
 }
 
+/** Both legs of a transfer, in the transfer categories the household uses most. One Undo takes both back. */
+async function saveTransfer(user: CurrentUser, draft: Draft): Promise<BotReply> {
+  const to = draft.transfer?.to;
+  if (draft.amount === null || draft.date === null || !draft.account || !to) return { kind: "error", code: "incomplete" };
+  const [accounts, categories, ledger] = await Promise.all([listAccounts(), listCategories(), getLedger()]);
+  const source = accounts.find((a) => a.appId === draft.account!.appId);
+  const target = accounts.find((a) => a.appId === to.appId);
+  // two currencies need both real amounts: that is the form's job
+  if (!source || !target || source.currency !== target.currency) return { kind: "error", code: "currencies" };
+  const usual = (type: "TRANSFER_OUT" | "TRANSFER_IN") => mostUsed(categories, ledger.categoryUse, [type], 1)[0] ?? categories.find((c) => c.active && c.type === type && !isGroup(c, categories));
+  const out = usual("TRANSFER_OUT");
+  const into = usual("TRANSFER_IN");
+  if (!out || !into) return { kind: "error", code: "no_transfer_category" };
+  const result = await createTransfer({
+    date: draft.date,
+    person: personOf(user),
+    outCategoryAppId: out.appId,
+    inCategoryAppId: into.appId,
+    from: [{ accountAppId: source.appId, amount: draft.amount }],
+    to: [{ accountAppId: target.appId, amount: draft.amount }],
+    description: draft.description,
+  });
+  if (!result.ok) return { kind: "error", code: result.error.code };
+  const leg = (appId: string, account: string, category: string) => ({ appId, amount: draft.amount!, currency: source.currency, date: draft.date!, account, category, description: draft.description });
+  return { kind: "savedMany", items: [leg(result.data.appIds[0]!, source.name, fullName(out, categories)), leg(result.data.appIds[1]!, target.name, fullName(into, categories))] };
+}
+
 async function saveDraft(user: CurrentUser, draft: Draft): Promise<BotReply> {
+  if (draft.transfer) return saveTransfer(user, draft);
   if (draft.amount === null || draft.date === null || !draft.account || !draft.category) return { kind: "error", code: "incomplete" };
   const result = await createTransaction({
     date: draft.date,
@@ -209,7 +243,7 @@ async function saveDraft(user: CurrentUser, draft: Draft): Promise<BotReply> {
 }
 
 /** The member tapped an option of an `ask`: fill it in and go on. */
-export async function chooseOption(user: CurrentUser, pending: { draft: Draft; done?: Draft[]; rest?: Draft[] }, field: "account" | "category", option: Named): Promise<BotReply> {
+export async function chooseOption(user: CurrentUser, pending: { draft: Draft; done?: Draft[]; rest?: Draft[] }, field: "account" | "category" | "toAccount", option: Named): Promise<BotReply> {
   const draft = withChoice(pending.draft, field, option);
   return continueBatch(user, pending.done ?? [], draft, shareAnswer(field, draft, pending.rest ?? []));
 }

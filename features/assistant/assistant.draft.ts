@@ -12,9 +12,11 @@ export interface Draft {
   account: Named | null;
   category: Named | null;
   description: string;
+  /** Set for money moving between two own accounts: `account` is the source, and there is no category. */
+  transfer?: { to: Named | null };
 }
 
-export type DraftField = "amount" | "date" | "account" | "category";
+export type DraftField = "amount" | "date" | "account" | "category" | "toAccount";
 
 export function draftFrom(reading: Reading): Draft {
   return {
@@ -29,13 +31,16 @@ export function draftFrom(reading: Reading): Draft {
 /** The first thing still missing, asked in the order a person would: the account and category can be tapped, the rest typed. */
 export function nextGap(draft: Draft): DraftField | null {
   if (!draft.account) return "account";
-  if (!draft.category) return "category";
+  if (draft.transfer) {
+    if (!draft.transfer.to) return "toAccount";
+  } else if (!draft.category) return "category";
   if (draft.amount === null) return "amount";
   if (draft.date === null) return "date";
   return null;
 }
 
-export function withChoice(draft: Draft, field: "account" | "category", option: Named): Draft {
+export function withChoice(draft: Draft, field: "account" | "category" | "toAccount", option: Named): Draft {
+  if (field === "toAccount") return { ...draft, transfer: { to: option } };
   return { ...draft, [field]: option };
 }
 
@@ -62,6 +67,13 @@ export function answerAsk(pending: { field: DraftField; draft: Draft }, reading:
     if (next.amount === null && reading.amount.kind === "one") next.amount = reading.amount.value;
     if (next.date === null && !reading.dateAssumed && reading.date.kind === "one") next.date = reading.date.value;
   };
+  if (field === "toAccount") {
+    const slot = reading.account;
+    if (slot.kind === "many") return { kind: "again", field, draft, options: slot.values };
+    if (slot.kind !== "one" || slot.value.appId === draft.account?.appId) return null;
+    next.transfer = { to: slot.value };
+    return { kind: "fill", draft: next };
+  }
   if (field === "account" || field === "category") {
     const slot = reading[field];
     if (slot.kind === "many") return { kind: "again", field, draft, options: slot.values };

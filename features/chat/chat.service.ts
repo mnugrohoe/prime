@@ -61,7 +61,7 @@ export async function handlePick(user: CurrentUser, input: { messageId: string; 
     }
     const ask = last.payload.reply;
     const option: Named | undefined = ask.options.find((o) => o.appId === parsed.data.appId);
-    if (!option || (ask.field !== "account" && ask.field !== "category")) return fail("VALIDATION", "Not one of the options");
+    if (!option || (ask.field !== "account" && ask.field !== "category" && ask.field !== "toAccount")) return fail("VALIDATION", "Not one of the options");
     const reply = await chooseOption(user, ask, ask.field, option).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);
