@@ -56,6 +56,7 @@ The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. P
 - Speed ([17 PERFORMANCE](17-PERFORMANCE.md), owner 2026-12-06): run `pnpm perf` only when the owner asks for it (owner, 2026-12-07: "perf test now not before pushing but manual as i want"), never on your own, not even before a `master` push. When pushing to `master`, remind the owner of the last measurement: its date and numbers from the last entry in §4 of that doc. Hold new code to the rules in §2 of that doc: the first screen from the server, plain saves shown at once, a timeout on every outside call, heavy parts loaded on open, no new service without a measurement.
 - Update the docs in the same change when a decision changes, and add a line to the change log in [1 PRD](01-PRD.md).
 - A style or behavior the owner prefers (for example underlined tabs, centered empty states, the amount keypad) is written in the root [`DESIGN.md`](../DESIGN.md) in the same change, with the date, so later work follows it.
+- A form that saves, toasts and closes uses `hooks/use-save-action.ts`; do not copy that block into a screen. A form that does more after a save keeps its own.
 - A new shared component (in `components/` or `components/ui/`), or a new variant of one, gets its specimen on the design system page (`features/design-system/*`, `/design/system`) in the same change. The page is the reference: change a component there first, then in the screens.
 
 ### 6.1 AI rules (the chat's model fallback, Q125)
