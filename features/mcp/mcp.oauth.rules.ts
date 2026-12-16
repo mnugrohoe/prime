@@ -73,3 +73,91 @@ export function originFrom(env: { APP_URL?: string; VERCEL_PROJECT_PRODUCTION_UR
 }
 
 export const resourcePath = "/api/mcp";
+
+// ---- The authorization request (RFC 6749 §4.1.1, RFC 7636, RFC 8707) ----
+
+/** The parameters of an authorization request, as the authorize endpoint and the consent page receive them. */
+export type AuthorizeParams = Partial<Record<"response_type" | "client_id" | "redirect_uri" | "code_challenge" | "code_challenge_method" | "state" | "scope" | "resource" | "prompt", string>>;
+export const AUTHORIZE_PARAMS = ["response_type", "client_id", "redirect_uri", "code_challenge", "code_challenge_method", "state", "scope", "resource", "prompt"] as const;
+
+/** The path of the page where the member signs in and connects the app. The endpoint clients open is AUTHORIZE_ENDPOINT. */
+export const AUTHORIZE_PAGE = "/oauth/authorize";
+export const AUTHORIZE_ENDPOINT = "/api/oauth/authorize";
+
+export type Prompt = "none" | "login" | "consent";
+/** The `prompt` values this server knows (OpenID Connect §3.1.2.1, used by OAuth clients too); unknown words are ignored. */
+export function promptOf(raw: string | null | undefined): Set<Prompt> {
+  const known: Prompt[] = ["none", "login", "consent"];
+  return new Set((raw ?? "").split(/\s+/).filter((word): word is Prompt => (known as string[]).includes(word)));
+}
+
+export type AuthorizeErrorCode = "invalid_request" | "unsupported_response_type" | "invalid_target" | "access_denied" | "login_required" | "consent_required";
+
+export interface ClientLike {
+  clientId: string;
+  redirectUris: string[];
+}
+
+export type AuthorizeCheck =
+  /** A valid request: the member may now sign in and decide. */
+  | { kind: "ok"; redirectUri: string; state: string | null; challenge: string; resource: string; prompt: Set<Prompt> }
+  /** The client or its redirect address cannot be trusted: shown on our page, never redirected anywhere (RFC 6749 §4.1.2.1). */
+  | { kind: "fatal" }
+  /** The client and its address are known, the rest is wrong: the error goes back to the client. */
+  | { kind: "error"; redirectUri: string; state: string | null; error: AuthorizeErrorCode; description: string };
+
+/**
+ * Checks an authorization request against the client that sent it. Order matters: until the client and its redirect address are
+ * known, nothing is sent back to that address; after that, every other mistake goes back to the client as an error.
+ */
+export function checkAuthorizeRequest(params: AuthorizeParams, client: ClientLike | null, resource: string | null): AuthorizeCheck {
+  if (!resource || !client || params.client_id !== client.clientId) return { kind: "fatal" };
+  const redirectUri = params.redirect_uri ?? (client.redirectUris.length === 1 ? client.redirectUris[0]! : "");
+  if (!redirectUri || !client.redirectUris.includes(redirectUri)) return { kind: "fatal" };
+  const state = params.state ? params.state.slice(0, 500) : null;
+  const fail = (error: AuthorizeErrorCode, description: string): AuthorizeCheck => ({ kind: "error", redirectUri, state, error, description });
+
+  if (params.response_type !== "code") return fail("unsupported_response_type", "Only response_type=code is supported.");
+  // PKCE with S256 is required (OAuth 2.1, MCP authorization): none, "plain" or a malformed challenge is refused
+  if (!params.code_challenge) return fail("invalid_request", "code_challenge is required (PKCE).");
+  if (params.code_challenge_method !== "S256") return fail("invalid_request", "code_challenge_method must be S256.");
+  if (!isChallenge(params.code_challenge)) return fail("invalid_request", "code_challenge is not a valid S256 challenge.");
+  // RFC 8707: a token can only be asked for this server's MCP endpoint
+  if (params.resource && params.resource !== resource) return fail("invalid_target", "That resource is not served here.");
+  const prompt = promptOf(params.prompt);
+  if (prompt.has("none") && prompt.size > 1) return fail("invalid_request", "prompt=none cannot be combined with other values.");
+  return { kind: "ok", redirectUri, state, challenge: params.code_challenge, resource, prompt };
+}
+
+/**
+ * The authorize request again, as a local path to the page. Where a sign-in returns to, `prompt` is dropped (keepPrompt false), so
+ * prompt=login asks for the password once and not again after it.
+ */
+export function authorizePath(params: AuthorizeParams, keepPrompt = false): string {
+  const query = new URLSearchParams();
+  for (const name of AUTHORIZE_PARAMS) {
+    const value = params[name];
+    if ((keepPrompt || name !== "prompt") && typeof value === "string" && value !== "") query.set(name, value);
+  }
+  const text = query.toString();
+  return text ? `${AUTHORIZE_PAGE}?${text}` : AUTHORIZE_PAGE;
+}
+
+/** Only the authorize parameters from a request's query, each read once (a repeated parameter is a bad request: dropped). */
+export function authorizeParamsOf(search: URLSearchParams | Record<string, string | string[] | undefined>): AuthorizeParams {
+  const params: AuthorizeParams = {};
+  for (const name of AUTHORIZE_PARAMS) {
+    const values = search instanceof URLSearchParams ? search.getAll(name) : ([] as string[]).concat(search[name] ?? []);
+    if (values.length === 1) params[name] = values[0];
+  }
+  return params;
+}
+
+/** What `prompt=none` answers: this server always asks the member, so it can never finish without them. */
+export const silentAnswer = (signedIn: boolean): AuthorizeErrorCode => (signedIn ? "consent_required" : "login_required");
+
+/** A client may name its redirect address at the token endpoint or, when the request left it out, omit it there too. */
+export function sameRedirect(granted: string, sent: string | null, registered: string[]): boolean {
+  if (sent) return sent === granted;
+  return registered.length === 1 && registered[0] === granted;
+}

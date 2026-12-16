@@ -8,7 +8,7 @@ export const manifest = defineManifest({
   status: "experimental",
   since: "0.1.18",
   depends: ["api", "api-keys", "assistant", "auth", "users"],
-  routes: ["/api/mcp", "/api/oauth/register", "/api/oauth/token", "/oauth/authorize", "/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server"],
+  routes: ["/api/mcp", "/api/oauth/authorize", "/api/oauth/register", "/api/oauth/token", "/oauth/authorize", "/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server"],
   data: ["oauth_clients", "oauth_codes", "oauth_tokens"],
   services: ["supabase"],
   docs: ["docs/08-IMPLEMENTATION.md §6b"],

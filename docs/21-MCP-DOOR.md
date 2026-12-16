@@ -25,15 +25,23 @@ Authorization code with PKCE **S256 only**; public clients (no secret); refresh 
 | Protected resource metadata (RFC 9728) | `/.well-known/oauth-protected-resource` and `…/api/mcp` |
 | Authorization server metadata (RFC 8414) | `/.well-known/oauth-authorization-server` |
 | Dynamic client registration (RFC 7591) | `POST /api/oauth/register` |
-| Authorize + consent page | `/oauth/authorize` (Developer, signed in) |
+| Authorization endpoint | `GET /api/oauth/authorize` (checks the request, then opens the page) |
+| Sign-in + consent page | `/oauth/authorize` (outside the app shell; Connect needs a Developer) |
 | Token | `POST /api/oauth/token` |
+
+### The authorize step (2026-12-16)
+The page never takes the browser's login on trust (the proxy only checks a cookie's signature, so a signed-out session used to slip through and then lose the request on the way to the login page):
+1. `GET /api/oauth/authorize` checks the request first (`checkAuthorizeRequest`). An unknown client or a redirect address that is not registered exactly is shown on Prime's own page and never redirected. Any other mistake goes back to the client as `error` with `state` and `iss` (RFC 6749 §4.1.2.1): `unsupported_response_type`, `invalid_request` (no PKCE, not S256, a bad challenge), `invalid_target` (another `resource`). `prompt=none` is answered at once with `login_required` or `consent_required`, since Prime always asks.
+2. The page `/oauth/authorize` is an open path in the proxy and checks the session against the database itself. No live session, or `prompt=login`: it shows a sign-in form on the page; the sign-in returns to the same request (without `prompt`).
+3. Signed in: it names the account ("Signed in as …") with **Use another account**, which ends this browser's session only and shows the sign-in again. A member who is not a Developer sees why and can switch or Cancel.
+4. **Connect** (read, plus the write switch) or **Cancel**. Both always answer the client: a code, or `access_denied`. A session that died while the page was open goes back to the sign-in, with the request kept.
 
 Rules kept in code (`mcp.oauth.rules.ts`, tested): redirect addresses are https, or http on localhost, no fragment, and must match a registered one **exactly**; a self-registered client is shown as "not verified"; **write is a separate switch, off by default**; the `resource` (RFC 8707) must be this server's `/api/mcp`; `iss` is returned (RFC 9207). The issuer is never taken from the request: `APP_URL`, else `VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000` in development. Settings → API keys lists connected apps (Developer) with Disconnect, which cuts a grant at once.
 
 Not built: Client ID Metadata Documents (the newest spec prefers them; dynamic registration is kept for older clients), a scope per resource, a per-grant rate limit in the database.
 
 ## What is verified, and what is not
-Verified on localhost (development database) with the MCP SDK's own OAuth client and a real browser: discovery, registration, consent, PKCE exchange, tools over OAuth (read grant: 9 tools; write grant: 12), refresh rotation, replay revoking the family, a used code refused, an unregistered redirect address and PKCE `plain` refused, Disconnect cutting a token. **Not verified:** claude.ai, ChatGPT and the Gemini app. They connect from the internet, so they need a public HTTPS address (a deploy, the owner's call) and their own custom-connector support; whether the consumer Gemini app accepts a custom MCP server is unknown.
+Verified on localhost (development database) with the MCP SDK's own OAuth client and a real browser (before the 2026-12-16 authorize step; the new endpoint is covered by `mcp.authorize.endpoint.test.ts`, the page is not yet tried in a browser): discovery, registration, consent, PKCE exchange, tools over OAuth (read grant: 9 tools; write grant: 12), refresh rotation, replay revoking the family, a used code refused, an unregistered redirect address and PKCE `plain` refused, Disconnect cutting a token. **Not verified:** claude.ai, ChatGPT and the Gemini app. They connect from the internet, so they need a public HTTPS address (a deploy, the owner's call) and their own custom-connector support; whether the consumer Gemini app accepts a custom MCP server is unknown.
 
 ## For the AI that connects: the guide
 The server sends its guide as the MCP `instructions` on connect (`features/mcp/mcp.guide.ts`); the same text is the local skill `prime-mcp` (gitignored, like `assistant-fallback`). Keep the three in step.

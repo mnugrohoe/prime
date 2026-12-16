@@ -4,6 +4,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { recordLog } from "@/lib/app-log";
 import { runAsApi } from "@/lib/api-context";
 import { origin } from "./mcp.oauth.handlers";
+import { SCOPE_READ } from "./mcp.oauth.rules";
 import { authenticate, hit, RATE_LIMIT, RATE_WINDOW_SECONDS, type McpCaller } from "./mcp.auth";
 import { GUIDE } from "./mcp.guide";
 import { registerResourceTools } from "./mcp.resources";
@@ -31,7 +32,7 @@ function refuse(status: number, code: string, message: string, headers: Record<s
 /** What a 401 tells a client about where to sign in (RFC 9728): the address of the resource metadata, which names the authorization server. */
 function unauthorized(): Response {
   const base = origin();
-  const challenge = base ? `Bearer realm="prime", resource_metadata="${base}/.well-known/oauth-protected-resource/api/mcp"` : 'Bearer realm="prime"';
+  const challenge = base ? `Bearer realm="prime", resource_metadata="${base}/.well-known/oauth-protected-resource/api/mcp", scope="${SCOPE_READ}"` : 'Bearer realm="prime"';
   return refuse(401, "-32001", "Sign in with OAuth, or send a valid API key as Authorization: Bearer <key>.", { "WWW-Authenticate": challenge });
 }
 

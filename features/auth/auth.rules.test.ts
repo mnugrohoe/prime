@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME_PATH, isPublicPath, loginKind, safeNextPath, sessionStillValid } from "./auth.rules";
+import { HOME_PATH, isOpenPath, isPublicPath, loginKind, safeNextPath, sessionStillValid } from "./auth.rules";
 
 describe("isPublicPath", () => {
   it("knows the sign-in and reset pages", () => {
@@ -27,5 +27,17 @@ describe("loginKind", () => {
   it("reads an @ as an email, anything else as a username", () => {
     expect(loginKind("eko_sa")).toBe("username");
     expect(loginKind("Eko@Example.com")).toBe("email");
+  });
+});
+
+describe("isOpenPath", () => {
+  it("lets the OAuth consent page decide about the session itself", () => {
+    expect(isOpenPath("/oauth/authorize")).toBe(true);
+    expect(isOpenPath("/login")).toBe(false);
+    expect(isOpenPath("/dashboard")).toBe(false);
+  });
+  it("keeps the authorize request through a sign-in", () => {
+    const next = "/oauth/authorize?client_id=c1&state=xyz";
+    expect(safeNextPath(next)).toBe(next);
   });
 });

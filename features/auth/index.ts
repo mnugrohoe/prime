@@ -1,5 +1,6 @@
 // Public door of the auth feature.
 export { LoginScreen, generateMetadata } from "./login-screen";
+export { LoginForm } from "./login-form";
 export { ForgotScreen, ResetScreen, generateForgotMetadata, generateResetMetadata } from "./reset-screens";
 export { logout } from "./auth.actions";
 export { revokeOwnSession } from "./session.actions";
@@ -13,4 +14,4 @@ export {
   requireSession,
   type CurrentUser,
 } from "./auth.queries";
-export { HOME_PATH, isPublicPath, safeNextPath } from "./auth.rules";
+export { HOME_PATH, isOpenPath, isPublicPath, safeNextPath } from "./auth.rules";
