@@ -43,5 +43,6 @@ export {
 export { generateMetadata, TransactionsBoard, TransactionsScreen, transactionsText } from "./transactions-screen";
 export { loadLookups } from "./transaction.lookups";
 export { recordTransactions } from "./transaction.record";
+export { tidyDescription } from "./transaction.text";
 export { importTemplateResponse } from "./transaction-import.template";
 export { dayLabel, toneOf } from "./transaction.view";

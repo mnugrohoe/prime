@@ -66,7 +66,7 @@ describe("transferLegs", () => {
     expect(legs.map((l) => l.write.category_app_id)).toEqual(["out", "in", "in", "in", "fee"]));
   it("lets a line keep its own text, else takes the transfer's", () => {
     expect(legs[1]!.write.description).toBe("Mutasi uang kantor");
-    expect(legs[2]!.write.description).toBe("own text");
+    expect(legs[2]!.write.description).toBe("Own text");
   });
   it("keeps the row a line already is", () => expect(legs[3]!.appId).toBe("existing"));
 });
@@ -133,7 +133,7 @@ describe("splitLines", () => {
     );
     expect(rows.map((r) => [r.category_app_id, r.description, r.group_id])).toEqual([
       ["food", "Belanja", "g2"],
-      ["home", "sapu", "g2"],
+      ["home", "Sapu", "g2"],
     ]);
   });
 });

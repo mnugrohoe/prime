@@ -2,7 +2,7 @@ import "server-only";
 import { listAccounts } from "@/features/accounts";
 import type { CurrentUser } from "@/features/auth";
 import { fullName, isGroup, listCategories, mostUsed, readLearnedKeywords } from "@/features/categories";
-import { allTransactionRows, createTransaction, createTransactions, createTransfer, getLedger } from "@/features/transactions";
+import { allTransactionRows, createTransaction, createTransactions, createTransfer, getLedger, tidyDescription } from "@/features/transactions";
 import { persons } from "@/lib/domain";
 import { todayIn } from "@/lib/dates";
 import { TOP } from "./assistant.rules";
@@ -204,7 +204,7 @@ async function saveMany(user: CurrentUser, drafts: Draft[]): Promise<BotReply> {
       date: d.date!,
       account: d.account!.name,
       category: d.category!.name,
-      description: d.description,
+      description: tidyDescription(d.description),
     })),
   };
 }
@@ -244,7 +244,7 @@ async function saveTransfer(user: CurrentUser, draft: Draft): Promise<BotReply> 
     description: draft.description,
   });
   if (!result.ok) return { kind: "error", code: result.error.code };
-  const leg = (appId: string, account: string, category: string) => ({ appId, amount: draft.amount!, currency: source.currency, date: draft.date!, account, category, description: draft.description });
+  const leg = (appId: string, account: string, category: string) => ({ appId, amount: draft.amount!, currency: source.currency, date: draft.date!, account, category, description: tidyDescription(draft.description) });
   return { kind: "savedMany", items: [leg(result.data.appIds[0]!, source.name, fullName(out, categories)), leg(result.data.appIds[1]!, target.name, fullName(into, categories))] };
 }
 
@@ -269,7 +269,7 @@ async function saveDraft(user: CurrentUser, draft: Draft): Promise<BotReply> {
     date: draft.date,
     account: draft.account.name,
     category: draft.category.name,
-    description: draft.description,
+    description: tidyDescription(draft.description),
   };
 }
 

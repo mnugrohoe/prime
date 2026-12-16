@@ -1,3 +1,4 @@
+import { tidyDescription } from "./transaction.text";
 import { toCalendarDate } from "@/lib/dates";
 import { isOffice, isTransfer, signOf, type Currency, type Person, type TransactionType } from "@/lib/domain";
 import { modeOf } from "@/features/categories/category.rules";
@@ -45,7 +46,7 @@ export interface Transaction {
   updatedAt: Date | null;
 }
 
-const blank = (text: string) => (text.trim() === "" ? null : text.trim());
+const blank = (text: string) => tidyDescription(text) || null;
 
 export function toWrite(input: TransactionInput, groupId: string | null = null): TransactionWrite {
   return {
