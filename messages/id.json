@@ -1,4 +1,17 @@
 {
+  "vehicles": {
+    "title": "Kendaraan",
+    "monthCost": "Biaya bulan ini",
+    "perKm": "Biaya per km",
+    "economy": "Konsumsi BBM",
+    "next": "Servis berikutnya",
+    "notYet": "Catatan belum cukup",
+    "nothing": "Belum ada aturan servis",
+    "timeline": "Riwayat",
+    "fuel": "BBM",
+    "service": "Servis",
+    "empty": "Belum ada pengisian atau servis."
+  },
   "fuel": {
     "stationFrom": "Terdekat, dari © kontributor OpenStreetMap",
     "title": "BBM",
@@ -93,6 +106,7 @@
     }
   },
   "assets": {
+    "details": "Detail",
     "datesFailed": "Aset tersimpan, tetapi tanggal pengingatnya tidak.",
     "insuranceDue": "Jatuh tempo asuransi",
     "plateDue": "Jatuh tempo ganti pelat",

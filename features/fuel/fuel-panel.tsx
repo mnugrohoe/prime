@@ -57,14 +57,15 @@ interface Shared {
   text: FuelText;
 }
 
-type Editing = { kind: "log"; log: FuelLog | null } | { kind: "type"; type: FuelType | null };
+type Editing = { kind: "log"; log: FuelLog | null; assetAppId?: string } | { kind: "type"; type: FuelType | null };
 
-export function FuelPanel({ logs, perLiter, openLog, ...shared }: Shared & { logs: FuelLog[]; perLiter: Record<string, number>; openLog: string | null }) {
+export function FuelPanel({ logs, perLiter, openLog, openAsset, ...shared }: Shared & { logs: FuelLog[]; perLiter: Record<string, number>; openLog: string | null; openAsset: string | null }) {
   const { types, vehicles, format, text } = shared;
   const { t } = text;
   const [editing, setEditing] = useState<Editing | null>(() => {
     const log = logs.find((l) => l.appId === openLog);
-    return log ? { kind: "log", log } : null;
+    if (log) return { kind: "log", log };
+    return openAsset && types.length > 0 ? { kind: "log", log: null, assetAppId: openAsset } : null;
   });
   const vehicleName = new Map(vehicles.map((v) => [v.appId, v.name]));
   const typeName = new Map(types.map((x) => [x.appId, x.name]));
@@ -133,7 +134,7 @@ export function FuelPanel({ logs, perLiter, openLog, ...shared }: Shared & { log
       <Sheet open={editing !== null} onOpenChange={(value) => !value && setEditing(null)}>
         <FormSheetContent className="sm:max-w-md">
           {editing?.kind === "type" && <TypeForm key={editing.type?.appId ?? "new"} type={editing.type} format={format} text={text} onDone={() => setEditing(null)} />}
-          {editing?.kind === "log" && <FillForm key={editing.log?.appId ?? "new"} log={editing.log} {...shared} onDone={() => setEditing(null)} />}
+          {editing?.kind === "log" && <FillForm key={editing.log?.appId ?? "new"} log={editing.log} assetAppId={editing.assetAppId} {...shared} onDone={() => setEditing(null)} />}
         </FormSheetContent>
       </Sheet>
     </div>
@@ -242,13 +243,13 @@ function useStation(wanted: boolean, fill: (name: string) => void) {
 
 const choicesOf = (rows: Choice[], keep: string) => rows.filter((r) => r.active || r.appId === keep).map((r) => ({ value: r.appId, label: r.name }));
 
-function FillForm({ log, types, vehicles, accounts, lastKm, today, timeZone, format, locale, text, onDone }: Shared & { log: FuelLog | null; onDone: () => void }) {
+function FillForm({ log, assetAppId, types, vehicles, accounts, lastKm, today, timeZone, format, locale, text, onDone }: Shared & { log: FuelLog | null; assetAppId?: string; onDone: () => void }) {
   const { t, common } = text;
   const [values, setValues] = useState(() => {
     const active = vehicles.filter((v) => v.active);
     const onlyType = types.length === 1 ? types[0]! : null;
     return {
-      assetAppId: log?.assetAppId ?? (active.length === 1 ? active[0]!.appId : ""),
+      assetAppId: log?.assetAppId ?? assetAppId ?? (active.length === 1 ? active[0]!.appId : ""),
       date: log ? toIsoDay(log.date) : today,
       time: log ? log.time : new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()),
       odometerKm: log?.odometerKm ?? null,

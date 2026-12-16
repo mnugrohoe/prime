@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { CarIcon, HouseIcon, LaptopIcon, PackageIcon, PlusIcon, WashingMachineIcon } from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { CarIcon, ChevronRightIcon, HouseIcon, LaptopIcon, PackageIcon, PlusIcon, WashingMachineIcon } from "lucide-react";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { DateField } from "@/components/date-field";
@@ -17,6 +19,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import type { ActionResult } from "@/lib/action-result";
 import { formatDate, toIsoDay } from "@/lib/dates";
+import { defaultLocale, hasLocale, localizePath } from "@/lib/i18n/config";
 import { persons, type Person } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
@@ -37,6 +40,7 @@ export function AssetsPanel({ assets, format, locale, text }: { assets: Asset[];
   const { t } = text;
   const [editing, setEditing] = useState<Asset | "new" | null>(null);
   const [showGone, setShowGone] = useState(false);
+  const { locale: routeLocale } = useParams<{ locale?: string }>();
   const shown = assets.filter((a) => showGone || a.status === "ACTIVE");
   const gone = assets.filter((a) => a.status !== "ACTIVE").length;
 
@@ -62,7 +66,7 @@ export function AssetsPanel({ assets, format, locale, text }: { assets: Asset[];
             const Icon = icons[asset.type];
             const value = asset.status === "SOLD" ? asset.soldPriceIdr : (asset.currentValueIdr ?? asset.purchasePriceIdr);
             return (
-              <li key={asset.appId}>
+              <li key={asset.appId} className="flex items-stretch">
                 <button
                   type="button"
                   onClick={() => setEditing(asset)}
@@ -84,6 +88,11 @@ export function AssetsPanel({ assets, format, locale, text }: { assets: Asset[];
                     </span>
                   )}
                 </button>
+                {asset.type === "VEHICLE" && (
+                  <Link href={`${localizePath(hasLocale(routeLocale) ? routeLocale : defaultLocale, "/assets")}/${asset.appId}`} aria-label={`${t.details}: ${asset.name}`} className="flex min-w-12 items-center justify-center border-l text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+                    <ChevronRightIcon aria-hidden className="size-4" />
+                  </Link>
+                )}
               </li>
             );
           })}

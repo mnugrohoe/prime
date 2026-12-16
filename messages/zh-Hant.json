@@ -1,4 +1,17 @@
 {
+  "vehicles": {
+    "title": "車輛",
+    "monthCost": "本月費用",
+    "perKm": "每公里費用",
+    "economy": "油耗",
+    "next": "下次保養",
+    "notYet": "記錄不足",
+    "nothing": "沒有保養規則",
+    "timeline": "時間軸",
+    "fuel": "加油",
+    "service": "保養",
+    "empty": "還沒有加油或保養記錄。"
+  },
   "fuel": {
     "stationFrom": "最近的加油站，來自 © OpenStreetMap 貢獻者",
     "title": "加油",
@@ -93,6 +106,7 @@
     }
   },
   "assets": {
+    "details": "詳情",
     "datesFailed": "資產已儲存，但提醒日期未儲存。",
     "insuranceDue": "保險到期",
     "plateDue": "車牌續期到期",

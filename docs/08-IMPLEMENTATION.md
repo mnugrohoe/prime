@@ -143,7 +143,7 @@ Done when: a member can add a transaction, ask a balance, a budget or the bills 
 | R3.5 ✅ | Fuel types and fuel log: odometer check, cost and liters computed from each other, price update, automatic expense, KM per liter between full tanks | 10: 3.4 #5, #6, #7 |
 | R3.6 🟡 | Nearest gas station from OpenStreetMap, with a cache and a manual field | 10: 3.4 #8 |
 | R3.7 ✅ | `important_date` model and rules (Q87), vehicle presets as important-date rows | 10: 3.4 #9 |
-| R3.8 | Vehicle detail: timeline, cost this month, cost per km | 10: 3.4 #11 |
+| R3.8 ✅ | Vehicle detail: timeline, cost this month, cost per km | 10: 3.4 #11 |
 | R3.9 | R3 check | |
 
 ## 8. R4: dates, calendar, budget, reports (about 12 sessions) 🟡

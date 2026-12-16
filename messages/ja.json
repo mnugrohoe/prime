@@ -1,4 +1,17 @@
 {
+  "vehicles": {
+    "title": "車両",
+    "monthCost": "今月の費用",
+    "perKm": "1kmの費用",
+    "economy": "燃費",
+    "next": "次の整備",
+    "notYet": "記録が不足しています",
+    "nothing": "整備ルールなし",
+    "timeline": "履歴",
+    "fuel": "給油",
+    "service": "整備",
+    "empty": "給油や整備の記録はまだありません。"
+  },
   "fuel": {
     "stationFrom": "最寄り（© OpenStreetMap contributors）",
     "title": "給油",
@@ -93,6 +106,7 @@
     }
   },
   "assets": {
+    "details": "詳細",
     "datesFailed": "資産は保存しましたが、リマインダーの日付は保存できませんでした。",
     "insuranceDue": "保険の期限",
     "plateDue": "ナンバー更新期限",

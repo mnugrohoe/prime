@@ -28,6 +28,7 @@ import { manifest as fuel } from "./fuel/manifest";
 import { manifest as importantDates } from "./important-dates/manifest";
 import { manifest as maintenance } from "./maintenance/manifest";
 import { manifest as settings } from "./settings/manifest";
+import { manifest as vehicles } from "./vehicles/manifest";
 import { manifest as vendors } from "./vendors/manifest";
 import { manifest as todos } from "./todos/manifest";
 import { manifest as sync } from "./sync/manifest";
@@ -54,6 +55,7 @@ export const featureManifests: readonly FeatureManifest[] = [
   importantDates,
   maintenance,
   settings,
+  vehicles,
   vendors,
   users,
   apiKeys,

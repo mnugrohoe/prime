@@ -1,4 +1,17 @@
 {
+  "vehicles": {
+    "title": "차량",
+    "monthCost": "이번 달 비용",
+    "perKm": "km당 비용",
+    "economy": "연비",
+    "next": "다음 정비",
+    "notYet": "기록이 부족합니다",
+    "nothing": "정비 규칙 없음",
+    "timeline": "기록",
+    "fuel": "주유",
+    "service": "정비",
+    "empty": "주유나 정비 기록이 없습니다."
+  },
   "fuel": {
     "stationFrom": "가장 가까운 곳, © OpenStreetMap 기여자",
     "title": "주유",
@@ -93,6 +106,7 @@
     }
   },
   "assets": {
+    "details": "상세",
     "datesFailed": "자산은 저장했지만 알림 날짜는 저장하지 못했습니다.",
     "insuranceDue": "보험 만기",
     "plateDue": "번호판 갱신 만기",

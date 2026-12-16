@@ -12,7 +12,7 @@ import { listFuelLogs, listFuelTypes } from "./fuel.queries";
 import { economy } from "./fuel.rules";
 
 // Fuel (R3.5): every fill-up and the fuel types. `?log=` opens one entry, the transaction list's way in
-// (Q63).
+// (Q63); `?asset=` starts one for a vehicle.
 
 export async function generateMetadata(): Promise<Metadata> {
   const { fuel } = await getMessages();
@@ -57,6 +57,7 @@ export async function FuelScreen({ searchParams }: { searchParams: Search }) {
         today={toIsoDay(todayIn(user.timezone))}
         timeZone={user.timezone}
         openLog={typeof search.log === "string" ? search.log : null}
+        openAsset={typeof search.asset === "string" ? search.asset : null}
         format={own?.numberFormat ?? "id"}
         locale={intlLocales[locale]}
         text={{ t: messages.fuel, common: messages.common, errors: messages.errors }}

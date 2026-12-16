@@ -1,4 +1,17 @@
 {
+  "vehicles": {
+    "title": "Vehicle",
+    "monthCost": "Cost this month",
+    "perKm": "Cost per km",
+    "economy": "Fuel economy",
+    "next": "Next service",
+    "notYet": "Not enough entries",
+    "nothing": "No service rule",
+    "timeline": "Timeline",
+    "fuel": "Fuel",
+    "service": "Service",
+    "empty": "No fill-ups or services yet."
+  },
   "fuel": {
     "stationFrom": "Nearest, from © OpenStreetMap contributors",
     "title": "Fuel",
@@ -93,6 +106,7 @@
     }
   },
   "assets": {
+    "details": "Details",
     "datesFailed": "The asset is saved, but its reminder dates are not.",
     "insuranceDue": "Insurance due",
     "plateDue": "Plate renewal due",
