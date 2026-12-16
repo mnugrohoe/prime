@@ -1,5 +1,5 @@
 // The Settings pages, in sidebar order (docs/02-DESIGN.md §3.4). Pure, shared by the sidebar
-// (client) and the Settings screen (server). Vendors (Q96) join here.
+// (client) and the Settings screen (server).
 // `group`: "account" is the user's own, "household" is shared data, "developer" is for running Prime,
 // "app" is about Prime itself.
 // `access`: who may open it (lib/roles.ts).
@@ -11,6 +11,7 @@ export const settingsSections = [
   { key: "alerts", group: "account", access: "member" },
   { key: "security", group: "account", access: "member" },
   { key: "apiKeys", group: "account", access: "member" },
+  { key: "vendors", group: "household", access: "member" },
   { key: "members", group: "household", access: "admin" },
   { key: "spreadsheets", group: "household", access: "admin" },
   { key: "emailSender", group: "household", access: "admin" },

@@ -1,4 +1,17 @@
 {
+  "vendors": {
+    "add": "거래처 추가",
+    "edit": "거래처 편집",
+    "empty": "아직 거래처가 없습니다. 이용하는 정비소나 업체를 추가하세요.",
+    "name": "이름",
+    "type": "종류",
+    "phone": "전화번호",
+    "address": "주소",
+    "notes": "메모",
+    "errors": {
+      "taken": "같은 이름의 거래처가 이미 있습니다."
+    }
+  },
   "app": {
     "name": "Prime",
     "tagline": "가정 관리",
@@ -87,6 +100,7 @@
       "app": "앱"
     },
     "items": {
+      "vendors": "거래처",
       "dashboard": "홈",
       "notifications": "알림",
       "transactions": "거래",
@@ -248,6 +262,10 @@
     "limit": "각 분류는 최근 {count}건을 표시합니다."
   },
   "settings": {
+    "vendors": {
+      "title": "거래처",
+      "description": "정비를 맡기는 정비소와 서비스 업체입니다."
+    },
     "title": "설정",
     "description": "프로필, 알림, 로그인. 관리자는 가정 데이터를 저장할 위치도 설정합니다.",
     "saved": "저장했습니다.",

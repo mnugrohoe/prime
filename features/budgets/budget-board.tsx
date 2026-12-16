@@ -119,7 +119,7 @@ export function BudgetBoard({
   const [from, to] = [`${monthKey}-01`, lastDay(monthKey)];
   /** The budget line behind a row in this month: the latest started. */
   const lineOf = (row: Row) =>
-    lines.filter((l) => l.categoryAppId === row.categoryAppId && l.start <= to && (!l.end || l.end >= from)).sort((a, b) => b.start.localeCompare(a.start))[0];
+    lines.filter((l) => l.categoryAppId === row.categoryAppId && l.start <= to && (!l.end || l.end >= from)).sort((a, b) => b.start.localeCompare(a.start) || b.appId.localeCompare(a.appId))[0];
   // the whole row opens it, over the content so the meter stays a meter for a screen reader
   const open = (row: Row) => (
     <button

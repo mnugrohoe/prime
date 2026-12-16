@@ -1,4 +1,17 @@
 {
+  "vendors": {
+    "add": "添加服务商",
+    "edit": "编辑服务商",
+    "empty": "还没有服务商。添加您常去的修理厂或服务。",
+    "name": "名称",
+    "type": "类型",
+    "phone": "电话",
+    "address": "地址",
+    "notes": "备注",
+    "errors": {
+      "taken": "已有同名的服务商。"
+    }
+  },
   "app": {
     "name": "Prime",
     "tagline": "家庭管理",
@@ -87,6 +100,7 @@
       "app": "应用"
     },
     "items": {
+      "vendors": "服务商",
       "dashboard": "首页",
       "notifications": "通知",
       "transactions": "交易",
@@ -248,6 +262,10 @@
     "limit": "每个类别显示最新的 {count} 条。"
   },
   "settings": {
+    "vendors": {
+      "title": "服务商",
+      "description": "为您做保养维护的修理厂和服务商。"
+    },
     "title": "设置",
     "description": "你的个人资料、通知和登录。管理员还可设置家庭数据的存放位置。",
     "saved": "已保存。",

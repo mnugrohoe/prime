@@ -1,4 +1,17 @@
 {
+  "vendors": {
+    "add": "業者を追加",
+    "edit": "業者を編集",
+    "empty": "業者はまだありません。利用する整備工場やサービスを追加してください。",
+    "name": "名前",
+    "type": "種類",
+    "phone": "電話番号",
+    "address": "住所",
+    "notes": "メモ",
+    "errors": {
+      "taken": "同じ名前の業者がすでにあります。"
+    }
+  },
   "app": {
     "name": "Prime",
     "tagline": "家庭の管理",
@@ -87,6 +100,7 @@
       "app": "アプリ"
     },
     "items": {
+      "vendors": "業者",
       "dashboard": "ホーム",
       "notifications": "通知",
       "transactions": "取引",
@@ -248,6 +262,10 @@
     "limit": "各カテゴリは最新の {count} 件を表示します。"
   },
   "settings": {
+    "vendors": {
+      "title": "業者",
+      "description": "メンテナンスを依頼する整備工場やサービス業者です。"
+    },
     "title": "設定",
     "description": "プロフィール、通知、ログイン。管理者は家庭のデータの保存先も設定します。",
     "saved": "保存しました。",

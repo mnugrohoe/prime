@@ -1,4 +1,17 @@
 {
+  "vendors": {
+    "add": "Add vendor",
+    "edit": "Edit vendor",
+    "empty": "No vendors yet. Add the workshop or service you use.",
+    "name": "Name",
+    "type": "Kind",
+    "phone": "Phone",
+    "address": "Address",
+    "notes": "Notes",
+    "errors": {
+      "taken": "Another vendor already has this name."
+    }
+  },
   "app": {
     "name": "Prime",
     "tagline": "Home Management",
@@ -87,6 +100,7 @@
       "app": "App"
     },
     "items": {
+      "vendors": "Vendors",
       "dashboard": "Home",
       "notifications": "Notifications",
       "transactions": "Transactions",
@@ -248,6 +262,10 @@
     "limit": "Each category shows its latest {count}."
   },
   "settings": {
+    "vendors": {
+      "title": "Vendors",
+      "description": "Workshops and service providers you have maintenance done at."
+    },
     "title": "Settings",
     "description": "Your profile, alerts and sign-in. Admins also set where the household data lives.",
     "saved": "Saved.",

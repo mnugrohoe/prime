@@ -13,6 +13,7 @@ import "@/features/debts";
 import "@/features/exchange-rates";
 import "@/features/recurring";
 import "@/features/transactions";
+import "@/features/vendors";
 
 // The full sync (owner, 2026-12-06: Supabase first, the spreadsheets kept in step; docs/03-ARCHITECTURE.md
 // §5). Run by the midnight job and by Settings → Spreadsheets → Sync now.

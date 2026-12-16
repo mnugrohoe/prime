@@ -1,4 +1,17 @@
 {
+  "vendors": {
+    "add": "新增服務商",
+    "edit": "編輯服務商",
+    "empty": "尚無服務商。新增您常去的修車廠或服務。",
+    "name": "名稱",
+    "type": "類型",
+    "phone": "電話",
+    "address": "地址",
+    "notes": "備註",
+    "errors": {
+      "taken": "已有同名的服務商。"
+    }
+  },
   "app": {
     "name": "Prime",
     "tagline": "家庭管理",
@@ -87,6 +100,7 @@
       "app": "應用程式"
     },
     "items": {
+      "vendors": "服務商",
       "dashboard": "首頁",
       "notifications": "通知",
       "transactions": "交易",
@@ -248,6 +262,10 @@
     "limit": "每個類別顯示最新的 {count} 筆。"
   },
   "settings": {
+    "vendors": {
+      "title": "服務商",
+      "description": "為您做保養維護的修車廠和服務商。"
+    },
     "title": "設定",
     "description": "你的個人資料、通知和登入。管理員還可設定家庭資料的存放位置。",
     "saved": "已儲存。",
