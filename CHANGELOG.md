@@ -4,6 +4,11 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.21 · 2026-12-16
+
+### Changed
+- Installment months and repeat intervals (bills, important dates) have − and + buttons, like the card days on an account.
+
 ## 0.1.20 · 2026-12-16
 
 ### Added

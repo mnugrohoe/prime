@@ -2,6 +2,7 @@
 
 import { SenText } from "@/components/money";
 import { DateField } from "@/components/date-field";
+import { WholeNumberField } from "@/components/whole-number-field";
 import { InfoTip, TitleWithTip } from "@/components/info-tip";
 import { useEffect, useState, useTransition } from "react";
 import { PlusIcon, RefreshCwIcon } from "lucide-react";
@@ -415,7 +416,7 @@ function RecurringForm({
   const [autoPay, setAutoPay] = useState(bill?.autoPay ?? false);
   const [autoPayTouched, setAutoPayTouched] = useState(bill !== null);
   const [type, setType] = useState<RecurringType>(bill?.type ?? "MONTHLY");
-  const [interval, setEvery] = useState(String(bill?.interval ?? 1));
+  const [interval, setEvery] = useState<number | null>(bill?.interval ?? 1);
   const [schedule, setSchedule] = useState(bill?.schedule ?? "");
   const [startDate, setStartDate] = useState(bill?.startDate ?? lookups.today);
   const [endDate, setEndDate] = useState(bill?.endDate ?? "");
@@ -463,7 +464,7 @@ function RecurringForm({
               categoryAppId: categoryAppId ?? "",
               accountAppId: accountAppId ?? "",
               type,
-              interval: Number(interval) || 1,
+              interval: interval ?? 1,
               schedule: type === "DAILY" ? "" : schedule.trim(),
               startDate,
               endDate,
@@ -559,7 +560,7 @@ function RecurringForm({
             />
           </Field>
           <Field id="bill-interval" label={`${t.interval} (${t.intervalUnit[type]})`}>
-            <Input id="bill-interval" type="number" inputMode="numeric" min={1} max={1000} value={interval} onChange={(e) => setEvery(e.target.value)} />
+            <WholeNumberField id="bill-interval" label={t.interval} value={interval} onChange={setEvery} min={1} max={1000} common={common} />
           </Field>
         </div>
         {type !== "DAILY" && (

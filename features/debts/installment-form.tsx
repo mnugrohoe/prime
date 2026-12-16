@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { DateField } from "@/components/date-field";
+import { WholeNumberField } from "@/components/whole-number-field";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +26,7 @@ export function InstallmentForm({ lookups, text, onDone }: { lookups: Lookups; t
   const categories = treeOrder(lookups.categories.filter((c) => c.type === "EXPENSE" && c.active && !isGroup(c, lookups.categories)));
   const [name, setName] = useState("");
   const [monthly, setMonthly] = useState<number | null>(null);
-  const [months, setMonths] = useState("12");
+  const [months, setMonths] = useState<number | null>(12);
   const [accountAppId, setAccountAppId] = useState<string | null>(cards.length === 1 ? cards[0]!.appId : null);
   const [categoryAppId, setCategoryAppId] = useState<string | null>(categories.find((c) => c.name === "Installments")?.appId ?? null);
   const [firstDate, setFirstDate] = useState(lookups.today);
@@ -44,7 +45,7 @@ export function InstallmentForm({ lookups, text, onDone }: { lookups: Lookups; t
   const adminCategoryError = fields.adminCategoryAppId ? errors.VALIDATION : undefined;
   const currency = cards.find((a) => a.appId === accountAppId)?.currency ?? "IDR";
   const first = parseDay(firstDate);
-  const count = Number(months);
+  const count = months ?? 0;
   const plan = first && monthly && count >= 2 ? installmentPlan(monthly, count, first) : null;
 
   return (
@@ -109,7 +110,7 @@ export function InstallmentForm({ lookups, text, onDone }: { lookups: Lookups; t
         </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field id="inst-months" label={t.installment.months} error={monthsError}>
-            <Input id="inst-months" type="number" inputMode="numeric" min={2} max={120} value={months} onChange={(e) => setMonths(e.target.value)} {...describedBy("inst-months", monthsError)} />
+            <WholeNumberField id="inst-months" label={t.installment.months} value={months} onChange={setMonths} min={2} max={120} common={common} {...describedBy("inst-months", monthsError)} />
           </Field>
           <Field id="inst-first" label={t.installment.firstDate}>
             <DateField id="inst-first" value={firstDate} onChange={setFirstDate} locale={lookups.locale} common={common} />

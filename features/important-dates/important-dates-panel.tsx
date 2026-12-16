@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { CalendarDaysIcon, PlusIcon } from "lucide-react";
 import { ChoiceSelect } from "@/components/choice-select";
 import { DateField } from "@/components/date-field";
+import { WholeNumberField } from "@/components/whole-number-field";
 import { FormSheetContent } from "@/components/device";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { EmptyState } from "@/components/states";
@@ -149,7 +150,7 @@ function DateForm({ date, members, me, locale, text, onDone }: Shared & { date: 
         </Field>
         {values.repeat === "YEARLY" && (
           <Field id="date-every" label={t.everyYears} error={errorOf("everyYears")}>
-            <Input id="date-every" type="number" min={1} max={50} value={values.everyYears} onChange={(e) => set("everyYears", Number(e.target.value))} {...describedBy("date-every", errorOf("everyYears"))} />
+            <WholeNumberField id="date-every" label={t.everyYears} value={values.everyYears || null} onChange={(v) => set("everyYears", v ?? 0)} min={1} max={50} common={common} {...describedBy("date-every", errorOf("everyYears"))} />
           </Field>
         )}
         <Field id="date-remind" label={t.remind} hint={t.remindHint} error={errorOf("remindSchedule")}>

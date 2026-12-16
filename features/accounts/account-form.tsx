@@ -9,7 +9,7 @@ import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
-import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@/components/reui/number-field";
+import { WholeNumberField } from "@/components/whole-number-field";
 import { ColorPicker } from "@/components/reui/color-picker";
 import { ChoiceSelect } from "@/components/choice-select";
 import { accountBrandIds, accountBrands, cardLook, formatLogo, parseLogo } from "@/lib/account-brands";
@@ -107,13 +107,7 @@ function DayField({
 }) {
   return (
     <Field id={id} label={label} error={error}>
-      <NumberField id={id} value={value} onValueChange={onChange} min={1} max={31} step={1} format={{ maximumFractionDigits: 0 }}>
-        <NumberFieldGroup>
-          <NumberFieldDecrement aria-label={common.lowerField.replace("{field}", label)} />
-          <NumberFieldInput {...describedBy(id, error)} />
-          <NumberFieldIncrement aria-label={common.raiseField.replace("{field}", label)} />
-        </NumberFieldGroup>
-      </NumberField>
+      <WholeNumberField id={id} label={label} value={value} onChange={onChange} min={1} max={31} common={common} {...describedBy(id, error)} />
     </Field>
   );
 }
