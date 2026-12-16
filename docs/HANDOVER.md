@@ -77,7 +77,7 @@ Branch `claude` fast-forwarded to `159ba82`; development database (not productio
 - `pnpm perf` numbers are in docs/17-PERFORMANCE.md §4. `/chat` LCP is 7 s.
 - Still not run, needs a phone or a person: T8a to T8d, T10 to T12, T13 to T16 (browser by eye, lunch job, two logins, push on Android).
 
-## Assistant improvements, added 2026-12-16 (on `claude`, not on `master`)
+## Assistant improvements, added 2026-12-16 (on `master` as v0.1.19)
 
 Passed: type check, ESLint on the changed folders, targeted Vitest (assistant, chat, telegram, mcp, api, transactions, debts, recurring). Ask the owner before the rest.
 
@@ -88,5 +88,5 @@ Passed: type check, ESLint on the changed folders, targeted Vitest (assistant, c
 - [ ] T22. Speed, ask before `pnpm perf`: a chat entry without a category or account, and "recent entries", read the whole transaction table. Time them on development (`/chat` LCP was already 7 s).
 - [ ] T23. `/chat` by eye: "halo"; "pengeluaran bulan lalu" then "kalo minggu ini?"; "kopi 25rb cash" then "salah, harusnya 30rb" then Undo; "topup 50rb" then "lihat transportasi ada apa aja"; "kpoi 25rb csh" (guesses offered first); "bensin 50".
 - [ ] T24. As Developer, `/chat/review`: the chatroom list, and Export on another member's room (numbers all 9). As Admin, `/api/chat/export?member=<id>` answers 403.
-- [ ] T25. Before merging to `master`: production has `GEMINI_API_KEY`, so Prime has a free model before the gateway (every gateway call so far failed).
+- [x] T25. Production has `GEMINI_API_KEY` and `AI_GATEWAY_API_KEY` (names checked in Vercel, 2026-12-16).
 - [ ] T26. Speed, with T22: a question about a day, a week or a year sums the whole transaction table.
