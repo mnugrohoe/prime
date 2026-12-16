@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
 import { expectNoSidewaysScroll, watchErrors } from "./helpers";
 

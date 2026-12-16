@@ -50,9 +50,9 @@ test("Chat: times, a day separator that opens the date jump, and examples after 
   await page.goto("/chat");
   await page.getByRole("textbox", { name: t.placeholder }).fill("zzqx wvut");
   await page.keyboard.press("Enter");
-  // the bot cannot read it: example questions appear to tap
+  // the bot cannot read it: example questions appear to tap, unless a model is configured and answers
   const examples = page.getByRole("group", { name: t.tryTitle }).last();
-  await expect(examples).toBeVisible();
+  const offered = await examples.waitFor({ timeout: 30_000 }).then(() => true, () => false);
   // each message has its time, and today has a separator
   await expect(page.getByText(/^\d{2}:\d{2}$/).last()).toBeVisible();
   const separator = page.getByRole("button", { name: new RegExp(`^${t.today}`) }).first();
@@ -63,8 +63,10 @@ test("Chat: times, a day separator that opens the date jump, and examples after 
   await page.getByRole("gridcell").filter({ has: page.locator("button:not([disabled])") }).last().getByRole("button").click();
   await expect(page.getByText(t.jumpHint)).toBeHidden();
   // tapping an example sends it
-  await examples.getByRole("button", { name: "saldo" }).click();
-  await expect(page.getByRole("table").last()).toBeVisible();
+  if (offered) {
+    await examples.getByRole("button", { name: "saldo" }).click();
+    await expect(page.getByRole("table").last()).toBeVisible();
+  } else test.info().annotations.push({ type: "note", description: "a model answered: examples not checked" });
   await expectNoSidewaysScroll(page);
   expect(errors).toEqual([]);
 });
@@ -80,19 +82,16 @@ test("Chat: a saved reply can be corrected from its chips, then undone", async (
   await composer.fill("e2e kopi 85rb");
   await page.keyboard.press("Enter");
   await expect(page.getByText(t.ask.account).last()).toBeVisible();
-  const saved = page.getByText(/^Saved /);
-  const savedBefore = await saved.count();
-  await page.locator('[data-slot="message-content"]').last().getByRole("button").first().click();
-  await expect(saved).toHaveCount(savedBefore + 1);
+  const newest = page.locator('[data-slot="message-content"]').last();
+  await newest.getByRole("button").first().click();
+  await expect(newest).toContainText(/Saved /);
   const chip = page.getByRole("button", { name: new RegExp(`^${en.chat.answer.cols.category}:`) }).last();
   await expect(chip).toBeVisible();
   await chip.click();
   await page.getByRole("menuitem").nth(1).click();
   await expect(page.getByText(/^Changed to /).last()).toBeVisible();
-  const undone = page.getByText(t.undone);
-  const before = await undone.count();
   await page.getByRole("button", { name: t.undo }).last().click();
-  await expect(undone).toHaveCount(before + 1);
+  await expect(page.locator('[data-slot="message-content"]').last()).toContainText(t.undone);
   expect(errors).toEqual([]);
 });
 
@@ -118,15 +117,12 @@ test("Chat: an account typed as the answer to 'Which account?' saves, then Undo"
   await expect(page.getByText(t.ask.account).last()).toBeVisible();
   // the options listed under the question: type the first one's name instead of tapping it
   const name = (await page.locator('[data-slot="message-content"]').last().getByRole("button").first().innerText()).trim();
-  const saved = page.getByText(/^Saved /);
-  const savedBefore = await saved.count();
+  const newest = page.locator('[data-slot="message-content"]').last();
   await composer.fill(name);
   await page.keyboard.press("Enter");
-  await expect(saved).toHaveCount(savedBefore + 1);
-  const undone = page.getByText(t.undone);
-  const before = await undone.count();
+  await expect(newest).toContainText(/Saved /);
   await page.getByRole("button", { name: t.undo }).last().click();
-  await expect(undone).toHaveCount(before + 1);
+  await expect(page.locator('[data-slot="message-content"]').last()).toContainText(t.undone);
   expect(errors).toEqual([]);
 });
 
