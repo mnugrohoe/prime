@@ -46,7 +46,9 @@ function near(a: string, b: string): boolean {
   let i = 0;
   while (i < a.length && a[i] === b[i]) i++;
   const rest = (skipA: number, skipB: number) => a.slice(i + skipA) === b.slice(i + skipB);
-  return rest(1, 1) || rest(1, 0) || rest(0, 1);
+  // two letters swapped ("slado") count as one mistake
+  const swapped = a.length === b.length && a[i] === b[i + 1] && a[i + 1] === b[i] && rest(2, 2);
+  return swapped || rest(1, 1) || rest(1, 0) || rest(0, 1);
 }
 
 /** The message with a mistyped question word put right. For questions only: a save is never guessed at. */
@@ -60,3 +62,12 @@ export function stripTradeWords(description: string): string {
   const rest = description.replace(TRADE, " ").replace(/\s+/g, " ").trim();
   return rest || description;
 }
+
+const SLANG: Record<string, string> = { seceng: "1rb", goceng: "5rb", ceban: "10rb", goban: "50rb", gocap: "50rb", tunai: "cash", "kartu kredit": "cc" };
+const SLANG_WORDS = new RegExp(`(?<![\\p{L}\\p{N}])(?:${Object.keys(SLANG).join("|")})(?![\\p{L}\\p{N}])`, "giu");
+
+/** Words for money and accounts as people say them, put the reader's way and padded to the same length. */
+export const casual = (text: string) => spellNumbers(text).replace(SLANG_WORDS, (word) => SLANG[word.toLowerCase()]!.padEnd(word.length));
+
+/** "salah, harusnya 30rb" or "ga jadi" is about an earlier entry: it never starts a new one. */
+export const isCorrection = (message: string) => /^\s*(?:salah|harusnya|ganti|ubah|hapus|batal|batalin|cancel)(?![\p{L}])|(?<![\p{L}])(?:ga|gak|nggak|enggak|tidak) jadi(?![\p{L}])/iu.test(message);

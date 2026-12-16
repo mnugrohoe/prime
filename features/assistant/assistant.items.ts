@@ -8,7 +8,7 @@ import { ownAccount, readMessage, type ReaderContext } from "./assistant.reader"
 // Pure, and it never changes how a single entry is read (readMessage and decide stay as they are).
 
 // a comma between digits is a decimal mark ("1,5jt"), not a break
-const BREAK = /\s*(?:\n|;|\+|&|(?<!\d),(?!\d)|\s+(?:dan|lalu|sama|and)\s+)\s*/iu;
+const BREAK = /\s*(?:\n|;|\+|&|(?<!\d),(?!\d)|\s+(?:dan|lalu|sama|trus|terus|and)\s+)\s*/iu;
 
 /** The items of a message that lists two or more amounts, or null when it is one entry (or cannot be cut cleanly). */
 export function splitItems(message: string, context: ReaderContext): Draft[] | null {

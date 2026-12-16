@@ -1,7 +1,7 @@
 import { calendarDate, toIsoDay } from "@/lib/dates";
 import type { LearnedKeywords } from "@/features/categories";
 import { TOP, top } from "./assistant.rules";
-import { fixTypos, spellNumbers, stripTradeWords } from "./assistant.words";
+import { casual, fixTypos, isCorrection, stripTradeWords } from "./assistant.words";
 
 // The dictionary reader (C3, Q120): reads a chat message with the household's own words before any model
 // is asked. Amount (`25rb`, `1,5jt`, `Rp 25.000`), date (`kemarin`, `3 hari lalu`, `tgl 12`, `12/12`),
@@ -56,7 +56,7 @@ const phraseIn = (text: string, phrase: string) => new RegExp(`${WORD}${escape(p
 
 /* ---------------------------------------- amount ---------------------------------------- */
 
-const UNITS: Record<string, number> = { rb: 1e3, ribu: 1e3, k: 1e3, jt: 1e6, juta: 1e6, mio: 1e6 };
+const UNITS: Record<string, number> = { rb: 1e3, ribu: 1e3, rebu: 1e3, k: 1e3, jt: 1e6, juta: 1e6, mio: 1e6 };
 
 /** `25.000`, `25,000`, `1,5`, `1.5` → a number: three digits after the only mark kinds are thousands. */
 function parseNumber(token: string): number | null {
@@ -69,12 +69,12 @@ function parseNumber(token: string): number | null {
 }
 
 // "Rp25.000" has the digits right after the letters, so the word boundary sits before "Rp" and not before the digits
-const AMOUNT = new RegExp(`(?:${WORD}(rp)\\.?\\s*|${WORD})(\\d[\\d.,]*)\\s*(rb|ribu|k|jt|juta|mio)?${END}`, "giu");
+const AMOUNT = new RegExp(`(?:${WORD}(rp)\\.?\\s*|${WORD})(\\d[\\d.,]*)\\s*(rb|ribu|rebu|k|jt|juta|mio)?${END}`, "giu");
 
 // "1jt500rb": a million and some thousands written together
 const COMPOUND = new RegExp(`${WORD}(\\d+(?:[.,]\\d+)?)\\s*(?:jt|juta)(\\d{1,3})\\s*(?:rb|ribu|k)?${END}`, "giu");
 // "kopi25rb": a number glued to the word before it counts only with a unit, so "bca2" is never an amount
-const GLUED = /(?<=\p{L})(\d[\d.,]*)\s*(rb|ribu|jt|juta|k|mio)(?![\p{L}\p{N}])/giu;
+const GLUED = /(?<=\p{L})(\d[\d.,]*)\s*(rb|ribu|rebu|jt|juta|k|mio)(?![\p{L}\p{N}])/giu;
 
 /** The amounts a text names: with Rp or a unit, or from a thousand up. Small bare numbers ("2 orang") are not amounts. */
 function readAmounts(text: string): { values: number[]; spans: [number, number][] } {
@@ -165,15 +165,16 @@ const DATES: DatePattern[] = [
   { re: new RegExp(`${WORD}(\\d{4})-(\\d{2})-(\\d{2})${END}`, "gu"), at: (m, t) => dayOfMonth(t, +m[3]!, +m[2]!, +m[1]!) },
   { re: new RegExp(`${WORD}(\\d{1,2})/(\\d{1,2})/(\\d{4})${END}`, "gu"), at: (m, t) => dayOfMonth(t, +m[1]!, +m[2]!, +m[3]!) },
   { re: new RegExp(`${WORD}(\\d{1,2})/(\\d{1,2})${END}`, "gu"), at: (m, t) => dayOfMonth(t, +m[1]!, +m[2]!) },
-  { re: new RegExp(`${WORD}(\\d{1,3})\\s*(?:hari lalu|hari yang lalu|hr lalu|hr yang lalu|days? ago)${END}`, "giu"), at: (m, t) => ago(t, +m[1]!) },
+  { re: new RegExp(`${WORD}(\\d{1,3})\\s*(?:hari lalu|hari yang lalu|hari yg lalu|hr lalu|hr yang lalu|hr yg lalu|days? ago)${END}`, "giu"), at: (m, t) => ago(t, +m[1]!) },
+  // "senin kemaren" is that Monday, so the weekday is read before "kemaren" alone
+  { re: new RegExp(`${WORD}(last\\s+)?(?:hari\\s+)?(${Object.keys(WEEKDAYS).join("|")})(\\s+(?:lalu|kemarin|kemaren))?${END}`, "giu"), at: (m, t) => weekday(t, WEEKDAYS[m[2]!.toLowerCase()]!, !!(m[1] || m[3])) },
   { re: new RegExp(`${WORD}(?:kemarin lusa|kemaren lusa|day before yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 2) },
-  { re: new RegExp(`${WORD}(?:kemarin|kemaren|kmrn|semalam|yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 1) },
-  { re: new RegExp(`${WORD}(?:hari ini|today|tadi)${END}`, "giu"), at: (_m, t) => ago(t, 0) },
+  { re: new RegExp(`${WORD}(?:kemarin|kemaren|kmrn|semalam|semalem|yesterday)${END}`, "giu"), at: (_m, t) => ago(t, 1) },
+  { re: new RegExp(`${WORD}(?:hari ini|today|(?:tadi|td)(?:\\s+(?:pagi|siang|sore|malam|malem))?)${END}`, "giu"), at: (_m, t) => ago(t, 0) },
   // "last week" is not a day: the date stays open and the bot asks
   { re: new RegExp(`${WORD}(?:minggu lalu|seminggu lalu|minggu kemarin|minggu yang lalu|last week)${END}`, "giu"), at: () => null },
   { re: new RegExp(`${WORD}(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MONTHS})\\.?(?:\\s+(\\d{4}))?${END}`, "giu"), at: (m, t) => monthDay(t, +m[1]!, m[2]!, m[3]) },
   { re: new RegExp(`${WORD}(${MONTHS})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?${END}`, "giu"), at: (m, t) => monthDay(t, +m[2]!, m[1]!, m[3]) },
-  { re: new RegExp(`${WORD}(last\\s+)?(?:hari\\s+)?(${Object.keys(WEEKDAYS).join("|")})(\\s+lalu)?${END}`, "giu"), at: (m, t) => weekday(t, WEEKDAYS[m[2]!.toLowerCase()]!, !!(m[1] || m[3])) },
   { re: new RegExp(`${WORD}(?:tgl|tanggal|on the)\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?${END}`, "giu"), at: (m, t) => dayOfMonth(t, +m[1]!) },
 ];
 
@@ -272,7 +273,9 @@ function readAccount(text: string, accounts: ReaderContext["accounts"]): { slot:
 }
 
 function readCategory(text: string, categories: ReaderContext["categories"], learned: LearnedKeywords): Slot<Named> {
-  const usable = categories.filter((c) => c.active && !c.group && (c.type === "EXPENSE" || c.type === "INCOME"));
+  // money coming back is never the expense its words name: only an income category may match
+  const back = has(text, "refund|cashback|kembalian");
+  const usable = categories.filter((c) => c.active && !c.group && (c.type === "INCOME" || (!back && c.type === "EXPENSE")));
   const items = usable.map((c) => ({
     item: { appId: c.appId, name: c.fullName },
     phrases: [...c.keywords.map((k) => k.trim().toLowerCase()), c.name.trim().toLowerCase()],
@@ -295,7 +298,7 @@ function readCategory(text: string, categories: ReaderContext["categories"], lea
 
 /* ------------------------------------------ reading ------------------------------------------ */
 
-const FILLER = /(?<![\p{L}\p{N}])(?:via|pakai|pake|pakek|dengan|using|with|from|dari|di|on|rp|tgl|tanggal)(?![\p{L}\p{N}])/giu;
+const FILLER = /(?<![\p{L}\p{N}])(?:an|duit|via|pakai|pake|pakek|dengan|using|with|from|dari|di|on|rp|tgl|tanggal)(?![\p{L}\p{N}])/giu;
 
 /** Blanks the spans with spaces of the same length, so the positions of everything else stay valid. */
 function cut(text: string, spans: [number, number][]): string {
@@ -306,7 +309,7 @@ function cut(text: string, spans: [number, number][]): string {
 
 /** What a message says about one transaction. Nothing is invented: what is not there is "none". */
 export function readMessage(message: string, context: ReaderContext): Reading {
-  const text = spellNumbers(message.trim());
+  const text = casual(message.trim());
   const dates = readDates(text, context.today);
   const amounts = readAmounts(cut(text, dates.spans));
   const account = readAccount(text, context.accounts);
@@ -314,7 +317,7 @@ export function readMessage(message: string, context: ReaderContext): Reading {
   const left = cut(text, [...dates.spans, ...amounts.spans.map(([a, b]) => [a, b] as [number, number])]);
   let description = left.replace(FILLER, " ");
   if (account.phrase) description = description.replace(new RegExp(`${WORD}${escape(account.phrase)}${END}`, "giu"), " ");
-  description = stripTradeWords(description.replace(/\s+/g, " ").trim());
+  description = stripTradeWords(description.replace(/\?+/g, " ").replace(/\s+/g, " ").trim());
   return {
     amount: slot(amounts.values),
     // a date was said but is not a real day ("31/02"): none, never today
@@ -395,15 +398,15 @@ export type Route =
   | { kind: "tool"; tool: "add_todo"; input: { title: string } }
   | { kind: "transaction"; reading: Reading };
 
-const TODO_ADD = /^\s*(?:todo|to-do|to do|tugas|ingatkan(?: saya| aku)?|remind me to)\s*[:\-]?\s+(.{2,200})$/iu;
+const TODO_ADD = /^\s*(?:todo|to-do|to do|tugas|ingatkan(?: saya| aku)?|ingetin(?: saya| aku)?|remind me to)\s*[:\-]?\s+(.{2,200})$/iu;
 const has = (text: string, re: string) => new RegExp(`${WORD}(?:${re})${END}`, "iu").test(text);
 
 /** Question words per tool, in the order a tool is tried when the message names only one. */
 const QUESTIONS: { tool: "get_bills_due" | "get_budget_left" | "get_balances" | "get_spending" | "get_todos"; words: string }[] = [
-  { tool: "get_bills_due", words: "tagihan|bills?|jatuh tempo|due" },
+  { tool: "get_bills_due", words: "tagihan|cicilan|bills?|jatuh tempo|due" },
   { tool: "get_budget_left", words: "budget|anggaran|over|overbudget|melebihi|kelebihan|jebol" },
-  { tool: "get_balances", words: "saldo|balances?|sisa uang|uang saya" },
-  { tool: "get_spending", words: "pemakaian|terpakai|pengeluaran|spending|spent|spend|habis berapa|keluar berapa|boncos|menguras|terboros|paling boros" },
+  { tool: "get_balances", words: "saldo|balances?|sisa uang|sisa duit|duit(?:ku| gue| gw| saya| aku)? sisa|isi dompet|uang saya" },
+  { tool: "get_spending", words: "pemakaian|terpakai|pengeluaran|spending|spent|spend|habis berapa|abis berapa|keluar berapa|udah keluar|boncos|menguras|terboros|boros" },
   { tool: "get_todos", words: "todos?|to-dos?|tugas|to do" },
 ];
 
@@ -434,9 +437,11 @@ export function routeAll(message: string, context: ReaderContext): Route[] {
   // "todo saya" and "tugas saya apa" ask for the list; a title does not start with such a word
   if (todo && !/^(?:saya|aku|kita|semua|all|my|me|mine|list|daftar|hari ini|today)(?:\s|$)/iu.test(todo[1]!) && !has(message, "apa|what|which")) return [{ kind: "tool", tool: "add_todo", input: { title: todo[1]!.trim() } }];
   const reading = readMessage(message, context);
+  if (isCorrection(message)) return [];
   if (reading.amount.kind !== "none") return [{ kind: "transaction", reading: ownAccount(reading, context.person) }];
   const asked = QUESTIONS.flatMap((q) => {
-    const at = new RegExp(`${WORD}(?:${q.words})${END}`, "iu").exec(message)?.index;
+    // "saldoku", "pengeluarannya": the possessive ending is part of the word
+    const at = new RegExp(`${WORD}(?:${q.words})(?:ku|nya|mu)?${END}`, "iu").exec(message)?.index;
     return at === undefined ? [] : [{ at, route: questionRoute(q.tool, message, reading) }];
   })
     .sort((a, b) => a.at - b.at)
@@ -444,21 +449,23 @@ export function routeAll(message: string, context: ReaderContext): Route[] {
   if (asked.length > 0) return asked;
   const listed = listRoute(message, reading, context);
   if (listed) return [listed];
+  // "jajan bulan ini berapa": a category and a sum is what was spent on it
+  if (reading.category.kind === "one" && has(message, "berapa|brp|total|how much")) return [questionRoute("get_spending", message, reading)];
   // "cash istri sama cash suami digabung jadi berapa": accounts and a sum, without the word "saldo"
-  if (reading.account.kind !== "none" && has(message, "berapa|gabung|digabung|total|jumlah")) return [questionRoute("get_balances", message, reading)];
+  if (reading.account.kind !== "none" && has(message, "berapa|brp|gabung|digabung|total|jumlah|how much")) return [questionRoute("get_balances", message, reading)];
   const fixed = message.trim().split(/\s+/).length <= 3 ? fixTypos(message) : message;
   return fixed === message ? [] : routeAll(fixed, context);
 }
 
 /** "lihat transportasi ada apa aja": the latest entries of a category (a group too) or an account. */
 function listRoute(message: string, reading: Reading, context: ReaderContext): Route | null {
-  if (!has(message, "lihat|daftar|list|rincian|detail|show|ada apa|transaksi|transactions")) return null;
+  if (!has(message, "lihat|daftar|list|rincian|detail|show|ada apa|transaksi|transactions|history|riwayat|mutasi|input apa")) return null;
   const said = message.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 5);
   // "transportasi" finds "Transport": one of the two starts with the other
   const group = context.categories.find((c) => c.active && c.name.length >= 5 && said.some((w) => w.startsWith(c.name.toLowerCase()) || c.name.toLowerCase().startsWith(w)));
   const category = reading.category.kind === "one" ? reading.category.value.name : group?.fullName;
   const account = reading.account.kind === "one" ? reading.account.value.name : undefined;
-  if (!category && !account && !has(message, "transaksi|transactions")) return null;
+  if (!category && !account && !has(message, "transaksi|transactions|input apa")) return null;
   return { kind: "tool", tool: "recent_transactions", input: { ...(category ? { category } : {}), ...(account ? { account } : {}) } };
 }
 

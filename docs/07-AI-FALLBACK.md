@@ -52,4 +52,6 @@ Start a review from the last row here, not from the beginning: `node scripts/cha
 ### Still open
 - Why the model calls fail: read `app_logs` (context `chat.model`) after the next production deploy.
 - A transfer between two currencies still needs the form.
+- Spending is this month only: "minggu ini", "kemarin" and "bulan lalu" still answer the month (the heading says so).
+- A mistyped item ("kpoi", "indomart") or account ("csh", "gopey") is asked, not guessed.
 - Typos outside the four question words (swapped letters such as "kpoi"): could use the household's own words and how often they appear.

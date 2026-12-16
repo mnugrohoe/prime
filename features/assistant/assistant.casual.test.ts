@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { readMessage, routeMessage, type ReaderContext } from "./assistant.reader";
+import { readTransfer } from "./assistant.transfer";
+
+// How people really type (a run of phrasings, 2026-12-16): the ones that once saved something wrong.
+
+const account = (name: string) => ({ appId: name, name, active: true });
+const category = (name: string, keywords: string[], type = "EXPENSE") => ({ appId: name, name, fullName: name, type, active: true, keywords, group: false });
+const context: ReaderContext = {
+  today: new Date("2026-12-16T00:00:00Z"),
+  person: "Suami",
+  accounts: ["CIMB", "Mandiri CC", "BCA CC", "Cash Suami", "Cash Istri", "Gopay"].map(account),
+  categories: [category("Dining", ["kopi", "makan"]), category("Fuel", ["bensin"])],
+  learned: {},
+};
+const read = (text: string) => readMessage(text, context);
+const transfer = (text: string) => {
+  const draft = readTransfer(text, context)?.draft;
+  return draft ? `${draft.account?.name} > ${draft.transfer?.to?.name}` : null;
+};
+
+describe("casual typing: dates", () => {
+  it("never takes a past day for today", () => {
+    expect(read("makan 30rb 2 hari yg lalu").date).toEqual({ kind: "one", value: "2026-12-14" });
+    expect(read("makan 30rb semalem").date).toEqual({ kind: "one", value: "2026-12-15" });
+    expect(read("makan 30rb senin kemaren").date).toEqual({ kind: "one", value: "2026-12-14" });
+    expect(read("makan 30rb td pagi").description).toBe("makan");
+  });
+});
+
+describe("casual typing: money and accounts", () => {
+  it("reads slang amounts and other words for cash and card", () => {
+    for (const [text, value] of [["kopi goceng", 5000], ["kopi ceban", 10_000], ["kopi 25rebu", 25_000]] as const) {
+      expect(read(text).amount).toEqual({ kind: "one", value });
+    }
+    expect(read("parkir 2rb tunai").account).toMatchObject({ kind: "many" });
+    expect(read("bensin 50rb kartu kredit bca").account).toMatchObject({ kind: "one", value: { name: "BCA CC" } });
+  });
+});
+
+describe("casual typing: not an ordinary expense", () => {
+  it("does not file a refund as one", () => {
+    expect(read("refund kopi 25rb cash").category).toEqual({ kind: "none" });
+  });
+  it("does not start an entry from a correction", () => {
+    for (const text of ["salah, harusnya 30rb", "ga jadi beli kopi 25rb", "batal kopi 25rb"]) expect(routeMessage(text, context)).toBeNull();
+  });
+  it("reads money that only moves as a transfer", () => {
+    expect(transfer("bayar cc mandiri 1jt dari cimb")).toBe("CIMB > Mandiri CC");
+    expect(transfer("bayar kartu kredit bca 500rb dari cimb")).toBe("CIMB > BCA CC");
+    expect(transfer("isi gopay 50rb dari cimb")).toBe("CIMB > Gopay");
+    expect(transfer("tarik tunai 500rb cimb")).toBe("CIMB > Cash Suami");
+  });
+  it("is not a transfer because an account is mentioned after someone or something else", () => {
+    for (const text of ["tf ke ibu 500rb cimb", "isi bensin cimb 50rb", "isi bensin 50rb pake gopay"]) expect(transfer(text)).toBeNull();
+  });
+});
