@@ -131,6 +131,9 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
     sent.current += 1;
     const pending = `pending-${sent.current}`;
     setDraft("");
+    const mine = () => setMessages((list) => [...list, { id: pending, at: new Date().toISOString(), payload: { author: "member", text: clean } }]);
+    // shown before the transition starts: what is set inside one waits until the reply is back
+    if (!detached) mine();
     start(async () => {
       // a message always goes to the end of the conversation, so leave an older slice first
       if (detached && !(await latest())) {
@@ -138,7 +141,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
         toast.add({ title: text.failed, type: "error" });
         return;
       }
-      setMessages((list) => [...list, { id: pending, at: new Date().toISOString(), payload: { author: "member", text: clean } }]);
+      if (detached) mine();
       settle(await sendMessage(clean, model), pending);
     });
   }

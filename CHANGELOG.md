@@ -4,6 +4,12 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.20 · 2026-12-16
+
+### Fixed
+- Your message appears in the chat as soon as you send it, not only when the reply arrives.
+- A question about something no category is called ("sisa dana fashion") goes to the AI model first, which now knows your category names.
+
 ## 0.1.19 · 2026-12-16
 
 ### Added
