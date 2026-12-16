@@ -4,7 +4,7 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
-## 0.1.21 · 2026-12-16
+## 0.1.21 · 2026-12-17
 
 ### Changed
 - Home shows what needs attention higher up, above the four figures.
