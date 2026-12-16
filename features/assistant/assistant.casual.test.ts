@@ -39,6 +39,14 @@ describe("casual typing: money and accounts", () => {
   });
 });
 
+describe("a mistyped word", () => {
+  it("offers what was meant and leaves the slot open", () => {
+    expect(read("kpoi 25rb csh")).toMatchObject({ category: { kind: "none" }, guess: { category: { name: "Dining" } } });
+    expect(read("bensin 25rb gopey")).toMatchObject({ account: { kind: "none" }, guess: { account: { name: "Gopay" } } });
+    expect(read("sempol 10rb cimb").guess).toBeUndefined();
+  });
+});
+
 describe("a forgotten category", () => {
   const groups: ReaderContext = {
     ...context,

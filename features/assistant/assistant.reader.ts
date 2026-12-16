@@ -2,6 +2,7 @@ import { calendarDate, toIsoDay } from "@/lib/dates";
 import type { LearnedKeywords } from "@/features/categories";
 import { TOP, top } from "./assistant.rules";
 import { readPeriod, type Period } from "./assistant.period";
+import { guessWord } from "./assistant.spell";
 import { casual, fixTypos, isCorrection, stripTradeWords } from "./assistant.words";
 
 // The dictionary reader (C3, Q120): reads a chat message with the household's own words before any model
@@ -50,6 +51,8 @@ export interface Reading {
   description: string;
   /** A number under a thousand with no unit ("kopi 50"): perhaps thousands were meant, so it is asked. */
   small?: number;
+  /** What a mistyped word most likely meant: offered first when asked, never saved by itself. */
+  guess?: { account?: Named; category?: Named };
 }
 
 const WORD = "(?<![\\p{L}\\p{N}])";
@@ -310,6 +313,30 @@ function readCategory(text: string, categories: ReaderContext["categories"], lea
   return category ? { kind: "one", value: { appId: category.appId, name: category.fullName } } : { kind: "none" };
 }
 
+/** The words the household uses, with how often: accounts, categories, keywords and the learned ones. */
+function vocabulary(context: ReaderContext): Map<string, number> {
+  const known = new Map<string, number>();
+  const add = (text: string, count: number) => words(text).forEach((w) => known.set(w, Math.max(known.get(w) ?? 0, count)));
+  for (const a of context.accounts) if (a.active) add(a.name, 10);
+  for (const c of context.categories) if (c.active) for (const text of [c.name, ...c.keywords]) add(text, 5);
+  for (const [word, learned] of Object.entries(context.learned)) add(word, learned.count);
+  return known;
+}
+
+/** The account or category the text would name with its slips put right. */
+function guessed(text: string, context: ReaderContext, account: Slot<Named>, category: Slot<Named>): Reading["guess"] {
+  if (account.kind !== "none" && category.kind !== "none") return undefined;
+  const known = vocabulary(context);
+  const fixed = text.replace(/\p{L}{3,}/gu, (word) => guessWord(word, known) ?? word);
+  if (fixed === text) return undefined;
+  const found: NonNullable<Reading["guess"]> = {};
+  const a = account.kind === "none" ? readAccount(fixed, context.accounts).slot : null;
+  const c = category.kind === "none" ? readCategory(fixed, context.categories, context.learned) : null;
+  if (a?.kind === "one") found.account = a.value;
+  if (c?.kind === "one") found.category = c.value;
+  return found.account || found.category ? found : undefined;
+}
+
 /* ------------------------------------------ reading ------------------------------------------ */
 
 const FILLER = /(?<![\p{L}\p{N}])(?:an|duit|via|pakai|pake|pakek|dengan|using|with|from|dari|di|on|rp|tgl|tanggal)(?![\p{L}\p{N}])/giu;
@@ -346,7 +373,9 @@ export function readMessage(message: string, context: ReaderContext): Reading {
   if (account.phrase) description = description.replace(new RegExp(`${WORD}${escape(account.phrase)}${END}`, "giu"), " ");
   // a preposition left hanging once its account or day is gone ("gaji ke") says nothing
   description = stripTradeWords(description.replace(/\?+/g, " ").replace(/\s+/g, " ").trim().replace(/(?:\s+(?:ke|buat|untuk))+$/i, ""));
+  const guess = guessed(text, context, account.slot, category);
   return {
+    ...(guess ? { guess } : {}),
     amount: slot(values),
     ...(small === undefined ? {} : { small }),
     // a date was said but is not a real day ("31/02"): none, never today

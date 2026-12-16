@@ -119,7 +119,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   const past = route.reading.category.kind === "none" || route.reading.account.kind !== "one" ? await recalled(draft.description, context) : null;
   if (route.reading.category.kind === "none") draft.category = past?.category ?? null;
   // an amount with no category the dictionary or the past knows: the model may suggest one, asked first, never saved
-  if (route.reading.category.kind === "none" && !draft.category) {
+  if (route.reading.category.kind === "none" && !draft.category && !route.reading.guess?.category) {
     const reply = await modelReply(user, message, context, "category_none", route.reading, hooks, previous);
     if (reply) return reply;
   }
@@ -129,10 +129,12 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     account: reading.account.kind === "many" ? reading.account.values : null,
     category: reading.category.kind === "many" ? reading.category.values : null,
   };
-  // the account used last time for the same words is offered first; it is still the member's tap
-  if (!draft.account && !hint.account && past?.account) {
-    const options = await fallbackOptions(user, "account", context);
-    hint.account = [past.account, ...options.filter((o) => o.appId !== past.account!.appId)].slice(0, TOP);
+  // a mistyped word's meaning, or the account used last time for the same words, is offered first; still a tap
+  for (const field of ["account", "category"] as const) {
+    const first = reading.guess?.[field] ?? (field === "account" ? past?.account : null);
+    if (draft[field] || hint[field] || !first) continue;
+    const options = await fallbackOptions(user, field, context);
+    hint[field] = [first, ...options.filter((o) => o.appId !== first.appId)].slice(0, TOP);
   }
   return continueDraft(user, draft, context, hint);
 }
