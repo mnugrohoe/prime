@@ -10,6 +10,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Two database functions behind saving and the change history could be called from outside the app without signing in. They are now closed; only Prime itself uses them.
 - Connecting an AI app (Claude, Claude Code) to Prime over OAuth no longer gets stuck at sign-in. The connect page now stands on its own: it signs you in on the page when your session has ended, keeps the app's request while you do, shows which account it will connect with a "Use another account" button, and its Connect and Cancel buttons always send the app an answer.
 - Builds no longer fail when Vercel reuses an old build cache: the build now creates the database client itself before building.
+- Exporting the chat no longer leaves an empty file. The button now fetches the chat first: if that fails (for example a session that ended) it says so instead of saving an empty file, and on a phone it opens the share sheet so the file can be saved to Files or sent on, which an installed app on an iPhone could not do with a download.
 
 ## 0.1.18 · 2026-12-16
 
