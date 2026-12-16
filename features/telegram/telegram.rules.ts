@@ -84,6 +84,7 @@ interface AnswerData {
   categories?: { name: string; spentIdr?: number; leftIdr?: number }[];
   bills?: { name: string; amountIdr: number; due: string; overdue: boolean }[];
   account?: string;
+  period?: { from: string; to: string };
   entries?: { date: string; description: string; category: string; amount: number; currency: string }[];
   todos?: { title: string; assignee: string; dueDate: string | null; overdue: boolean }[];
 }
@@ -92,6 +93,8 @@ function answerHtml(tool: string, raw: Record<string, unknown>, t: ChatText, for
   const d = raw as AnswerData;
   const idr = (n: number) => formatMoney(n, "IDR", format);
   const cols = t.answer.cols;
+  const span = d.period ? (d.period.from === d.period.to ? day(d.period.from) : `${day(d.period.from)} – ${day(d.period.to)}`) : "";
+  const titled = (plain: string, current: string) => (span ? `${plain} ${span}` : current);
   const head = (title: string, total?: string) => `<b>${escapeHtml(title)}</b>${total ? ` · ${escapeHtml(total)}` : ""}`;
   const more = d.more ? `\n${escapeHtml(fill(t.answer.more, { count: d.more }))}` : "";
   const leftText = (n: number) => fill(n >= 0 ? t.answer.left : t.answer.over, { amount: idr(Math.abs(n)) });
@@ -103,15 +106,15 @@ function answerHtml(tool: string, raw: Record<string, unknown>, t: ChatText, for
     }
     case "get_spending": {
       const rows = (d.categories ?? []).map((c) => [c.name, idr(c.spentIdr ?? 0)]);
-      return body(d.account ? `${t.answer.spending} · ${d.account}` : t.answer.spending, monoTable([cols.category, cols.spent], rows), rows.length, fill(t.answer.total, { amount: idr(d.totalIdr ?? 0) }));
+      return body([titled(t.answer.spendingIn, t.answer.spending), d.account].filter(Boolean).join(" · "), monoTable([cols.category, cols.spent], rows), rows.length, fill(t.answer.total, { amount: idr(d.totalIdr ?? 0) }));
     }
     case "recent_transactions": {
       const rows = (d.entries ?? []).map((e) => [e.description || e.category, day(e.date), formatMoney(e.amount, e.currency as Currency, format)]);
-      return body(t.answer.entries, monoTable([cols.entry, cols.date, cols.amount], rows), rows.length);
+      return body([t.answer.entries, span].filter(Boolean).join(" · "), monoTable([cols.entry, cols.date, cols.amount], rows), rows.length);
     }
     case "get_budget_left": {
       const rows = (d.categories ?? []).map((c) => [c.name, leftText(c.leftIdr ?? 0)]);
-      return body(t.answer.budget, monoTable([cols.category, cols.left], rows), rows.length, leftText(d.leftIdr ?? 0));
+      return body(titled(t.answer.budgetIn, t.answer.budget), monoTable([cols.category, cols.left], rows), rows.length, leftText(d.leftIdr ?? 0));
     }
     case "get_bills_due": {
       const rows = (d.bills ?? []).map((b) => [b.name, b.overdue ? t.answer.overdue : day(b.due), idr(b.amountIdr)]);

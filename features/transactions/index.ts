@@ -26,7 +26,7 @@ export {
   listTransactions,
   type TransactionPage,
 } from "./transaction.queries";
-export { fromRead, type DebtRow, type Ledger, type MonthFlow, type Transaction } from "./transaction.rules";
+export { fromRead, summarize, type DebtRow, type Ledger, type MonthFlow, type Transaction } from "./transaction.rules";
 export {
   splitInputSchema,
   transactionFilterSchema,

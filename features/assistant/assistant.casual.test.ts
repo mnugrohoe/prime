@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readMessage, routeMessage, type ReaderContext } from "./assistant.reader";
+import { followUp, readMessage, routeMessage, type ReaderContext } from "./assistant.reader";
 import { readTransfer } from "./assistant.transfer";
 
 // How people really type (a run of phrasings, 2026-12-16): the ones that once saved something wrong.
@@ -36,6 +36,14 @@ describe("casual typing: money and accounts", () => {
     }
     expect(read("parkir 2rb tunai").account).toMatchObject({ kind: "many" });
     expect(read("bensin 50rb kartu kredit bca").account).toMatchObject({ kind: "one", value: { name: "BCA CC" } });
+  });
+});
+
+describe("periods", () => {
+  it("asks about the span that was said, and a follow-up keeps the question", () => {
+    expect(routeMessage("pengeluaran bulan lalu", context)).toMatchObject({ tool: "get_spending", input: { from: "2026-11-01", to: "2026-11-30" } });
+    expect(followUp("kalo bulan lalu?", ["pengeluaran bulan ini", "makasih"], context)).toMatchObject({ tool: "get_spending", input: { from: "2026-11-01" } });
+    expect(followUp("makan aja", ["pengeluaran bulan lalu"], context)).toMatchObject({ tool: "get_spending", input: { category: "Dining", from: "2026-11-01" } });
   });
 });
 

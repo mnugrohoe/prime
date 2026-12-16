@@ -29,14 +29,17 @@ interface Balances extends Listed {
   accounts: { name: string; currency: string; balance: number }[];
 }
 interface Entries extends Listed {
+  period?: { from: string; to: string };
   entries: { date: string; description: string; category: string; amount: number; currency: string }[];
 }
 interface Spending extends Listed {
   totalIdr: number;
   account?: string;
+  period?: { from: string; to: string };
   categories: { name: string; spentIdr: number }[];
 }
 interface Budget extends Listed {
+  period?: { from: string; to: string };
   leftIdr: number;
   categories: { name: string; leftIdr: number }[];
 }
@@ -53,6 +56,9 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
   const idr = (n: number) => formatMoney(n, "IDR", format);
   const money = (text: string) => <SenText format={format}>{text}</SenText>;
   const cols = t.answer.cols;
+  // a span other than this month is written after the title
+  const span = (p?: { from: string; to: string }) => (p ? (p.from === p.to ? day(p.from) : `${day(p.from)} – ${day(p.to)}`) : "");
+  const titled = (plain: string, current: string, p?: { from: string; to: string }) => (p ? `${plain} ${span(p)}` : current);
   const heading = (title: string, total?: string) => (
     <p className="font-medium">
       {title}
@@ -82,7 +88,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       const d = reply.data as unknown as Spending;
       return (
         <>
-          {heading(d.account ? `${t.answer.spending} · ${d.account}` : t.answer.spending, fill(t.answer.total, { amount: idr(d.totalIdr) }))}
+          {heading([titled(t.answer.spendingIn, t.answer.spending, d.period), d.account].filter(Boolean).join(" · "), fill(t.answer.total, { amount: idr(d.totalIdr) }))}
           {table([cols.category, cols.spent], [null, "right"], d.categories.map((c) => ({ key: c.name, cells: [c.name, money(idr(c.spentIdr))] })), d.more)}
         </>
       );
@@ -91,7 +97,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       const d = reply.data as unknown as Entries;
       return (
         <>
-          {heading(t.answer.entries)}
+          {heading([t.answer.entries, span(d.period)].filter(Boolean).join(" · "))}
           {table(
             [cols.date, cols.entry, cols.amount],
             [null, null, "right"],
@@ -106,7 +112,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       const left = (n: number) => fill(n >= 0 ? t.answer.left : t.answer.over, { amount: idr(Math.abs(n)) });
       return (
         <>
-          {heading(t.answer.budget, left(d.leftIdr))}
+          {heading(titled(t.answer.budgetIn, t.answer.budget, d.period), left(d.leftIdr))}
           {table([cols.category, cols.left], [null, "right"], d.categories.map((c) => ({ key: c.name, cells: [c.name, <span key="v" className={c.leftIdr < 0 ? "text-destructive" : undefined}>{money(left(c.leftIdr))}</span>] })), d.more)}
         </>
       );

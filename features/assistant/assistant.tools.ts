@@ -8,9 +8,10 @@ import { billsDue, budgetsFor, spendingThisMonth } from "@/features/dashboard";
 import { getRates } from "@/features/exchange-rates";
 import { listRecurring } from "@/features/recurring";
 import { filterTodos, isOverdue, listTodos, saveTodo, sortTodos } from "@/features/todos";
-import { allTransactionRows, createTransaction, getLedger } from "@/features/transactions";
+import { allTransactionRows, createTransaction, getLedger, summarize } from "@/features/transactions";
 import { persons } from "@/lib/domain";
 import { todayIn, toIsoDay } from "@/lib/dates";
+import { isWholeMonth, type Period } from "./assistant.period";
 import { balancesSummary, billsSummary, budgetSummary, entriesSummary, matchName, spendingSummary, todosSummary, TOP, top, type CategoryMonth } from "./assistant.rules";
 
 // The tools the assistant may call (C1, Q112). Each one runs as the signed-in member through the same
@@ -36,7 +37,9 @@ function define<S extends z.ZodType>(tool: AssistantTool<S>): AssistantTool<S> {
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 /** This month's spending per category in IDR, named, with each category's budget. */
-async function monthByCategory(user: CurrentUser, only?: Set<string>): Promise<CategoryMonth[]> {
+const periodShape = { from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() };
+
+async function monthByCategory(user: CurrentUser, only?: Set<string>, period?: Period): Promise<CategoryMonth[]> {
   const [categories, accounts, ledger, rates, budgets] = await Promise.all([listCategories(), listAccountsWithBalances(), getLedger(), getRates(), listBudgets()]);
   const today = todayIn(user.timezone);
   const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
@@ -47,11 +50,26 @@ async function monthByCategory(user: CurrentUser, only?: Set<string>): Promise<C
     return rate === undefined ? null : amount * rate;
   };
   const named = new Map(categories.map((c) => [c.appId, fullName(c, categories)]));
+  // a whole month is already summed; days, weeks and years are summed from their rows the same way
+  const day = period ? new Date(`${period.from}T00:00:00Z`) : today;
+  const month = day.toISOString().slice(0, 7);
+  let byCategory = ledger.spending[month] ?? {};
+  if (period && !isWholeMonth(period)) {
+    const types = new Map(categories.map((c) => [c.appId, c]));
+    const rows = (await allTransactionRows()).filter((r) => toIsoDay(r.date) >= period.from && toIsoDay(r.date) <= period.to);
+    const summed = summarize(rows, (id) => types.get(id)?.type, (id) => types.get(id)?.inWealth, (id) => types.get(id)?.inReports).spending;
+    byCategory = {};
+    for (const part of Object.values(summed)) {
+      for (const [id, byAccount] of Object.entries(part)) {
+        for (const [account, amount] of Object.entries(byAccount)) (byCategory[id] ??= {})[account] = (byCategory[id]?.[account] ?? 0) + amount;
+      }
+    }
+  }
   // one account's spending: the other accounts' amounts are left out, and budgets are not split by account
-  const spending = only
-    ? Object.fromEntries(Object.entries(ledger.spending).map(([month, byCategory]) => [month, Object.fromEntries(Object.entries(byCategory).map(([id, byAccount]) => [id, Object.fromEntries(Object.entries(byAccount).filter(([a]) => only.has(a)))]))]))
-    : ledger.spending;
-  return spendingThisMonth(spending, only ? new Map() : budgetsFor(budgets, today), toIdr, today).map((r) => ({ name: named.get(r.categoryAppId) ?? "?", spent: r.spent, budget: r.budget }));
+  if (only) byCategory = Object.fromEntries(Object.entries(byCategory).map(([id, byAccount]) => [id, Object.fromEntries(Object.entries(byAccount).filter(([a]) => only.has(a)))]));
+  // budgets are monthly: a part of a month has none
+  const limits = only || (period && !isWholeMonth(period)) ? new Map<string, number>() : budgetsFor(budgets, day);
+  return spendingThisMonth({ [month]: byCategory }, limits, toIdr, day).map((r) => ({ name: named.get(r.categoryAppId) ?? "?", spent: r.spent, budget: r.budget }));
 }
 
 export const getBalances = define({
@@ -79,8 +97,9 @@ export const getSpending = define({
   name: "get_spending",
   description: "This month's spending in IDR: the total and the largest categories. Give `category` for one category, `accounts` for what was paid from those accounts.",
   writes: false,
-  input: z.object({ category: z.string().trim().max(80).optional(), accounts: z.array(z.string().trim().max(80)).max(5).optional() }),
-  async run(user, { category, accounts }) {
+  input: z.object({ category: z.string().trim().max(80).optional(), accounts: z.array(z.string().trim().max(80)).max(5).optional(), ...periodShape }),
+  async run(user, { category, accounts, from, to }) {
+    const period = from && to ? { from, to } : undefined;
     let only: Set<string> | undefined;
     let label: string | undefined;
     if (accounts && accounts.length > 0) {
@@ -93,8 +112,9 @@ export const getSpending = define({
       only = new Set(chosen.map((a) => a.appId));
       label = chosen.map((a) => a.name).join(", ");
     }
-    const rows = await monthByCategory(user, only);
-    const scope = label ? { account: label } : {};
+    const rows = await monthByCategory(user, only, period);
+    const scope = { ...(label ? { account: label } : {}), ...(period ? { period } : {}) };
+    // spendingSummary leaves out what was not spent
     if (!category) return { ...spendingSummary(rows), ...scope };
     const found = matchName(rows, category);
     if (found.kind === "none") return { error: "no_such_category" };
@@ -105,10 +125,11 @@ export const getSpending = define({
 
 export const recentTransactions = define({
   name: "recent_transactions",
-  description: "The latest entries of the last 31 days, newest first. Give `category` (a group includes its children) or `account` to narrow them.",
+  description: "The latest entries of the last 31 days (or between `from` and `to`), newest first. Give `category` (a group includes its children) or `account` to narrow them.",
   writes: false,
-  input: z.object({ category: z.string().trim().max(80).optional(), account: z.string().trim().max(80).optional() }),
-  async run(user, { category, account }) {
+  input: z.object({ category: z.string().trim().max(80).optional(), account: z.string().trim().max(80).optional(), ...periodShape }),
+  async run(user, { category, account, from: start, to: end }) {
+    const period = start && end ? { from: start, to: end } : undefined;
     const [rows, categories, accounts] = await Promise.all([allTransactionRows(), listCategories(), listAccountsWithBalances()]);
     const named = categories.map((c) => ({ appId: c.appId, name: fullName(c, categories) }));
     let ids: Set<string> | null = null;
@@ -127,21 +148,23 @@ export const recentTransactions = define({
     const since = new Date(todayIn(user.timezone).getTime() - 31 * 86_400_000);
     const nameOf = new Map(named.map((c) => [c.appId, c.name]));
     const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
-    return entriesSummary(
+    const summary = entriesSummary(
       rows
-        .filter((r) => r.date >= since && (!ids || ids.has(r.category_app_id)) && (!from || r.account_app_id === from))
+        .filter((r) => (period ? toIsoDay(r.date) >= period.from && toIsoDay(r.date) <= period.to : r.date >= since) && (!ids || ids.has(r.category_app_id)) && (!from || r.account_app_id === from))
         .map((r) => ({ date: toIsoDay(r.date), description: r.description ?? "", category: nameOf.get(r.category_app_id) ?? "?", amount: r.amount, currency: currencyOf.get(r.account_app_id) ?? "IDR" })),
     );
+    return { ...summary, ...(period ? { period } : {}) };
   },
 });
 
 export const getBudgetLeft = define({
   name: "get_budget_left",
-  description: "This month's budgets: what each has left in IDR (below zero is over), most over first, and the sum.",
+  description: "This month's budgets (or a whole month's, with `from` and `to`): what each has left in IDR (below zero is over), most over first, and the sum.",
   writes: false,
-  input: z.object({}),
-  async run(user) {
-    return budgetSummary(await monthByCategory(user));
+  input: z.object(periodShape),
+  async run(user, { from, to }) {
+    const period = from && to && isWholeMonth({ from, to }) ? { from, to } : undefined;
+    return { ...budgetSummary(await monthByCategory(user, undefined, period)), ...(period ? { period } : {}) };
   },
 });
 
