@@ -30,10 +30,8 @@ export async function ImportantDatesScreen() {
   const { title, description } = messages.importantDates;
   return (
     <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
-      <header>
-        <TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />
-      </header>
       <ImportantDatesPanel
+        heading={<TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />}
         dates={rows}
         // ids and names only: the rest of a member never reaches the browser
         members={members.map((m) => ({ id: m.id, name: m.displayName }))}

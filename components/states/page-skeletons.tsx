@@ -568,6 +568,17 @@ export function AnalyticsAccountsSkeleton() {
   );
 }
 
+/** Assets and Important dates: the title with Add beside it, then the framed rows. */
+export function HeaderListSkeleton() {
+  const phone = useDevice() === "phone";
+  return (
+    <PageFrame>
+      <ListHeader switcher={false} />
+      {phone ? <Section rows={4} /> : <PlainTable rows={5} columns={2} />}
+    </PageFrame>
+  );
+}
+
 /** Notifications: the title and its line, the category tabs, then the notices. */
 export function NotificationsSkeleton() {
   return (

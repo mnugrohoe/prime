@@ -36,7 +36,8 @@ export interface AssetText {
 
 const icons: Record<AssetType, typeof PackageIcon> = { PROPERTY: HouseIcon, VEHICLE: CarIcon, GADGET: LaptopIcon, APPLIANCE: WashingMachineIcon };
 
-export function AssetsPanel({ assets, format, locale, text }: { assets: Asset[]; format: NumberFormat; locale: string; text: AssetText }) {
+/** The page's title comes in as heading, so Add sits beside it as on Recurring, Debts and Categories. */
+export function AssetsPanel({ heading, assets, format, locale, text }: { heading: React.ReactNode; assets: Asset[]; format: NumberFormat; locale: string; text: AssetText }) {
   const { t } = text;
   const [editing, setEditing] = useState<Asset | "new" | null>(null);
   const [showGone, setShowGone] = useState(false);
@@ -45,18 +46,21 @@ export function AssetsPanel({ assets, format, locale, text }: { assets: Asset[];
   const gone = assets.filter((a) => a.status !== "ACTIVE").length;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <Button onClick={() => setEditing("new")}>
+    <>
+      {/* one header: the title, then Add (2026-12-17, same as Recurring, Debts and Categories) */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        {heading}
+        <Button className="self-start sm:self-auto" onClick={() => setEditing("new")}>
           <PlusIcon /> {t.add}
         </Button>
-        {gone > 0 && (
-          <label className="flex min-h-12 items-center gap-2 text-sm md:min-h-0">
-            <Switch checked={showGone} onCheckedChange={setShowGone} />
-            {t.showGone} ({gone})
-          </label>
-        )}
-      </div>
+      </header>
+    <div className="flex flex-col gap-4">
+      {gone > 0 && (
+        <label className="flex min-h-12 items-center gap-2 self-start text-sm md:min-h-0">
+          <Switch checked={showGone} onCheckedChange={setShowGone} />
+          {t.showGone} ({gone})
+        </label>
+      )}
 
       {shown.length === 0 ? (
         <EmptyState icon={<PackageIcon />} caption={t.empty} />
@@ -107,6 +111,7 @@ export function AssetsPanel({ assets, format, locale, text }: { assets: Asset[];
         </FormSheetContent>
       </Sheet>
     </div>
+    </>
   );
 }
 

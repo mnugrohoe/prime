@@ -88,7 +88,7 @@
   },
   "maintenance": {
     "tasks": {
-      "title": "タスク",
+      "title": "整備予定",
       "description": "期限超過、まもなく期限、または監視中の整備です。",
       "empty": "監視する項目はありません。メンテナンスでルールを追加してください。",
       "groups": {
@@ -280,7 +280,7 @@
       "overview": "概要",
       "finance": "家計",
       "assets": "資産",
-      "home": "住まい",
+      "home": "予定",
       "reports": "レポート",
       "experimental": "試験中",
       "back": "戻る",
@@ -303,7 +303,7 @@
       "chat": "アシスタント",
       "assets": "資産",
       "maintenance": "メンテナンス",
-      "tasks": "タスク",
+      "tasks": "整備予定",
       "importantDates": "大切な日",
       "calendar": "カレンダー",
       "reports": "レポート",

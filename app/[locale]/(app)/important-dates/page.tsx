@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AnalyticsAccountsSkeleton } from "@/components/states";
+import { HeaderListSkeleton } from "@/components/states";
 import { generateMetadata, ImportantDatesScreen } from "@/features/important-dates";
 
 export { generateMetadata };
@@ -7,7 +7,7 @@ export { generateMetadata };
 export default function Page() {
   // own boundary: the screen reads the session
   return (
-    <Suspense fallback={<AnalyticsAccountsSkeleton />}>
+    <Suspense fallback={<HeaderListSkeleton />}>
       <ImportantDatesScreen />
     </Suspense>
   );
