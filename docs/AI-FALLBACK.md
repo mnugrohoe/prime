@@ -33,3 +33,16 @@ When no route fits and a model is picked, `assistant.answer.ts` asks the model f
 4. Watch the reason's call count fall. A reason that stays high with few accepted guesses means the model is not helping there: switch that reason off rather than keep paying for it.
 
 Never read production chats or point this at the production database without the owner's word (docs/06-AGENTS.md §5).
+
+## Review log: how far the chat has been read
+Start a review from the last row here, not from the beginning: `node scripts/chat-read.mjs <envfile> --since=<read up to>` (read-only, digits masked, `--members` adds other members' text). After a review, add a row with the time the script prints. No message text in this table. Production only when the owner asks.
+
+| Reviewed | Database | Read up to (UTC) | Messages then | Found | Done |
+|---|---|---|---|---|---|
+| 2026-12-16 | development | 2026-12-15T17:43:35.652Z | 237 | Mostly Developer testing. Account asked far more often than category; model gateway calls all failed | See the improvements below |
+| 2026-12-16 | production | 2026-12-16T05:25:50.550Z | 21 (one Member) | All 5 model calls failed; transfers not understood; "pemakaian cc", adding two accounts and listing a category not understood | See the improvements below |
+
+### Improvements made from these reviews
+- A failed model call keeps its status and message (`app_logs`, context `chat.model`); three failures in five minutes pause the model.
+- Transfers between own accounts are read and saved as both legs.
+- The model gets the member's previous line (owner 2026-12-16); short follow-ups and "why / compare" questions work.
