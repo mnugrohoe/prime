@@ -1,10 +1,11 @@
 import "server-only";
 import { recordLog } from "@/lib/app-log";
-import { ACCESS_SECONDS, SCOPES, challengeOf, isAllowedRedirect, isVerifier, originFrom, registrationSchema, resourcePath } from "./mcp.oauth.rules";
+import { ACCESS_SECONDS, AUTHORIZE_ENDPOINT, SCOPES, challengeOf, isAllowedRedirect, isVerifier, originFrom, registrationSchema, resourcePath, sameRedirect } from "./mcp.oauth.rules";
 import { consumeCode, createClient, familyOfCode, findClient, issueTokens, rotateRefresh } from "./mcp.oauth.store";
 
 // The OAuth 2 endpoints another AI app talks to (MCP authorization spec): the two metadata documents, client registration
-// (RFC 7591) and the token endpoint. The consent page and its action are in the app (app/[locale]/(app)/oauth/authorize).
+// (RFC 7591) and the token endpoint. The authorization endpoint is mcp.authorize.endpoint.ts; it opens the sign-in and consent
+// page (app/[locale]/oauth/authorize, outside the app shell).
 
 export const origin = () => originFrom(process.env);
 /** The address clients send as `resource` (RFC 8707) and that a token is issued for. */
@@ -41,7 +42,7 @@ export function authorizationServerMetadata(): Response {
     200,
     {
       issuer: base,
-      authorization_endpoint: `${base}/oauth/authorize`,
+      authorization_endpoint: `${base}${AUTHORIZE_ENDPOINT}`,
       token_endpoint: `${base}/api/oauth/token`,
       registration_endpoint: `${base}/api/oauth/register`,
       response_types_supported: ["code"],
@@ -105,11 +106,11 @@ export async function token(request: Request): Promise<Response> {
     if (grantType === "authorization_code") {
       const code = form.get("code") ?? "";
       const verifier = form.get("code_verifier") ?? "";
-      const redirectUri = form.get("redirect_uri") ?? "";
+      const redirectUri = form.get("redirect_uri");
       if (!code || !isVerifier(verifier)) return oauthError(400, "invalid_request", "Send code and a code_verifier of 43 to 128 characters.");
       const grant = await consumeCode(code);
       // one answer for every reason: unknown, used, expired, another client, another address, a wrong verifier
-      if (!grant || grant.clientId !== client.clientId || grant.redirectUri !== redirectUri || challengeOf(verifier) !== grant.challenge) return oauthError(400, "invalid_grant", "The code is not valid.");
+      if (!grant || grant.clientId !== client.clientId || !sameRedirect(grant.redirectUri, redirectUri, client.redirectUris) || challengeOf(verifier) !== grant.challenge) return oauthError(400, "invalid_grant", "The code is not valid.");
       const issued = await issueTokens({ clientId: grant.clientId, userId: grant.userId, scope: grant.scope, resource: grant.resource }, familyOfCode(code));
       return tokens(issued);
     }

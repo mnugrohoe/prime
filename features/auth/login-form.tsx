@@ -16,16 +16,19 @@ export function LoginForm({
   locale,
   messages,
   toggle,
+  next: nextPath,
 }: {
   locale: Locale;
   messages: Messages["auth"];
   /** "Show password" and "Hide password" (common). */
   toggle: Pick<Messages["common"], "showPassword" | "hidePassword">;
+  /** Where to go after signing in, when the page knows it (the OAuth consent page); otherwise ?next= from the proxy. */
+  next?: string;
 }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, null);
   // where the proxy sent the user from; checked again on the server (safeNextPath)
   const params = useSearchParams();
-  const next = params.get("next") ?? "";
+  const next = nextPath ?? params.get("next") ?? "";
   // after a password reset the Sign in button passes the username along (owner 2026-12-06)
   const known = params.get("username") ?? "";
   const t = messages.login;

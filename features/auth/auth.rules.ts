@@ -13,6 +13,16 @@ export function isPublicPath(path: string): boolean {
   return (PUBLIC_PATHS as readonly string[]).includes(path);
 }
 
+/**
+ * Routes that decide about the session themselves, so the proxy neither sends a visitor to the login page nor a signed-in user to
+ * the dashboard. The OAuth consent page signs the member in on the page and keeps the client's request (docs/21-MCP-DOOR.md).
+ */
+export const OPEN_PATHS = ["/oauth/authorize"] as const;
+
+export function isOpenPath(path: string): boolean {
+  return (OPEN_PATHS as readonly string[]).includes(path);
+}
+
 /** Only a local, non-public path; another site, "//evil" or /login fall back to the dashboard. */
 export function safeNextPath(next: unknown): string {
   if (typeof next !== "string" || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) {

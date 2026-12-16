@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, hasLocale, localizePath, type Locale } from "@/lib/i18n/config";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
-import { HOME_PATH, isPublicPath } from "@/features/auth/auth.rules";
+import { HOME_PATH, isOpenPath, isPublicPath } from "@/features/auth/auth.rules";
 
 // Default locale has no URL prefix (Q20). Auth here checks the cookie signature only,
 // since it runs on every prefetch; session_version and lock are checked in features/auth.
@@ -21,7 +21,9 @@ export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const session = await verifySessionToken(token);
 
-  if (isPublicPath(path)) {
+  if (isOpenPath(path)) {
+    // the page checks the session against the database and signs the member in itself (OAuth consent)
+  } else if (isPublicPath(path)) {
     if (session) return NextResponse.redirect(new URL(localizePath(locale, HOME_PATH), request.url));
   } else if (!session) {
     const login = new URL(localizePath(locale, "/login"), request.url);
