@@ -76,3 +76,12 @@ Branch `claude` fast-forwarded to `159ba82`; development database (not productio
 - **Open: `e2e/crud.spec.ts` fails.** The edit step expects the saved row to be dimmed and `inert` while the save runs (`tr[inert]`, `aria-busy`, line 95); it never is, on a production build and on the dev server. The code path (`saveInBackground`, `list.pending`) reads right and was not changed since 0.1.16, so it may be the spec or a real regression in what the row shows while saving. Not found yet. After a failed run the delete step can also time out ("element was detached" on the row menu); no `e2e-crud-` row is left in `data_transaction` (checked).
 - `pnpm perf` numbers are in docs/17-PERFORMANCE.md §4. `/chat` LCP is 7 s.
 - Still not run, needs a phone or a person: T8a to T8d, T10 to T12, T13 to T16 (browser by eye, lunch job, two logins, push on Android).
+
+## Assistant improvements, added 2026-12-16 (on `claude`, not on `master`)
+
+Passed: type check, ESLint on the changed folders, targeted Vitest (assistant, chat, telegram, mcp, api, transactions, debts, recurring). Ask the owner before the rest.
+
+- [ ] T18. Full `pnpm test`, `pnpm lint`, `pnpm build`.
+- [ ] T19. `E2E_WRITE=1 pnpm test:e2e e2e/crud.spec.ts` (development data): descriptions are now capitalised on save, and this spec was already failing on 2026-12-15.
+- [ ] T20. `/chat` by eye on development: "tf ke <own account> dari <own account> 10rb" then Undo; "pemakaian cc"; "lihat transportasi ada apa aja"; "saldo" then "yang cash?".
+- [ ] T21. After the production deploy, send one message the dictionary cannot read with a model picked, then look at `app_logs` context `chat.model`.

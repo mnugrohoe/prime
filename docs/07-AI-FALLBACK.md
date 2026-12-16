@@ -45,4 +45,11 @@ Start a review from the last row here, not from the beginning: `node scripts/cha
 ### Improvements made from these reviews
 - A failed model call keeps its status and message (`app_logs`, context `chat.model`); three failures in five minutes pause the model.
 - Transfers between own accounts are read and saved as both legs.
-- The model gets the member's previous line (owner 2026-12-16); short follow-ups and "why / compare" questions work.
+- The model gets the member's previous line (owner 2026-12-16, Q129); short follow-ups and "why / compare" questions work.
+- Defaults from the household's own data: the writer's account, most used accounts, the past entry with the same words.
+- Amounts in words, account spending, adding two balances, the latest entries, one wrong letter in a question word.
+
+### Still open
+- Why the model calls fail: read `app_logs` (context `chat.model`) after the next production deploy.
+- A transfer between two currencies still needs the form.
+- Typos outside the four question words (swapped letters such as "kpoi"): could use the household's own words and how often they appear.

@@ -6,7 +6,17 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ## 0.1.19 · 2026-12-16
 
+### Added
+- The assistant reads a transfer between your own accounts ("tf ke mandiri suami dari cimb 100rb") and saves both sides, with one Undo.
+- It understands amounts written as words ("dua puluh ribu"), spending from one account ("pemakaian cc"), two balances added together, "lihat transportasi ada apa aja" for the latest entries, and a mistyped "aldo" for "saldo".
+
+### Changed
+- The assistant remembers more: a short follow-up ("yang BCA?") asks the last question again, "why" and "compare" questions go to the model when one is picked, and the model now also sees your previous message (within ten minutes).
+- It guesses better without a model: your own "cash" before your partner's, the most used accounts first, and the category of the last entry with the same words.
+- A description is saved tidy: the first word gets a capital letter and extra spaces or commas are removed.
+
 ### Fixed
+- A model that fails now records why, and after three failures in five minutes it is skipped for a while instead of making every message wait.
 - Two database functions behind saving and the change history could be called from outside the app without signing in. They are now closed; only Prime itself uses them.
 - Connecting an AI app (Claude, Claude Code) to Prime over OAuth no longer gets stuck at sign-in. The connect page now stands on its own: it signs you in on the page when your session has ended, keeps the app's request while you do, shows which account it will connect with a "Use another account" button, and its Connect and Cancel buttons always send the app an answer.
 - Builds no longer fail when Vercel reuses an old build cache: the build now creates the database client itself before building.
