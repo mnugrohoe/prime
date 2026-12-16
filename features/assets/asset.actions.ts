@@ -3,7 +3,7 @@
 import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { parseDay } from "@/lib/dates";
-import { getMessages } from "@/lib/i18n/dictionaries";
+import { messagesFor } from "@/lib/i18n/dictionaries";
 import { recordLog } from "@/lib/app-log";
 import { requireSession } from "@/features/auth";
 import { createVehicleDates, vehiclePresets } from "@/features/important-dates";
@@ -51,7 +51,7 @@ export async function saveAsset(appId: string | null, input: AssetInput): Promis
     if (!appId && data.type === "VEHICLE") {
       // the asset is saved by now: failing the whole save would have the member add it twice
       try {
-        const { assets } = await getMessages();
+        const { assets } = await messagesFor(user.locale);
         const titles = Object.fromEntries(vehiclePresets.map((p) => [p.field, `${assets[p.field]} · ${data.name}`])) as Record<(typeof vehiclePresets)[number]["field"], string>;
         await createVehicleDates(id, data, titles, user.id);
       } catch (error) {
