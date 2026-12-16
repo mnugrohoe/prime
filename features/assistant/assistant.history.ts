@@ -2,6 +2,8 @@
 // words gives its category, and its account goes first among the options. Read from the saved transactions,
 // so a model guess that was accepted is remembered without keeping any chat text. Pure.
 
+import { stripTradeWords } from "./assistant.words";
+
 export interface PastRow {
   description: string | null;
   categoryAppId: string;
@@ -17,8 +19,9 @@ export interface Recalled {
 /** How many of the latest matching entries are looked at. */
 const LATEST = 5;
 
+// older entries still say "beli kopi": the words are dropped on both sides before comparing
 const key = (text: string | null) =>
-  [...new Set((text ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2 && !/^\d+$/.test(w)))].sort().join(" ");
+  [...new Set(stripTradeWords(text ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2 && !/^\d+$/.test(w)))].sort().join(" ");
 
 /** The category only when the latest matches all agree; the account is the one they used most. */
 export function recall(description: string, rows: PastRow[]): Recalled {

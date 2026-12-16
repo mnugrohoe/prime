@@ -52,3 +52,11 @@ function near(a: string, b: string): boolean {
 /** The message with a mistyped question word put right. For questions only: a save is never guessed at. */
 export const fixTypos = (message: string) =>
   message.replace(/\p{L}{4,}/gu, (word) => QUESTION_WORDS.find((q) => near(word.toLowerCase(), q)) ?? word);
+
+const TRADE = /(?<![\p{L}\p{N}-])(?:beli|membeli|jual|menjual|bayar|membayar|buy|bought|sell|sold|pay|paid)(?![\p{L}\p{N}-])/giu;
+
+/** "beli kopi" is stored as "kopi": the category and the sign already say it was bought. A line of only such words stays. */
+export function stripTradeWords(description: string): string {
+  const rest = description.replace(TRADE, " ").replace(/\s+/g, " ").trim();
+  return rest || description;
+}

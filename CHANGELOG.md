@@ -14,6 +14,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - The assistant remembers more: a short follow-up ("yang BCA?") asks the last question again, "why" and "compare" questions go to the model when one is picked, and the model now also sees your previous message (within ten minutes).
 - It guesses better without a model: your own "cash" before your partner's, the most used accounts first, and the category of the last entry with the same words.
 - A description is saved tidy: the first word gets a capital letter and extra spaces or commas are removed.
+- An entry written in the chat drops "beli", "jual" and "bayar" from its description ("beli kopi" is saved as "Kopi"); "top up" stays.
 
 ### Fixed
 - A model that fails now records why, and after three failures in five minutes it is skipped for a while instead of making every message wait.

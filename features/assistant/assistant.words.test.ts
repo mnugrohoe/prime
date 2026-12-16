@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fixTypos, spellNumbers } from "./assistant.words";
+import { fixTypos, spellNumbers, stripTradeWords } from "./assistant.words";
 
 describe("spellNumbers", () => {
   const said = (text: string) => spellNumbers(text).replace(/\s+/g, " ").trim();
@@ -21,5 +21,16 @@ describe("fixTypos", () => {
     expect(fixTypos("aldo cash")).toBe("saldo cash");
     expect(fixTypos("tagihn apa")).toBe("tagihan apa");
     expect(fixTypos("kopi susu")).toBe("kopi susu");
+  });
+});
+
+describe("stripTradeWords", () => {
+  it("drops buying and selling words, keeps a top up", () => {
+    expect(stripTradeWords("beli kopi susu")).toBe("kopi susu");
+    expect(stripTradeWords("bayar listrik")).toBe("listrik");
+    expect(stripTradeWords("jual motor")).toBe("motor");
+    expect(stripTradeWords("top up ovo")).toBe("top up ovo");
+    expect(stripTradeWords("beli")).toBe("beli");
+    expect(stripTradeWords("pembelian pulsa")).toBe("pembelian pulsa");
   });
 });

@@ -1,7 +1,7 @@
 import { calendarDate, toIsoDay } from "@/lib/dates";
 import type { LearnedKeywords } from "@/features/categories";
 import { TOP, top } from "./assistant.rules";
-import { fixTypos, spellNumbers } from "./assistant.words";
+import { fixTypos, spellNumbers, stripTradeWords } from "./assistant.words";
 
 // The dictionary reader (C3, Q120): reads a chat message with the household's own words before any model
 // is asked. Amount (`25rb`, `1,5jt`, `Rp 25.000`), date (`kemarin`, `3 hari lalu`, `tgl 12`, `12/12`),
@@ -314,7 +314,7 @@ export function readMessage(message: string, context: ReaderContext): Reading {
   const left = cut(text, [...dates.spans, ...amounts.spans.map(([a, b]) => [a, b] as [number, number])]);
   let description = left.replace(FILLER, " ");
   if (account.phrase) description = description.replace(new RegExp(`${WORD}${escape(account.phrase)}${END}`, "giu"), " ");
-  description = description.replace(/\s+/g, " ").trim();
+  description = stripTradeWords(description.replace(/\s+/g, " ").trim());
   return {
     amount: slot(amounts.values),
     // a date was said but is not a real day ("31/02"): none, never today

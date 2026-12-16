@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Draft } from "./assistant.draft";
 import { matchName } from "./assistant.rules";
+import { stripTradeWords } from "./assistant.words";
 import type { Named, Reading, ReaderContext } from "./assistant.reader";
 
 // The model fallback (C2, Q125). The dictionary reads first (assistant.reader.ts); a model is asked only when it
@@ -108,7 +109,7 @@ export function toDraft(reading: ModelReading, context: ReaderContext, base?: Re
     account: take("account", own.account, suggestedAccount),
     category: take("category", own.category, suggestedCategory),
     // the model's clean wording wins over the typed one (typos fixed, capitals); the typed one stays when the model gave none
-    description: reading.description?.trim() || base?.description || "",
+    description: stripTradeWords(reading.description?.trim() || base?.description || ""),
   };
   return { draft, suggestedAccount, suggestedCategory, filled };
 }
