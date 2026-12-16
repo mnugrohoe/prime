@@ -5,6 +5,7 @@ import { chooseOption, isCorrection, replyTo, revert, reviseSaved, undoneIds, ty
 import type { CurrentUser } from "@/features/auth";
 import { deleteTransaction } from "@/features/transactions";
 import { recordLog } from "@/lib/app-log";
+import { openQuestion } from "./chat.context";
 import { isRepeat } from "./chat.events.rules";
 import { recordEvent, recordRepeat } from "./chat.events";
 import { fallbackHooks, recordFallbacks, recordVerdict } from "./chat.fallback";
@@ -33,17 +34,6 @@ function standing(messages: ChatMessage[]) {
   });
 }
 
-/** The newest question not yet closed by a save or an undo, asked within the last ten minutes. */
-function openQuestion(messages: ChatMessage[]) {
-  for (const m of messages.slice(-10).reverse()) {
-    if (m.payload.author !== "bot") continue;
-    const { reply } = m.payload;
-    if (reply.kind === "saved" || reply.kind === "savedMany" || reply.kind === "undone" || reply.kind === "revised") return null;
-    if (reply.kind === "ask") return Date.now() - Date.parse(m.at) < 10 * 60_000 ? reply : null;
-  }
-  return null;
-}
-
 export async function handleMessage(user: CurrentUser, input: string, model?: string): Promise<Sent> {
   const parsed = text.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", "Write a message of 1 to 500 characters");
@@ -66,7 +56,7 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
       await recordLog("chat.fallback", error instanceof Error ? `${error.name}: ${error.message}` : String(error), "warn");
       return { hooks: undefined, attempts: [] };
     });
-    const answer = isCorrection(parsed.data) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous);
+    const answer = !pending && isCorrection(parsed.data) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous);
     const reply: BotReply = await answer.catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);

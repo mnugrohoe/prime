@@ -7,7 +7,8 @@ import { persons } from "@/lib/domain";
 import { todayIn } from "@/lib/dates";
 import { TOP } from "./assistant.rules";
 import { answerAsk, draftFrom, nextGap, shareAnswer, withChoice, type BotReply, type Draft, type Pending } from "./assistant.draft";
-import { isCorrection } from "./assistant.words";
+import { readChange } from "./assistant.correct";
+import { isCancel, isCorrection } from "./assistant.words";
 import { recall } from "./assistant.history";
 import { splitItems } from "./assistant.items";
 import { readTransfer } from "./assistant.transfer";
@@ -66,6 +67,13 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   }
   const route = routes[0] ?? null;
   // the bot is waiting on an answer: a typed one counts as much as a tap
+  if (pending && isCorrection(message)) {
+    // the entry is not saved yet: a correction changes the draft, and calling it off drops it
+    if (isCancel(message)) return { kind: "error", code: "dropped" };
+    const change = readChange(message, context);
+    if (!change) return { kind: "error", code: "no_change" };
+    return continueBatch(user, pending.done ?? [], { ...pending.draft, ...change }, pending.rest ?? [], context);
+  }
   if (pending) {
     const answered = answerAsk(pending, readMessage(message, context), route);
     const rest = pending.rest ?? [];

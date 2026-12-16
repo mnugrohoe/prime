@@ -33,6 +33,12 @@ describe("targetOf", () => {
     expect(targetOf("salah harusnya 30rb", saved)).toMatchObject({ appId: "3" });
     expect(targetOf("salah", [])).toBeNull();
   });
+  it("does not take the new value or the correction's own words for the entry's name", () => {
+    const saved = [item("1", "topup gopay"), item("2", "ganti oli"), item("3", "kopi")];
+    expect(targetOf("ganti akun ke gopay", saved, { account: { appId: "gp", name: "Gopay" } })).toMatchObject({ appId: "3" });
+    expect(targetOf("salah harusnya gopay", saved, { account: { appId: "gp", name: "Gopay" } })).toMatchObject({ appId: "3" });
+    expect(targetOf("ganti nominal jadi 50rb", saved, { amount: 50_000 })).toMatchObject({ appId: "3" });
+  });
   it("does not guess between items saved together", () => {
     const saved = [item("1", "kopi", "g"), item("2", "roti", "g")];
     expect(targetOf("salah harusnya 30rb", saved)).toBe("which");

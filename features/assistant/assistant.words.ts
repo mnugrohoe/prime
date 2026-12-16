@@ -70,4 +70,7 @@ const SLANG_WORDS = new RegExp(`(?<![\\p{L}\\p{N}])(?:${Object.keys(SLANG).join(
 export const casual = (text: string) => spellNumbers(text).replace(SLANG_WORDS, (word) => SLANG[word.toLowerCase()]!.padEnd(word.length));
 
 /** "salah, harusnya 30rb" or "ga jadi" is about an earlier entry: it never starts a new one. */
+/** Calling something off: it never changes an entry and never records one. */
+export const isCancel = (message: string) => /^\s*(?:hapus|batal|batalin|cancel)(?![\p{L}])|(?<![\p{L}])(?:ga|gak|nggak|enggak|tidak) jadi(?![\p{L}])/iu.test(message);
+
 export const isCorrection = (message: string) => /^\s*(?:salah|harusnya|hapus|batal|batalin|cancel|koreksi|revisi|(?:ganti|ubah)\s+(?:akun|rekening|kategori|jumlah|nominal|tanggal|jadi|ke)(?:nya)?)(?![\p{L}])|(?<![\p{L}])(?:ga|gak|nggak|enggak|tidak) jadi(?![\p{L}])/iu.test(message);
