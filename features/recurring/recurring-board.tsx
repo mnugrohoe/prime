@@ -4,7 +4,7 @@ import { SenText } from "@/components/money";
 import { DateField } from "@/components/date-field";
 import { WholeNumberField } from "@/components/whole-number-field";
 import { InfoTip, TitleWithTip } from "@/components/info-tip";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { PlusIcon, RefreshCwIcon } from "lucide-react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
@@ -14,13 +14,11 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { EmptyState } from "@/components/states";
 import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
-import type { ActionResult } from "@/lib/action-result";
 import { formatDate } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
@@ -31,6 +29,7 @@ import { billSections, type BillRow } from "./recurring.board";
 import { AutoPayBadge, BillCalendar, BillCards, BillTable } from "./recurring-views";
 import { useDevice } from "@/components/device";
 import { recurringTypes, type RecurringType } from "./recurring.rules";
+import { useSaveAction } from "@/hooks/use-save-action";
 
 // Recurring bills (docs/02-DESIGN.md §3.10): Overdue, This week, Later this month, Later, Paid this
 // month and Ended. A row opens the bill: its schedule, its history (Skipped for a period before the
@@ -423,8 +422,7 @@ function RecurringForm({
   const [debtAppId, setDebtAppId] = useState<string | null>(bill?.debtAppId ?? null);
   const [remarks, setRemarks] = useState(bill?.remarks ?? "");
   const [confirming, setConfirming] = useState(false);
-  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
-  const [pending, startTransition] = useTransition();
+  const { result, pending, run } = useSaveAction(onDone, common.saved);
   const fields = fieldErrorsOf(result);
   const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? errors.VALIDATION : undefined;
   const amountError = fields.amount ? t.errors.amount : undefined;
@@ -438,17 +436,6 @@ function RecurringForm({
     lookups.categories.filter((c) => c.appId === bill?.categoryAppId || (c.active && !isGroup(c, lookups.categories))),
   );
   const accounts = lookups.accounts.filter((a) => a.active || a.appId === bill?.accountAppId);
-
-  function run(action: () => Promise<ActionResult<unknown>>, message: string) {
-    startTransition(async () => {
-      const saved = await action();
-      setResult(saved);
-      if (saved.ok) {
-        toast.add({ title: message, type: "success" });
-        onDone();
-      }
-    });
-  }
 
   return (
     <form

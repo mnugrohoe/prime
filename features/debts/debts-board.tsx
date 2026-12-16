@@ -3,7 +3,7 @@
 import { SenText } from "@/components/money";
 import { DateField } from "@/components/date-field";
 import { TitleWithTip } from "@/components/info-tip";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { CreditCardIcon, HandCoinsIcon, PlusIcon } from "lucide-react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +17,6 @@ import { ChoiceSelect } from "@/components/choice-select";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { EmptyState } from "@/components/states";
 import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
-import type { ActionResult } from "@/lib/action-result";
 import { formatDate } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney } from "@/lib/money";
@@ -26,6 +25,7 @@ import { deleteDebt, saveDebt } from "./debt.actions";
 import { DebtCards, DebtGraph } from "./debts-views";
 import { debtCategoryName, debtTypes, type DebtProgress, type DebtType } from "./debt.rules";
 import { InstallmentForm } from "./installment-form";
+import { useSaveAction } from "@/hooks/use-save-action";
 
 // Debts (docs/02-DESIGN.md §3.10): what you owe and what is owed to you on top, then Borrowed, Lent and
 // Settled. A row opens the debt: its entries, Record repayment, Record more and Edit. A new debt is not
@@ -400,23 +400,11 @@ function DebtForm({ debt, lookups, text, onDone }: { debt: DebtItem | null; look
   const [description, setDescription] = useState(debt?.description ?? "");
   const [remarks, setRemarks] = useState(debt?.remarks ?? "");
   const [confirming, setConfirming] = useState(false);
-  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
-  const [pending, startTransition] = useTransition();
+  const { result, pending, run } = useSaveAction(onDone, common.saved);
   const fields = fieldErrorsOf(result);
   const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? errors.VALIDATION : undefined;
   const amountError = fields.amount ? t.errors.amount : undefined;
   const accounts = lookups.accounts.filter((a) => a.active || a.appId === debt?.accountAppId);
-
-  function run(action: () => Promise<ActionResult<unknown>>, message: string) {
-    startTransition(async () => {
-      const saved = await action();
-      setResult(saved);
-      if (saved.ok) {
-        toast.add({ title: message, type: "success" });
-        onDone();
-      }
-    });
-  }
 
   return (
     <form

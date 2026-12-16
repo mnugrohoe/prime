@@ -34,7 +34,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "@/components/ui/toast";
 import { ChoiceSelect } from "@/components/choice-select";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
-import type { ActionResult } from "@/lib/action-result";
 import { transactionTypes, type TransactionType } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { saveCategory, setCategoryActive } from "./category.actions";
@@ -44,6 +43,7 @@ import { CategoryIcon } from "./category-icon";
 import { CategoryIconPicker } from "./category-icon-picker";
 import { isCategoryIcon } from "./category.icons";
 import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
+import { useSaveAction } from "@/hooks/use-save-action";
 
 // Settings → Categories (docs/02-DESIGN.md §3.9, Q96). On a computer a table (owner, 2026-12-05): name,
 // type, keywords, the two report switches and how many entries use it, sortable, with a search and a
@@ -546,8 +546,7 @@ function CategoryForm({
         (c.active || c.appId === category?.parentAppId),
     )
     .sort((a, b) => a.name.localeCompare(b.name));
-  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
-  const [pending, startTransition] = useTransition();
+  const { result, pending, run } = useSaveAction(onDone, common.saved);
   const fields = fieldErrorsOf(result);
 
   const nameError = fields.name?.includes("taken")
@@ -572,26 +571,12 @@ function CategoryForm({
       .split(/[,\n]/)
       .map(normalizeKeyword)
       .filter((k) => k.length > 0);
-    startTransition(async () => {
-      const saved = await saveCategory(category?.appId ?? null, { name, type, ...flags, parentAppId, remarks, icon, keywords: list });
-      setResult(saved);
-      if (saved.ok) {
-        toast.add({ title: common.saved, type: "success" });
-        onDone();
-      }
-    });
+    run(() => saveCategory(category?.appId ?? null, { name, type, ...flags, parentAppId, remarks, icon, keywords: list }));
   }
 
   function toggleActive() {
     if (!category) return;
-    startTransition(async () => {
-      const saved = await setCategoryActive(category.appId, !category.active);
-      setResult(saved);
-      if (saved.ok) {
-        toast.add({ title: common.saved, type: "success" });
-        onDone();
-      }
-    });
+    run(() => setCategoryActive(category.appId, !category.active));
   }
 
   return (

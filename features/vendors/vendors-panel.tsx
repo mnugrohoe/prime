@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { PlusIcon, StoreIcon } from "lucide-react";
 import { FormSheetContent } from "@/components/device";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
@@ -10,11 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "@/components/ui/toast";
-import type { ActionResult } from "@/lib/action-result";
 import type { Messages } from "@/lib/i18n/messages";
 import { saveVendor, setVendorActive } from "./vendor.actions";
 import type { Vendor } from "./vendor.queries";
+import { useSaveAction } from "@/hooks/use-save-action";
 
 export interface VendorText {
   t: Messages["vendors"];
@@ -80,21 +79,9 @@ const limits = { name: 60, type: 40, phone: 30, address: 200, notes: 200 };
 function VendorForm({ vendor, text, onDone }: { vendor: Vendor | null; text: VendorText; onDone: () => void }) {
   const { t, common, errors } = text;
   const [values, setValues] = useState(() => ({ name: vendor?.name ?? "", type: vendor?.type ?? "", phone: vendor?.phone ?? "", address: vendor?.address ?? "", notes: vendor?.notes ?? "" }));
-  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
-  const [pending, startTransition] = useTransition();
+  const { result, pending, run } = useSaveAction(onDone, common.saved);
   const fields = fieldErrorsOf(result);
   const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? errors.VALIDATION : undefined;
-
-  function run(action: () => Promise<ActionResult<unknown>>) {
-    startTransition(async () => {
-      const saved = await action();
-      setResult(saved);
-      if (saved.ok) {
-        toast.add({ title: common.saved, type: "success" });
-        onDone();
-      }
-    });
-  }
 
   return (
     <form

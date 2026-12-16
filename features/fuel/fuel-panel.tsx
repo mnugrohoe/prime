@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { FuelIcon, PlusIcon } from "lucide-react";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
@@ -24,14 +24,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { toast } from "@/components/ui/toast";
-import type { ActionResult } from "@/lib/action-result";
 import { formatDate, toIsoDay } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { deleteFuelLog, saveFuelLog, saveFuelType } from "./fuel.actions";
 import type { FuelLog, FuelType } from "./fuel.queries";
 import { litersFor, totalFor } from "./fuel.rules";
+import { useSaveAction } from "@/hooks/use-save-action";
 
 export interface FuelText {
   t: Messages["fuel"];
@@ -142,22 +141,13 @@ export function FuelPanel({ logs, perLiter, openLog, openAsset, ...shared }: Sha
 }
 
 /** Runs a save, keeps its result for the field errors, and closes on success. */
-function useSave({ t, common, errors }: FuelText, onDone: () => void) {
-  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
-  const [pending, startTransition] = useTransition();
+function useSave(text: FuelText, onDone: () => void) {
+  const { t, common, errors } = text;
+  const { result, pending, run } = useSaveAction(onDone, common.saved);
   const fields = fieldErrorsOf(result);
   return {
     pending,
-    run(action: () => Promise<ActionResult<unknown>>) {
-      startTransition(async () => {
-        const saved = await action();
-        setResult(saved);
-        if (saved.ok) {
-          toast.add({ title: common.saved, type: "success" });
-          onDone();
-        }
-      });
-    },
+    run,
     errorOf(field: string) {
       const code = fields[field]?.[0];
       if (!code) return undefined;

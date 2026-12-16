@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { CalendarDaysIcon, PlusIcon } from "lucide-react";
 import { ChoiceSelect } from "@/components/choice-select";
 import { DateField } from "@/components/date-field";
@@ -25,13 +25,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "@/components/ui/toast";
-import type { ActionResult } from "@/lib/action-result";
 import { formatDate, parseDay, toIsoDay } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { deleteImportantDate, saveImportantDate } from "./important-date.actions";
 import type { ImportantDate } from "./important-date.queries";
 import { dateKinds, repeats, type DateKind, type Repeat } from "./important-date.rules";
+import { useSaveAction } from "@/hooks/use-save-action";
 
 export interface ImportantDatesText {
   t: Messages["importantDates"];
@@ -105,24 +104,13 @@ function DateForm({ date, members, me, locale, text, onDone }: Shared & { date: 
   }));
   type Values = typeof values;
   const set = <K extends keyof Values>(key: K, value: Values[K]) => setValues((v) => ({ ...v, [key]: value }));
-  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
-  const [pending, startTransition] = useTransition();
+  const { result, pending, run } = useSaveAction(onDone, common.saved);
   const fields = fieldErrorsOf(result);
   const errorOf = (field: string) => {
     const code = fields[field]?.[0];
     if (!code) return undefined;
     return code === "schedule" ? t.errors.schedule : code === "nobody" ? t.errors.nobody : errors.VALIDATION;
   };
-  const run = (action: () => Promise<ActionResult<unknown>>) =>
-    startTransition(async () => {
-      const saved = await action();
-      setResult(saved);
-      if (saved.ok) {
-        toast.add({ title: common.saved, type: "success" });
-        onDone();
-      }
-    });
-
   return (
     <form
       onSubmit={(event) => {

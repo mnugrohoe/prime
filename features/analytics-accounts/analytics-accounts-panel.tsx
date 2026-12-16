@@ -1,7 +1,7 @@
 "use client";
 
 import { SenText } from "@/components/money";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { FolderKanbanIcon, PlusIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,10 +12,8 @@ import { Input } from "@/components/ui/input";
 import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
-import type { ActionResult } from "@/lib/action-result";
 import { formatDate, toIsoDay } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
@@ -23,6 +21,7 @@ import { saveAnalyticsAccount, setAnalyticsAccountActive } from "./analytics-acc
 import type { AnalyticsAccount } from "./analytics-account.rules";
 import { EmptyState } from "@/components/states";
 import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
+import { useSaveAction } from "@/hooks/use-save-action";
 
 // Analytics accounts: events and projects that transactions are tagged with, as a list or cards.
 
@@ -206,22 +205,10 @@ function AnalyticsAccountForm({
   });
   const [noEnd, setNoEnd] = useState(!!account?.startDate && !account.endDate);
   const [remarks, setRemarks] = useState(account?.remarks ?? "");
-  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
-  const [pending, startTransition] = useTransition();
+  const { result, pending, run } = useSaveAction(onDone, common.saved);
   const fields = fieldErrorsOf(result);
   const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? errors.VALIDATION : undefined;
   const datesError = fields.endDate || fields.startDate ? t.errors.order : undefined;
-
-  function run(action: () => Promise<ActionResult<unknown>>) {
-    startTransition(async () => {
-      const saved = await action();
-      setResult(saved);
-      if (saved.ok) {
-        toast.add({ title: common.saved, type: "success" });
-        onDone();
-      }
-    });
-  }
 
   return (
     <form

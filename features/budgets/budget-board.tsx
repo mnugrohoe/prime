@@ -2,7 +2,7 @@
 
 import { SenText } from "@/components/money";
 import { TitleWithTip } from "@/components/info-tip";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TargetIcon } from "lucide-react";
 import { cn } from "cn";
@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { toast } from "@/components/ui/toast";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { DateField } from "@/components/date-field";
@@ -19,12 +18,12 @@ import { EmptyState } from "@/components/states";
 import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
 import { IconByName } from "@/features/categories/client";
 import { FlowChart } from "@/features/accounts/client";
-import type { ActionResult } from "@/lib/action-result";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { deleteBudget, saveBudget } from "./budget.actions";
 import { shiftMonthKey } from "./budget.rules";
 import { BudgetMeter } from "./budget-meter";
+import { useSaveAction } from "@/hooks/use-save-action";
 
 // Budget (docs/02-DESIGN.md §3.16): the month's budgeted categories, each with a bar of what it spent
 // of its budget, then the budget lines. One layout for both devices: rows stack on a phone.
@@ -400,23 +399,11 @@ function BudgetForm({
   const [start, setStart] = useState(line?.start.slice(0, 7) ?? monthKey);
   const [end, setEnd] = useState(line?.end?.slice(0, 7) ?? "");
   const [confirming, setConfirming] = useState(false);
-  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
-  const [pending, startTransition] = useTransition();
+  const { result, pending, run } = useSaveAction(onDone, common.saved);
   const fields = fieldErrorsOf(result);
   const categoryError = fields.categoryAppId ? t.errors.category : undefined;
   const amountError = fields.amountIdr ? t.errors.amount : undefined;
   const orderError = fields.endDate || fields.startDate ? t.errors.order : undefined;
-
-  function run(action: () => Promise<ActionResult<unknown>>, message: string) {
-    startTransition(async () => {
-      const saved = await action();
-      setResult(saved);
-      if (saved.ok) {
-        toast.add({ title: message, type: "success" });
-        onDone();
-      }
-    });
-  }
 
   return (
     <form
