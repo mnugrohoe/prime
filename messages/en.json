@@ -1,4 +1,42 @@
 {
+  "fuel": {
+    "stationFrom": "Nearest, from © OpenStreetMap contributors",
+    "title": "Fuel",
+    "description": "Fill-ups, fuel prices and each vehicle's KM per litre.",
+    "types": "Fuel types",
+    "addType": "Add fuel type",
+    "editType": "Edit fuel type",
+    "noTypes": "No fuel types yet. Add one with its price first.",
+    "name": "Name",
+    "price": "Price per litre",
+    "priceHint": "Changing it updates the fuel type's price.",
+    "fills": "Fill-ups",
+    "add": "Add fill-up",
+    "edit": "Edit fill-up",
+    "empty": "No fill-ups yet.",
+    "noVehicles": "Add a vehicle on Assets first.",
+    "vehicle": "Vehicle",
+    "date": "Date",
+    "time": "Time",
+    "odometer": "Odometer (km)",
+    "lastOdometer": "Last: {n} km",
+    "type": "Fuel type",
+    "total": "Total cost",
+    "liters": "Litres",
+    "fullTank": "Full tank",
+    "station": "Gas station",
+    "paidFrom": "Paid from",
+    "expenseHint": "An expense in Fuel is added to this account.",
+    "perLiter": "{n} km/l",
+    "deleteTitle": "Delete this fill-up?",
+    "deleteText": "Its expense is deleted too.",
+    "errors": {
+      "lower": "Lower than an earlier reading for this vehicle.",
+      "account": "Choose an IDR account.",
+      "category": "The expense category Fuel is missing.",
+      "taken": "That name is already used."
+    }
+  },
   "maintenance": {
     "tasks": {
       "title": "Tasks",
@@ -197,6 +235,7 @@
       "app": "App"
     },
     "items": {
+      "fuel": "Fuel",
       "vendors": "Vendors",
       "dashboard": "Home",
       "notifications": "Notifications",

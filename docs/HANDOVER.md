@@ -71,6 +71,7 @@ Passed: type check, ESLint on the changed folders, targeted Vitest (assistant, c
 
 ## R3 onwards, added 2026-12-16
 
-- [ ] O10. Run `pnpm sheets:setup --yes` on the **production** spreadsheets for the new `vendor`, `asset`, `maintenance_rule` and `maintenance_log` tabs before the first save there (owner only).
+- [ ] O10. Run `pnpm sheets:setup --yes` on the **production** spreadsheets for the new `vendor`, `asset`, `maintenance_rule`, `maintenance_log`, `fuel_type` and `fuel_log` tabs before the first save there (owner only).
 - [ ] T32. Development has migration `0014_function_grants` still pending (`pnpm db:status`).
-- Development holds test rows named `e2e-r3-*` (one inactive vendor, one disposed asset) and `e2e-m-*` (a disposed appliance with one rule) from the save checks.
+- Development holds test rows named `e2e-r3-*` (one inactive vendor, one disposed asset) and `e2e-m-*` (a disposed appliance with one rule) from the save checks, and `e2e-f-*` (vehicles, fuel types, fill-ups with their Rp 50.000 expenses) from the fuel checks.
+- [ ] T33. The OpenStreetMap lookup has not had a live answer yet (the public service returned 502 and then timed out on 2026-12-16). Fuel on a phone: add a fill-up with location allowed (a station is suggested) and with it refused; open its expense from Transactions (the fill-up opens); change the cost (the expense follows); delete it (the expense goes).

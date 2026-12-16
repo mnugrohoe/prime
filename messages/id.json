@@ -1,4 +1,42 @@
 {
+  "fuel": {
+    "stationFrom": "Terdekat, dari © kontributor OpenStreetMap",
+    "title": "BBM",
+    "description": "Pengisian, harga BBM, dan KM per liter tiap kendaraan.",
+    "types": "Jenis BBM",
+    "addType": "Tambah jenis BBM",
+    "editType": "Ubah jenis BBM",
+    "noTypes": "Belum ada jenis BBM. Tambahkan dulu beserta harganya.",
+    "name": "Nama",
+    "price": "Harga per liter",
+    "priceHint": "Mengubahnya memperbarui harga jenis BBM.",
+    "fills": "Pengisian",
+    "add": "Tambah pengisian",
+    "edit": "Ubah pengisian",
+    "empty": "Belum ada pengisian.",
+    "noVehicles": "Tambahkan kendaraan di Aset dulu.",
+    "vehicle": "Kendaraan",
+    "date": "Tanggal",
+    "time": "Jam",
+    "odometer": "Odometer (km)",
+    "lastOdometer": "Terakhir: {n} km",
+    "type": "Jenis BBM",
+    "total": "Total biaya",
+    "liters": "Liter",
+    "fullTank": "Isi penuh",
+    "station": "SPBU",
+    "paidFrom": "Dibayar dari",
+    "expenseHint": "Pengeluaran BBM ditambahkan ke rekening ini.",
+    "perLiter": "{n} km/l",
+    "deleteTitle": "Hapus pengisian ini?",
+    "deleteText": "Pengeluarannya ikut terhapus.",
+    "errors": {
+      "lower": "Lebih rendah dari catatan sebelumnya untuk kendaraan ini.",
+      "account": "Pilih rekening IDR.",
+      "category": "Kategori pengeluaran Fuel tidak ada.",
+      "taken": "Nama itu sudah dipakai."
+    }
+  },
   "maintenance": {
     "tasks": {
       "title": "Tugas",
@@ -197,6 +235,7 @@
       "app": "Aplikasi"
     },
     "items": {
+      "fuel": "BBM",
       "vendors": "Vendor",
       "dashboard": "Beranda",
       "notifications": "Notifikasi",

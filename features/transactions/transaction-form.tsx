@@ -586,7 +586,7 @@ function TransactionForm({
           </dl>
         )}
         {linked && <SheetDescription>{t.linkedLog}</SheetDescription>}
-        {editing?.sourceType === "MAINTENANCE_LOG" && editing.sourceAppId && <OpenLog sourceAppId={editing.sourceAppId} />}
+        {editing?.sourceType && editing.sourceAppId && <OpenLog sourceType={editing.sourceType} sourceAppId={editing.sourceAppId} />}
         {editing && !linked && target.kind === "edit" && target.legCount > 1 && (
           <SheetDescription>{t.legEdit}</SheetDescription>
         )}

@@ -59,6 +59,7 @@ type Editing = { kind: "rule"; rule: MaintenanceRule | null } | { kind: "log"; l
 export function MaintenancePanel({
   standings,
   logs,
+  fills,
   open,
   format,
   locale,
@@ -67,6 +68,8 @@ export function MaintenancePanel({
 }: Lists & {
   standings: RuleStanding[];
   logs: MaintenanceLog[];
+  /** Fuel entries' odometer readings. */
+  fills: { assetAppId: string; odometerKm: number }[];
   /** What the address asks to open. */
   open: { log: string | null; asset: string | null; rule: string | null };
   format: NumberFormat;
@@ -82,7 +85,7 @@ export function MaintenancePanel({
   const assetName = new Map(lists.assets.map((a) => [a.appId, a.name]));
   const ruleName = new Map(standings.map((s) => [s.rule.appId, s.rule.name]));
   const none = lists.assets.length === 0;
-  const km = odometers(logs);
+  const km = odometers([...logs, ...fills]);
   const row = "flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring";
 
   if (none) return <EmptyState icon={<WrenchIcon />} caption={t.noAssets} />;

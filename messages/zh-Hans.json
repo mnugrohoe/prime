@@ -1,4 +1,42 @@
 {
+  "fuel": {
+    "stationFrom": "最近的加油站，来自 © OpenStreetMap 贡献者",
+    "title": "加油",
+    "description": "加油记录、燃油价格和每辆车的油耗。",
+    "types": "燃油类型",
+    "addType": "添加燃油类型",
+    "editType": "编辑燃油类型",
+    "noTypes": "还没有燃油类型。请先添加类型和价格。",
+    "name": "名称",
+    "price": "每升价格",
+    "priceHint": "修改后会更新该燃油类型的价格。",
+    "fills": "加油记录",
+    "add": "添加加油",
+    "edit": "编辑加油",
+    "empty": "还没有加油记录。",
+    "noVehicles": "请先在资产中添加车辆。",
+    "vehicle": "车辆",
+    "date": "日期",
+    "time": "时间",
+    "odometer": "里程表 (km)",
+    "lastOdometer": "上次：{n} km",
+    "type": "燃油类型",
+    "total": "总费用",
+    "liters": "升数",
+    "fullTank": "加满",
+    "station": "加油站",
+    "paidFrom": "付款账户",
+    "expenseHint": "会在此账户添加一笔燃油支出。",
+    "perLiter": "{n} km/l",
+    "deleteTitle": "删除这条加油记录？",
+    "deleteText": "对应的支出也会删除。",
+    "errors": {
+      "lower": "低于此车辆较早的读数。",
+      "account": "请选择 IDR 账户。",
+      "category": "缺少支出类别 Fuel。",
+      "taken": "该名称已被使用。"
+    }
+  },
   "maintenance": {
     "tasks": {
       "title": "待办保养",
@@ -197,6 +235,7 @@
       "app": "应用"
     },
     "items": {
+      "fuel": "加油",
       "vendors": "服务商",
       "dashboard": "首页",
       "notifications": "通知",

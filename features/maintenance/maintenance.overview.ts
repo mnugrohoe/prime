@@ -9,16 +9,18 @@ export interface RuleStanding {
   due: Due;
 }
 
+type Reading = Pick<MaintenanceLog, "assetAppId" | "odometerKm">;
+
 /** The highest odometer read for each asset. */
-export function odometers(logs: Pick<MaintenanceLog, "assetAppId" | "odometerKm">[]): Map<string, number> {
+export function odometers(logs: Reading[]): Map<string, number> {
   const highest = new Map<string, number>();
   for (const log of logs) if (log.odometerKm !== null && log.odometerKm > (highest.get(log.assetAppId) ?? -1)) highest.set(log.assetAppId, log.odometerKm);
   return highest;
 }
 
-/** `logs` newest first. */
-export function standings(rules: MaintenanceRule[], logs: MaintenanceLog[], today: Date): RuleStanding[] {
-  const km = odometers(logs);
+/** `logs` newest first; `fills` are the fuel entries, whose odometer readings count too. */
+export function standings(rules: MaintenanceRule[], logs: MaintenanceLog[], today: Date, fills: Reading[] = []): RuleStanding[] {
+  const km = odometers([...logs, ...fills]);
   return rules.map((rule) => {
     const last = logs.find((log) => log.ruleAppId === rule.appId) ?? null;
     const next = nextDue(rule, last);

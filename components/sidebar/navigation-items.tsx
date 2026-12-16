@@ -7,6 +7,7 @@ import {
   LayoutDashboardIcon,
   PackageIcon,
   WrenchIcon,
+  FuelIcon,
   SquareCheckBigIcon,
   CalendarDaysIcon,
   CalendarRangeIcon,
@@ -93,6 +94,7 @@ const allNavigations: NavGroup[] = [
     key: "assets",
     items: [
       { key: "assets", url: "/assets", icon: <PackageIcon />, built: true },
+      { key: "fuel", url: "/fuel", icon: <FuelIcon />, built: true },
       { key: "maintenance", url: "/maintenance", icon: <WrenchIcon />, built: true },
       { key: "tasks", url: "/tasks", icon: <SquareCheckBigIcon />, built: true },
     ],

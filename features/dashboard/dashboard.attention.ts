@@ -1,4 +1,5 @@
 import "server-only";
+import { listFuelLogs } from "@/features/fuel";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { todayIn } from "@/lib/dates";
 import type { NumberFormat } from "@/lib/money";
@@ -27,8 +28,7 @@ const SOON_DAYS = 7;
 export async function loadAttention() {
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
-  const [rules, logs, assets] = await Promise.all([listMaintenanceRules(), listMaintenanceLogs(), listAssets()]);
-  const [accounts, categories, ledger, rates, billRows, budgets, sync, lookups] = await Promise.all([
+  const [accounts, categories, ledger, rates, billRows, budgets, sync, lookups, rules, logs, assets, fills] = await Promise.all([
     listAccountsWithBalances(),
     listCategories(),
     getLedger(),
@@ -37,6 +37,10 @@ export async function loadAttention() {
     listBudgets(),
     canAccess(user.role, "admin") ? getSyncStatus().catch(() => null) : null,
     loadLookups(user),
+    listMaintenanceRules(),
+    listMaintenanceLogs(),
+    listAssets(),
+    listFuelLogs(),
   ]);
   const today = todayIn(user.timezone);
   const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
@@ -48,7 +52,7 @@ export async function loadAttention() {
   };
   const spending = spendingThisMonth(ledger.spending, budgetsFor(budgets, today), toIdrOrNull, today);
   const items = attentionItems(
-    await joinReminders(attention(billsDue(billRows, ledger.payments, today, SOON_DAYS), cardDues(accounts, today), spending, SOON_DAYS, serviceDues(standings(rules, logs, today), assets)), user.id),
+    await joinReminders(attention(billsDue(billRows, ledger.payments, today, SOON_DAYS), cardDues(accounts, today), spending, SOON_DAYS, serviceDues(standings(rules, logs, today, fills), assets)), user.id),
     new Map(categories.map((c) => [c.appId, c])),
     currencyOf,
     new Map(billRows.map((b) => [b.appId, b])),

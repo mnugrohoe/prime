@@ -1,4 +1,42 @@
 {
+  "fuel": {
+    "stationFrom": "最寄り（© OpenStreetMap contributors）",
+    "title": "給油",
+    "description": "給油の記録、燃料価格、車両ごとの燃費です。",
+    "types": "燃料の種類",
+    "addType": "燃料の種類を追加",
+    "editType": "燃料の種類を編集",
+    "noTypes": "燃料の種類がありません。まず価格と一緒に追加してください。",
+    "name": "名前",
+    "price": "1リットルの価格",
+    "priceHint": "変更すると燃料の種類の価格も更新されます。",
+    "fills": "給油記録",
+    "add": "給油を追加",
+    "edit": "給油を編集",
+    "empty": "給油記録はまだありません。",
+    "noVehicles": "先に資産で車両を追加してください。",
+    "vehicle": "車両",
+    "date": "日付",
+    "time": "時刻",
+    "odometer": "走行距離 (km)",
+    "lastOdometer": "前回: {n} km",
+    "type": "燃料の種類",
+    "total": "合計金額",
+    "liters": "リットル",
+    "fullTank": "満タン",
+    "station": "給油所",
+    "paidFrom": "支払口座",
+    "expenseHint": "この口座に燃料の支出が追加されます。",
+    "perLiter": "{n} km/l",
+    "deleteTitle": "この給油記録を削除しますか？",
+    "deleteText": "関連する支出も削除されます。",
+    "errors": {
+      "lower": "この車両の以前の記録より小さい値です。",
+      "account": "IDR口座を選んでください。",
+      "category": "支出カテゴリ Fuel がありません。",
+      "taken": "その名前は使われています。"
+    }
+  },
   "maintenance": {
     "tasks": {
       "title": "タスク",
@@ -197,6 +235,7 @@
       "app": "アプリ"
     },
     "items": {
+      "fuel": "給油",
       "vendors": "業者",
       "dashboard": "ホーム",
       "notifications": "通知",

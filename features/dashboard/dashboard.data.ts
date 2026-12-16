@@ -1,3 +1,4 @@
+import { listFuelLogs } from "@/features/fuel";
 import { recordLog } from "@/lib/app-log";
 import { keyOf, reminderStates, type ReminderState } from "@/features/reminders";
 import { monthRange, toIsoDay, todayIn } from "@/lib/dates";
@@ -54,7 +55,7 @@ export async function loadDashboard() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
-  const [accounts, categories, ledger, rates, recent, sync, billRows, budgets, wealthDays, lookups] = await Promise.all([
+  const [accounts, categories, ledger, rates, recent, sync, billRows, budgets, wealthDays, lookups, rules, logs, assets, fills] = await Promise.all([
     listAccountsWithBalances(),
     listCategories(),
     getLedger(),
@@ -67,6 +68,10 @@ export async function loadDashboard() {
     readWealthDays(),
     // the entry form opens on Home itself (owner 2026-12-09), so it has what it looks up at hand
     loadLookups(user),
+    listMaintenanceRules(),
+    listMaintenanceLogs(),
+    listAssets(),
+    listFuelLogs(),
   ]);
   const format = (settings?.numberFormat ?? "id") as NumberFormat;
   const today = todayIn(user.timezone);
@@ -177,7 +182,7 @@ export async function loadDashboard() {
       ),
       total: spending.reduce((sum, s) => sum + s.spent, 0),
     },
-    attention: attentionItems(await joinReminders(attention(bills, cards, spending, SOON_DAYS, serviceDues(standings(await listMaintenanceRules(), await listMaintenanceLogs(), today), await listAssets())), user.id), category, currencyOf, billById),
+    attention: attentionItems(await joinReminders(attention(bills, cards, spending, SOON_DAYS, serviceDues(standings(rules, logs, today, fills), assets)), user.id), category, currencyOf, billById),
   };
 }
 

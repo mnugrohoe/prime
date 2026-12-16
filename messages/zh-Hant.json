@@ -1,4 +1,42 @@
 {
+  "fuel": {
+    "stationFrom": "最近的加油站，來自 © OpenStreetMap 貢獻者",
+    "title": "加油",
+    "description": "加油記錄、燃油價格和每輛車的油耗。",
+    "types": "燃油類型",
+    "addType": "新增燃油類型",
+    "editType": "編輯燃油類型",
+    "noTypes": "還沒有燃油類型。請先新增類型和價格。",
+    "name": "名稱",
+    "price": "每公升價格",
+    "priceHint": "修改後會更新該燃油類型的價格。",
+    "fills": "加油記錄",
+    "add": "新增加油",
+    "edit": "編輯加油",
+    "empty": "還沒有加油記錄。",
+    "noVehicles": "請先在資產中新增車輛。",
+    "vehicle": "車輛",
+    "date": "日期",
+    "time": "時間",
+    "odometer": "里程表 (km)",
+    "lastOdometer": "上次：{n} km",
+    "type": "燃油類型",
+    "total": "總費用",
+    "liters": "公升數",
+    "fullTank": "加滿",
+    "station": "加油站",
+    "paidFrom": "付款帳戶",
+    "expenseHint": "會在此帳戶新增一筆燃油支出。",
+    "perLiter": "{n} km/l",
+    "deleteTitle": "刪除這筆加油記錄？",
+    "deleteText": "對應的支出也會刪除。",
+    "errors": {
+      "lower": "低於此車輛較早的讀數。",
+      "account": "請選擇 IDR 帳戶。",
+      "category": "缺少支出類別 Fuel。",
+      "taken": "該名稱已被使用。"
+    }
+  },
   "maintenance": {
     "tasks": {
       "title": "待辦保養",
@@ -197,6 +235,7 @@
       "app": "應用程式"
     },
     "items": {
+      "fuel": "加油",
       "vendors": "服務商",
       "dashboard": "首頁",
       "notifications": "通知",

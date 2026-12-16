@@ -39,3 +39,11 @@ test("Tasks and Notifications: the pages open", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: en.notifications.title })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("Fuel: the page opens", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/fuel");
+  await expect(page.getByRole("heading", { level: 1, name: en.fuel.title })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  expect(errors).toEqual([]);
+});

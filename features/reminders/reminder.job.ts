@@ -1,4 +1,5 @@
 import "server-only";
+import { listFuelLogs } from "@/features/fuel";
 import { prisma } from "@/lib/prisma";
 import { toIsoDay, todayIn } from "@/lib/dates";
 import { signOf } from "@/lib/domain";
@@ -32,7 +33,7 @@ const JOB_TIME_ZONE = "Asia/Jakarta";
 const SOURCES: SourceType[] = ["RECURRING", "CARD_DUE", "MAINTENANCE"];
 
 export async function syncReminders(): Promise<{ created: number; updated: number }> {
-  const [bills, accounts, categories, rows, rules, logs, assets] = await Promise.all([
+  const [bills, accounts, categories, rows, rules, logs, assets, fills] = await Promise.all([
     listRecurring(),
     listAccounts(),
     listCategories(),
@@ -40,6 +41,7 @@ export async function syncReminders(): Promise<{ created: number; updated: numbe
     listMaintenanceRules(),
     listMaintenanceLogs(),
     listAssets(),
+    listFuelLogs(),
   ]);
   const today = todayIn(JOB_TIME_ZONE);
   const typeOf = new Map(categories.map((c) => [c.appId, c.type]));
@@ -60,7 +62,7 @@ export async function syncReminders(): Promise<{ created: number; updated: numbe
   const billById = new Map(bills.map((b) => [b.appId, b]));
   const cardById = new Map(accounts.map((a) => [a.appId, a]));
   const assetById = new Map(assets.filter((a) => a.status === "ACTIVE").map((a) => [a.appId, a]));
-  const services: Service[] = standings(rules, logs, today).map(({ rule, next }) => {
+  const services: Service[] = standings(rules, logs, today, fills).map(({ rule, next }) => {
     const asset = assetById.get(rule.assetAppId);
     return { appId: rule.appId, name: `${asset?.name ?? "?"}: ${rule.name}`, due: next.date ? toIsoDay(next.date) : null, active: rule.active && !!asset };
   });

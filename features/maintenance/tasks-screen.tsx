@@ -4,6 +4,7 @@ import { CircleCheckIcon } from "lucide-react";
 import { TitleWithTip } from "@/components/info-tip";
 import { EmptyState } from "@/components/states";
 import { buttonVariants } from "@/components/ui/button";
+import { listFuelLogs } from "@/features/fuel";
 import { listAssets } from "@/features/assets";
 import { requireSession } from "@/features/auth";
 import { todayIn } from "@/lib/dates";
@@ -23,10 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export async function TasksScreen() {
   const user = await requireSession();
-  const [messages, locale, rules, logs, assets] = await Promise.all([getMessages(), getLocale(), listMaintenanceRules(), listMaintenanceLogs(), listAssets()]);
+  const [messages, locale, rules, logs, assets, fills] = await Promise.all([getMessages(), getLocale(), listMaintenanceRules(), listMaintenanceLogs(), listAssets(), listFuelLogs()]);
   const t = messages.maintenance;
   const names = new Map(assets.filter((a) => a.status === "ACTIVE").map((a) => [a.appId, a.name]));
-  const watched = standings(rules, logs, todayIn(user.timezone)).filter((s) => s.rule.active && names.has(s.rule.assetAppId));
+  const watched = standings(rules, logs, todayIn(user.timezone), fills).filter((s) => s.rule.active && names.has(s.rule.assetAppId));
   const groups: { key: "overdue" | "soon" | "watching"; rows: RuleStanding[] }[] = [
     { key: "overdue", rows: watched.filter((s) => s.due.state === "overdue") },
     { key: "soon", rows: watched.filter((s) => s.due.state === "soon") },

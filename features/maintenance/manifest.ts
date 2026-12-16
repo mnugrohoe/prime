@@ -7,7 +7,7 @@ export const manifest = defineManifest({
   category: "finance",
   status: "beta",
   since: "0.1.20",
-  depends: ["accounts", "assets", "auth", "categories", "transactions", "users", "vendors"],
+  depends: ["accounts", "assets", "auth", "categories", "fuel", "transactions", "users", "vendors"],
   routes: ["/maintenance", "/tasks"],
   data: ["maintenance_rule", "maintenance_log"],
   services: ["supabase", "sheets"],

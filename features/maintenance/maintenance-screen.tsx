@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { TitleWithTip } from "@/components/info-tip";
+import { listFuelLogs } from "@/features/fuel";
 import { listAccounts } from "@/features/accounts";
 import { listAssets } from "@/features/assets";
 import { requireSession } from "@/features/auth";
@@ -24,7 +25,7 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 
 export async function MaintenanceScreen({ searchParams }: { searchParams: Search }) {
   const user = await requireSession();
-  const [search, messages, locale, rules, logs, assets, vendors, accounts, own] = await Promise.all([
+  const [search, messages, locale, rules, logs, assets, vendors, accounts, own, fills] = await Promise.all([
     searchParams,
     getMessages(),
     getLocale(),
@@ -34,6 +35,7 @@ export async function MaintenanceScreen({ searchParams }: { searchParams: Search
     listVendors(),
     listAccounts(),
     findUserSettings(user.id),
+    listFuelLogs(),
   ]);
   const one = (key: string) => (typeof search[key] === "string" ? (search[key] as string) : null);
   const { title, description } = messages.maintenance;
@@ -43,7 +45,8 @@ export async function MaintenanceScreen({ searchParams }: { searchParams: Search
         <TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />
       </header>
       <MaintenancePanel
-        standings={standings(rules, logs, todayIn(user.timezone))}
+        standings={standings(rules, logs, todayIn(user.timezone), fills)}
+        fills={fills.map((f) => ({ assetAppId: f.assetAppId, odometerKm: f.odometerKm }))}
         logs={logs}
         assets={assets.map((a) => ({ appId: a.appId, name: a.name, vehicle: a.type === "VEHICLE", active: a.status === "ACTIVE" }))}
         vendors={vendors.map((v) => ({ appId: v.appId, name: v.name, active: v.active }))}
