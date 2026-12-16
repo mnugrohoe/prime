@@ -3,10 +3,9 @@
 import { SenText } from "@/components/money";
 import { DateField } from "@/components/date-field";
 import { useMemo, useState, useTransition } from "react";
-import { ChevronDownIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
+import { ChevronDownIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { OpenLog } from "./open-log";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { FormSheetContent } from "@/components/device";
@@ -21,27 +20,12 @@ import { parseDay, toIsoDay } from "@/lib/dates";
 import { isTransfer, persons, type Currency, type Person, type TransactionType } from "@/lib/domain";
 import { formatMoney } from "@/lib/money";
 import { CategoryIcon, entryModes, isGroup, modeOf, mostUsed, suggestCategory, treeOrder, type Category, type EntryMode } from "@/features/categories/client";
-import {
-  createSplit,
-  createTransaction,
-  createTransfer,
-  deleteTransaction,
-  updateSplit,
-  updateTransaction,
-  updateTransfer,
-  type Saved,
-} from "./transaction.actions";
+import { createSplit, createTransaction, createTransfer, deleteTransaction, updateSplit, updateTransaction, updateTransfer, type Saved } from "./transaction.actions";
 import { groupShape, officeAnalyticsId, type Transaction } from "./transaction.rules";
 import { mostUsedAccounts, type Lookups } from "./transaction.view";
 import type { TransactionsText } from "./transaction-list-parts";
-import {
-  effectiveTransfer,
-  transferCheck,
-  TransferFields,
-  TransferSummary,
-  type FeeLine,
-  type MoneyLine,
-} from "./transfer-fields";
+import { effectiveTransfer, transferCheck, TransferFields, TransferSummary, type FeeLine, type MoneyLine } from "./transfer-fields";
+import { CategoryChips, QuickPicks } from "./transaction-form-picks";
 
 // The transaction form in a sheet (R1.6, R1.7, docs/02-DESIGN.md §3.7). The type comes from the category;
 // the tabs only narrow which categories are offered. Transfer writes one row per source, destination
@@ -911,47 +895,5 @@ function transferCategory(categories: Category[], type: "TRANSFER_OUT" | "TRANSF
     categories.find((c) => c.name === fixedName && c.active)?.appId ??
     categories.find((c) => c.type === type && c.active)?.appId ??
     null
-  );
-}
-
-function CategoryChips({
-  suggestion,
-  often,
-  onPick,
-  t,
-}: {
-  suggestion: Category | null;
-  often: Category[];
-  onPick: (id: string) => void;
-  t: TransactionsText["t"];
-}) {
-  if (!suggestion && often.length === 0) return null;
-  return (
-    <div className="flex flex-col gap-2">
-      {suggestion && <QuickPicks label={t.suggested} items={[suggestion]} onPick={onPick} />}
-      <QuickPicks label={t.mostUsed} items={often} onPick={onPick} />
-    </div>
-  );
-}
-
-/** A labelled row of quick picks under a field: suggested or most used categories and accounts. */
-function QuickPicks({ label, items, onPick }: { label: string; items: { appId: string; name: string }[]; onPick: (id: string) => void }) {
-  if (items.length === 0) return null;
-  // small badges, not buttons (owner, 2026-12-05): a quick pick should not look like an action.
-  // 24 px tall; the ::after takes the tap area to 44 px tall (DESIGN.md §10) without widening it.
-  return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-3 text-xs text-muted-foreground">
-      <span>{label}</span>
-      {items.map((item) => (
-        <Badge
-          key={item.appId}
-          variant="outline"
-          render={<button type="button" onClick={() => onPick(item.appId)} />}
-          className="relative h-6 px-2.5 outline-none after:absolute after:-inset-y-3 after:inset-x-0 hover:bg-muted"
-        >
-          {item.name}
-        </Badge>
-      ))}
-    </div>
   );
 }

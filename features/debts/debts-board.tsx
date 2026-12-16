@@ -1,31 +1,27 @@
 "use client";
 
 import { SenText } from "@/components/money";
-import { DateField } from "@/components/date-field";
 import { TitleWithTip } from "@/components/info-tip";
 import { useState } from "react";
 import { CreditCardIcon, HandCoinsIcon, PlusIcon } from "lucide-react";
 import { cn } from "cn";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { FormSheetContent } from "@/components/device";
-import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
-import { AmountInput } from "@/components/amount-input";
-import { ChoiceSelect } from "@/components/choice-select";
-import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { EmptyState } from "@/components/states";
-import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
-import { formatDate } from "@/lib/dates";
-import type { Messages } from "@/lib/i18n/messages";
+import { useViewMode, ViewSwitch } from "@/components/view-switch";
 import { formatMoney } from "@/lib/money";
-import { EntrySheet, prefilledEntry, type FormTarget, type Lookups, type TransactionsText } from "@/features/transactions/client";
-import { deleteDebt, saveDebt } from "./debt.actions";
+import { EntrySheet, prefilledEntry, type FormTarget, type Lookups } from "@/features/transactions/client";
+import { saveDebt } from "./debt.actions";
 import { DebtCards, DebtGraph } from "./debts-views";
-import { debtCategoryName, debtTypes, type DebtProgress, type DebtType } from "./debt.rules";
+import { debtCategoryName, debtTypes } from "./debt.rules";
 import { InstallmentForm } from "./installment-form";
-import { useSaveAction } from "@/hooks/use-save-action";
+import { day, type Action, type DebtItem, type DebtsText } from "./debts-parts";
+import { DebtDetail } from "./debt-detail";
+import { DebtForm } from "./debt-form";
+export { type DebtsText } from "./debts-parts";
+export { type DebtItem } from "./debts-parts";
 
 // Debts (docs/02-DESIGN.md §3.10): what you owe and what is owed to you on top, then Borrowed, Lent and
 // Settled. A row opens the debt: its entries, Record repayment, Record more and Edit. A new debt is not
@@ -33,33 +29,6 @@ import { useSaveAction } from "@/hooks/use-save-action";
 // so it is not counted twice. One layout for both devices.
 
 const modes = ["list", "cards", "graph"] as const;
-
-export interface DebtsText {
-  views: ViewText;
-  t: Messages["debts"];
-  common: Messages["common"];
-  errors: Messages["errors"];
-  entry: TransactionsText;
-}
-
-export interface DebtItem extends DebtProgress {
-  appId: string;
-  name: string;
-  type: DebtType;
-  date: string;
-  description: string | null;
-  amount: number;
-  accountAppId: string | null;
-  remarks: string | null;
-  initialTransactionAppId: string | null;
-  /** The monthly bill that pays it (an installment), when there is one. */
-  bill: { appId: string; name: string; amount: number; categoryAppId: string; accountAppId: string } | null;
-  entries: { appId: string; day: string; amount: number; income: boolean; accountAppId: string; description: string | null }[];
-}
-
-type Action = "repay" | "more" | "start";
-
-const day = (iso: string) => formatDate(new Date(`${iso}T00:00:00Z`));
 
 /** What a repayment usually is: the last one (an installment), never above what is left; the rest when none yet. */
 function repaymentGuess(debt: DebtItem): number {
@@ -272,237 +241,5 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
         text={text.entry}
       />
     </div>
-  );
-}
-
-function DebtDetail({
-  debt,
-  money,
-  lookups,
-  text,
-  onRecord,
-  onStart,
-  onEdit,
-}: {
-  debt: DebtItem;
-  money: (debt: DebtItem, amount: number) => string;
-  lookups: Lookups;
-  text: DebtsText;
-  onRecord: (action: Action) => void;
-  onStart: (entryAppId: string) => void;
-  onEdit: () => void;
-}) {
-  const { t } = text;
-  const accountName = (id: string | null) => lookups.accounts.find((a) => a.appId === id)?.name ?? t.noAccount;
-  // a repayment moves money the other way from the debt: out for borrowed, in for lent
-  const repayment = (income: boolean) => (debt.type === "BORROWED" ? !income : income);
-  return (
-    <div className="flex min-h-full flex-col">
-      <SheetHeader>
-        <SheetTitle>{debt.name}</SheetTitle>
-        <SheetDescription className="tabular-nums">
-          {t.types[debt.type]} · {t.since.replace("{date}", day(debt.date))}
-        </SheetDescription>
-      </SheetHeader>
-      <div className="flex flex-col gap-4 px-6">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-heading text-2xl font-semibold tabular-nums">
-            <SenText format={lookups.format}>{debt.settled ? t.settled : t.remainingOf.replace("{remaining}", money(debt, debt.remaining)).replace("{principal}", money(debt, debt.principal))}</SenText>
-          </span>
-          <span className="text-sm text-muted-foreground tabular-nums"><SenText format={lookups.format}>{t.repaidOf.replace("{repaid}", money(debt, debt.repaid))}</SenText></span>
-        </div>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          <dt className="text-muted-foreground">{t.account}</dt>
-          <dd>{accountName(debt.accountAppId)}</dd>
-          {debt.description && (
-            <>
-              <dt className="text-muted-foreground">{t.descriptionLabel}</dt>
-              <dd>{debt.description}</dd>
-            </>
-          )}
-          {debt.remarks && (
-            <>
-              <dt className="text-muted-foreground">{t.remarks}</dt>
-              <dd>{debt.remarks}</dd>
-            </>
-          )}
-        </dl>
-        {debt.bill && <p className="text-sm text-muted-foreground">{t.billHint.replace("{name}", debt.bill.name)}</p>}
-        {/* an installment's money never passes through an account, so there is nothing to record */}
-        {!debt.initialTransactionAppId && !debt.bill && (
-          <div className="flex flex-col gap-2 rounded-xl border border-dashed p-3">
-            <p className="text-sm text-muted-foreground">{t.startHint}</p>
-            <Button variant="outline" className="self-start" onClick={() => onRecord("start")}>
-              {t.recordStart[debt.type]}
-            </Button>
-          </div>
-        )}
-        {/* the actions, then the entries last (owner 2026-12-08, audit 011) */}
-        <div className="flex flex-wrap gap-2">
-          {!debt.settled && <Button onClick={() => onRecord("repay")}>{t.repay}</Button>}
-          <Button variant="outline" onClick={() => onRecord("more")}>
-            {t.more}
-          </Button>
-          <Button variant="outline" onClick={onEdit}>
-            {t.edit}
-          </Button>
-          {/* a debt such as a home loan will link to its asset once Assets is built (R3) */}
-          <Button variant="outline" disabled title={t.soon}>
-            {t.linkAsset}
-            <span className="sr-only"> ({t.soon})</span>
-          </Button>
-        </div>
-        <section aria-labelledby="debt-entries" className="flex flex-col gap-2">
-          <h3 id="debt-entries" className="text-sm font-medium">
-            {t.entries}
-          </h3>
-          {debt.entries.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t.noEntries}</p>
-          ) : (
-            <ul className="flex max-h-72 flex-col divide-y overflow-y-auto rounded-xl border text-sm">
-              {debt.entries.map((entry) => (
-                <li key={entry.appId || `${entry.day}-${entry.amount}`} className="flex items-center justify-between gap-3 px-3 py-2">
-                  <span className="flex min-w-0 flex-col">
-                    <span className="tabular-nums">{day(entry.day)}</span>
-                    <span className="truncate text-xs text-muted-foreground">{accountName(entry.accountAppId)}</span>
-                  </span>
-                  <span className="flex items-center gap-2 tabular-nums">
-                    {entry.appId === debt.initialTransactionAppId ? (
-                      <Badge variant="outline">{t.started}</Badge>
-                    ) : (
-                      <Badge variant={repayment(entry.income) ? "secondary" : "outline"}>{repayment(entry.income) ? t.entryRepay : t.entryMore}</Badge>
-                    )}
-                    <SenText format={lookups.format}>{money(debt, entry.amount)}</SenText>
-                  </span>
-                  {/* money the debt's way may be the money it started with, entered by hand */}
-                  {entry.appId && entry.appId !== debt.initialTransactionAppId && !repayment(entry.income) && (
-                    <Button variant="ghost" size="sm" onClick={() => onStart(entry.appId)}>
-                      {t.setStart}
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-    </div>
-  );
-}
-
-function DebtForm({ debt, lookups, text, onDone }: { debt: DebtItem | null; lookups: Lookups; text: DebtsText; onDone: () => void }) {
-  const { t, common, errors } = text;
-  const [name, setName] = useState(debt?.name ?? "");
-  const [type, setType] = useState<DebtType>(debt?.type ?? "BORROWED");
-  const [date, setDate] = useState(debt?.date ?? lookups.today);
-  const [amount, setAmount] = useState<number | null>(debt?.amount ?? null);
-  const [accountAppId, setAccountAppId] = useState<string | null>(debt?.accountAppId ?? null);
-  const [description, setDescription] = useState(debt?.description ?? "");
-  const [remarks, setRemarks] = useState(debt?.remarks ?? "");
-  const [confirming, setConfirming] = useState(false);
-  const { result, pending, run } = useSaveAction(onDone, common.saved);
-  const fields = fieldErrorsOf(result);
-  const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? errors.VALIDATION : undefined;
-  const amountError = fields.amount ? t.errors.amount : undefined;
-  const accounts = lookups.accounts.filter((a) => a.active || a.appId === debt?.accountAppId);
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        run(
-          () =>
-            saveDebt(debt?.appId ?? null, {
-              date,
-              type,
-              name,
-              description,
-              amount: amount ?? 0,
-              accountAppId: accountAppId ?? "",
-              remarks,
-              initialTransactionAppId: debt?.initialTransactionAppId ?? "",
-            }),
-          common.saved,
-        );
-      }}
-      className="flex min-h-full flex-col"
-      noValidate
-    >
-      <SheetHeader>
-        <SheetTitle>{debt ? t.edit : t.add}</SheetTitle>
-      </SheetHeader>
-      <div className="flex flex-col gap-4 px-6">
-        <Field id="debt-name" label={t.name} error={nameError}>
-          <Input id="debt-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required {...describedBy("debt-name", nameError)} />
-        </Field>
-        <div className="grid grid-cols-2 gap-4">
-          <Field id="debt-type" label={t.type}>
-            <ChoiceSelect<DebtType> id="debt-type" value={type} onValueChange={setType} choices={debtTypes.map((d) => ({ value: d, label: t.types[d] }))} />
-          </Field>
-          <Field id="debt-date" label={t.date}>
-            <DateField id="debt-date" value={date} onChange={setDate} locale={lookups.locale} common={common} />
-          </Field>
-        </div>
-        <Field id="debt-amount" label={t.amount} error={amountError}>
-          <AmountInput
-            id="debt-amount"
-            value={amount}
-            onValueChange={setAmount}
-            currency={accounts.find((a) => a.appId === accountAppId)?.currency ?? "IDR"}
-            format={lookups.format}
-            invalidText={common.calculatorInvalid}
-            resultText={common.calculatorResult}
-            calculator={common.calculator}
-            {...describedBy("debt-amount", amountError)}
-          />
-        </Field>
-        <Field id="debt-account" label={t.account} hint={common.optional}>
-          <ChoiceSelect<string | null>
-            id="debt-account"
-            search={common.listSearch}
-            value={accountAppId}
-            onValueChange={setAccountAppId}
-            choices={[{ value: null, label: t.noAccount }, ...accounts.map((a) => ({ value: a.appId, label: a.name, detail: a.currency }))]}
-          />
-        </Field>
-        <Field id="debt-description" label={t.descriptionLabel} hint={common.optional}>
-          <Input id="debt-description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} />
-        </Field>
-        <Field id="debt-remarks" label={t.remarks} hint={common.optional}>
-          <Input id="debt-remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={200} />
-        </Field>
-        {result && !result.ok && !result.error.details?.fields && (
-          <p role="alert" className="text-sm text-destructive">
-            {result.error.code === "LINKED" ? t.errors.linked : (errors[result.error.code] ?? errors.STORAGE)}
-          </p>
-        )}
-      </div>
-      <SheetFooter className="flex-row flex-wrap justify-between">
-        {confirming && debt ? (
-          <div className="flex w-full flex-col gap-2">
-            <p className="text-sm">{t.deleteConfirm}</p>
-            <div className="flex gap-2">
-              <Button type="button" variant="destructive" disabled={pending} onClick={() => run(() => deleteDebt(debt.appId), common.deleted)}>
-                {pending ? common.deleting : common.delete}
-              </Button>
-              <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirming(false)}>
-                {common.cancel}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <Button type="submit" disabled={pending}>
-              {pending ? common.saving : common.save}
-            </Button>
-            {debt && (
-              <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirming(true)}>
-                {common.delete}
-              </Button>
-            )}
-          </>
-        )}
-      </SheetFooter>
-    </form>
   );
 }
