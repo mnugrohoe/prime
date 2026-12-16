@@ -6,6 +6,9 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ## 0.1.20 · 2026-12-16
 
+### Added
+- Assets (beta): keep your property, vehicles, gadgets and appliances, link the purchase entry, and mark them sold or disposed. Vendors, the workshops and services you use, are under Settings.
+
 ### Fixed
 - When two budgets of one category cover the same month, the one that starts later now applies; before, they were added together.
 - On narrow phones the chat send button no longer goes past the edge of the screen, and the chat page no longer scrolls by a few pixels.

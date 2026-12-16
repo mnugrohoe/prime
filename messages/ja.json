@@ -1,4 +1,46 @@
 {
+  "assets": {
+    "title": "資産",
+    "description": "家族が持っているもの：不動産、車両、機器、家電。",
+    "add": "資産を追加",
+    "edit": "資産を編集",
+    "empty": "資産はまだありません。車、家電、不動産を追加してください。",
+    "showGone": "売却・廃棄も表示",
+    "name": "名前",
+    "type": "種類",
+    "plateNumber": "ナンバー",
+    "owner": "所有者",
+    "purchaseDate": "購入日",
+    "purchasePriceIdr": "購入価格 (IDR)",
+    "transaction": "購入の取引",
+    "transactionHint": "購入日の前後7日の取引です。",
+    "currentValueIdr": "現在の価値 (IDR)",
+    "location": "場所",
+    "serialNumber": "製造番号",
+    "warrantyEnd": "保証期限",
+    "status": "状態",
+    "soldDate": "売却日",
+    "soldPriceIdr": "売却価格 (IDR)",
+    "remarks": "メモ",
+    "noDate": "日付なし",
+    "warrantyUntil": "保証は{date}まで",
+    "types": {
+      "PROPERTY": "不動産",
+      "VEHICLE": "車両",
+      "GADGET": "機器",
+      "APPLIANCE": "家電"
+    },
+    "statuses": {
+      "ACTIVE": "使用中",
+      "SOLD": "売却済み",
+      "DISPOSED": "廃棄済み"
+    },
+    "errors": {
+      "soldDate": "売却した資産には売却日が必要です。",
+      "order": "購入日より前です。",
+      "gone": "その取引はなくなりました。"
+    }
+  },
   "vendors": {
     "add": "業者を追加",
     "edit": "業者を編集",

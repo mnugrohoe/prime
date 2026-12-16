@@ -27,6 +27,7 @@ The Developer page **Project progress** (`/progress`, `features/progress`) reads
 4. Log real expenses for a week (R1.11). R1 is done after that.
 
 **Coding**
+0. R3 is being built in step order, then R4 (owner, 2026-12-16).
 1. Mark R1 done once owner steps 3 and 4 pass, and fix whatever they find.
 2. R2 reminders (Q103) are built, in the order of Q104: reminder rows (R2.4), inbox and Today block (R2.7), Web Push (R2.5), instant notice (R2.8), lunch job with the email copy (R2.6). Left: the R2 check (R2.11), which is the HANDOVER tests T9 to T12 on a phone.
 3. The shared to-do list (R2.9, R2.10, Q105) is built; its check is in R2.11.
@@ -132,10 +133,10 @@ Done when: a member can add a transaction, ask a balance, a budget or the bills 
 
 ---
 
-## 7. R3: assets, maintenance, fuel (about 12 sessions)
+## 7. R3: assets, maintenance, fuel (about 12 sessions) 🟡
 | Step | What | Closes |
 |---|---|---|
-| R3.1 | Vendors (a section of Settings, Q96), assets with status and purchase link | 10: 3.4 #1 |
+| R3.1 ✅ | Vendors (a section of Settings, Q96), assets with status and purchase link | 10: 3.4 #1 |
 | R3.2 | Maintenance rules: months, KM or both; the earlier one wins; next due counts from the last real service | 10: 3.4 #2 |
 | R3.3 | Maintenance log with its linked expense: edit and delete carry over, and the transaction list opens the log form | 10: 3.4 #3, #4 |
 | R3.4 | Tasks screen (due and watched items) and reminders | 10: 3.4 #10 |

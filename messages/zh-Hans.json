@@ -1,4 +1,46 @@
 {
+  "assets": {
+    "title": "资产",
+    "description": "家庭拥有的物品：房产、车辆、设备和家电。",
+    "add": "添加资产",
+    "edit": "编辑资产",
+    "empty": "还没有资产。添加车辆、家电或房产。",
+    "showGone": "显示已出售和已处置",
+    "name": "名称",
+    "type": "类型",
+    "plateNumber": "车牌号",
+    "owner": "所有人",
+    "purchaseDate": "购买日期",
+    "purchasePriceIdr": "购买价格 (IDR)",
+    "transaction": "购买交易",
+    "transactionHint": "购买日期前后 7 天内的交易。",
+    "currentValueIdr": "当前价值 (IDR)",
+    "location": "位置",
+    "serialNumber": "序列号",
+    "warrantyEnd": "保修截止",
+    "status": "状态",
+    "soldDate": "出售日期",
+    "soldPriceIdr": "出售价格 (IDR)",
+    "remarks": "备注",
+    "noDate": "无日期",
+    "warrantyUntil": "保修至 {date}",
+    "types": {
+      "PROPERTY": "房产",
+      "VEHICLE": "车辆",
+      "GADGET": "设备",
+      "APPLIANCE": "家电"
+    },
+    "statuses": {
+      "ACTIVE": "使用中",
+      "SOLD": "已出售",
+      "DISPOSED": "已处置"
+    },
+    "errors": {
+      "soldDate": "已出售的资产需要出售日期。",
+      "order": "早于购买日期。",
+      "gone": "该交易已不存在。"
+    }
+  },
   "vendors": {
     "add": "添加服务商",
     "edit": "编辑服务商",

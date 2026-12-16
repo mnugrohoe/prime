@@ -2,6 +2,7 @@ import type { FeatureManifest } from "@/lib/feature-manifest";
 import { manifest as about } from "./about/manifest";
 import { manifest as accounts } from "./accounts/manifest";
 import { manifest as analyticsAccounts } from "./analytics-accounts/manifest";
+import { manifest as assets } from "./assets/manifest";
 import { manifest as api } from "./api/manifest";
 import { manifest as apiKeys } from "./api-keys/manifest";
 import { manifest as assistant } from "./assistant/manifest";
@@ -45,6 +46,7 @@ export const featureManifests: readonly FeatureManifest[] = [
   debts,
   categories,
   analyticsAccounts,
+  assets,
   settings,
   vendors,
   users,

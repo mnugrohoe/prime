@@ -28,7 +28,7 @@ For a new Claude Code session (cloud or another computer). State on 2026-12-16: 
 ## Open: tests
 
 - [ ] T27. `pnpm test:e2e e2e/chat.spec.ts` (desktop and phone) and `e2e/home-entry.spec.ts` on the phone layout: the tab bar now has five tabs (Home, Transactions, Assistant raised in the middle, Accounts, Profile), `/chat` is no longer under Profile, the composer has its field on top and its controls below, and **Members now see the Assistant** (the old check "a Member has no menu item" is wrong). Selectors in the specs may need to follow. Not run since the UI change.
-- [ ] T28. `e2e/crud.spec.ts` fails: the edit step expects the saved row to be dimmed and `inert` while it saves (`tr[inert]`, `aria-busy`, line 95); it never is. Code unchanged since 0.1.16, so it may be the spec or a real regression. After a failed run the delete step can time out ("element was detached").
+- [ ] T28. Passed once on 2026-12-16 (desktop, `E2E_WRITE=1`); not repeated, so it may be intermittent. `e2e/crud.spec.ts` fails: the edit step expects the saved row to be dimmed and `inert` while it saves (`tr[inert]`, `aria-busy`, line 95); it never is. Code unchanged since 0.1.16, so it may be the spec or a real regression. After a failed run the delete step can time out ("element was detached").
 - [ ] T29. By eye, `/chat` on a phone and desktop, as a Developer, an Admin and a Member: the field above, the plus, the model pill, dictation and send below (filled round buttons); the model picker lists Gemini Flash and Flash-Lite with "Show all models"; a sent message shows at once with the progress label; a question the dictionary cannot place is answered by the picked model with a table; export (Admin and Developer only) gives a Markdown file; the Telegram button and Review show for Developers only; About shows the beta note.
 - [ ] T30. By eye, the OAuth consent page (`/oauth/authorize` from a registered client) and Settings → API keys → Connected apps (Disconnect cuts a token at once).
 - [ ] T31. Add `/design/system` specimens for the new parts (tab bar with the raised Assistant, composer, consent card); the Specimen for TabBar already takes the Assistant label.
@@ -68,3 +68,9 @@ Passed: type check, ESLint on the changed folders, targeted Vitest (assistant, c
 - [ ] T24. As Developer, `/chat/review`: the chatroom list, and Export on another member's room (numbers all 9). As Admin, `/api/chat/export?member=<id>` answers 403.
 - [x] T25. Production has `GEMINI_API_KEY` and `AI_GATEWAY_API_KEY` (names checked in Vercel, 2026-12-16).
 - [ ] T26. Speed, with T22: a question about a day, a week or a year sums the whole transaction table.
+
+## R3 onwards, added 2026-12-16
+
+- [ ] O10. Run `pnpm sheets:setup --yes` on the **production** spreadsheets for the new `vendor` and `asset` tabs before the first save there (owner only).
+- [ ] T32. Development has migration `0014_function_grants` still pending (`pnpm db:status`).
+- Development holds test rows named `e2e-r3-*` (one inactive vendor, one disposed asset) from the save check.

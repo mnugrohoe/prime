@@ -1,4 +1,46 @@
 {
+  "assets": {
+    "title": "Assets",
+    "description": "What the household owns: property, vehicles, gadgets and appliances.",
+    "add": "Add asset",
+    "edit": "Edit asset",
+    "empty": "No assets yet. Add a vehicle, an appliance or a property.",
+    "showGone": "Show sold and disposed",
+    "name": "Name",
+    "type": "Kind",
+    "plateNumber": "Plate number",
+    "owner": "Owner",
+    "purchaseDate": "Purchase date",
+    "purchasePriceIdr": "Purchase price (IDR)",
+    "transaction": "Purchase entry",
+    "transactionHint": "Entries within 7 days of the purchase date.",
+    "currentValueIdr": "Value today (IDR)",
+    "location": "Location",
+    "serialNumber": "Serial number",
+    "warrantyEnd": "Warranty ends",
+    "status": "Status",
+    "soldDate": "Sale date",
+    "soldPriceIdr": "Sale price (IDR)",
+    "remarks": "Remarks",
+    "noDate": "No date",
+    "warrantyUntil": "Warranty until {date}",
+    "types": {
+      "PROPERTY": "Property",
+      "VEHICLE": "Vehicle",
+      "GADGET": "Gadget",
+      "APPLIANCE": "Appliance"
+    },
+    "statuses": {
+      "ACTIVE": "In use",
+      "SOLD": "Sold",
+      "DISPOSED": "Disposed"
+    },
+    "errors": {
+      "soldDate": "A sold asset needs its sale date.",
+      "order": "This is before the purchase date.",
+      "gone": "That entry is gone."
+    }
+  },
   "vendors": {
     "add": "Add vendor",
     "edit": "Edit vendor",

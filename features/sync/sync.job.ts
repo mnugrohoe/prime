@@ -7,6 +7,7 @@ import { retryAllWrites, writeQueueState } from "@/lib/write-queue";
 // Every model must be registered before the sync walks them: the feature indexes load the model files.
 import "@/features/accounts";
 import "@/features/analytics-accounts";
+import "@/features/assets";
 import "@/features/budgets";
 import "@/features/categories";
 import "@/features/debts";

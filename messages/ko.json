@@ -1,4 +1,46 @@
 {
+  "assets": {
+    "title": "자산",
+    "description": "가족이 소유한 것: 부동산, 차량, 기기, 가전.",
+    "add": "자산 추가",
+    "edit": "자산 편집",
+    "empty": "아직 자산이 없습니다. 차량, 가전, 부동산을 추가하세요.",
+    "showGone": "판매·폐기한 것 보기",
+    "name": "이름",
+    "type": "종류",
+    "plateNumber": "차량 번호",
+    "owner": "소유자",
+    "purchaseDate": "구입일",
+    "purchasePriceIdr": "구입 가격 (IDR)",
+    "transaction": "구입 거래",
+    "transactionHint": "구입일 전후 7일의 거래입니다.",
+    "currentValueIdr": "현재 가치 (IDR)",
+    "location": "위치",
+    "serialNumber": "일련번호",
+    "warrantyEnd": "보증 만료일",
+    "status": "상태",
+    "soldDate": "판매일",
+    "soldPriceIdr": "판매 가격 (IDR)",
+    "remarks": "메모",
+    "noDate": "날짜 없음",
+    "warrantyUntil": "보증 {date}까지",
+    "types": {
+      "PROPERTY": "부동산",
+      "VEHICLE": "차량",
+      "GADGET": "기기",
+      "APPLIANCE": "가전"
+    },
+    "statuses": {
+      "ACTIVE": "사용 중",
+      "SOLD": "판매함",
+      "DISPOSED": "폐기함"
+    },
+    "errors": {
+      "soldDate": "판매한 자산에는 판매일이 필요합니다.",
+      "order": "구입일보다 빠릅니다.",
+      "gone": "그 거래는 없어졌습니다."
+    }
+  },
   "vendors": {
     "add": "거래처 추가",
     "edit": "거래처 편집",

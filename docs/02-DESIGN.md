@@ -375,6 +375,7 @@ To-do                      [All] [Mine] [Open] [Done]
 - Named "To-do" so it is not confused with the maintenance **Tasks** screen (Q26).
 
 ### 3.13 Assets and Tasks (R3) 🟡
+**Built (2026-12-16):** `/assets` lists the active assets, sold and disposed ones behind a switch; the form links the purchase to an entry within 7 days of the purchase date. Vendors are a section of Settings (Q96).
 ```
 Assets   [ Assets ][ Tasks ][ Maintenance ][ Fuel ]
 Assets                         [ + Add ]

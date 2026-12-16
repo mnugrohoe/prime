@@ -1,4 +1,46 @@
 {
+  "assets": {
+    "title": "Aset",
+    "description": "Milik rumah tangga: properti, kendaraan, gawai, dan peralatan rumah.",
+    "add": "Tambah aset",
+    "edit": "Ubah aset",
+    "empty": "Belum ada aset. Tambahkan kendaraan, peralatan, atau properti.",
+    "showGone": "Tampilkan yang dijual dan dibuang",
+    "name": "Nama",
+    "type": "Jenis",
+    "plateNumber": "Nomor polisi",
+    "owner": "Pemilik",
+    "purchaseDate": "Tanggal beli",
+    "purchasePriceIdr": "Harga beli (IDR)",
+    "transaction": "Transaksi pembelian",
+    "transactionHint": "Transaksi dalam 7 hari dari tanggal beli.",
+    "currentValueIdr": "Nilai sekarang (IDR)",
+    "location": "Lokasi",
+    "serialNumber": "Nomor seri",
+    "warrantyEnd": "Garansi berakhir",
+    "status": "Status",
+    "soldDate": "Tanggal jual",
+    "soldPriceIdr": "Harga jual (IDR)",
+    "remarks": "Catatan",
+    "noDate": "Tanpa tanggal",
+    "warrantyUntil": "Garansi sampai {date}",
+    "types": {
+      "PROPERTY": "Properti",
+      "VEHICLE": "Kendaraan",
+      "GADGET": "Gawai",
+      "APPLIANCE": "Peralatan"
+    },
+    "statuses": {
+      "ACTIVE": "Dipakai",
+      "SOLD": "Dijual",
+      "DISPOSED": "Dibuang"
+    },
+    "errors": {
+      "soldDate": "Aset yang dijual perlu tanggal jual.",
+      "order": "Ini sebelum tanggal beli.",
+      "gone": "Transaksi itu sudah tidak ada."
+    }
+  },
   "vendors": {
     "add": "Tambah vendor",
     "edit": "Ubah vendor",

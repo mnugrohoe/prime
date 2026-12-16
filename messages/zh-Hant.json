@@ -1,4 +1,46 @@
 {
+  "assets": {
+    "title": "資產",
+    "description": "家庭擁有的物品：房產、車輛、設備和家電。",
+    "add": "新增資產",
+    "edit": "編輯資產",
+    "empty": "尚無資產。新增車輛、家電或房產。",
+    "showGone": "顯示已出售和已處置",
+    "name": "名稱",
+    "type": "類型",
+    "plateNumber": "車牌號碼",
+    "owner": "所有人",
+    "purchaseDate": "購買日期",
+    "purchasePriceIdr": "購買價格 (IDR)",
+    "transaction": "購買交易",
+    "transactionHint": "購買日期前後 7 天內的交易。",
+    "currentValueIdr": "目前價值 (IDR)",
+    "location": "位置",
+    "serialNumber": "序號",
+    "warrantyEnd": "保固截止",
+    "status": "狀態",
+    "soldDate": "出售日期",
+    "soldPriceIdr": "出售價格 (IDR)",
+    "remarks": "備註",
+    "noDate": "無日期",
+    "warrantyUntil": "保固至 {date}",
+    "types": {
+      "PROPERTY": "房產",
+      "VEHICLE": "車輛",
+      "GADGET": "設備",
+      "APPLIANCE": "家電"
+    },
+    "statuses": {
+      "ACTIVE": "使用中",
+      "SOLD": "已出售",
+      "DISPOSED": "已處置"
+    },
+    "errors": {
+      "soldDate": "已出售的資產需要出售日期。",
+      "order": "早於購買日期。",
+      "gone": "該交易已不存在。"
+    }
+  },
   "vendors": {
     "add": "新增服務商",
     "edit": "編輯服務商",

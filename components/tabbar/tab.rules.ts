@@ -4,7 +4,7 @@
 export type TabKey = "dashboard" | "transactions" | "chat" | "accounts" | "more";
 
 /** The pages the phone reaches through Profile. */
-export const PROFILE_PAGES = ["/settings", "/budget", "/recurring", "/debts", "/todo", "/categories", "/analytics-accounts", "/progress", "/design"];
+export const PROFILE_PAGES = ["/settings", "/budget", "/recurring", "/debts", "/todo", "/assets", "/categories", "/analytics-accounts", "/progress", "/design"];
 
 const under = (route: string, base: string) => route === base || route.startsWith(`${base}/`);
 

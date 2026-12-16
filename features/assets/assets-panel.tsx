@@ -1,0 +1,264 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import { CarIcon, HouseIcon, LaptopIcon, PackageIcon, PlusIcon, WashingMachineIcon } from "lucide-react";
+import { AmountInput } from "@/components/amount-input";
+import { ChoiceSelect } from "@/components/choice-select";
+import { DateField } from "@/components/date-field";
+import { FormSheetContent } from "@/components/device";
+import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
+import { SenText } from "@/components/money";
+import { EmptyState } from "@/components/states";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "@/components/ui/toast";
+import type { ActionResult } from "@/lib/action-result";
+import { formatDate, toIsoDay } from "@/lib/dates";
+import { persons, type Person } from "@/lib/domain";
+import type { Messages } from "@/lib/i18n/messages";
+import { formatMoney, type NumberFormat } from "@/lib/money";
+import { purchaseChoices, saveAsset, type PurchaseChoice } from "./asset.actions";
+import type { Asset } from "./asset.queries";
+import { assetStatuses, assetTypes, type AssetStatus, type AssetType } from "./asset.rules";
+
+export interface AssetText {
+  t: Messages["assets"];
+  common: Messages["common"];
+  errors: Messages["errors"];
+  people: Messages["people"];
+}
+
+const icons: Record<AssetType, typeof PackageIcon> = { PROPERTY: HouseIcon, VEHICLE: CarIcon, GADGET: LaptopIcon, APPLIANCE: WashingMachineIcon };
+
+export function AssetsPanel({ assets, format, locale, text }: { assets: Asset[]; format: NumberFormat; locale: string; text: AssetText }) {
+  const { t } = text;
+  const [editing, setEditing] = useState<Asset | "new" | null>(null);
+  const [showGone, setShowGone] = useState(false);
+  const shown = assets.filter((a) => showGone || a.status === "ACTIVE");
+  const gone = assets.filter((a) => a.status !== "ACTIVE").length;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Button onClick={() => setEditing("new")}>
+          <PlusIcon /> {t.add}
+        </Button>
+        {gone > 0 && (
+          <label className="flex min-h-12 items-center gap-2 text-sm md:min-h-0">
+            <Switch checked={showGone} onCheckedChange={setShowGone} />
+            {t.showGone} ({gone})
+          </label>
+        )}
+      </div>
+
+      {shown.length === 0 ? (
+        <EmptyState icon={<PackageIcon />} caption={t.empty} />
+      ) : (
+        <ul className="flex flex-col divide-y rounded-xl border">
+          {shown.map((asset) => {
+            const Icon = icons[asset.type];
+            const value = asset.status === "SOLD" ? asset.soldPriceIdr : (asset.currentValueIdr ?? asset.purchasePriceIdr);
+            return (
+              <li key={asset.appId}>
+                <button
+                  type="button"
+                  onClick={() => setEditing(asset)}
+                  className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left outline-none first:rounded-t-xl last:rounded-b-xl hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="truncate">{asset.name}</span>
+                      {asset.status !== "ACTIVE" && <Badge variant="secondary">{t.statuses[asset.status]}</Badge>}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {[t.types[asset.type], asset.plateNumber, asset.owner && text.people[asset.owner], asset.warrantyEnd && t.warrantyUntil.replace("{date}", formatDate(asset.warrantyEnd))].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  {value !== null && (
+                    <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                      <SenText format={format}>{formatMoney(value, "IDR", format)}</SenText>
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+        <FormSheetContent className="sm:max-w-md">
+          {editing !== null && (
+            <AssetForm key={editing === "new" ? "new" : editing.appId} asset={editing === "new" ? null : editing} format={format} locale={locale} text={text} onDone={() => setEditing(null)} />
+          )}
+        </FormSheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
+const iso = (date: Date | null | undefined) => (date ? toIsoDay(date) : "");
+
+function AssetForm({ asset, format, locale, text, onDone }: { asset: Asset | null; format: NumberFormat; locale: string; text: AssetText; onDone: () => void }) {
+  const { t, common, errors } = text;
+  const [values, setValues] = useState(() => ({
+    name: asset?.name ?? "",
+    type: (asset?.type ?? "GADGET") as AssetType,
+    status: (asset?.status ?? "ACTIVE") as AssetStatus,
+    owner: (asset?.owner ?? "") as Person | "",
+    purchaseDate: iso(asset?.purchaseDate),
+    purchasePriceIdr: asset?.purchasePriceIdr ?? null,
+    transactionAppId: asset?.transactionAppId ?? "",
+    currentValueIdr: asset?.currentValueIdr ?? null,
+    location: asset?.location ?? "",
+    serialNumber: asset?.serialNumber ?? "",
+    warrantyEnd: iso(asset?.warrantyEnd),
+    plateNumber: asset?.plateNumber ?? "",
+    soldDate: iso(asset?.soldDate),
+    soldPriceIdr: asset?.soldPriceIdr ?? null,
+    remarks: asset?.remarks ?? "",
+  }));
+  type Values = typeof values;
+  const set = <K extends keyof Values>(key: K, value: Values[K]) => setValues((v) => ({ ...v, [key]: value }));
+  const [choices, setChoices] = useState<PurchaseChoice[]>([]);
+  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
+  const [pending, startTransition] = useTransition();
+  const fields = fieldErrorsOf(result);
+  const errorOf = (field: string) => {
+    const code = fields[field]?.[0];
+    if (!code) return undefined;
+    return code === "required" ? t.errors.soldDate : code === "order" ? t.errors.order : code === "gone" ? t.errors.gone : errors.VALIDATION;
+  };
+
+  // the purchase picker offers the entries around the purchase date
+  const linked = asset?.transactionAppId ?? null;
+  useEffect(() => {
+    let current = true;
+    void purchaseChoices(values.purchaseDate, linked).then((found) => {
+      if (current && found.ok) setChoices(found.data);
+    });
+    return () => {
+      current = false;
+    };
+  }, [values.purchaseDate, linked]);
+
+  const textField = (key: "name" | "location" | "serialNumber" | "plateNumber" | "remarks", max: number) => (
+    <Field id={`asset-${key}`} label={t[key]} hint={key === "name" ? undefined : common.optional} error={errorOf(key)}>
+      <Input
+        id={`asset-${key}`}
+        value={values[key]}
+        onChange={(e) => set(key, e.target.value)}
+        maxLength={max}
+        required={key === "name"}
+        {...describedBy(`asset-${key}`, errorOf(key), key === "name" ? undefined : common.optional)}
+      />
+    </Field>
+  );
+  const moneyField = (key: "purchasePriceIdr" | "currentValueIdr" | "soldPriceIdr") => (
+    <Field id={`asset-${key}`} label={t[key]} hint={common.optional}>
+      <AmountInput
+        id={`asset-${key}`}
+        value={values[key]}
+        onValueChange={(value) => set(key, value)}
+        currency="IDR"
+        format={format}
+        invalidText={common.calculatorInvalid}
+        resultText={common.calculatorResult}
+        calculator={common.calculator}
+        aria-describedby={`asset-${key}-hint`}
+      />
+    </Field>
+  );
+  const dayField = (key: "purchaseDate" | "warrantyEnd" | "soldDate") => (
+    <Field id={`asset-${key}`} label={t[key]} hint={key === "soldDate" ? undefined : common.optional} error={errorOf(key)}>
+      <DateField
+        id={`asset-${key}`}
+        value={values[key]}
+        onChange={(value) => set(key, value)}
+        locale={locale}
+        common={common}
+        clearLabel={t.noDate}
+        maxYear={new Date().getFullYear() + 20}
+        {...describedBy(`asset-${key}`, errorOf(key), key === "soldDate" ? undefined : common.optional)}
+      />
+    </Field>
+  );
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        startTransition(async () => {
+          const saved = await saveAsset(asset?.appId ?? null, values);
+          setResult(saved);
+          if (saved.ok) {
+            toast.add({ title: common.saved, type: "success" });
+            onDone();
+          }
+        });
+      }}
+      className="flex min-h-full flex-col"
+      noValidate
+    >
+      <SheetHeader>
+        <SheetTitle>{asset ? t.edit : t.add}</SheetTitle>
+      </SheetHeader>
+      <div className="flex flex-col gap-4 px-6">
+        {textField("name", 60)}
+        <Field id="asset-type" label={t.type}>
+          <ChoiceSelect id="asset-type" value={values.type} onValueChange={(v) => set("type", v)} choices={assetTypes.map((v) => ({ value: v, label: t.types[v] }))} />
+        </Field>
+        {values.type === "VEHICLE" && textField("plateNumber", 15)}
+        <Field id="asset-owner" label={t.owner} hint={common.optional}>
+          <ChoiceSelect
+            id="asset-owner"
+            value={values.owner}
+            onValueChange={(v) => set("owner", v)}
+            choices={[{ value: "" as Person | "", label: common.none }, ...persons.map((p) => ({ value: p as Person | "", label: text.people[p] }))]}
+          />
+        </Field>
+        {dayField("purchaseDate")}
+        {moneyField("purchasePriceIdr")}
+        {(values.purchaseDate || values.transactionAppId) && (
+          <Field id="asset-transaction" label={t.transaction} hint={t.transactionHint} error={errorOf("transactionAppId")}>
+            <ChoiceSelect
+              id="asset-transaction"
+              value={values.transactionAppId}
+              onValueChange={(v) => set("transactionAppId", v)}
+              search={common.listSearch}
+              choices={[
+                { value: "", label: common.none },
+                ...choices.map((c) => ({ value: c.appId, label: c.description || formatDate(c.date), detail: `${formatDate(c.date)} · ${formatMoney(c.amount, "IDR", format)}` })),
+              ]}
+              {...describedBy("asset-transaction", errorOf("transactionAppId"), t.transactionHint)}
+            />
+          </Field>
+        )}
+        {moneyField("currentValueIdr")}
+        {textField("location", 60)}
+        {textField("serialNumber", 60)}
+        {dayField("warrantyEnd")}
+        <Field id="asset-status" label={t.status}>
+          <ChoiceSelect id="asset-status" value={values.status} onValueChange={(v) => set("status", v)} choices={assetStatuses.map((v) => ({ value: v, label: t.statuses[v] }))} />
+        </Field>
+        {values.status === "SOLD" && dayField("soldDate")}
+        {values.status === "SOLD" && moneyField("soldPriceIdr")}
+        {textField("remarks", 200)}
+        {result && !result.ok && !result.error.details?.fields && (
+          <p role="alert" className="text-sm text-destructive">
+            {errors[result.error.code] ?? errors.STORAGE}
+          </p>
+        )}
+      </div>
+      <SheetFooter>
+        <Button type="submit" disabled={pending}>
+          {pending ? common.saving : common.save}
+        </Button>
+      </SheetFooter>
+    </form>
+  );
+}
