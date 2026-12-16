@@ -119,6 +119,8 @@ test("Chat: an account typed as the answer to 'Which account?' saves, then Undo"
   const name = (await page.locator('[data-slot="message-content"]').last().getByRole("button").first().innerText()).trim();
   const newest = page.locator('[data-slot="message-content"]').last();
   await composer.fill(name);
+  // the question can show a moment before the box is ready, and an Enter pressed then is ignored
+  await expect(page.getByRole("button", { name: t.send })).toBeEnabled();
   await page.keyboard.press("Enter");
   await expect(newest).toContainText(/Saved /);
   await page.getByRole("button", { name: t.undo }).last().click();
