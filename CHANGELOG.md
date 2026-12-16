@@ -15,7 +15,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - It guesses better without a model: your own "cash" before your partner's, the most used accounts first, and the category of the last entry with the same words.
 - A description is saved tidy: the first word gets a capital letter and extra spaces or commas are removed.
 - An entry written in the chat drops "beli", "jual" and "bayar" from its description ("beli kopi" is saved as "Kopi"); "top up" stays.
-- Casual typing reads right: "goceng", "ceban", "25rebu", "tunai", "kartu kredit", "2 hari yg lalu", "semalem". A refund is no longer filed as an expense, "salah" or "ga jadi" no longer starts an entry, and paying a card bill or drawing cash is saved as a transfer.
+- Casual typing reads right: "goceng", "ceban", "goban", "25rebu", "tunai", "kartu kredit", "2 hari yg lalu", "semalem". A refund is no longer filed as an expense, "salah" or "ga jadi" no longer starts an entry, and paying a card bill or drawing cash is saved as a transfer.
 
 ### Fixed
 - A model that fails now records why, and after three failures in five minutes it is skipped for a while instead of making every message wait.

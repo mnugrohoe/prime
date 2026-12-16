@@ -33,7 +33,7 @@ function destination(message: string, context: ReaderContext): Named[] {
   const { account } = readMessage(text, context);
   // without "ke" the account has to come first: "isi bensin cimb" pays for petrol from CIMB
   if (!TO.test(after) && account.kind !== "none") {
-    const first = casual(text).replace(/^tagihan\s+/i, "").split(/\s+/)[0]!.toLowerCase();
+    const first = casual(text).replace(/^(?:(?:tagihan|saldo|ulang)\s+)+/i, "").split(/\s+/)[0]!.toLowerCase();
     const found = account.kind === "one" ? [account.value] : account.values;
     if (!found.some((a) => a.name.toLowerCase().split(/\s+/).includes(first))) return [];
   }

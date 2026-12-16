@@ -317,7 +317,8 @@ export function readMessage(message: string, context: ReaderContext): Reading {
   const left = cut(text, [...dates.spans, ...amounts.spans.map(([a, b]) => [a, b] as [number, number])]);
   let description = left.replace(FILLER, " ");
   if (account.phrase) description = description.replace(new RegExp(`${WORD}${escape(account.phrase)}${END}`, "giu"), " ");
-  description = stripTradeWords(description.replace(/\?+/g, " ").replace(/\s+/g, " ").trim());
+  // a preposition left hanging once its account or day is gone ("gaji ke") says nothing
+  description = stripTradeWords(description.replace(/\?+/g, " ").replace(/\s+/g, " ").trim().replace(/(?:\s+(?:ke|buat|untuk))+$/i, ""));
   return {
     amount: slot(amounts.values),
     // a date was said but is not a real day ("31/02"): none, never today

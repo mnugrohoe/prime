@@ -7,6 +7,7 @@ import { persons } from "@/lib/domain";
 import { todayIn } from "@/lib/dates";
 import { TOP } from "./assistant.rules";
 import { answerAsk, draftFrom, nextGap, shareAnswer, withChoice, type BotReply, type Draft, type Pending } from "./assistant.draft";
+import { isCorrection } from "./assistant.words";
 import { recall } from "./assistant.history";
 import { splitItems } from "./assistant.items";
 import { readTransfer } from "./assistant.transfer";
@@ -74,7 +75,8 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   // money that only moves between own accounts is read before the expense rules
   const transfer = route?.kind === "tool" ? null : readTransfer(message, context);
   if (transfer) return continueDraft(user, transfer.draft, context, { account: transfer.fromOptions, category: null, toAccount: transfer.toOptions });
-  if (!route) return (await modelReply(user, message, context, "no_route", undefined, hooks, previous)) ?? (await modelAnswer(message, context, "no_route", hooks, previous)) ?? { kind: "unknown" };
+  // "ga jadi beli kopi" must never come back from the model as a new entry to confirm
+  if (!route) return (isCorrection(message) ? null : await modelReply(user, message, context, "no_route", undefined, hooks, previous)) ?? (await modelAnswer(message, context, "no_route", hooks, previous)) ?? { kind: "unknown" };
   // a keyword matched, but the message asks why or compares: the model answers when there is one
   if (route.kind === "tool" && route.tool !== "add_todo" && wantsMore(message)) {
     const written = await modelAnswer(message, context, "partial_route", hooks, previous);

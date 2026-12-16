@@ -45,11 +45,17 @@ describe("casual typing: not an ordinary expense", () => {
   it("does not start an entry from a correction", () => {
     for (const text of ["salah, harusnya 30rb", "ga jadi beli kopi 25rb", "batal kopi 25rb"]) expect(routeMessage(text, context)).toBeNull();
   });
+  it("still reads changing a part of something as a purchase", () => {
+    for (const text of ["ganti oli 350rb cimb", "ganti ban 500rb cimb"]) expect(routeMessage(text, context)?.kind).toBe("transaction");
+  });
   it("reads money that only moves as a transfer", () => {
     expect(transfer("bayar cc mandiri 1jt dari cimb")).toBe("CIMB > Mandiri CC");
     expect(transfer("bayar kartu kredit bca 500rb dari cimb")).toBe("CIMB > BCA CC");
     expect(transfer("isi gopay 50rb dari cimb")).toBe("CIMB > Gopay");
     expect(transfer("tarik tunai 500rb cimb")).toBe("CIMB > Cash Suami");
+    expect(transfer("isi saldo gopay 50rb dari cimb")).toBe("CIMB > Gopay");
+    expect(transfer("top up saldo gopay 50rb dari cimb")).toBe("CIMB > Gopay");
+    expect(transfer("isi ulang gopay 50rb dari cimb")).toBe("CIMB > Gopay");
   });
   it("is not a transfer because an account is mentioned after someone or something else", () => {
     for (const text of ["tf ke ibu 500rb cimb", "isi bensin cimb 50rb", "isi bensin 50rb pake gopay"]) expect(transfer(text)).toBeNull();
