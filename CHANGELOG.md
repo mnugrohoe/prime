@@ -4,6 +4,11 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.19 · 2026-12-16
+
+### Fixed
+- Two database functions behind saving and the change history could be called from outside the app without signing in. They are now closed; only Prime itself uses them.
+
 ## 0.1.18 · 2026-12-16
 
 ### Added
