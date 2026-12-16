@@ -39,6 +39,17 @@ describe("casual typing: money and accounts", () => {
   });
 });
 
+describe("casual typing: a small number", () => {
+  it("is asked, never taken as typed and never dropped", () => {
+    for (const text of ["kopi 50 cash", "kopi Rp 500 gopay"]) expect(read(text)).toMatchObject({ amount: { kind: "none" }, description: "kopi" });
+    expect(read("kopi 50 cash").small).toBe(50);
+    expect(routeMessage("kopi 50 cash", context)?.kind).toBe("transaction");
+  });
+  it("leaves counts and days alone", () => {
+    for (const text of ["makan 10 orang", "bensin 5 liter", "kopi 2 gelas", "kopi tgl 12"]) expect(read(text).small).toBeUndefined();
+  });
+});
+
 describe("casual typing: not an ordinary expense", () => {
   it("does not file a refund as one", () => {
     expect(read("refund kopi 25rb cash").category).toEqual({ kind: "none" });

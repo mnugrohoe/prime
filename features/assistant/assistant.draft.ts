@@ -14,6 +14,8 @@ export interface Draft {
   description: string;
   /** Set for money moving between two own accounts: `account` is the source, and there is no category. */
   transfer?: { to: Named | null };
+  /** The small number typed for the amount; the question offers it in thousands first. */
+  small?: number;
 }
 
 export type DraftField = "amount" | "date" | "account" | "category" | "toAccount";
@@ -25,6 +27,7 @@ export function draftFrom(reading: Reading): Draft {
     account: reading.account.kind === "one" ? reading.account.value : null,
     category: reading.category.kind === "one" ? reading.category.value : null,
     description: reading.description,
+    ...(reading.small === undefined ? {} : { small: reading.small }),
   };
 }
 
@@ -39,7 +42,8 @@ export function nextGap(draft: Draft): DraftField | null {
   return null;
 }
 
-export function withChoice(draft: Draft, field: "account" | "category" | "toAccount", option: Named): Draft {
+export function withChoice(draft: Draft, field: "account" | "category" | "toAccount" | "amount", option: Named): Draft {
+  if (field === "amount") return { ...draft, amount: Number(option.appId) };
   if (field === "toAccount") return { ...draft, transfer: { to: option } };
   return { ...draft, [field]: option };
 }

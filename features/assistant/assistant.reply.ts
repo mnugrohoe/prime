@@ -27,7 +27,7 @@ async function readerContext(user: CurrentUser): Promise<ReaderContext> {
   const [accounts, categories, learned] = await Promise.all([listAccounts(), listCategories(), readLearnedKeywords()]);
   return {
     today: todayIn(user.timezone),
-    accounts: accounts.map((a) => ({ appId: a.appId, name: a.name, active: a.active })),
+    accounts: accounts.map((a) => ({ appId: a.appId, name: a.name, active: a.active, currency: a.currency })),
     categories: categories.map((c) => ({
       appId: c.appId,
       name: c.name,
@@ -163,7 +163,8 @@ export async function continueDraft(
     const options = hint[gap] ?? (await fallbackOptions(user, gap === "category" ? "category" : "account", context, other?.appId));
     return { kind: "ask", field: gap, draft, options };
   }
-  return { kind: "ask", field: gap, draft, options: [] };
+  const amounts = gap === "amount" && draft.small !== undefined ? [draft.small * 1000, draft.small] : [];
+  return { kind: "ask", field: gap, draft, options: amounts.map((n) => ({ appId: String(n), name: `Rp ${n.toLocaleString("id-ID")}` })) };
 }
 
 /**
@@ -276,7 +277,7 @@ async function saveDraft(user: CurrentUser, draft: Draft): Promise<BotReply> {
 }
 
 /** The member tapped an option of an `ask`: fill it in and go on. */
-export async function chooseOption(user: CurrentUser, pending: { draft: Draft; done?: Draft[]; rest?: Draft[] }, field: "account" | "category" | "toAccount", option: Named): Promise<BotReply> {
+export async function chooseOption(user: CurrentUser, pending: { draft: Draft; done?: Draft[]; rest?: Draft[] }, field: "account" | "category" | "toAccount" | "amount", option: Named): Promise<BotReply> {
   const draft = withChoice(pending.draft, field, option);
   return continueBatch(user, pending.done ?? [], draft, shareAnswer(field, draft, pending.rest ?? []));
 }

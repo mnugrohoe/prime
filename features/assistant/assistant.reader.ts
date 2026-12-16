@@ -31,7 +31,7 @@ export interface ReaderCategory extends Named {
 export interface ReaderContext {
   /** Today in the member's time zone. */
   today: Date;
-  accounts: (Named & { active: boolean })[];
+  accounts: (Named & { active: boolean; currency?: string })[];
   categories: ReaderCategory[];
   learned: LearnedKeywords;
   /** Who is writing (Suami, Istri…): "cash" means their own when only the person tells two accounts apart. */
@@ -47,6 +47,8 @@ export interface Reading {
   category: Slot<Named>;
   /** What is left of the message once amount, date and account are taken out. */
   description: string;
+  /** A number under a thousand with no unit ("kopi 50"): perhaps thousands were meant, so it is asked. */
+  small?: number;
 }
 
 const WORD = "(?<![\\p{L}\\p{N}])";
@@ -105,6 +107,17 @@ function readAmounts(text: string): { values: number[]; spans: [number, number][
     add(Math.round(base * UNITS[m[2]!.toLowerCase()]! * 100) / 100, m.index!, m.index! + m[0].length);
   }
   return { values, spans };
+}
+
+// a bare small number that is an amount, not a count of something
+const COUNTED = "orang|org|pcs|porsi|liter|ltr|kg|gram|gr|x|bungkus|bks|buah|bh|biji|gelas|cup|botol|box|pack|hari|minggu|bulan|tahun|jam|km|gb|lembar|ekor|ikat|kali|th|st|nd|rd";
+const SMALL = new RegExp(`(?<![\\p{L}\\p{N}.,/-])([1-9]\\d{0,2})(?![\\p{L}\\p{N}.,/-])(?!\\s*(?:${COUNTED})(?![\\p{L}]))`, "giu");
+
+/** The one number under a thousand a message could mean as its amount, and where it stands. From 5 up: "kopi 2" is a count. */
+function readSmall(text: string): { value: number; span: [number, number] } | null {
+  const found = [...text.matchAll(SMALL)].filter((m) => Number(m[1]) >= 5);
+  if (found.length !== 1) return null;
+  return { value: Number(found[0]![1]), span: [found[0]!.index!, found[0]!.index! + found[0]![0].length] };
 }
 
 /* ----------------------------------------- date ----------------------------------------- */
@@ -314,13 +327,27 @@ export function readMessage(message: string, context: ReaderContext): Reading {
   const amounts = readAmounts(cut(text, dates.spans));
   const account = readAccount(text, context.accounts);
   const category = readCategory(text, context.categories, context.learned);
-  const left = cut(text, [...dates.spans, ...amounts.spans.map(([a, b]) => [a, b] as [number, number])]);
+  // rupiah only: another currency really does have amounts this small
+  const rupiah = account.slot.kind !== "one" || (context.accounts.find((a) => a.appId === (account.slot as { value: Named }).value.appId)?.currency ?? "IDR") === "IDR";
+  let values = amounts.values;
+  let small: number | undefined;
+  const taken = [...amounts.spans];
+  if (rupiah && values.length === 1 && values[0]! < 1000) [small, values] = [values[0], []];
+  else if (rupiah && values.length === 0) {
+    const bare = readSmall(cut(text, dates.spans));
+    if (bare) {
+      small = bare.value;
+      taken.push(bare.span);
+    }
+  }
+  const left = cut(text, [...dates.spans, ...taken]);
   let description = left.replace(FILLER, " ");
   if (account.phrase) description = description.replace(new RegExp(`${WORD}${escape(account.phrase)}${END}`, "giu"), " ");
   // a preposition left hanging once its account or day is gone ("gaji ke") says nothing
   description = stripTradeWords(description.replace(/\?+/g, " ").replace(/\s+/g, " ").trim().replace(/(?:\s+(?:ke|buat|untuk))+$/i, ""));
   return {
-    amount: slot(amounts.values),
+    amount: slot(values),
+    ...(small === undefined ? {} : { small }),
     // a date was said but is not a real day ("31/02"): none, never today
     date: dates.spans.length === 0 ? { kind: "one", value: toIsoDay(context.today) } : slot(dates.days),
     dateAssumed: dates.spans.length === 0,
@@ -439,7 +466,9 @@ export function routeAll(message: string, context: ReaderContext): Route[] {
   if (todo && !/^(?:saya|aku|kita|semua|all|my|me|mine|list|daftar|hari ini|today)(?:\s|$)/iu.test(todo[1]!) && !has(message, "apa|what|which")) return [{ kind: "tool", tool: "add_todo", input: { title: todo[1]!.trim() } }];
   const reading = readMessage(message, context);
   if (isCorrection(message)) return [];
-  if (reading.amount.kind !== "none") return [{ kind: "transaction", reading: ownAccount(reading, context.person) }];
+  // "kopi 50 cash" is an entry whose amount has to be asked
+  const entry = reading.small !== undefined && (reading.account.kind !== "none" || reading.category.kind !== "none");
+  if (reading.amount.kind !== "none" || entry) return [{ kind: "transaction", reading: ownAccount(reading, context.person) }];
   const asked = QUESTIONS.flatMap((q) => {
     // "saldoku", "pengeluarannya": the possessive ending is part of the word
     const at = new RegExp(`${WORD}(?:${q.words})(?:ku|nya|mu)?${END}`, "iu").exec(message)?.index;
