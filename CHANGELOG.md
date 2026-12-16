@@ -8,12 +8,12 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ### Changed
 - Home on a computer starts with the four figures (net worth, card debt, bills, budget), then the charts.
-- Home on a phone shows Bills and Budget first among the figures, then net worth and card debt.
+- Home on a phone starts with the four figures too (Bills and Budget first, then net worth and card debt), then Needs attention, quick actions and the month's net.
 - Bills and Budget on Home open their pages, and every item in Needs attention opens what it is about with one tap anywhere on it.
 - Saving a transaction: on a phone the Save button is full width and larger, and in every form sheet Save stays at the bottom while you scroll.
 - On a computer in a narrow window, the menu on the left folds to icons so the page keeps its width.
 - Spending by category on Home is a list of bars, largest first, with each full name, amount and share; a red bar means over budget. Eight show, then Show all.
-- The last tab on a phone is called Menu instead of Profile, since it holds every page and setting.
+- The last tab on a phone is called Menu instead of Profile, since it holds every page and setting, and every group in it is a list of rows instead of rows beside icon tiles.
 - The service-due page is called Service due instead of Tasks, and the sidebar group with To-do and Important dates is called Planner instead of Home, so no two names read alike.
 - Assets and Important dates have Add beside the title, like Recurring, Debts and Categories.
 - Fuel lists your fills first and the fuel types below them.

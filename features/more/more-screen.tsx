@@ -11,9 +11,9 @@ import { logout, requireSession } from "@/features/auth";
 import { MoreAccount } from "./more-account";
 
 // Menu, was More, then Profile (owner request 2026-12-05, renamed 2026-12-08; Menu since 2026-12-17); every group sits in a card: on a phone the fourth tab opens this page instead of the sidebar.
-// Your own settings come first: the profile card, then Your account and Household as a list (their
-// names are long), then the app's pages as icon tiles by category like Home's shortcuts, then dark mode
-// and Log out. Settings pages on a phone link back here.
+// Your own settings come first: the profile card, then Your account and Household, then the app's pages by
+// category, every group the same list of rows (owner 2026-12-17: tiles beside rows looked mixed), then dark
+// mode and Log out. Settings pages on a phone link back here.
 
 const settingsGroups = new Set(["settings", "household", "developer"]);
 
@@ -50,7 +50,8 @@ export async function MoreScreen() {
         <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       </Link>
 
-      {settings.map((group) => (
+      {/* settings and pages alike: one list per group, never icon tiles beside rows (owner 2026-12-17) */}
+      {[...settings, ...pages].map((group) => (
         <section key={group.key} aria-labelledby={`more-${group.key}`} className="flex flex-col gap-2">
           <h2 id={`more-${group.key}`} className="px-1 text-xs font-medium text-muted-foreground uppercase">
             {nav.groups[group.key]}
@@ -65,29 +66,6 @@ export async function MoreScreen() {
                   {item.icon}
                   <span className="flex-1 truncate">{nav.items[item.key]}</span>
                   <ChevronRightIcon className="size-4 text-muted-foreground" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-
-      {pages.map((group) => (
-        <section key={group.key} aria-labelledby={`more-${group.key}`} className="flex flex-col gap-2">
-          <h2 id={`more-${group.key}`} className="px-1 text-xs font-medium text-muted-foreground uppercase">
-            {nav.groups[group.key]}
-          </h2>
-          <ul className="grid grid-cols-4 gap-2 rounded-xl border bg-card px-2 py-3">
-            {group.items.map((item) => (
-              <li key={item.key}>
-                <Link
-                  href={localizePath(locale, item.url)}
-                  className="group/tile flex flex-col items-center gap-1.5 rounded-xl py-1 text-center text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground transition-colors group-hover/tile:bg-accent [&_svg]:size-5">
-                    {item.icon}
-                  </span>
-                  <span className="line-clamp-2">{nav.items[item.key]}</span>
                 </Link>
               </li>
             ))}
