@@ -93,6 +93,25 @@ export function ChatReview({ data, text }: { data: ReviewData; text: ChatText })
           </div>
         )}
       </section>
+      <section className="flex flex-col gap-2" aria-labelledby="chat-rooms">
+        <h2 id="chat-rooms" className="text-base font-semibold">
+          {t.rooms.title}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t.rooms.hint}</p>
+        <ul className="flex flex-col divide-y rounded-xl border">
+          {data.rooms.map((room) => (
+            <li key={room.userId} className="flex items-center justify-between gap-3 p-3">
+              <span className="min-w-0 text-sm">
+                <span className="block truncate">{room.name}</span>
+                <span className="block text-xs text-muted-foreground">{t.rooms.line.replace("{count}", String(room.messages)).replace("{date}", room.lastAt.slice(0, 10))}</span>
+              </span>
+              <Button variant="outline" size="sm" className="shrink-0" nativeButton={false} render={<a href={`/api/chat/export?member=${room.userId}`} download />}>
+                {t.rooms.export}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section className="flex flex-col gap-2" aria-labelledby="chat-misses">
         <h2 id="chat-misses" className="text-base font-semibold">
           {t.misses}

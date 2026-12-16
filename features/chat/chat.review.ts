@@ -4,15 +4,18 @@ import { canRead } from "@/features/assistant";
 import { requireAccess } from "@/features/auth";
 import { listCategories } from "@/features/categories";
 import { findTransactionRows } from "@/features/transactions";
+import { listRooms, type ChatRoom } from "./chat.rooms";
 import { readMessages } from "./chat.store";
 import { fallbackLines, misses, review, type FallbackLine, type Review } from "./chat.review.rules";
 
 // The chat review for a Developer (C7b, Q123): counts from `chat_events`, and the phrases the bot could not
-// read, taken from the Developer's own chat when the page opens. Nothing of another member's chat, and nothing new stored.
+// read, taken from the Developer's own chat when the page opens. Other chats are only listed here and exported
+// with numbers masked (owner 2026-12-16); nothing new is stored.
 
 const DAYS = 30;
 
 export interface ReviewData {
+  rooms: ChatRoom[];
   numbers: Review;
   misses: { phrase: string; count: number }[];
   fallbacks: FallbackLine[];
@@ -25,7 +28,8 @@ export async function loadReview(): Promise<ReviewData> {
   const rows = await prisma().chat_events.findMany({ where: { user_id: user.id, created_at: { gte: since } }, orderBy: { created_at: "asc" } });
   const events = rows.map((r) => ({ kind: r.kind, detail: r.detail, transactionAppId: r.transaction_app_id, at: r.created_at }));
   const saved = [...new Set(events.filter((e) => e.kind === "saved" && e.transactionAppId).map((e) => e.transactionAppId!))];
-  const [current, messages, categories, fallbackRows] = await Promise.all([
+  const [rooms, current, messages, categories, fallbackRows] = await Promise.all([
+    listRooms(),
     findTransactionRows(saved),
     readMessages(user.id, 300),
     listCategories(),
@@ -38,6 +42,7 @@ export async function loadReview(): Promise<ReviewData> {
   const missed = misses(lines);
   const readable = await canRead(user, missed.map((m) => m.phrase)).catch(() => missed.map(() => false));
   return {
+    rooms,
     numbers: review(events, current.map((t) => ({ appId: t.id, updatedAt: t.updated_at }))),
     misses: missed.filter((_, i) => !readable[i]),
     fallbacks: fallbackLines(fallbackRows.map((r) => ({ reason: r.reason, outcome: r.outcome, verdict: r.verdict, tokensIn: r.tokens_in, tokensOut: r.tokens_out }))),
