@@ -93,6 +93,11 @@
     }
   },
   "assets": {
+    "datesFailed": "資產已儲存，但提醒日期未儲存。",
+    "insuranceDue": "保險到期",
+    "plateDue": "車牌續期到期",
+    "taxDue": "車輛稅（PKB）到期",
+    "reminderDates": "提醒日期",
     "title": "資產",
     "description": "家庭擁有的物品：房產、車輛、設備和家電。",
     "add": "新增資產",

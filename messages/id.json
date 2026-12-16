@@ -93,6 +93,11 @@
     }
   },
   "assets": {
+    "datesFailed": "Aset tersimpan, tetapi tanggal pengingatnya tidak.",
+    "insuranceDue": "Jatuh tempo asuransi",
+    "plateDue": "Jatuh tempo ganti pelat",
+    "taxDue": "Jatuh tempo PKB",
+    "reminderDates": "Tanggal pengingat",
     "title": "Aset",
     "description": "Milik rumah tangga: properti, kendaraan, gawai, dan peralatan rumah.",
     "add": "Tambah aset",

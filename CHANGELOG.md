@@ -9,6 +9,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ### Added
 - Fuel (beta): fuel types with their price, and fill-ups that add their own expense in Fuel, work out litres from cost and show KM per litre between full tanks.
 - A new fill-up suggests the nearest gas station from OpenStreetMap when the phone allows location. The position is rounded to about 100 m and sent by the server with nothing about you.
+- Adding a vehicle can take its tax, plate and insurance due dates, saved as yearly reminders (the plate every 5 years). The reminders and their screen come in R4.
 - Tasks (beta): services that are overdue, due soon or watched. A service coming due also shows on Home and Notifications and joins the lunch reminder.
 - Maintenance (beta): say what each asset needs and how often, and log each service. A cost also adds the expense, which follows the log when you change or delete it.
 - Assets (beta): keep your property, vehicles, gadgets and appliances, link the purchase entry, and mark them sold or disposed. Vendors, the workshops and services you use, are under Settings.

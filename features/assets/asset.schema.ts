@@ -31,6 +31,10 @@ export const assetInputSchema = z
     soldDate: optionalDay,
     soldPriceIdr: money,
     remarks: text(200),
+    // a new vehicle's reminder dates (10: 3.4 #9); not stored on the asset
+    taxDue: optionalDay,
+    plateDue: optionalDay,
+    insuranceDue: optionalDay,
   })
   .transform(tidyAsset)
   .superRefine((asset, ctx) => {

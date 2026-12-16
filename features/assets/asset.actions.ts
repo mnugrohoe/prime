@@ -3,7 +3,10 @@
 import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { parseDay } from "@/lib/dates";
+import { getMessages } from "@/lib/i18n/dictionaries";
+import { recordLog } from "@/lib/app-log";
 import { requireSession } from "@/features/auth";
+import { createVehicleDates, vehiclePresets } from "@/features/important-dates";
 import { findTransactionRows, getTransaction, listTransactions } from "@/features/transactions";
 import { assetModel } from "./asset.model";
 import { listAssets } from "./asset.queries";
@@ -12,8 +15,8 @@ import { assetInputSchema, type AssetInput } from "./asset.schema";
 
 // Household data: any member may add or change assets. None is deleted: an asset leaves by its status.
 
-export async function saveAsset(appId: string | null, input: AssetInput): Promise<ActionResult<{ appId: string }>> {
-  await requireSession();
+export async function saveAsset(appId: string | null, input: AssetInput): Promise<ActionResult<{ appId: string; datesFailed: boolean }>> {
+  const user = await requireSession();
   const parsed = assetInputSchema.safeParse(input);
   if (!parsed.success) return validationFailed(parsed.error);
   const data = parsed.data;
@@ -44,7 +47,19 @@ export async function saveAsset(appId: string | null, input: AssetInput): Promis
     const id = appId ?? (await model.create(row)).id;
     if (appId) await model.updateById(appId, row);
     sheetsChanged();
-    return ok({ appId: id });
+    let datesFailed = false;
+    if (!appId && data.type === "VEHICLE") {
+      // the asset is saved by now: failing the whole save would have the member add it twice
+      try {
+        const { assets } = await getMessages();
+        const titles = Object.fromEntries(vehiclePresets.map((p) => [p.field, `${assets[p.field]} · ${data.name}`])) as Record<(typeof vehiclePresets)[number]["field"], string>;
+        await createVehicleDates(id, data, titles, user.id);
+      } catch (error) {
+        await recordLog("assets.vehicleDates", error instanceof Error ? error.message : String(error), "error");
+        datesFailed = true;
+      }
+    }
+    return ok({ appId: id, datesFailed });
   } catch (error) {
     return storageFailed("assets.save", error);
   }

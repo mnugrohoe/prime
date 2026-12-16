@@ -93,6 +93,11 @@
     }
   },
   "assets": {
+    "datesFailed": "The asset is saved, but its reminder dates are not.",
+    "insuranceDue": "Insurance due",
+    "plateDue": "Plate renewal due",
+    "taxDue": "Vehicle tax (PKB) due",
+    "reminderDates": "Reminder dates",
     "title": "Assets",
     "description": "What the household owns: property, vehicles, gadgets and appliances.",
     "add": "Add asset",

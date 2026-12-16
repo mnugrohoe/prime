@@ -93,6 +93,11 @@
     }
   },
   "assets": {
+    "datesFailed": "자산은 저장했지만 알림 날짜는 저장하지 못했습니다.",
+    "insuranceDue": "보험 만기",
+    "plateDue": "번호판 갱신 만기",
+    "taxDue": "자동차세(PKB) 만기",
+    "reminderDates": "알림 날짜",
     "title": "자산",
     "description": "가족이 소유한 것: 부동산, 차량, 기기, 가전.",
     "add": "자산 추가",

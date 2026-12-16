@@ -93,6 +93,11 @@
     }
   },
   "assets": {
+    "datesFailed": "资产已保存，但提醒日期未保存。",
+    "insuranceDue": "保险到期",
+    "plateDue": "车牌续期到期",
+    "taxDue": "车辆税（PKB）到期",
+    "reminderDates": "提醒日期",
     "title": "资产",
     "description": "家庭拥有的物品：房产、车辆、设备和家电。",
     "add": "添加资产",

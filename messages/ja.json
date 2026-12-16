@@ -93,6 +93,11 @@
     }
   },
   "assets": {
+    "datesFailed": "資産は保存しましたが、リマインダーの日付は保存できませんでした。",
+    "insuranceDue": "保険の期限",
+    "plateDue": "ナンバー更新期限",
+    "taxDue": "自動車税（PKB）期限",
+    "reminderDates": "リマインダーの日付",
     "title": "資産",
     "description": "家族が持っているもの：不動産、車両、機器、家電。",
     "add": "資産を追加",

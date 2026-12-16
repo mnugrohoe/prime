@@ -121,6 +121,9 @@ function AssetForm({ asset, format, locale, text, onDone }: { asset: Asset | nul
     soldDate: iso(asset?.soldDate),
     soldPriceIdr: asset?.soldPriceIdr ?? null,
     remarks: asset?.remarks ?? "",
+    taxDue: "",
+    plateDue: "",
+    insuranceDue: "",
   }));
   type Values = typeof values;
   const set = <K extends keyof Values>(key: K, value: Values[K]) => setValues((v) => ({ ...v, [key]: value }));
@@ -173,7 +176,7 @@ function AssetForm({ asset, format, locale, text, onDone }: { asset: Asset | nul
       />
     </Field>
   );
-  const dayField = (key: "purchaseDate" | "warrantyEnd" | "soldDate") => (
+  const dayField = (key: "purchaseDate" | "warrantyEnd" | "soldDate" | "taxDue" | "plateDue" | "insuranceDue") => (
     <Field id={`asset-${key}`} label={t[key]} hint={key === "soldDate" ? undefined : common.optional} error={errorOf(key)}>
       <DateField
         id={`asset-${key}`}
@@ -196,7 +199,7 @@ function AssetForm({ asset, format, locale, text, onDone }: { asset: Asset | nul
           const saved = await saveAsset(asset?.appId ?? null, values);
           setResult(saved);
           if (saved.ok) {
-            toast.add({ title: common.saved, type: "success" });
+            toast.add(saved.data.datesFailed ? { title: t.datesFailed, type: "error" } : { title: common.saved, type: "success" });
             onDone();
           }
         });
@@ -213,6 +216,14 @@ function AssetForm({ asset, format, locale, text, onDone }: { asset: Asset | nul
           <ChoiceSelect id="asset-type" value={values.type} onValueChange={(v) => set("type", v)} choices={assetTypes.map((v) => ({ value: v, label: t.types[v] }))} />
         </Field>
         {values.type === "VEHICLE" && textField("plateNumber", 15)}
+        {!asset && values.type === "VEHICLE" && (
+          <fieldset className="flex flex-col gap-4">
+            <legend className="mb-2 text-sm font-medium">{t.reminderDates}</legend>
+            {dayField("taxDue")}
+            {dayField("plateDue")}
+            {dayField("insuranceDue")}
+          </fieldset>
+        )}
         <Field id="asset-owner" label={t.owner} hint={common.optional}>
           <ChoiceSelect
             id="asset-owner"
