@@ -16,7 +16,9 @@ export interface TransferReading {
   fromOptions: Named[] | null;
 }
 
-export function readTransfer(message: string, context: ReaderContext): TransferReading | null {
+export function readTransfer(message: string, writer: ReaderContext): TransferReading | null {
+  // "tf ke mandiri" may well mean the other person's: whose account is never assumed here
+  const context = { ...writer, person: null };
   const verb = VERB.exec(message);
   if (!verb) return null;
   const whole = readMessage(message, context);

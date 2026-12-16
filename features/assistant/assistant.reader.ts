@@ -33,6 +33,8 @@ export interface ReaderContext {
   accounts: (Named & { active: boolean })[];
   categories: ReaderCategory[];
   learned: LearnedKeywords;
+  /** Who is writing (Suami, Istri…): "cash" means their own when only the person tells two accounts apart. */
+  person?: string | null;
 }
 
 export interface Reading {
@@ -241,7 +243,18 @@ function best<T>(text: string, items: { item: T; phrases: string[] }[]): { found
 
 const words = (name: string) => name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2);
 
-function readAccount(text: string, accounts: ReaderContext["accounts"]): { slot: Slot<Named>; phrase: string | null } {
+const PERSON_WORDS = ["suami", "istri", "bersama", "kids"];
+
+/** Of accounts that differ by whose they are, the writer's own; otherwise all of them stay. */
+function own(found: Named[], person?: string | null): Named[] {
+  const mine = person?.toLowerCase();
+  if (found.length < 2 || !mine) return found;
+  const whose = found.map((a) => words(a.name).find((w) => PERSON_WORDS.includes(w)));
+  if (whose.some((w) => !w) || whose.filter((w) => w === mine).length !== 1) return found;
+  return [found[whose.indexOf(mine)]!];
+}
+
+function readAccount(text: string, accounts: ReaderContext["accounts"], person?: string | null): { slot: Slot<Named>; phrase: string | null } {
   const active = accounts.filter((a) => a.active);
   const items = active.map((a) => {
     const full = a.name.trim().toLowerCase();
@@ -252,7 +265,7 @@ function readAccount(text: string, accounts: ReaderContext["accounts"]): { slot:
     return { item: { appId: a.appId, name: a.name }, phrases: [full, ...own, ...shared] };
   });
   const { found, phrase } = best(text, items);
-  return { slot: slot(found), phrase };
+  return { slot: slot(own(found, person)), phrase };
 }
 
 function readCategory(text: string, categories: ReaderContext["categories"], learned: LearnedKeywords): Slot<Named> {
@@ -293,7 +306,7 @@ export function readMessage(message: string, context: ReaderContext): Reading {
   const text = message.trim();
   const dates = readDates(text, context.today);
   const amounts = readAmounts(cut(text, dates.spans));
-  const account = readAccount(text, context.accounts);
+  const account = readAccount(text, context.accounts, context.person);
   const category = readCategory(text, context.categories, context.learned);
   const left = cut(text, [...dates.spans, ...amounts.spans.map(([a, b]) => [a, b] as [number, number])]);
   let description = left.replace(FILLER, " ");

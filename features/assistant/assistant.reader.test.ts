@@ -200,3 +200,12 @@ describe("context", () => {
     expect(wantsMore("pengeluaran bulan ini")).toBe(false);
   });
 });
+
+describe("whose account", () => {
+  const shared = (person?: string) => readMessage("kopi 25rb cash", { ...context, person, accounts: [{ appId: "cs", name: "Cash Suami", active: true }, { appId: "ci", name: "Cash Istri", active: true }] }).account;
+  it("takes the writer's own when only that tells two accounts apart", () => {
+    expect(shared("Istri")).toEqual({ kind: "one", value: { appId: "ci", name: "Cash Istri" } });
+    expect(shared("Bersama").kind).toBe("many");
+    expect(shared().kind).toBe("many");
+  });
+});

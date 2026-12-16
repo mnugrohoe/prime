@@ -2,11 +2,12 @@ import "server-only";
 import { listAccounts } from "@/features/accounts";
 import type { CurrentUser } from "@/features/auth";
 import { fullName, isGroup, listCategories, mostUsed, readLearnedKeywords } from "@/features/categories";
-import { createTransaction, createTransactions, createTransfer, getLedger } from "@/features/transactions";
+import { allTransactionRows, createTransaction, createTransactions, createTransfer, getLedger } from "@/features/transactions";
 import { persons } from "@/lib/domain";
 import { todayIn } from "@/lib/dates";
 import { TOP } from "./assistant.rules";
 import { answerAsk, draftFrom, nextGap, shareAnswer, withChoice, type BotReply, type Draft, type Pending } from "./assistant.draft";
+import { recall } from "./assistant.history";
 import { splitItems } from "./assistant.items";
 import { readTransfer } from "./assistant.transfer";
 import { answerWithModel } from "./assistant.answer";
@@ -36,7 +37,17 @@ async function readerContext(user: CurrentUser): Promise<ReaderContext> {
       group: isGroup(c, categories),
     })),
     learned,
+    person: user.person,
   };
+}
+
+/** The past entry with the same words: its category, and its account to offer first. */
+async function recalled(description: string, context: ReaderContext): Promise<{ category: Named | null; account: Named | null }> {
+  const rows = await allTransactionRows();
+  const found = recall(description, rows.map((r) => ({ description: r.description, categoryAppId: r.category_app_id, accountAppId: r.account_app_id, date: r.date })));
+  const category = context.categories.find((c) => c.appId === found.categoryAppId && c.active && !c.group && (c.type === "EXPENSE" || c.type === "INCOME"));
+  const account = context.accounts.find((a) => a.appId === found.accountAppId && a.active);
+  return { category: category ? { appId: category.appId, name: category.fullName } : null, account: account ? { appId: account.appId, name: account.name } : null };
 }
 
 /** What the chat hands in for the model fallback: the provider (null when it is off) and where each attempt is reported. */
@@ -90,18 +101,25 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   // two or more items in one message: each is filled in, and one save takes them all
   const items = splitItems(message, context);
   if (items) return continueBatch(user, [], items[0]!, items.slice(1), context);
-  // an amount with no category the dictionary knows: the model may suggest one, which is asked first, never saved
-  if (route.reading.category.kind === "none") {
+  const draft = draftFrom(route.reading);
+  const past = route.reading.category.kind === "none" || route.reading.account.kind !== "one" ? await recalled(draft.description, context) : null;
+  if (route.reading.category.kind === "none") draft.category = past?.category ?? null;
+  // an amount with no category the dictionary or the past knows: the model may suggest one, asked first, never saved
+  if (route.reading.category.kind === "none" && !draft.category) {
     const reply = await modelReply(user, message, context, "category_none", route.reading, hooks, previous);
     if (reply) return reply;
   }
-  const draft = draftFrom(route.reading);
   // two accounts or two categories read from the text: they are the options, not the whole list
   const reading = route.reading;
   const hint = {
     account: reading.account.kind === "many" ? reading.account.values : null,
     category: reading.category.kind === "many" ? reading.category.values : null,
   };
+  // the account used last time for the same words is offered first; it is still the member's tap
+  if (!draft.account && !hint.account && past?.account) {
+    const options = await fallbackOptions(user, "account", context);
+    hint.account = [past.account, ...options.filter((o) => o.appId !== past.account!.appId)].slice(0, TOP);
+  }
   return continueDraft(user, draft, context, hint);
 }
 
@@ -194,7 +212,11 @@ async function saveMany(user: CurrentUser, drafts: Draft[]): Promise<BotReply> {
 /** With nothing read for an account or a category: the few the household uses most, never the whole list. */
 async function fallbackOptions(user: CurrentUser, field: "account" | "category", context?: ReaderContext, except?: string): Promise<Named[]> {
   const ctx = context ?? (await readerContext(user));
-  if (field === "account") return ctx.accounts.filter((a) => a.active && a.appId !== except).slice(0, TOP).map((a) => ({ appId: a.appId, name: a.name }));
+  if (field === "account") {
+    const { accounts } = await getLedger();
+    const used = (appId: string) => accounts[appId]?.rowCount ?? 0;
+    return ctx.accounts.filter((a) => a.active && a.appId !== except).sort((a, b) => used(b.appId) - used(a.appId)).slice(0, TOP).map((a) => ({ appId: a.appId, name: a.name }));
+  }
   const [categories, ledger] = await Promise.all([listCategories(), getLedger()]);
   return mostUsed(categories, ledger.categoryUse, ["EXPENSE", "INCOME"], TOP).map((c) => ({ appId: c.appId, name: fullName(c, categories) }));
 }
