@@ -209,3 +209,16 @@ describe("whose account", () => {
     expect(shared().kind).toBe("many");
   });
 });
+
+describe("gaps found in real chats", () => {
+  const route = (text: string) => routeMessage(text, context);
+  it("reads an amount in words", () => {
+    expect(readMessage("dua puluh ribu bensin", context).amount).toEqual({ kind: "one", value: 20_000 });
+  });
+  it("routes account spending, a sum of accounts, a list and a typo", () => {
+    expect(route("pemakaian cash bulan ini")).toEqual({ kind: "tool", tool: "get_spending", input: { accounts: ["Cash"] } });
+    expect(route("cash jadi berapa")).toEqual({ kind: "tool", tool: "get_balances", input: { account: "Cash" } });
+    expect(route("lihat transportasi ada apa aja")).toEqual({ kind: "tool", tool: "recent_transactions", input: { category: "Transport" } });
+    expect(route("aldo cash")).toEqual({ kind: "tool", tool: "get_balances", input: { account: "Cash" } });
+  });
+});

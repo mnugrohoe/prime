@@ -82,6 +82,20 @@ export function budgetSummary(rows: CategoryMonth[]) {
   };
 }
 
+export interface EntryRow {
+  date: string;
+  description: string;
+  category: string;
+  amount: number;
+  currency: string;
+}
+
+/** The latest entries first; `rows` are already filtered. */
+export function entriesSummary(rows: EntryRow[]) {
+  const list = top([...rows].sort((a, b) => b.date.localeCompare(a.date)));
+  return { entryCount: list.total, entries: list.rows, more: list.more };
+}
+
 export interface BillRow {
   name: string;
   amount: number;

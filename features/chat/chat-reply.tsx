@@ -28,8 +28,12 @@ interface Balances extends Listed {
   totalIdr: number;
   accounts: { name: string; currency: string; balance: number }[];
 }
+interface Entries extends Listed {
+  entries: { date: string; description: string; category: string; amount: number; currency: string }[];
+}
 interface Spending extends Listed {
   totalIdr: number;
+  account?: string;
   categories: { name: string; spentIdr: number }[];
 }
 interface Budget extends Listed {
@@ -78,8 +82,22 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       const d = reply.data as unknown as Spending;
       return (
         <>
-          {heading(t.answer.spending, fill(t.answer.total, { amount: idr(d.totalIdr) }))}
+          {heading(d.account ? `${t.answer.spending} · ${d.account}` : t.answer.spending, fill(t.answer.total, { amount: idr(d.totalIdr) }))}
           {table([cols.category, cols.spent], [null, "right"], d.categories.map((c) => ({ key: c.name, cells: [c.name, money(idr(c.spentIdr))] })), d.more)}
+        </>
+      );
+    }
+    case "recent_transactions": {
+      const d = reply.data as unknown as Entries;
+      return (
+        <>
+          {heading(t.answer.entries)}
+          {table(
+            [cols.date, cols.entry, cols.amount],
+            [null, null, "right"],
+            d.entries.map((e, n) => ({ key: `${e.date}-${n}`, cells: [day(e.date), e.description || e.category, money(formatMoney(e.amount, e.currency as Currency, format))] })),
+            d.more,
+          )}
         </>
       );
     }

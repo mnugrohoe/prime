@@ -8,10 +8,10 @@ import { billsDue, budgetsFor, spendingThisMonth } from "@/features/dashboard";
 import { getRates } from "@/features/exchange-rates";
 import { listRecurring } from "@/features/recurring";
 import { filterTodos, isOverdue, listTodos, saveTodo, sortTodos } from "@/features/todos";
-import { createTransaction, getLedger } from "@/features/transactions";
+import { allTransactionRows, createTransaction, getLedger } from "@/features/transactions";
 import { persons } from "@/lib/domain";
 import { todayIn, toIsoDay } from "@/lib/dates";
-import { balancesSummary, billsSummary, budgetSummary, matchName, spendingSummary, todosSummary, TOP, top, type CategoryMonth } from "./assistant.rules";
+import { balancesSummary, billsSummary, budgetSummary, entriesSummary, matchName, spendingSummary, todosSummary, TOP, top, type CategoryMonth } from "./assistant.rules";
 
 // The tools the assistant may call (C1, Q112). Each one runs as the signed-in member through the same
 // queries and actions the screens use, and returns a compact summary (Q119), never a raw list. The model
@@ -36,7 +36,7 @@ function define<S extends z.ZodType>(tool: AssistantTool<S>): AssistantTool<S> {
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 /** This month's spending per category in IDR, named, with each category's budget. */
-async function monthByCategory(user: CurrentUser): Promise<CategoryMonth[]> {
+async function monthByCategory(user: CurrentUser, only?: Set<string>): Promise<CategoryMonth[]> {
   const [categories, accounts, ledger, rates, budgets] = await Promise.all([listCategories(), listAccountsWithBalances(), getLedger(), getRates(), listBudgets()]);
   const today = todayIn(user.timezone);
   const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
@@ -47,7 +47,11 @@ async function monthByCategory(user: CurrentUser): Promise<CategoryMonth[]> {
     return rate === undefined ? null : amount * rate;
   };
   const named = new Map(categories.map((c) => [c.appId, fullName(c, categories)]));
-  return spendingThisMonth(ledger.spending, budgetsFor(budgets, today), toIdr, today).map((r) => ({ name: named.get(r.categoryAppId) ?? "?", spent: r.spent, budget: r.budget }));
+  // one account's spending: the other accounts' amounts are left out, and budgets are not split by account
+  const spending = only
+    ? Object.fromEntries(Object.entries(ledger.spending).map(([month, byCategory]) => [month, Object.fromEntries(Object.entries(byCategory).map(([id, byAccount]) => [id, Object.fromEntries(Object.entries(byAccount).filter(([a]) => only.has(a)))]))]))
+    : ledger.spending;
+  return spendingThisMonth(spending, only ? new Map() : budgetsFor(budgets, today), toIdr, today).map((r) => ({ name: named.get(r.categoryAppId) ?? "?", spent: r.spent, budget: r.budget }));
 }
 
 export const getBalances = define({
@@ -73,16 +77,61 @@ export const getBalances = define({
 
 export const getSpending = define({
   name: "get_spending",
-  description: "This month's spending in IDR: the total and the largest categories. Give `category` for one category.",
+  description: "This month's spending in IDR: the total and the largest categories. Give `category` for one category, `accounts` for what was paid from those accounts.",
   writes: false,
-  input: z.object({ category: z.string().trim().max(80).optional() }),
-  async run(user, { category }) {
-    const rows = await monthByCategory(user);
-    if (!category) return spendingSummary(rows);
+  input: z.object({ category: z.string().trim().max(80).optional(), accounts: z.array(z.string().trim().max(80)).max(5).optional() }),
+  async run(user, { category, accounts }) {
+    let only: Set<string> | undefined;
+    let label: string | undefined;
+    if (accounts && accounts.length > 0) {
+      const active = (await listAccountsWithBalances()).filter((a) => a.active);
+      const chosen = accounts.flatMap((name) => {
+        const match = matchName(active, name);
+        return match.kind === "one" ? [match.item] : [];
+      });
+      if (chosen.length === 0) return { error: "no_such_account", accounts: top(active.map((a) => a.name)).rows };
+      only = new Set(chosen.map((a) => a.appId));
+      label = chosen.map((a) => a.name).join(", ");
+    }
+    const rows = await monthByCategory(user, only);
+    const scope = label ? { account: label } : {};
+    if (!category) return { ...spendingSummary(rows), ...scope };
     const found = matchName(rows, category);
     if (found.kind === "none") return { error: "no_such_category" };
     if (found.kind === "many") return { error: "several_categories", categories: top(found.items.map((r) => r.name)).rows };
-    return spendingSummary([found.item]);
+    return { ...spendingSummary([found.item]), ...scope };
+  },
+});
+
+export const recentTransactions = define({
+  name: "recent_transactions",
+  description: "The latest entries of the last 31 days, newest first. Give `category` (a group includes its children) or `account` to narrow them.",
+  writes: false,
+  input: z.object({ category: z.string().trim().max(80).optional(), account: z.string().trim().max(80).optional() }),
+  async run(user, { category, account }) {
+    const [rows, categories, accounts] = await Promise.all([allTransactionRows(), listCategories(), listAccountsWithBalances()]);
+    const named = categories.map((c) => ({ appId: c.appId, name: fullName(c, categories) }));
+    let ids: Set<string> | null = null;
+    if (category) {
+      const found = matchName(named, category);
+      if (found.kind === "none") return { error: "no_such_category" };
+      if (found.kind === "many") return { error: "several_categories", categories: top(found.items.map((c) => c.name)).rows };
+      ids = new Set([found.item.appId, ...categories.filter((c) => c.parentAppId === found.item.appId).map((c) => c.appId)]);
+    }
+    let from: string | null = null;
+    if (account) {
+      const found = matchName(accounts.filter((a) => a.active), account);
+      if (found.kind !== "one") return { error: found.kind === "none" ? "no_such_account" : "several_accounts" };
+      from = found.item.appId;
+    }
+    const since = new Date(todayIn(user.timezone).getTime() - 31 * 86_400_000);
+    const nameOf = new Map(named.map((c) => [c.appId, c.name]));
+    const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
+    return entriesSummary(
+      rows
+        .filter((r) => r.date >= since && (!ids || ids.has(r.category_app_id)) && (!from || r.account_app_id === from))
+        .map((r) => ({ date: toIsoDay(r.date), description: r.description ?? "", category: nameOf.get(r.category_app_id) ?? "?", amount: r.amount, currency: currencyOf.get(r.account_app_id) ?? "IDR" })),
+    );
   },
 });
 
@@ -173,7 +222,7 @@ export const addTodo = define({
   },
 });
 
-export const assistantTools = [getBalances, getSpending, getBudgetLeft, getBillsDue, getTodos, addTransaction, addTodo] as const;
+export const assistantTools = [getBalances, getSpending, recentTransactions, getBudgetLeft, getBillsDue, getTodos, addTransaction, addTodo] as const;
 
 export type AssistantToolName = (typeof assistantTools)[number]["name"];
 

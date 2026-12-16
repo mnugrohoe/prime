@@ -83,6 +83,8 @@ interface AnswerData {
   accounts?: { name: string; currency: string; balance: number }[];
   categories?: { name: string; spentIdr?: number; leftIdr?: number }[];
   bills?: { name: string; amountIdr: number; due: string; overdue: boolean }[];
+  account?: string;
+  entries?: { date: string; description: string; category: string; amount: number; currency: string }[];
   todos?: { title: string; assignee: string; dueDate: string | null; overdue: boolean }[];
 }
 
@@ -101,7 +103,11 @@ function answerHtml(tool: string, raw: Record<string, unknown>, t: ChatText, for
     }
     case "get_spending": {
       const rows = (d.categories ?? []).map((c) => [c.name, idr(c.spentIdr ?? 0)]);
-      return body(t.answer.spending, monoTable([cols.category, cols.spent], rows), rows.length, fill(t.answer.total, { amount: idr(d.totalIdr ?? 0) }));
+      return body(d.account ? `${t.answer.spending} · ${d.account}` : t.answer.spending, monoTable([cols.category, cols.spent], rows), rows.length, fill(t.answer.total, { amount: idr(d.totalIdr ?? 0) }));
+    }
+    case "recent_transactions": {
+      const rows = (d.entries ?? []).map((e) => [e.description || e.category, day(e.date), formatMoney(e.amount, e.currency as Currency, format)]);
+      return body(t.answer.entries, monoTable([cols.entry, cols.date, cols.amount], rows), rows.length);
     }
     case "get_budget_left": {
       const rows = (d.categories ?? []).map((c) => [c.name, leftText(c.leftIdr ?? 0)]);

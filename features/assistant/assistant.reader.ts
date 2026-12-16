@@ -1,6 +1,7 @@
 import { calendarDate, toIsoDay } from "@/lib/dates";
 import type { LearnedKeywords } from "@/features/categories";
 import { TOP, top } from "./assistant.rules";
+import { fixTypos, spellNumbers } from "./assistant.words";
 
 // The dictionary reader (C3, Q120): reads a chat message with the household's own words before any model
 // is asked. Amount (`25rb`, `1,5jt`, `Rp 25.000`), date (`kemarin`, `3 hari lalu`, `tgl 12`, `12/12`),
@@ -303,7 +304,7 @@ function cut(text: string, spans: [number, number][]): string {
 
 /** What a message says about one transaction. Nothing is invented: what is not there is "none". */
 export function readMessage(message: string, context: ReaderContext): Reading {
-  const text = message.trim();
+  const text = spellNumbers(message.trim());
   const dates = readDates(text, context.today);
   const amounts = readAmounts(cut(text, dates.spans));
   const account = readAccount(text, context.accounts, context.person);
@@ -384,7 +385,8 @@ export function brief(message: string, reading: Reading, gaps: Gap[]): string {
 
 export type Route =
   | { kind: "tool"; tool: "get_balances"; input: { account?: string; accounts?: string[] } }
-  | { kind: "tool"; tool: "get_spending"; input: { category?: string } }
+  | { kind: "tool"; tool: "get_spending"; input: { category?: string; accounts?: string[] } }
+  | { kind: "tool"; tool: "recent_transactions"; input: { category?: string; account?: string } }
   | { kind: "tool"; tool: "get_budget_left"; input: Record<string, never> }
   | { kind: "tool"; tool: "get_bills_due"; input: Record<string, never> }
   | { kind: "tool"; tool: "get_todos"; input: { scope: "mine" | "all" } }
@@ -399,7 +401,7 @@ const QUESTIONS: { tool: "get_bills_due" | "get_budget_left" | "get_balances" | 
   { tool: "get_bills_due", words: "tagihan|bills?|jatuh tempo|due" },
   { tool: "get_budget_left", words: "budget|anggaran|over|overbudget|melebihi|kelebihan|jebol" },
   { tool: "get_balances", words: "saldo|balances?|sisa uang|uang saya" },
-  { tool: "get_spending", words: "pengeluaran|spending|spent|spend|habis berapa|keluar berapa|boncos|menguras|terboros|paling boros" },
+  { tool: "get_spending", words: "pemakaian|terpakai|pengeluaran|spending|spent|spend|habis berapa|keluar berapa|boncos|menguras|terboros|paling boros" },
   { tool: "get_todos", words: "todos?|to-dos?|tugas|to do" },
 ];
 
@@ -411,8 +413,10 @@ function questionRoute(tool: (typeof QUESTIONS)[number]["tool"], message: string
     case "get_balances":
       // two accounts in the text ("cc") are both shown, never all of them and never a guess of one
       return { kind: "tool", tool, input: reading.account.kind === "one" ? { account: reading.account.value.name } : reading.account.kind === "many" ? { accounts: reading.account.values.map((a) => a.name) } : {} };
-    case "get_spending":
-      return { kind: "tool", tool, input: reading.category.kind === "one" ? { category: reading.category.value.name } : {} };
+    case "get_spending": {
+      const accounts = reading.account.kind === "one" ? [reading.account.value.name] : reading.account.kind === "many" ? reading.account.values.map((a) => a.name) : null;
+      return { kind: "tool", tool, input: { ...(reading.category.kind === "one" ? { category: reading.category.value.name } : {}), ...(accounts ? { accounts } : {}) } };
+    }
     case "get_todos":
       return { kind: "tool", tool, input: { scope: has(message, "semua|all|everyone|everybody") ? "all" : "mine" } };
   }
@@ -429,12 +433,31 @@ export function routeAll(message: string, context: ReaderContext): Route[] {
   if (todo && !/^(?:saya|aku|kita|semua|all|my|me|mine|list|daftar|hari ini|today)(?:\s|$)/iu.test(todo[1]!) && !has(message, "apa|what|which")) return [{ kind: "tool", tool: "add_todo", input: { title: todo[1]!.trim() } }];
   const reading = readMessage(message, context);
   if (reading.amount.kind !== "none") return [{ kind: "transaction", reading }];
-  return QUESTIONS.flatMap((q) => {
+  const asked = QUESTIONS.flatMap((q) => {
     const at = new RegExp(`${WORD}(?:${q.words})${END}`, "iu").exec(message)?.index;
     return at === undefined ? [] : [{ at, route: questionRoute(q.tool, message, reading) }];
   })
     .sort((a, b) => a.at - b.at)
     .map((q) => q.route);
+  if (asked.length > 0) return asked;
+  const listed = listRoute(message, reading, context);
+  if (listed) return [listed];
+  // "cash istri sama cash suami digabung jadi berapa": accounts and a sum, without the word "saldo"
+  if (reading.account.kind !== "none" && has(message, "berapa|gabung|digabung|total|jumlah")) return [questionRoute("get_balances", message, reading)];
+  const fixed = message.trim().split(/\s+/).length <= 3 ? fixTypos(message) : message;
+  return fixed === message ? [] : routeAll(fixed, context);
+}
+
+/** "lihat transportasi ada apa aja": the latest entries of a category (a group too) or an account. */
+function listRoute(message: string, reading: Reading, context: ReaderContext): Route | null {
+  if (!has(message, "lihat|daftar|list|rincian|detail|show|ada apa|transaksi|transactions")) return null;
+  const said = message.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 5);
+  // "transportasi" finds "Transport": one of the two starts with the other
+  const group = context.categories.find((c) => c.active && c.name.length >= 5 && said.some((w) => w.startsWith(c.name.toLowerCase()) || c.name.toLowerCase().startsWith(w)));
+  const category = reading.category.kind === "one" ? reading.category.value.name : group?.fullName;
+  const account = reading.account.kind === "one" ? reading.account.value.name : undefined;
+  if (!category && !account && !has(message, "transaksi|transactions")) return null;
+  return { kind: "tool", tool: "recent_transactions", input: { ...(category ? { category } : {}), ...(account ? { account } : {}) } };
 }
 
 // words that ask for more than a figure: the tools can show numbers, not reasons or comparisons
