@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brief, decide, readMessage, routeMessage, type ReaderContext } from "./assistant.reader";
+import { brief, decide, followUp, readMessage, routeMessage, wantsMore, type ReaderContext } from "./assistant.reader";
 
 const category = (appId: string, name: string, keywords: string[] = [], over: Partial<ReaderContext["categories"][number]> = {}) => ({
   appId,
@@ -184,5 +184,19 @@ describe("routeMessage", () => {
   it("anything else is for a model", () => {
     expect(route("kenapa pengeluaran naik dibanding bulan lalu dan apa saranmu")).toMatchObject({ tool: "get_spending" });
     expect(route("halo")).toBeNull();
+  });
+});
+
+describe("context", () => {
+  it("a short line naming an account asks the last question about it", () => {
+    expect(followUp("yang cash?", "saldo", context)).toEqual({ kind: "tool", tool: "get_balances", input: { account: "Cash" } });
+    expect(followUp("cash", "kopi 25rb", context)).toBeNull();
+    expect(followUp("makasi ya", "saldo", context)).toBeNull();
+    expect(followUp("cash 20rb", "saldo", context)).toBeNull();
+  });
+  it("knows a question that wants a reason or a comparison", () => {
+    expect(wantsMore("kenapa pengeluaran bulan ini bengkak")).toBe(true);
+    expect(wantsMore("bandingkan pengeluaran makan dan belanja")).toBe(true);
+    expect(wantsMore("pengeluaran bulan ini")).toBe(false);
   });
 });

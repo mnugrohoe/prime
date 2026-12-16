@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { repairMarkdown } from "./assistant.markdown";
-import { fallbackGaps, type FallbackGap, type FallbackReason, type ModelAttempt, type ModelProvider, type ProviderResult } from "./assistant.model";
+import { fallbackGaps, withPrevious, type FallbackGap, type FallbackReason, type ModelAttempt, type ModelProvider, type ProviderResult } from "./assistant.model";
 import { runAssistantTool, toolCatalog, type AssistantToolName } from "./assistant.tools";
 
 // The model answers in its own words (C2b, Q127): for a question the dictionary cannot route, a model picks which of the READ
@@ -54,9 +54,9 @@ async function ask(provider: ModelProvider, request: Parameters<ModelProvider["r
 }
 
 /** A written answer for the message, or null (the caller then says it cannot read that). `note` reports the first call for the fallback table. */
-export async function answerWithModel(provider: ModelProvider, message: string, today: string, reason: FallbackReason, note: (attempt: ModelAttempt) => void): Promise<string | null> {
+export async function answerWithModel(provider: ModelProvider, message: string, today: string, reason: FallbackReason, note: (attempt: ModelAttempt) => void, previous?: string): Promise<string | null> {
   const started = Date.now();
-  const planned = await ask(provider, { system: planPrompt(today), user: message, schema: jsonSchemaOf(planSchema), timeoutMs: PLAN_TIMEOUT_MS });
+  const planned = await ask(provider, { system: planPrompt(today), user: withPrevious(message, previous), schema: jsonSchemaOf(planSchema), timeoutMs: PLAN_TIMEOUT_MS });
   const attempt = (outcome: ModelAttempt["outcome"], extra: Partial<ModelAttempt> = {}): ModelAttempt => ({
     reason,
     outcome,
@@ -105,7 +105,7 @@ export async function answerWithModel(provider: ModelProvider, message: string, 
 
   const written = await ask(provider, {
     system: writePrompt,
-    user: JSON.stringify({ question: message, today, results }),
+    user: JSON.stringify({ question: message, ...(previous ? { previousQuestion: previous } : {}), today, results }),
     schema: jsonSchemaOf(answerSchema),
     timeoutMs: WRITE_TIMEOUT_MS,
   });

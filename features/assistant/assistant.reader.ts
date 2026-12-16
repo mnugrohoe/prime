@@ -424,6 +424,26 @@ export function routeAll(message: string, context: ReaderContext): Route[] {
     .map((q) => q.route);
 }
 
+// words that ask for more than a figure: the tools can show numbers, not reasons or comparisons
+const MORE = "kenapa|mengapa|why|saran|advice|suggest|bandingkan|dibandingkan|dibanding|compare|versus|vs|gimana|bagaimana|how can|how do|should";
+
+/** True when a keyword matched but the message asks for more than that tool shows: a model should answer. */
+export const wantsMore = (message: string) => has(message, MORE);
+
+/**
+ * "yang BCA?" after "saldo": a short line that only names an account or a category asks the same thing about it.
+ * Null when the line is not that, or what came before was not a question about money.
+ */
+export function followUp(message: string, previous: string, context: ReaderContext): Route | null {
+  if (message.trim().split(/\s+/).length > 5) return null;
+  const last = routeAll(previous, context)[0];
+  if (last?.kind !== "tool" || (last.tool !== "get_balances" && last.tool !== "get_spending")) return null;
+  const reading = readMessage(message, context);
+  if (reading.amount.kind !== "none") return null;
+  const named = last.tool === "get_balances" ? reading.account : reading.category;
+  return named.kind === "none" ? null : questionRoute(last.tool, message, reading);
+}
+
 /** The first thing the message asks for, or null: `routeAll` for a caller that answers one thing. */
 export function routeMessage(message: string, context: ReaderContext): Route | null {
   const routes = routeAll(message, context);

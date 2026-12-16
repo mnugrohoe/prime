@@ -15,6 +15,8 @@ import { appendMessage, readMessages, type ChatMessage } from "./chat.store";
 // saves do, so a caller with no cookie runs these inside `runAsApi` (lib/api-context.ts).
 
 const MAX_LENGTH = 500;
+/** How long the previous line still counts as the same conversation. */
+const CONTEXT_MS = 10 * 60_000;
 const text = z.string().trim().min(1).max(MAX_LENGTH);
 const choice = z.object({ messageId: z.uuid(), appId: z.string().min(1).max(64) });
 
@@ -31,6 +33,7 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
     const tail = recent.at(-1)?.payload;
     const pending = tail?.author === "bot" && tail.reply.kind === "ask" ? { field: tail.reply.field, draft: tail.reply.draft, done: tail.reply.done, rest: tail.reply.rest } : undefined;
     const before = lastLine?.payload.author === "member" ? { text: lastLine.payload.text, at: lastLine.at } : undefined;
+    const previous = before && Date.now() - Date.parse(before.at) < CONTEXT_MS ? before.text : undefined;
     const member = await appendMessage(user.id, { author: "member", text: parsed.data });
     // a failing read or save becomes an error reply, never a message that went unanswered
     const { hooks, attempts } = await fallbackHooks(user.id, typeof model === "string" ? model.slice(0, 80) : undefined).catch(async (error) => {
@@ -38,7 +41,7 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
       await recordLog("chat.fallback", error instanceof Error ? `${error.name}: ${error.message}` : String(error), "warn");
       return { hooks: undefined, attempts: [] };
     });
-    const reply: BotReply = await replyTo(user, parsed.data, pending, hooks).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
+    const reply: BotReply = await replyTo(user, parsed.data, pending, hooks, previous).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);
     await recordFallbacks(user.id, member.id, bot.id, attempts);

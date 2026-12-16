@@ -80,7 +80,7 @@ export function ChatReview({ data, text }: { data: ReviewData; text: ChatText })
               <tbody>
                 {data.fallbacks.map((line) => (
                   <tr key={line.reason} className="border-t">
-                    <td className="p-2">{t.model.reasons[line.reason as "no_route" | "category_none"] ?? line.reason}</td>
+                    <td className="p-2">{t.model.reasons[line.reason as "no_route" | "category_none" | "partial_route"] ?? line.reason}</td>
                     <td className="p-2 text-right tabular-nums">{line.calls}</td>
                     <td className="p-2 text-right tabular-nums">{line.accepted}</td>
                     <td className="p-2 text-right tabular-nums">{line.other}</td>

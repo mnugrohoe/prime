@@ -11,7 +11,7 @@ import { splitItems } from "./assistant.items";
 import { readTransfer } from "./assistant.transfer";
 import { answerWithModel } from "./assistant.answer";
 import { readWithModel, type FallbackReason, type ModelAttempt, type ModelProvider } from "./assistant.model";
-import { readMessage, routeAll, type Named, type Reading, type ReaderContext } from "./assistant.reader";
+import { followUp, readMessage, routeAll, wantsMore, type Named, type Reading, type ReaderContext } from "./assistant.reader";
 import { runAssistantTool, type AssistantToolName } from "./assistant.tools";
 
 // One answer to one message (C3, Q113): the same core for the app now and Telegram later. The dictionary
@@ -45,9 +45,13 @@ export interface FallbackHooks {
   note: (attempt: ModelAttempt) => void;
 }
 
-export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks): Promise<BotReply> {
+export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks, previous?: string): Promise<BotReply> {
   const context = await readerContext(user);
-  const routes = routeAll(message, context);
+  let routes = routeAll(message, context);
+  if (routes.length === 0 && previous) {
+    const again = followUp(message, previous, context);
+    if (again) routes = [again];
+  }
   const route = routes[0] ?? null;
   // the bot is waiting on an answer: a typed one counts as much as a tap
   if (pending) {
@@ -59,7 +63,12 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   // money that only moves between own accounts is read before the expense rules
   const transfer = route?.kind === "tool" ? null : readTransfer(message, context);
   if (transfer) return continueDraft(user, transfer.draft, context, { account: transfer.fromOptions, category: null, toAccount: transfer.toOptions });
-  if (!route) return (await modelReply(user, message, context, "no_route", undefined, hooks)) ?? (await modelAnswer(message, context, "no_route", hooks)) ?? { kind: "unknown" };
+  if (!route) return (await modelReply(user, message, context, "no_route", undefined, hooks, previous)) ?? (await modelAnswer(message, context, "no_route", hooks, previous)) ?? { kind: "unknown" };
+  // a keyword matched, but the message asks why or compares: the model answers when there is one
+  if (route.kind === "tool" && route.tool !== "add_todo" && wantsMore(message)) {
+    const written = await modelAnswer(message, context, "partial_route", hooks, previous);
+    if (written) return written;
+  }
   if (routes.length > 1 && routes.every((r) => r.kind === "tool")) {
     const items: { tool: AssistantToolName; data: Record<string, unknown> }[] = [];
     for (const r of routes) {
@@ -83,7 +92,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   if (items) return continueBatch(user, [], items[0]!, items.slice(1), context);
   // an amount with no category the dictionary knows: the model may suggest one, which is asked first, never saved
   if (route.reading.category.kind === "none") {
-    const reply = await modelReply(user, message, context, "category_none", route.reading, hooks);
+    const reply = await modelReply(user, message, context, "category_none", route.reading, hooks, previous);
     if (reply) return reply;
   }
   const draft = draftFrom(route.reading);
@@ -97,9 +106,9 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
 }
 
 /** Not an entry and no route: a model may still answer in its own words, from the read tools alone (assistant.answer.ts). */
-async function modelAnswer(message: string, context: ReaderContext, reason: FallbackReason, hooks?: FallbackHooks): Promise<BotReply | null> {
+async function modelAnswer(message: string, context: ReaderContext, reason: FallbackReason, hooks?: FallbackHooks, previous?: string): Promise<BotReply | null> {
   if (!hooks?.model) return null;
-  const markdown = await answerWithModel(hooks.model, message, context.today.toISOString().slice(0, 10), reason, hooks.note);
+  const markdown = await answerWithModel(hooks.model, message, context.today.toISOString().slice(0, 10), reason, hooks.note, previous);
   return markdown ? { kind: "text", markdown } : null;
 }
 
@@ -108,9 +117,9 @@ async function modelAnswer(message: string, context: ReaderContext, reason: Fall
  * on top (one tap to accept), so a model-read entry never saves by itself. Null when the model is off,
  * failed or found no transaction, and the caller answers as it would without a model.
  */
-async function modelReply(user: CurrentUser, message: string, context: ReaderContext, reason: "no_route" | "category_none", base: Reading | undefined, hooks?: FallbackHooks): Promise<BotReply | null> {
+async function modelReply(user: CurrentUser, message: string, context: ReaderContext, reason: "no_route" | "category_none", base: Reading | undefined, hooks?: FallbackHooks, previous?: string): Promise<BotReply | null> {
   if (!hooks?.model) return null;
-  const attempt = await readWithModel(hooks.model, message, context, reason, base);
+  const attempt = await readWithModel(hooks.model, message, context, reason, base, previous);
   hooks.note(attempt);
   if (!attempt.result) return null;
   const { draft, suggestedCategory } = attempt.result;

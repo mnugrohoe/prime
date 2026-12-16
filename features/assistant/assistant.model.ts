@@ -129,15 +129,18 @@ export interface ModelAttempt {
   detail?: string;
 }
 
+/** The member's line before this one (owner 2026-12-16), so "and the other one?" can be understood. */
+export const withPrevious = (message: string, previous?: string) => (previous ? `previous message (context only, never record it again): ${previous}\nmessage: ${message}` : message);
+
 /** Asks the provider and checks the answer. Never throws: every failure is an outcome. */
-export async function readWithModel(provider: ModelProvider, message: string, context: ReaderContext, reason: FallbackReason, base?: Reading): Promise<ModelAttempt> {
+export async function readWithModel(provider: ModelProvider, message: string, context: ReaderContext, reason: FallbackReason, base?: Reading, previous?: string): Promise<ModelAttempt> {
   const started = Date.now();
   const done = (outcome: FallbackOutcome, extra: Partial<ModelAttempt> = {}): ModelAttempt => ({
     reason, outcome, model: null, latencyMs: Date.now() - started, tokensIn: null, tokensOut: null, result: null, ...extra,
   });
   let answer: ProviderResult;
   try {
-    answer = await provider.read({ system: systemPrompt(context), user: message, schema: modelReadingJsonSchema() });
+    answer = await provider.read({ system: systemPrompt(context), user: withPrevious(message, previous), schema: modelReadingJsonSchema() });
   } catch {
     return done("error");
   }
