@@ -8,12 +8,16 @@ description: Use when changing the chat assistant's model fallback (Gemini), rea
 The dictionary reads a chat message first (`features/assistant/assistant.reader.ts`). A model is asked only when the dictionary cannot settle it, and only to READ the message. Code decides, asks and saves.
 
 ## Rules (all in code, none in a prompt the member can change)
-1. Off by default. `GEMINI_API_KEY` (server env only, never printed, never in the repo) makes the model picker appear in the chat; each member's default is "Dictionary only" (no AI) and the models offered come from the API's own list, so a new Gemini model needs no code change; `GEMINI_MODEL` only sets the model used when none is picked, `ASSISTANT_MODEL=off` switches it off for everyone; `ASSISTANT_MODEL_DAILY_CAP` (default 50 per member per day) limits calls.
-2. The model gets the message, the member's own previous line when it was sent within ten minutes (owner 2026-12-16), and the names of active accounts and non-group categories. Never a balance, older history, a bot reply, a user name or an email.
+1. `GEMINI_API_KEY` (server env only, never printed, never in the repo) or a gateway credential makes the model picker appear in the chat; each member's default is "Prime" (dictionary first, a model only for what it cannot read; see "Prime" below) and the other models offered come from the API's own list, so a new Gemini model needs no code change; `GEMINI_MODEL` only sets the model used when none is picked, `ASSISTANT_MODEL=off` switches it off for everyone; `ASSISTANT_MODEL_DAILY_CAP` (default 50 per member per day) limits calls.
+2. The model gets the message, the member's own last six lines from the past thirty minutes (owner 2026-12-16), and the names of active accounts and non-group categories. Never a balance, older history, a bot reply, a user name or an email.
 3. Its answer is JSON in a fixed shape (`modelReadingSchema`). Anything else is `invalid_json`. Its names are matched to the household's rows by code (`matchName`); an unknown or ambiguous name is a gap. An id it makes up is never used.
 4. It never overrides what the dictionary already read, and a model-read entry never saves by itself: the category is asked with its guess first, one tap to accept.
 5. It has no write tools. The tool list for any door (function calling now, an MCP server later) is `toolCatalog()` in `assistant.tools.ts`, read tools only.
 6. A failure (timeout, error, bad JSON, capped) falls back to the plain "I cannot read that" reply. The chat never fails because of the model.
+
+## Prime, the chat's own model ("Prime-a.b")
+The default pick, and what Telegram uses. `assistant.version.ts` holds the version: **a** goes up when routing or a reply's shape changes, **b** when it learns new words or phrasings; each version gets a line here.
+- **1.1** (2026-12-16): dictionary first, then a chain of models: `GEMINI_MODEL`, the other free Gemini models, the gateway last. A model that errors or times out is passed over for ten minutes (per server instance, in memory). With a gateway credential only, Prime is the gateway. `ASSISTANT_MODEL=off` turns every model off.
 
 ## Providers
 - **Gemini direct** (`GEMINI_API_KEY`): the picker lists the models the key can use.
@@ -52,6 +56,5 @@ Start a review from the last row here, not from the beginning: `node scripts/cha
 ### Still open
 - Why the model calls fail: read `app_logs` (context `chat.model`) after the next production deploy.
 - A transfer between two currencies still needs the form.
-- Spending is this month only: "minggu ini", "kemarin" and "bulan lalu" still answer the month (the heading says so).
-- A mistyped item ("kpoi", "indomart") or account ("csh", "gopey") is asked, not guessed.
-- Typos outside the four question words (swapped letters such as "kpoi"): could use the household's own words and how often they appear.
+- No general Indonesian word list: a typo is guessed only against the household's own words (`assistant.spell.ts`).
+- A correction cannot change a transfer, and amounts written as words are not masked in another member's export.

@@ -14,6 +14,14 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - The assistant remembers more: a short follow-up ("yang BCA?") asks the last question again, "why" and "compare" questions go to the model when one is picked, and the model now also sees your previous message (within ten minutes).
 - It guesses better without a model: your own "cash" before your partner's, the most used accounts first, and the category of the last entry with the same words.
 - A description is saved tidy: the first word gets a capital letter and extra spaces or commas are removed.
+- "Prime-1.1" replaces "Dictionary only" as the default in the chat: the dictionary reads first, and only what it cannot read goes to an AI model. When a model fails, the next free one is tried, the paid gateway last.
+- Prime answers small talk ("halo", "makasih", "bisa apa aja") and remembers your last six messages from the past half hour.
+- Ask about last month, this or last week, yesterday, this year or a named month ("pengeluaran bulan november"), or follow up with "kalo bulan lalu?".
+- Correct a saved entry by writing it ("salah, harusnya 30rb", "ganti akun ke gopay"): the reply shows it before and after, with Undo.
+- Forgot the categories? While asked for one, write the group ("lihat transportasi ada apa aja") and pick from the list.
+- A mistyped word ("kpoi", "gopey") is guessed from your own words and offered first; it is never saved by itself.
+- An amount under a thousand ("bensin 50") asks which you meant, thousands first. "tadi malam" means yesterday.
+- A Developer sees the chatrooms and can export another member's chat with every number shown as 9. Admins and members see only their own.
 - An entry written in the chat drops "beli", "jual" and "bayar" from its description ("beli kopi" is saved as "Kopi"); "top up" stays.
 - Casual typing reads right: "goceng", "ceban", "goban", "25rebu", "tunai", "kartu kredit", "2 hari yg lalu", "semalem". A refund is no longer filed as an expense, "salah" or "ga jadi" no longer starts an entry, and paying a card bill or drawing cash is saved as a transfer.
 

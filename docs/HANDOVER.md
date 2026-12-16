@@ -86,3 +86,7 @@ Passed: type check, ESLint on the changed folders, targeted Vitest (assistant, c
 - [ ] T20. `/chat` by eye on development: "tf ke <own account> dari <own account> 10rb" then Undo; "pemakaian cc"; "lihat transportasi ada apa aja"; "saldo" then "yang cash?".
 - [ ] T21. After the production deploy, send one message the dictionary cannot read with a model picked, then look at `app_logs` context `chat.model`.
 - [ ] T22. Speed, ask before `pnpm perf`: a chat entry without a category or account, and "recent entries", read the whole transaction table. Time them on development (`/chat` LCP was already 7 s).
+- [ ] T23. `/chat` by eye: "halo"; "pengeluaran bulan lalu" then "kalo minggu ini?"; "kopi 25rb cash" then "salah, harusnya 30rb" then Undo; "topup 50rb" then "lihat transportasi ada apa aja"; "kpoi 25rb csh" (guesses offered first); "bensin 50".
+- [ ] T24. As Developer, `/chat/review`: the chatroom list, and Export on another member's room (numbers all 9). As Admin, `/api/chat/export?member=<id>` answers 403.
+- [ ] T25. Before merging to `master`: production has `GEMINI_API_KEY`, so Prime has a free model before the gateway (every gateway call so far failed).
+- [ ] T26. Speed, with T22: a question about a day, a week or a year sums the whole transaction table.
