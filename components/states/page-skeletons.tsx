@@ -83,9 +83,15 @@ export function DashboardSkeleton() {
       </div>
       {phone ? (
         <>
-          {/* features/dashboard/dashboard.phone.tsx: the net, quick actions in a card, Needs attention, bills and
-              budget side by side, net worth and card debt full width, then the accounts (2026-12-17) */}
-          <NetPanel />
+          {/* features/dashboard/dashboard.phone.tsx: bills and budget side by side, net worth and card debt full
+              width, Needs attention, quick actions in a card, the net, then the accounts (2026-12-17) */}
+          <div className="grid grid-cols-2 gap-3">
+            <Skeleton className="h-32 rounded-xl" />
+            <Skeleton className="h-32 rounded-xl" />
+            <Skeleton className="col-span-2 h-32 rounded-xl" />
+            <Skeleton className="col-span-2 h-28 rounded-xl" />
+          </div>
+          <Tile rows={3} />
           <div className="flex flex-col gap-3 rounded-xl border p-4">
             <div className="flex items-center justify-between">
               <Skeleton className="h-5 w-28" />
@@ -100,13 +106,7 @@ export function DashboardSkeleton() {
               ))}
             </div>
           </div>
-          <Tile rows={3} />
-          <div className="grid grid-cols-2 gap-3">
-            <Skeleton className="h-32 rounded-xl" />
-            <Skeleton className="h-32 rounded-xl" />
-            <Skeleton className="col-span-2 h-32 rounded-xl" />
-            <Skeleton className="col-span-2 h-28 rounded-xl" />
-          </div>
+          <NetPanel />
           <Tile rows={4} />
         </>
       ) : (
@@ -304,29 +304,24 @@ export function TransactionsSkeleton() {
 
 /** More: the profile card, a settings list, a row of page tiles. */
 export function MoreSkeleton() {
+  // every group of Menu is a list of rows (2026-12-17)
   return (
     <Frame>
       <Skeleton className="h-6 w-24" />
       <Skeleton className="h-16 w-full rounded-2xl" />
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-3 w-24" />
-        <div className="flex flex-col divide-y rounded-xl border">
-          {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="flex min-h-12 items-center gap-3 px-3">
-              <Skeleton className="size-5 rounded" />
-              <Skeleton className="h-4 w-32" />
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="grid grid-cols-4 gap-2">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="flex flex-col items-center gap-1.5">
-            <Skeleton className="size-12 rounded-2xl" />
-            <Skeleton className="h-3 w-12" />
+      {[3, 4].map((rows, g) => (
+        <div key={g} className="flex flex-col gap-2">
+          <Skeleton className="h-3 w-24" />
+          <div className="flex flex-col divide-y rounded-xl border">
+            {Array.from({ length: rows }, (_, i) => (
+              <div key={i} className="flex min-h-12 items-center gap-3 px-3">
+                <Skeleton className="size-5 rounded" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </Frame>
   );
 }
