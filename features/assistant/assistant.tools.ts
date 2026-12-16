@@ -72,6 +72,15 @@ async function monthByCategory(user: CurrentUser, only?: Set<string>, period?: P
   return spendingThisMonth({ [month]: byCategory }, limits, toIdr, day).map((r) => ({ name: named.get(r.categoryAppId) ?? "?", spent: r.spent, budget: r.budget }));
 }
 
+/** The rows of one category, or of a group's children, by the name the question used. */
+function ofCategory(rows: CategoryMonth[], category: string): { rows: CategoryMonth[]; name: string } | { error: string; categories?: string[] } {
+  const under = rows.filter((r) => r.name === category || r.name.startsWith(`${category} › `));
+  if (under.length > 0) return { rows: under, name: category };
+  const found = matchName(rows, category);
+  if (found.kind === "one") return { rows: [found.item], name: found.item.name };
+  return found.kind === "none" ? { error: "no_such_category" } : { error: "several_categories", categories: top(found.items.map((r) => r.name)).rows };
+}
+
 export const getBalances = define({
   name: "get_balances",
   description: "Balances of the active accounts and their total in IDR. Give `account` for one account.",
@@ -116,10 +125,8 @@ export const getSpending = define({
     const scope = { ...(label ? { account: label } : {}), ...(period ? { period } : {}) };
     // spendingSummary leaves out what was not spent
     if (!category) return { ...spendingSummary(rows), ...scope };
-    const found = matchName(rows, category);
-    if (found.kind === "none") return { error: "no_such_category" };
-    if (found.kind === "many") return { error: "several_categories", categories: top(found.items.map((r) => r.name)).rows };
-    return { ...spendingSummary([found.item]), ...scope };
+    const chosen = ofCategory(rows, category);
+    return "error" in chosen ? chosen : { ...spendingSummary(chosen.rows), ...scope, category: chosen.name };
   },
 });
 
@@ -159,12 +166,16 @@ export const recentTransactions = define({
 
 export const getBudgetLeft = define({
   name: "get_budget_left",
-  description: "This month's budgets (or a whole month's, with `from` and `to`): what each has left in IDR (below zero is over), most over first, and the sum.",
+  description: "This month's budgets (or a whole month's, with `from` and `to`): what each has left in IDR (below zero is over), most over first, and the sum. Give `category` for one category or a group.",
   writes: false,
-  input: z.object(periodShape),
-  async run(user, { from, to }) {
+  input: z.object({ category: z.string().trim().max(80).optional(), ...periodShape }),
+  async run(user, { category, from, to }) {
     const period = from && to && isWholeMonth({ from, to }) ? { from, to } : undefined;
-    return { ...budgetSummary(await monthByCategory(user, undefined, period)), ...(period ? { period } : {}) };
+    const rows = await monthByCategory(user, undefined, period);
+    const scope = period ? { period } : {};
+    if (!category) return { ...budgetSummary(rows), ...scope };
+    const chosen = ofCategory(rows, category);
+    return "error" in chosen ? chosen : { ...budgetSummary(chosen.rows), ...scope, category: chosen.name };
   },
 });
 

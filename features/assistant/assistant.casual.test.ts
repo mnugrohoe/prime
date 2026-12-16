@@ -63,6 +63,17 @@ describe("a forgotten category", () => {
   });
 });
 
+describe("a question about one category or a group", () => {
+  const groups: ReaderContext = { ...context, categories: [...context.categories, { appId: "g", name: "Transportation", fullName: "Transportation", type: "EXPENSE", active: true, keywords: [], group: true }, { appId: "r", name: "Ride-hailing", fullName: "Transportation › Ride-hailing", type: "EXPENSE", active: true, keywords: ["grab"], group: false }] };
+  it("asks for that one only", () => {
+    expect(routeMessage("sisa budget makan", groups)).toMatchObject({ tool: "get_budget_left", input: { category: "Dining" } });
+    expect(routeMessage("sisa budget transport", groups)).toMatchObject({ tool: "get_budget_left", input: { category: "Transportation" } });
+    expect(routeMessage("pengeluaran transportasi", groups)).toMatchObject({ tool: "get_spending", input: { category: "Transportation" } });
+    expect(followUp("kalo makan?", ["sisa budget transport"], groups)).toMatchObject({ tool: "get_budget_left", input: { category: "Dining" } });
+    expect(routeMessage("sisa budget", groups)).toEqual({ kind: "tool", tool: "get_budget_left", input: {} });
+  });
+});
+
 describe("periods", () => {
   it("asks about the span that was said, and a follow-up keeps the question", () => {
     expect(routeMessage("pengeluaran bulan lalu", context)).toMatchObject({ tool: "get_spending", input: { from: "2026-11-01", to: "2026-11-30" } });

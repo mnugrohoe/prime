@@ -18,6 +18,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Prime answers small talk ("halo", "makasih", "bisa apa aja") and remembers your last six messages from the past half hour.
 - Ask about last month, this or last week, yesterday, this year or a named month ("pengeluaran bulan november"), or follow up with "kalo bulan lalu?".
 - Correct a saved entry by writing it ("salah, harusnya 30rb", "ganti akun ke gopay"): the reply shows it before and after, with Undo.
+- A question about one category or group ("sisa budget makan", "pengeluaran transportasi") answers for that one only, not everything.
 - Forgot the categories? While asked for one, write the group ("lihat transportasi ada apa aja") and pick from the list.
 - A mistyped word ("kpoi", "gopey") is guessed from your own words and offered first; it is never saved by itself.
 - An amount under a thousand ("bensin 50") asks which you meant, thousands first. "tadi malam" means yesterday.

@@ -35,10 +35,12 @@ interface Entries extends Listed {
 interface Spending extends Listed {
   totalIdr: number;
   account?: string;
+  category?: string;
   period?: { from: string; to: string };
   categories: { name: string; spentIdr: number }[];
 }
 interface Budget extends Listed {
+  category?: string;
   period?: { from: string; to: string };
   leftIdr: number;
   categories: { name: string; leftIdr: number }[];
@@ -88,7 +90,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       const d = reply.data as unknown as Spending;
       return (
         <>
-          {heading([titled(t.answer.spendingIn, t.answer.spending, d.period), d.account].filter(Boolean).join(" · "), fill(t.answer.total, { amount: idr(d.totalIdr) }))}
+          {heading([titled(t.answer.spendingIn, t.answer.spending, d.period), d.category, d.account].filter(Boolean).join(" · "), fill(t.answer.total, { amount: idr(d.totalIdr) }))}
           {table([cols.category, cols.spent], [null, "right"], d.categories.map((c) => ({ key: c.name, cells: [c.name, money(idr(c.spentIdr))] })), d.more)}
         </>
       );
@@ -112,7 +114,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
       const left = (n: number) => fill(n >= 0 ? t.answer.left : t.answer.over, { amount: idr(Math.abs(n)) });
       return (
         <>
-          {heading(titled(t.answer.budgetIn, t.answer.budget, d.period), left(d.leftIdr))}
+          {heading([titled(t.answer.budgetIn, t.answer.budget, d.period), d.category].filter(Boolean).join(" · "), left(d.leftIdr))}
           {table([cols.category, cols.left], [null, "right"], d.categories.map((c) => ({ key: c.name, cells: [c.name, <span key="v" className={c.leftIdr < 0 ? "text-destructive" : undefined}>{money(left(c.leftIdr))}</span>] })), d.more)}
         </>
       );

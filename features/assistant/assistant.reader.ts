@@ -450,7 +450,7 @@ export type Route =
   | { kind: "tool"; tool: "get_balances"; input: { account?: string; accounts?: string[] } }
   | { kind: "tool"; tool: "get_spending"; input: { category?: string; accounts?: string[] } & Partial<Period> }
   | { kind: "tool"; tool: "recent_transactions"; input: { category?: string; account?: string } & Partial<Period> }
-  | { kind: "tool"; tool: "get_budget_left"; input: Partial<Period> }
+  | { kind: "tool"; tool: "get_budget_left"; input: { category?: string } & Partial<Period> }
   | { kind: "tool"; tool: "get_bills_due"; input: Record<string, never> }
   | { kind: "tool"; tool: "get_todos"; input: { scope: "mine" | "all" } }
   | { kind: "tool"; tool: "add_todo"; input: { title: string } }
@@ -476,19 +476,25 @@ const QUESTIONS: { tool: "get_bills_due" | "get_budget_left" | "get_balances" | 
   { tool: "get_todos", words: "todos?|to-dos?|tugas|to do" },
 ];
 
-function questionRoute(tool: (typeof QUESTIONS)[number]["tool"], message: string, reading: Reading, today: Date): Route {
-  const period = readPeriod(message, today) ?? {};
+/** The group or the one category a question is about: "sisa budget transport", "sisa budget makan". */
+function askedCategory(message: string, reading: Reading, context: ReaderContext): { category?: string } {
+  const name = groupNamed(message, context)?.name ?? (reading.category.kind === "one" ? reading.category.value.name : undefined);
+  return name ? { category: name } : {};
+}
+
+function questionRoute(tool: (typeof QUESTIONS)[number]["tool"], message: string, reading: Reading, context: ReaderContext): Route {
+  const period = readPeriod(message, context.today) ?? {};
   switch (tool) {
     case "get_bills_due":
       return { kind: "tool", tool, input: {} };
     case "get_budget_left":
-      return { kind: "tool", tool, input: period };
+      return { kind: "tool", tool, input: { ...askedCategory(message, reading, context), ...period } };
     case "get_balances":
       // two accounts in the text ("cc") are both shown, never all of them and never a guess of one
       return { kind: "tool", tool, input: reading.account.kind === "one" ? { account: reading.account.value.name } : reading.account.kind === "many" ? { accounts: reading.account.values.map((a) => a.name) } : {} };
     case "get_spending": {
       const accounts = reading.account.kind === "one" ? [reading.account.value.name] : reading.account.kind === "many" ? reading.account.values.map((a) => a.name) : null;
-      return { kind: "tool", tool, input: { ...(reading.category.kind === "one" ? { category: reading.category.value.name } : {}), ...(accounts ? { accounts } : {}), ...period } };
+      return { kind: "tool", tool, input: { ...askedCategory(message, reading, context), ...(accounts ? { accounts } : {}), ...period } };
     }
     case "get_todos":
       return { kind: "tool", tool, input: { scope: has(message, "semua|all|everyone|everybody") ? "all" : "mine" } };
@@ -514,7 +520,7 @@ export function routeAll(message: string, context: ReaderContext): Route[] {
   const asked = QUESTIONS.flatMap((q) => {
     // "saldoku", "pengeluarannya": the possessive ending is part of the word
     const at = new RegExp(`${WORD}(?:${q.words})(?:ku|nya|mu)?${END}`, "iu").exec(message)?.index;
-    return at === undefined ? [] : [{ at, route: questionRoute(q.tool, message, reading, context.today) }];
+    return at === undefined ? [] : [{ at, route: questionRoute(q.tool, message, reading, context) }];
   })
     .sort((a, b) => a.at - b.at)
     .map((q) => q.route);
@@ -522,9 +528,9 @@ export function routeAll(message: string, context: ReaderContext): Route[] {
   const listed = listRoute(message, reading, context);
   if (listed) return [listed];
   // "jajan bulan ini berapa": a category and a sum is what was spent on it
-  if (reading.category.kind === "one" && has(message, "berapa|brp|total|how much")) return [questionRoute("get_spending", message, reading, context.today)];
+  if (reading.category.kind === "one" && has(message, "berapa|brp|total|how much")) return [questionRoute("get_spending", message, reading, context)];
   // "cash istri sama cash suami digabung jadi berapa": accounts and a sum, without the word "saldo"
-  if (reading.account.kind !== "none" && has(message, "berapa|brp|gabung|digabung|total|jumlah|how much")) return [questionRoute("get_balances", message, reading, context.today)];
+  if (reading.account.kind !== "none" && has(message, "berapa|brp|gabung|digabung|total|jumlah|how much")) return [questionRoute("get_balances", message, reading, context)];
   const fixed = message.trim().split(/\s+/).length <= 3 ? fixTypos(message) : message;
   return fixed === message ? [] : routeAll(fixed, context);
 }
@@ -588,11 +594,15 @@ export function followUp(message: string, previous: string[], context: ReaderCon
   if (reading.amount.kind !== "none") return null;
   // "kalo bulan lalu?": the same question about another span
   const period = readPeriod(message, context.today);
-  if (last.tool === "get_budget_left") return period ? { ...last, input: period } : null;
+  if (last.tool === "get_budget_left") {
+    const asked = askedCategory(message, reading, context);
+    return period || asked.category ? { ...last, input: { ...last.input, ...period, ...asked } } : null;
+  }
   if (last.tool === "recent_transactions") return period ? { ...last, input: { ...last.input, ...period } } : null;
   const named = last.tool === "get_balances" ? reading.account : reading.category;
-  if (named.kind === "none") return period && last.tool === "get_spending" ? { ...last, input: { ...last.input, ...period } } : null;
-  const next = questionRoute(last.tool, message, reading, context.today);
+  const group = last.tool === "get_spending" && groupNamed(message, context) !== null;
+  if (named.kind === "none" && !group) return period && last.tool === "get_spending" ? { ...last, input: { ...last.input, ...period } } : null;
+  const next = questionRoute(last.tool, message, reading, context);
   // a new category or account keeps the span that was being looked at
   return next.kind === "tool" && next.tool === "get_spending" && last.tool === "get_spending" ? { ...next, input: { ...last.input, ...next.input } } : next;
 }
