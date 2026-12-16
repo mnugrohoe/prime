@@ -460,7 +460,7 @@ function ModelPicker({ models, value, text, onChange }: { models: { id: string; 
   return (
     <>
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button type="button" variant="secondary" size="sm" aria-label={text.model.label} className="h-12 max-w-52 shrink-0 gap-2 rounded-full px-4 md:h-10" />}>
+      <DropdownMenuTrigger render={<Button type="button" variant="secondary" size="sm" aria-label={text.model.label} className="h-12 max-w-52 min-w-0 shrink gap-2 rounded-full px-4 md:h-10" />}>
         <SparklesIcon data-icon="inline-start" />
         <span className="truncate">{current.label}</span>
         <ChevronDownIcon data-icon="inline-end" />

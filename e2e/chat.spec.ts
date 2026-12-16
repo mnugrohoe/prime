@@ -24,6 +24,9 @@ test("Chat: fills the screen, the page does not scroll and the composer stays in
   expect(scroll).toBeLessThanOrEqual(inner + 1);
   expect(bottom).toBeLessThanOrEqual(inner);
   await expectNoSidewaysScroll(page);
+  // a phone widens its layout to fit an overflow, so the check above misses it: hold Send to the screen's own width
+  const edge = await send.evaluate((el) => el.getBoundingClientRect().right);
+  expect(edge).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(errors).toEqual([]);
 });
 
