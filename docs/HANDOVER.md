@@ -71,8 +71,8 @@ Passed: type check, ESLint on the changed folders, targeted Vitest (assistant, c
 
 ## R3 onwards, added 2026-12-16
 
-- [ ] O10. Run `pnpm sheets:setup --yes` on the **production** spreadsheets for the new `vendor`, `asset`, `maintenance_rule`, `maintenance_log`, `fuel_type`, `fuel_log` and `important_date` tabs before the first save there (owner only).
-- [ ] T32. Development has migration `0014_function_grants` still pending (`pnpm db:status`).
+- [x] O10. Done 2026-12-16, asked by the owner in the chat: `sheets.mts setup --yes` with `.env.production` created the `asset`, `vendor`, `maintenance_rule`, `maintenance_log`, `fuel_type`, `fuel_log`, `important_date` and `todo` tabs. No existing tab changed.
+- [x] T32. Done 2026-12-16, asked by the owner in the chat: migration `0014_function_grants` applied to development and production. The app connects as the functions' owner, so it keeps access.
 - Development holds test rows named `e2e-r3-*` (one inactive vendor, one disposed asset) and `e2e-m-*` (a disposed appliance with one rule) from the save checks, and `e2e-f-*` (vehicles, fuel types, fill-ups with their Rp 50.000 expenses) from the fuel checks.
 - [ ] T33. The OpenStreetMap lookup has not had a live answer yet (the public service returned 502 and then timed out on 2026-12-16). Fuel on a phone: add a fill-up with location allowed (a station is suggested) and with it refused; open its expense from Transactions (the fill-up opens); change the cost (the expense follows); delete it (the expense goes).
 - [ ] T34. Not yet checked in a browser: the vehicle page (the arrow on a vehicle in Assets), adding a vehicle with reminder dates, the Important dates screen, and dates on Home and Notifications for a chosen and a not-chosen member.
