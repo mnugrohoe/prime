@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRepeat, replyEvent, replyEvents } from "./chat.events.rules";
+import { isRepeat, replyEvent, replyEvents, shouldPause } from "./chat.events.rules";
 
 describe("replyEvent", () => {
   it("keeps the kind and one detail, never a value", () => {
@@ -34,5 +34,14 @@ describe("replyEvents", () => {
   it("undoing a list is one undone event per transaction; one reply is one event", () => {
     expect(replyEvents({ kind: "undone", appId: "t1", appIds: ["t1", "t2"] })).toHaveLength(2);
     expect(replyEvents({ kind: "unknown" })).toEqual([replyEvent({ kind: "unknown" })]);
+  });
+});
+
+describe("shouldPause", () => {
+  it("pauses after three failures in a row, not before and not past a good call", () => {
+    expect(shouldPause(["error", "timeout", "error"])).toBe(true);
+    expect(shouldPause(["error", "error"])).toBe(false);
+    expect(shouldPause(["error", "valid", "error"])).toBe(false);
+    expect(shouldPause(["capped", "capped", "capped"])).toBe(false);
   });
 });

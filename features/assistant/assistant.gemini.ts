@@ -1,5 +1,5 @@
 import "server-only";
-import type { ModelProvider, ProviderResult } from "./assistant.model";
+import { httpDetail, type ModelProvider, type ProviderResult } from "./assistant.model";
 
 // Gemini as the first model provider (C2, Q125): one plain HTTPS call to the Generative Language API with the key
 // in a header, structured JSON output, and a timeout. No SDK. The key is a server env var (GEMINI_API_KEY); the model
@@ -68,16 +68,16 @@ export function geminiProvider(key: string, model: string, fetcher: typeof fetch
           }),
           signal: AbortSignal.timeout(timeoutMs ?? TIMEOUT_MS),
         });
-        if (!response.ok) return { ok: false, outcome: "error", model };
+        if (!response.ok) return { ok: false, outcome: "error", model, detail: await httpDetail(response) };
         const body = (await response.json()) as {
           candidates?: { content?: { parts?: { text?: string }[] } }[];
           usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
         };
         const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-        if (!text) return { ok: false, outcome: "error", model };
+        if (!text) return { ok: false, outcome: "error", model, detail: "empty answer" };
         return { ok: true, text, model, tokensIn: body.usageMetadata?.promptTokenCount ?? null, tokensOut: body.usageMetadata?.candidatesTokenCount ?? null };
       } catch (error) {
-        return { ok: false, outcome: error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError") ? "timeout" : "error", model };
+        return { ok: false, outcome: error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError") ? "timeout" : "error", model, detail: error instanceof Error ? error.name : "unknown" };
       }
     },
   };

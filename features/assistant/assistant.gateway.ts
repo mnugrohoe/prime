@@ -1,5 +1,5 @@
 import "server-only";
-import type { ModelProvider, ProviderResult } from "./assistant.model";
+import { httpDetail, type ModelProvider, type ProviderResult } from "./assistant.model";
 
 // Vercel AI Gateway as a model provider (C2, Q125): one OpenAI-compatible endpoint in front of many providers, one key, one
 // bill, with costs and budgets on Vercel's side. Plain HTTPS like the Gemini one, no SDK. The key is a server env var
@@ -41,13 +41,13 @@ export function gatewayProvider(model: string, fetcher: typeof fetch = fetch): M
           }),
           signal: AbortSignal.timeout(timeoutMs ?? TIMEOUT_MS),
         });
-        if (!response.ok) return { ok: false, outcome: "error", model: `gw:${model}` };
+        if (!response.ok) return { ok: false, outcome: "error", model: `gw:${model}`, detail: await httpDetail(response) };
         const body = (await response.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
         const text = body.choices?.[0]?.message?.content ?? "";
-        if (!text) return { ok: false, outcome: "error", model: `gw:${model}` };
+        if (!text) return { ok: false, outcome: "error", model: `gw:${model}`, detail: "empty answer" };
         return { ok: true, text, model: `gw:${model}`, tokensIn: body.usage?.prompt_tokens ?? null, tokensOut: body.usage?.completion_tokens ?? null };
       } catch (error) {
-        return { ok: false, outcome: error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError") ? "timeout" : "error", model: `gw:${model}` };
+        return { ok: false, outcome: error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError") ? "timeout" : "error", model: `gw:${model}`, detail: error instanceof Error ? error.name : "unknown" };
       }
     },
   };

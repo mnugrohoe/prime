@@ -53,3 +53,12 @@ const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim
 export function isRepeat(previous: { text: string; at: string } | undefined, text: string, now: number): boolean {
   return !!previous && normalize(previous.text) === normalize(text) && now - Date.parse(previous.at) <= 60_000;
 }
+
+/** Failed model calls in a row, within `PAUSE_MS`, before the model is skipped. */
+export const PAUSE_AFTER = 3;
+export const PAUSE_MS = 5 * 60_000;
+
+/** `outcomes` are the member's latest calls inside the window, newest first. */
+export function shouldPause(outcomes: string[]): boolean {
+  return outcomes.length >= PAUSE_AFTER && outcomes.slice(0, PAUSE_AFTER).every((o) => o === "error" || o === "timeout");
+}

@@ -64,6 +64,7 @@ export async function answerWithModel(provider: ModelProvider, message: string, 
     latencyMs: Date.now() - started,
     tokensIn: planned.ok ? planned.tokensIn : null,
     tokensOut: planned.ok ? planned.tokensOut : null,
+    detail: planned.detail,
     result: null,
     ...extra,
   });

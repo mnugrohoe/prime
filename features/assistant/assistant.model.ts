@@ -19,8 +19,19 @@ export type FallbackOutcome = "valid" | "not_a_transaction" | "invalid_json" | "
 
 /** What a provider returns: the model's text (JSON) and what it cost, or why there is none. */
 export type ProviderResult =
-  | { ok: true; text: string; model: string; tokensIn: number | null; tokensOut: number | null }
-  | { ok: false; outcome: "timeout" | "error" | "capped"; model: string };
+  | { ok: true; text: string; model: string; tokensIn: number | null; tokensOut: number | null; /** A provider that failed before this one answered. */ detail?: string }
+  | { ok: false; outcome: "timeout" | "error" | "capped"; model: string; /** Why, for the app log: never shown to a member. */ detail?: string };
+
+/** The status and the provider's own error text of a refused call, short enough for one log line. */
+export async function httpDetail(response: Response): Promise<string> {
+  let message = "";
+  try {
+    message = ((await response.json()) as { error?: { message?: string } }).error?.message ?? "";
+  } catch {
+    // no JSON body: the status says enough
+  }
+  return `http ${response.status} ${message}`.trim().slice(0, 200);
+}
 
 export interface ModelProvider {
   read(request: { system: string; user: string; schema: object; /** Longer than a read when the model writes an answer. */ timeoutMs?: number }): Promise<ProviderResult>;
@@ -114,6 +125,8 @@ export interface ModelAttempt {
   gap?: FallbackGap | null;
   tools?: string[];
   dictionaryTools?: string[];
+  /** Why a provider failed; goes to the app log, not to the fallback table. */
+  detail?: string;
 }
 
 /** Asks the provider and checks the answer. Never throws: every failure is an outcome. */
@@ -128,8 +141,8 @@ export async function readWithModel(provider: ModelProvider, message: string, co
   } catch {
     return done("error");
   }
-  if (!answer.ok) return done(answer.outcome, { model: answer.model });
-  const meta = { model: answer.model, tokensIn: answer.tokensIn, tokensOut: answer.tokensOut };
+  if (!answer.ok) return done(answer.outcome, { model: answer.model, detail: answer.detail });
+  const meta = { model: answer.model, tokensIn: answer.tokensIn, tokensOut: answer.tokensOut, detail: answer.detail };
   let parsed: ModelReading;
   try {
     const checked = modelReadingSchema.safeParse(JSON.parse(answer.text));

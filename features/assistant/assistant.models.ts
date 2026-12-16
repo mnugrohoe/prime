@@ -33,7 +33,10 @@ export function withFallback(primary: ModelProvider, secondary: ModelProvider | 
     async read(request) {
       const first = await primary.read(request);
       if (first.ok || first.outcome === "capped") return first;
-      return secondary.read(request);
+      const second = await secondary.read(request);
+      // the first failure is kept: without it only the fallback's error would ever be seen
+      const failed = `${first.model} ${first.detail ?? first.outcome}`;
+      return { ...second, detail: second.ok ? failed : `${failed}; ${second.model} ${second.detail ?? second.outcome}` };
     },
   };
 }

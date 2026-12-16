@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { ModelProvider } from "./assistant.model";
 
 vi.mock("server-only", () => ({}));
 
@@ -81,5 +82,15 @@ describe("which provider answers", () => {
     expect(modelFor("gemini-3-flash")).toBeNull();
     env({ ASSISTANT_MODEL: undefined, AI_GATEWAY_API_KEY: undefined, VERCEL_OIDC_TOKEN: undefined });
     expect(modelFor("gw:google/gemini-3-flash")).toBeNull();
+  });
+});
+
+describe("a failed call says why", () => {
+  it("keeps the status and the provider's message, and both failures when the fallback fails too", async () => {
+    const refused = async () => new Response(JSON.stringify({ error: { message: "card required" } }), { status: 402 });
+    const second = gatewayProvider("google/gemini-3-flash", refused as unknown as typeof fetch);
+    const first: ModelProvider = { read: async () => ({ ok: false, outcome: "error", model: "gemini-x", detail: "http 429" }) };
+    const result = await withFallback(first, second).read({ system: "", user: "", schema: {} });
+    expect(result.detail).toBe("gemini-x http 429; gw:google/gemini-3-flash http 402 card required");
   });
 });
