@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { followUp, readMessage, routeMessage, type ReaderContext } from "./assistant.reader";
+import { followUp, groupNamed, optionNamed, readMessage, routeMessage, type ReaderContext } from "./assistant.reader";
 import { readTransfer } from "./assistant.transfer";
 
 // How people really type (a run of phrasings, 2026-12-16): the ones that once saved something wrong.
@@ -36,6 +36,22 @@ describe("casual typing: money and accounts", () => {
     }
     expect(read("parkir 2rb tunai").account).toMatchObject({ kind: "many" });
     expect(read("bensin 50rb kartu kredit bca").account).toMatchObject({ kind: "one", value: { name: "BCA CC" } });
+  });
+});
+
+describe("a forgotten category", () => {
+  const groups: ReaderContext = {
+    ...context,
+    categories: [
+      { appId: "g", name: "Transportation", fullName: "Transportation", type: "EXPENSE", active: true, keywords: [], group: true },
+      { appId: "r", name: "Ride-hailing & Transit", fullName: "Transportation › Ride-hailing & Transit", type: "EXPENSE", active: true, keywords: ["grab"], group: false },
+      { appId: "p", name: "Parking & Toll", fullName: "Transportation › Parking & Toll", type: "EXPENSE", active: true, keywords: [], group: false },
+    ],
+  };
+  it("lists a group's categories and takes a part of a name as the answer", () => {
+    expect(groupNamed("lihat transportasi ada apa aja", groups)?.children.map((c) => c.appId)).toEqual(["r", "p"]);
+    expect(optionNamed("ride hailing", groupNamed("transport", groups)!.children)?.appId).toBe("r");
+    expect(optionNamed("transportasi", groupNamed("transport", groups)!.children)).toBeNull();
   });
 });
 

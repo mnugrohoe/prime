@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { fail, ok, storageFailed, type ActionResult } from "@/lib/action-result";
-import { chooseOption, replyTo, undoneIds, type BotReply, type Named } from "@/features/assistant";
+import { chooseOption, isCorrection, replyTo, revert, reviseSaved, undoneIds, type BotReply, type Named } from "@/features/assistant";
 import type { CurrentUser } from "@/features/auth";
 import { deleteTransaction } from "@/features/transactions";
 import { recordLog } from "@/lib/app-log";
@@ -23,16 +23,38 @@ const choice = z.object({ messageId: z.uuid(), appId: z.string().min(1).max(64) 
 
 export type Sent = ActionResult<{ member?: ChatMessage; bot: ChatMessage }>;
 
+/** The entries this conversation saved and did not undo, oldest first. Items saved together share a group. */
+function standing(messages: ChatMessage[]) {
+  const replies = messages.flatMap((m) => (m.payload.author === "bot" ? [{ id: m.id, reply: m.payload.reply }] : []));
+  const gone = undoneIds(replies.map((r) => r.reply));
+  return replies.flatMap(({ id, reply }) => {
+    const items = reply.kind === "saved" ? [reply] : reply.kind === "savedMany" ? reply.items : [];
+    return items.filter((i) => !gone.has(i.appId)).map((i) => ({ appId: i.appId, description: i.description, category: i.category, group: id }));
+  });
+}
+
+/** The newest question not yet closed by a save or an undo, asked within the last ten minutes. */
+function openQuestion(messages: ChatMessage[]) {
+  for (const m of messages.slice(-10).reverse()) {
+    if (m.payload.author !== "bot") continue;
+    const { reply } = m.payload;
+    if (reply.kind === "saved" || reply.kind === "savedMany" || reply.kind === "undone" || reply.kind === "revised") return null;
+    if (reply.kind === "ask") return Date.now() - Date.parse(m.at) < 10 * 60_000 ? reply : null;
+  }
+  return null;
+}
+
 export async function handleMessage(user: CurrentUser, input: string, model?: string): Promise<Sent> {
   const parsed = text.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", "Write a message of 1 to 500 characters");
   try {
     // the member's last line, to tell a rephrase from a new question (opened here, never stored again)
-    const recent = await readMessages(user.id, 20);
+    // far enough back that a correction still finds its entry after several other lines
+    const recent = await readMessages(user.id, 60);
     const lastLine = recent.findLast((m) => m.payload.author === "member");
-    // a question the bot is still waiting on: only when it is the very last message
-    const tail = recent.at(-1)?.payload;
-    const pending = tail?.author === "bot" && tail.reply.kind === "ask" ? { field: tail.reply.field, draft: tail.reply.draft, done: tail.reply.done, rest: tail.reply.rest } : undefined;
+    // a question the bot is still waiting on stays open over a few other lines, until something is saved
+    const open = openQuestion(recent);
+    const pending = open ? { field: open.field, draft: open.draft, done: open.done, rest: open.rest } : undefined;
     const before = lastLine?.payload.author === "member" ? { text: lastLine.payload.text, at: lastLine.at } : undefined;
     const previous = recent
       .flatMap((m) => (m.payload.author === "member" && Date.now() - Date.parse(m.at) < CONTEXT_MS ? [m.payload.text] : []))
@@ -44,7 +66,8 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
       await recordLog("chat.fallback", error instanceof Error ? `${error.name}: ${error.message}` : String(error), "warn");
       return { hooks: undefined, attempts: [] };
     });
-    const reply: BotReply = await replyTo(user, parsed.data, pending, hooks, previous).catch(() => ({ kind: "error", code: "failed" }) as BotReply);
+    const answer = isCorrection(parsed.data) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous);
+    const reply: BotReply = await answer.catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);
     await recordFallbacks(user.id, member.id, bot.id, attempts);
@@ -85,6 +108,14 @@ export async function handleUndo(user: CurrentUser, messageId: string): Promise<
     const messages = await readMessages(user.id);
     const saved = messages.find((m) => m.id === messageId);
     const savedReply = saved?.payload.author === "bot" ? saved.payload.reply : null;
+    if (savedReply?.kind === "revised") {
+      // only the newest reply can be taken back, so a double tap does nothing
+      if (messages.at(-1)?.id !== messageId) return fail("CONFLICT", "Already answered");
+      const reply = await revert(savedReply);
+      const bot = await appendMessage(user.id, { author: "bot", reply });
+      await recordEvent(user.id, bot.id, reply);
+      return ok({ bot });
+    }
     if (!savedReply || (savedReply.kind !== "saved" && savedReply.kind !== "savedMany")) return fail("NOT_FOUND", "Nothing to undo");
     const ids = savedReply.kind === "saved" ? [savedReply.appId] : savedReply.items.map((item) => item.appId);
     const replies = messages.flatMap((m) => (m.payload.author === "bot" ? [m.payload.reply] : []));

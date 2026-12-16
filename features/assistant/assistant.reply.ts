@@ -13,7 +13,7 @@ import { splitItems } from "./assistant.items";
 import { readTransfer } from "./assistant.transfer";
 import { answerWithModel } from "./assistant.answer";
 import { readWithModel, type FallbackReason, type ModelAttempt, type ModelProvider } from "./assistant.model";
-import { followUp, readMessage, routeAll, wantsMore, type Named, type Reading, type ReaderContext } from "./assistant.reader";
+import { followUp, groupNamed, optionNamed, readMessage, routeAll, wantsMore, type Named, type Reading, type ReaderContext } from "./assistant.reader";
 import { runAssistantTool, type AssistantToolName } from "./assistant.tools";
 
 // One answer to one message (C3, Q113): the same core for the app now and Telegram later. The dictionary
@@ -23,7 +23,7 @@ import { runAssistantTool, type AssistantToolName } from "./assistant.tools";
 
 const personOf = (user: CurrentUser) => (user.person && persons.includes(user.person) ? user.person : "Bersama");
 
-async function readerContext(user: CurrentUser): Promise<ReaderContext> {
+export async function readerContext(user: CurrentUser): Promise<ReaderContext> {
   const [accounts, categories, learned] = await Promise.all([listAccounts(), listCategories(), readLearnedKeywords()]);
   return {
     today: todayIn(user.timezone),
@@ -69,9 +69,20 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   if (pending) {
     const answered = answerAsk(pending, readMessage(message, context), route);
     const rest = pending.rest ?? [];
+    const kept = { ...(pending.done?.length ? { done: pending.done } : {}), ...(rest.length ? { rest } : {}) };
+    if (!answered && pending.field === "category") {
+      // "lihat transportasi ada apa aja": the group's categories are offered, and the question stays open
+      const group = groupNamed(message, context);
+      if (group) return { kind: "ask", field: "category", draft: pending.draft, options: group.children, ...kept };
+      const named = optionNamed(message, context.categories.filter((c) => c.active && !c.group).map((c) => ({ appId: c.appId, name: c.fullName })));
+      if (named) return continueBatch(user, pending.done ?? [], withChoice(pending.draft, "category", named), rest, context);
+    }
     if (answered?.kind === "fill") return continueBatch(user, pending.done ?? [], answered.draft, shareAnswer(pending.field, answered.draft, rest), context);
-    if (answered?.kind === "again") return { kind: "ask", field: answered.field, draft: answered.draft, options: answered.options, ...(pending.done?.length ? { done: pending.done } : {}), ...(rest.length ? { rest } : {}) };
+    if (answered?.kind === "again") return { kind: "ask", field: answered.field, draft: answered.draft, options: answered.options, ...kept };
   }
+  // "kategori transportasi apa aja" with nothing open: the names alone
+  const asked = /(?<![\p{L}])(?:kategori|category|categories)(?![\p{L}])/iu.test(message) ? groupNamed(message, context) : null;
+  if (asked) return { kind: "text", markdown: `**${asked.name}**\n\n${asked.children.map((c) => `- ${c.name.slice(asked.name.length + 3)}`).join("\n")}` };
   if (route?.kind === "smalltalk") return { kind: "smalltalk", topic: route.topic };
   // money that only moves between own accounts is read before the expense rules
   const transfer = route?.kind === "tool" ? null : readTransfer(message, context);

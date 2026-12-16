@@ -160,6 +160,17 @@ export function renderReply(reply: BotReply, t: ChatText, format: NumberFormat, 
       const buttons = reply.options.slice(0, 8).map((option, i) => [{ text: option.name, data: pickData(messageId, i) }]);
       return { html: `${about}${escapeHtml(t.ask[reply.field])}`, buttons };
     }
+    case "revised": {
+      const value = (e: typeof reply.after) => [day(e.date), e.account, e.category, formatMoney(e.amount, e.currency as Currency, format)];
+      const [before, after] = [value(reply.before), value(reply.after)];
+      const labels = [t.answer.cols.date, t.answer.cols.account, t.answer.cols.category, t.answer.cols.amount];
+      return {
+        html: `${escapeHtml(fill(t.revised.title, { item: reply.after.description || reply.after.category }))}\n${monoTable(["", t.revised.before, t.revised.after], labels.map((l, i) => [l, before[i]!, after[i]!]))}`,
+        buttons: [[{ text: t.undo, data: undoData(messageId) }]],
+      };
+    }
+    case "error":
+      return plain((t.correction as Record<string, string>)[reply.code] ?? t.failed);
     case "smalltalk":
       return plain(t.smalltalk[reply.topic]);
     case "unknown":

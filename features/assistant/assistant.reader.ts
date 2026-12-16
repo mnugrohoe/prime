@@ -500,12 +500,40 @@ export function routeAll(message: string, context: ReaderContext): Route[] {
   return fixed === message ? [] : routeAll(fixed, context);
 }
 
+/** The same word in two spellings: "transportasi", "transport", "transportation". */
+function alike(a: string, b: string): boolean {
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return i >= Math.min(a.length, b.length, 6) && Math.min(a.length, b.length) >= 5;
+}
+
+const spoken = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
+
+/** A group the line names, with the categories in it: what to show when the member forgot them. */
+export function groupNamed(message: string, context: ReaderContext): { name: string; children: Named[] } | null {
+  const said = spoken(message);
+  const group = context.categories.find((c) => c.active && c.group && spoken(c.name).some((n) => said.some((w) => alike(w, n))));
+  if (!group) return null;
+  const children = context.categories.filter((c) => c.active && !c.group && c.fullName.startsWith(`${group.fullName} › `));
+  return children.length > 0 ? { name: group.fullName, children: children.map((c) => ({ appId: c.appId, name: c.fullName })) } : null;
+}
+
+/** A part of a listed name ("ride hailing") when it fits one of them only. */
+export function optionNamed(message: string, options: Named[]): Named | null {
+  const said = spoken(message);
+  if (said.length === 0) return null;
+  const found = options.filter((o) => said.every((w) => spoken(o.name).includes(w)));
+  return found.length === 1 ? found[0]! : null;
+}
+
 /** "lihat transportasi ada apa aja": the latest entries of a category (a group too) or an account. */
 function listRoute(message: string, reading: Reading, context: ReaderContext): Route | null {
   if (!has(message, "lihat|daftar|list|rincian|detail|show|ada apa|transaksi|transactions|history|riwayat|mutasi|input apa")) return null;
   const said = message.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 5);
   // "transportasi" finds "Transport": one of the two starts with the other
-  const group = context.categories.find((c) => c.active && c.name.length >= 5 && said.some((w) => w.startsWith(c.name.toLowerCase()) || c.name.toLowerCase().startsWith(w)));
+  // the group itself before a child that happens to start with the same word
+  const fits = context.categories.filter((c) => c.active && said.some((w) => alike(w, c.name.toLowerCase())));
+  const group = fits.find((c) => c.group) ?? fits[0];
   const category = reading.category.kind === "one" ? reading.category.value.name : group?.fullName;
   const account = reading.account.kind === "one" ? reading.account.value.name : undefined;
   if (!category && !account && !has(message, "transaksi|transactions|input apa")) return null;

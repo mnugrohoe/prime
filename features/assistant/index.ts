@@ -6,4 +6,6 @@ export { anyModelKey, listModels, modelFor } from "./assistant.models";
 export type { ModelAttempt, ModelProvider } from "./assistant.model";
 export { savedChanges, undoneIds, type BotReply, type Draft } from "./assistant.draft";
 export type { Named } from "./assistant.reader";
+export { revert, reviseSaved } from "./assistant.revise";
+export { isCorrection } from "./assistant.words";
 export { PRIME_MODEL, PRIME_MODEL_LABEL, PRIME_MODEL_VERSION } from "./assistant.version";

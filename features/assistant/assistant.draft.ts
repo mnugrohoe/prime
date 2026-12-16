@@ -115,8 +115,22 @@ export type BotReply =
   // the member fixed the category or the account of a saved transaction from its chips (the chat keeps this as feedback)
   | { kind: "corrected"; appId: string; field: "account" | "category"; name: string }
   | { kind: "smalltalk"; topic: "hello" | "thanks" | "help" }
+  // a saved entry changed from the chat: the row before and after
+  | { kind: "revised"; appId: string; before: EntryState; after: EntryState }
   | { kind: "unknown" }
   | { kind: "error"; code: string };
+
+/** A transaction as the chat shows it around a change. */
+export interface EntryState {
+  date: string;
+  amount: number;
+  currency: string;
+  accountAppId: string;
+  account: string;
+  categoryAppId: string;
+  category: string;
+  description: string;
+}
 
 /** The ids of the transactions a conversation has undone, so a saved reply can show its Undo spent. */
 export function undoneIds(replies: BotReply[]): Set<string> {
@@ -127,6 +141,7 @@ export function undoneIds(replies: BotReply[]): Set<string> {
 export function savedChanges(replies: BotReply[]): Map<string, { account?: string; category?: string }> {
   const changes = new Map<string, { account?: string; category?: string }>();
   for (const reply of replies) {
+    if (reply.kind === "revised") changes.set(reply.appId, { ...changes.get(reply.appId), account: reply.after.account, category: reply.after.category });
     if (reply.kind === "corrected") changes.set(reply.appId, { ...changes.get(reply.appId), [reply.field]: reply.name });
   }
   return changes;

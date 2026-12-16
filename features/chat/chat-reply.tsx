@@ -249,6 +249,33 @@ export function ReplyView({
       return <p>{t.undone}</p>;
     case "corrected":
       return <p>{fill(t.corrected, { name: reply.name })}</p>;
+    case "revised": {
+      const value = (e: typeof reply.after) => ({ date: day(e.date), account: e.account, category: e.category, amount: formatMoney(e.amount, e.currency as Currency, format) });
+      const [before, after] = [value(reply.before), value(reply.after)];
+      const fields = [["date", t.answer.cols.date], ["account", t.answer.cols.account], ["category", t.answer.cols.category], ["amount", t.answer.cols.amount]] as const;
+      return (
+        <div className="flex flex-col gap-2">
+          <p>{fill(t.revised.title, { item: reply.after.description || reply.after.category })}</p>
+          <ChatTable
+            head={["", t.revised.before, t.revised.after]}
+            align={[null, "right", "right"]}
+            rows={fields.map(([key, label]) => ({
+              key,
+              cells: [label, <SenText key="b" format={format}>{before[key]}</SenText>, <span key="a" className={before[key] !== after[key] ? "font-semibold" : undefined}><SenText format={format}>{after[key]}</SenText></span>],
+            }))}
+          />
+          {live && (
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onUndo}>
+                {t.undo}
+              </Button>
+            </div>
+          )}
+        </div>
+      );
+    }
+    case "error":
+      return <p>{(t.correction as Record<string, string>)[reply.code] ?? t.failed}</p>;
     case "ask":
       return (
         <div className="flex flex-col gap-2">
