@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { isLinked, telegramReady } from "@/features/telegram";
-import { listModels, type ModelOption } from "@/features/assistant";
+import { listModels, PRIME_MODEL, type ModelOption } from "@/features/assistant";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
 import type { NumberFormat } from "@/lib/money";
@@ -50,7 +50,7 @@ export async function loadChat(): Promise<ChatData> {
     listModels(),
     cookies(),
   ]);
-  const picked = jar.get(MODEL_COOKIE)?.value ?? "off";
+  const picked = jar.get(MODEL_COOKIE)?.value ?? PRIME_MODEL;
   return {
     messages,
     text: texts.chat,
@@ -62,7 +62,7 @@ export async function loadChat(): Promise<ChatData> {
     reviewHref: canAccess(user.role, "developer") ? localizePath(locale, "/chat/review") : null,
     telegram: telegramReady() && canAccess(user.role, "developer") ? { linked: await isLinked(user.id).catch(() => false) } : null,
     models,
-    model: models.some((m) => m.id === picked) ? picked : "off",
+    model: models.some((m) => m.id === picked) ? picked : PRIME_MODEL,
     choices: {
       accounts: accounts.filter((a) => a.active).map((a) => ({ appId: a.appId, name: a.name })),
       categories: categories.filter((c) => c.active && !isGroup(c, categories)).map((c) => ({ appId: c.appId, name: fullName(c, categories) })),

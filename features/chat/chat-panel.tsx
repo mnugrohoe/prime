@@ -23,6 +23,7 @@ import { toast } from "@/components/ui/toast";
 import { savedChanges, undoneIds, type BotReply } from "@/features/assistant/client";
 import type { ActionResult } from "@/lib/action-result";
 import type { NumberFormat } from "@/lib/money";
+import { PRIME_MODEL, PRIME_MODEL_LABEL } from "@/features/assistant/client";
 import { MODEL_COOKIE } from "./chat.model-cookie";
 import { TelegramLink } from "./chat-telegram";
 import { ChatExport } from "./chat-export";
@@ -308,7 +309,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
                   <MessageAvatar className="size-7 min-w-7 self-center bg-primary/10 text-primary">
                     <SparklesIcon className="size-4 animate-pulse" aria-hidden />
                   </MessageAvatar>
-                  <Progress text={text} model={model === "off" ? null : (models.find((m) => m.id === model)?.label ?? null)} />
+                  <Progress text={text} model={model === PRIME_MODEL ? null : (models.find((m) => m.id === model)?.label ?? null)} />
                 </Message>
               </MessageScrollerItem>
             )}
@@ -441,13 +442,13 @@ function VoiceButton({ text, lang, onText }: { text: ChatText; lang: string; onT
   );
 }
 
-/** Which model reads what the dictionary cannot, like the picker in Claude's box. "Dictionary only" is the default and costs nothing. */
+/** Which model reads what the dictionary cannot, like the picker in Claude's box. Prime is the default: an AI model only when it must. */
 function ModelPicker({ models, value, text, onChange }: { models: { id: string; label: string; featured?: boolean }[]; value: string; text: ChatText; onChange: (id: string) => void }) {
   const [all, setAll] = useState(false);
-  const options = [{ id: "off", label: text.model.off }, ...models];
+  const options = [{ id: PRIME_MODEL, label: PRIME_MODEL_LABEL }, ...models];
   const current = options.find((o) => o.id === value) ?? options[0]!;
   // what is picked stays on the menu even when it is not a featured model
-  const shown = options.filter((o) => o.id === "off" || ("featured" in o && o.featured) || o.id === current.id);
+  const shown = options.filter((o) => o.id === PRIME_MODEL || ("featured" in o && o.featured) || o.id === current.id);
   return (
     <>
     <DropdownMenu>

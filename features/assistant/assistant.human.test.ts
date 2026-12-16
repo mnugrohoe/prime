@@ -206,8 +206,9 @@ describe("odd structure", () => {
   it("a word that only contains a keyword is not that keyword (ngopi is not kopi)", () => {
     expect(read("ngopi 25rb cash istri").category).toEqual({ kind: "none" });
   });
-  it("small talk and empty input go to nothing", () => {
-    for (const text of ["halo", "terima kasih", "?", "ok", "kopi", "   "]) expect(route(text)).toBeNull();
+  it("empty input and a lone item go to nothing; small talk is its own route", () => {
+    for (const text of ["?", "kopi", "   "]) expect(route(text)).toBeNull();
+    for (const text of ["halo", "terima kasih", "ok"]) expect(route(text)).toMatchObject({ kind: "smalltalk" });
   });
   it("only an amount is a transaction with two gaps", () => {
     expect(route("25rb")).toMatchObject({ kind: "transaction" });

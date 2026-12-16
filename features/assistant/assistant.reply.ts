@@ -57,10 +57,10 @@ export interface FallbackHooks {
   note: (attempt: ModelAttempt) => void;
 }
 
-export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks, previous?: string): Promise<BotReply> {
+export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks, previous: string[] = []): Promise<BotReply> {
   const context = await readerContext(user);
   let routes = routeAll(message, context);
-  if (routes.length === 0 && previous) {
+  if (routes.length === 0 && previous.length > 0) {
     const again = followUp(message, previous, context);
     if (again) routes = [again];
   }
@@ -72,6 +72,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     if (answered?.kind === "fill") return continueBatch(user, pending.done ?? [], answered.draft, shareAnswer(pending.field, answered.draft, rest), context);
     if (answered?.kind === "again") return { kind: "ask", field: answered.field, draft: answered.draft, options: answered.options, ...(pending.done?.length ? { done: pending.done } : {}), ...(rest.length ? { rest } : {}) };
   }
+  if (route?.kind === "smalltalk") return { kind: "smalltalk", topic: route.topic };
   // money that only moves between own accounts is read before the expense rules
   const transfer = route?.kind === "tool" ? null : readTransfer(message, context);
   if (transfer) return continueDraft(user, transfer.draft, context, { account: transfer.fromOptions, category: null, toAccount: transfer.toOptions });
@@ -126,7 +127,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
 }
 
 /** Not an entry and no route: a model may still answer in its own words, from the read tools alone (assistant.answer.ts). */
-async function modelAnswer(message: string, context: ReaderContext, reason: FallbackReason, hooks?: FallbackHooks, previous?: string): Promise<BotReply | null> {
+async function modelAnswer(message: string, context: ReaderContext, reason: FallbackReason, hooks?: FallbackHooks, previous?: string[]): Promise<BotReply | null> {
   if (!hooks?.model) return null;
   const markdown = await answerWithModel(hooks.model, message, context.today.toISOString().slice(0, 10), reason, hooks.note, previous);
   return markdown ? { kind: "text", markdown } : null;
@@ -137,7 +138,7 @@ async function modelAnswer(message: string, context: ReaderContext, reason: Fall
  * on top (one tap to accept), so a model-read entry never saves by itself. Null when the model is off,
  * failed or found no transaction, and the caller answers as it would without a model.
  */
-async function modelReply(user: CurrentUser, message: string, context: ReaderContext, reason: "no_route" | "category_none", base: Reading | undefined, hooks?: FallbackHooks, previous?: string): Promise<BotReply | null> {
+async function modelReply(user: CurrentUser, message: string, context: ReaderContext, reason: "no_route" | "category_none", base: Reading | undefined, hooks?: FallbackHooks, previous?: string[]): Promise<BotReply | null> {
   if (!hooks?.model) return null;
   const attempt = await readWithModel(hooks.model, message, context, reason, base, previous);
   hooks.note(attempt);

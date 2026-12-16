@@ -15,8 +15,9 @@ import { appendMessage, readMessages, type ChatMessage } from "./chat.store";
 // saves do, so a caller with no cookie runs these inside `runAsApi` (lib/api-context.ts).
 
 const MAX_LENGTH = 500;
-/** How long the previous line still counts as the same conversation. */
-const CONTEXT_MS = 10 * 60_000;
+/** How far back the conversation still counts: the member's own lines, for follow-ups and the model. */
+const CONTEXT_MS = 30 * 60_000;
+const CONTEXT_LINES = 6;
 const text = z.string().trim().min(1).max(MAX_LENGTH);
 const choice = z.object({ messageId: z.uuid(), appId: z.string().min(1).max(64) });
 
@@ -27,13 +28,15 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
   if (!parsed.success) return fail("VALIDATION", "Write a message of 1 to 500 characters");
   try {
     // the member's last line, to tell a rephrase from a new question (opened here, never stored again)
-    const recent = await readMessages(user.id, 4);
+    const recent = await readMessages(user.id, 20);
     const lastLine = recent.findLast((m) => m.payload.author === "member");
     // a question the bot is still waiting on: only when it is the very last message
     const tail = recent.at(-1)?.payload;
     const pending = tail?.author === "bot" && tail.reply.kind === "ask" ? { field: tail.reply.field, draft: tail.reply.draft, done: tail.reply.done, rest: tail.reply.rest } : undefined;
     const before = lastLine?.payload.author === "member" ? { text: lastLine.payload.text, at: lastLine.at } : undefined;
-    const previous = before && Date.now() - Date.parse(before.at) < CONTEXT_MS ? before.text : undefined;
+    const previous = recent
+      .flatMap((m) => (m.payload.author === "member" && Date.now() - Date.parse(m.at) < CONTEXT_MS ? [m.payload.text] : []))
+      .slice(-CONTEXT_LINES);
     const member = await appendMessage(user.id, { author: "member", text: parsed.data });
     // a failing read or save becomes an error reply, never a message that went unanswered
     const { hooks, attempts } = await fallbackHooks(user.id, typeof model === "string" ? model.slice(0, 80) : undefined).catch(async (error) => {

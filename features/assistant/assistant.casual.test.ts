@@ -39,6 +39,15 @@ describe("casual typing: money and accounts", () => {
   });
 });
 
+describe("small talk", () => {
+  it("is understood without a model, only when it is the whole line", () => {
+    for (const [text, topic] of [["halo", "hello"], ["makasi ya", "thanks"], ["ok makasih", "thanks"], ["bisa apa aja?", "help"]] as const) {
+      expect(routeMessage(text, context)).toEqual({ kind: "smalltalk", topic });
+    }
+    expect(routeMessage("makasih, saldo", context)?.kind).toBe("tool");
+  });
+});
+
 describe("casual typing: a small number", () => {
   it("is asked, never taken as typed and never dropped", () => {
     for (const text of ["kopi 50 cash", "kopi Rp 500 gopay"]) expect(read(text)).toMatchObject({ amount: { kind: "none" }, description: "kopi" });

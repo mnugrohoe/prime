@@ -157,6 +157,8 @@ export function renderReply(reply: BotReply, t: ChatText, format: NumberFormat, 
       const buttons = reply.options.slice(0, 8).map((option, i) => [{ text: option.name, data: pickData(messageId, i) }]);
       return { html: `${about}${escapeHtml(t.ask[reply.field])}`, buttons };
     }
+    case "smalltalk":
+      return plain(t.smalltalk[reply.topic]);
     case "unknown":
       return plain(t.unknown);
     default:

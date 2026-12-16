@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { recordLog } from "@/lib/app-log";
-import { modelFor, type FallbackHooks, type ModelAttempt, type ModelProvider } from "@/features/assistant";
+import { modelFor, PRIME_MODEL, type FallbackHooks, type ModelAttempt, type ModelProvider } from "@/features/assistant";
 import { PAUSE_AFTER, PAUSE_MS, shouldPause } from "./chat.events.rules";
 
 // The model fallback's side of the chat (C2, Q125): the daily cap, and one `assistant_fallbacks` row per call so
@@ -18,7 +18,8 @@ const dailyCap = () => {
 /** The hooks for one message: the provider (a "capped" stub once the member used today's calls), and where attempts are kept. */
 export async function fallbackHooks(userId: string, choice?: string): Promise<{ hooks: FallbackHooks; attempts: ModelAttempt[] }> {
   const attempts: ModelAttempt[] = [];
-  const provider = modelFor(choice);
+  // Telegram sends no pick: it gets Prime too
+  const provider = modelFor(choice ?? PRIME_MODEL);
   let model: ModelProvider | null = provider;
   if (provider) {
     // a model that keeps failing is left alone for a while: the member gets the dictionary's answer at once

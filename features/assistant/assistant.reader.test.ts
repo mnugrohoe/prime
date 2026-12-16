@@ -183,16 +183,16 @@ describe("routeMessage", () => {
   });
   it("anything else is for a model", () => {
     expect(route("kenapa pengeluaran naik dibanding bulan lalu dan apa saranmu")).toMatchObject({ tool: "get_spending" });
-    expect(route("halo")).toBeNull();
+    expect(route("ceritakan sesuatu")).toBeNull();
   });
 });
 
 describe("context", () => {
   it("a short line naming an account asks the last question about it", () => {
-    expect(followUp("yang cash?", "saldo", context)).toEqual({ kind: "tool", tool: "get_balances", input: { account: "Cash" } });
-    expect(followUp("cash", "kopi 25rb", context)).toBeNull();
-    expect(followUp("makasi ya", "saldo", context)).toBeNull();
-    expect(followUp("cash 20rb", "saldo", context)).toBeNull();
+    expect(followUp("yang cash?", ["saldo", "kopi 25rb", "makasih"], context)).toEqual({ kind: "tool", tool: "get_balances", input: { account: "Cash" } });
+    expect(followUp("cash", ["kopi 25rb"], context)).toBeNull();
+    expect(followUp("makasi ya", ["saldo"], context)).toBeNull();
+    expect(followUp("cash 20rb", ["saldo"], context)).toBeNull();
   });
   it("knows a question that wants a reason or a comparison", () => {
     expect(wantsMore("kenapa pengeluaran bulan ini bengkak")).toBe(true);

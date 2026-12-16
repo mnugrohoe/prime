@@ -424,7 +424,15 @@ export type Route =
   | { kind: "tool"; tool: "get_bills_due"; input: Record<string, never> }
   | { kind: "tool"; tool: "get_todos"; input: { scope: "mine" | "all" } }
   | { kind: "tool"; tool: "add_todo"; input: { title: string } }
-  | { kind: "transaction"; reading: Reading };
+  | { kind: "transaction"; reading: Reading }
+  | { kind: "smalltalk"; topic: "hello" | "thanks" | "help" };
+
+// the whole line has to be small talk: "makasih, saldo cimb" is a question
+const TALK: { topic: "hello" | "thanks" | "help"; re: RegExp }[] = [
+  { topic: "hello", re: /^\s*(?:halo+|hai+|hi|hello|(?:selamat\s+)?(?:pagi|siang|sore|malam))(?:\s+(?:prime|bot|kak))?[\s!.,]*$/i },
+  { topic: "thanks", re: /^\s*(?:(?:ok|oke|okay|sip|siap|mantap)[\s,]*)?(?:ok|oke|okay|sip|siap|mantap|makasi+h?|terima\s*kasih|thanks?|thank you|thx)(?:\s+(?:ya+|yaa|banyak|kak))*[\s!.,]*$/i },
+  { topic: "help", re: /^\s*(?:help|bantuan|cara pakai|(?:kamu\s+)?bisa (?:apa|ngapain)(?:\s+(?:aja|saja))?|what can you do)[\s!.?]*$/i },
+];
 
 const TODO_ADD = /^\s*(?:todo|to-do|to do|tugas|ingatkan(?: saya| aku)?|ingetin(?: saya| aku)?|remind me to)\s*[:\-]?\s+(.{2,200})$/iu;
 const has = (text: string, re: string) => new RegExp(`${WORD}(?:${re})${END}`, "iu").test(text);
@@ -464,6 +472,8 @@ export function routeAll(message: string, context: ReaderContext): Route[] {
   const todo = message.match(TODO_ADD);
   // "todo saya" and "tugas saya apa" ask for the list; a title does not start with such a word
   if (todo && !/^(?:saya|aku|kita|semua|all|my|me|mine|list|daftar|hari ini|today)(?:\s|$)/iu.test(todo[1]!) && !has(message, "apa|what|which")) return [{ kind: "tool", tool: "add_todo", input: { title: todo[1]!.trim() } }];
+  const talk = TALK.find((t) => t.re.test(message));
+  if (talk) return [{ kind: "smalltalk", topic: talk.topic }];
   const reading = readMessage(message, context);
   if (isCorrection(message)) return [];
   // "kopi 50 cash" is an entry whose amount has to be asked
@@ -509,9 +519,10 @@ export const wantsMore = (message: string) => has(message, MORE);
  * "yang BCA?" after "saldo": a short line that only names an account or a category asks the same thing about it.
  * Null when the line is not that, or what came before was not a question about money.
  */
-export function followUp(message: string, previous: string, context: ReaderContext): Route | null {
+export function followUp(message: string, previous: string[], context: ReaderContext): Route | null {
   if (message.trim().split(/\s+/).length > 5) return null;
-  const last = routeAll(previous, context)[0];
+  // the latest question about money, however many lines back it was (entries and thanks sit in between)
+  const last = [...previous].reverse().map((line) => routeAll(line, context)[0]).find((r) => r?.kind === "tool");
   if (last?.kind !== "tool" || (last.tool !== "get_balances" && last.tool !== "get_spending")) return null;
   const reading = readMessage(message, context);
   if (reading.amount.kind !== "none") return null;

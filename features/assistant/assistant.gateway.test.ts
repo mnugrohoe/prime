@@ -72,14 +72,16 @@ describe("which provider answers", () => {
     expect(await withFallback(bad("capped"), capped).read(request)).toMatchObject({ ok: false, outcome: "capped" });
     expect(capped.read).not.toHaveBeenCalled();
   });
-  it("no pick, off, or the kill switch means no model; a gateway pick needs a credential", () => {
+  it("Prime uses the usual model; no pick or the kill switch means none; a gateway pick needs a credential", () => {
     env({ GEMINI_API_KEY: "g", AI_GATEWAY_API_KEY: "k", ASSISTANT_MODEL: undefined });
-    expect(modelFor("off")).toBeNull();
+    expect(modelFor("prime")).not.toBeNull();
+    expect(modelFor("off")).not.toBeNull();
     expect(modelFor(undefined)).toBeNull();
     expect(modelFor("gw:google/gemini-3-flash")).not.toBeNull();
     expect(modelFor("gemini-3-flash")).not.toBeNull();
     env({ ASSISTANT_MODEL: "off" });
     expect(modelFor("gemini-3-flash")).toBeNull();
+    expect(modelFor("prime")).toBeNull();
     env({ ASSISTANT_MODEL: undefined, AI_GATEWAY_API_KEY: undefined, VERCEL_OIDC_TOKEN: undefined });
     expect(modelFor("gw:google/gemini-3-flash")).toBeNull();
   });

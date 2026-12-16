@@ -1,5 +1,6 @@
 import "server-only";
-import { hasModelKey, listGeminiModels, modelProvider as geminiChoice, type ModelOption } from "./assistant.gemini";
+import { PRIME_MODEL } from "./assistant.version";
+import { DEFAULT_GEMINI_MODEL, hasModelKey, listGeminiModels, modelProvider as geminiChoice, type ModelOption } from "./assistant.gemini";
 import { fallbackProvider, fromGatewayChoice, gatewayChoice, gatewayProvider, hasGatewayKey, listGatewayModels } from "./assistant.gateway";
 import type { ModelProvider } from "./assistant.model";
 
@@ -43,7 +44,12 @@ export function withFallback(primary: ModelProvider, secondary: ModelProvider | 
 
 /** The provider for the member's choice ("off" or none: no model), with the gateway as the automatic fallback. */
 export function modelFor(choice?: string | null): ModelProvider | null {
-  if (!choice || choice === "off" || process.env.ASSISTANT_MODEL === "off") return null;
+  if (!choice || process.env.ASSISTANT_MODEL === "off") return null;
+  // Prime (and the older "off" pick): what the dictionary cannot read goes to the usual model
+  if (choice === PRIME_MODEL || choice === "off") {
+    const usual = geminiChoice(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL);
+    return usual ? withFallback(usual, fallbackProvider()) : fallbackProvider();
+  }
   const viaGateway = fromGatewayChoice(choice);
   if (viaGateway) return hasGatewayKey() ? gatewayProvider(viaGateway) : null;
   const direct = geminiChoice(choice);

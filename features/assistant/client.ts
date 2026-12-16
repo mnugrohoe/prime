@@ -2,3 +2,4 @@
 export { savedChanges, undoneIds, type BotReply, type Draft } from "./assistant.draft";
 export type { Named } from "./assistant.reader";
 export { repairMarkdown } from "./assistant.markdown";
+export { PRIME_MODEL, PRIME_MODEL_LABEL } from "./assistant.version";

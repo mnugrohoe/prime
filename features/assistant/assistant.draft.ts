@@ -114,6 +114,7 @@ export type BotReply =
   | { kind: "text"; markdown: string }
   // the member fixed the category or the account of a saved transaction from its chips (the chat keeps this as feedback)
   | { kind: "corrected"; appId: string; field: "account" | "category"; name: string }
+  | { kind: "smalltalk"; topic: "hello" | "thanks" | "help" }
   | { kind: "unknown" }
   | { kind: "error"; code: string };
 

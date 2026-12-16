@@ -261,6 +261,8 @@ export function ReplyView({
       );
     case "text":
       return <Markdown source={repairMarkdown(reply.markdown)} labels={{ copy: t.copy, copied: t.copied }} />;
+    case "smalltalk":
+      return <p>{t.smalltalk[reply.topic]}</p>;
     case "unknown":
       return <p>{t.unknown}</p>;
     default:

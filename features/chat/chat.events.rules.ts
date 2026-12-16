@@ -33,6 +33,8 @@ export function replyEvent(reply: BotReply): ReplyEvent {
       return { kind: "undone", detail: null, transactionAppId: reply.appId };
     case "corrected":
       return { kind: "corrected", detail: reply.field, transactionAppId: reply.appId };
+    case "smalltalk":
+      return { kind: "answer", detail: "smalltalk", transactionAppId: null };
     case "unknown":
       return { kind: "unknown", detail: null, transactionAppId: null };
     case "error":
