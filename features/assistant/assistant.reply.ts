@@ -61,6 +61,9 @@ export interface FallbackHooks {
 export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks, previous: string[] = []): Promise<BotReply> {
   const context = await readerContext(user);
   let routes = routeAll(message, context);
+  // what the message asks by itself: only that may take it from a waiting question, never a follow-up of an
+  // older one ("CIMB" after a balance question, then asked "Which account?", is the account)
+  const own = routes[0] ?? null;
   if (routes.length === 0 && previous.length > 0) {
     const again = followUp(message, previous, context);
     if (again) routes = [again];
@@ -75,7 +78,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     return continueBatch(user, pending.done ?? [], { ...pending.draft, ...change }, pending.rest ?? [], context);
   }
   if (pending) {
-    const answered = answerAsk(pending, readMessage(message, context), route);
+    const answered = answerAsk(pending, readMessage(message, context), own);
     const rest = pending.rest ?? [];
     const kept = { ...(pending.done?.length ? { done: pending.done } : {}), ...(rest.length ? { rest } : {}) };
     // "pengeluaran transportasi" is a question about money, not a request for the list

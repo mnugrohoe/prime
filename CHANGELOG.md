@@ -12,6 +12,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Adding a vehicle can take its tax, plate and insurance due dates, saved as yearly reminders (the plate every 5 years). The reminders and their screen come in R4.
 - Vehicle detail (beta): cost this month and per KM, KM per litre, the next service and a timeline of fill-ups and services.
 - Important dates (beta): birthdays, documents and vehicle dates, once or repeating, reminding only the members you choose.
+- Chat: typing an account name in answer to "Which account?" saves the entry again, also after an earlier balance question.
 - Tasks (beta): services that are overdue, due soon or watched. A service coming due also shows on Home and Notifications and joins the lunch reminder.
 - Maintenance (beta): say what each asset needs and how often, and log each service. A cost also adds the expense, which follows the log when you change or delete it.
 - Assets (beta): keep your property, vehicles, gadgets and appliances, link the purchase entry, and mark them sold or disposed. Vendors, the workshops and services you use, are under Settings.
