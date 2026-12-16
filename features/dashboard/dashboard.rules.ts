@@ -87,16 +87,20 @@ export interface CategorySpend {
   budget: number | null;
 }
 
-/** The budgets that cover a month, summed per category (a budget runs from its start to its end date). */
+/**
+ * The budget of each category in a month (a budget runs from its start to its end date). Where two cover the month, the one
+ * with the later start wins (Q62, Q108); with the same start, the newer row (app_id is a UUID v7).
+ */
 export function budgetsFor(budgets: Budget[], today: Date): Map<string, number> {
   const first = shiftMonth(today, 0);
   const last = calendarDate(first.getUTCFullYear(), first.getUTCMonth() + 1, daysIn(first.getUTCFullYear(), first.getUTCMonth() + 1));
-  const byCategory = new Map<string, number>();
+  const winner = new Map<string, Budget>();
   for (const b of budgets) {
     if (!b.categoryAppId || b.startDate > last || (b.endDate && b.endDate < first)) continue;
-    byCategory.set(b.categoryAppId, (byCategory.get(b.categoryAppId) ?? 0) + b.amountIdr);
+    const held = winner.get(b.categoryAppId);
+    if (!held || b.startDate > held.startDate || (+b.startDate === +held.startDate && b.appId > held.appId)) winner.set(b.categoryAppId, b);
   }
-  return byCategory;
+  return new Map([...winner].map(([categoryAppId, b]) => [categoryAppId, b.amountIdr]));
 }
 
 /** This month's expense per category in IDR, largest first, with each category's budget; budgeted categories with nothing spent too, larger budgets first. */

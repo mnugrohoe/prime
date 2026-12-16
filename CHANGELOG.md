@@ -7,6 +7,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ## 0.1.20 · 2026-12-16
 
 ### Fixed
+- When two budgets of one category cover the same month, the one that starts later now applies; before, they were added together.
 - On narrow phones the chat send button no longer goes past the edge of the screen, and the chat page no longer scrolls by a few pixels.
 - Your message appears in the chat as soon as you send it, not only when the reply arrives.
 - A question about something no category is called ("sisa dana fashion") goes to the AI model first, which now knows your category names.

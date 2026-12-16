@@ -2,7 +2,7 @@
 
 export interface BudgetMonthRow {
   categoryAppId: string;
-  /** The month's budgets for the category, added up. */
+  /** The month's budget for the category (the latest started wins an overlap, budgetsFor). */
   budget: number;
   /** IDR spent in the category, and in its subcategories when it is a group (owner, 2026-12-07). */
   spent: number;

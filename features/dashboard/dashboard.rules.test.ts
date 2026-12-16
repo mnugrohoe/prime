@@ -76,11 +76,16 @@ describe("spending and budgets", () => {
     today,
   );
 
-  it("keeps the budgets that touch this month, summed per category", () => {
+  it("keeps the budgets that touch this month, the later start winning an overlap", () => {
     expect([...budgets]).toEqual([
-      ["food", 600],
+      ["food", 100],
       ["gift", 70],
     ]);
+  });
+
+  it("takes the newer row when two budgets start the same day, in any order", () => {
+    const line = (appId: string, amountIdr: number) => ({ appId, categoryAppId: "food", amountIdr, startDate: calendarDate(2026, 12, 1), endDate: null });
+    for (const list of [[line("a", 1), line("b", 2)], [line("b", 2), line("a", 1)]]) expect(budgetsFor(list, today).get("food")).toBe(2);
   });
 
   it("sums this month's spending per category in IDR, largest first, with budgeted categories at zero", () => {
@@ -91,11 +96,11 @@ describe("spending and budgets", () => {
       today,
     );
     expect(rows).toEqual([
-      { categoryAppId: "food", spent: 650, budget: 600 },
+      { categoryAppId: "food", spent: 650, budget: 100 },
       { categoryAppId: "fuel", spent: 160, budget: null },
       { categoryAppId: "gift", spent: 0, budget: 70 },
     ]);
-    expect(budgetTotal(rows)).toEqual({ budget: 670, spent: 650 });
+    expect(budgetTotal(rows)).toEqual({ budget: 170, spent: 650 });
     expect(budgetTotal(rows.filter((r) => r.budget === null))).toBeNull();
   });
 
