@@ -137,8 +137,8 @@ Done when: a member can add a transaction, ask a balance, a budget or the bills 
 | Step | What | Closes |
 |---|---|---|
 | R3.1 ✅ | Vendors (a section of Settings, Q96), assets with status and purchase link | 10: 3.4 #1 |
-| R3.2 | Maintenance rules: months, KM or both; the earlier one wins; next due counts from the last real service | 10: 3.4 #2 |
-| R3.3 | Maintenance log with its linked expense: edit and delete carry over, and the transaction list opens the log form | 10: 3.4 #3, #4 |
+| R3.2 ✅ | Maintenance rules: months, KM or both; the earlier one wins; next due counts from the last real service | 10: 3.4 #2 |
+| R3.3 ✅ | Maintenance log with its linked expense: edit and delete carry over, and the transaction list opens the log form | 10: 3.4 #3, #4 |
 | R3.4 | Tasks screen (due and watched items) and reminders | 10: 3.4 #10 |
 | R3.5 | Fuel types and fuel log: odometer check, cost and liters computed from each other, price update, automatic expense, KM per liter between full tanks | 10: 3.4 #5, #6, #7 |
 | R3.6 | Nearest gas station from OpenStreetMap, with a cache and a manual field | 10: 3.4 #8 |

@@ -3,7 +3,8 @@
 import { SenText } from "@/components/money";
 import { DateField } from "@/components/date-field";
 import { useMemo, useState, useTransition } from "react";
-import { ChevronDownIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
+import { ChevronDownIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
+import { OpenLog } from "./open-log";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -585,6 +586,7 @@ function TransactionForm({
           </dl>
         )}
         {linked && <SheetDescription>{t.linkedLog}</SheetDescription>}
+        {editing?.sourceType === "MAINTENANCE_LOG" && editing.sourceAppId && <OpenLog sourceAppId={editing.sourceAppId} />}
         {editing && !linked && target.kind === "edit" && target.legCount > 1 && (
           <SheetDescription>{t.legEdit}</SheetDescription>
         )}

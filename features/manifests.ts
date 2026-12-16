@@ -24,6 +24,7 @@ import { manifest as notifications } from "./notifications/manifest";
 import { manifest as progress } from "./progress/manifest";
 import { manifest as recurring } from "./recurring/manifest";
 import { manifest as reminders } from "./reminders/manifest";
+import { manifest as maintenance } from "./maintenance/manifest";
 import { manifest as settings } from "./settings/manifest";
 import { manifest as vendors } from "./vendors/manifest";
 import { manifest as todos } from "./todos/manifest";
@@ -47,6 +48,7 @@ export const featureManifests: readonly FeatureManifest[] = [
   categories,
   analyticsAccounts,
   assets,
+  maintenance,
   settings,
   vendors,
   users,

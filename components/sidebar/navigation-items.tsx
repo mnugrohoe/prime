@@ -93,7 +93,7 @@ const allNavigations: NavGroup[] = [
     key: "assets",
     items: [
       { key: "assets", url: "/assets", icon: <PackageIcon />, built: true },
-      { key: "maintenance", url: "/maintenance", icon: <WrenchIcon />, built: false },
+      { key: "maintenance", url: "/maintenance", icon: <WrenchIcon />, built: true },
       { key: "tasks", url: "/tasks", icon: <SquareCheckBigIcon />, built: false },
     ],
   },

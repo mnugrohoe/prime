@@ -13,6 +13,7 @@ import "@/features/categories";
 import "@/features/debts";
 import "@/features/exchange-rates";
 import "@/features/recurring";
+import "@/features/maintenance";
 import "@/features/transactions";
 import "@/features/vendors";
 

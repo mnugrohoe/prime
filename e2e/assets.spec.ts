@@ -21,3 +21,11 @@ test("Settings, Vendors: the section and the add form open", async ({ page }) =>
   await expectNoSidewaysScroll(page);
   expect(errors).toEqual([]);
 });
+
+test("Maintenance: the page opens", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/maintenance");
+  await expect(page.getByRole("heading", { level: 1, name: en.maintenance.title })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  expect(errors).toEqual([]);
+});
