@@ -7,6 +7,7 @@ import {
   LayoutDashboardIcon,
   PackageIcon,
   WrenchIcon,
+  FuelIcon,
   SquareCheckBigIcon,
   CalendarDaysIcon,
   CalendarRangeIcon,
@@ -20,6 +21,7 @@ import {
   MailIcon,
   DatabaseIcon,
   KeySquareIcon,
+  StoreIcon,
   TagsIcon,
   FolderKanbanIcon,
   BugIcon,
@@ -81,19 +83,12 @@ const allNavigations: NavGroup[] = [
     ],
   },
   {
-    // the lists the money pages are built from, apart from daily money (antislop audit 012 #7)
-    key: "setup",
-    items: [
-      { key: "categories", url: "/categories", icon: <TagsIcon />, built: true },
-      { key: "analyticsAccounts", url: "/analytics-accounts", icon: <FolderKanbanIcon />, built: true },
-    ],
-  },
-  {
     key: "assets",
     items: [
-      { key: "assets", url: "/assets", icon: <PackageIcon />, built: false },
-      { key: "maintenance", url: "/maintenance", icon: <WrenchIcon />, built: false },
-      { key: "tasks", url: "/tasks", icon: <SquareCheckBigIcon />, built: false },
+      { key: "assets", url: "/assets", icon: <PackageIcon />, built: true },
+      { key: "fuel", url: "/fuel", icon: <FuelIcon />, built: true },
+      { key: "maintenance", url: "/maintenance", icon: <WrenchIcon />, built: true },
+      { key: "tasks", url: "/tasks", icon: <SquareCheckBigIcon />, built: true },
     ],
   },
   {
@@ -104,7 +99,7 @@ const allNavigations: NavGroup[] = [
         key: "importantDates",
         url: "/important-dates",
         icon: <CalendarDaysIcon />,
-        built: false,
+        built: true,
       },
       { key: "calendar", url: "/calendar", icon: <CalendarRangeIcon />, built: false },
     ],
@@ -112,6 +107,14 @@ const allNavigations: NavGroup[] = [
   {
     key: "reports",
     items: [{ key: "reports", url: "/reports", icon: <ChartColumnIcon />, built: false }],
+  },
+  {
+    // the lists the money pages are built from, apart from daily money (antislop audit 012 #7)
+    key: "setup",
+    items: [
+      { key: "categories", url: "/categories", icon: <TagsIcon />, built: true },
+      { key: "analyticsAccounts", url: "/analytics-accounts", icon: <FolderKanbanIcon />, built: true },
+    ],
   },
   {
     // the owner's Figma draft, viewable while the screens are built (DESIGN.md §0); Developers only
@@ -134,6 +137,7 @@ const settingsIcons: Record<SettingsSection, React.ReactNode> = {
   emailSender: <MailIcon />,
   data: <DatabaseIcon />,
   apiKeys: <KeySquareIcon />,
+  vendors: <StoreIcon />,
   guide: <CircleHelpIcon />,
   about: <InfoIcon />,
 };

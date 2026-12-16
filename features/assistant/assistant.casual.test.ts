@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { followUp, groupNamed, optionNamed, readMessage, routeMessage, type ReaderContext } from "./assistant.reader";
+import { followUp, groupNamed, optionNamed, readMessage, routeMessage, unnamedTopic, type ReaderContext } from "./assistant.reader";
 import { readTransfer } from "./assistant.transfer";
 
 // How people really type (a run of phrasings, 2026-12-16): the ones that once saved something wrong.
@@ -71,6 +71,13 @@ describe("a question about one category or a group", () => {
     expect(routeMessage("pengeluaran transportasi", groups)).toMatchObject({ tool: "get_spending", input: { category: "Transportation" } });
     expect(followUp("kalo makan?", ["sisa budget transport"], groups)).toMatchObject({ tool: "get_budget_left", input: { category: "Dining" } });
     expect(routeMessage("sisa budget", groups)).toEqual({ kind: "tool", tool: "get_budget_left", input: {} });
+  });
+});
+
+describe("a question about something no category is called", () => {
+  it("goes to the model first", () => {
+    for (const text of ["sisa dana fashion", "sisa budget fashion", "pengeluaran fashion bulan ini"]) expect(unnamedTopic(text, routeMessage(text, context)!)).toBe(true);
+    for (const text of ["sisa budget", "sisa budget makan", "pengeluaran bulan lalu"]) expect(unnamedTopic(text, routeMessage(text, context)!)).toBe(false);
   });
 });
 

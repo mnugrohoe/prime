@@ -14,7 +14,7 @@ import { splitItems } from "./assistant.items";
 import { readTransfer } from "./assistant.transfer";
 import { answerWithModel } from "./assistant.answer";
 import { readWithModel, type FallbackReason, type ModelAttempt, type ModelProvider } from "./assistant.model";
-import { followUp, groupNamed, optionNamed, readMessage, routeAll, wantsMore, type Named, type Reading, type ReaderContext } from "./assistant.reader";
+import { followUp, groupNamed, optionNamed, readMessage, routeAll, unnamedTopic, wantsMore, type Named, type Reading, type ReaderContext } from "./assistant.reader";
 import { runAssistantTool, type AssistantToolName } from "./assistant.tools";
 
 // One answer to one message (C3, Q113): the same core for the app now and Telegram later. The dictionary
@@ -61,6 +61,9 @@ export interface FallbackHooks {
 export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks, previous: string[] = []): Promise<BotReply> {
   const context = await readerContext(user);
   let routes = routeAll(message, context);
+  // what the message asks by itself: only that may take it from a waiting question, never a follow-up of an
+  // older one ("CIMB" after a balance question, then asked "Which account?", is the account)
+  const own = routes[0] ?? null;
   if (routes.length === 0 && previous.length > 0) {
     const again = followUp(message, previous, context);
     if (again) routes = [again];
@@ -75,7 +78,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     return continueBatch(user, pending.done ?? [], { ...pending.draft, ...change }, pending.rest ?? [], context);
   }
   if (pending) {
-    const answered = answerAsk(pending, readMessage(message, context), route);
+    const answered = answerAsk(pending, readMessage(message, context), own);
     const rest = pending.rest ?? [];
     const kept = { ...(pending.done?.length ? { done: pending.done } : {}), ...(rest.length ? { rest } : {}) };
     // "pengeluaran transportasi" is a question about money, not a request for the list
@@ -100,7 +103,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   // "ga jadi beli kopi" must never come back from the model as a new entry to confirm
   if (!route) return (isCorrection(message) ? null : await modelReply(user, message, context, "no_route", undefined, hooks, previous)) ?? (await modelAnswer(message, context, "no_route", hooks, previous)) ?? { kind: "unknown" };
   // a keyword matched, but the message asks why or compares: the model answers when there is one
-  if (route.kind === "tool" && route.tool !== "add_todo" && wantsMore(message)) {
+  if (route.kind === "tool" && route.tool !== "add_todo" && (wantsMore(message) || unnamedTopic(message, route))) {
     const written = await modelAnswer(message, context, "partial_route", hooks, previous);
     if (written) return written;
   }
@@ -120,7 +123,9 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
         ? { kind: "todoSaved", appId: String(data.appId), title: String(data.title), assignee: String(data.assignee), dueDate: (data.dueDate as string | null) ?? null }
         : { kind: "error", code: String(data.code ?? data.error ?? "failed") };
     }
-    return data.error ? { kind: "error", code: String(data.error) } : { kind: "answer", tool: route.tool, data };
+    if (!data.error) return { kind: "answer", tool: route.tool, data };
+    // what the tool could not find, the model may still understand
+    return (await modelAnswer(message, context, "partial_route", hooks, previous)) ?? { kind: "error", code: String(data.error) };
   }
   // two or more items in one message: each is filled in, and one save takes them all
   const items = splitItems(message, context);
@@ -152,7 +157,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
 /** Not an entry and no route: a model may still answer in its own words, from the read tools alone (assistant.answer.ts). */
 async function modelAnswer(message: string, context: ReaderContext, reason: FallbackReason, hooks?: FallbackHooks, previous?: string[]): Promise<BotReply | null> {
   if (!hooks?.model) return null;
-  const markdown = await answerWithModel(hooks.model, message, context.today.toISOString().slice(0, 10), reason, hooks.note, previous);
+  const markdown = await answerWithModel(hooks.model, message, context.today.toISOString().slice(0, 10), reason, hooks.note, previous, context.categories.filter((c) => c.active).map((c) => c.fullName));
   return markdown ? { kind: "text", markdown } : null;
 }
 

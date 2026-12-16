@@ -1,9 +1,13 @@
 import "server-only";
+import { listImportantDates, nextOccurrence } from "@/features/important-dates";
+import { listFuelLogs } from "@/features/fuel";
 import { prisma } from "@/lib/prisma";
 import { toIsoDay, todayIn } from "@/lib/dates";
 import { signOf } from "@/lib/domain";
 import { listAccounts } from "@/features/accounts";
+import { listAssets } from "@/features/assets";
 import { listCategories } from "@/features/categories";
+import { listMaintenanceLogs, listMaintenanceRules, standings } from "@/features/maintenance";
 import { listRecurring } from "@/features/recurring";
 import { allTransactionRows } from "@/features/transactions";
 import {
@@ -12,6 +16,12 @@ import {
   cardReminders,
   cardStatus,
   planReminders,
+  dateReminders,
+  dateStatus,
+  type Dated,
+  serviceReminders,
+  serviceStatus,
+  type Service,
   type Payment,
   type Row,
   type SignedRow,
@@ -24,10 +34,20 @@ import {
 
 /** The midnight job's day, as the other steps use it. */
 const JOB_TIME_ZONE = "Asia/Jakarta";
-const SOURCES: SourceType[] = ["RECURRING", "CARD_DUE"];
+const SOURCES: SourceType[] = ["RECURRING", "CARD_DUE", "MAINTENANCE", "IMPORTANT_DATE"];
 
 export async function syncReminders(): Promise<{ created: number; updated: number }> {
-  const [bills, accounts, categories, rows] = await Promise.all([listRecurring(), listAccounts(), listCategories(), allTransactionRows()]);
+  const [bills, accounts, categories, rows, rules, logs, assets, fills, importantDates] = await Promise.all([
+    listRecurring(),
+    listAccounts(),
+    listCategories(),
+    allTransactionRows(),
+    listMaintenanceRules(),
+    listMaintenanceLogs(),
+    listAssets(),
+    listFuelLogs(),
+    listImportantDates(),
+  ]);
   const today = todayIn(JOB_TIME_ZONE);
   const typeOf = new Map(categories.map((c) => [c.appId, c.type]));
   const payments = new Map<string, Payment[]>();
@@ -46,7 +66,20 @@ export async function syncReminders(): Promise<{ created: number; updated: numbe
   }
   const billById = new Map(bills.map((b) => [b.appId, b]));
   const cardById = new Map(accounts.map((a) => [a.appId, a]));
+  const assetById = new Map(assets.filter((a) => a.status === "ACTIVE").map((a) => [a.appId, a]));
+  const services: Service[] = standings(rules, logs, today, fills).map(({ rule, next }) => {
+    const asset = assetById.get(rule.assetAppId);
+    return { appId: rule.appId, name: `${asset?.name ?? "?"}: ${rule.name}`, due: next.date ? toIsoDay(next.date) : null, active: rule.active && !!asset };
+  });
+  const serviceById = new Map(services.map((s) => [s.appId, s]));
+  const dates: Dated[] = importantDates.map((d) => {
+    const next = nextOccurrence(d, today);
+    return { appId: d.appId, title: d.title, next: next ? toIsoDay(next) : null, remindSchedule: d.remindSchedule, active: d.active };
+  });
+  const dateById = new Map(dates.map((d) => [d.appId, d]));
   const wanted = [
+    ...dates.flatMap((date) => dateReminders(date, today)),
+    ...services.flatMap((service) => serviceReminders(service, today)),
     ...bills.flatMap((bill) => billReminders(bill, payments.get(bill.appId) ?? [], today)),
     ...accounts.flatMap((card) => cardReminders(card, byAccount.get(card.appId) ?? [], today)),
   ];
@@ -69,6 +102,8 @@ export async function syncReminders(): Promise<{ created: number; updated: numbe
   }));
   const plan = planReminders(existing, wanted, (row) => {
     const due = new Date(row.dueDay);
+    if (row.sourceType === "IMPORTANT_DATE") return dateStatus(dateById.get(row.sourceId), row.dueDay, today);
+    if (row.sourceType === "MAINTENANCE") return serviceStatus(serviceById.get(row.sourceId), row.dueDay);
     return row.sourceType === "RECURRING"
       ? billStatus(billById.get(row.sourceId), payments.get(row.sourceId) ?? [], due, today)
       : cardStatus(cardById.get(row.sourceId), byAccount.get(row.sourceId) ?? [], due, today);

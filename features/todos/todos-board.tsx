@@ -15,12 +15,12 @@ import { DateField } from "@/components/date-field";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { TitleWithTip } from "@/components/info-tip";
 import { EmptyState } from "@/components/states";
-import type { ActionResult } from "@/lib/action-result";
 import { formatDate } from "@/lib/dates";
 import { persons, type Person } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { deleteTodo, saveTodo, toggleTodo } from "./todo.actions";
 import { defaultAssignee, filterTodos, isOverdue, sortTodos, todoFilters, type Todo, type TodoFilter } from "./todo.rules";
+import { useSaveAction } from "@/hooks/use-save-action";
 
 // To-do (docs/02-DESIGN.md §3.12b): filters, a quick-add line, then the list: a circle ticks a to-do off, the
 // row opens it. One layout for both devices; the quick-add stacks on a phone.
@@ -189,20 +189,8 @@ function TodoForm({
   const [assignee, setAssignee] = useState<Person>(todo.assignee);
   const [due, setDue] = useState(todo.dueDate ?? "");
   const [confirming, setConfirming] = useState(false);
-  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
-  const [pending, startTransition] = useTransition();
+  const { result, pending, run } = useSaveAction(onDone, common.saved);
   const titleError = fieldErrorsOf(result).title ? t.errors.title : undefined;
-
-  function run(action: () => Promise<ActionResult<unknown>>, message: string) {
-    startTransition(async () => {
-      const saved = await action();
-      setResult(saved);
-      if (saved.ok) {
-        toast.add({ title: message, type: "success" });
-        onDone();
-      }
-    });
-  }
 
   return (
     <form

@@ -46,6 +46,7 @@ import { canAccess } from "@/lib/roles";
 import { ApiKeysPanel, canRevoke, grantableRoles, keyState, listKeys, seesAllKeys } from "@/features/api-keys";
 import { AboutPanel } from "@/features/about";
 import { GuidePanel } from "@/features/guide";
+import { listVendors, VendorsPanel } from "@/features/vendors";
 
 // Settings (F9, docs/02-DESIGN.md §3.4): one page per section, listed in the sidebar while in
 // Settings. Your account for everyone; household data for members, its management for Admins;
@@ -263,6 +264,8 @@ async function SectionBody({
         </div>
       );
     }
+    case "vendors":
+      return <VendorsPanel vendors={await listVendors()} text={{ t: messages.vendors, common: messages.common, errors }} />;
     case "guide":
       return <GuidePanel messages={messages} locale={await getLocale()} />;
     case "about":

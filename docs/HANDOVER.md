@@ -1,81 +1,59 @@
-# HANDOVER: finish the checks before `master`
+# HANDOVER: what is still open
 
-For a new Claude Code session (cloud or another computer). State on 2026-12-15: branch `claude` is 11+ commits ahead of `master` (card reminders, notification inbox, Web Push, session manager, version 0.1.15). Migrations 0006 and 0007 are on production, and the owner asked for the `master` push before T1 to T3 ran: **try sign-in on production first**, then finish the plan.
+For a new Claude Code session (cloud or another computer). State on 2026-12-16: `master` is **v0.1.18** (`061c31e`, pushed 2026-12-16 and deployed, Ready) and migrations 0010 to 0013 are applied on production. Branch `claude` has newer work than that, including the composer as filled round buttons, the 8px grid and the 64px tab bar. Read `docs/06-AGENTS.md` first, and `docs/21-MCP-DOOR.md` for the MCP door.
 
 ## Prompt to paste
 
-> Read `docs/HANDOVER.md` and `docs/06-AGENTS.md`, work on branch `claude`, and run the test plan in order of urgency. You may run the full checks in it, one command at a time. Tick each box only when it ran and passed, write the result beside it, fix what fails, commit and push `claude`. Do not push `master` and never touch the production database or the real household spreadsheet. Reply in simple Indonesian.
+> Read `docs/HANDOVER.md` and `docs/06-AGENTS.md`, work on branch `claude`, and finish what is open in order. Tick a box only when it ran and passed, write the result beside it, fix what fails, commit. Do not push `master` and never touch the production database or the real household spreadsheet without the owner's word. Reply in simple Indonesian.
 
 ## Setup
 
 1. `git fetch origin && git switch claude && git pull`
-2. Node 22 or newer, then `pnpm install` (pnpm 12.16.1, see `package.json`).
-3. Variables, **development project only, never production**: copy `.env.local` to the other computer, or set them in the cloud environment's settings. Never commit or print them.
-   - Needed for T0 to T2: `AUTH_SECRET`, `SUPABASE_DB_URL` (or `DATABASE_URL`).
-   - Needed for more pages, push and cron: `SHEET_ID`, `GSHEET_SPREADSHEET_SHARDS`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GMAIL_APP_PASSWORD`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET` (docs/09-SETUP.md).
-4. `pnpm db:status`: it must reach the development database and list 0006 and 0007 as applied. A cloud sandbox may block the Postgres port; then T0, T1, T2, T5, T6 and T8 cannot run there, so say so and do the rest.
-5. For the browser tests: `pnpm exec playwright install chrome` (the config uses the installed Chrome). The development project needs the login `dev`.
+2. Node 22 or newer, then `pnpm install` (check `git diff package.json`: pnpm can rewrite `packageManager`; keep that out of commits).
+3. Variables, **development project only, never production**: copy `.env.local`, never commit or print it. The chat needs `CHAT_ENCRYPTION_KEY`; the model fallback `GEMINI_API_KEY` (and `AI_GATEWAY_API_KEY`); Telegram `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`; the MCP OAuth `APP_URL` (optional locally: it falls back to `http://localhost:3000`).
+4. `pnpm db:status` must reach the development database (project `wvpo…`) and show 0013 applied. A cloud sandbox may block the Postgres port.
+5. For the browser tests: `pnpm exec playwright install chrome`. The development project needs the login `dev`.
 
-**On the owner's PC** (8 GB): it restarted by itself four times on 2026-12-15 (Kernel-Power 41 at 09:06, 09:55, 11:21, 11:43), the last two while T1 ran. Do not run T1 to T3, T5 or T6 there unless the owner agrees again. Commit before any heavy command. A dev server killed this way left a broken cache: delete `.next/dev`.
+**On the owner's PC** (6 to 8 GB): it restarted by itself on 2026-12-15 during heavy runs. Commit before any heavy command. A dev server killed this way leaves a broken cache: delete `.next/dev`.
 
-**Cloud run 2026-12-15 (blocked part):** `pnpm db:status` returned P1001, the sandbox cannot reach the Supabase pooler port. T0, T1, T2, T5, T6, T8 were **not run** and stay unticked. The owner's `.env.local` could not be proven to be the development project from here, so it was not used for any test. `pnpm install` also needed gsheet-orm's pinned commit from a local clone (the tarball URL returns 403 in the sandbox); `package.json` and the lockfile were restored afterwards.
+## Open: production, owner only
 
-## Test plan, in order of urgency
-
-**P0: a failure locks everyone out or stops the deploy**
-
-- [x] T0. Sign-in actions against development, no server: `DEV_DB_TEST=1 pnpm exec vitest run lib/sign-in.dev --environment=node`. **Passed 2026-12-15**: two sign-ins listed, sign one out, sign out others, log out (copied cookie refused), an Admin signs a member's device out, a member cannot. Does not cover pages, the proxy or the buttons.
-- [x] T1. **Passed 2026-12-15** (home PC, production build on port 3005 with `E2E_BASE_URL`; the spec's two sign-out selectors matched "Sign out other devices" and "Sign out everywhere" too, fixed). Sign-in and sessions in the browser, desktop: `E2E_WRITE=1 pnpm test:e2e e2e/sessions.spec.ts --project=desktop`. **The spec has never completed a run**, so a failure may be the spec's own selectors. It adds two temporary logins and removes them; if a run is killed, delete users whose name starts `e2e-member-` or `e2e-admin-`.
-- [x] T2. **Passed 2026-12-15**, same run, phone layout: `--project=phone`
-- [x] T3. `pnpm build`. **Passed 2026-12-15, again at 159ba82 on the home PC** (cloud sandbox, no `.env.local` loaded; all routes listed).
-
-**P1: regressions**
-
-- [x] T4. `pnpm test`. **Passed 2026-12-15 again after syncing to 159ba82: 627 passed, 1 skipped; `tsc` and `pnpm lint` clean; T0 passed again.** Earlier the same day with `--maxWorkers=1`: 556 passed, 1 skipped (T0, gated). Run again 2026-12-15 in the cloud sandbox: same, 556 passed, 1 skipped. Run again 2026-12-15 before the `master` push: 573 passed, 1 skipped, tsc and `pnpm lint` clean. Run it again if code changes.
-- [x] T5. **Passed 2026-12-15** (desktop and phone; it failed first because the new notification pop-up covered Home, so `e2e/global-setup.ts` now sets `prime.pushPrompt.never`). `pnpm test:e2e e2e/notifications.spec.ts`
-- [x] T6. **Passed 2026-12-15** (desktop and phone, same pop-up fix). `pnpm test:e2e e2e/home-entry.spec.ts`
-- [x] T7. `pnpm lint`. **Passed 2026-12-15** in the cloud sandbox: no errors, 25 s. `pnpm exec next typegen` then `pnpm exec tsc --noEmit` also clean.
-
-**P2: by eye** (phone and desktop, light and dark, development data)
-
-- [ ] T8a. Settings → Security: the current browser is marked "This device" with browser and system named; sign another out, its next click lands on login; after log out and sign in the old row is gone.
-- [ ] T8b. Members: an Admin sees each member's devices and can sign one out; the open sheet updates.
-- [ ] T8c. With a bill due within 3 days (run `/api/cron/midnight` with `CRON_SECRET` first): Home's Needs attention shows Done and the unread dot; Notifications shows Overdue, Today and This week, budgets under their own heading; a tap on the name opens the bill or card and clears the dot; Done removes it for every member; `/design/system` shows the grouped list.
-- [ ] T10. R2.6 lunch job on development: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/lunch` with a bill due within 3 days: a push with the counts and, with email on, an email listing it; run it twice, the second sends nothing. Not run.
-- [ ] T11. R2.8: with two logins, one adds a transaction, the other (instant notice on) gets "A new transaction was added"; the one who added gets nothing. Not run.
-- [ ] T12. R2.9, R2.10: `/todo` on phone and desktop: quick-add, tick, reopen, edit, delete; the assignee's phone gets the push, the actor's does not. The `todo` tab must exist in the dev spreadsheet (`pnpm sheets:setup`). Not run.
-- [ ] T8d. The `DESIGN.md` §10 check on Home, Notifications and Security.
-
-## Only the owner
-
-- [ ] T9. Push on an Android phone: install Prime, Settings → Alerts, turn on "Push on this phone", Settings → Developer → Send test push, tap the notice (opens Notifications). Block notifications and send again: the row leaves `push_subscriptions`. Lock a test login from another browser and request an unlock: the Admin's phone gets the push, with no name on the lock screen.
-
-Before `master`, in this order:
-
-- [x] O1. T1 to T3 passed (2026-12-15) (or sign-in tried by hand: PC and phone, both listed, sign one out).
-- [x] O2. **Done 2026-12-15** (owner approved). Apply migrations 0006 and 0007 to **production** (`pnpm db:migrate` against it, docs/09-SETUP.md; Vercel's build does not migrate). Without 0007 nobody can sign in. Both only add, so the old app keeps working.
 - [ ] O3. `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on Vercel production, or push stays off there.
-- [ ] O4. Tell the household everyone signs in once more; the Admin knows their password.
-- [x] O5. `master` pushed 2026-12-15 (v0.1.16, owner asked). Still to do: sign in on production and see that Security shows city and country.
+- [ ] O4. Tell the household everyone signs in once more; the Admin knows their password. Sign in on production and check that Security shows city and country.
+- [ ] O6. Production now runs 0.1.18 and the chat is open to every member as a beta. The owner said "don't push" after the push had gone; decide to keep it or roll back (Vercel: promote the previous deployment). Migrations 0010 to 0013 only add, so a rollback needs no database change.
+- [ ] O7. Telegram: `TELEGRAM_BOT_TOKEN` is refused by Telegram (`getMe` Unauthorized; the token's shape is right, so it was revoked or copied from another bot). Get a new one from BotFather (`/mybots`, API Token), put it in `.env.local` and `.env.production`, run `pnpm telegram info`, push it to Vercel (value on stdin, never printed). Then `pnpm telegram poll` for a local test; `pnpm telegram set <https url>` only with the owner's word.
+- [ ] O8. AI Gateway: chat calls answer 403 `customer_verification_required` until a card is added on the Vercel account. The key was rotated after it appeared in a transcript; the new one is in `.env.local`, `.env.production` and Vercel. Until a card is added, the automatic Gateway fallback does nothing. Gemini direct works but `gemini-flash-latest` and `gemini-flash-lite-latest` were slow or answered 503 on 2026-12-15; `gemini-3.1-flash-lite` answered in about 2 s.
+- [ ] O9. MCP from the internet: `https://primehome-app.vercel.app/api/mcp` is now public. Try claude.ai (custom connector) and ChatGPT; both need OAuth with a self-registered client, which is built and tested only against localhost. Set `APP_URL` on Vercel if the issuer shown in `/.well-known/oauth-authorization-server` is not the address people use. Whether the Gemini app accepts a custom MCP server is unknown.
 
-Known, development only: a push subscription made before 0007 has no session, so logging out keeps it; turning push off and on fixes it.
+## Open: tests
 
-## Chat beta (C4, C5), added 2026-12-15
+- [ ] T27. `pnpm test:e2e e2e/chat.spec.ts` (desktop and phone) and `e2e/home-entry.spec.ts` on the phone layout: the tab bar now has five tabs (Home, Transactions, Assistant raised in the middle, Accounts, Profile), `/chat` is no longer under Profile, the composer has its field on top and its controls below, and **Members now see the Assistant** (the old check "a Member has no menu item" is wrong). Selectors in the specs may need to follow. Not run since the UI change.
+- [ ] T28. Passed once on 2026-12-16 (desktop, `E2E_WRITE=1`); not repeated, so it may be intermittent. `e2e/crud.spec.ts` fails: the edit step expects the saved row to be dimmed and `inert` while it saves (`tr[inert]`, `aria-busy`, line 95); it never is. Code unchanged since 0.1.16, so it may be the spec or a real regression. After a failed run the delete step can time out ("element was detached").
+- [ ] T29. By eye, `/chat` on a phone and desktop, as a Developer, an Admin and a Member: the field above, the plus, the model pill, dictation and send below (filled round buttons); the model picker lists Gemini Flash and Flash-Lite with "Show all models"; a sent message shows at once with the progress label; a question the dictionary cannot place is answered by the picked model with a table; export (Admin and Developer only) gives a Markdown file; the Telegram button and Review show for Developers only; About shows the beta note.
+- [ ] T30. By eye, the OAuth consent page (`/oauth/authorize` from a registered client) and Settings → API keys → Connected apps (Disconnect cuts a token at once).
+- [ ] T31. Add `/design/system` specimens for the new parts (tab bar with the raised Assistant, composer, consent card); the Specimen for TabBar already takes the Assistant label.
 
-- [ ] T13. `CHAT_ENCRYPTION_KEY` on Vercel production (`openssl rand -base64 32`), or the chat page errors there (only Developers see it). Migration 0008 is already on production.
-- [ ] T14. `/chat` as a Developer on phone and desktop: send "kopi 25rb cash", "saldo", "sisa budget", "todo: beli galon"; tap an option when it asks for an account; Undo a save (the transaction disappears); log in as a Member: no menu item, and `/chat` goes to Home. Not looked at in a browser yet.
+## Open: by eye or by hand (from before)
+
+- [ ] T8a. Settings → Security: the current browser is marked "This device"; sign another out, its next click lands on login.
+- [ ] T8b. Members: an Admin sees each member's devices and can sign one out.
+- [ ] T8c. With a bill due within 3 days (run `/api/cron/midnight` with `CRON_SECRET`): Home's Needs attention, Notifications, Done.
+- [ ] T8d. The `DESIGN.md` §10 check on Home, Notifications and Security.
+- [ ] T9. Push on an Android phone (Settings → Alerts, Developer → Send test push); a locked login's unlock request pushes the Admin.
+- [ ] T10. R2.6 lunch job: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/lunch` with a bill due within 3 days; the second run sends nothing.
+- [ ] T11. R2.8: two logins; one adds a transaction, the other gets a notice, the first none.
+- [ ] T12. R2.9, R2.10: `/todo` quick-add, tick, edit, delete; the assignee's phone gets the push. The `todo` tab must exist in the dev spreadsheet (`pnpm sheets:setup`).
 - [ ] T15. Look in `chat_messages` on development: `payload` must read `v1.` and base64, never the text.
-- [ ] T17. Chat feedback (2026-12-15, development): migration 0009 is on development and, since 2026-12-15 (owner asked), on production too. By eye: send "kopi 25rb cash", change the Category chip, then open `/chat/review` and see Corrected go up; send nonsense, see it listed under "Not understood lately" and add it as a keyword; pick a day from the calendar and press Back to latest.
-- [ ] T16. On a phone: the notification pop-up shows once; Allow turns push on; three transactions entered in a row by one login give the other login one notice, not three. Sen are small and raised on Accounts, Budget, Debts, Recurring and Home.
+- [ ] T16. On a phone: the notification pop-up shows once; three transactions in a row by one login give the other login one notice.
+- [ ] T17. `/chat/review` (Developer): send "kopi 25rb cash", change the Category chip, see Corrected go up; send nonsense, add it as a keyword; the new "Why the model was asked" table shows the model's `gap` note.
 
-## Full check on the home PC, 2026-12-15 (owner asked: sync, perf, every test)
+## Known, not planned yet
 
-Branch `claude` fast-forwarded to `159ba82`; development database (not production: `.env.local` and `.env.production` name different projects), migrations up to date. The PC (6 GB) did not restart.
-
-- Passed: `tsc`, `pnpm lint`, `pnpm test` (627), T0, `pnpm build`, and the browser specs `accounts`, `date-range`, `reconcile`, `notifications`, `home-entry`, `sessions` on desktop and phone (full run with `E2E_WRITE=1`: 9 passed, 6 skipped, 1 failed, the failure being `crud`; `sessions` then passed on its own, 2 of 2).
-- **Open: `e2e/crud.spec.ts` fails.** The edit step expects the saved row to be dimmed and `inert` while the save runs (`tr[inert]`, `aria-busy`, line 95); it never is, on a production build and on the dev server. The code path (`saveInBackground`, `list.pending`) reads right and was not changed since 0.1.16, so it may be the spec or a real regression in what the row shows while saving. Not found yet. After a failed run the delete step can also time out ("element was detached" on the row menu); no `e2e-crud-` row is left in `data_transaction` (checked).
-- `pnpm perf` numbers are in docs/17-PERFORMANCE.md §4. `/chat` LCP is 7 s.
-- Still not run, needs a phone or a person: T8a to T8d, T10 to T12, T13 to T16 (browser by eye, lunch job, two logins, push on Android).
+- Telegram Login (OIDC) to bind a Telegram user (Q126): needs a public domain registered with BotFather; fills the same `telegram_links` row.
+- "Add as keyword" from a phrase the model resolved (stored data has no single word).
+- Client ID Metadata Documents for the MCP OAuth (the newest spec prefers them; dynamic registration is kept), a scope per resource, a per-grant rate limit in the database (an OAuth grant is counted in memory per instance).
+- `pnpm perf` numbers are in docs/17-PERFORMANCE.md §4; `/chat` LCP was 7 s on 2026-12-15 and was not measured again.
+- Known, development only: a push subscription made before migration 0007 has no session, so logging out keeps it; turning push off and on fixes it.
 
 ## Assistant improvements, added 2026-12-16 (on `master` as v0.1.19)
 
@@ -90,3 +68,11 @@ Passed: type check, ESLint on the changed folders, targeted Vitest (assistant, c
 - [ ] T24. As Developer, `/chat/review`: the chatroom list, and Export on another member's room (numbers all 9). As Admin, `/api/chat/export?member=<id>` answers 403.
 - [x] T25. Production has `GEMINI_API_KEY` and `AI_GATEWAY_API_KEY` (names checked in Vercel, 2026-12-16).
 - [ ] T26. Speed, with T22: a question about a day, a week or a year sums the whole transaction table.
+
+## R3 onwards, added 2026-12-16
+
+- [x] O10. Done 2026-12-16, asked by the owner in the chat: `sheets.mts setup --yes` with `.env.production` created the `asset`, `vendor`, `maintenance_rule`, `maintenance_log`, `fuel_type`, `fuel_log`, `important_date` and `todo` tabs. No existing tab changed.
+- [x] T32. Done 2026-12-16, asked by the owner in the chat: migration `0014_function_grants` applied to development and production. The app connects as the functions' owner, so it keeps access.
+- Development holds test rows named `e2e-r3-*` (one inactive vendor, one disposed asset) and `e2e-m-*` (a disposed appliance with one rule) from the save checks, and `e2e-f-*` (vehicles, fuel types, fill-ups with their Rp 50.000 expenses) from the fuel checks.
+- [ ] T33. The OpenStreetMap lookup has not had a live answer yet (the public service returned 502 and then timed out on 2026-12-16). Fuel on a phone: add a fill-up with location allowed (a station is suggested) and with it refused; open its expense from Transactions (the fill-up opens); change the cost (the expense follows); delete it (the expense goes).
+- [ ] T34. The browser test `e2e/r3-write.spec.ts` covers the vehicle page, a reminder date and deleting it (passed 2026-12-16). Still to check by hand: adding an important date on its screen, and that a member you did not choose does not see it.

@@ -4,16 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeftRightIcon,
+  CalendarDaysIcon,
   ChevronRightIcon,
+  ClipboardListIcon,
+  FuelIcon,
   HandCoinsIcon,
-  ListIcon,
   TargetIcon,
   ReceiptTextIcon,
   RefreshCwIcon,
-  FolderKanbanIcon,
-  TagsIcon,
   TrendingUpIcon,
-  WalletIcon,
+  WrenchIcon,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { localizePath, type Locale } from "@/lib/i18n/config";
@@ -35,17 +35,7 @@ export interface ShortcutsText {
   labels: Record<ShortcutKey, string>;
 }
 
-type ShortcutKey =
-  | "expense"
-  | "income"
-  | "transfer"
-  | "transactions"
-  | "accounts"
-  | "budget"
-  | "recurring"
-  | "debts"
-  | "categories"
-  | "analytics";
+type ShortcutKey = "expense" | "income" | "transfer" | "recurring" | "budget" | "debts" | "fuel" | "maintenance" | "todo" | "dates";
 
 const items: { key: ShortcutKey; url: string; icon: React.ReactNode; add?: EntryMode }[] = [
   { key: "expense", url: "/transactions?add=EXPENSE", icon: <ReceiptTextIcon />, add: "EXPENSE" },
@@ -54,10 +44,10 @@ const items: { key: ShortcutKey; url: string; icon: React.ReactNode; add?: Entry
   { key: "recurring", url: "/recurring", icon: <RefreshCwIcon /> },
   { key: "budget", url: "/budget", icon: <TargetIcon /> },
   { key: "debts", url: "/debts", icon: <HandCoinsIcon /> },
-  { key: "transactions", url: "/transactions", icon: <ListIcon /> },
-  { key: "accounts", url: "/accounts", icon: <WalletIcon /> },
-  { key: "categories", url: "/categories", icon: <TagsIcon /> },
-  { key: "analytics", url: "/analytics-accounts", icon: <FolderKanbanIcon /> },
+  { key: "fuel", url: "/fuel", icon: <FuelIcon /> },
+  { key: "maintenance", url: "/maintenance", icon: <WrenchIcon /> },
+  { key: "todo", url: "/todo", icon: <ClipboardListIcon /> },
+  { key: "dates", url: "/important-dates", icon: <CalendarDaysIcon /> },
 ];
 
 const ON_CARD = 4;

@@ -10,6 +10,8 @@ test("Home: Add expense opens the form in place, and the keypad groups the digit
   test.skip(info.project.name !== "phone", "the shortcuts card is on the phone");
   const errors = watchErrors(page);
   await page.goto("/dashboard");
+  // the dev server's round badge sits on the keypad's 0; production has none
+  await page.addStyleTag({ content: "nextjs-portal { display: none }" });
   const home = page.url();
   await page.getByRole("button", { name: en.dashboard.addExpense }).click();
   const form = page.getByRole("dialog", { name: t.add });

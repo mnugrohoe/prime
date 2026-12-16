@@ -470,11 +470,23 @@ const has = (text: string, re: string) => new RegExp(`${WORD}(?:${re})${END}`, "
 /** Question words per tool, in the order a tool is tried when the message names only one. */
 const QUESTIONS: { tool: "get_bills_due" | "get_budget_left" | "get_balances" | "get_spending" | "get_todos"; words: string }[] = [
   { tool: "get_bills_due", words: "tagihan|cicilan|bills?|jatuh tempo|due" },
-  { tool: "get_budget_left", words: "budget|anggaran|over|overbudget|melebihi|kelebihan|jebol" },
+  { tool: "get_budget_left", words: "budget|anggaran|sisa (?:dana|jatah)(?= +\\p{L}{3,})|over|overbudget|melebihi|kelebihan|jebol" },
   { tool: "get_balances", words: "saldo|balances?|sisa uang|sisa duit|duit(?:ku| gue| gw| saya| aku)? sisa|isi dompet|uang saya" },
   { tool: "get_spending", words: "pemakaian|terpakai|pengeluaran|spending|spent|spend|habis berapa|abis berapa|keluar berapa|udah keluar|boncos|menguras|terboros|boros" },
   { tool: "get_todos", words: "todos?|to-dos?|tugas|to do" },
 ];
+
+// words a budget or spending question is made of; anything longer than these may name what is asked about
+const QUESTION_FILLER = new Set(
+  "sisa dana uang duit budget anggaran jatah pengeluaran pemakaian terpakai spending spent spend habis abis keluar udah sudah berapa bulan minggu tahun hari lalu kemarin kemaren saya kita dong donk nih masih untuk buat total semua overbudget melebihi kelebihan jebol yang apa aja saja cek lihat liat tampilkan show kategori category sekarang tersisa dari pakai pake much left this last month week year today yesterday what january february march april june july august september october november december januari februari maret mei juni juli agustus oktober desember".split(" "),
+);
+
+/** A money question that names something no category or group answers to ("sisa budget fashion"): the model is asked first. */
+export function unnamedTopic(message: string, route: Route): boolean {
+  if (route.kind !== "tool" || (route.tool !== "get_budget_left" && route.tool !== "get_spending")) return false;
+  if (route.input.category || ("accounts" in route.input && route.input.accounts)) return false;
+  return message.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length >= 4 && !QUESTION_FILLER.has(w.replace(/(?:nya|ku)$/, "")) && !QUESTION_FILLER.has(w));
+}
 
 /** The group or the one category a question is about: "sisa budget transport", "sisa budget makan". */
 function askedCategory(message: string, reading: Reading, context: ReaderContext): { category?: string } {

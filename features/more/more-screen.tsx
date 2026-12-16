@@ -10,7 +10,7 @@ import { getColorByString, getInitials } from "@/lib/utils";
 import { logout, requireSession } from "@/features/auth";
 import { MoreAccount } from "./more-account";
 
-// Profile, was More (owner request 2026-12-05, renamed 2026-12-08); every group sits in a card: on a phone the fourth tab opens this page instead of the sidebar.
+// Menu, was More, then Profile (owner request 2026-12-05, renamed 2026-12-08; Menu since 2026-12-17); every group sits in a card: on a phone the fourth tab opens this page instead of the sidebar.
 // Your own settings come first: the profile card, then Your account and Household as a list (their
 // names are long), then the app's pages as icon tiles by category like Home's shortcuts, then dark mode
 // and Log out. Settings pages on a phone link back here.

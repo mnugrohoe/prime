@@ -83,8 +83,8 @@ export function DashboardSkeleton() {
       </div>
       {phone ? (
         <>
-          {/* features/dashboard/dashboard.phone.tsx: the net, quick actions in a card, net worth and card debt
-              full width, bills and budget side by side, then Needs attention and the accounts (2026-12-10) */}
+          {/* features/dashboard/dashboard.phone.tsx: the net, quick actions in a card, Needs attention, bills and
+              budget side by side, net worth and card debt full width, then the accounts (2026-12-17) */}
           <NetPanel />
           <div className="flex flex-col gap-3 rounded-xl border p-4">
             <div className="flex items-center justify-between">
@@ -100,23 +100,23 @@ export function DashboardSkeleton() {
               ))}
             </div>
           </div>
+          <Tile rows={3} />
           <div className="grid grid-cols-2 gap-3">
+            <Skeleton className="h-32 rounded-xl" />
+            <Skeleton className="h-32 rounded-xl" />
             <Skeleton className="col-span-2 h-32 rounded-xl" />
             <Skeleton className="col-span-2 h-28 rounded-xl" />
-            <Skeleton className="h-32 rounded-xl" />
-            <Skeleton className="h-32 rounded-xl" />
           </div>
-          <Tile rows={3} />
           <Tile rows={4} />
         </>
       ) : (
         <div className="grid grid-cols-12 gap-4">
-          {/* Home's rows (features/dashboard/dashboard.desktop.tsx): net and cash flow, four stat tiles, attention and spending, accounts and entries */}
-          <NetPanel className="col-span-12 lg:col-span-4" />
-          <Skeleton className="col-span-12 h-80 rounded-xl lg:col-span-8" />
+          {/* Home's rows (features/dashboard/dashboard.desktop.tsx): four stat tiles, net and cash flow, attention and spending, accounts and entries */}
           {Array.from({ length: 4 }, (_, i) => (
             <Skeleton key={i} className="col-span-12 h-28 rounded-xl sm:col-span-6 lg:col-span-3" />
           ))}
+          <NetPanel className="col-span-12 lg:col-span-4" />
+          <Skeleton className="col-span-12 h-80 rounded-xl lg:col-span-8" />
           <Tile rows={4} className="col-span-12 lg:col-span-4" />
           <Tile rows={4} className="col-span-12 lg:col-span-8" />
           <Tile rows={4} className="col-span-12 lg:col-span-4" />

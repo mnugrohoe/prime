@@ -205,8 +205,8 @@ export function CategoryChartSpecimen({ t }: { t: T }) {
 
 // ---------------------------------------------------------------- spending against budgets
 
-// Home's spending by category (features/dashboard/spending-map.tsx): a treemap, a tile per category sized by
-// its spending; the budget's bar is in the sheet a tile opens.
+// Home's spending by category (features/dashboard/spending-map.tsx): a sorted bar list, a row per category, its bar
+// the spending against the largest; the budget's bar is in the sheet a row opens.
 export function BudgetMeter({ t, dash }: { t: T; dash: Dash }) {
   const c = t.demo.categories;
   return (

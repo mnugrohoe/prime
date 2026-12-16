@@ -27,12 +27,12 @@ const tabs = [
   // the Assistant sits in the middle, raised like a notch (owner 2026-12-16): the thumb reaches it first
   { key: "chat", url: "/chat", icon: <MessageCircleIcon /> },
   { key: "accounts", url: "/accounts", icon: <WalletIcon /> },
-  // Profile (was More, renamed 2026-12-08): your profile, the settings and every page; Settings counts as it
+  // Menu (was More, then Profile 2026-12-08, Menu 2026-12-17 with the owner's leave: it holds the pages and settings, not only the profile): your profile, the settings and every page; Settings counts as it
   { key: "more", url: "/more", icon: <CircleUserRoundIcon /> },
 ] as const;
 
 const itemClass =
-  "group/tab flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "group/tab flex min-h-[calc(4rem-1px)] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 // the icon sits in a pill that fills for the active tab, like the sidebar's active item
 const pillClass =
   "flex h-8 w-14 items-center justify-center rounded-full transition-colors [&_svg]:size-6 group-hover/tab:bg-sidebar-accent group-aria-[current=page]/tab:bg-sidebar-active group-aria-[current=page]/tab:text-sidebar-active-foreground";

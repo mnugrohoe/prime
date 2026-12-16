@@ -94,7 +94,8 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-6", className)}
+      // sticks to the sheet's bottom edge while a long form scrolls, so Save stays in reach (audit 2026-12-16)
+      className={cn("sticky bottom-0 z-10 mt-auto flex flex-col gap-2 bg-popover p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]", className)}
       {...props}
     />
   )

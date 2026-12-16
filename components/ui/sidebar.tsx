@@ -71,17 +71,26 @@ function SidebarProvider({
 }) {
   const byWidth = useIsMobile();
   const isMobile = isMobileProp ?? byWidth;
+  // The desktop layout in a narrow window (under 768 px): the layout stays the desktop one (picked by device,
+  // DESIGN.md §5), but the sidebar starts as icons so the page keeps its width (audit 2026-12-16: at 500 px the
+  // open sidebar left the page about 240 px). Opening it there lasts until the window is wide again and is
+  // not saved in the cookie.
+  const narrow = isMobileProp === false && byWidth;
+  const [openNarrow, setOpenNarrow] = React.useState(false);
   const [openMobile, setOpenMobile] = React.useState(false);
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
   const [_open, _setOpen] = React.useState(defaultOpen);
-  const open = openProp ?? _open;
+  const open = openProp ?? (narrow ? openNarrow : _open);
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value;
       if (setOpenProp) {
         setOpenProp(openState);
+      } else if (narrow) {
+        setOpenNarrow(openState);
+        return;
       } else {
         _setOpen(openState);
       }
@@ -89,7 +98,7 @@ function SidebarProvider({
       // This sets the cookie to keep the sidebar state.
       document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
     },
-    [setOpenProp, open],
+    [setOpenProp, open, narrow],
   );
 
   // Helper to toggle the sidebar.

@@ -7,12 +7,17 @@ import { retryAllWrites, writeQueueState } from "@/lib/write-queue";
 // Every model must be registered before the sync walks them: the feature indexes load the model files.
 import "@/features/accounts";
 import "@/features/analytics-accounts";
+import "@/features/assets";
 import "@/features/budgets";
 import "@/features/categories";
 import "@/features/debts";
 import "@/features/exchange-rates";
 import "@/features/recurring";
+import "@/features/fuel";
+import "@/features/important-dates";
+import "@/features/maintenance";
 import "@/features/transactions";
+import "@/features/vendors";
 
 // The full sync (owner, 2026-12-06: Supabase first, the spreadsheets kept in step; docs/03-ARCHITECTURE.md
 // §5). Run by the midnight job and by Settings → Spreadsheets → Sync now.

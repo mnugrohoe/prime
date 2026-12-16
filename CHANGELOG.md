@@ -4,6 +4,47 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.22 · 2026-12-17
+
+### Changed
+- Home on a computer starts with the four figures (net worth, card debt, bills, budget), then the charts.
+- Home on a phone shows Bills and Budget first among the figures, then net worth and card debt.
+- Bills and Budget on Home open their pages, and every item in Needs attention opens what it is about with one tap anywhere on it.
+- Saving a transaction: on a phone the Save button is full width and larger, and in every form sheet Save stays at the bottom while you scroll.
+- On a computer in a narrow window, the menu on the left folds to icons so the page keeps its width.
+- Spending by category on Home is a list of bars, largest first, with each full name, amount and share; a red bar means over budget. Eight show, then Show all.
+- The last tab on a phone is called Menu instead of Profile, since it holds every page and setting.
+
+### Fixed
+- Card debt no longer says no card owes money when a card owes but has no payment day; it asks for the payment day instead.
+
+## 0.1.21 · 2026-12-17
+
+### Changed
+- Home shows what needs attention higher up, above the four figures.
+- Quick actions: See more now opens Fuel, Maintenance, To-do and Important dates; Transactions and Accounts are on the tab bar.
+- In the menu, Categories and Analytics accounts moved below the daily pages.
+- Installment months and repeat intervals (bills, important dates) have − and + buttons, like the card days on an account.
+
+## 0.1.20 · 2026-12-16
+
+### Added
+- Fuel (beta): fuel types with their price, and fill-ups that add their own expense in Fuel, work out litres from cost and show KM per litre between full tanks.
+- A new fill-up suggests the nearest gas station from OpenStreetMap when the phone allows location. The position is rounded to about 100 m and sent by the server with nothing about you.
+- Adding a vehicle can take its tax, plate and insurance due dates, saved as yearly reminders (the plate every 5 years). They are listed and reminded under Important dates.
+- Vehicle detail (beta): cost this month and per KM, KM per litre, the next service and a timeline of fill-ups and services.
+- Important dates (beta): birthdays, documents and vehicle dates, once or repeating, reminding only the members you choose.
+- Tasks (beta): services that are overdue, due soon or watched. A service coming due also shows on Home and Notifications and joins the lunch reminder.
+- Maintenance (beta): say what each asset needs and how often, and log each service. A cost also adds the expense, which follows the log when you change or delete it.
+- Assets (beta): keep your property, vehicles, gadgets and appliances, link the purchase entry, and mark them sold or disposed. Vendors, the workshops and services you use, are under Settings.
+
+### Fixed
+- Chat: typing an account name in answer to "Which account?" saves the entry again, also after an earlier balance question.
+- When two budgets of one category cover the same month, the one that starts later now applies; before, they were added together.
+- On narrow phones the chat send button no longer goes past the edge of the screen, and the chat page no longer scrolls by a few pixels.
+- Your message appears in the chat as soon as you send it, not only when the reply arrives.
+- A question about something no category is called ("sisa dana fashion") goes to the AI model first, which now knows your category names.
+
 ## 0.1.19 · 2026-12-16
 
 ### Added

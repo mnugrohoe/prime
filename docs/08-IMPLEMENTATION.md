@@ -27,11 +27,12 @@ The Developer page **Project progress** (`/progress`, `features/progress`) reads
 4. Log real expenses for a week (R1.11). R1 is done after that.
 
 **Coding**
+0. R3 is being built in step order, then R4 (owner, 2026-12-16).
 1. Mark R1 done once owner steps 3 and 4 pass, and fix whatever they find.
 2. R2 reminders (Q103) are built, in the order of Q104: reminder rows (R2.4), inbox and Today block (R2.7), Web Push (R2.5), instant notice (R2.8), lunch job with the email copy (R2.6). Left: the R2 check (R2.11), which is the HANDOVER tests T9 to T12 on a phone.
 3. The shared to-do list (R2.9, R2.10, Q105) is built; its check is in R2.11.
 4. The chatbot (C1 to C7, section 6b), in the app and on Telegram, before R3 (Q112, owner 2026-12-15).
-5. Close the gaps in the R4 pages built early: the budget overlap rule, where the later start wins (R4.3, Q108), and debt netting in wealth (R4.5, Q65).
+5. Close the gaps in the R4 pages built early: debt netting in wealth (R4.5, Q65).
 6. User guide, one stage at a time, each checked by the owner before the next (section 12).
 
 ---
@@ -132,25 +133,25 @@ Done when: a member can add a transaction, ask a balance, a budget or the bills 
 
 ---
 
-## 7. R3: assets, maintenance, fuel (about 12 sessions)
+## 7. R3: assets, maintenance, fuel (about 12 sessions) 🟡
 | Step | What | Closes |
 |---|---|---|
-| R3.1 | Vendors (a section of Settings, Q96), assets with status and purchase link | 10: 3.4 #1 |
-| R3.2 | Maintenance rules: months, KM or both; the earlier one wins; next due counts from the last real service | 10: 3.4 #2 |
-| R3.3 | Maintenance log with its linked expense: edit and delete carry over, and the transaction list opens the log form | 10: 3.4 #3, #4 |
-| R3.4 | Tasks screen (due and watched items) and reminders | 10: 3.4 #10 |
-| R3.5 | Fuel types and fuel log: odometer check, cost and liters computed from each other, price update, automatic expense, KM per liter between full tanks | 10: 3.4 #5, #6, #7 |
-| R3.6 | Nearest gas station from OpenStreetMap, with a cache and a manual field | 10: 3.4 #8 |
-| R3.7 | `important_date` model and rules (Q87), vehicle presets as important-date rows | 10: 3.4 #9 |
-| R3.8 | Vehicle detail: timeline, cost this month, cost per km | 10: 3.4 #11 |
+| R3.1 ✅ | Vendors (a section of Settings, Q96), assets with status and purchase link | 10: 3.4 #1 |
+| R3.2 ✅ | Maintenance rules: months, KM or both; the earlier one wins; next due counts from the last real service | 10: 3.4 #2 |
+| R3.3 ✅ | Maintenance log with its linked expense: edit and delete carry over, and the transaction list opens the log form | 10: 3.4 #3, #4 |
+| R3.4 ✅ | Tasks screen (due and watched items) and reminders | 10: 3.4 #10 |
+| R3.5 ✅ | Fuel types and fuel log: odometer check, cost and liters computed from each other, price update, automatic expense, KM per liter between full tanks | 10: 3.4 #5, #6, #7 |
+| R3.6 🟡 | Nearest gas station from OpenStreetMap, with a cache and a manual field | 10: 3.4 #8 |
+| R3.7 ✅ | `important_date` model and rules (Q87), vehicle presets as important-date rows | 10: 3.4 #9 |
+| R3.8 ✅ | Vehicle detail: timeline, cost this month, cost per km | 10: 3.4 #11 |
 | R3.9 | R3 check | |
 
 ## 8. R4: dates, calendar, budget, reports (about 12 sessions) 🟡
 | Step | What | Closes |
 |---|---|---|
-| R4.1 | Important dates screen, recipients, reminders | 10: 3.5 #1 |
+| R4.1 ✅ | Important dates screen, recipients, reminders | 10: 3.5 #1 |
 | R4.2 | Calendar month view with day details (in, out, net) | 10: 3.5 #2 |
-| R4.3 🟡 | Budgets. Done: month view and budget lines. Open: the overlap rule (Q62); today, overlapping lines of one category add up (the later start must win, Q108) | 10: 3.5 #3 |
+| R4.3 ✅ | Budgets: month view, budget lines, and the overlap rule (the later start wins, Q62, Q108) | 10: 3.5 #3 |
 | R4.4 | Reports: cash flow, categories against budget, accounts, analytics accounts, month comparison, person filter. Reference: the legacy "Dashboard Monthly" tab (month picker, four total tiles, cash flow line, a chart and table each for income, savings and expense, bars per account). Prime's chart rules apply ([`DESIGN.md`](../DESIGN.md) §3) | 10: 3.5 #4, #7 |
 | R4.5 🟡 | Wealth and its history. Done: wealth by day on Accounts and each account's balance by day ([2 DESIGN](02-DESIGN.md) §3.8). Open: debt netting (Q65) and the Reports → Wealth tab. Reference: the legacy "Account Summary" tab; its donut becomes a sorted bar list | 10: 3.5 #5 |
 | R4.6 | PDF of the selected report, made on the server with a JavaScript library; check React 19 and Next.js 16 support first (Q88) | 10: 3.5 #6 |

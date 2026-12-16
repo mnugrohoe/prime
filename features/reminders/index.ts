@@ -4,5 +4,5 @@ export { syncReminders } from "./reminder.job";
 export { sendDigests } from "./digest.job";
 export { markDone, markRead } from "./reminder.actions";
 export { reminderStates, type ReminderState } from "./reminder.queries";
-export { keyOf } from "./reminder.rules";
+export { keyOf, reminderOffsets } from "./reminder.rules";
 export { type ReminderStatus, type SourceType } from "./reminder.rules";

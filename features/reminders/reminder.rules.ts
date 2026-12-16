@@ -26,7 +26,7 @@ export function reminderOffsets(text: string | null): number[] {
   return days.length ? days : DEFAULT_OFFSETS;
 }
 
-export type SourceType = "RECURRING" | "CARD_DUE";
+export type SourceType = "RECURRING" | "CARD_DUE" | "MAINTENANCE" | "IMPORTANT_DATE";
 export type ReminderStatus = "PENDING" | "DONE" | "SKIPPED";
 
 export interface Wanted {
@@ -123,6 +123,51 @@ export function cardStatus(card: Card | undefined, rows: SignedRow[], dueDate: D
   // an archived card, or one whose payment day moved
   if (!isCard(card) || nextDueDate(card.dueDay, dueDate).getTime() !== dueDate.getTime()) return "SKIPPED";
   return cardPaid(card.statementDay, rows, dueDate, today) ? "DONE" : "PENDING";
+}
+
+/** A service rule as the reminders see it: its next date. */
+export interface Service {
+  appId: string;
+  name: string;
+  due: string | null;
+  active: boolean;
+}
+
+/** The row a service rule asks for today: its next date, once near enough or past. */
+export function serviceReminders(service: Service, today: Date): Wanted[] {
+  if (!service.active || !service.due) return [];
+  if (new Date(service.due).getTime() - today.getTime() > DEFAULT_OFFSETS[0]! * DAY) return [];
+  return [{ sourceType: "MAINTENANCE", sourceId: service.appId, dueDay: service.due, title: service.name }];
+}
+
+/** Done once a service logged after the reminder began has moved the rule on; skipped when the rule stops counting. */
+export function serviceStatus(service: Service | undefined, dueDay: string): ReminderStatus {
+  if (!service || !service.active) return "SKIPPED";
+  if (service.due === dueDay) return "PENDING";
+  return service.due !== null && service.due > dueDay ? "DONE" : "SKIPPED";
+}
+
+/** An important date as the reminders see it: the next time it falls. */
+export interface Dated {
+  appId: string;
+  title: string;
+  next: string | null;
+  remindSchedule: string | null;
+  active: boolean;
+}
+
+/** The row an important date asks for today, from the first day of its schedule. */
+export function dateReminders(date: Dated, today: Date): Wanted[] {
+  if (!date.active || !date.next) return [];
+  if (new Date(date.next).getTime() - today.getTime() > reminderOffsets(date.remindSchedule)[0]! * DAY) return [];
+  return [{ sourceType: "IMPORTANT_DATE", sourceId: date.appId, dueDay: date.next, title: date.title }];
+}
+
+/** Done once its day has passed; skipped when it is deleted, switched off or moved. */
+export function dateStatus(date: Dated | undefined, dueDay: string, today: Date): ReminderStatus {
+  if (!date || !date.active) return "SKIPPED";
+  if (date.next === dueDay) return "PENDING";
+  return new Date(dueDay) < today ? "DONE" : "SKIPPED";
 }
 
 export interface Row extends Wanted {

@@ -2,6 +2,7 @@ import type { FeatureManifest } from "@/lib/feature-manifest";
 import { manifest as about } from "./about/manifest";
 import { manifest as accounts } from "./accounts/manifest";
 import { manifest as analyticsAccounts } from "./analytics-accounts/manifest";
+import { manifest as assets } from "./assets/manifest";
 import { manifest as api } from "./api/manifest";
 import { manifest as apiKeys } from "./api-keys/manifest";
 import { manifest as assistant } from "./assistant/manifest";
@@ -23,7 +24,12 @@ import { manifest as notifications } from "./notifications/manifest";
 import { manifest as progress } from "./progress/manifest";
 import { manifest as recurring } from "./recurring/manifest";
 import { manifest as reminders } from "./reminders/manifest";
+import { manifest as fuel } from "./fuel/manifest";
+import { manifest as importantDates } from "./important-dates/manifest";
+import { manifest as maintenance } from "./maintenance/manifest";
 import { manifest as settings } from "./settings/manifest";
+import { manifest as vehicles } from "./vehicles/manifest";
+import { manifest as vendors } from "./vendors/manifest";
 import { manifest as todos } from "./todos/manifest";
 import { manifest as sync } from "./sync/manifest";
 import { manifest as transactions } from "./transactions/manifest";
@@ -44,7 +50,13 @@ export const featureManifests: readonly FeatureManifest[] = [
   debts,
   categories,
   analyticsAccounts,
+  assets,
+  fuel,
+  importantDates,
+  maintenance,
   settings,
+  vehicles,
+  vendors,
   users,
   apiKeys,
   guide,

@@ -2,7 +2,7 @@
 
 import { SenText } from "@/components/money";
 import { TitleWithTip } from "@/components/info-tip";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TargetIcon } from "lucide-react";
 import { cn } from "cn";
@@ -10,34 +10,22 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { toast } from "@/components/ui/toast";
-import { AmountInput } from "@/components/amount-input";
-import { ChoiceSelect } from "@/components/choice-select";
-import { DateField } from "@/components/date-field";
-import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { EmptyState } from "@/components/states";
-import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
+import { useViewMode, ViewSwitch } from "@/components/view-switch";
 import { IconByName } from "@/features/categories/client";
 import { FlowChart } from "@/features/accounts/client";
-import type { ActionResult } from "@/lib/action-result";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
-import { deleteBudget, saveBudget } from "./budget.actions";
 import { shiftMonthKey } from "./budget.rules";
 import { BudgetMeter } from "./budget-meter";
+import { lastDay, type BudgetText, type CategoryChoice, type Line } from "./budget-parts";
+import { BudgetForm } from "./budget-form";
+export { type BudgetText } from "./budget-parts";
 
 // Budget (docs/02-DESIGN.md §3.16): the month's budgeted categories, each with a bar of what it spent
 // of its budget, then the budget lines. One layout for both devices: rows stack on a phone.
 
 const modes = ["list", "cards", "graph"] as const;
-
-export interface BudgetText {
-  views: ViewText;
-  charts: Messages["accounts"]["charts"];
-  t: Messages["budget"];
-  common: Messages["common"];
-  errors: Messages["errors"];
-}
 
 interface Row {
   categoryAppId: string;
@@ -51,29 +39,8 @@ interface Row {
   categoryIds: string[];
 }
 
-interface Line {
-  appId: string;
-  categoryAppId: string;
-  name: string;
-  amountIdr: number;
-  start: string;
-  end: string | null;
-}
-
-interface CategoryChoice {
-  appId: string;
-  name: string;
-  parent: string | null;
-}
-
 const monthName = (key: string, locale: string, month: "long" | "short" = "long") =>
   new Intl.DateTimeFormat(locale, { month, year: "numeric", timeZone: "UTC" }).format(new Date(`${key}-01T00:00:00Z`));
-
-/** The last day of a `yyyy-MM` month, `yyyy-MM-dd`. */
-const lastDay = (key: string) => {
-  const [year, month] = key.split("-").map(Number) as [number, number];
-  return `${key}-${String(new Date(Date.UTC(year, month, 0)).getUTCDate()).padStart(2, "0")}`;
-};
 
 export function BudgetBoard({
   monthKey,
@@ -119,7 +86,7 @@ export function BudgetBoard({
   const [from, to] = [`${monthKey}-01`, lastDay(monthKey)];
   /** The budget line behind a row in this month: the latest started. */
   const lineOf = (row: Row) =>
-    lines.filter((l) => l.categoryAppId === row.categoryAppId && l.start <= to && (!l.end || l.end >= from)).sort((a, b) => b.start.localeCompare(a.start))[0];
+    lines.filter((l) => l.categoryAppId === row.categoryAppId && l.start <= to && (!l.end || l.end >= from)).sort((a, b) => b.start.localeCompare(a.start) || b.appId.localeCompare(a.appId))[0];
   // the whole row opens it, over the content so the meter stays a meter for a screen reader
   const open = (row: Row) => (
     <button
@@ -377,133 +344,4 @@ export function BudgetBoard({
 
 function usedText(t: Messages["budget"], row: { spent: number; budget: number }) {
   return t.used.replace("{percent}", String(Math.round((row.spent / row.budget) * 100)));
-}
-
-function BudgetForm({
-  line,
-  monthKey,
-  categories,
-  format,
-  text,
-  onDone,
-}: {
-  line: Line | null;
-  monthKey: string;
-  categories: CategoryChoice[];
-  format: NumberFormat;
-  text: BudgetText;
-  onDone: () => void;
-}) {
-  const { t, common, errors } = text;
-  const [categoryAppId, setCategoryAppId] = useState<string | null>(line?.categoryAppId ?? null);
-  const [amount, setAmount] = useState<number | null>(line?.amountIdr ?? null);
-  const [start, setStart] = useState(line?.start.slice(0, 7) ?? monthKey);
-  const [end, setEnd] = useState(line?.end?.slice(0, 7) ?? "");
-  const [confirming, setConfirming] = useState(false);
-  const [result, setResult] = useState<ActionResult<unknown> | null>(null);
-  const [pending, startTransition] = useTransition();
-  const fields = fieldErrorsOf(result);
-  const categoryError = fields.categoryAppId ? t.errors.category : undefined;
-  const amountError = fields.amountIdr ? t.errors.amount : undefined;
-  const orderError = fields.endDate || fields.startDate ? t.errors.order : undefined;
-
-  function run(action: () => Promise<ActionResult<unknown>>, message: string) {
-    startTransition(async () => {
-      const saved = await action();
-      setResult(saved);
-      if (saved.ok) {
-        toast.add({ title: message, type: "success" });
-        onDone();
-      }
-    });
-  }
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        run(
-          () =>
-            saveBudget(line?.appId ?? null, {
-              categoryAppId: categoryAppId ?? "",
-              amountIdr: amount ?? 0,
-              startDate: start ? `${start}-01` : "",
-              endDate: end ? lastDay(end) : "",
-            }),
-          common.saved,
-        );
-      }}
-      className="flex min-h-full flex-col"
-      noValidate
-    >
-      <SheetHeader>
-        <SheetTitle>{line ? t.edit : t.add}</SheetTitle>
-      </SheetHeader>
-      <div className="flex flex-col gap-4 px-6">
-        <Field id="budget-category" label={t.category} error={categoryError}>
-          <ChoiceSelect<string | null>
-            id="budget-category"
-            search={common.listSearch}
-            value={categoryAppId}
-            onValueChange={setCategoryAppId}
-            placeholder={t.category}
-            choices={categories.map((c) => ({ value: c.appId, label: c.name, detail: c.parent ?? undefined }))}
-            {...describedBy("budget-category", categoryError)}
-          />
-        </Field>
-        <Field id="budget-amount" label={t.amount} error={amountError}>
-          <AmountInput
-            id="budget-amount"
-            value={amount}
-            onValueChange={setAmount}
-            currency="IDR"
-            format={format}
-            invalidText={common.calculatorInvalid}
-            resultText={common.calculatorResult}
-            calculator={common.calculator}
-            {...describedBy("budget-amount", amountError)}
-          />
-        </Field>
-        <div className="grid grid-cols-2 gap-4">
-          <Field id="budget-start" label={t.start}>
-            <DateField id="budget-start" period="month" value={start} onChange={setStart} common={common} />
-          </Field>
-          <Field id="budget-end" label={t.end} error={orderError}>
-            <DateField id="budget-end" period="month" value={end} onChange={setEnd} clearLabel={t.noEnd} common={common} {...describedBy("budget-end", orderError)} />
-          </Field>
-        </div>
-        {result && !result.ok && !result.error.details?.fields && (
-          <p role="alert" className="text-sm text-destructive">
-            {errors[result.error.code] ?? errors.STORAGE}
-          </p>
-        )}
-      </div>
-      <SheetFooter className="flex-row flex-wrap justify-between">
-        {confirming && line ? (
-          <div className="flex w-full flex-col gap-2">
-            <p className="text-sm">{t.deleteConfirm}</p>
-            <div className="flex gap-2">
-              <Button type="button" variant="destructive" disabled={pending} onClick={() => run(() => deleteBudget(line.appId), common.deleted)}>
-                {pending ? common.deleting : common.delete}
-              </Button>
-              <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirming(false)}>
-                {common.cancel}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <Button type="submit" disabled={pending}>
-              {pending ? common.saving : common.save}
-            </Button>
-            {line && (
-              <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirming(true)}>
-                {common.delete}
-              </Button>
-            )}
-          </>
-        )}
-      </SheetFooter>
-    </form>
-  );
 }

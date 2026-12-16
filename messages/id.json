@@ -1,4 +1,207 @@
 {
+  "importantDates": {
+    "title": "Tanggal penting",
+    "description": "Ulang tahun, dokumen, dan tanggal kendaraan, dengan pengingat untuk anggota yang dipilih.",
+    "add": "Tambah tanggal",
+    "edit": "Ubah tanggal",
+    "empty": "Belum ada tanggal penting.",
+    "name": "Judul",
+    "kind": "Jenis",
+    "date": "Tanggal",
+    "repeat": "Pengulangan",
+    "once": "Sekali",
+    "yearly": "Tahunan",
+    "everyN": "Setiap {n} tahun",
+    "everyYears": "Setiap berapa tahun",
+    "remind": "Ingatkan hari sebelumnya",
+    "remindHint": "Contoh 7,1 — atau every:2x3",
+    "who": "Ingatkan",
+    "notes": "Catatan",
+    "active": "Aktif",
+    "off": "Nonaktif",
+    "passed": "Sudah lewat",
+    "deleteTitle": "Hapus tanggal ini?",
+    "deleteText": "Pengingatnya berhenti.",
+    "kinds": {
+      "BIRTHDAY": "Ulang tahun",
+      "DOCUMENT": "Dokumen",
+      "VEHICLE_TAX": "Pajak kendaraan",
+      "VEHICLE_PLATE": "Ganti pelat",
+      "INSURANCE": "Asuransi",
+      "OTHER": "Lainnya"
+    },
+    "errors": {
+      "schedule": "Pakai hari seperti 7,1 atau every:2x3.",
+      "nobody": "Pilih setidaknya satu anggota."
+    }
+  },
+  "vehicles": {
+    "title": "Kendaraan",
+    "monthCost": "Biaya bulan ini",
+    "perKm": "Biaya per km",
+    "economy": "Konsumsi BBM",
+    "next": "Servis berikutnya",
+    "notYet": "Catatan belum cukup",
+    "nothing": "Belum ada aturan servis",
+    "timeline": "Riwayat",
+    "fuel": "BBM",
+    "service": "Servis",
+    "empty": "Belum ada pengisian atau servis."
+  },
+  "fuel": {
+    "stationFrom": "Terdekat, dari © kontributor OpenStreetMap",
+    "title": "BBM",
+    "description": "Pengisian, harga BBM, dan KM per liter tiap kendaraan.",
+    "types": "Jenis BBM",
+    "addType": "Tambah jenis BBM",
+    "editType": "Ubah jenis BBM",
+    "noTypes": "Belum ada jenis BBM. Tambahkan dulu beserta harganya.",
+    "name": "Nama",
+    "price": "Harga per liter",
+    "priceHint": "Mengubahnya memperbarui harga jenis BBM.",
+    "fills": "Pengisian",
+    "add": "Tambah pengisian",
+    "edit": "Ubah pengisian",
+    "empty": "Belum ada pengisian.",
+    "noVehicles": "Tambahkan kendaraan di Aset dulu.",
+    "vehicle": "Kendaraan",
+    "date": "Tanggal",
+    "time": "Jam",
+    "odometer": "Odometer (km)",
+    "lastOdometer": "Terakhir: {n} km",
+    "type": "Jenis BBM",
+    "total": "Total biaya",
+    "liters": "Liter",
+    "fullTank": "Isi penuh",
+    "station": "SPBU",
+    "paidFrom": "Dibayar dari",
+    "expenseHint": "Pengeluaran BBM ditambahkan ke rekening ini.",
+    "perLiter": "{n} km/l",
+    "deleteTitle": "Hapus pengisian ini?",
+    "deleteText": "Pengeluarannya ikut terhapus.",
+    "errors": {
+      "lower": "Lebih rendah dari catatan sebelumnya untuk kendaraan ini.",
+      "account": "Pilih rekening IDR.",
+      "category": "Kategori pengeluaran Fuel tidak ada.",
+      "taken": "Nama itu sudah dipakai."
+    }
+  },
+  "maintenance": {
+    "tasks": {
+      "title": "Tugas",
+      "description": "Servis yang terlambat, segera jatuh tempo, atau dipantau.",
+      "empty": "Belum ada yang dipantau. Tambahkan aturan servis di Perawatan.",
+      "groups": {
+        "overdue": "Terlambat",
+        "soon": "Segera",
+        "watching": "Dipantau"
+      }
+    },
+    "title": "Perawatan",
+    "description": "Kebutuhan tiap aset, seberapa sering, dan semua servis yang dilakukan.",
+    "rules": "Aturan",
+    "services": "Servis yang dilakukan",
+    "addRule": "Tambah aturan",
+    "editRule": "Ubah aturan",
+    "addLog": "Catat servis",
+    "editLog": "Ubah servis",
+    "noAssets": "Tambahkan aset dulu, lalu aturan servisnya.",
+    "noRules": "Belum ada aturan. Tambahkan, misalnya ganti oli.",
+    "noLogs": "Belum ada servis tercatat.",
+    "asset": "Aset",
+    "rule": "Aturan",
+    "name": "Nama",
+    "months": "Setiap berapa bulan",
+    "km": "Setiap berapa km",
+    "estimate": "Perkiraan biaya (IDR)",
+    "vendor": "Vendor",
+    "parts": "Suku cadang dan catatan",
+    "date": "Tanggal",
+    "odometer": "Odometer (km)",
+    "lastOdometer": "Terakhir: {n} km",
+    "cost": "Biaya (IDR)",
+    "paidFrom": "Dibayar dari",
+    "expenseHint": "Saat disimpan, pengeluaran juga ditambahkan.",
+    "notes": "Catatan",
+    "daysPast": "Lewat {n} hari",
+    "inDays": "{n} hari lagi",
+    "kmPast": "Lewat {n} km",
+    "inKm": "{n} km lagi",
+    "noService": "Belum ada servis",
+    "deleteTitle": "Hapus servis ini?",
+    "deleteText": "Pengeluarannya ikut dihapus.",
+    "states": {
+      "overdue": "Terlambat",
+      "soon": "Segera"
+    },
+    "errors": {
+      "interval": "Isi bulan, atau km untuk kendaraan.",
+      "account": "Pilih rekening IDR.",
+      "category": "Kategori pengeluarannya tidak ada di Kategori.",
+      "required": "Isi odometer."
+    }
+  },
+  "assets": {
+    "details": "Detail",
+    "datesFailed": "Aset tersimpan, tetapi tanggal pengingatnya tidak.",
+    "insuranceDue": "Jatuh tempo asuransi",
+    "plateDue": "Jatuh tempo ganti pelat",
+    "taxDue": "Jatuh tempo PKB",
+    "reminderDates": "Tanggal pengingat",
+    "title": "Aset",
+    "description": "Milik rumah tangga: properti, kendaraan, gawai, dan peralatan rumah.",
+    "add": "Tambah aset",
+    "edit": "Ubah aset",
+    "empty": "Belum ada aset. Tambahkan kendaraan, peralatan, atau properti.",
+    "showGone": "Tampilkan yang dijual dan dibuang",
+    "name": "Nama",
+    "type": "Jenis",
+    "plateNumber": "Nomor polisi",
+    "owner": "Pemilik",
+    "purchaseDate": "Tanggal beli",
+    "purchasePriceIdr": "Harga beli (IDR)",
+    "transaction": "Transaksi pembelian",
+    "transactionHint": "Transaksi dalam 7 hari dari tanggal beli.",
+    "currentValueIdr": "Nilai sekarang (IDR)",
+    "location": "Lokasi",
+    "serialNumber": "Nomor seri",
+    "warrantyEnd": "Garansi berakhir",
+    "status": "Status",
+    "soldDate": "Tanggal jual",
+    "soldPriceIdr": "Harga jual (IDR)",
+    "remarks": "Catatan",
+    "noDate": "Tanpa tanggal",
+    "warrantyUntil": "Garansi sampai {date}",
+    "types": {
+      "PROPERTY": "Properti",
+      "VEHICLE": "Kendaraan",
+      "GADGET": "Gawai",
+      "APPLIANCE": "Peralatan"
+    },
+    "statuses": {
+      "ACTIVE": "Dipakai",
+      "SOLD": "Dijual",
+      "DISPOSED": "Dibuang"
+    },
+    "errors": {
+      "soldDate": "Aset yang dijual perlu tanggal jual.",
+      "order": "Ini sebelum tanggal beli.",
+      "gone": "Transaksi itu sudah tidak ada."
+    }
+  },
+  "vendors": {
+    "add": "Tambah vendor",
+    "edit": "Ubah vendor",
+    "empty": "Belum ada vendor. Tambahkan bengkel atau jasa langganan.",
+    "name": "Nama",
+    "type": "Jenis",
+    "phone": "Telepon",
+    "address": "Alamat",
+    "notes": "Catatan",
+    "errors": {
+      "taken": "Vendor lain sudah memakai nama ini."
+    }
+  },
   "app": {
     "name": "Prime",
     "tagline": "Manajemen Rumah",
@@ -87,6 +290,8 @@
       "app": "Aplikasi"
     },
     "items": {
+      "fuel": "BBM",
+      "vendors": "Vendor",
       "dashboard": "Beranda",
       "notifications": "Notifikasi",
       "transactions": "Transaksi",
@@ -125,7 +330,7 @@
     "tabs": {
       "label": "Utama",
       "home": "Beranda",
-      "more": "Profil"
+      "more": "Menu"
     }
   },
   "user": {
@@ -183,6 +388,7 @@
       "cardDebt": "Utang kartu",
       "cardNext": "Jatuh tempo {date} · {name}",
       "cardNone": "Tidak ada kartu yang berutang",
+      "cardNoDay": "Isi tanggal bayar untuk melihat jatuh temponya",
       "bills": "Tagihan minggu ini",
       "billsOverdue": "{count} terlambat",
       "billsTotal": "Total {amount}",
@@ -206,9 +412,15 @@
       "share": "Porsi",
       "budget": "Anggaran",
       "overBudget": "Lewat anggaran",
-      "untouched": "Ada anggaran, belum terpakai:"
+      "untouched": "Ada anggaran, belum terpakai:",
+      "showAll": "Lihat semua {count}",
+      "showFewer": "Tampilkan lebih sedikit"
     },
     "attention": {
+      "date": "Tanggal penting {when}",
+      "serviceKm": "Servis jatuh tempo menurut odometer",
+      "serviceOverdue": "Servis seharusnya {when}",
+      "serviceDue": "Servis jatuh tempo {when}",
       "title": "Perlu perhatian",
       "clear": "Semua beres",
       "clearText": "Tidak ada tagihan terlambat, pembayaran minggu ini, atau anggaran yang terlampaui.",
@@ -239,6 +451,8 @@
     "description": "Yang perlu diperhatikan: tagihan jatuh tempo, pembayaran kartu, dan anggaran yang terlampaui.",
     "nav": "Kategori notifikasi",
     "categories": {
+      "dates": "Tanggal",
+      "services": "Servis",
       "all": "Semua",
       "bills": "Tagihan",
       "cards": "Kartu",
@@ -248,6 +462,10 @@
     "limit": "Setiap kategori menampilkan {count} terbaru."
   },
   "settings": {
+    "vendors": {
+      "title": "Vendor",
+      "description": "Bengkel dan penyedia jasa tempat perawatan dikerjakan."
+    },
     "title": "Pengaturan",
     "description": "Profil, notifikasi, dan cara masuk Anda. Admin juga menentukan tempat data rumah tangga disimpan.",
     "saved": "Tersimpan.",

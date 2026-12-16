@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { CalendarClockIcon, CircleCheckIcon, CreditCardIcon, TriangleAlertIcon } from "lucide-react";
+import { CalendarClockIcon, CalendarHeartIcon, CircleCheckIcon, CreditCardIcon, TriangleAlertIcon, WrenchIcon } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { Money } from "@/components/money";
 import type { Currency } from "@/lib/domain";
@@ -143,6 +143,8 @@ export type AttentionItem =
       reminder?: ItemReminder;
     }
   | { kind: "card"; key: string; cardAppId?: string; name: string; amount: number; days: number; reminder?: ItemReminder }
+  | { kind: "service"; key: string; name: string; days: number; dated: boolean; overdue: boolean; reminder?: ItemReminder }
+  | { kind: "date"; key: string; name: string; days: number; reminder?: ItemReminder }
   | { kind: "budget"; key: string; name: string; spent: number; budget: number };
 
 /** A message with `{name}` placeholders, each replaced by its node: an amount drawn in its place. */
@@ -220,6 +222,13 @@ export function AttentionList({
               {text.card.replace("{when}", when.format(item.days, "day"))} · {fill(text.owes, { amount: amount(item.amount) })}
             </span>
           );
+        } else if (item.kind === "date") {
+          icon = <CalendarHeartIcon aria-hidden />;
+          detail = <span>{text.date.replace("{when}", when.format(item.days, "day"))}</span>;
+        } else if (item.kind === "service") {
+          icon = <WrenchIcon aria-hidden />;
+          problem = item.overdue;
+          detail = <span>{item.dated ? (item.overdue ? text.serviceOverdue : text.serviceDue).replace("{when}", when.format(item.days, "day")) : text.serviceKm}</span>;
         } else {
           icon = <TriangleAlertIcon aria-hidden />;
           problem = true;
@@ -228,7 +237,7 @@ export function AttentionList({
         return (
           <li key={item.key} className="flex flex-col gap-2">
             {heading && <h2 className="px-1 pt-1 text-sm font-medium text-muted-foreground">{heading}</h2>}
-            <Alert variant={problem ? "destructive" : "default"} role={undefined}>
+            <Alert variant={problem ? "destructive" : "default"} role={undefined} className={title ? "has-[a:hover]:bg-accent" : undefined}>
               {icon}
               {/* the name first and strong, the detail a step down (owner 2026-12-10: "no text hierarchy") */}
               <AlertTitle className="flex items-center gap-1.5 font-semibold">
@@ -243,7 +252,7 @@ export function AttentionList({
               </AlertTitle>
               <AlertDescription className="block text-xs tabular-nums">{detail}</AlertDescription>
               {((item.kind === "bill" && payButton) || (reminder && doneButton)) && (
-                <AlertAction className="flex items-center gap-1">
+                <AlertAction className="relative z-10 flex items-center gap-1">
                   {reminder && doneButton?.(item)}
                   {item.kind === "bill" && payButton?.(item)}
                 </AlertAction>

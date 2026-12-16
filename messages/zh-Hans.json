@@ -1,4 +1,207 @@
 {
+  "importantDates": {
+    "title": "重要日子",
+    "description": "生日、证件和车辆日期，提醒你选择的成员。",
+    "add": "添加日期",
+    "edit": "编辑日期",
+    "empty": "还没有重要日子。",
+    "name": "标题",
+    "kind": "类型",
+    "date": "日期",
+    "repeat": "重复",
+    "once": "一次",
+    "yearly": "每年",
+    "everyN": "每 {n} 年",
+    "everyYears": "每几年",
+    "remind": "提前几天提醒",
+    "remindHint": "例如 7,1 或 every:2x3",
+    "who": "提醒谁",
+    "notes": "备注",
+    "active": "启用",
+    "off": "已关闭",
+    "passed": "已过",
+    "deleteTitle": "删除这个日期？",
+    "deleteText": "相关提醒会停止。",
+    "kinds": {
+      "BIRTHDAY": "生日",
+      "DOCUMENT": "证件",
+      "VEHICLE_TAX": "车辆税",
+      "VEHICLE_PLATE": "车牌续期",
+      "INSURANCE": "保险",
+      "OTHER": "其他"
+    },
+    "errors": {
+      "schedule": "请用 7,1 或 every:2x3 的格式。",
+      "nobody": "请至少选择一位成员。"
+    }
+  },
+  "vehicles": {
+    "title": "车辆",
+    "monthCost": "本月费用",
+    "perKm": "每公里费用",
+    "economy": "油耗",
+    "next": "下次保养",
+    "notYet": "记录不足",
+    "nothing": "没有保养规则",
+    "timeline": "时间线",
+    "fuel": "加油",
+    "service": "保养",
+    "empty": "还没有加油或保养记录。"
+  },
+  "fuel": {
+    "stationFrom": "最近的加油站，来自 © OpenStreetMap 贡献者",
+    "title": "加油",
+    "description": "加油记录、燃油价格和每辆车的油耗。",
+    "types": "燃油类型",
+    "addType": "添加燃油类型",
+    "editType": "编辑燃油类型",
+    "noTypes": "还没有燃油类型。请先添加类型和价格。",
+    "name": "名称",
+    "price": "每升价格",
+    "priceHint": "修改后会更新该燃油类型的价格。",
+    "fills": "加油记录",
+    "add": "添加加油",
+    "edit": "编辑加油",
+    "empty": "还没有加油记录。",
+    "noVehicles": "请先在资产中添加车辆。",
+    "vehicle": "车辆",
+    "date": "日期",
+    "time": "时间",
+    "odometer": "里程表 (km)",
+    "lastOdometer": "上次：{n} km",
+    "type": "燃油类型",
+    "total": "总费用",
+    "liters": "升数",
+    "fullTank": "加满",
+    "station": "加油站",
+    "paidFrom": "付款账户",
+    "expenseHint": "会在此账户添加一笔燃油支出。",
+    "perLiter": "{n} km/l",
+    "deleteTitle": "删除这条加油记录？",
+    "deleteText": "对应的支出也会删除。",
+    "errors": {
+      "lower": "低于此车辆较早的读数。",
+      "account": "请选择 IDR 账户。",
+      "category": "缺少支出类别 Fuel。",
+      "taken": "该名称已被使用。"
+    }
+  },
+  "maintenance": {
+    "tasks": {
+      "title": "待办保养",
+      "description": "已逾期、即将到期或正在关注的保养。",
+      "empty": "没有需要关注的项目。请在保养维护中添加规则。",
+      "groups": {
+        "overdue": "已逾期",
+        "soon": "即将到期",
+        "watching": "关注中"
+      }
+    },
+    "title": "保养维护",
+    "description": "每项资产需要什么保养、多久一次，以及做过的所有保养。",
+    "rules": "规则",
+    "services": "已做保养",
+    "addRule": "添加规则",
+    "editRule": "编辑规则",
+    "addLog": "记录保养",
+    "editLog": "编辑保养",
+    "noAssets": "请先添加资产，再添加保养规则。",
+    "noRules": "还没有规则。例如：更换机油。",
+    "noLogs": "还没有保养记录。",
+    "asset": "资产",
+    "rule": "规则",
+    "name": "名称",
+    "months": "每几个月",
+    "km": "每多少公里",
+    "estimate": "预计费用 (IDR)",
+    "vendor": "服务商",
+    "parts": "配件和备注",
+    "date": "日期",
+    "odometer": "里程表 (km)",
+    "lastOdometer": "上次：{n} km",
+    "cost": "费用 (IDR)",
+    "paidFrom": "付款账户",
+    "expenseHint": "保存时也会添加支出。",
+    "notes": "备注",
+    "daysPast": "已过 {n} 天",
+    "inDays": "{n} 天后",
+    "kmPast": "超出 {n} km",
+    "inKm": "还剩 {n} km",
+    "noService": "还没有保养记录",
+    "deleteTitle": "删除这条保养记录？",
+    "deleteText": "相应支出也会删除。",
+    "states": {
+      "overdue": "已逾期",
+      "soon": "即将到期"
+    },
+    "errors": {
+      "interval": "请填写月数，车辆也可填公里数。",
+      "account": "请选择 IDR 账户。",
+      "category": "类别中缺少对应的支出类别。",
+      "required": "请填写里程表读数。"
+    }
+  },
+  "assets": {
+    "details": "详情",
+    "datesFailed": "资产已保存，但提醒日期未保存。",
+    "insuranceDue": "保险到期",
+    "plateDue": "车牌续期到期",
+    "taxDue": "车辆税（PKB）到期",
+    "reminderDates": "提醒日期",
+    "title": "资产",
+    "description": "家庭拥有的物品：房产、车辆、设备和家电。",
+    "add": "添加资产",
+    "edit": "编辑资产",
+    "empty": "还没有资产。添加车辆、家电或房产。",
+    "showGone": "显示已出售和已处置",
+    "name": "名称",
+    "type": "类型",
+    "plateNumber": "车牌号",
+    "owner": "所有人",
+    "purchaseDate": "购买日期",
+    "purchasePriceIdr": "购买价格 (IDR)",
+    "transaction": "购买交易",
+    "transactionHint": "购买日期前后 7 天内的交易。",
+    "currentValueIdr": "当前价值 (IDR)",
+    "location": "位置",
+    "serialNumber": "序列号",
+    "warrantyEnd": "保修截止",
+    "status": "状态",
+    "soldDate": "出售日期",
+    "soldPriceIdr": "出售价格 (IDR)",
+    "remarks": "备注",
+    "noDate": "无日期",
+    "warrantyUntil": "保修至 {date}",
+    "types": {
+      "PROPERTY": "房产",
+      "VEHICLE": "车辆",
+      "GADGET": "设备",
+      "APPLIANCE": "家电"
+    },
+    "statuses": {
+      "ACTIVE": "使用中",
+      "SOLD": "已出售",
+      "DISPOSED": "已处置"
+    },
+    "errors": {
+      "soldDate": "已出售的资产需要出售日期。",
+      "order": "早于购买日期。",
+      "gone": "该交易已不存在。"
+    }
+  },
+  "vendors": {
+    "add": "添加服务商",
+    "edit": "编辑服务商",
+    "empty": "还没有服务商。添加您常去的修理厂或服务。",
+    "name": "名称",
+    "type": "类型",
+    "phone": "电话",
+    "address": "地址",
+    "notes": "备注",
+    "errors": {
+      "taken": "已有同名的服务商。"
+    }
+  },
   "app": {
     "name": "Prime",
     "tagline": "家庭管理",
@@ -87,6 +290,8 @@
       "app": "应用"
     },
     "items": {
+      "fuel": "加油",
+      "vendors": "服务商",
       "dashboard": "首页",
       "notifications": "通知",
       "transactions": "交易",
@@ -125,7 +330,7 @@
     "tabs": {
       "label": "主菜单",
       "home": "首页",
-      "more": "个人"
+      "more": "菜单"
     }
   },
   "user": {
@@ -183,6 +388,7 @@
       "cardDebt": "信用卡欠款",
       "cardNext": "{date} 到期 · {name}",
       "cardNone": "没有信用卡欠款",
+      "cardNoDay": "设置还款日即可看到到期日",
       "bills": "本周账单",
       "billsOverdue": "{count} 笔逾期",
       "billsTotal": "共 {amount}",
@@ -206,9 +412,15 @@
       "share": "占比",
       "budget": "预算",
       "overBudget": "超出预算",
-      "untouched": "有预算、尚未支出："
+      "untouched": "有预算、尚未支出：",
+      "showAll": "显示全部 {count} 项",
+      "showFewer": "收起"
     },
     "attention": {
+      "date": "重要日子 {when}",
+      "serviceKm": "按里程应保养",
+      "serviceOverdue": "保养原定 {when}",
+      "serviceDue": "保养到期 {when}",
       "title": "需要注意",
       "clear": "一切正常",
       "clearText": "没有逾期账单、本周到期的付款或超支的预算。",
@@ -239,6 +451,8 @@
     "description": "需要查看的内容：到期账单、信用卡还款和超支的预算。",
     "nav": "通知类别",
     "categories": {
+      "dates": "日期",
+      "services": "保养",
       "all": "全部",
       "bills": "账单",
       "cards": "信用卡",
@@ -248,6 +462,10 @@
     "limit": "每个类别显示最新的 {count} 条。"
   },
   "settings": {
+    "vendors": {
+      "title": "服务商",
+      "description": "为您做保养维护的修理厂和服务商。"
+    },
     "title": "设置",
     "description": "你的个人资料、通知和登录。管理员还可设置家庭数据的存放位置。",
     "saved": "已保存。",

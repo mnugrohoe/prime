@@ -93,7 +93,7 @@ import { Filters } from "@/components/reui/filters/filters";
 import type { FilterQuery } from "@/components/reui/filters/filters-types";
 import { chipLabels } from "@/features/transactions/transaction-list-parts";
 import { Timeline, TimelineItem } from "@/components/reui/timeline";
-import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@/components/reui/number-field";
+import { WholeNumberField } from "@/components/whole-number-field";
 import type { DayRange } from "@/components/date-range.rules";
 import { intlLocales } from "@/lib/i18n/config";
 import { describedBy, Field } from "@/components/form-field";
@@ -680,6 +680,7 @@ function Menus({ text }: { text: ShowcaseText }) {
 function Inputs({ text }: { text: ShowcaseText }) {
   const d = text.t.demo;
   const [color, setColor] = useState("");
+  const [dsNumber, setDsNumber] = useState<number | null>(25);
   const [range, setRange] = useState<DayRange | null>({ from: "2026-11-01", to: "2026-11-30" });
   const [day, setDay] = useState("2026-11-23");
   const [month, setMonth] = useState("2026-11");
@@ -706,15 +707,9 @@ function Inputs({ text }: { text: ShowcaseText }) {
           clearLabel={text.tx.filters.allTime}
         />
       </Field>
-      {/* components/reui/number-field.tsx: a whole number in a range, with − and + (account statement and due day) */}
+      {/* components/whole-number-field.tsx on reui/number-field: a whole number in a range, with − and + */}
       <Field id="ds-number" label={d.numberField}>
-        <NumberField defaultValue={25} min={1} max={31} step={1} format={{ maximumFractionDigits: 0 }}>
-          <NumberFieldGroup>
-            <NumberFieldDecrement aria-label={text.common.lowerField.replace("{field}", d.numberField)} />
-            <NumberFieldInput id="ds-number" />
-            <NumberFieldIncrement aria-label={text.common.raiseField.replace("{field}", d.numberField)} />
-          </NumberFieldGroup>
-        </NumberField>
+        <WholeNumberField id="ds-number" label={d.numberField} value={dsNumber} onChange={setDsNumber} min={1} max={31} common={text.common} />
       </Field>
       {/* components/reui/color-picker.tsx: square, hue, hex and suggestions (an account's card color) */}
       <Field id="ds-color" label={d.colorField}>

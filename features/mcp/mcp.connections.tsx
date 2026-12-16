@@ -29,7 +29,7 @@ export async function ConnectedApps({ formatTime, userId, all }: { formatTime: (
               </div>
               <form action={disconnectApp}>
                 <input type="hidden" name="family" value={c.family} />
-                <Button type="submit" variant="outline" size="sm" className="min-h-11 md:min-h-7">{t.disconnect}</Button>
+                <Button type="submit" variant="outline" size="sm" className="min-h-12 md:min-h-8">{t.disconnect}</Button>
               </form>
             </li>
           ))}

@@ -1,4 +1,207 @@
 {
+  "importantDates": {
+    "title": "Important dates",
+    "description": "Birthdays, documents and vehicle dates, with reminders for the members you choose.",
+    "add": "Add date",
+    "edit": "Edit date",
+    "empty": "No important dates yet.",
+    "name": "Title",
+    "kind": "Kind",
+    "date": "Date",
+    "repeat": "Repeats",
+    "once": "One time",
+    "yearly": "Yearly",
+    "everyN": "Every {n} years",
+    "everyYears": "Every how many years",
+    "remind": "Remind days before",
+    "remindHint": "For example 7,1 — or every:2x3",
+    "who": "Remind",
+    "notes": "Notes",
+    "active": "Active",
+    "off": "Off",
+    "passed": "Passed",
+    "deleteTitle": "Delete this date?",
+    "deleteText": "Its reminders stop.",
+    "kinds": {
+      "BIRTHDAY": "Birthday",
+      "DOCUMENT": "Document",
+      "VEHICLE_TAX": "Vehicle tax",
+      "VEHICLE_PLATE": "Plate renewal",
+      "INSURANCE": "Insurance",
+      "OTHER": "Other"
+    },
+    "errors": {
+      "schedule": "Use days like 7,1 or every:2x3.",
+      "nobody": "Choose at least one member."
+    }
+  },
+  "vehicles": {
+    "title": "Vehicle",
+    "monthCost": "Cost this month",
+    "perKm": "Cost per km",
+    "economy": "Fuel economy",
+    "next": "Next service",
+    "notYet": "Not enough entries",
+    "nothing": "No service rule",
+    "timeline": "Timeline",
+    "fuel": "Fuel",
+    "service": "Service",
+    "empty": "No fill-ups or services yet."
+  },
+  "fuel": {
+    "stationFrom": "Nearest, from © OpenStreetMap contributors",
+    "title": "Fuel",
+    "description": "Fill-ups, fuel prices and each vehicle's KM per litre.",
+    "types": "Fuel types",
+    "addType": "Add fuel type",
+    "editType": "Edit fuel type",
+    "noTypes": "No fuel types yet. Add one with its price first.",
+    "name": "Name",
+    "price": "Price per litre",
+    "priceHint": "Changing it updates the fuel type's price.",
+    "fills": "Fill-ups",
+    "add": "Add fill-up",
+    "edit": "Edit fill-up",
+    "empty": "No fill-ups yet.",
+    "noVehicles": "Add a vehicle on Assets first.",
+    "vehicle": "Vehicle",
+    "date": "Date",
+    "time": "Time",
+    "odometer": "Odometer (km)",
+    "lastOdometer": "Last: {n} km",
+    "type": "Fuel type",
+    "total": "Total cost",
+    "liters": "Litres",
+    "fullTank": "Full tank",
+    "station": "Gas station",
+    "paidFrom": "Paid from",
+    "expenseHint": "An expense in Fuel is added to this account.",
+    "perLiter": "{n} km/l",
+    "deleteTitle": "Delete this fill-up?",
+    "deleteText": "Its expense is deleted too.",
+    "errors": {
+      "lower": "Lower than an earlier reading for this vehicle.",
+      "account": "Choose an IDR account.",
+      "category": "The expense category Fuel is missing.",
+      "taken": "That name is already used."
+    }
+  },
+  "maintenance": {
+    "tasks": {
+      "title": "Tasks",
+      "description": "Services that are overdue, due soon or being watched.",
+      "empty": "Nothing to watch. Add service rules on Maintenance.",
+      "groups": {
+        "overdue": "Overdue",
+        "soon": "Due soon",
+        "watching": "Watching"
+      }
+    },
+    "title": "Maintenance",
+    "description": "What each asset needs and how often, and every service done.",
+    "rules": "Rules",
+    "services": "Services done",
+    "addRule": "Add rule",
+    "editRule": "Edit rule",
+    "addLog": "Log a service",
+    "editLog": "Edit service",
+    "noAssets": "Add an asset first, then its service rules.",
+    "noRules": "No rules yet. Add one, for example an oil change.",
+    "noLogs": "No services logged yet.",
+    "asset": "Asset",
+    "rule": "Rule",
+    "name": "Name",
+    "months": "Every how many months",
+    "km": "Every how many km",
+    "estimate": "Expected cost (IDR)",
+    "vendor": "Vendor",
+    "parts": "Parts and notes",
+    "date": "Date",
+    "odometer": "Odometer (km)",
+    "lastOdometer": "Last: {n} km",
+    "cost": "Cost (IDR)",
+    "paidFrom": "Paid from",
+    "expenseHint": "Saving also adds the expense.",
+    "notes": "Notes",
+    "daysPast": "{n} days past",
+    "inDays": "in {n} days",
+    "kmPast": "{n} km past",
+    "inKm": "{n} km left",
+    "noService": "No service logged yet",
+    "deleteTitle": "Delete this service?",
+    "deleteText": "Its expense is deleted too.",
+    "states": {
+      "overdue": "Overdue",
+      "soon": "Due soon"
+    },
+    "errors": {
+      "interval": "Give months, or km for a vehicle.",
+      "account": "Choose an IDR account.",
+      "category": "The expense category is missing from Categories.",
+      "required": "Enter the odometer."
+    }
+  },
+  "assets": {
+    "details": "Details",
+    "datesFailed": "The asset is saved, but its reminder dates are not.",
+    "insuranceDue": "Insurance due",
+    "plateDue": "Plate renewal due",
+    "taxDue": "Vehicle tax (PKB) due",
+    "reminderDates": "Reminder dates",
+    "title": "Assets",
+    "description": "What the household owns: property, vehicles, gadgets and appliances.",
+    "add": "Add asset",
+    "edit": "Edit asset",
+    "empty": "No assets yet. Add a vehicle, an appliance or a property.",
+    "showGone": "Show sold and disposed",
+    "name": "Name",
+    "type": "Kind",
+    "plateNumber": "Plate number",
+    "owner": "Owner",
+    "purchaseDate": "Purchase date",
+    "purchasePriceIdr": "Purchase price (IDR)",
+    "transaction": "Purchase entry",
+    "transactionHint": "Entries within 7 days of the purchase date.",
+    "currentValueIdr": "Value today (IDR)",
+    "location": "Location",
+    "serialNumber": "Serial number",
+    "warrantyEnd": "Warranty ends",
+    "status": "Status",
+    "soldDate": "Sale date",
+    "soldPriceIdr": "Sale price (IDR)",
+    "remarks": "Remarks",
+    "noDate": "No date",
+    "warrantyUntil": "Warranty until {date}",
+    "types": {
+      "PROPERTY": "Property",
+      "VEHICLE": "Vehicle",
+      "GADGET": "Gadget",
+      "APPLIANCE": "Appliance"
+    },
+    "statuses": {
+      "ACTIVE": "In use",
+      "SOLD": "Sold",
+      "DISPOSED": "Disposed"
+    },
+    "errors": {
+      "soldDate": "A sold asset needs its sale date.",
+      "order": "This is before the purchase date.",
+      "gone": "That entry is gone."
+    }
+  },
+  "vendors": {
+    "add": "Add vendor",
+    "edit": "Edit vendor",
+    "empty": "No vendors yet. Add the workshop or service you use.",
+    "name": "Name",
+    "type": "Kind",
+    "phone": "Phone",
+    "address": "Address",
+    "notes": "Notes",
+    "errors": {
+      "taken": "Another vendor already has this name."
+    }
+  },
   "app": {
     "name": "Prime",
     "tagline": "Home Management",
@@ -87,6 +290,8 @@
       "app": "App"
     },
     "items": {
+      "fuel": "Fuel",
+      "vendors": "Vendors",
       "dashboard": "Home",
       "notifications": "Notifications",
       "transactions": "Transactions",
@@ -125,7 +330,7 @@
     "tabs": {
       "label": "Main",
       "home": "Home",
-      "more": "Profile"
+      "more": "Menu"
     }
   },
   "user": {
@@ -183,6 +388,7 @@
       "cardDebt": "Card debt",
       "cardNext": "Due {date} · {name}",
       "cardNone": "No card owes money",
+      "cardNoDay": "Add a payment day to see when it is due",
       "bills": "Bills this week",
       "billsOverdue": "{count} overdue",
       "billsTotal": "{amount} in total",
@@ -206,9 +412,15 @@
       "share": "Share",
       "budget": "Budget",
       "overBudget": "Over budget",
-      "untouched": "Budgeted, nothing spent yet:"
+      "untouched": "Budgeted, nothing spent yet:",
+      "showAll": "Show all {count}",
+      "showFewer": "Show fewer"
     },
     "attention": {
+      "date": "Date {when}",
+      "serviceKm": "Service due by odometer",
+      "serviceOverdue": "Service was due {when}",
+      "serviceDue": "Service due {when}",
       "title": "Needs attention",
       "clear": "All clear",
       "clearText": "No overdue bills, no payments due this week, no budget gone over.",
@@ -239,6 +451,8 @@
     "description": "What needs a look: bills due, card payments and budgets gone over.",
     "nav": "Notification categories",
     "categories": {
+      "dates": "Dates",
+      "services": "Services",
       "all": "All",
       "bills": "Bills",
       "cards": "Cards",
@@ -248,6 +462,10 @@
     "limit": "Each category shows its latest {count}."
   },
   "settings": {
+    "vendors": {
+      "title": "Vendors",
+      "description": "Workshops and service providers you have maintenance done at."
+    },
     "title": "Settings",
     "description": "Your profile, alerts and sign-in. Admins also set where the household data lives.",
     "saved": "Saved.",
