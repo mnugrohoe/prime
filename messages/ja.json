@@ -1,5 +1,15 @@
 {
   "maintenance": {
+    "tasks": {
+      "title": "タスク",
+      "description": "期限超過、まもなく期限、または監視中の整備です。",
+      "empty": "監視する項目はありません。メンテナンスでルールを追加してください。",
+      "groups": {
+        "overdue": "期限超過",
+        "soon": "まもなく",
+        "watching": "監視中"
+      }
+    },
     "title": "メンテナンス",
     "description": "資産ごとに必要な整備とその間隔、実施した整備の一覧です。",
     "rules": "ルール",
@@ -310,6 +320,9 @@
       "untouched": "予算あり・支出はまだなし："
     },
     "attention": {
+      "serviceKm": "走行距離による整備時期",
+      "serviceOverdue": "整備期限は{when}でした",
+      "serviceDue": "整備予定 {when}",
       "title": "確認が必要",
       "clear": "問題なし",
       "clearText": "期限切れの請求、今週の支払い、超過した予算はありません。",
@@ -340,6 +353,7 @@
     "description": "確認が必要なもの：期日の請求、カードの支払い、超過した予算。",
     "nav": "通知のカテゴリ",
     "categories": {
+      "services": "整備",
       "all": "すべて",
       "bills": "請求",
       "cards": "カード",

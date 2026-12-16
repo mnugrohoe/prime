@@ -14,6 +14,8 @@ import { findUserSettings } from "@/features/users";
 import { getSyncStatus, syncNotice, type SyncNotice } from "@/features/sync";
 import { canAccess } from "@/lib/roles";
 import { listBudgets } from "@/features/budgets";
+import { listAssets } from "@/features/assets";
+import { listMaintenanceLogs, listMaintenanceRules, serviceDues, standings } from "@/features/maintenance";
 import { listRecurring, type Recurring } from "@/features/recurring";
 import { readWealthDays } from "@/features/accounts/account-history.queries";
 import { liveWealth, wealthSeries } from "@/features/accounts/account-history.rules";
@@ -175,7 +177,7 @@ export async function loadDashboard() {
       ),
       total: spending.reduce((sum, s) => sum + s.spent, 0),
     },
-    attention: attentionItems(await joinReminders(attention(bills, cards, spending, SOON_DAYS), user.id), category, currencyOf, billById),
+    attention: attentionItems(await joinReminders(attention(bills, cards, spending, SOON_DAYS, serviceDues(standings(await listMaintenanceRules(), await listMaintenanceLogs(), today), await listAssets())), user.id), category, currencyOf, billById),
   };
 }
 
@@ -204,6 +206,8 @@ export function attentionItems(
 ): AttentionItem[] {
   return items.map((item): AttentionItem => {
     if (item.kind === "budget") return { kind: "budget", key: item.key, name: category.get(item.categoryAppId)?.name ?? "?", spent: item.spent, budget: item.budget };
+    if (item.kind === "service")
+      return { kind: "service", key: item.key, name: item.name, days: item.days ?? 0, dated: item.due !== null, overdue: item.overdue, reminder: item.reminder };
     if (item.kind === "card")
       return { kind: "card", key: item.key, cardAppId: item.cardAppId, name: item.name, amount: item.amount, days: item.days, reminder: item.reminder };
     const { accountAppId, due, ...bill } = item;

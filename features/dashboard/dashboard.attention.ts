@@ -11,6 +11,8 @@ import { getLedger, loadLookups, transactionsText } from "@/features/transaction
 import { findUserSettings } from "@/features/users";
 import { getSyncStatus, syncNotice, type SyncNotice } from "@/features/sync";
 import { listBudgets } from "@/features/budgets";
+import { listAssets } from "@/features/assets";
+import { listMaintenanceLogs, listMaintenanceRules, serviceDues, standings } from "@/features/maintenance";
 import { listRecurring } from "@/features/recurring";
 import { attention, billsDue, budgetsFor, cardDues, spendingThisMonth, type ToIdr } from "./dashboard.rules";
 import { attentionItems, joinReminders } from "./dashboard.data";
@@ -25,6 +27,7 @@ const SOON_DAYS = 7;
 export async function loadAttention() {
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
+  const [rules, logs, assets] = await Promise.all([listMaintenanceRules(), listMaintenanceLogs(), listAssets()]);
   const [accounts, categories, ledger, rates, billRows, budgets, sync, lookups] = await Promise.all([
     listAccountsWithBalances(),
     listCategories(),
@@ -45,7 +48,7 @@ export async function loadAttention() {
   };
   const spending = spendingThisMonth(ledger.spending, budgetsFor(budgets, today), toIdrOrNull, today);
   const items = attentionItems(
-    await joinReminders(attention(billsDue(billRows, ledger.payments, today, SOON_DAYS), cardDues(accounts, today), spending, SOON_DAYS), user.id),
+    await joinReminders(attention(billsDue(billRows, ledger.payments, today, SOON_DAYS), cardDues(accounts, today), spending, SOON_DAYS, serviceDues(standings(rules, logs, today), assets)), user.id),
     new Map(categories.map((c) => [c.appId, c])),
     currencyOf,
     new Map(billRows.map((b) => [b.appId, b])),

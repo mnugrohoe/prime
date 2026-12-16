@@ -1,5 +1,15 @@
 {
   "maintenance": {
+    "tasks": {
+      "title": "할 일",
+      "description": "기한이 지났거나 곧 다가오거나 지켜보는 정비입니다.",
+      "empty": "지켜볼 정비가 없습니다. 정비에서 규칙을 추가하세요.",
+      "groups": {
+        "overdue": "기한 지남",
+        "soon": "곧",
+        "watching": "지켜보는 중"
+      }
+    },
     "title": "정비",
     "description": "자산마다 필요한 정비와 주기, 그리고 완료한 모든 정비입니다.",
     "rules": "규칙",
@@ -310,6 +320,9 @@
       "untouched": "예산은 있고 아직 지출 없음:"
     },
     "attention": {
+      "serviceKm": "주행거리 기준 정비 시기",
+      "serviceOverdue": "정비 기한 {when}",
+      "serviceDue": "정비 예정 {when}",
       "title": "확인 필요",
       "clear": "모두 정상",
       "clearText": "연체된 청구서, 이번 주 납부, 초과한 예산이 없습니다.",
@@ -340,6 +353,7 @@
     "description": "확인이 필요한 항목: 만기 청구서, 카드 결제, 초과한 예산.",
     "nav": "알림 분류",
     "categories": {
+      "services": "정비",
       "all": "전체",
       "bills": "청구서",
       "cards": "카드",

@@ -26,7 +26,7 @@ export function reminderOffsets(text: string | null): number[] {
   return days.length ? days : DEFAULT_OFFSETS;
 }
 
-export type SourceType = "RECURRING" | "CARD_DUE";
+export type SourceType = "RECURRING" | "CARD_DUE" | "MAINTENANCE";
 export type ReminderStatus = "PENDING" | "DONE" | "SKIPPED";
 
 export interface Wanted {
@@ -123,6 +123,28 @@ export function cardStatus(card: Card | undefined, rows: SignedRow[], dueDate: D
   // an archived card, or one whose payment day moved
   if (!isCard(card) || nextDueDate(card.dueDay, dueDate).getTime() !== dueDate.getTime()) return "SKIPPED";
   return cardPaid(card.statementDay, rows, dueDate, today) ? "DONE" : "PENDING";
+}
+
+/** A service rule as the reminders see it: its next date. */
+export interface Service {
+  appId: string;
+  name: string;
+  due: string | null;
+  active: boolean;
+}
+
+/** The row a service rule asks for today: its next date, once near enough or past. */
+export function serviceReminders(service: Service, today: Date): Wanted[] {
+  if (!service.active || !service.due) return [];
+  if (new Date(service.due).getTime() - today.getTime() > DEFAULT_OFFSETS[0]! * DAY) return [];
+  return [{ sourceType: "MAINTENANCE", sourceId: service.appId, dueDay: service.due, title: service.name }];
+}
+
+/** Done once a service logged after the reminder began has moved the rule on; skipped when the rule stops counting. */
+export function serviceStatus(service: Service | undefined, dueDay: string): ReminderStatus {
+  if (!service || !service.active) return "SKIPPED";
+  if (service.due === dueDay) return "PENDING";
+  return service.due !== null && service.due > dueDay ? "DONE" : "SKIPPED";
 }
 
 export interface Row extends Wanted {

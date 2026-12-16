@@ -29,3 +29,13 @@ test("Maintenance: the page opens", async ({ page }) => {
   await expectNoSidewaysScroll(page);
   expect(errors).toEqual([]);
 });
+
+test("Tasks and Notifications: the pages open", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/tasks");
+  await expect(page.getByRole("heading", { level: 1, name: en.maintenance.tasks.title })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await page.goto("/notifications");
+  await expect(page.getByRole("heading", { level: 1, name: en.notifications.title })).toBeVisible();
+  expect(errors).toEqual([]);
+});

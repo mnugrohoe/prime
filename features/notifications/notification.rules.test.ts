@@ -14,7 +14,7 @@ describe("notification categories", () => {
     expect(inCategory(items, "system")).toEqual([]);
   });
   it("counts them, the Admin's notice as System", () => {
-    expect(categoryCounts([bill, card], true)).toEqual({ all: 3, bills: 1, cards: 1, budgets: 0, system: 1 });
+    expect(categoryCounts([bill, card], true)).toEqual({ all: 3, bills: 1, cards: 1, services: 0, budgets: 0, system: 1 });
   });
   it("shows All and the categories that hold something", () => {
     expect(visibleCategories(categoryCounts([bill], false))).toEqual(["all", "bills"]);

@@ -19,6 +19,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { formatDate, toIsoDay } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
+import { dueText } from "./maintenance.due-text";
 import { deleteLog, saveLog, saveRule, setRuleActive } from "./maintenance.actions";
 import { odometers, type RuleStanding } from "./maintenance.overview";
 import type { MaintenanceLog, MaintenanceRule } from "./maintenance.queries";
@@ -54,15 +55,6 @@ interface Lists {
 }
 
 type Editing = { kind: "rule"; rule: MaintenanceRule | null } | { kind: "log"; log: MaintenanceLog | null; assetAppId?: string; ruleAppId?: string };
-
-/** "in 12 days · 640 km left", or how far past. */
-export function dueText({ due, next }: Pick<RuleStanding, "due" | "next">, t: Messages["maintenance"]): string {
-  const parts: string[] = [];
-  if (due.days !== null) parts.push(due.days < 0 ? t.daysPast.replace("{n}", String(-due.days)) : t.inDays.replace("{n}", String(due.days)));
-  if (due.km !== null) parts.push(due.km <= 0 ? t.kmPast.replace("{n}", String(-due.km)) : t.inKm.replace("{n}", String(due.km)));
-  if (parts.length === 0) return t.noService;
-  return next.date ? `${parts.join(" · ")} (${formatDate(next.date)})` : parts.join(" · ");
-}
 
 export function MaintenancePanel({
   standings,

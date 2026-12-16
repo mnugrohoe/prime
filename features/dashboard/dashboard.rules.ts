@@ -1,4 +1,5 @@
 import { calendarDate, toIsoDay } from "@/lib/dates";
+import type { ServiceDue } from "@/features/maintenance/maintenance.dues";
 import { roundMoney } from "@/lib/money";
 import type { Ledger } from "@/features/transactions";
 import type { Series } from "@/features/accounts/account-history.rules";
@@ -229,12 +230,14 @@ export function billsDue(bills: Recurring[], payments: Ledger["payments"], today
 export type Attention =
   | { kind: "bill"; key: string; billAppId: string; name: string; amount: number; accountAppId: string; due: string; days: number; overdue: boolean; missed: number }
   | { kind: "card"; key: string; cardAppId: string; name: string; amount: number; due: string; days: number; overdue: false }
+  | { kind: "service"; key: string; ruleAppId: string; name: string; due: string | null; days: number | null; overdue: boolean }
   | { kind: "budget"; key: string; categoryAppId: string; spent: number; budget: number };
 
 /** The reminder source behind a dated item, as its row is stored (features/reminders); none for a budget. */
-export function reminderSource(item: Attention): { sourceType: "RECURRING" | "CARD_DUE"; sourceId: string; dueDay: string } | null {
+export function reminderSource(item: Attention): { sourceType: "RECURRING" | "CARD_DUE" | "MAINTENANCE"; sourceId: string; dueDay: string } | null {
   if (item.kind === "bill") return { sourceType: "RECURRING", sourceId: item.billAppId, dueDay: item.due };
   if (item.kind === "card") return { sourceType: "CARD_DUE", sourceId: item.cardAppId, dueDay: item.due };
+  if (item.kind === "service" && item.due) return { sourceType: "MAINTENANCE", sourceId: item.ruleAppId, dueDay: item.due };
   return null;
 }
 
@@ -264,13 +267,15 @@ export function dueGroup(item: { kind: string; days?: number; overdue?: boolean 
 }
 
 /** What needs a look, worst first: overdue bills, then bills and card payments by due day, then budgets gone over. */
-export function attention(bills: BillDue[], cards: CardDue[], spending: CategorySpend[], horizon = 7): Attention[] {
+export function attention(bills: BillDue[], cards: CardDue[], spending: CategorySpend[], horizon = 7, services: ServiceDue[] = []): Attention[] {
   const dated: Attention[] = [
     ...bills.map((b) => ({ kind: "bill" as const, key: `bill-${b.appId}-${b.due}`, billAppId: b.appId, name: b.name, amount: b.amount, accountAppId: b.accountAppId, due: b.due, days: b.days, overdue: b.overdue, missed: b.missed })),
     ...cards
       .filter((c) => c.days <= horizon)
       .map((c) => ({ kind: "card" as const, key: `card-${c.appId}`, cardAppId: c.appId, name: c.name, amount: c.owed, due: c.due, days: c.days, overdue: false as const })),
-  ].sort((a, b) => Number(b.overdue) - Number(a.overdue) || a.days - b.days);
+    // due by the odometer alone: today, as there is no date to wait for
+    ...services.map((s) => ({ kind: "service" as const, key: `service-${s.ruleAppId}`, ...s, days: s.days ?? 0 })),
+  ].sort((a, b) => Number(b.overdue) - Number(a.overdue) || (a.days ?? 0) - (b.days ?? 0));
   const over: Attention[] = spending
     .filter((s) => s.budget !== null && s.spent > s.budget)
     .map((s) => ({ kind: "budget" as const, key: `budget-${s.categoryAppId}`, categoryAppId: s.categoryAppId, spent: s.spent, budget: s.budget! }));

@@ -15,7 +15,7 @@ export function doneButton(label: string, failed: string) {
 export function itemTitle(locale: Locale) {
   return function Title(item: AttentionItem) {
     if (item.kind === "budget" || !item.reminder) return item.name;
-    const path = item.kind === "bill" ? "/recurring" : `/accounts/${item.cardAppId}`;
+    const path = item.kind === "bill" ? "/recurring" : item.kind === "service" ? "/tasks" : `/accounts/${item.cardAppId}`;
     return (
       <ReadLink reminderId={item.reminder.id} href={localizePath(locale, path)}>
         {item.name}

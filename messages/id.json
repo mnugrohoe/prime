@@ -1,5 +1,15 @@
 {
   "maintenance": {
+    "tasks": {
+      "title": "Tugas",
+      "description": "Servis yang terlambat, segera jatuh tempo, atau dipantau.",
+      "empty": "Belum ada yang dipantau. Tambahkan aturan servis di Perawatan.",
+      "groups": {
+        "overdue": "Terlambat",
+        "soon": "Segera",
+        "watching": "Dipantau"
+      }
+    },
     "title": "Perawatan",
     "description": "Kebutuhan tiap aset, seberapa sering, dan semua servis yang dilakukan.",
     "rules": "Aturan",
@@ -310,6 +320,9 @@
       "untouched": "Ada anggaran, belum terpakai:"
     },
     "attention": {
+      "serviceKm": "Servis jatuh tempo menurut odometer",
+      "serviceOverdue": "Servis seharusnya {when}",
+      "serviceDue": "Servis jatuh tempo {when}",
       "title": "Perlu perhatian",
       "clear": "Semua beres",
       "clearText": "Tidak ada tagihan terlambat, pembayaran minggu ini, atau anggaran yang terlampaui.",
@@ -340,6 +353,7 @@
     "description": "Yang perlu diperhatikan: tagihan jatuh tempo, pembayaran kartu, dan anggaran yang terlampaui.",
     "nav": "Kategori notifikasi",
     "categories": {
+      "services": "Servis",
       "all": "Semua",
       "bills": "Tagihan",
       "cards": "Kartu",

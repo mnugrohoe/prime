@@ -1,5 +1,15 @@
 {
   "maintenance": {
+    "tasks": {
+      "title": "待辦保養",
+      "description": "已逾期、即將到期或正在關注的保養。",
+      "empty": "沒有需要關注的項目。請在保養維護中新增規則。",
+      "groups": {
+        "overdue": "已逾期",
+        "soon": "即將到期",
+        "watching": "關注中"
+      }
+    },
     "title": "保養維護",
     "description": "每項資產需要什麼保養、多久一次，以及做過的所有保養。",
     "rules": "規則",
@@ -310,6 +320,9 @@
       "untouched": "有預算、尚未支出："
     },
     "attention": {
+      "serviceKm": "依里程應保養",
+      "serviceOverdue": "保養原定 {when}",
+      "serviceDue": "保養到期 {when}",
       "title": "需要注意",
       "clear": "一切正常",
       "clearText": "沒有逾期帳單、本週到期的付款或超支的預算。",
@@ -340,6 +353,7 @@
     "description": "需要查看的內容：到期帳單、信用卡還款和超支的預算。",
     "nav": "通知類別",
     "categories": {
+      "services": "保養",
       "all": "全部",
       "bills": "帳單",
       "cards": "信用卡",

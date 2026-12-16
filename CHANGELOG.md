@@ -7,6 +7,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ## 0.1.20 · 2026-12-16
 
 ### Added
+- Tasks (beta): services that are overdue, due soon or watched. A service coming due also shows on Home and Notifications and joins the lunch reminder.
 - Maintenance (beta): say what each asset needs and how often, and log each service. A cost also adds the expense, which follows the log when you change or delete it.
 - Assets (beta): keep your property, vehicles, gadgets and appliances, link the purchase entry, and mark them sold or disposed. Vendors, the workshops and services you use, are under Settings.
 

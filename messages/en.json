@@ -1,5 +1,15 @@
 {
   "maintenance": {
+    "tasks": {
+      "title": "Tasks",
+      "description": "Services that are overdue, due soon or being watched.",
+      "empty": "Nothing to watch. Add service rules on Maintenance.",
+      "groups": {
+        "overdue": "Overdue",
+        "soon": "Due soon",
+        "watching": "Watching"
+      }
+    },
     "title": "Maintenance",
     "description": "What each asset needs and how often, and every service done.",
     "rules": "Rules",
@@ -310,6 +320,9 @@
       "untouched": "Budgeted, nothing spent yet:"
     },
     "attention": {
+      "serviceKm": "Service due by odometer",
+      "serviceOverdue": "Service was due {when}",
+      "serviceDue": "Service due {when}",
       "title": "Needs attention",
       "clear": "All clear",
       "clearText": "No overdue bills, no payments due this week, no budget gone over.",
@@ -340,6 +353,7 @@
     "description": "What needs a look: bills due, card payments and budgets gone over.",
     "nav": "Notification categories",
     "categories": {
+      "services": "Services",
       "all": "All",
       "bills": "Bills",
       "cards": "Cards",
