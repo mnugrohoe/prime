@@ -1,4 +1,4 @@
-# 21 · The MCP door (C8, Q127, Q128)
+# 21. MCP DOOR: the MCP door (C8, Q127, Q128)
 
 Prime is an MCP server, so another AI app (Claude, ChatGPT, an MCP client such as Claude Code or the MCP Inspector) can read the household's data, and with the member's consent change it, **as that member**. This is not the dev-time MCP servers in [12](12-MCP-CONNECTION.md).
 

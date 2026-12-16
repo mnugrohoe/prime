@@ -3,13 +3,13 @@ name: assistant-fallback
 description: Use when changing the chat assistant's model fallback (Gemini), reading its fallback table, or deciding what to teach the dictionary so the model is called less. Covers the rules the model works under, the table that records why it was called, and the loop that shrinks AI use.
 ---
 
-# Assistant model fallback
+# 7. AI FALLBACK: the chat's model fallback
 
 The dictionary reads a chat message first (`features/assistant/assistant.reader.ts`). A model is asked only when the dictionary cannot settle it, and only to READ the message. Code decides, asks and saves.
 
 ## Rules (all in code, none in a prompt the member can change)
 1. Off by default. `GEMINI_API_KEY` (server env only, never printed, never in the repo) makes the model picker appear in the chat; each member's default is "Dictionary only" (no AI) and the models offered come from the API's own list, so a new Gemini model needs no code change; `GEMINI_MODEL` only sets the model used when none is picked, `ASSISTANT_MODEL=off` switches it off for everyone; `ASSISTANT_MODEL_DAILY_CAP` (default 50 per member per day) limits calls.
-2. The model gets the one message and the names of active accounts and non-group categories. Never a balance, history, user name, email or another message.
+2. The model gets the message, the member's own previous line when it was sent within ten minutes (owner 2026-12-16), and the names of active accounts and non-group categories. Never a balance, older history, a bot reply, a user name or an email.
 3. Its answer is JSON in a fixed shape (`modelReadingSchema`). Anything else is `invalid_json`. Its names are matched to the household's rows by code (`matchName`); an unknown or ambiguous name is a gap. An id it makes up is never used.
 4. It never overrides what the dictionary already read, and a model-read entry never saves by itself: the category is asked with its guess first, one tap to accept.
 5. It has no write tools. The tool list for any door (function calling now, an MCP server later) is `toolCatalog()` in `assistant.tools.ts`, read tools only.

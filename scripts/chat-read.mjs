@@ -1,4 +1,4 @@
-// Reads the chat for a review, read-only, from a given time on (docs/AI-FALLBACK.md, "Review log").
+// Reads the chat for a review, read-only, from a given time on (docs/07-AI-FALLBACK.md, "Review log").
 //   node scripts/chat-read.mjs <envfile> [--since=<ISO time>] [--members]
 // Counts cover every member; message text is Developer logins only, unless --members. Digits are masked.
 // Production only when the owner asks (docs/06-AGENTS.md §5).

@@ -1,4 +1,4 @@
-# 17 PERFORMANCE
+# 17. PERFORMANCE
 
 How fast Prime must feel, how to measure it, and the 35-point checklist every change is held to (owner, 2026-12-06: "Aku nggak mau aplikasiku terasa lemot dan ditinggal pengguna"; "save this audit as coding direction").
 
