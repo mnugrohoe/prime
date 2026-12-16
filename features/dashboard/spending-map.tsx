@@ -4,35 +4,29 @@ import { SenText } from "@/components/money";
 import { useState } from "react";
 import { TriangleAlertIcon } from "lucide-react";
 import { ChartTable } from "@/components/chart-table";
-import { FormSheetContent, useDevice } from "@/components/device";
+import { FormSheetContent } from "@/components/device";
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, formatMoneyShort, type NumberFormat } from "@/lib/money";
 import { cn } from "cn";
 import { BudgetMeter } from "@/features/budgets/client";
 import { IconByName, isCategoryIcon } from "@/features/categories/client";
 import type { SpendRow } from "./dashboard-cards";
-import { treemap } from "./dashboard.rules";
 
-// Spending by category as a treemap (owner, 2026-12-14: with bars it was hard to see which is large and
-// which is not): a tile per category, every one (owner, 2026-12-14: no "Other"), its area and its depth of
-// teal the spending; a very small one is drawn a little larger so it can be seen and tapped. A tile names what it
-// has room for; hover or focus shows the rest, and a tap opens the detail in a sheet (bottom on a phone,
-// right on a computer) with the budget's bar and, for a group, its subcategories. A budget gone over is
-// a ring and a warning sign. The ⋮ under the map has the numbers as a table.
+// Spending by category as a sorted bar list (2026-12-17, replacing the treemap of 2026-12-14 with the owner's
+// leave: length is read faster and more surely than area, and a row has room for the whole name). One row per
+// category spent on, every one (owner, 2026-12-14: no "Other"), largest first: icon and name, short amount
+// and share, and under them a bar whose length is the spending against the largest category, so the order and
+// the gaps show at a glance (the owner's 2026-12-14 note on the old budget bars: it was hard to see which is
+// large). A budget gone over turns the bar red with a warning sign. The first eight show, then "Show all".
+// A tap opens the detail in a sheet (bottom on a phone, right on a computer) with the budget's bar and, for a
+// group, its subcategories. The ⋮ under the list has the numbers as a table.
 
 type SpendingText = Messages["dashboard"]["spending"];
 
-/** The map's height and its width over that height on each device; taller once there are many tiles. */
-const SIZE = {
-  phone: { few: { height: "h-72", ratio: 1.1 }, many: { height: "h-96", ratio: 0.85 } },
-  desktop: { few: { height: "h-80", ratio: 2.2 }, many: { height: "h-96", ratio: 1.85 } },
-};
-/** More tiles than this make the map taller. */
-const MANY = 8;
-/** The least share of the map a tile is drawn with; the numbers on it stay the real ones. */
-const MIN_SHARE = 0.025;
+/** Rows shown before "Show all". */
+const FIRST = 8;
 
 export function SpendingMap({
   rows,
@@ -52,79 +46,60 @@ export function SpendingMap({
   pace: number;
 }) {
   const [open, setOpen] = useState<SpendRow | null>(null);
-  const phone = useDevice() === "phone";
-  const spentRows = rows.filter((r) => r.spent > 0);
+  const [all, setAll] = useState(false);
+  const spentRows = rows.filter((r) => r.spent > 0).sort((a, b) => b.spent - a.spent);
   const untouched = rows.filter((r) => r.spent <= 0);
   const total = spentRows.reduce((sum, r) => sum + r.spent, 0);
   const largest = Math.max(1, ...spentRows.map((r) => r.spent));
   const pct = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
   const share = (part: number, whole: number) => pct.format(whole > 0 ? part / whole : 0);
   const idr = (amount: number) => formatMoney(amount, "IDR", format);
-  const size = SIZE[phone ? "phone" : "desktop"][spentRows.length > MANY ? "many" : "few"];
-  const boxes = treemap(spentRows.map((r) => r.spent), size.ratio, MIN_SHARE);
   const icon = (row: SpendRow) => (isCategoryIcon(row.icon) ? row.icon : "tag");
   const over = (row: SpendRow) => row.budget !== null && row.spent > row.budget;
   const budgetLine = (row: SpendRow) => text.meter.replace("{spent}", idr(row.spent)).replace("{budget}", idr(row.budget ?? 0));
+  const shown = all ? spentRows : spentRows.slice(0, FIRST);
 
   return (
     <div className="flex flex-col gap-2">
       {spentRows.length > 0 && (
-        <ul className={cn("relative -m-px", size.height)}>
-          {spentRows.map((row, i) => {
-            const box = boxes[i]!;
+        <ul className="-mx-2 flex flex-col">
+          {shown.map((row) => {
             const summary = [row.name, idr(row.spent), share(row.spent, total), ...(over(row) ? [text.overBudget] : [])].join(", ");
             return (
-              <li key={row.key} className="absolute p-px" style={{ left: `${box.x}%`, top: `${box.y}%`, width: `${box.width}%`, height: `${box.height}%` }}>
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <button
-                        type="button"
-                        onClick={() => setOpen(row)}
-                        aria-haspopup="dialog"
-                        aria-label={summary}
-                        className={cn(
-                          "block size-full cursor-pointer overflow-hidden rounded-md text-left text-foreground outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset dark:hover:brightness-110",
-                          over(row) && "ring-2 ring-destructive ring-inset",
-                        )}
-                        // one hue, deeper for more; never so deep that the text on it is hard to read
-                        style={{ background: `color-mix(in oklab, var(--chart-1) ${Math.round(14 + 24 * (row.spent / largest))}%, var(--card))` }}
-                      />
-                    }
-                  >
-                    <span aria-hidden className="relative block size-full [container-type:size]">
-                      {/* too small for a name: the icon alone, so the tile can still be told apart */}
-                      <span className={cn("absolute inset-0 flex items-center justify-center [&_svg]:size-3.5 [@container(min-width:3.5rem)_and_(min-height:2rem)]:hidden", over(row) && "text-destructive")}>
-                        <IconByName name={icon(row)} />
-                      </span>
-                      <span className="flex size-full flex-col gap-0.5 p-1.5">
-                        <span className="hidden items-center gap-1 [@container(min-width:3.5rem)_and_(min-height:2rem)]:flex">
-                          {over(row) && <TriangleAlertIcon className="size-3.5 shrink-0 text-destructive" />}
-                          <span className="hidden shrink-0 [&_svg]:size-3.5 [@container(min-width:8rem)]:block">
-                            <IconByName name={icon(row)} />
-                          </span>
-                          <span className="truncate text-xs font-medium">{row.name}</span>
-                        </span>
-                        <span className="hidden truncate text-sm font-semibold tabular-nums [@container(min-width:4.5rem)_and_(min-height:3.5rem)]:block">
-                          {formatMoneyShort(row.spent, "IDR", format, locale)}
-                        </span>
-                        <span className="hidden text-xs tabular-nums [@container(min-width:3.5rem)_and_(min-height:4.75rem)]:block">{share(row.spent, total)}</span>
-                      </span>
+              <li key={row.key}>
+                <button
+                  type="button"
+                  onClick={() => setOpen(row)}
+                  aria-haspopup="dialog"
+                  aria-label={summary}
+                  className="flex min-h-11 w-full cursor-pointer flex-col gap-1.5 rounded-lg px-2 py-2 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span aria-hidden className="flex w-full items-center gap-2 text-sm">
+                    <span className={cn("shrink-0 text-muted-foreground [&_svg]:size-4", over(row) && "text-destructive")}>
+                      {over(row) ? <TriangleAlertIcon /> : <IconByName name={icon(row)} />}
                     </span>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <span className="flex flex-col gap-0.5">
-                      <span className="font-medium">{row.name}</span>
-                      <span className="tabular-nums"><SenText format={format}>{`${idr(row.spent)} · ${share(row.spent, total)}`}</SenText></span>
-                      {row.budget !== null && <span className="tabular-nums">{budgetLine(row)}</span>}
-                      {over(row) && <span>{text.overBudget}</span>}
+                    <span className="min-w-0 flex-1 truncate font-medium">{row.name}</span>
+                    <span className={cn("shrink-0 font-semibold whitespace-nowrap tabular-nums", over(row) && "text-destructive")}>
+                      {formatMoneyShort(row.spent, "IDR", format, locale)}
                     </span>
-                  </TooltipContent>
-                </Tooltip>
+                    <span className="w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums">{share(row.spent, total)}</span>
+                  </span>
+                  <span aria-hidden className="block h-2 w-full overflow-hidden rounded-full bg-muted">
+                    <span
+                      className={cn("block h-full rounded-full", over(row) ? "bg-destructive" : "bg-chart-1")}
+                      style={{ width: `${Math.max(2, (row.spent / largest) * 100)}%` }}
+                    />
+                  </span>
+                </button>
               </li>
             );
           })}
         </ul>
+      )}
+      {spentRows.length > FIRST && (
+        <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setAll((a) => !a)} aria-expanded={all}>
+          {all ? text.showFewer : text.showAll.replace("{count}", String(spentRows.length))}
+        </Button>
       )}
       <div className="flex items-center justify-between gap-2">
         <p className="min-w-0 text-xs text-muted-foreground">

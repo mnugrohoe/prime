@@ -8,7 +8,8 @@ import { OpenLog } from "./open-log";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
-import { FormSheetContent } from "@/components/device";
+import { cn } from "cn";
+import { FormSheetContent, useDevice } from "@/components/device";
 import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
@@ -140,6 +141,7 @@ function TransactionForm({
   onBackground?: SaveInBackground;
 }) {
   const { t, common, people, types, errors } = text;
+  const phone = useDevice() === "phone";
   const editing = target.kind === "edit" ? target.entry : null;
   /** Where the bill and debt links start: the row edited, or a copy that keeps them (Pay bill, Record repayment). */
   const links =
@@ -872,7 +874,8 @@ function TransactionForm({
             </div>
           ) : (
             <>
-              <Button type="submit" disabled={pending}>
+              {/* full width and 44 px on a phone, in thumb reach (audit 2026-12-16) */}
+              <Button type="submit" size="lg" disabled={pending} className={cn(phone && "h-11 flex-1")}>
                 {pending ? common.saving : common.save}
               </Button>
               {(editing || group) && (

@@ -27,7 +27,7 @@ const tabs = [
   // the Assistant sits in the middle, raised like a notch (owner 2026-12-16): the thumb reaches it first
   { key: "chat", url: "/chat", icon: <MessageCircleIcon /> },
   { key: "accounts", url: "/accounts", icon: <WalletIcon /> },
-  // Profile (was More, renamed 2026-12-08): your profile, the settings and every page; Settings counts as it
+  // Menu (was More, then Profile 2026-12-08, Menu 2026-12-17 with the owner's leave: it holds the pages and settings, not only the profile): your profile, the settings and every page; Settings counts as it
   { key: "more", url: "/more", icon: <CircleUserRoundIcon /> },
 ] as const;
 

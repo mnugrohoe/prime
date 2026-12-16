@@ -330,7 +330,7 @@
     "tabs": {
       "label": "メイン",
       "home": "ホーム",
-      "more": "プロフィール"
+      "more": "メニュー"
     }
   },
   "user": {
@@ -388,6 +388,7 @@
       "cardDebt": "カードの残高",
       "cardNext": "{date} 期限 · {name}",
       "cardNone": "支払いのあるカードはありません",
+      "cardNoDay": "支払日を設定すると期日が表示されます",
       "bills": "今週の請求",
       "billsOverdue": "{count} 件が期限切れ",
       "billsTotal": "合計 {amount}",
@@ -411,7 +412,9 @@
       "share": "割合",
       "budget": "予算",
       "overBudget": "予算超過",
-      "untouched": "予算あり・支出はまだなし："
+      "untouched": "予算あり・支出はまだなし：",
+      "showAll": "すべて表示（{count}）",
+      "showFewer": "少なく表示"
     },
     "attention": {
       "date": "大事な日 {when}",

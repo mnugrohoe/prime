@@ -330,7 +330,7 @@
     "tabs": {
       "label": "主菜单",
       "home": "首页",
-      "more": "个人"
+      "more": "菜单"
     }
   },
   "user": {
@@ -388,6 +388,7 @@
       "cardDebt": "信用卡欠款",
       "cardNext": "{date} 到期 · {name}",
       "cardNone": "没有信用卡欠款",
+      "cardNoDay": "设置还款日即可看到到期日",
       "bills": "本周账单",
       "billsOverdue": "{count} 笔逾期",
       "billsTotal": "共 {amount}",
@@ -411,7 +412,9 @@
       "share": "占比",
       "budget": "预算",
       "overBudget": "超出预算",
-      "untouched": "有预算、尚未支出："
+      "untouched": "有预算、尚未支出：",
+      "showAll": "显示全部 {count} 项",
+      "showFewer": "收起"
     },
     "attention": {
       "date": "重要日子 {when}",

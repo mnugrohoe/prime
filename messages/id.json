@@ -330,7 +330,7 @@
     "tabs": {
       "label": "Utama",
       "home": "Beranda",
-      "more": "Profil"
+      "more": "Menu"
     }
   },
   "user": {
@@ -388,6 +388,7 @@
       "cardDebt": "Utang kartu",
       "cardNext": "Jatuh tempo {date} · {name}",
       "cardNone": "Tidak ada kartu yang berutang",
+      "cardNoDay": "Isi tanggal bayar untuk melihat jatuh temponya",
       "bills": "Tagihan minggu ini",
       "billsOverdue": "{count} terlambat",
       "billsTotal": "Total {amount}",
@@ -411,7 +412,9 @@
       "share": "Porsi",
       "budget": "Anggaran",
       "overBudget": "Lewat anggaran",
-      "untouched": "Ada anggaran, belum terpakai:"
+      "untouched": "Ada anggaran, belum terpakai:",
+      "showAll": "Lihat semua {count}",
+      "showFewer": "Tampilkan lebih sedikit"
     },
     "attention": {
       "date": "Tanggal penting {when}",

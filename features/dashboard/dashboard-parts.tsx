@@ -362,7 +362,18 @@ function RecentRow({ item, data }: { item: RecentEntry; data: DashboardData }) {
  * used. `moneyClassName` goes to the two money tiles only: on a phone they take the full width, because a
  * balance with sen does not fit half of it, and the count and the percentage share a row (audit 009 #1).
  */
-export function StatTiles({ data, className, moneyClassName }: { data: DashboardData; className?: string; moneyClassName?: string }) {
+export function StatTiles({
+  data,
+  className,
+  moneyClassName,
+  actionsFirst = false,
+}: {
+  data: DashboardData;
+  className?: string;
+  moneyClassName?: string;
+  /** Bills and Budget before the two money tiles: on a phone, what needs doing this week comes first (audit 2026-12-16). */
+  actionsFirst?: boolean;
+}) {
   const t = data.messages.dashboard.stats;
   const idr = (amount: number) => formatMoney(amount, "IDR", data.format);
   const { wealth, cards, bills, budget } = data;
@@ -370,8 +381,7 @@ export function StatTiles({ data, className, moneyClassName }: { data: Dashboard
   const share = budget && budget.budget > 0 ? budget.spent / budget.budget : null;
   // the meter's mark: how far the month is
   const pace = t.budgetPace.replace("{day}", String(data.dayOfMonth)).replace("{days}", String(data.daysInMonth));
-  return (
-    <>
+  const netTile = (
       <StatTile
         className={cn(className, moneyClassName)}
         label={t.netWorth}
@@ -380,23 +390,33 @@ export function StatTiles({ data, className, moneyClassName }: { data: Dashboard
         chart={<Sparkline points={wealth.points} />}
         href={localizePath(data.locale, "/accounts")}
       />
+  );
+  const cardTile = (
       <StatTile
         className={cn(className, moneyClassName)}
         label={t.cardDebt}
         value={<Money amount={cards.owed} currency="IDR" format={data.format} />}
-        detail={cards.next ? t.cardNext.replace("{date}", day.format(new Date(`${cards.next.due}T00:00:00Z`))).replace("{name}", cards.next.name) : t.cardNone}
+        // a card can owe without a due day: then it asks for the day instead of saying nothing is owed (audit 2026-12-16)
+        detail={cards.next ? t.cardNext.replace("{date}", day.format(new Date(`${cards.next.due}T00:00:00Z`))).replace("{name}", cards.next.name) : cards.owed > 0 ? t.cardNoDay : t.cardNone}
         href={localizePath(data.locale, "/accounts")}
       />
+  );
+  const billsTile = (
       <StatTile
         className={className}
         label={t.bills}
         value={bills.count}
+        // every tile opens its page, so Bills and Budget are one tap from Home on a phone too (audit 2026-12-16)
+        href={localizePath(data.locale, "/recurring")}
         problem={bills.overdue > 0}
         detail={bills.overdue > 0 ? t.billsOverdue.replace("{count}", String(bills.overdue)) : bills.count > 0 ? <SenText format={data.format}>{t.billsTotal.replace("{amount}", idr(bills.amount))}</SenText> : t.billsNone}
       />
+  );
+  const budgetTile = (
       <StatTile
         className={className}
         label={t.budget}
+        href={localizePath(data.locale, "/budget")}
         value={share === null ? "–" : new Intl.NumberFormat(intlLocales[data.locale], { style: "percent" }).format(share)}
         problem={share !== null && share > 1}
         chart={
@@ -421,6 +441,20 @@ export function StatTiles({ data, className, moneyClassName }: { data: Dashboard
           )
         }
       />
+  );
+  return actionsFirst ? (
+    <>
+      {billsTile}
+      {budgetTile}
+      {netTile}
+      {cardTile}
+    </>
+  ) : (
+    <>
+      {netTile}
+      {cardTile}
+      {billsTile}
+      {budgetTile}
     </>
   );
 }

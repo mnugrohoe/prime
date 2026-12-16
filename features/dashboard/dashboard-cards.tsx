@@ -237,7 +237,7 @@ export function AttentionList({
         return (
           <li key={item.key} className="flex flex-col gap-2">
             {heading && <h2 className="px-1 pt-1 text-sm font-medium text-muted-foreground">{heading}</h2>}
-            <Alert variant={problem ? "destructive" : "default"} role={undefined}>
+            <Alert variant={problem ? "destructive" : "default"} role={undefined} className={title ? "has-[a:hover]:bg-accent" : undefined}>
               {icon}
               {/* the name first and strong, the detail a step down (owner 2026-12-10: "no text hierarchy") */}
               <AlertTitle className="flex items-center gap-1.5 font-semibold">
@@ -252,7 +252,7 @@ export function AttentionList({
               </AlertTitle>
               <AlertDescription className="block text-xs tabular-nums">{detail}</AlertDescription>
               {((item.kind === "bill" && payButton) || (reminder && doneButton)) && (
-                <AlertAction className="flex items-center gap-1">
+                <AlertAction className="relative z-10 flex items-center gap-1">
                   {reminder && doneButton?.(item)}
                   {item.kind === "bill" && payButton?.(item)}
                 </AlertAction>

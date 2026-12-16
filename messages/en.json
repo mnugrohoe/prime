@@ -330,7 +330,7 @@
     "tabs": {
       "label": "Main",
       "home": "Home",
-      "more": "Profile"
+      "more": "Menu"
     }
   },
   "user": {
@@ -388,6 +388,7 @@
       "cardDebt": "Card debt",
       "cardNext": "Due {date} · {name}",
       "cardNone": "No card owes money",
+      "cardNoDay": "Add a payment day to see when it is due",
       "bills": "Bills this week",
       "billsOverdue": "{count} overdue",
       "billsTotal": "{amount} in total",
@@ -411,7 +412,9 @@
       "share": "Share",
       "budget": "Budget",
       "overBudget": "Over budget",
-      "untouched": "Budgeted, nothing spent yet:"
+      "untouched": "Budgeted, nothing spent yet:",
+      "showAll": "Show all {count}",
+      "showFewer": "Show fewer"
     },
     "attention": {
       "date": "Date {when}",

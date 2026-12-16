@@ -330,7 +330,7 @@
     "tabs": {
       "label": "기본",
       "home": "홈",
-      "more": "프로필"
+      "more": "메뉴"
     }
   },
   "user": {
@@ -388,6 +388,7 @@
       "cardDebt": "카드 대금",
       "cardNext": "{date} 납부 · {name}",
       "cardNone": "갚을 카드 대금이 없습니다",
+      "cardNoDay": "결제일을 넣으면 납부일이 보입니다",
       "bills": "이번 주 청구서",
       "billsOverdue": "{count}건 연체",
       "billsTotal": "합계 {amount}",
@@ -411,7 +412,9 @@
       "share": "비중",
       "budget": "예산",
       "overBudget": "예산 초과",
-      "untouched": "예산은 있고 아직 지출 없음:"
+      "untouched": "예산은 있고 아직 지출 없음:",
+      "showAll": "{count}개 모두 보기",
+      "showFewer": "간단히 보기"
     },
     "attention": {
       "date": "중요한 날 {when}",
