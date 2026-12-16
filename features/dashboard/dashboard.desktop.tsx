@@ -21,8 +21,8 @@ import { Tile } from "./dashboard-tile";
 
 // Home on a computer (DESIGN.md §5): one 12-column grid of cards, after the owner's draft (owner
 // 2026-12-07), no shortcuts (the sidebar has the pages). Row by row: the month's net with its running
-// line (4) beside the cash flow, as many months as the card is wide (8); four stat tiles (3 each); what needs attention (4) beside spending by
-// category (8); the accounts (4) beside the latest entries (8). A list card keeps its header and
+// line (4) beside the cash flow, as many months as the card is wide (8); what needs attention (4) beside spending by
+// category (8); four stat tiles (3 each); the accounts (4) beside the latest entries (8). A list card keeps its header and
 // scrolls inside when it overflows. Below lg the cards stack, the stat tiles two by two.
 
 export function DashboardDesktop({ data }: { data: DashboardData }) {
@@ -37,8 +37,6 @@ export function DashboardDesktop({ data }: { data: DashboardData }) {
           <CashFlowChart data={data} />
         </Tile>
 
-        <StatTiles data={data} className="col-span-12 sm:col-span-6 lg:col-span-3" />
-
         <Tile
           labelledBy="dash-attention"
           header={<AttentionHeader data={data} />}
@@ -51,6 +49,8 @@ export function DashboardDesktop({ data }: { data: DashboardData }) {
         <Tile labelledBy="dash-spending" header={<SpendingHeader data={data} />} className="col-span-12 lg:col-span-8">
           <Spending data={data} />
         </Tile>
+
+        <StatTiles data={data} className="col-span-12 sm:col-span-6 lg:col-span-3" />
 
         <Tile labelledBy="dash-accounts" header={<AccountsHeader data={data} />} scroll className="col-span-12 lg:col-span-4" bodyClassName="max-h-96">
           {data.active.length === 0 ? (

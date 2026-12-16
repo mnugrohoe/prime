@@ -37,12 +37,12 @@ export function DashboardPhone({ data }: { data: DashboardData }) {
       <SyncNotice data={data} />
       <NetPanel data={data} />
       <Shortcuts data={data} />
-      <div className="grid grid-cols-2 gap-3">
-        <StatTiles data={data} moneyClassName="col-span-2" />
-      </div>
       <Tile labelledBy="dash-attention" header={<AttentionHeader data={data} />} bodyClassName="p-3">
         <Attention data={data} />
       </Tile>
+      <div className="grid grid-cols-2 gap-3">
+        <StatTiles data={data} moneyClassName="col-span-2" />
+      </div>
       <Tile labelledBy="dash-accounts" header={<AccountsHeader data={data} />} bodyClassName="p-0">
         {data.active.length === 0 ? <EmptyState icon={<WalletIcon />} caption={t.noAccounts} /> : <AccountList data={data} framed={false} />}
       </Tile>

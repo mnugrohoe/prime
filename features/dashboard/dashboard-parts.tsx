@@ -196,13 +196,13 @@ export function Shortcuts({ data }: { data: DashboardData }) {
           expense: m.dashboard.addExpense,
           income: m.dashboard.addIncome,
           transfer: m.dashboard.transfer,
-          transactions: m.nav.items.transactions,
-          accounts: m.nav.items.accounts,
-          budget: m.nav.items.budget,
           recurring: m.nav.items.recurring,
+          budget: m.nav.items.budget,
           debts: m.nav.items.debts,
-          categories: m.nav.items.categories,
-          analytics: m.nav.items.analyticsAccounts,
+          fuel: m.nav.items.fuel,
+          maintenance: m.nav.items.maintenance,
+          todo: m.nav.items.todo,
+          dates: m.nav.items.importantDates,
         },
       }}
     />

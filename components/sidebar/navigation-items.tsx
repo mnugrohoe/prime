@@ -83,14 +83,6 @@ const allNavigations: NavGroup[] = [
     ],
   },
   {
-    // the lists the money pages are built from, apart from daily money (antislop audit 012 #7)
-    key: "setup",
-    items: [
-      { key: "categories", url: "/categories", icon: <TagsIcon />, built: true },
-      { key: "analyticsAccounts", url: "/analytics-accounts", icon: <FolderKanbanIcon />, built: true },
-    ],
-  },
-  {
     key: "assets",
     items: [
       { key: "assets", url: "/assets", icon: <PackageIcon />, built: true },
@@ -115,6 +107,14 @@ const allNavigations: NavGroup[] = [
   {
     key: "reports",
     items: [{ key: "reports", url: "/reports", icon: <ChartColumnIcon />, built: false }],
+  },
+  {
+    // the lists the money pages are built from, apart from daily money (antislop audit 012 #7)
+    key: "setup",
+    items: [
+      { key: "categories", url: "/categories", icon: <TagsIcon />, built: true },
+      { key: "analyticsAccounts", url: "/analytics-accounts", icon: <FolderKanbanIcon />, built: true },
+    ],
   },
   {
     // the owner's Figma draft, viewable while the screens are built (DESIGN.md §0); Developers only

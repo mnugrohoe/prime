@@ -7,6 +7,9 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ## 0.1.21 · 2026-12-16
 
 ### Changed
+- Home shows what needs attention higher up, above the four figures.
+- Quick actions: See more now opens Fuel, Maintenance, To-do and Important dates; Transactions and Accounts are on the tab bar.
+- In the menu, Categories and Analytics accounts moved below the daily pages.
 - Installment months and repeat intervals (bills, important dates) have − and + buttons, like the card days on an account.
 
 ## 0.1.20 · 2026-12-16

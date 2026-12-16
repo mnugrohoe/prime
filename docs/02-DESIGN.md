@@ -147,7 +147,7 @@ Settings
 **Guide** (owner, 2026-12-14; stages in [8 IMPLEMENTATION](08-IMPLEMENTATION.md) §12): `/settings/guide`, for every member, listed on Profile and in the sidebar's account menu. Never help that only a hover shows: a phone has no hover. One block per task with a few numbered steps and a button to the page. Buttons and fields are named with the screen's own message keys, so the guide cannot drift from the labels; every claim about behaviour matches the code.
 
 ### 3.5 Dashboard v1 (R1)
-Built 2026-12-05 as a banking-style home (root [`DESIGN.md`](../DESIGN.md) §2): greeting, the month's net panel with money in and out, four shortcuts (Add expense and Transfer, which open the form on Transactions, then Transactions and Accounts; audit 004 #6), account cards that scroll sideways on a phone, latest entries, the ones entered or changed last (`updated_at`, owner 2026-12-08), a transfer or split once. On a computer (2026-12-05, owner) Home is a 12-column grid of tiles without the shortcuts:
+Built 2026-12-05 as a banking-style home (root [`DESIGN.md`](../DESIGN.md) §2): greeting, the month's net panel with money in and out, four shortcuts (Add expense, Add income and Transfer, which open the form on Home, then Recurring; See more has the pages no tab leads to), then Needs attention above the stat tiles (2026-12-17), account cards that scroll sideways on a phone, latest entries, the ones entered or changed last (`updated_at`, owner 2026-12-08), a transfer or split once. On a computer (2026-12-05, owner) Home is a 12-column grid of tiles without the shortcuts:
 ```
 | Net, November (4)     | Latest entries (8)              [See all] |
 | income · expense      |  (H) Groceries            -185.000        |
