@@ -47,17 +47,21 @@ interface Shared {
   text: ImportantDatesText;
 }
 
-export function ImportantDatesPanel({ dates, ...shared }: Shared & { dates: Row[] }) {
+/** The page's title comes in as heading, so Add sits beside it as on Recurring, Debts and Categories. */
+export function ImportantDatesPanel({ heading, dates, ...shared }: Shared & { heading: React.ReactNode; dates: Row[] }) {
   const { t } = shared.text;
   const [editing, setEditing] = useState<Row | "new" | null>(null);
   const day = (iso: string) => formatDate(parseDay(iso)!);
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <Button onClick={() => setEditing("new")}>
+    <>
+      {/* one header: the title, then Add (2026-12-17, same as Recurring, Debts and Categories) */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        {heading}
+        <Button className="self-start sm:self-auto" onClick={() => setEditing("new")}>
           <PlusIcon /> {t.add}
         </Button>
-      </div>
+      </header>
+    <div className="flex flex-col gap-4">
       {dates.length === 0 ? (
         <EmptyState icon={<CalendarDaysIcon />} caption={t.empty} />
       ) : (
@@ -86,6 +90,7 @@ export function ImportantDatesPanel({ dates, ...shared }: Shared & { dates: Row[
         </FormSheetContent>
       </Sheet>
     </div>
+    </>
   );
 }
 

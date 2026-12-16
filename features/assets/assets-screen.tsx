@@ -21,10 +21,8 @@ export async function AssetsScreen() {
   const { title, description } = messages.assets;
   return (
     <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
-      <header>
-        <TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />
-      </header>
       <AssetsPanel
+        heading={<TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />}
         assets={assets}
         format={own?.numberFormat ?? "id"}
         locale={intlLocales[locale]}

@@ -88,7 +88,7 @@
   },
   "maintenance": {
     "tasks": {
-      "title": "Tugas",
+      "title": "Servis jatuh tempo",
       "description": "Servis yang terlambat, segera jatuh tempo, atau dipantau.",
       "empty": "Belum ada yang dipantau. Tambahkan aturan servis di Perawatan.",
       "groups": {
@@ -280,7 +280,7 @@
       "overview": "Ringkasan",
       "finance": "Keuangan",
       "assets": "Aset",
-      "home": "Rumah",
+      "home": "Agenda",
       "reports": "Laporan",
       "experimental": "Eksperimen",
       "back": "Kembali",
@@ -303,7 +303,7 @@
       "chat": "Asisten",
       "assets": "Aset",
       "maintenance": "Perawatan",
-      "tasks": "Tugas",
+      "tasks": "Servis jatuh tempo",
       "importantDates": "Tanggal Penting",
       "calendar": "Kalender",
       "reports": "Laporan",

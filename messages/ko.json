@@ -88,7 +88,7 @@
   },
   "maintenance": {
     "tasks": {
-      "title": "할 일",
+      "title": "정비 예정",
       "description": "기한이 지났거나 곧 다가오거나 지켜보는 정비입니다.",
       "empty": "지켜볼 정비가 없습니다. 정비에서 규칙을 추가하세요.",
       "groups": {
@@ -280,7 +280,7 @@
       "overview": "개요",
       "finance": "재정",
       "assets": "자산",
-      "home": "집",
+      "home": "일정",
       "reports": "보고서",
       "experimental": "실험",
       "back": "뒤로",
@@ -303,7 +303,7 @@
       "chat": "어시스턴트",
       "assets": "자산",
       "maintenance": "유지보수",
-      "tasks": "할 일",
+      "tasks": "정비 예정",
       "importantDates": "중요한 날짜",
       "calendar": "달력",
       "reports": "보고서",

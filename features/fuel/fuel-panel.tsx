@@ -75,31 +75,7 @@ export function FuelPanel({ logs, perLiter, openLog, openAsset, ...shared }: Sha
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby="fuel-types" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="fuel-types" className="text-sm font-medium">
-            {t.types}
-          </h2>
-          <Button variant="outline" onClick={() => setEditing({ kind: "type", type: null })}>
-            <PlusIcon /> {t.addType}
-          </Button>
-        </div>
-        {types.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t.noTypes}</p>
-        ) : (
-          <ul className="flex flex-col divide-y overflow-hidden rounded-xl border">
-            {types.map((type) => (
-              <li key={type.appId}>
-                <button type="button" onClick={() => setEditing({ kind: "type", type })} className={row}>
-                  <span className="min-w-0 flex-1 truncate text-sm">{type.name}</span>
-                  <span className="text-sm tabular-nums text-muted-foreground">{money(type.pricePerLiter)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
+      {/* the fills you log every week first; fuel types and their prices are set-up, below (2026-12-17) */}
       <section aria-labelledby="fills" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 id="fills" className="text-sm font-medium">
@@ -129,6 +105,31 @@ export function FuelPanel({ logs, perLiter, openLog, openAsset, ...shared }: Sha
           </ul>
         )}
       </section>
+      <section aria-labelledby="fuel-types" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="fuel-types" className="text-sm font-medium">
+            {t.types}
+          </h2>
+          <Button variant="outline" onClick={() => setEditing({ kind: "type", type: null })}>
+            <PlusIcon /> {t.addType}
+          </Button>
+        </div>
+        {types.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t.noTypes}</p>
+        ) : (
+          <ul className="flex flex-col divide-y overflow-hidden rounded-xl border">
+            {types.map((type) => (
+              <li key={type.appId}>
+                <button type="button" onClick={() => setEditing({ kind: "type", type })} className={row}>
+                  <span className="min-w-0 flex-1 truncate text-sm">{type.name}</span>
+                  <span className="text-sm tabular-nums text-muted-foreground">{money(type.pricePerLiter)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
 
       <Sheet open={editing !== null} onOpenChange={(value) => !value && setEditing(null)}>
         <FormSheetContent className="sm:max-w-md">

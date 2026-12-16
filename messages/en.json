@@ -88,7 +88,7 @@
   },
   "maintenance": {
     "tasks": {
-      "title": "Tasks",
+      "title": "Service due",
       "description": "Services that are overdue, due soon or being watched.",
       "empty": "Nothing to watch. Add service rules on Maintenance.",
       "groups": {
@@ -280,7 +280,7 @@
       "overview": "Overview",
       "finance": "Finance",
       "assets": "Assets",
-      "home": "Home",
+      "home": "Planner",
       "reports": "Reports",
       "experimental": "Experimental",
       "back": "Back",
@@ -303,7 +303,7 @@
       "chat": "Assistant",
       "assets": "Assets",
       "maintenance": "Maintenance",
-      "tasks": "Tasks",
+      "tasks": "Service due",
       "importantDates": "Important Dates",
       "calendar": "Calendar",
       "reports": "Reports",
