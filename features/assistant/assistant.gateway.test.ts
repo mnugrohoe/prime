@@ -4,7 +4,7 @@ import type { ModelProvider } from "./assistant.model";
 vi.mock("server-only", () => ({}));
 
 const { fromGatewayChoice, gatewayChoice, gatewayProvider, isGatewayModelId, listGatewayModels } = await import("./assistant.gateway");
-const { modelFor, withFallback } = await import("./assistant.models");
+const { chain, modelFor, resetCooling, withFallback } = await import("./assistant.models");
 
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const env = (values: Record<string, string | undefined>) => {
@@ -84,6 +84,32 @@ describe("which provider answers", () => {
     expect(modelFor("prime")).toBeNull();
     env({ ASSISTANT_MODEL: undefined, AI_GATEWAY_API_KEY: undefined, VERCEL_OIDC_TOKEN: undefined });
     expect(modelFor("gw:google/gemini-3-flash")).toBeNull();
+  });
+});
+
+describe("Prime's chain of models", () => {
+  const link = (id: string, ok: boolean) => ({ id, provider: { read: vi.fn(async () => (ok ? { ok: true as const, text: "{}", model: id, tokensIn: null, tokensOut: null } : { ok: false as const, outcome: "error" as const, model: id, detail: "http 429" })) } });
+  const request = { system: "", user: "", schema: {} };
+  it("moves to the next model and leaves the failed one alone for ten minutes", async () => {
+    resetCooling();
+    const [first, second] = [link("a", false), link("b", true)];
+    let time = 0;
+    const prime = chain([first, second], () => time)!;
+    expect(await prime.read(request)).toMatchObject({ ok: true, model: "b", detail: "a http 429" });
+    await prime.read(request);
+    expect(first.provider.read).toHaveBeenCalledTimes(1);
+    time = 11 * 60_000;
+    await prime.read(request);
+    expect(first.provider.read).toHaveBeenCalledTimes(2);
+  });
+  it("tries them all again when every one is set aside, and is nothing with no model", async () => {
+    resetCooling();
+    const only = link("a", false);
+    const prime = chain([only], () => 0)!;
+    await prime.read(request);
+    await prime.read(request);
+    expect(only.provider.read).toHaveBeenCalledTimes(2);
+    expect(chain([])).toBeNull();
   });
 });
 
