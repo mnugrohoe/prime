@@ -40,7 +40,7 @@ Start a review from the last row here, not from the beginning: `node scripts/cha
 | Reviewed | Database | Read up to (UTC) | Messages then | Found | Done |
 |---|---|---|---|---|---|
 | 2026-12-16 | development | 2026-12-15T17:43:35.652Z | 237 | Mostly Developer testing. Account asked far more often than category; model gateway calls all failed | See the improvements below |
-| 2026-12-16 | production | 2026-12-16T05:25:50.550Z | 21 (one Member) | All 5 model calls failed; transfers not understood; "pemakaian cc", adding two accounts and listing a category not understood | See the improvements below |
+| 2026-12-16 | production | 2026-12-16T05:25:50.550Z | 21 (one Member) | All 5 model calls failed; transfers, spending per account, adding two accounts and listing a category not understood | See the improvements below |
 
 ### Improvements made from these reviews
 - A failed model call keeps its status and message (`app_logs`, context `chat.model`); three failures in five minutes pause the model.

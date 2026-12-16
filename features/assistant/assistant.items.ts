@@ -1,5 +1,5 @@
 import type { Draft } from "./assistant.draft";
-import { readMessage, type ReaderContext } from "./assistant.reader";
+import { ownAccount, readMessage, type ReaderContext } from "./assistant.reader";
 
 // Several items in one message (owner 2026-12-15: "indomaret 20rb, sempol 10rb, susu jahe 25rb pake cash istri").
 // The message is cut at commas, new lines, "dan", "+" and the like; every piece with its own amount is one item, a
@@ -12,10 +12,10 @@ const BREAK = /\s*(?:\n|;|\+|&|(?<!\d),(?!\d)|\s+(?:dan|lalu|sama|and)\s+)\s*/iu
 
 /** The items of a message that lists two or more amounts, or null when it is one entry (or cannot be cut cleanly). */
 export function splitItems(message: string, context: ReaderContext): Draft[] | null {
-  const whole = readMessage(message, context);
+  const whole = ownAccount(readMessage(message, context), context.person);
   if (whole.amount.kind !== "many") return null;
   const pieces = message.split(BREAK).map((p) => p.trim()).filter(Boolean);
-  const readings = pieces.map((piece) => readMessage(piece, context));
+  const readings = pieces.map((piece) => ownAccount(readMessage(piece, context), context.person));
   const items = readings.filter((r) => r.amount.kind !== "none");
   // every piece with an amount holds exactly one: "kopi 25rb 30rb" is a question, not two items
   if (items.length < 2 || items.some((r) => r.amount.kind !== "one")) return null;

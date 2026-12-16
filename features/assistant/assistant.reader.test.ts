@@ -202,11 +202,21 @@ describe("context", () => {
 });
 
 describe("whose account", () => {
-  const shared = (person?: string) => readMessage("kopi 25rb cash", { ...context, person, accounts: [{ appId: "cs", name: "Cash Suami", active: true }, { appId: "ci", name: "Cash Istri", active: true }] }).account;
-  it("takes the writer's own when only that tells two accounts apart", () => {
-    expect(shared("Istri")).toEqual({ kind: "one", value: { appId: "ci", name: "Cash Istri" } });
-    expect(shared("Bersama").kind).toBe("many");
-    expect(shared().kind).toBe("many");
+  const two = [{ appId: "cs", name: "Cash Suami", active: true }, { appId: "ci", name: "Cash Istri", active: true }];
+  const of = (text: string, person?: string) => routeMessage(text, { ...context, person, accounts: two });
+  const account = (person?: string) => {
+    const route = of("kopi 25rb cash", person);
+    return route?.kind === "transaction" ? route.reading.account : null;
+  };
+  it("takes the writer's own for a new entry when only that tells two accounts apart", () => {
+    expect(account("Istri")).toEqual({ kind: "one", value: { appId: "ci", name: "Cash Istri" } });
+    expect(account("Bersama")?.kind).toBe("many");
+    expect(account()?.kind).toBe("many");
+  });
+  it("keeps both for a question or a sum", () => {
+    for (const text of ["cash istri sama cash suami digabung jadi berapa", "saldo cash"]) {
+      expect(of(text, "Suami")).toMatchObject({ tool: "get_balances", input: { accounts: ["Cash Suami", "Cash Istri"] } });
+    }
   });
 });
 

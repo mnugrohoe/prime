@@ -247,15 +247,17 @@ const words = (name: string) => name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filt
 const PERSON_WORDS = ["suami", "istri", "bersama", "kids"];
 
 /** Of accounts that differ by whose they are, the writer's own; otherwise all of them stay. */
-function own(found: Named[], person?: string | null): Named[] {
+// Only for a new entry: a question, a sum or a transfer's destination must keep every account it names.
+export function ownAccount(reading: Reading, person?: string | null): Reading {
   const mine = person?.toLowerCase();
-  if (found.length < 2 || !mine) return found;
+  if (reading.account.kind !== "many" || !mine) return reading;
+  const found = reading.account.values;
   const whose = found.map((a) => words(a.name).find((w) => PERSON_WORDS.includes(w)));
-  if (whose.some((w) => !w) || whose.filter((w) => w === mine).length !== 1) return found;
-  return [found[whose.indexOf(mine)]!];
+  if (whose.some((w) => !w) || whose.filter((w) => w === mine).length !== 1) return reading;
+  return { ...reading, account: { kind: "one", value: found[whose.indexOf(mine)]! } };
 }
 
-function readAccount(text: string, accounts: ReaderContext["accounts"], person?: string | null): { slot: Slot<Named>; phrase: string | null } {
+function readAccount(text: string, accounts: ReaderContext["accounts"]): { slot: Slot<Named>; phrase: string | null } {
   const active = accounts.filter((a) => a.active);
   const items = active.map((a) => {
     const full = a.name.trim().toLowerCase();
@@ -266,7 +268,7 @@ function readAccount(text: string, accounts: ReaderContext["accounts"], person?:
     return { item: { appId: a.appId, name: a.name }, phrases: [full, ...own, ...shared] };
   });
   const { found, phrase } = best(text, items);
-  return { slot: slot(own(found, person)), phrase };
+  return { slot: slot(found), phrase };
 }
 
 function readCategory(text: string, categories: ReaderContext["categories"], learned: LearnedKeywords): Slot<Named> {
@@ -307,7 +309,7 @@ export function readMessage(message: string, context: ReaderContext): Reading {
   const text = spellNumbers(message.trim());
   const dates = readDates(text, context.today);
   const amounts = readAmounts(cut(text, dates.spans));
-  const account = readAccount(text, context.accounts, context.person);
+  const account = readAccount(text, context.accounts);
   const category = readCategory(text, context.categories, context.learned);
   const left = cut(text, [...dates.spans, ...amounts.spans.map(([a, b]) => [a, b] as [number, number])]);
   let description = left.replace(FILLER, " ");
@@ -432,7 +434,7 @@ export function routeAll(message: string, context: ReaderContext): Route[] {
   // "todo saya" and "tugas saya apa" ask for the list; a title does not start with such a word
   if (todo && !/^(?:saya|aku|kita|semua|all|my|me|mine|list|daftar|hari ini|today)(?:\s|$)/iu.test(todo[1]!) && !has(message, "apa|what|which")) return [{ kind: "tool", tool: "add_todo", input: { title: todo[1]!.trim() } }];
   const reading = readMessage(message, context);
-  if (reading.amount.kind !== "none") return [{ kind: "transaction", reading }];
+  if (reading.amount.kind !== "none") return [{ kind: "transaction", reading: ownAccount(reading, context.person) }];
   const asked = QUESTIONS.flatMap((q) => {
     const at = new RegExp(`${WORD}(?:${q.words})${END}`, "iu").exec(message)?.index;
     return at === undefined ? [] : [{ at, route: questionRoute(q.tool, message, reading) }];

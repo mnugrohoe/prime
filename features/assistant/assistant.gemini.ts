@@ -5,8 +5,9 @@ import { httpDetail, type ModelProvider, type ProviderResult } from "./assistant
 // in a header, structured JSON output, and a timeout. No SDK. The key is a server env var (GEMINI_API_KEY); the model
 // is the member's choice in the chat (a selector like Claude's, filled from the API's own list, so a new model
 // appears without a code change). GEMINI_MODEL only sets the model used when none is chosen. The member's default is
-// "off" (dictionary only); ASSISTANT_MODEL=off is a kill switch for everyone. What is sent: the member's one
-// message and the names of the household's accounts and categories, never a balance, history, name or email.
+// "off" (dictionary only); ASSISTANT_MODEL=off is a kill switch for everyone. What is sent: the message,
+// the member's previous line (Q129) and the names of the household's accounts and categories; never a balance,
+// older history, name or email.
 
 export const DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest";
 // short: a member waiting on a reply should not wait longer than this for a guess the dictionary could not make
