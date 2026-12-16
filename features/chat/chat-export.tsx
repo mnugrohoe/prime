@@ -13,14 +13,15 @@ import { exportFileName, exportStep } from "./chat.export.rules";
 
 const URL_PATH = "/api/chat/export";
 
-export function ChatExport({ text }: { text: { export: string; exportFailed: string } }) {
+/** With `member`, a Developer's masked copy of that member's chat; with `label`, a button with words. */
+export function ChatExport({ text, member, label }: { text: { export: string; exportFailed: string }; member?: string; label?: string }) {
   const device = useDevice();
   const [busy, setBusy] = useState(false);
 
   const run = async () => {
     setBusy(true);
     try {
-      const response = await fetch(URL_PATH, { credentials: "same-origin", cache: "no-store" });
+      const response = await fetch(member ? `${URL_PATH}?member=${encodeURIComponent(member)}` : URL_PATH, { credentials: "same-origin", cache: "no-store" });
       const blob = response.ok ? await response.blob() : new Blob();
       const name = exportFileName(response.headers.get("Content-Disposition"), "prime-chat.md");
       const file = new File([blob], name, { type: blob.type || "text/markdown" });
@@ -50,6 +51,13 @@ export function ChatExport({ text }: { text: { export: string; exportFailed: str
     }
   };
 
+  if (label) {
+    return (
+      <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={run} disabled={busy} aria-busy={busy}>
+        {label}
+      </Button>
+    );
+  }
   return (
     <Button type="button" variant="ghost" size="icon" onClick={run} disabled={busy} aria-busy={busy} aria-label={text.export}>
       <DownloadIcon aria-hidden />

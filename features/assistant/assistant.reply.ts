@@ -78,7 +78,9 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     const answered = answerAsk(pending, readMessage(message, context), route);
     const rest = pending.rest ?? [];
     const kept = { ...(pending.done?.length ? { done: pending.done } : {}), ...(rest.length ? { rest } : {}) };
-    if (!answered && pending.field === "category") {
+    // "pengeluaran transportasi" is a question about money, not a request for the list
+    const listing = !route || (route.kind === "tool" && route.tool === "recent_transactions");
+    if (!answered && pending.field === "category" && listing) {
       // "lihat transportasi ada apa aja": the group's categories are offered, and the question stays open
       const group = groupNamed(message, context);
       if (group) return { kind: "ask", field: "category", draft: pending.draft, options: group.children, ...kept };

@@ -47,7 +47,8 @@ export function chain(links: { id: string; provider: ModelProvider }[], now: () 
       let result: Awaited<ReturnType<ModelProvider["read"]>> | null = null;
       for (const link of open.length > 0 ? open : links) {
         result = await link.provider.read(request);
-        if (result.ok || result.outcome === "capped") break;
+        // a bad answer or a capped member is not retried: only a model that could not be reached
+        if (result.ok || (result.outcome !== "error" && result.outcome !== "timeout")) break;
         cooling.set(link.id, now() + COOL_MS);
         failed.push(`${result.model || link.id} ${result.detail ?? result.outcome}`);
       }

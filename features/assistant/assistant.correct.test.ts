@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readChange, targetOf } from "./assistant.correct";
+import { planCorrection, readChange, targetOf } from "./assistant.correct";
 import type { ReaderContext } from "./assistant.reader";
 import { isCorrection } from "./assistant.words";
 
@@ -22,6 +22,17 @@ describe("readChange", () => {
   it("knows a correction from a purchase", () => {
     for (const text of ["ganti ke gopay", "ganti nominal kopi jadi 30rb", "koreksi 30rb"]) expect(isCorrection(text)).toBe(true);
     for (const text of ["ganti oli 350rb", "ganti uang ke budi 100rb"]) expect(isCorrection(text)).toBe(false);
+  });
+});
+
+describe("planCorrection", () => {
+  const item = (appId: string, description: string) => ({ appId, description, category: "Dining", group: appId });
+  it("does not turn the word that found the entry into a new category", () => {
+    expect(planCorrection("salah harusnya kopi 30rb", context, [item("1", "kopi"), item("2", "bensin")])).toMatchObject({ target: { appId: "1" }, change: { amount: 30_000 } });
+    expect(planCorrection("salah harusnya kopi 30rb", context, [item("1", "kopi")]).change).not.toHaveProperty("category");
+  });
+  it("reads a new category after harusnya, not the name of an older entry", () => {
+    expect(planCorrection("salah harusnya makan", context, [item("1", "makan siang"), item("2", "bensin")])).toMatchObject({ target: { appId: "2" }, change: { category: { name: "Dining" } } });
   });
 });
 

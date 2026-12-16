@@ -36,9 +36,26 @@ const CHANGE_WORDS = new Set(["salah", "harusnya", "ganti", "ubah", "koreksi", "
 /** The words that could name which entry is meant: not the correction's own, and not the new value. */
 function naming(message: string, change: Change | null): Set<string> {
   // whatever follows "ke" or "jadi" is the new value: "ganti akun ke gopay" names no entry
-  const head = message.toLowerCase().split(/(?<![\p{L}])(?:ke|jadi|menjadi)(?![\p{L}])/u)[0]!;
-  const value = new Set((change?.account?.name ?? "").toLowerCase().split(/\s+/));
+  // with no amount, so is what follows "harusnya": "salah harusnya makan"
+  const before = change && change.amount === undefined ? "ke|jadi|menjadi|harusnya" : "ke|jadi|menjadi";
+  const head = message.toLowerCase().split(new RegExp(`(?<![\\p{L}])(?:${before})(?![\\p{L}])`, "u"))[0]!;
+  const value = new Set(`${change?.account?.name ?? ""} ${change?.category?.name ?? ""}`.toLowerCase().split(/\s+/));
   return new Set(head.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3 && !CHANGE_WORDS.has(w.replace(/nya$/, "")) && !value.has(w)));
+}
+
+/**
+ * Which entry and what to change. A word that found the entry is not also a new value: "harusnya kopi 30rb"
+ * changes the kopi entry's amount and leaves its category alone.
+ */
+export function planCorrection(message: string, context: ReaderContext, saved: (SavedRef & { group: string })[]): { target: SavedRef | "which" | null; change: Change | null } {
+  const change = readChange(message, context);
+  const target = targetOf(message, saved, change);
+  if (!target || target === "which") return { target, change };
+  const words = naming(message, change);
+  const used = target.description.toLowerCase().split(/\s+/).filter((w) => words.has(w));
+  if (used.length === 0) return { target, change };
+  const rest = message.replace(/[\p{L}\p{N}]+/gu, (w) => (used.includes(w.toLowerCase()) ? "" : w));
+  return { target, change: readChange(rest, context) };
 }
 
 /**

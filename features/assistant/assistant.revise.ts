@@ -6,7 +6,7 @@ import { getTransaction, updateTransaction } from "@/features/transactions";
 import { toIsoDay } from "@/lib/dates";
 import { isTransfer } from "@/lib/domain";
 import type { BotReply, EntryState } from "./assistant.draft";
-import { readChange, targetOf, type Change, type SavedRef } from "./assistant.correct";
+import { planCorrection, type Change, type SavedRef } from "./assistant.correct";
 import { readerContext } from "./assistant.reply";
 import { isCancel } from "./assistant.words";
 
@@ -17,8 +17,7 @@ import { isCancel } from "./assistant.words";
 export async function reviseSaved(user: CurrentUser, message: string, saved: (SavedRef & { group: string })[]): Promise<BotReply> {
   // a saved entry is only taken back with its Undo button
   if (isCancel(message)) return { kind: "error", code: "use_undo" };
-  const change = readChange(message, await readerContext(user));
-  const target = targetOf(message, saved, change);
+  const { target, change } = planCorrection(message, await readerContext(user), saved);
   if (!target) return { kind: "error", code: "no_target" };
   if (target === "which") return { kind: "error", code: "which_entry" };
   return change ? applyChange(target.appId, change) : { kind: "error", code: "no_change" };
