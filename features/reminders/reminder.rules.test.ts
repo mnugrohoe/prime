@@ -12,7 +12,7 @@ import {
   type Bill,
   type Card,
   type Row,
-serviceReminders, serviceStatus } from "./reminder.rules";
+serviceReminders, serviceStatus, dateReminders, dateStatus } from "./reminder.rules";
 
 const day = (month: number, d: number) => calendarDate(2026, month, d);
 
@@ -149,5 +149,22 @@ describe("service reminders (R3.4)", () => {
     expect(serviceStatus({ ...service, due: null }, "2026-06-12")).toBe("SKIPPED");
     expect(serviceStatus({ ...service, active: false }, "2026-06-12")).toBe("SKIPPED");
     expect(serviceStatus(undefined, "2026-06-12")).toBe("SKIPPED");
+  });
+});
+
+describe("important date reminders (R4.1)", () => {
+  const today = new Date("2026-06-10");
+  const date = { appId: "d1", title: "Birthday", next: "2026-06-15", remindSchedule: "7,1", active: true };
+  it("asks for the row from the first day of its schedule", () => {
+    expect(dateReminders(date, today)).toEqual([{ sourceType: "IMPORTANT_DATE", sourceId: "d1", dueDay: "2026-06-15", title: "Birthday" }]);
+    expect(dateReminders({ ...date, next: "2026-07-01" }, today)).toEqual([]);
+    expect(dateReminders({ ...date, active: false }, today)).toEqual([]);
+    expect(dateReminders({ ...date, next: null }, today)).toEqual([]);
+  });
+  it("is done after its day and skipped when deleted or moved", () => {
+    expect(dateStatus(date, "2026-06-15", today)).toBe("PENDING");
+    expect(dateStatus({ ...date, next: "2027-06-01" }, "2026-06-01", today)).toBe("DONE");
+    expect(dateStatus(date, "2026-06-20", today)).toBe("SKIPPED");
+    expect(dateStatus(undefined, "2026-06-15", today)).toBe("SKIPPED");
   });
 });

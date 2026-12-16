@@ -1,4 +1,40 @@
 {
+  "importantDates": {
+    "title": "Tanggal penting",
+    "description": "Ulang tahun, dokumen, dan tanggal kendaraan, dengan pengingat untuk anggota yang dipilih.",
+    "add": "Tambah tanggal",
+    "edit": "Ubah tanggal",
+    "empty": "Belum ada tanggal penting.",
+    "name": "Judul",
+    "kind": "Jenis",
+    "date": "Tanggal",
+    "repeat": "Pengulangan",
+    "once": "Sekali",
+    "yearly": "Tahunan",
+    "everyN": "Setiap {n} tahun",
+    "everyYears": "Setiap berapa tahun",
+    "remind": "Ingatkan hari sebelumnya",
+    "remindHint": "Contoh 7,1 — atau every:2x3",
+    "who": "Ingatkan",
+    "notes": "Catatan",
+    "active": "Aktif",
+    "off": "Nonaktif",
+    "passed": "Sudah lewat",
+    "deleteTitle": "Hapus tanggal ini?",
+    "deleteText": "Pengingatnya berhenti.",
+    "kinds": {
+      "BIRTHDAY": "Ulang tahun",
+      "DOCUMENT": "Dokumen",
+      "VEHICLE_TAX": "Pajak kendaraan",
+      "VEHICLE_PLATE": "Ganti pelat",
+      "INSURANCE": "Asuransi",
+      "OTHER": "Lainnya"
+    },
+    "errors": {
+      "schedule": "Pakai hari seperti 7,1 atau every:2x3.",
+      "nobody": "Pilih setidaknya satu anggota."
+    }
+  },
   "vehicles": {
     "title": "Kendaraan",
     "monthCost": "Biaya bulan ini",
@@ -378,6 +414,7 @@
       "untouched": "Ada anggaran, belum terpakai:"
     },
     "attention": {
+      "date": "Tanggal penting {when}",
       "serviceKm": "Servis jatuh tempo menurut odometer",
       "serviceOverdue": "Servis seharusnya {when}",
       "serviceDue": "Servis jatuh tempo {when}",
@@ -411,6 +448,7 @@
     "description": "Yang perlu diperhatikan: tagihan jatuh tempo, pembayaran kartu, dan anggaran yang terlampaui.",
     "nav": "Kategori notifikasi",
     "categories": {
+      "dates": "Tanggal",
       "services": "Servis",
       "all": "Semua",
       "bills": "Tagihan",

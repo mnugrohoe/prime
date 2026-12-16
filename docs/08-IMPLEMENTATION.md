@@ -149,7 +149,7 @@ Done when: a member can add a transaction, ask a balance, a budget or the bills 
 ## 8. R4: dates, calendar, budget, reports (about 12 sessions) 🟡
 | Step | What | Closes |
 |---|---|---|
-| R4.1 | Important dates screen, recipients, reminders | 10: 3.5 #1 |
+| R4.1 ✅ | Important dates screen, recipients, reminders | 10: 3.5 #1 |
 | R4.2 | Calendar month view with day details (in, out, net) | 10: 3.5 #2 |
 | R4.3 ✅ | Budgets: month view, budget lines, and the overlap rule (the later start wins, Q62, Q108) | 10: 3.5 #3 |
 | R4.4 | Reports: cash flow, categories against budget, accounts, analytics accounts, month comparison, person filter. Reference: the legacy "Dashboard Monthly" tab (month picker, four total tiles, cash flow line, a chart and table each for income, savings and expense, bars per account). Prime's chart rules apply ([`DESIGN.md`](../DESIGN.md) §3) | 10: 3.5 #4, #7 |

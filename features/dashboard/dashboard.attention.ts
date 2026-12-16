@@ -1,4 +1,5 @@
 import "server-only";
+import { listImportantDates } from "@/features/important-dates";
 import { listFuelLogs } from "@/features/fuel";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { todayIn } from "@/lib/dates";
@@ -15,6 +16,7 @@ import { listBudgets } from "@/features/budgets";
 import { listAssets } from "@/features/assets";
 import { listMaintenanceLogs, listMaintenanceRules, serviceDues, standings } from "@/features/maintenance";
 import { listRecurring } from "@/features/recurring";
+import { dateDues } from "./dashboard.dates";
 import { attention, billsDue, budgetsFor, cardDues, spendingThisMonth, type ToIdr } from "./dashboard.rules";
 import { attentionItems, joinReminders } from "./dashboard.data";
 import type { HomeEntryData } from "./home-entry";
@@ -28,7 +30,7 @@ const SOON_DAYS = 7;
 export async function loadAttention() {
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
-  const [accounts, categories, ledger, rates, billRows, budgets, sync, lookups, rules, logs, assets, fills] = await Promise.all([
+  const [accounts, categories, ledger, rates, billRows, budgets, sync, lookups, rules, logs, assets, fills, importantDates] = await Promise.all([
     listAccountsWithBalances(),
     listCategories(),
     getLedger(),
@@ -41,6 +43,7 @@ export async function loadAttention() {
     listMaintenanceLogs(),
     listAssets(),
     listFuelLogs(),
+    listImportantDates(),
   ]);
   const today = todayIn(user.timezone);
   const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
@@ -52,7 +55,7 @@ export async function loadAttention() {
   };
   const spending = spendingThisMonth(ledger.spending, budgetsFor(budgets, today), toIdrOrNull, today);
   const items = attentionItems(
-    await joinReminders(attention(billsDue(billRows, ledger.payments, today, SOON_DAYS), cardDues(accounts, today), spending, SOON_DAYS, serviceDues(standings(rules, logs, today, fills), assets)), user.id),
+    await joinReminders(attention(billsDue(billRows, ledger.payments, today, SOON_DAYS), cardDues(accounts, today), spending, SOON_DAYS, serviceDues(standings(rules, logs, today, fills), assets), dateDues(importantDates, user.id, today)), user.id),
     new Map(categories.map((c) => [c.appId, c])),
     currencyOf,
     new Map(billRows.map((b) => [b.appId, b])),

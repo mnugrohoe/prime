@@ -1,4 +1,40 @@
 {
+  "importantDates": {
+    "title": "重要日子",
+    "description": "生日、证件和车辆日期，提醒你选择的成员。",
+    "add": "添加日期",
+    "edit": "编辑日期",
+    "empty": "还没有重要日子。",
+    "name": "标题",
+    "kind": "类型",
+    "date": "日期",
+    "repeat": "重复",
+    "once": "一次",
+    "yearly": "每年",
+    "everyN": "每 {n} 年",
+    "everyYears": "每几年",
+    "remind": "提前几天提醒",
+    "remindHint": "例如 7,1 或 every:2x3",
+    "who": "提醒谁",
+    "notes": "备注",
+    "active": "启用",
+    "off": "已关闭",
+    "passed": "已过",
+    "deleteTitle": "删除这个日期？",
+    "deleteText": "相关提醒会停止。",
+    "kinds": {
+      "BIRTHDAY": "生日",
+      "DOCUMENT": "证件",
+      "VEHICLE_TAX": "车辆税",
+      "VEHICLE_PLATE": "车牌续期",
+      "INSURANCE": "保险",
+      "OTHER": "其他"
+    },
+    "errors": {
+      "schedule": "请用 7,1 或 every:2x3 的格式。",
+      "nobody": "请至少选择一位成员。"
+    }
+  },
   "vehicles": {
     "title": "车辆",
     "monthCost": "本月费用",
@@ -378,6 +414,7 @@
       "untouched": "有预算、尚未支出："
     },
     "attention": {
+      "date": "重要日子 {when}",
       "serviceKm": "按里程应保养",
       "serviceOverdue": "保养原定 {when}",
       "serviceDue": "保养到期 {when}",
@@ -411,6 +448,7 @@
     "description": "需要查看的内容：到期账单、信用卡还款和超支的预算。",
     "nav": "通知类别",
     "categories": {
+      "dates": "日期",
       "services": "保养",
       "all": "全部",
       "bills": "账单",

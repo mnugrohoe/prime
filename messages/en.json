@@ -1,4 +1,40 @@
 {
+  "importantDates": {
+    "title": "Important dates",
+    "description": "Birthdays, documents and vehicle dates, with reminders for the members you choose.",
+    "add": "Add date",
+    "edit": "Edit date",
+    "empty": "No important dates yet.",
+    "name": "Title",
+    "kind": "Kind",
+    "date": "Date",
+    "repeat": "Repeats",
+    "once": "One time",
+    "yearly": "Yearly",
+    "everyN": "Every {n} years",
+    "everyYears": "Every how many years",
+    "remind": "Remind days before",
+    "remindHint": "For example 7,1 — or every:2x3",
+    "who": "Remind",
+    "notes": "Notes",
+    "active": "Active",
+    "off": "Off",
+    "passed": "Passed",
+    "deleteTitle": "Delete this date?",
+    "deleteText": "Its reminders stop.",
+    "kinds": {
+      "BIRTHDAY": "Birthday",
+      "DOCUMENT": "Document",
+      "VEHICLE_TAX": "Vehicle tax",
+      "VEHICLE_PLATE": "Plate renewal",
+      "INSURANCE": "Insurance",
+      "OTHER": "Other"
+    },
+    "errors": {
+      "schedule": "Use days like 7,1 or every:2x3.",
+      "nobody": "Choose at least one member."
+    }
+  },
   "vehicles": {
     "title": "Vehicle",
     "monthCost": "Cost this month",
@@ -378,6 +414,7 @@
       "untouched": "Budgeted, nothing spent yet:"
     },
     "attention": {
+      "date": "Date {when}",
       "serviceKm": "Service due by odometer",
       "serviceOverdue": "Service was due {when}",
       "serviceDue": "Service due {when}",
@@ -411,6 +448,7 @@
     "description": "What needs a look: bills due, card payments and budgets gone over.",
     "nav": "Notification categories",
     "categories": {
+      "dates": "Dates",
       "services": "Services",
       "all": "All",
       "bills": "Bills",

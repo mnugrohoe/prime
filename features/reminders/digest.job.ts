@@ -1,4 +1,5 @@
 import "server-only";
+import { listImportantDates } from "@/features/important-dates";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { toIsoDay, todayIn } from "@/lib/dates";
@@ -17,8 +18,12 @@ export async function sendDigests(origin: string, now: Date = new Date()): Promi
   const rows = await prisma().reminders.findMany({ where: { status: "PENDING" }, orderBy: [{ due_date: "asc" }, { title: "asc" }] });
   if (rows.length === 0) return { open: 0, push: 0, email: 0, skipped: 0 };
   const today = toIsoDay(todayIn(JOB_TIME_ZONE, now));
-  const items = rows.map((row) => ({ title: row.title, day: toIsoDay(row.due_date) }));
-  const counts = digestCounts(items.map((i) => i.day), today);
+  const chosen = new Map((await listImportantDates()).map((d) => [d.appId, d.userIds]));
+  /** What this member is told about: every bill, card and service, and the dates that name them. */
+  const itemsFor = (userId: string) =>
+    rows
+      .filter((row) => row.source_type !== "IMPORTANT_DATE" || chosen.get(row.source_id)?.includes(userId))
+      .map((row) => ({ title: row.title, day: toIsoDay(row.due_date) }));
 
   const members = await prisma().users.findMany({
     where: { locked_at: null, OR: [{ receive_push: true }, { receive_email: true, email: { not: null } }] },
@@ -32,14 +37,21 @@ export async function sendDigests(origin: string, now: Date = new Date()): Promi
 
   let skipped = 0;
   const pushTo = members.filter((m) => m.receive_push && !got(m.id, "PUSH"));
-  const pushed = await sendPush(
-    pushTo.map((m) => m.id),
-    async (locale) => {
-      const { pushText } = await messagesFor(locale);
-      return { title: "Prime", body: pushText.digest.replace("{overdue}", String(counts.overdue)).replace("{today}", String(counts.today)).replace("{soon}", String(counts.soon)), url: localizePath(hasLocale(locale) ? locale : defaultLocale, "/notifications") };
+  let pushedCount = 0;
+  for (const member of pushTo) {
+    const mine = itemsFor(member.id);
+    if (mine.length === 0) continue;
+    const counts = digestCounts(mine.map((i) => i.day), today);
+    const pushed = await sendPush(
+      [member.id],
+      async (locale) => {
+        const { pushText } = await messagesFor(locale);
+        return { title: "Prime", body: pushText.digest.replace("{overdue}", String(counts.overdue)).replace("{today}", String(counts.today)).replace("{soon}", String(counts.soon)), url: localizePath(hasLocale(locale) ? locale : defaultLocale, "/notifications") };
     },
-    "DIGEST",
-  );
+      "DIGEST",
+    );
+    pushedCount += pushed.sent;
+  }
 
   let emailed = 0;
   for (const member of members) {
@@ -48,6 +60,8 @@ export async function sendDigests(origin: string, now: Date = new Date()): Promi
       skipped += 1;
       continue;
     }
+    const items = itemsFor(member.id);
+    if (items.length === 0) continue;
     const { pushText } = await messagesFor(member.locale);
     const locale = hasLocale(member.locale) ? member.locale : defaultLocale;
     const date = new Intl.DateTimeFormat(intlLocales[locale], { day: "numeric", month: "short", timeZone: "UTC" });
@@ -63,5 +77,5 @@ export async function sendDigests(origin: string, now: Date = new Date()): Promi
     ].join("\n");
     if (await sendEmail({ to: member.email, subject: pushText.digestSubject, text, kind: "DIGEST", userId: member.id })) emailed += 1;
   }
-  return { open: items.length, push: pushed.sent, email: emailed, skipped: skipped + (members.filter((m) => m.receive_push).length - pushTo.length) };
+  return { open: rows.length, push: pushedCount, email: emailed, skipped: skipped + (members.filter((m) => m.receive_push).length - pushTo.length) };
 }

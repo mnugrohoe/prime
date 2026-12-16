@@ -1,4 +1,40 @@
 {
+  "importantDates": {
+    "title": "大事な日",
+    "description": "誕生日、書類、車両の日付を、選んだメンバーにお知らせします。",
+    "add": "日付を追加",
+    "edit": "日付を編集",
+    "empty": "大事な日はまだありません。",
+    "name": "タイトル",
+    "kind": "種類",
+    "date": "日付",
+    "repeat": "繰り返し",
+    "once": "一回",
+    "yearly": "毎年",
+    "everyN": "{n}年ごと",
+    "everyYears": "何年ごと",
+    "remind": "何日前に通知",
+    "remindHint": "例: 7,1 または every:2x3",
+    "who": "通知する人",
+    "notes": "メモ",
+    "active": "有効",
+    "off": "オフ",
+    "passed": "終了",
+    "deleteTitle": "この日付を削除しますか？",
+    "deleteText": "通知も止まります。",
+    "kinds": {
+      "BIRTHDAY": "誕生日",
+      "DOCUMENT": "書類",
+      "VEHICLE_TAX": "自動車税",
+      "VEHICLE_PLATE": "ナンバー更新",
+      "INSURANCE": "保険",
+      "OTHER": "その他"
+    },
+    "errors": {
+      "schedule": "7,1 または every:2x3 の形式で入力してください。",
+      "nobody": "メンバーを1人以上選んでください。"
+    }
+  },
   "vehicles": {
     "title": "車両",
     "monthCost": "今月の費用",
@@ -378,6 +414,7 @@
       "untouched": "予算あり・支出はまだなし："
     },
     "attention": {
+      "date": "大事な日 {when}",
       "serviceKm": "走行距離による整備時期",
       "serviceOverdue": "整備期限は{when}でした",
       "serviceDue": "整備予定 {when}",
@@ -411,6 +448,7 @@
     "description": "確認が必要なもの：期日の請求、カードの支払い、超過した予算。",
     "nav": "通知のカテゴリ",
     "categories": {
+      "dates": "日付",
       "services": "整備",
       "all": "すべて",
       "bills": "請求",

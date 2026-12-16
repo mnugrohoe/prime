@@ -1,3 +1,4 @@
+import { listImportantDates } from "@/features/important-dates";
 import { listFuelLogs } from "@/features/fuel";
 import { recordLog } from "@/lib/app-log";
 import { keyOf, reminderStates, type ReminderState } from "@/features/reminders";
@@ -37,6 +38,7 @@ import {
   wealthTrend,
   type ToIdr,
 } from "./dashboard.rules";
+import { dateDues } from "./dashboard.dates";
 import type { AttentionItem, SpendRow } from "./dashboard-cards";
 
 // Home's data (R1.9), read once for both the phone and the desktop layout (DESIGN.md §5): this
@@ -55,7 +57,7 @@ export async function loadDashboard() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
-  const [accounts, categories, ledger, rates, recent, sync, billRows, budgets, wealthDays, lookups, rules, logs, assets, fills] = await Promise.all([
+  const [accounts, categories, ledger, rates, recent, sync, billRows, budgets, wealthDays, lookups, rules, logs, assets, fills, importantDates] = await Promise.all([
     listAccountsWithBalances(),
     listCategories(),
     getLedger(),
@@ -72,6 +74,7 @@ export async function loadDashboard() {
     listMaintenanceLogs(),
     listAssets(),
     listFuelLogs(),
+    listImportantDates(),
   ]);
   const format = (settings?.numberFormat ?? "id") as NumberFormat;
   const today = todayIn(user.timezone);
@@ -182,7 +185,7 @@ export async function loadDashboard() {
       ),
       total: spending.reduce((sum, s) => sum + s.spent, 0),
     },
-    attention: attentionItems(await joinReminders(attention(bills, cards, spending, SOON_DAYS, serviceDues(standings(rules, logs, today, fills), assets)), user.id), category, currencyOf, billById),
+    attention: attentionItems(await joinReminders(attention(bills, cards, spending, SOON_DAYS, serviceDues(standings(rules, logs, today, fills), assets), dateDues(importantDates, user.id, today)), user.id), category, currencyOf, billById),
   };
 }
 
@@ -211,6 +214,7 @@ export function attentionItems(
 ): AttentionItem[] {
   return items.map((item): AttentionItem => {
     if (item.kind === "budget") return { kind: "budget", key: item.key, name: category.get(item.categoryAppId)?.name ?? "?", spent: item.spent, budget: item.budget };
+    if (item.kind === "date") return { kind: "date", key: item.key, name: item.name, days: item.days, reminder: item.reminder };
     if (item.kind === "service")
       return { kind: "service", key: item.key, name: item.name, days: item.days ?? 0, dated: item.due !== null, overdue: item.overdue, reminder: item.reminder };
     if (item.kind === "card")

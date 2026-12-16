@@ -107,7 +107,7 @@ const allNavigations: NavGroup[] = [
         key: "importantDates",
         url: "/important-dates",
         icon: <CalendarDaysIcon />,
-        built: false,
+        built: true,
       },
       { key: "calendar", url: "/calendar", icon: <CalendarRangeIcon />, built: false },
     ],

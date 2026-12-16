@@ -1,4 +1,40 @@
 {
+  "importantDates": {
+    "title": "중요한 날",
+    "description": "생일, 서류, 차량 일정을 선택한 구성원에게 알려 줍니다.",
+    "add": "날짜 추가",
+    "edit": "날짜 수정",
+    "empty": "중요한 날이 없습니다.",
+    "name": "제목",
+    "kind": "종류",
+    "date": "날짜",
+    "repeat": "반복",
+    "once": "한 번",
+    "yearly": "매년",
+    "everyN": "{n}년마다",
+    "everyYears": "몇 년마다",
+    "remind": "며칠 전에 알림",
+    "remindHint": "예: 7,1 또는 every:2x3",
+    "who": "알림 대상",
+    "notes": "메모",
+    "active": "사용",
+    "off": "꺼짐",
+    "passed": "지남",
+    "deleteTitle": "이 날짜를 삭제할까요?",
+    "deleteText": "알림이 중지됩니다.",
+    "kinds": {
+      "BIRTHDAY": "생일",
+      "DOCUMENT": "서류",
+      "VEHICLE_TAX": "자동차세",
+      "VEHICLE_PLATE": "번호판 갱신",
+      "INSURANCE": "보험",
+      "OTHER": "기타"
+    },
+    "errors": {
+      "schedule": "7,1 또는 every:2x3 형식으로 입력하세요.",
+      "nobody": "구성원을 한 명 이상 선택하세요."
+    }
+  },
   "vehicles": {
     "title": "차량",
     "monthCost": "이번 달 비용",
@@ -378,6 +414,7 @@
       "untouched": "예산은 있고 아직 지출 없음:"
     },
     "attention": {
+      "date": "중요한 날 {when}",
       "serviceKm": "주행거리 기준 정비 시기",
       "serviceOverdue": "정비 기한 {when}",
       "serviceDue": "정비 예정 {when}",
@@ -411,6 +448,7 @@
     "description": "확인이 필요한 항목: 만기 청구서, 카드 결제, 초과한 예산.",
     "nav": "알림 분류",
     "categories": {
+      "dates": "날짜",
       "services": "정비",
       "all": "전체",
       "bills": "청구서",
