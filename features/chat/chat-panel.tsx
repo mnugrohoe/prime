@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
-import { ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, DownloadIcon, MicIcon, PlusIcon, SparklesIcon, SquareIcon } from "lucide-react";
+import { ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, MicIcon, PlusIcon, SparklesIcon, SquareIcon } from "lucide-react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
@@ -25,6 +25,7 @@ import type { ActionResult } from "@/lib/action-result";
 import type { NumberFormat } from "@/lib/money";
 import { MODEL_COOKIE } from "./chat.model-cookie";
 import { TelegramLink } from "./chat-telegram";
+import { ChatExport } from "./chat-export";
 import { chatFrom, correctSave, pickOption, sendMessage, undoSave } from "./chat.actions";
 import { dayKey, dayLabel, previousDay, timeLabel } from "./chat.days";
 import type { ChatMessage } from "./chat.store";
@@ -218,9 +219,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
         />
         {telegram && <TelegramLink linked={telegram.linked} text={text} />}
         {canExport && (
-          <a href="/api/chat/export" download aria-label={text.export} className={buttonVariants({ variant: "ghost", size: "icon" })}>
-            <DownloadIcon aria-hidden />
-          </a>
+          <ChatExport text={text} />
         )}
         {reviewHref && (
           <Link href={reviewHref} aria-label={text.review.open} className={buttonVariants({ variant: "ghost", size: "icon" })}>

@@ -23,3 +23,16 @@ export function toMarkdown(messages: ChatMessage[], timeZone: string, who: strin
 }
 
 export const toJson = (messages: ChatMessage[]) => JSON.stringify(messages, null, 2);
+
+/** The file name the server gave (`Content-Disposition`), or the fallback. */
+export function exportFileName(disposition: string | null, fallback: string): string {
+  return disposition?.match(/filename="([^"]+)"/)?.[1] ?? fallback;
+}
+
+/** What the export button does with the server's answer: an error toast for a failed or empty one, else the file.
+ * A phone that can share files gets the share sheet, because an installed app on an iPhone opens a download in a
+ * preview that shows nothing and cannot save it; anything else downloads. */
+export function exportStep(answer: { ok: boolean; size: number }, phone: boolean, canShareFiles: boolean): "error" | "share" | "download" {
+  if (!answer.ok || answer.size === 0) return "error";
+  return phone && canShareFiles ? "share" : "download";
+}

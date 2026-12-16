@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toMarkdown } from "./chat.export.rules";
+import { exportFileName, exportStep, toMarkdown } from "./chat.export.rules";
 import type { ChatMessage } from "./chat.store";
 
 const rows: ChatMessage[] = [
@@ -17,4 +17,23 @@ describe("chat export", () => {
     expect(md).toContain("Done **ok**");
     expect(md).toContain('"kind": "unknown"');
   });
+
+  it("takes the file name from the answer, or the fallback", () => {
+    expect(exportFileName('attachment; filename="prime-chat-2026-12-16.md"', "chat.md")).toBe("prime-chat-2026-12-16.md");
+    expect(exportFileName(null, "chat.md")).toBe("chat.md");
+    expect(exportFileName("attachment", "chat.md")).toBe("chat.md");
+  });
+
+  it("never hands over an empty or failed answer as a file", () => {
+    expect(exportStep({ ok: false, size: 0 }, false, false)).toBe("error");
+    expect(exportStep({ ok: false, size: 120 }, true, true)).toBe("error");
+    expect(exportStep({ ok: true, size: 0 }, false, false)).toBe("error");
+  });
+
+  it("shares on a phone that can share files, downloads everywhere else", () => {
+    expect(exportStep({ ok: true, size: 300 }, true, true)).toBe("share");
+    expect(exportStep({ ok: true, size: 300 }, true, false)).toBe("download");
+    expect(exportStep({ ok: true, size: 300 }, false, true)).toBe("download");
+  });
 });
+
