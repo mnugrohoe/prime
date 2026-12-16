@@ -560,7 +560,7 @@ function RecurringForm({
             />
           </Field>
           <Field id="bill-interval" label={`${t.interval} (${t.intervalUnit[type]})`}>
-            <WholeNumberField id="bill-interval" label={t.interval} value={interval} onChange={setEvery} min={1} max={1000} common={common} />
+            <WholeNumberField id="bill-interval" label={`${t.interval} (${t.intervalUnit[type]})`} value={interval} onChange={setEvery} min={1} max={1000} common={common} />
           </Field>
         </div>
         {type !== "DAILY" && (
