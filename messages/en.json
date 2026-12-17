@@ -331,7 +331,7 @@
       "profile": "Profile",
       "alerts": "Alerts",
       "security": "Sign-in and security",
-      "spreadsheets": "Spreadsheets",
+      "spreadsheets": "Data",
       "emailSender": "Email sender",
       "data": "Data",
       "categories": "Categories",
@@ -340,7 +340,7 @@
       "members": "Members",
       "designSystem": "Design system",
       "progress": "Project progress",
-      "apiKeys": "API keys",
+      "apiKeys": "Connections & API",
       "about": "About",
       "guide": "Guide"
     },
@@ -553,7 +553,7 @@
       "signedOut": "Other devices are signed out."
     },
     "sheets": {
-      "title": "Spreadsheets",
+      "title": "Data",
       "description": "The family's spreadsheets, kept in step with Prime.",
       "share": "Share every spreadsheet with this service account as Editor:",
       "useLatest": "Use the latest year spreadsheet",
@@ -640,6 +640,7 @@
       "description": "Events and projects to tag transactions with, such as a trip or a renovation."
     },
     "developer": {
+      "tabs": { "diagnostics": "Diagnostics", "tests": "Tests", "history": "History" },
       "testPush": {"title": "Test push", "hint": "Sends a notice to every device where you turned push on.", "sendUnlock": "Send unlock request sample", "send": "Send test push", "sending": "Sending…", "sent": "Sent to {sent} devices, {failed} failed.", "none": "No device has push on. Turn it on under Alerts first.", "failed": "The test could not be sent.", "body": "This is a test from Prime."},
       "title": "Developer",
       "description": "For running Prime: debug mode, server errors and scheduled jobs. Only Developers see this page.",
@@ -750,7 +751,7 @@
       "saved": "Layout changed"
     },
     "apiKeys": {
-      "title": "API keys",
+      "title": "Connections & API",
       "description": "For scripts and apps that use Prime's REST API as you."
     },
     "about": {

@@ -14,7 +14,6 @@ export const settingsSections = [
   { key: "members", group: "household", access: "admin" },
   { key: "spreadsheets", group: "household", access: "admin" },
   { key: "emailSender", group: "household", access: "admin" },
-  { key: "data", group: "household", access: "admin" },
   { key: "developer", group: "developer", access: "developer" },
   { key: "guide", group: "app", access: "member" },
   { key: "about", group: "app", access: "member" },
@@ -36,6 +35,7 @@ export const movedFromSettings: Record<string, string> = {
   categories: "/categories",
   "analytics-accounts": "/analytics-accounts",
   vendors: "/vendors",
+  data: "/settings/spreadsheets",
 };
 
 export const SETTINGS_HOME: SettingsSection = "profile";

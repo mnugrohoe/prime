@@ -71,8 +71,10 @@ export async function switchAccount(form: FormData): Promise<void> {
 
 /** Disconnects an app: its tokens stop working at once. A Developer can disconnect any member's, since they see them all. */
 export async function disconnectApp(form: FormData): Promise<void> {
-  await requireAccess("developer");
+  // a member ends their own connections; a Developer any (owner 2026-12-17)
+  const user = await requireAccess("member");
   const family = text(form, "family");
-  if (family && (await listConnections()).some((c) => c.family === family)) await revokeFamily(family);
+  const mine = canAccess(user.role, "developer") ? undefined : user.id;
+  if (family && (await listConnections(mine)).some((c) => c.family === family)) await revokeFamily(family);
   revalidatePath("/settings");
 }

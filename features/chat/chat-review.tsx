@@ -1,5 +1,6 @@
 "use client";
 
+import { PageTabs } from "@/components/page-tabs";
 import { useState, useTransition } from "react";
 import { ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -58,8 +59,49 @@ export function ChatReview({ data, text }: { data: ReviewData; text: ChatText })
           </div>
         ))}
       </dl>
+      <PageTabs
+        label={t.title}
+        tabs={[
+          { key: "misses", label: t.misses, content: (
+      <section className="flex flex-col gap-2" aria-labelledby="chat-misses">
+        <h2 id="chat-misses" className="sr-only">
+          {t.misses}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t.missesHint}</p>
+        {missed.length === 0 ? (
+          <p className="rounded-xl border p-4 text-center text-sm text-muted-foreground">{t.missesEmpty}</p>
+        ) : (
+          <ul className="flex flex-col divide-y rounded-xl border">
+            {missed.map((miss) => (
+              <li key={miss.phrase} className="flex items-center justify-between gap-3 p-3">
+                <span className="min-w-0 truncate text-sm">
+                  {miss.phrase}
+                  {miss.count > 1 && <span className="text-muted-foreground"> × {miss.count}</span>}
+                </span>
+                <DropdownMenu>
+                  <DropdownMenuTrigger render={<Button type="button" variant="outline" size="sm" disabled={busy} className="shrink-0" />}>
+                    {t.addKeyword}
+                    <ChevronDownIcon aria-hidden />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="max-h-72 overflow-y-auto">
+                    <DropdownMenuGroup>
+                      {data.categories.map((category) => (
+                        <DropdownMenuItem key={category.appId} onClick={() => teach(miss.phrase, category.appId)}>
+                          {category.name}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+          ) },
+          { key: "model", label: t.model.title, content: (
       <section className="flex flex-col gap-2" aria-labelledby="chat-model">
-        <h2 id="chat-model" className="text-base font-semibold">
+        <h2 id="chat-model" className="sr-only">
           {t.model.title}
         </h2>
         <p className="text-sm text-muted-foreground">{t.model.hint}</p>
@@ -94,8 +136,10 @@ export function ChatReview({ data, text }: { data: ReviewData; text: ChatText })
           </div>
         )}
       </section>
+          ) },
+          { key: "rooms", label: t.rooms.title, content: (
       <section className="flex flex-col gap-2" aria-labelledby="chat-rooms">
-        <h2 id="chat-rooms" className="text-base font-semibold">
+        <h2 id="chat-rooms" className="sr-only">
           {t.rooms.title}
         </h2>
         <p className="text-sm text-muted-foreground">{t.rooms.hint}</p>
@@ -111,41 +155,9 @@ export function ChatReview({ data, text }: { data: ReviewData; text: ChatText })
           ))}
         </ul>
       </section>
-      <section className="flex flex-col gap-2" aria-labelledby="chat-misses">
-        <h2 id="chat-misses" className="text-base font-semibold">
-          {t.misses}
-        </h2>
-        <p className="text-sm text-muted-foreground">{t.missesHint}</p>
-        {missed.length === 0 ? (
-          <p className="rounded-xl border p-4 text-center text-sm text-muted-foreground">{t.missesEmpty}</p>
-        ) : (
-          <ul className="flex flex-col divide-y rounded-xl border">
-            {missed.map((miss) => (
-              <li key={miss.phrase} className="flex items-center justify-between gap-3 p-3">
-                <span className="min-w-0 truncate text-sm">
-                  {miss.phrase}
-                  {miss.count > 1 && <span className="text-muted-foreground"> × {miss.count}</span>}
-                </span>
-                <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button type="button" variant="outline" size="sm" disabled={busy} className="shrink-0" />}>
-                    {t.addKeyword}
-                    <ChevronDownIcon aria-hidden />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="max-h-72 overflow-y-auto">
-                    <DropdownMenuGroup>
-                      {data.categories.map((category) => (
-                        <DropdownMenuItem key={category.appId} onClick={() => teach(miss.phrase, category.appId)}>
-                          {category.name}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          ) },
+        ]}
+      />
     </div>
   );
 }

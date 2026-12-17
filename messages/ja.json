@@ -331,7 +331,7 @@
       "profile": "プロフィール",
       "alerts": "リマインダー",
       "security": "ログインとセキュリティ",
-      "spreadsheets": "スプレッドシート",
+      "spreadsheets": "データ",
       "emailSender": "メール送信元",
       "data": "データ",
       "categories": "カテゴリ",
@@ -340,7 +340,7 @@
       "members": "メンバー",
       "designSystem": "デザインシステム",
       "progress": "プロジェクトの進捗",
-      "apiKeys": "APIキー",
+      "apiKeys": "接続とAPI",
       "about": "このアプリについて",
       "guide": "ガイド"
     },
@@ -541,7 +541,7 @@
       "signedOut": "ほかの端末からログアウトしました。"
     },
     "sheets": {
-      "title": "スプレッドシート",
+      "title": "データ",
       "description": "Prime と常にそろえる家族のスプレッドシートです。",
       "share": "すべてのスプレッドシートを、このサービスアカウントに編集者として共有してください:",
       "useLatest": "最新の年のスプレッドシートを使う",
@@ -628,6 +628,7 @@
       "description": "旅行やリフォームなど、取引に付けるイベントやプロジェクト。"
     },
     "developer": {
+      "tabs": { "diagnostics": "診断", "tests": "テスト", "history": "履歴" },
       "testPush": {"title": "プッシュのテスト", "hint": "プッシュをオンにしたすべての端末に通知を送ります。", "sendUnlock": "ロック解除リクエストの例を送る", "send": "テスト通知を送る", "sending": "送信中…", "sent": "{sent}台に送信、{failed}台は失敗。", "none": "プッシュがオンの端末がありません。先に通知設定でオンにしてください。", "failed": "テストを送信できませんでした。", "body": "Primeからのテストです。"},
       "title": "開発者",
       "description": "Prime の運用向け: デバッグモード、サーバーエラー、予定ジョブ。このページは開発者だけに表示されます。",
@@ -738,7 +739,7 @@
       "saved": "レイアウトを変更しました"
     },
     "apiKeys": {
-      "title": "APIキー",
+      "title": "接続とAPI",
       "description": "あなたとして Prime の REST API を使うスクリプトやアプリ用です。"
     },
     "about": {

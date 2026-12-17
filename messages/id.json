@@ -331,7 +331,7 @@
       "profile": "Profil",
       "alerts": "Pengingat",
       "security": "Masuk dan keamanan",
-      "spreadsheets": "Spreadsheet",
+      "spreadsheets": "Data",
       "emailSender": "Pengirim email",
       "data": "Data",
       "categories": "Kategori",
@@ -340,7 +340,7 @@
       "members": "Anggota",
       "designSystem": "Sistem desain",
       "progress": "Progres proyek",
-      "apiKeys": "Kunci API",
+      "apiKeys": "Koneksi & API",
       "about": "Tentang",
       "guide": "Panduan"
     },
@@ -549,7 +549,7 @@
       "signedOut": "Perangkat lain sudah dikeluarkan."
     },
     "sheets": {
-      "title": "Spreadsheet",
+      "title": "Data",
       "description": "Spreadsheet rumah tangga, selalu diselaraskan dengan Prime.",
       "share": "Bagikan setiap spreadsheet ke service account ini sebagai Editor:",
       "useLatest": "Pakai spreadsheet tahun terbaru",
@@ -659,6 +659,7 @@
       "saved": "Tata letak diubah"
     },
     "developer": {
+      "tabs": { "diagnostics": "Diagnostik", "tests": "Tes", "history": "Riwayat" },
       "testPush": {"title": "Uji notifikasi", "hint": "Mengirim pemberitahuan ke setiap perangkat yang notifikasinya Anda nyalakan.", "sendUnlock": "Kirim contoh permintaan buka kunci", "send": "Kirim notifikasi uji", "sending": "Mengirim…", "sent": "Terkirim ke {sent} perangkat, {failed} gagal.", "none": "Belum ada perangkat dengan notifikasi. Nyalakan dulu di Peringatan.", "failed": "Uji tidak bisa dikirim.", "body": "Ini uji dari Prime."},
       "title": "Developer",
       "description": "Untuk menjalankan Prime: mode debug, error server dan tugas terjadwal. Hanya Developer yang melihat halaman ini.",
@@ -746,7 +747,7 @@
       }
     },
     "apiKeys": {
-      "title": "Kunci API",
+      "title": "Koneksi & API",
       "description": "Untuk skrip atau aplikasi yang memakai REST API Prime atas nama Anda."
     },
     "about": {

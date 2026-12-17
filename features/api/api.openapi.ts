@@ -132,7 +132,7 @@ export function openApiDocument(): Record<string, unknown> {
       title: "Prime REST API",
       version: "1",
       description: [
-        "Read and change Prime's household data. Make a key in Settings → API keys: it signs in as you, with your role or a lower one, read only or read and write.",
+        "Read and change Prime's household data. Make a key in Settings → Connections & API: it signs in as you, with your role or a lower one, read only or read and write.",
         "Send it as `Authorization: Bearer <key>` (or `X-API-Key`). Bodies are JSON (Content-Type: application/json), at most " + `${BODY_MAX / 1_000_000} MB.`,
         `Answers are \`{ "data": ..., "meta": ... }\` or \`{ "error": { "code", "message", "details" } }\`. At most ${RATE_LIMIT} requests a minute per key.`,
         "Dates are yyyy-MM-dd; amounts are in the account's currency unless the field says IDR. Ids are `appId`s (UUID v7).",

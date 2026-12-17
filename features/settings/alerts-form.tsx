@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { toast } from "@/components/ui/toast";
 import type { Messages } from "@/lib/i18n/messages";
-import { saveAlerts, type SettingsState } from "./settings.actions";
+import { saveAlerts, saveAlertSwitch, type SettingsState } from "./settings.actions";
 import { describedBy, Field, fieldErrors, FormStatus } from "./form-parts";
 
 type T = Messages["settings"];
@@ -25,10 +26,24 @@ export function AlertsForm({ values, t, errors }: { values: AlertValues; t: T; e
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveAlerts, null);
   const fields = fieldErrors(state);
   const a = t.alerts;
+  const [on, setOn] = useState(() => Object.fromEntries(toggles.map((key) => [key, values[key]])));
+  const [saving, start] = useTransition();
+  // a flip is saved at once and turned back if it could not be
+  const flip = (key: (typeof toggles)[number], next: boolean) => {
+    setOn((now) => ({ ...now, [key]: next }));
+    start(async () => {
+      const result = await saveAlertSwitch(key, next).catch(() => null);
+      if (result?.ok) return void toast.add({ title: t.saved, type: "success" });
+      setOn((now) => ({ ...now, [key]: !next }));
+      toast.add({ title: result?.error.code === "VALIDATION" ? a.emailNeeded : errors.STORAGE, type: "error" });
+    });
+  };
   const emailError = fields.email ? (fields.email[0] === "taken" ? a.emailTaken : a.emailNeeded) : undefined;
 
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
+      {/* Save is for the address; the switches go along as they stand */}
+      {toggles.map((key) => on[key] && <input key={key} type="hidden" name={key} value="on" />)}
       <Field id="email" label={a.email} hint={a.emailHint} error={emailError}>
         <Input
           id="email"
@@ -50,7 +65,7 @@ export function AlertsForm({ values, t, errors }: { values: AlertValues; t: T; e
                 {a[`${key}Hint`]}
               </p>
             </div>
-            <Switch id={key} name={key} defaultChecked={values[key]} aria-describedby={`${key}-hint`} />
+            <Switch id={key} checked={on[key]} disabled={saving} onCheckedChange={(next) => flip(key, next)} aria-describedby={`${key}-hint`} />
           </li>
         ))}
       </ul>

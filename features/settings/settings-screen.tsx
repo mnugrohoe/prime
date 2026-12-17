@@ -31,6 +31,7 @@ import { PushToggle, TestPush } from "@/features/reminders/client";
 import { DeveloperPanel } from "./developer-panel";
 import { ChangeHistory } from "./change-history";
 import { readChanges } from "@/lib/change-log";
+import { PageTabs } from "@/components/page-tabs";
 import { TestEmailForm } from "./test-email-form";
 import { AiCheckForm } from "./ai-check-form";
 import { EmailSenderForm } from "./email-sender-form";
@@ -187,17 +188,26 @@ async function SectionBody({
           {(sheets.spreadsheetId || sheets.shards.length > 0) && (
             <SyncPanel status={sync} locale={intlLocales[await getLocale()]} t={t.sync} errors={errors} aboutTip={messages.common.aboutTip} />
           )}
+          <div className="flex flex-col gap-2 border-t pt-4">
+            <a href="/api/export/data" download className={buttonVariants({ variant: "outline", className: "self-start" })}>
+              <DownloadIcon /> {t.data.download}
+            </a>
+            <p className="text-xs text-muted-foreground">{t.data.downloadHint}</p>
+          </div>
         </div>
       );
     }
     case "emailSender": {
-      const app = await readAppSettings(["email_enabled", "email_sender_address", "email_sender_name"]);
+      const [app, own] = await Promise.all([readAppSettings(["email_enabled", "email_sender_address", "email_sender_name"]), findUserById(user.id)]);
       return (
-        <EmailSenderForm
-          values={{ enabled: app.email_enabled, address: app.email_sender_address, name: app.email_sender_name }}
-          t={t}
-          errors={errors}
-        />
+        <div className="flex flex-col gap-6">
+          <EmailSenderForm
+            values={{ enabled: app.email_enabled, address: app.email_sender_address, name: app.email_sender_name }}
+            t={t}
+            errors={errors}
+          />
+          <TestEmailForm defaultTo={own?.email ?? ""} t={t.developer.testMail} aboutTip={messages.common.aboutTip} />
+        </div>
       );
     }
     case "members": {
@@ -224,15 +234,6 @@ async function SectionBody({
         />
       );
     }
-    case "data":
-      return (
-        <div className="flex flex-col gap-2">
-          <a href="/api/export/data" download className={buttonVariants({ variant: "outline", className: "self-start" })}>
-            <DownloadIcon /> {t.data.download}
-          </a>
-          <p className="text-xs text-muted-foreground">{t.data.downloadHint}</p>
-        </div>
-      );
     case "apiKeys": {
       // your own keys; an Admin or Developer sees every key, to revoke one that leaked
       const keys = await listKeys(seesAllKeys(user.role) ? undefined : user.id);
@@ -260,7 +261,7 @@ async function SectionBody({
           }))}
           text={{ t: messages.apiKeys, common: messages.common, roles: messages.roles, errors }}
         />
-        {canAccess(user.role, "developer") && <ConnectedApps formatTime={(iso) => formatDateTime(iso, user.timezone)} userId={user.id} all />}
+        <ConnectedApps formatTime={(iso) => formatDateTime(iso, user.timezone)} userId={user.id} all={canAccess(user.role, "developer")} />
         </div>
       );
     }
@@ -271,7 +272,11 @@ async function SectionBody({
     case "developer": {
       const [runs, logs, own, queues, changes] = await Promise.all([latestJobRuns(), latestLogs(), findUserById(user.id), readQueues(), readChanges()]);
       return (
-        <div className="flex flex-col gap-6">
+        <PageTabs
+          label={t.developer.title}
+          tabs={[
+            { key: "diagnostics", label: t.developer.tabs.diagnostics, content: (
+              <>
           <DeveloperPanel
             debugMode={own?.debugMode ?? false}
             logs={logs.map((log) => ({
@@ -291,15 +296,6 @@ async function SectionBody({
             aboutTip={messages.common.aboutTip}
             time={(at) => formatDateTime(at.toISOString(), user.timezone)}
           />
-          <ChangeHistory
-            changes={changes}
-            t={t.developer.history}
-            aboutTip={messages.common.aboutTip}
-            time={(at) => formatDateTime(at.toISOString(), user.timezone)}
-          />
-          <TestPush t={t.developer.testPush} aboutTip={messages.common.aboutTip} />
-          <AiCheckForm t={t.developer.testAi} aboutTip={messages.common.aboutTip} />
-          <TestEmailForm defaultTo={own?.email ?? ""} t={t.developer.testMail} aboutTip={messages.common.aboutTip} />
           <section aria-labelledby="job-runs" className="flex flex-col gap-2">
             <h2 id="job-runs" className="text-sm font-medium">
               {t.data.jobs}
@@ -323,7 +319,19 @@ async function SectionBody({
               })}
             </ul>
           </section>
-        </div>
+              </>
+            ) },
+            { key: "tests", label: t.developer.tabs.tests, content: (
+              <>
+                <TestPush t={t.developer.testPush} aboutTip={messages.common.aboutTip} />
+                <AiCheckForm t={t.developer.testAi} aboutTip={messages.common.aboutTip} />
+              </>
+            ) },
+            { key: "history", label: t.developer.tabs.history, content: (
+              <ChangeHistory changes={changes} t={t.developer.history} aboutTip={messages.common.aboutTip} time={(at) => formatDateTime(at.toISOString(), user.timezone)} />
+            ) },
+          ]}
+        />
       );
     }
   }

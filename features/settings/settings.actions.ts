@@ -36,7 +36,7 @@ import {
   findUserById,
   raiseSessionVersion,
   setDebugMode,
-  updateAlerts,
+  findUserSettings, updateAlerts,
   updateProfile,
 } from "@/features/users";
 import { alertsSchema, emailSenderSchema, passwordSchema, profileSchema, type SheetsDraft } from "./settings.rules";
@@ -78,6 +78,22 @@ export async function saveAlerts(_prev: SettingsState, formData: FormData): Prom
   } catch (error) {
     if (error instanceof EmailTakenError) return fail("CONFLICT", "Email in use", { fields: { email: ["taken"] } });
     return storageFailed("settings.saveAlerts", error);
+  }
+  return ok(null);
+}
+
+/** One alert switch, saved as it is flipped (owner 2026-12-17); the address has its own Save. */
+export async function saveAlertSwitch(key: "receiveEmail" | "receivePush" | "instantPush" | "todoPush", on: boolean): Promise<ActionResult<null>> {
+  const user = await requireSession();
+  try {
+    const own = await findUserSettings(user.id);
+    if (!own) return fail("UNAUTHENTICATED", "User gone");
+    const { email, receiveEmail, receivePush, instantPush, todoPush } = own;
+    const parsed = alertsSchema.safeParse({ email: email ?? "", receiveEmail, receivePush, instantPush, todoPush, [z.enum(["receiveEmail", "receivePush", "instantPush", "todoPush"]).parse(key)]: z.boolean().parse(on) });
+    if (!parsed.success) return validationFailed(parsed.error);
+    await updateAlerts(user.id, parsed.data);
+  } catch (error) {
+    return storageFailed("settings.saveAlertSwitch", error);
   }
   return ok(null);
 }
@@ -276,7 +292,8 @@ export type TestEmailState = { ok: true; to: string } | { ok: false; invalid: tr
 
 /** Developer: sends a test email to any address, to check the Gmail sender (F7). */
 export async function sendTestEmail(_prev: TestEmailState, formData: FormData): Promise<TestEmailState> {
-  const developer = await requireDeveloper();
+  // on the Email sender page, so the Admin who sets the sender can try it (owner 2026-12-17)
+  const developer = await requireAdmin();
   const parsed = z.string().trim().toLowerCase().pipe(z.email()).safeParse(formData.get("to"));
   if (!parsed.success) return { ok: false, invalid: true };
   const { settings } = await messagesFor(developer.locale);

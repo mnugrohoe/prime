@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -34,12 +34,15 @@ export function ProfileForm({
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveProfile, null);
   const [timezone, setTimezone] = useState(values.timezone);
   const fields = fieldErrors(state);
+  // a picked choice saves at once, after the field holds it; the name has the button (owner 2026-12-17)
+  const form = useRef<HTMLFormElement>(null);
+  const saveNow = () => setTimeout(() => form.current?.requestSubmit(), 0);
   const p = t.profile;
   const zones = timeZones.includes(timezone) ? timeZones : [timezone, ...timeZones];
   const nameError = fields.displayName ? errors.VALIDATION : undefined;
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form ref={form} action={action} className="flex flex-col gap-4" noValidate>
       <Field id="displayName" label={p.displayName} error={nameError}>
         <Input
           id="displayName"
@@ -61,6 +64,7 @@ export function ProfileForm({
             value={timezone}
             onValueChange={(value) => {
               if (typeof value === "string") setTimezone(value);
+              saveNow();
             }}
             items={zones.map((zone) => ({ value: zone, label: zone.replaceAll("_", " ") }))}
           >
@@ -80,7 +84,10 @@ export function ProfileForm({
             variant="link"
             size="sm"
             className="h-auto px-0 py-1 text-xs"
-            onClick={() => setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone)}
+            onClick={() => {
+              setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+              saveNow();
+            }}
           >
             {p.useDevice}
           </Button>
@@ -91,6 +98,7 @@ export function ProfileForm({
         <Select
           name="locale"
           defaultValue={values.locale}
+          onValueChange={saveNow}
           items={locales.map((locale) => ({ value: locale, label: p.languages[locale] }))}
         >
           <SelectTrigger id="locale" className="w-full sm:w-72" aria-describedby="locale-hint">
@@ -110,6 +118,7 @@ export function ProfileForm({
         <Select
           name="numberFormat"
           defaultValue={values.numberFormat}
+          onValueChange={saveNow}
           items={numberFormats.map((format) => ({ value: format, label: p.numberFormats[format] }))}
         >
           <SelectTrigger id="numberFormat" className="w-full sm:w-72" aria-describedby="numberFormat-hint">

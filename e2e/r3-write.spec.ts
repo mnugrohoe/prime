@@ -49,6 +49,7 @@ test("a vehicle, its fill-up, expense, detail page and dates", async ({ page }, 
 
   await test.step("add a fuel type and a fill-up", async () => {
     await page.goto("/fuel");
+    await page.getByRole("tab", { name: en.fuel.types }).click();
     await page.getByRole("button", { name: en.fuel.addType }).click();
     await page.locator("#ft-name").fill(tag);
     await page.locator("#ft-price").fill("10000");

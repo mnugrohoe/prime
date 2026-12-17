@@ -331,7 +331,7 @@
       "profile": "个人资料",
       "alerts": "提醒",
       "security": "登录与安全",
-      "spreadsheets": "电子表格",
+      "spreadsheets": "数据",
       "emailSender": "邮件发件人",
       "data": "数据",
       "categories": "分类",
@@ -340,7 +340,7 @@
       "members": "成员",
       "designSystem": "设计系统",
       "progress": "项目进度",
-      "apiKeys": "API 密钥",
+      "apiKeys": "连接与 API",
       "about": "关于",
       "guide": "指南"
     },
@@ -541,7 +541,7 @@
       "signedOut": "其他设备已退出登录。"
     },
     "sheets": {
-      "title": "电子表格",
+      "title": "数据",
       "description": "家庭的电子表格，与 Prime 保持一致。",
       "share": "将每个电子表格以编辑者身份共享给此服务账号：",
       "useLatest": "使用最新年份的电子表格",
@@ -628,6 +628,7 @@
       "description": "给交易打标签的活动和项目，如一次旅行或一次装修。"
     },
     "developer": {
+      "tabs": { "diagnostics": "诊断", "tests": "测试", "history": "历史" },
       "testPush": {"title": "推送测试", "hint": "向你开启了推送的所有设备发送通知。", "sendUnlock": "发送解锁请求示例", "send": "发送测试推送", "sending": "发送中…", "sent": "已发送到 {sent} 台设备，{failed} 台失败。", "none": "没有开启推送的设备。请先在提醒设置中开启。", "failed": "无法发送测试。", "body": "这是来自 Prime 的测试。"},
       "title": "开发者",
       "description": "用于运行 Prime：调试模式、服务器错误和计划任务。只有开发者能看到此页面。",
@@ -738,7 +739,7 @@
       "saved": "布局已更改"
     },
     "apiKeys": {
-      "title": "API 密钥",
+      "title": "连接与 API",
       "description": "供以你的身份使用 Prime REST API 的脚本和应用。"
     },
     "about": {

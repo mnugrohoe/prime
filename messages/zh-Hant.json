@@ -331,7 +331,7 @@
       "profile": "個人資料",
       "alerts": "提醒",
       "security": "登入與安全性",
-      "spreadsheets": "試算表",
+      "spreadsheets": "資料",
       "emailSender": "郵件寄件者",
       "data": "資料",
       "categories": "分類",
@@ -340,7 +340,7 @@
       "members": "成員",
       "designSystem": "設計系統",
       "progress": "專案進度",
-      "apiKeys": "API 金鑰",
+      "apiKeys": "連線與 API",
       "about": "關於",
       "guide": "指南"
     },
@@ -541,7 +541,7 @@
       "signedOut": "其他裝置已登出。"
     },
     "sheets": {
-      "title": "試算表",
+      "title": "資料",
       "description": "家庭的試算表，與 Prime 保持一致。",
       "share": "將每個試算表以編輯者身分共用給此服務帳戶：",
       "useLatest": "使用最新年份的試算表",
@@ -628,6 +628,7 @@
       "description": "為交易加上標籤的活動和專案，例如一趟旅行或一次裝修。"
     },
     "developer": {
+      "tabs": { "diagnostics": "診斷", "tests": "測試", "history": "記錄" },
       "testPush": {"title": "推播測試", "hint": "向你開啟了推播的所有裝置傳送通知。", "sendUnlock": "傳送解鎖請求範例", "send": "傳送測試推播", "sending": "傳送中…", "sent": "已傳送到 {sent} 台裝置，{failed} 台失敗。", "none": "沒有開啟推播的裝置。請先在提醒設定中開啟。", "failed": "無法傳送測試。", "body": "這是來自 Prime 的測試。"},
       "title": "開發者",
       "description": "用於執行 Prime：除錯模式、伺服器錯誤和排程工作。只有開發者能看到此頁面。",
@@ -738,7 +739,7 @@
       "saved": "版面已變更"
     },
     "apiKeys": {
-      "title": "API 金鑰",
+      "title": "連線與 API",
       "description": "供以你的身分使用 Prime REST API 的指令碼和應用程式。"
     },
     "about": {

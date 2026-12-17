@@ -331,7 +331,7 @@
       "profile": "프로필",
       "alerts": "리마인더",
       "security": "로그인 및 보안",
-      "spreadsheets": "스프레드시트",
+      "spreadsheets": "데이터",
       "emailSender": "이메일 발신자",
       "data": "데이터",
       "categories": "카테고리",
@@ -340,7 +340,7 @@
       "members": "구성원",
       "designSystem": "디자인 시스템",
       "progress": "프로젝트 진행",
-      "apiKeys": "API 키",
+      "apiKeys": "연결 및 API",
       "about": "정보",
       "guide": "가이드"
     },
@@ -541,7 +541,7 @@
       "signedOut": "다른 기기에서 로그아웃되었습니다."
     },
     "sheets": {
-      "title": "스프레드시트",
+      "title": "데이터",
       "description": "Prime과 늘 맞춰지는 가족 스프레드시트입니다.",
       "share": "모든 스프레드시트를 이 서비스 계정에 편집자로 공유하세요:",
       "useLatest": "최신 연도 스프레드시트 사용",
@@ -628,6 +628,7 @@
       "description": "여행이나 리모델링처럼 거래에 붙일 행사와 프로젝트."
     },
     "developer": {
+      "tabs": { "diagnostics": "진단", "tests": "테스트", "history": "기록" },
       "testPush": {"title": "푸시 테스트", "hint": "푸시를 켠 모든 기기에 알림을 보냅니다.", "sendUnlock": "잠금 해제 요청 예시 보내기", "send": "테스트 알림 보내기", "sending": "보내는 중…", "sent": "{sent}대에 전송, {failed}대 실패.", "none": "푸시를 켠 기기가 없습니다. 먼저 알림 설정에서 켜세요.", "failed": "테스트를 보내지 못했습니다.", "body": "Prime에서 보낸 테스트입니다."},
       "title": "개발자",
       "description": "Prime 운영용: 디버그 모드, 서버 오류, 예약 작업. 개발자만 이 페이지를 봅니다.",
@@ -738,7 +739,7 @@
       "saved": "화면 구성을 바꿨습니다"
     },
     "apiKeys": {
-      "title": "API 키",
+      "title": "연결 및 API",
       "description": "나로서 Prime REST API를 쓰는 스크립트와 앱용입니다."
     },
     "about": {

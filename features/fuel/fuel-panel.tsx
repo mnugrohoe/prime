@@ -1,5 +1,6 @@
 "use client";
 
+import { PageTabs } from "@/components/page-tabs";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FuelIcon, LocateFixedIcon, PlusIcon } from "lucide-react";
@@ -83,10 +84,11 @@ export function FuelPanel({ openLog, openAsset, route, ...shared }: Shared & { o
 
   return (
     <div className="flex flex-col gap-6">
-      {/* the fills you log every week first; fuel types and their prices are set-up, below (2026-12-17) */}
+      {/* the fills you log every week first; fuel types and their prices are set-up, in their own tab (2026-12-17) */}
+      <PageTabs label={t.fills} tabs={[{ key: "fills", label: t.fills, content: (
       <section aria-labelledby="fills" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="fills" className="text-sm font-medium">
+        <div className="flex flex-wrap items-center justify-end gap-4">
+          <h2 id="fills" className="sr-only">
             {t.fills}
           </h2>
           <Button disabled={types.length === 0} onClick={() => setEditing({ kind: "log", log: null, assetAppId: vehicleId })}>
@@ -110,9 +112,10 @@ export function FuelPanel({ openLog, openAsset, route, ...shared }: Shared & { o
           <FuelHistory key={vehicleId} logs={mine} types={types} format={format} locale={locale} text={text} onEdit={(log) => setEditing({ kind: "log", log })} />
         )}
       </section>
+      ) }, { key: "types", label: t.types, content: (
       <section aria-labelledby="fuel-types" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="fuel-types" className="text-sm font-medium">
+        <div className="flex flex-wrap items-center justify-end gap-4">
+          <h2 id="fuel-types" className="sr-only">
             {t.types}
           </h2>
           <Button variant="outline" onClick={() => setEditing({ kind: "type", type: null })}>
@@ -134,7 +137,7 @@ export function FuelPanel({ openLog, openAsset, route, ...shared }: Shared & { o
           </ul>
         )}
       </section>
-
+      ) }]} />
 
       <Sheet open={editing !== null} onOpenChange={(value) => !value && setEditing(null)}>
         <FormSheetContent className="sm:max-w-md">
