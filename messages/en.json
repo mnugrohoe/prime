@@ -224,7 +224,7 @@
   "app": {
     "name": "Prime",
     "tagline": "Home Management",
-    "description": "Personal Resource & Inventory Management: household money, assets and reminders in one place."
+    "description": "Household money, assets and reminders in one place."
   },
   "auth": {
     "login": {
@@ -290,7 +290,7 @@
   "pushText": {"instant": "A new transaction was added.", "todoAssigned": "A to-do was assigned.", "todoDone": "A to-do was completed.", "digest": "{overdue} overdue, {today} due today, {soon} coming up.", "digestSubject": "Prime: what needs a look", "digestIntro": "These need a look:", "digestOverdue": "Overdue", "digestToday": "Due today", "digestSoon": "Coming up", "digestLine": "{title}, {date}"},
   "todo": {"title": "To-do", "description": "What the household still has to do. Tick it off when it is done.", "filters": {"all": "All", "mine": "Mine", "open": "Open", "done": "Done"}, "quickAdd": "Add a to-do", "assignee": "For", "add": "Add", "adding": "Adding…", "added": "To-do added", "complete": "Mark as done", "reopen": "Reopen", "edit": "Edit to-do", "overdue": "Overdue", "doneOn": "Done {date}", "fields": {"title": "What", "notes": "Notes", "due": "Due date", "noDue": "No due date"}, "deleteConfirm": "Delete this to-do?", "errors": {"title": "Write what has to be done."}, "empty": {"all": "No to-dos yet. Add the first one above.", "mine": "Nothing for you.", "open": "Nothing open. Well done.", "done": "Nothing done yet."}},
   "oauth": {"title":"Connect an app","intro":"{client} wants to use Prime as {name}.","unverified":"This app registered itself and is not verified. Continue only if you just started this connection from it.","reads":"It can read your accounts, transactions, budgets, bills and to-dos.","writeLabel":"Also let it create, change and delete entries","writeHint":"Off by default. It can then change real data, as you.","allow":"Connect","deny":"Cancel","signInTitle":"Sign in to connect {client}","signInHint":"Sign in here with your household login. The app is connected to the account you sign in with.","reauth":"You are signed in as {name}. The app asked you to sign in again before connecting.","signedInAs":"Signed in as {name}","switchAccount":"Use another account","forbidden":"{name} cannot connect apps. Only a Developer can while this is a beta. Use another account or cancel.","returnTo":"You will go back to {host}.","invalid":"This connection request is not valid. Start it again from the app.","connected":"Connected apps","connectedHint":"Apps you let in with OAuth. Disconnecting stops them at once.","empty":"No app is connected.","disconnect":"Disconnect","readOnly":"Read only","readWrite":"Read and write","lastUsed":"Last used {time}","neverUsed":"Never used","by":"by {name}"},
-  "chat": {"revised":{"title":"Changed “{item}”","before":"Before","after":"After"},"correction":{"dropped": "Dropped, nothing was saved.", "use_undo": "To take an entry back, tap Undo on its reply.", "no_target":"I have no saved entry to change here.","which_entry":"Which one? Name the item, like “ganti nominal kopi jadi 30rb”.","no_change":"What should change? Like “harusnya 30rb” or “ganti akun ke gopay”.","transfer":"A transfer is changed in Transactions, both sides together.","changed_since":"It was changed since, so nothing was put back."}, "smalltalk": {"hello":"Hi! Write what you spent, or ask for your balance.","thanks":"You're welcome.","help":"Try “kopi 25rb cash”, “tf ke mandiri dari cimb 100rb”, “saldo”, “pengeluaran bulan lalu”, “sisa budget”, “tagihan” or “todo: beli galon”."}, "export": "Export chat", "exportFailed": "The export did not work. Reload the page and try again.", "composer": {"add":"Add", "quick":"Quick questions", "voice":"Dictate", "voiceStop":"Stop dictating", "voiceFail":"Dictation did not work. Check the microphone permission."}, "telegram": {"title":"Telegram","intro":"Write to the assistant from Telegram. Get a code here and send it to your bot.","generate":"Get a code","send":"Send this to your bot in Telegram:","expires":"It works once, for 10 minutes.","linked":"This account is linked to a Telegram chat.","unlink":"Unlink"}, "progress": {"reading":"Reading…","checking":"Checking your accounts…","asking":"Asking {model}…","still":"Still working…"}, "model": {"close":"Close","all":"Show all models","allTitle":"All models","allHint":"Pick any model. Flash and Flash-Lite are free; others may need billing on the key.","label":"Model","hint": "Prime reads your message first. Only what it cannot read goes to an AI model, and an entry a model read is confirmed before it is saved."}, "copy": "Copy", "copied": "Copied", "review": {"rooms": {"title":"Chatrooms","hint":"Export another member’s chat with every number shown as 9s. Your own chat is exported in full.","line":"{count} messages · last {date}","export":"Export"}, "model": {"title":"Why the model was asked","hint":"Each time the dictionary could not read a message, a model was asked, and the reason is kept (no text, no amounts). The more guesses accepted, the more that reason can become a dictionary rule, so the model is asked less.","empty":"The model has not been asked.","reason":"Reason","calls":"Asked","accepted":"Guess taken","other":"Other chosen","failed":"No use","tokens":"Tokens","reasons":{"partial_route": "Asked for more than a keyword shows", "no_route":"Could not tell it was an entry","category_none":"No category known"}}, "title": "Chat review", "subtitle": "The last 30 days. Counts only: no message text is stored for this.", "replies": "Replies", "unknown": "Not understood", "errors": "Errors", "asks": "Asked a question first", "saved": "Saved", "undone": "Undone", "corrected": "Corrected", "repeated": "Asked again", "editedLater": "Edited later", "deletedLater": "Deleted later", "share": "{percent}% of replies", "misses": "Not understood lately", "missesHint": "Phrases the bot could not read, taken from your own chat when this page opens. Add one as a keyword to teach it.", "missesEmpty": "Nothing was missed.", "addKeyword": "Add as keyword", "added": "Keyword added.", "taken": "That word already belongs to {category}.", "open": "Review"}, "corrected": "Changed to {name}.", "today": "Today", "yesterday": "Yesterday", "jump": "Jump to a date", "jumpHint": "A dot marks a day with messages.", "latest": "Back to latest", "tryTitle": "Try asking", "title": "Assistant", "beta": "Beta", "description": "Ask about your money or add something in plain words.", "placeholder": "Write a message", "send": "Send", "empty": "Try “kopi 25rb cash”, “saldo”, “sisa budget” or “todo: beli galon”.", "unknown": "I cannot read that yet. Write an amount with a category and an account, like “kopi 25rb cash”, or ask for your balance, budget, bills or to-dos.", "failed": "That did not work. Nothing was saved.", "stale": "That was already answered.", "saved": "Saved {amount} for {category} from {account} on {date}.", "todoSaved": "To-do added for {assignee}: {title}.", "undo": "Undo", "undone": "Undone. That transaction is deleted.", "savedMany": "Saved {count} entries. Undo takes all of them back.",
+  "chat": {"revised":{"title":"Changed “{item}”","before":"Before","after":"After"},"correction":{"dropped": "Dropped, nothing was saved.", "use_undo": "To take an entry back, tap Undo on its reply.", "no_target":"I have no saved entry to change here.","which_entry":"Which one? Name the item, like “ganti nominal kopi jadi 30rb”.","no_change":"What should change? Like “harusnya 30rb” or “ganti akun ke gopay”.","transfer":"A transfer is changed in Transactions, both sides together.","changed_since":"It was changed since, so nothing was put back."}, "smalltalk": {"hello":"Hi! Write what you spent, or ask for your balance.","thanks":"You're welcome.","help":"Try “kopi 25rb cash”, “tf ke mandiri dari cimb 100rb”, “saldo”, “pengeluaran bulan lalu”, “sisa budget”, “tagihan” or “todo: beli galon”."}, "export": "Export chat", "exportFailed": "The export did not work. Reload the page and try again.", "composer": {"add":"Add", "quick":"Quick questions", "voice":"Dictate", "voiceStop":"Stop dictating", "voiceFail":"Dictation did not work. Check the microphone permission."}, "telegram": {"title":"Telegram","intro":"Write to the assistant from Telegram. Get a code here and send it to your bot.","generate":"Get a code","send":"Send this to your bot in Telegram:","expires":"It works once, for 10 minutes.","linked":"This account is linked to a Telegram chat.","unlink":"Unlink"}, "progress": {"reading":"Reading…","checking":"Checking your accounts…","asking":"Asking {model}…","still":"Still working…"}, "model": {"close":"Close","all":"Show all models","allTitle":"All models","allHint":"Pick any model. Flash and Flash-Lite are free; others may need billing on the key.","label":"Model","hint": "The dictionary reads first. The rest goes to AI, and you confirm it before it is saved."}, "copy": "Copy", "copied": "Copied", "review": {"rooms": {"title":"Chatrooms","hint":"Export another member’s chat with every number shown as 9s. Your own chat is exported in full.","line":"{count} messages · last {date}","export":"Export"}, "model": {"title":"AI model calls","hint":"Why the dictionary could not read a message. No text or amounts are kept.","empty":"The model has not been asked.","reason":"Reason","calls":"Asked","accepted":"Guess taken","other":"Other chosen","failed":"No use","tokens":"Tokens","reasons":{"partial_route": "Asked for more than a keyword shows", "no_route":"Could not tell it was an entry","category_none":"No category known"}}, "title": "Chat review", "subtitle": "The last 30 days. Counts only: no message text is stored for this.", "replies": "Replies", "unknown": "Not understood", "errors": "Errors", "asks": "Asked a question first", "saved": "Saved", "undone": "Undone", "corrected": "Corrected", "repeated": "Asked again", "editedLater": "Edited later", "deletedLater": "Deleted later", "share": "{percent}% of replies", "misses": "Not understood lately", "missesHint": "Phrases the bot could not read, taken from your own chat when this page opens. Add one as a keyword to teach it.", "missesEmpty": "Nothing was missed.", "addKeyword": "Add as keyword", "added": "Keyword added.", "taken": "That word already belongs to {category}.", "open": "Review"}, "corrected": "Changed to {name}.", "today": "Today", "yesterday": "Yesterday", "jump": "Jump to a date", "jumpHint": "A dot marks a day with messages.", "latest": "Back to latest", "tryTitle": "Try asking", "title": "Assistant", "beta": "Beta", "description": "Ask about your money or add something in plain words.", "placeholder": "Write a message", "send": "Send", "empty": "Try “kopi 25rb cash”, “saldo”, “sisa budget” or “todo: beli galon”.", "unknown": "I cannot read that yet. Write an amount with a category and an account, like “kopi 25rb cash”, or ask for your balance, budget, bills or to-dos.", "failed": "That did not work. Nothing was saved.", "stale": "That was already answered.", "saved": "Saved {amount} for {category} from {account} on {date}.", "todoSaved": "To-do added for {assignee}: {title}.", "undo": "Undo", "undone": "Undone. That transaction is deleted.", "savedMany": "Saved {count} entries. Undo takes all of them back.",
     "askItem": "About “{item}”",
     "ask": {"toAccount": "To which account?", "account": "Which account?", "category": "Which category?", "amount": "How much? Reply with the amount, like “25rb”.", "date": "Which day? Reply with one day, like “yesterday” or “10/12”."}, "answer": {"spendingIn": "Spending", "budgetIn": "Budget left", "entries": "Recent entries", "cols": {"date": "Date", "entry": "Entry", "account": "Account", "balance": "Balance", "category": "Category", "spent": "Spent", "left": "Left", "bill": "Bill", "due": "Due", "amount": "Amount", "todo": "To-do", "assignee": "For"}, "total": "Total {amount}", "more": "and {count} more", "nothing": "Nothing to show.", "balances": "Balances", "spending": "Spending this month", "budget": "Budget left this month", "bills": "Bills due", "todos": "Open to-dos", "overdue": "overdue", "left": "{amount} left", "over": "{amount} over", "due": "Due {date}"}},
   "nav": {
@@ -316,14 +316,14 @@
       "transactions": "Transactions",
       "accounts": "Accounts",
       "budget": "Budget",
-      "recurring": "Recurring",
+      "recurring": "Recurring bills",
       "debts": "Debts",
       "todo": "To-do",
       "chat": "Assistant",
       "assets": "Assets",
       "maintenance": "Maintenance",
       "tasks": "Service due",
-      "importantDates": "Important Dates",
+      "importantDates": "Important dates",
       "calendar": "Calendar",
       "reports": "Reports",
       "designDraft": "Design draft",
@@ -336,7 +336,7 @@
       "data": "Data",
       "categories": "Categories",
       "analyticsAccounts": "Analytics accounts",
-      "developer": "Developer tools",
+      "developer": "Developer",
       "members": "Members",
       "designSystem": "Design system",
       "progress": "Project progress",
@@ -534,7 +534,7 @@
       "emailNeeded": "Add an email address to get email alerts."
     },
     "security": {
-      "sessions": {"title": "Devices signed in ({count})", "thisDevice": "This device", "unknownDevice": "Unknown device", "unknownPlace": "Unknown location", "lastSeen": "Active {time}", "signedIn": "Signed in {time}", "signOut": "Sign out", "failed": "Could not sign that device out. Please try again.", "none": "No device is signed in."},
+      "sessions": {"title": "Active devices ({count})", "thisDevice": "This device", "unknownDevice": "Unknown device", "unknownPlace": "Unknown location", "lastSeen": "Active {time}", "signedIn": "Signed in {time}", "signOut": "Sign out", "failed": "Could not sign that device out. Please try again.", "none": "No device is signed in."},
       "title": "Sign-in and security",
       "description": "Changing your password signs you out on every other device.",
       "current": "Current password",
@@ -586,7 +586,7 @@
       "open": "Open in Google Sheets"
     },
     "sync": {
-      "title": "Sync with the spreadsheets",
+      "title": "Sync",
       "masterSupabase": "Prime keeps the data. Every change is copied to the spreadsheets within seconds, and edits made in a spreadsheet come back every night at midnight, or now with Sync now. When a row changed on both sides, the newer change wins; an edit in a spreadsheet counts as older unless its updated_at was raised.",
       "masterSheets": "The data still lives in the spreadsheets. The first sync, tonight at midnight or now, copies every tab into Prime; from then on Prime keeps the data and the spreadsheets follow.",
       "lastRun": "Last sync: {time}",
@@ -641,7 +641,7 @@
     },
     "developer": {
       "testPush": {"title": "Test push", "hint": "Sends a notice to every device where you turned push on.", "sendUnlock": "Send unlock request sample", "send": "Send test push", "sending": "Sending…", "sent": "Sent to {sent} devices, {failed} failed.", "none": "No device has push on. Turn it on under Alerts first.", "failed": "The test could not be sent.", "body": "This is a test from Prime."},
-      "title": "Developer tools",
+      "title": "Developer",
       "description": "For running Prime: debug mode, server errors and scheduled jobs. Only Developers see this page.",
       "debug": "Debug mode",
       "debugHint": "Shows a debug bar on every page and the ids of rows in forms. Only for you.",
@@ -673,7 +673,7 @@
       },
       "queues": {
         "title": "Queues",
-        "hint": "Saves waiting to reach the database, and changes waiting to reach the spreadsheets. Both retry by themselves; nobody else is told while they wait. The oldest 50 of each.",
+        "hint": "Data waiting to reach the database or a spreadsheet. Retried automatically, with no notification. The oldest 50 of each queue.",
         "refresh": "Refresh",
         "live": "Live",
         "liveHint": "Reads the queues again every {seconds} seconds while this tab is open.",
@@ -742,8 +742,8 @@
       "installed": "Prime is already installed on this device. Open it from your home screen."
     },
     "device": {
-      "title": "Layout on this device",
-      "description": "Automatic gives phones and tablets the phone layout, with the tab bar and bottom sheets, and computers the desktop layout. Pick one to keep it on this device.",
+      "title": "Layout",
+      "description": "Automatic picks the layout for the device. Another choice applies to this device only.",
       "auto": "Automatic",
       "phone": "Phone",
       "desktop": "Computer",
@@ -751,7 +751,7 @@
     },
     "apiKeys": {
       "title": "API keys",
-      "description": "Keys that let your scripts and other apps use Prime's REST API as you, in place of your password. A key works only on the API."
+      "description": "For scripts and apps that use Prime's REST API as you."
     },
     "about": {
       "title": "About",
@@ -762,7 +762,7 @@
       "description": "How to do the things that take a few steps.",
       "open": "Open {page}",
       "installment": {
-        "title": "A credit card purchase paid monthly",
+        "title": "Credit card installments",
         "steps": {
           "s1": "Open {debts} and choose {newInstallment}.",
           "s2": "Enter a name, the card, the charge per month, the number of months, the first charge date and a category, plus the one-time admin fee if there is one, then save.",
@@ -772,7 +772,7 @@
         }
       },
       "debt": {
-        "title": "Money borrowed or lent",
+        "title": "Debts",
         "steps": {
           "s1": "Open {debts} and choose {addDebt}.",
           "s2": "If the loan money is already in Transactions, open that entry, pick the debt under {more}, then open the debt and choose {principal} on the entry. It is then counted once.",
@@ -781,7 +781,7 @@
         }
       },
       "analytics": {
-        "title": "Follow an event or a project",
+        "title": "Events and projects",
         "steps": {
           "s1": "Open {analytics} and choose {addAnalytics}. A budget and dates are optional.",
           "s2": "On an entry, open {more} and pick the analytics account.",
@@ -1075,7 +1075,7 @@
     "reconcile": {
       "button": "Reconcile",
       "title": "Reconcile {name}",
-      "description": "Match this account's book balance with its statement. Pick the statement period, type the statement's closing balance, and post an adjustment for any difference that is left.",
+      "description": "Match the balance with the statement: pick the period, enter the closing balance, post the difference.",
       "summary": "Book balance",
       "before": "Opening balance, {date}",
       "moneyIn": "Inflows",
@@ -1465,7 +1465,7 @@
     "insight": {
       "income": "Income",
       "expense": "Expenses",
-      "title": "Money in and out by month",
+      "title": "Monthly cash flow",
       "hint": "In IDR at today's rates; transfers left out. The filters above apply."
     },
     "search": {
@@ -1957,7 +1957,7 @@
     "graph": {
       "budget": "Budget",
       "spent": "Spent",
-      "title": "Budgeted spending, last 6 months",
+      "title": "Budget, last 6 months",
       "hint": "Only the categories with a budget in each month."
     }
   },
@@ -2108,7 +2108,7 @@
     "soon": "Coming soon",
     "installment": {
       "add": "New installment",
-      "hint": "For a purchase on a credit card paid monthly. It makes the debt and a monthly bill that records each charge. The admin fee and a charge already due are recorded when you save. Do not enter the purchase itself.",
+      "hint": "Makes a debt and a monthly bill. The admin fee and charges already due are recorded now. Do not enter the purchase again.",
       "card": "Credit card",
       "monthly": "Charge per month",
       "months": "Months",

@@ -1,6 +1,6 @@
 {
   "importantDates": {
-    "title": "중요한 날",
+    "title": "중요한 날짜",
     "description": "생일, 서류, 차량 일정을 선택한 구성원에게 알려 줍니다.",
     "add": "날짜 추가",
     "edit": "날짜 수정",
@@ -224,7 +224,7 @@
   "app": {
     "name": "Prime",
     "tagline": "가정 관리",
-    "description": "Personal Resource & Inventory Management: 가계의 돈, 자산, 알림을 한곳에서."
+    "description": "가계의 돈, 자산, 알림을 한곳에서."
   },
   "auth": {
     "login": {
@@ -290,7 +290,7 @@
   "pushText": {"instant": "새 거래가 추가되었습니다.", "todoAssigned": "할 일이 지정되었습니다.", "todoDone": "할 일이 완료되었습니다.", "digest": "기한 지남 {overdue}건, 오늘 마감 {today}건, 곧 {soon}건.", "digestSubject": "Prime: 확인이 필요한 항목", "digestIntro": "확인이 필요한 항목입니다:", "digestOverdue": "기한 지남", "digestToday": "오늘 마감", "digestSoon": "곧 도래", "digestLine": "{title}, {date}"},
   "todo": {"title": "할 일", "description": "가족이 아직 해야 할 일입니다. 끝나면 체크하세요.", "filters": {"all": "전체", "mine": "내 것", "open": "진행 중", "done": "완료"}, "quickAdd": "할 일 추가", "assignee": "담당", "add": "추가", "adding": "추가 중…", "added": "할 일을 추가했습니다", "complete": "완료로 표시", "reopen": "다시 열기", "edit": "할 일 수정", "overdue": "기한 지남", "doneOn": "{date} 완료", "fields": {"title": "내용", "notes": "메모", "due": "마감일", "noDue": "마감일 없음"}, "deleteConfirm": "이 할 일을 삭제할까요?", "errors": {"title": "해야 할 일을 적어 주세요."}, "empty": {"all": "아직 할 일이 없습니다. 위에서 첫 항목을 추가하세요.", "mine": "내 할 일이 없습니다.", "open": "진행 중인 항목이 없습니다.", "done": "아직 완료한 항목이 없습니다."}},
   "oauth": {"title":"앱 연결","intro":"{client}이(가) {name} 권한으로 Prime을 사용하려고 합니다.","unverified":"이 앱은 스스로 등록했으며 확인되지 않았습니다. 방금 해당 앱에서 이 연결을 시작한 경우에만 계속하세요.","reads":"계좌, 거래, 예산, 청구서, 할 일을 읽을 수 있습니다.","writeLabel":"항목 생성, 변경, 삭제도 허용","writeHint":"기본값은 꺼짐입니다. 허용하면 실제 데이터를 본인 권한으로 바꿀 수 있습니다.","allow":"연결","deny":"취소","signInTitle":"{client}을(를) 연결하려면 로그인하세요","signInHint":"여기에서 가정용 로그인으로 로그인하세요. 앱은 로그인한 계정에 연결됩니다.","reauth":"{name}(으)로 로그인되어 있습니다. 앱이 연결 전에 다시 로그인하도록 요청했습니다.","signedInAs":"{name}(으)로 로그인됨","switchAccount":"다른 계정 사용","forbidden":"{name}은(는) 앱을 연결할 수 없습니다. 베타 기간에는 Developer만 연결할 수 있습니다. 다른 계정을 사용하거나 취소하세요.","returnTo":"{host}(으)로 돌아갑니다.","invalid":"이 연결 요청이 올바르지 않습니다. 앱에서 다시 시작하세요.","connected":"연결된 앱","connectedHint":"OAuth로 허용한 앱입니다. 연결을 끊으면 즉시 중단됩니다.","empty":"연결된 앱이 없습니다.","disconnect":"연결 끊기","readOnly":"읽기 전용","readWrite":"읽기 및 쓰기","lastUsed":"마지막 사용 {time}","neverUsed":"사용 안 함","by":"{name}"},
-  "chat": {"revised":{"title":"“{item}” 변경됨","before":"변경 전","after":"변경 후"},"correction":{"dropped": "취소했습니다. 저장된 것은 없습니다.", "use_undo": "저장한 항목을 되돌리려면 해당 답변의 실행 취소를 누르세요.", "no_target":"여기에는 바꿀 저장 항목이 없습니다.","which_entry":"어느 것인가요? “ganti nominal kopi jadi 30rb”처럼 항목을 말해 주세요.","no_change":"무엇을 바꿀까요? “harusnya 30rb” 또는 “ganti akun ke gopay”처럼 써 주세요.","transfer":"이체는 거래 화면에서 양쪽을 함께 바꿉니다.","changed_since":"그 뒤에 다시 바뀌어 되돌리지 않았습니다."}, "smalltalk": {"hello":"안녕하세요! 지출을 적거나 잔액을 물어보세요.","thanks":"천만에요.","help":"“kopi 25rb cash”, “saldo”, “pengeluaran bulan lalu”, “sisa budget”, “tagihan”, “todo: beli galon”처럼 써 보세요."}, "export": "채팅 내보내기", "exportFailed": "내보내기에 실패했습니다. 페이지를 새로고침한 뒤 다시 시도하세요.", "composer": {"add":"추가", "quick":"빠른 질문", "voice":"음성 입력", "voiceStop":"음성 입력 중지", "voiceFail":"음성 입력이 되지 않았습니다. 마이크 권한을 확인하세요."}, "telegram": {"title":"Telegram","intro":"Telegram에서 어시스턴트에게 쓰세요. 여기서 코드를 받아 봇에게 보내세요.","generate":"코드 받기","send":"Telegram에서 봇에게 이것을 보내세요:","expires":"한 번만, 10분 동안 유효합니다.","linked":"이 계정은 Telegram 채팅과 연결되어 있습니다.","unlink":"연결 해제"}, "progress": {"reading":"읽는 중…","checking":"계정을 확인하는 중…","asking":"{model}에게 묻는 중…","still":"아직 처리 중…"}, "model": {"close":"닫기","all":"모든 모델 보기","allTitle":"모든 모델","allHint":"원하는 모델을 고르세요. Flash와 Flash-Lite는 무료이고, 나머지는 키에 결제가 필요할 수 있습니다.","label":"모델","hint": "Prime이 먼저 읽고, 읽지 못한 것만 AI 모델로 보냅니다. 모델이 읽은 항목은 확인 후 저장됩니다."}, "copy": "복사", "copied": "복사됨", "review": {"rooms": {"title":"채팅방","hint":"다른 구성원의 채팅은 모든 숫자를 9로 바꿔 내보냅니다. 본인 채팅은 그대로 내보냅니다.","line":"메시지 {count}개 · 마지막 {date}","export":"내보내기"}, "model": {"title":"모델에 물어본 이유","hint":"사전이 메시지를 읽지 못할 때마다 모델에 물었고 그 이유를 기록합니다(텍스트와 금액은 저장하지 않음). 추측이 많이 받아들여질수록 그 이유를 사전 규칙으로 바꿀 수 있어 모델 호출이 줄어듭니다.","empty":"모델에 물어본 적이 없습니다.","reason":"이유","calls":"질문","accepted":"추측 수락","other":"다른 선택","failed":"쓸모 없음","tokens":"토큰","reasons":{"partial_route": "키워드로 보여줄 수 있는 것 이상을 요청함", "no_route":"내역인지 알 수 없음","category_none":"알려진 카테고리 없음"}}, "title": "채팅 검토", "subtitle": "최근 30일. 횟수만 집계하며 메시지 내용은 저장하지 않습니다.", "replies": "답변", "unknown": "이해 못 함", "errors": "오류", "asks": "먼저 질문함", "saved": "저장됨", "undone": "취소됨", "corrected": "수정됨", "repeated": "다시 물어봄", "editedLater": "나중에 수정", "deletedLater": "나중에 삭제", "share": "답변의 {percent}%", "misses": "최근 이해하지 못한 말", "missesHint": "봇이 읽지 못한 문장으로, 이 페이지를 열 때 내 채팅에서 가져옵니다. 키워드로 추가하면 봇이 배웁니다.", "missesEmpty": "놓친 것이 없습니다.", "addKeyword": "키워드로 추가", "added": "키워드를 추가했습니다.", "taken": "이 단어는 이미 {category}에 속해 있습니다.", "open": "검토"}, "corrected": "{name}(으)로 바꿨습니다.", "today": "오늘", "yesterday": "어제", "jump": "날짜로 이동", "jumpHint": "점은 메시지가 있는 날입니다.", "latest": "최신으로", "tryTitle": "이렇게 물어보세요", "title": "어시스턴트", "beta": "베타", "description": "돈에 대해 묻거나 쉬운 말로 내역을 추가하세요.", "placeholder": "메시지 입력", "send": "보내기", "empty": "“kopi 25rb cash”, “saldo”, “sisa budget”, “todo: beli galon”을 시도해 보세요.", "unknown": "아직 이해하지 못했어요. “kopi 25rb cash”처럼 금액, 카테고리, 계정을 함께 쓰거나 잔액, 예산, 청구서, 할 일을 물어보세요.", "failed": "처리하지 못했어요. 저장된 것이 없어요.", "stale": "이미 답한 질문이에요.", "saved": "{date}에 {account}에서 {category} {amount}을(를) 저장했어요.", "todoSaved": "{assignee}에게 할 일을 추가했어요: {title}.", "undo": "되돌리기", "undone": "되돌렸어요. 그 거래는 삭제되었어요.", "savedMany": "{count}건을 저장했어요. 실행 취소하면 모두 되돌려요.",
+  "chat": {"revised":{"title":"“{item}” 변경됨","before":"변경 전","after":"변경 후"},"correction":{"dropped": "취소했습니다. 저장된 것은 없습니다.", "use_undo": "저장한 항목을 되돌리려면 해당 답변의 실행 취소를 누르세요.", "no_target":"여기에는 바꿀 저장 항목이 없습니다.","which_entry":"어느 것인가요? “ganti nominal kopi jadi 30rb”처럼 항목을 말해 주세요.","no_change":"무엇을 바꿀까요? “harusnya 30rb” 또는 “ganti akun ke gopay”처럼 써 주세요.","transfer":"이체는 거래 화면에서 양쪽을 함께 바꿉니다.","changed_since":"그 뒤에 다시 바뀌어 되돌리지 않았습니다."}, "smalltalk": {"hello":"안녕하세요! 지출을 적거나 잔액을 물어보세요.","thanks":"천만에요.","help":"“kopi 25rb cash”, “saldo”, “pengeluaran bulan lalu”, “sisa budget”, “tagihan”, “todo: beli galon”처럼 써 보세요."}, "export": "채팅 내보내기", "exportFailed": "내보내기에 실패했습니다. 페이지를 새로고침한 뒤 다시 시도하세요.", "composer": {"add":"추가", "quick":"빠른 질문", "voice":"음성 입력", "voiceStop":"음성 입력 중지", "voiceFail":"음성 입력이 되지 않았습니다. 마이크 권한을 확인하세요."}, "telegram": {"title":"Telegram","intro":"Telegram에서 어시스턴트에게 쓰세요. 여기서 코드를 받아 봇에게 보내세요.","generate":"코드 받기","send":"Telegram에서 봇에게 이것을 보내세요:","expires":"한 번만, 10분 동안 유효합니다.","linked":"이 계정은 Telegram 채팅과 연결되어 있습니다.","unlink":"연결 해제"}, "progress": {"reading":"읽는 중…","checking":"계정을 확인하는 중…","asking":"{model}에게 묻는 중…","still":"아직 처리 중…"}, "model": {"close":"닫기","all":"모든 모델 보기","allTitle":"모든 모델","allHint":"원하는 모델을 고르세요. Flash와 Flash-Lite는 무료이고, 나머지는 키에 결제가 필요할 수 있습니다.","label":"모델","hint": "사전이 먼저 읽습니다. 나머지는 AI로 보내며, 저장 전에 확인합니다."}, "copy": "복사", "copied": "복사됨", "review": {"rooms": {"title":"채팅방","hint":"다른 구성원의 채팅은 모든 숫자를 9로 바꿔 내보냅니다. 본인 채팅은 그대로 내보냅니다.","line":"메시지 {count}개 · 마지막 {date}","export":"내보내기"}, "model": {"title":"AI 모델 호출","hint":"사전이 메시지를 읽지 못한 이유입니다. 텍스트와 금액은 저장하지 않습니다.","empty":"모델에 물어본 적이 없습니다.","reason":"이유","calls":"질문","accepted":"추측 수락","other":"다른 선택","failed":"쓸모 없음","tokens":"토큰","reasons":{"partial_route": "키워드로 보여줄 수 있는 것 이상을 요청함", "no_route":"내역인지 알 수 없음","category_none":"알려진 카테고리 없음"}}, "title": "채팅 검토", "subtitle": "최근 30일. 횟수만 집계하며 메시지 내용은 저장하지 않습니다.", "replies": "답변", "unknown": "이해 못 함", "errors": "오류", "asks": "먼저 질문함", "saved": "저장됨", "undone": "취소됨", "corrected": "수정됨", "repeated": "다시 물어봄", "editedLater": "나중에 수정", "deletedLater": "나중에 삭제", "share": "답변의 {percent}%", "misses": "최근 이해하지 못한 말", "missesHint": "봇이 읽지 못한 문장으로, 이 페이지를 열 때 내 채팅에서 가져옵니다. 키워드로 추가하면 봇이 배웁니다.", "missesEmpty": "놓친 것이 없습니다.", "addKeyword": "키워드로 추가", "added": "키워드를 추가했습니다.", "taken": "이 단어는 이미 {category}에 속해 있습니다.", "open": "검토"}, "corrected": "{name}(으)로 바꿨습니다.", "today": "오늘", "yesterday": "어제", "jump": "날짜로 이동", "jumpHint": "점은 메시지가 있는 날입니다.", "latest": "최신으로", "tryTitle": "이렇게 물어보세요", "title": "어시스턴트", "beta": "베타", "description": "돈에 대해 묻거나 쉬운 말로 내역을 추가하세요.", "placeholder": "메시지 입력", "send": "보내기", "empty": "“kopi 25rb cash”, “saldo”, “sisa budget”, “todo: beli galon”을 시도해 보세요.", "unknown": "아직 이해하지 못했어요. “kopi 25rb cash”처럼 금액, 카테고리, 계정을 함께 쓰거나 잔액, 예산, 청구서, 할 일을 물어보세요.", "failed": "처리하지 못했어요. 저장된 것이 없어요.", "stale": "이미 답한 질문이에요.", "saved": "{date}에 {account}에서 {category} {amount}을(를) 저장했어요.", "todoSaved": "{assignee}에게 할 일을 추가했어요: {title}.", "undo": "되돌리기", "undone": "되돌렸어요. 그 거래는 삭제되었어요.", "savedMany": "{count}건을 저장했어요. 실행 취소하면 모두 되돌려요.",
     "askItem": "“{item}”에 대해",
     "ask": {"toAccount": "어느 계좌로 보낼까요?", "account": "어느 계정인가요?", "category": "어느 카테고리인가요?", "amount": "얼마인가요? “25rb”처럼 금액으로 답해 주세요.", "date": "어느 날인가요? “yesterday”나 “10/12”처럼 하루로 답해 주세요."}, "answer": {"spendingIn": "지출", "budgetIn": "남은 예산", "entries": "최근 내역", "cols": {"date": "날짜", "entry": "내역", "account": "계정", "balance": "잔액", "category": "카테고리", "spent": "지출", "left": "남음", "bill": "청구서", "due": "기한", "amount": "금액", "todo": "할 일", "assignee": "담당"}, "total": "합계 {amount}", "more": "외 {count}개", "nothing": "표시할 내용이 없어요.", "balances": "잔액", "spending": "이번 달 지출", "budget": "이번 달 남은 예산", "bills": "납부 예정 청구서", "todos": "진행 중인 할 일", "overdue": "기한 지남", "left": "{amount} 남음", "over": "{amount} 초과", "due": "기한 {date}"}},
   "nav": {
@@ -316,7 +316,7 @@
       "transactions": "거래",
       "accounts": "계좌",
       "budget": "예산",
-      "recurring": "정기 항목",
+      "recurring": "정기 청구서",
       "debts": "부채",
       "todo": "할 일",
       "chat": "어시스턴트",
@@ -336,7 +336,7 @@
       "data": "데이터",
       "categories": "카테고리",
       "analyticsAccounts": "분석 계정",
-      "developer": "개발자 도구",
+      "developer": "개발자",
       "members": "구성원",
       "designSystem": "디자인 시스템",
       "progress": "프로젝트 진행",
@@ -522,7 +522,7 @@
       "emailNeeded": "이메일 알림을 받으려면 이메일 주소를 추가하세요."
     },
     "security": {
-      "sessions": {"title": "로그인한 기기 ({count})", "thisDevice": "이 기기", "unknownDevice": "알 수 없는 기기", "unknownPlace": "위치 알 수 없음", "lastSeen": "마지막 활동 {time}", "signedIn": "로그인 {time}", "signOut": "로그아웃", "failed": "해당 기기를 로그아웃하지 못했습니다. 다시 시도하세요.", "none": "로그인한 기기가 없습니다."},
+      "sessions": {"title": "사용 중인 기기 ({count})", "thisDevice": "이 기기", "unknownDevice": "알 수 없는 기기", "unknownPlace": "위치 알 수 없음", "lastSeen": "마지막 활동 {time}", "signedIn": "로그인 {time}", "signOut": "로그아웃", "failed": "해당 기기를 로그아웃하지 못했습니다. 다시 시도하세요.", "none": "로그인한 기기가 없습니다."},
       "title": "로그인 및 보안",
       "description": "비밀번호를 바꾸면 다른 모든 기기에서 로그아웃됩니다.",
       "current": "현재 비밀번호",
@@ -574,7 +574,7 @@
       "open": "Google 스프레드시트에서 열기"
     },
     "sync": {
-      "title": "스프레드시트와 동기화",
+      "title": "동기화",
       "masterSupabase": "데이터는 Prime이 보관합니다. 모든 변경은 몇 초 안에 스프레드시트로 복사되고, 스프레드시트에서 고친 내용은 매일 자정에, 또는 지금 동기화를 누르면 바로 돌아옵니다. 한 행이 양쪽에서 바뀌면 더 최근 변경이 남습니다. 스프레드시트의 수정은 updated_at을 올리지 않으면 더 오래된 것으로 봅니다.",
       "masterSheets": "데이터는 아직 스프레드시트에 있습니다. 오늘 자정 또는 지금 하는 첫 동기화가 모든 탭을 Prime으로 복사하고, 그 뒤로는 Prime이 데이터를 보관하고 스프레드시트가 따라갑니다.",
       "lastRun": "마지막 동기화: {time}",
@@ -629,7 +629,7 @@
     },
     "developer": {
       "testPush": {"title": "푸시 테스트", "hint": "푸시를 켠 모든 기기에 알림을 보냅니다.", "sendUnlock": "잠금 해제 요청 예시 보내기", "send": "테스트 알림 보내기", "sending": "보내는 중…", "sent": "{sent}대에 전송, {failed}대 실패.", "none": "푸시를 켠 기기가 없습니다. 먼저 알림 설정에서 켜세요.", "failed": "테스트를 보내지 못했습니다.", "body": "Prime에서 보낸 테스트입니다."},
-      "title": "개발자 도구",
+      "title": "개발자",
       "description": "Prime 운영용: 디버그 모드, 서버 오류, 예약 작업. 개발자만 이 페이지를 봅니다.",
       "debug": "디버그 모드",
       "debugHint": "모든 페이지에 디버그 막대를, 양식에 행 ID를 표시합니다. 나에게만 보입니다.",
@@ -661,7 +661,7 @@
       },
       "queues": {
         "title": "대기열",
-        "hint": "데이터베이스에 기록을 기다리는 저장과 스프레드시트에 반영을 기다리는 변경입니다. 둘 다 스스로 다시 시도하며, 기다리는 동안 다른 사람에게는 알리지 않습니다. 각각 가장 오래된 50건.",
+        "hint": "데이터베이스나 스프레드시트에 반영을 기다리는 데이터입니다. 알림 없이 자동으로 다시 시도합니다. 대기열마다 가장 오래된 50건.",
         "refresh": "새로 고침",
         "live": "실시간",
         "liveHint": "이 탭이 열려 있는 동안 {seconds}초마다 대기열을 다시 읽습니다.",
@@ -730,8 +730,8 @@
       "installed": "Prime이 이미 이 기기에 설치되어 있습니다. 홈 화면에서 여세요."
     },
     "device": {
-      "title": "이 기기의 화면 구성",
-      "description": "자동으로 두면 휴대폰과 태블릿은 탭 막대와 아래에서 올라오는 시트가 있는 휴대폰 화면을, 컴퓨터는 데스크톱 화면을 씁니다. 하나를 고르면 이 기기에서 계속 유지됩니다.",
+      "title": "화면 구성",
+      "description": "자동은 기기에 맞는 화면을 고릅니다. 다른 선택은 이 기기에만 적용됩니다.",
       "auto": "자동",
       "phone": "휴대폰",
       "desktop": "컴퓨터",
@@ -739,7 +739,7 @@
     },
     "apiKeys": {
       "title": "API 키",
-      "description": "스크립트와 다른 앱이 비밀번호 대신 나로서 Prime REST API를 쓰게 하는 키입니다. 키는 API에서만 작동합니다."
+      "description": "나로서 Prime REST API를 쓰는 스크립트와 앱용입니다."
     },
     "about": {
       "title": "정보",
@@ -750,7 +750,7 @@
       "description": "몇 단계가 필요한 작업을 하는 방법입니다.",
       "open": "{page} 열기",
       "installment": {
-        "title": "신용카드 할부 결제",
+        "title": "신용카드 할부",
         "steps": {
           "s1": "{debts}에서 {newInstallment}를 선택합니다.",
           "s2": "이름, 카드, 월 청구액, 개월 수, 첫 청구일, 카테고리를 입력하고 일회성 관리 수수료가 있으면 함께 입력한 뒤 저장합니다.",
@@ -760,7 +760,7 @@
         }
       },
       "debt": {
-        "title": "빌리거나 빌려준 돈",
+        "title": "부채",
         "steps": {
           "s1": "{debts}에서 {addDebt}를 선택합니다.",
           "s2": "빌린 돈이 거래에 이미 있으면 그 항목을 열어 {more}에서 부채를 고른 뒤, 부채를 열고 그 항목의 {principal}을 선택합니다. 그러면 한 번만 계산됩니다.",
@@ -769,7 +769,7 @@
         }
       },
       "analytics": {
-        "title": "행사나 프로젝트 추적",
+        "title": "행사와 프로젝트",
         "steps": {
           "s1": "{analytics}에서 {addAnalytics}를 선택합니다. 예산과 기간은 선택 사항입니다.",
           "s2": "항목에서 {more}를 열고 분석 계정을 고릅니다.",
@@ -1062,7 +1062,7 @@
     "reconcile": {
       "button": "잔액 맞추기",
       "title": "{name} 잔액 맞추기",
-      "description": "이 계좌의 장부 잔액을 거래 명세서와 맞춥니다. 명세서 기간을 고르고 기말 잔액을 입력한 뒤, 남은 차액은 조정으로 기록하세요.",
+      "description": "잔액을 명세서와 맞춥니다. 기간을 고르고 기말 잔액을 입력한 뒤 차액을 기록하세요.",
       "summary": "장부 잔액",
       "before": "기초 잔액, {date}",
       "moneyIn": "입금",
@@ -1452,7 +1452,7 @@
     "insight": {
       "income": "수입",
       "expense": "지출",
-      "title": "월별 들어온 돈과 나간 돈",
+      "title": "월별 현금 흐름",
       "hint": "오늘 환율 기준 IDR, 이체는 제외. 위의 필터가 적용됩니다."
     },
     "search": {
@@ -1667,7 +1667,7 @@
     "graph": {
       "budget": "예산",
       "spent": "사용",
-      "title": "예산 대비 지출, 최근 6개월",
+      "title": "예산, 최근 6개월",
       "hint": "그달에 예산이 있는 카테고리만 셉니다."
     }
   },
@@ -1818,7 +1818,7 @@
     "soon": "곧 제공",
     "installment": {
       "add": "새 할부",
-      "hint": "신용카드로 사고 매달 나눠 내는 구매용입니다. 부채와 매달 청구를 기록하는 고지서를 만듭니다. 관리 수수료와 이미 도래한 청구는 저장할 때 기록됩니다. 구매 자체는 따로 입력하지 마세요.",
+      "hint": "부채와 매달 청구서를 만듭니다. 관리 수수료와 이미 도래한 청구는 바로 기록됩니다. 구매는 다시 입력하지 마세요.",
       "card": "신용카드",
       "monthly": "월 청구액",
       "months": "개월 수",

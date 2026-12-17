@@ -12,6 +12,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ### Changed
 - Chat takes a typed category more loosely, and no longer asks an unreachable AI model twice for one message.
+- Shorter headings and hints across the app, one name for each thing (menu and page agree), and consistent Indonesian wording (Anda, rekening, rumah tangga).
 
 ### Fixed
 - Settings → Developer no longer fails to open after a connected app has changed data; the change history names the app.

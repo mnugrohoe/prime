@@ -1,6 +1,6 @@
 {
   "importantDates": {
-    "title": "大事な日",
+    "title": "大切な日",
     "description": "誕生日、書類、車両の日付を、選んだメンバーにお知らせします。",
     "add": "日付を追加",
     "edit": "日付を編集",
@@ -224,7 +224,7 @@
   "app": {
     "name": "Prime",
     "tagline": "家庭の管理",
-    "description": "Personal Resource & Inventory Management：家計のお金、資産、リマインダーをひとつの場所で。"
+    "description": "家計のお金、資産、リマインダーをひとつの場所で。"
   },
   "auth": {
     "login": {
@@ -290,7 +290,7 @@
   "pushText": {"instant": "新しい取引が追加されました。", "todoAssigned": "ToDoが割り当てられました。", "todoDone": "ToDoが完了しました。", "digest": "期限切れ{overdue}件、今日が期限{today}件、もうすぐ{soon}件。", "digestSubject": "Prime: 確認が必要なもの", "digestIntro": "確認が必要なものです:", "digestOverdue": "期限切れ", "digestToday": "今日が期限", "digestSoon": "もうすぐ", "digestLine": "{title}、{date}"},
   "todo": {"title": "ToDo", "description": "家族でまだやることです。終わったらチェックします。", "filters": {"all": "すべて", "mine": "自分", "open": "未完了", "done": "完了"}, "quickAdd": "ToDoを追加", "assignee": "担当", "add": "追加", "adding": "追加中…", "added": "ToDoを追加しました", "complete": "完了にする", "reopen": "未完了に戻す", "edit": "ToDoを編集", "overdue": "期限切れ", "doneOn": "{date}に完了", "fields": {"title": "内容", "notes": "メモ", "due": "期限", "noDue": "期限なし"}, "deleteConfirm": "このToDoを削除しますか?", "errors": {"title": "やることを入力してください。"}, "empty": {"all": "ToDoはまだありません。上から追加してください。", "mine": "あなたの分はありません。", "open": "未完了はありません。", "done": "完了したものはまだありません。"}},
   "oauth": {"title":"アプリを接続","intro":"{client} が {name} として Prime を使おうとしています。","unverified":"このアプリは自己登録されたもので、確認されていません。そのアプリから今この接続を始めた場合のみ続けてください。","reads":"口座、取引、予算、請求、ToDo を読み取れます。","writeLabel":"項目の作成・変更・削除も許可する","writeHint":"初期設定はオフです。許可すると実際のデータをあなたとして変更できます。","allow":"接続","deny":"キャンセル","signInTitle":"{client} を接続するにはサインイン","signInHint":"ここで家庭のログインでサインインしてください。アプリはサインインしたアカウントに接続されます。","reauth":"{name} としてサインインしています。接続の前にもう一度サインインするようアプリが求めています。","signedInAs":"{name} としてサインイン中","switchAccount":"別のアカウントを使う","forbidden":"{name} はアプリを接続できません。ベータ期間中は Developer のみ接続できます。別のアカウントを使うか、キャンセルしてください。","returnTo":"{host} に戻ります。","invalid":"この接続リクエストは無効です。アプリからやり直してください。","connected":"接続済みアプリ","connectedHint":"OAuth で許可したアプリです。接続を解除するとすぐに止まります。","empty":"接続されたアプリはありません。","disconnect":"接続解除","readOnly":"読み取り専用","readWrite":"読み書き","lastUsed":"最終使用 {time}","neverUsed":"未使用","by":"{name}"},
-  "chat": {"revised":{"title":"「{item}」を変更しました","before":"変更前","after":"変更後"},"correction":{"dropped": "取り消しました。何も保存していません。", "use_undo": "保存した記録を戻すには、その返信の「元に戻す」を押してください。", "no_target":"ここには変更できる記録がありません。","which_entry":"どれですか？「ganti nominal kopi jadi 30rb」のように項目を書いてください。","no_change":"何を変えますか？「harusnya 30rb」や「ganti akun ke gopay」のように書いてください。","transfer":"振替は取引画面で両側を一緒に変更します。","changed_since":"その後さらに変更されたため、元に戻していません。"}, "smalltalk": {"hello":"こんにちは！支出を書くか、残高を聞いてください。","thanks":"どういたしまして。","help":"「kopi 25rb cash」「saldo」「pengeluaran bulan lalu」「sisa budget」「tagihan」「todo: beli galon」などを試してください。"}, "export": "チャットをエクスポート", "exportFailed": "エクスポートできませんでした。ページを再読み込みして、もう一度お試しください。", "composer": {"add":"追加", "quick":"クイック質問", "voice":"音声入力", "voiceStop":"音声入力を停止", "voiceFail":"音声入力に失敗しました。マイクの権限を確認してください。"}, "telegram": {"title":"Telegram","intro":"Telegramからアシスタントに書けます。ここでコードを取り、ボットに送ってください。","generate":"コードを取得","send":"Telegramでボットにこれを送ってください：","expires":"一度だけ、10分間有効です。","linked":"このアカウントはTelegramのチャットとつながっています。","unlink":"解除"}, "progress": {"reading":"読み取り中…","checking":"口座を確認中…","asking":"{model}に確認中…","still":"まだ処理中…"}, "model": {"close":"閉じる","all":"すべてのモデルを表示","allTitle":"すべてのモデル","allHint":"好きなモデルを選べます。Flash と Flash-Lite は無料で、他はキーの課金が必要な場合があります。","label":"モデル","hint": "まずPrimeが読み取り、読めないものだけをAIモデルに送ります。モデルが読んだ記録は確認してから保存します。"}, "copy": "コピー", "copied": "コピーしました", "review": {"rooms": {"title":"チャットルーム","hint":"他のメンバーのチャットは数字をすべて9にしてエクスポートします。自分のチャットはそのままです。","line":"{count}件 · 最終 {date}","export":"エクスポート"}, "model": {"title":"モデルに聞いた理由","hint":"辞書が読めなかったメッセージごとにモデルへ聞き、その理由を記録します（本文と金額は保存しません）。推測が受け入れられるほど、その理由を辞書のルールにでき、モデルへの問い合わせが減ります。","empty":"モデルにはまだ聞いていません。","reason":"理由","calls":"問い合わせ","accepted":"推測を採用","other":"別を選択","failed":"使えず","tokens":"トークン","reasons":{"partial_route": "キーワードで表示できる以上の質問", "no_route":"記録か判断できず","category_none":"カテゴリ不明"}}, "title": "チャットの確認", "subtitle": "直近30日。件数のみで、メッセージの本文は保存しません。", "replies": "返信", "unknown": "理解できず", "errors": "エラー", "asks": "先に質問", "saved": "保存", "undone": "取り消し", "corrected": "修正", "repeated": "聞き直し", "editedLater": "後で編集", "deletedLater": "後で削除", "share": "返信の {percent}%", "misses": "最近わからなかった言葉", "missesHint": "ボットが読めなかった文を、このページを開いたときに自分のチャットから取り出します。キーワードに追加すると覚えます。", "missesEmpty": "見逃しはありません。", "addKeyword": "キーワードに追加", "added": "キーワードを追加しました。", "taken": "その言葉はすでに {category} にあります。", "open": "確認"}, "corrected": "{name} に変更しました。", "today": "今日", "yesterday": "昨日", "jump": "日付へ移動", "jumpHint": "点はメッセージのある日です。", "latest": "最新へ戻る", "tryTitle": "こう聞いてみましょう", "title": "アシスタント", "beta": "ベータ", "description": "お金のことを質問したり、普通の言葉で記録を追加できます。", "placeholder": "メッセージを入力", "send": "送信", "empty": "「kopi 25rb cash」「saldo」「sisa budget」「todo: beli galon」を試してください。", "unknown": "まだ読み取れません。「kopi 25rb cash」のように金額・カテゴリ・口座を書くか、残高・予算・請求・ToDoを聞いてください。", "failed": "うまくいきませんでした。何も保存されていません。", "stale": "すでに回答済みです。", "saved": "{date}に{account}から{category}として{amount}を保存しました。", "todoSaved": "{assignee}にToDoを追加しました：{title}。", "undo": "元に戻す", "undone": "元に戻しました。その取引は削除されました。", "savedMany": "{count}件を保存しました。元に戻すと全部取り消されます。",
+  "chat": {"revised":{"title":"「{item}」を変更しました","before":"変更前","after":"変更後"},"correction":{"dropped": "取り消しました。何も保存していません。", "use_undo": "保存した記録を戻すには、その返信の「元に戻す」を押してください。", "no_target":"ここには変更できる記録がありません。","which_entry":"どれですか？「ganti nominal kopi jadi 30rb」のように項目を書いてください。","no_change":"何を変えますか？「harusnya 30rb」や「ganti akun ke gopay」のように書いてください。","transfer":"振替は取引画面で両側を一緒に変更します。","changed_since":"その後さらに変更されたため、元に戻していません。"}, "smalltalk": {"hello":"こんにちは！支出を書くか、残高を聞いてください。","thanks":"どういたしまして。","help":"「kopi 25rb cash」「saldo」「pengeluaran bulan lalu」「sisa budget」「tagihan」「todo: beli galon」などを試してください。"}, "export": "チャットをエクスポート", "exportFailed": "エクスポートできませんでした。ページを再読み込みして、もう一度お試しください。", "composer": {"add":"追加", "quick":"クイック質問", "voice":"音声入力", "voiceStop":"音声入力を停止", "voiceFail":"音声入力に失敗しました。マイクの権限を確認してください。"}, "telegram": {"title":"Telegram","intro":"Telegramからアシスタントに書けます。ここでコードを取り、ボットに送ってください。","generate":"コードを取得","send":"Telegramでボットにこれを送ってください：","expires":"一度だけ、10分間有効です。","linked":"このアカウントはTelegramのチャットとつながっています。","unlink":"解除"}, "progress": {"reading":"読み取り中…","checking":"口座を確認中…","asking":"{model}に確認中…","still":"まだ処理中…"}, "model": {"close":"閉じる","all":"すべてのモデルを表示","allTitle":"すべてのモデル","allHint":"好きなモデルを選べます。Flash と Flash-Lite は無料で、他はキーの課金が必要な場合があります。","label":"モデル","hint": "まず辞書が読み取ります。残りはAIに送り、保存する前に確認します。"}, "copy": "コピー", "copied": "コピーしました", "review": {"rooms": {"title":"チャットルーム","hint":"他のメンバーのチャットは数字をすべて9にしてエクスポートします。自分のチャットはそのままです。","line":"{count}件 · 最終 {date}","export":"エクスポート"}, "model": {"title":"AIモデルの呼び出し","hint":"辞書がメッセージを読めなかった理由です。本文と金額は保存しません。","empty":"モデルにはまだ聞いていません。","reason":"理由","calls":"問い合わせ","accepted":"推測を採用","other":"別を選択","failed":"使えず","tokens":"トークン","reasons":{"partial_route": "キーワードで表示できる以上の質問", "no_route":"記録か判断できず","category_none":"カテゴリ不明"}}, "title": "チャットの確認", "subtitle": "直近30日。件数のみで、メッセージの本文は保存しません。", "replies": "返信", "unknown": "理解できず", "errors": "エラー", "asks": "先に質問", "saved": "保存", "undone": "取り消し", "corrected": "修正", "repeated": "聞き直し", "editedLater": "後で編集", "deletedLater": "後で削除", "share": "返信の {percent}%", "misses": "最近わからなかった言葉", "missesHint": "ボットが読めなかった文を、このページを開いたときに自分のチャットから取り出します。キーワードに追加すると覚えます。", "missesEmpty": "見逃しはありません。", "addKeyword": "キーワードに追加", "added": "キーワードを追加しました。", "taken": "その言葉はすでに {category} にあります。", "open": "確認"}, "corrected": "{name} に変更しました。", "today": "今日", "yesterday": "昨日", "jump": "日付へ移動", "jumpHint": "点はメッセージのある日です。", "latest": "最新へ戻る", "tryTitle": "こう聞いてみましょう", "title": "アシスタント", "beta": "ベータ", "description": "お金のことを質問したり、普通の言葉で記録を追加できます。", "placeholder": "メッセージを入力", "send": "送信", "empty": "「kopi 25rb cash」「saldo」「sisa budget」「todo: beli galon」を試してください。", "unknown": "まだ読み取れません。「kopi 25rb cash」のように金額・カテゴリ・口座を書くか、残高・予算・請求・ToDoを聞いてください。", "failed": "うまくいきませんでした。何も保存されていません。", "stale": "すでに回答済みです。", "saved": "{date}に{account}から{category}として{amount}を保存しました。", "todoSaved": "{assignee}にToDoを追加しました：{title}。", "undo": "元に戻す", "undone": "元に戻しました。その取引は削除されました。", "savedMany": "{count}件を保存しました。元に戻すと全部取り消されます。",
     "askItem": "「{item}」について",
     "ask": {"toAccount": "どの口座へ送りますか？", "account": "どの口座ですか？", "category": "どのカテゴリですか？", "amount": "いくらですか？「25rb」のように金額で返信してください。", "date": "いつですか？「yesterday」や「10/12」のように1日で返信してください。"}, "answer": {"spendingIn": "支出", "budgetIn": "残り予算", "entries": "最近の記録", "cols": {"date": "日付", "entry": "内容", "account": "口座", "balance": "残高", "category": "カテゴリ", "spent": "支出", "left": "残り", "bill": "請求", "due": "期限", "amount": "金額", "todo": "やること", "assignee": "担当"}, "total": "合計 {amount}", "more": "ほか{count}件", "nothing": "表示するものはありません。", "balances": "残高", "spending": "今月の支出", "budget": "今月の残り予算", "bills": "期限の請求", "todos": "未完了のToDo", "overdue": "期限切れ", "left": "残り {amount}", "over": "{amount} 超過", "due": "期限 {date}"}},
   "nav": {
@@ -316,7 +316,7 @@
       "transactions": "取引",
       "accounts": "口座",
       "budget": "予算",
-      "recurring": "定期項目",
+      "recurring": "定期の請求",
       "debts": "負債",
       "todo": "ToDo",
       "chat": "アシスタント",
@@ -336,7 +336,7 @@
       "data": "データ",
       "categories": "カテゴリ",
       "analyticsAccounts": "分析アカウント",
-      "developer": "開発者ツール",
+      "developer": "開発者",
       "members": "メンバー",
       "designSystem": "デザインシステム",
       "progress": "プロジェクトの進捗",
@@ -522,7 +522,7 @@
       "emailNeeded": "メール通知を受け取るには、メールアドレスを追加してください。"
     },
     "security": {
-      "sessions": {"title": "ログイン中の端末（{count}）", "thisDevice": "この端末", "unknownDevice": "不明な端末", "unknownPlace": "場所不明", "lastSeen": "最終利用 {time}", "signedIn": "ログイン {time}", "signOut": "ログアウトさせる", "failed": "その端末をログアウトできませんでした。もう一度お試しください。", "none": "ログイン中の端末はありません。"},
+      "sessions": {"title": "使用中の端末（{count}）", "thisDevice": "この端末", "unknownDevice": "不明な端末", "unknownPlace": "場所不明", "lastSeen": "最終利用 {time}", "signedIn": "ログイン {time}", "signOut": "ログアウトさせる", "failed": "その端末をログアウトできませんでした。もう一度お試しください。", "none": "ログイン中の端末はありません。"},
       "title": "ログインとセキュリティ",
       "description": "パスワードを変更すると、ほかのすべての端末からログアウトします。",
       "current": "現在のパスワード",
@@ -574,7 +574,7 @@
       "open": "Google スプレッドシートで開く"
     },
     "sync": {
-      "title": "スプレッドシートと同期",
+      "title": "同期",
       "masterSupabase": "データは Prime が保持します。変更は数秒でスプレッドシートにコピーされ、スプレッドシートでの編集は毎晩0時に、または「今すぐ同期」ですぐに戻ります。同じ行が両方で変わったときは新しい変更を残します。スプレッドシートでの編集は、updated_at を進めない限り古い方として扱います。",
       "masterSheets": "データはまだスプレッドシートにあります。今夜0時か今行う最初の同期で全タブを Prime にコピーし、以後は Prime がデータを保持してスプレッドシートが追従します。",
       "lastRun": "前回の同期: {time}",
@@ -629,7 +629,7 @@
     },
     "developer": {
       "testPush": {"title": "プッシュのテスト", "hint": "プッシュをオンにしたすべての端末に通知を送ります。", "sendUnlock": "ロック解除リクエストの例を送る", "send": "テスト通知を送る", "sending": "送信中…", "sent": "{sent}台に送信、{failed}台は失敗。", "none": "プッシュがオンの端末がありません。先に通知設定でオンにしてください。", "failed": "テストを送信できませんでした。", "body": "Primeからのテストです。"},
-      "title": "開発者ツール",
+      "title": "開発者",
       "description": "Prime の運用向け: デバッグモード、サーバーエラー、予定ジョブ。このページは開発者だけに表示されます。",
       "debug": "デバッグモード",
       "debugHint": "すべてのページにデバッグバーを、フォームに行の ID を表示します。自分にだけ表示されます。",
@@ -661,7 +661,7 @@
       },
       "queues": {
         "title": "キュー",
-        "hint": "データベースへの書き込みを待つ保存と、スプレッドシートへの反映を待つ変更です。どちらも自動で再試行し、待っている間はほかの人には知らせません。それぞれ古い順に 50 件。",
+        "hint": "データベースかスプレッドシートへの反映を待つデータです。自動で再試行し、通知はしません。各キューの古い順に 50 件。",
         "refresh": "再読み込み",
         "live": "ライブ",
         "liveHint": "このタブを開いている間、{seconds} 秒ごとにキューを読み直します。",
@@ -730,8 +730,8 @@
       "installed": "Prime はこの端末にインストール済みです。ホーム画面から開いてください。"
     },
     "device": {
-      "title": "この端末のレイアウト",
-      "description": "自動では、スマートフォンとタブレットはタブバーと下から出るシートのあるスマートフォン用レイアウト、パソコンはデスクトップ用レイアウトになります。1つを選ぶと、この端末ではそのまま固定されます。",
+      "title": "レイアウト",
+      "description": "自動では端末に合ったレイアウトになります。ほかの選択はこの端末だけに適用されます。",
       "auto": "自動",
       "phone": "スマートフォン",
       "desktop": "パソコン",
@@ -739,7 +739,7 @@
     },
     "apiKeys": {
       "title": "APIキー",
-      "description": "スクリプトや他のアプリが、パスワードの代わりにあなたとして Prime の REST API を使うためのキーです。キーは API でのみ使えます。"
+      "description": "あなたとして Prime の REST API を使うスクリプトやアプリ用です。"
     },
     "about": {
       "title": "このアプリについて",
@@ -760,7 +760,7 @@
         }
       },
       "debt": {
-        "title": "借りたお金、貸したお金",
+        "title": "負債",
         "steps": {
           "s1": "{debts}を開き、{addDebt}を選びます。",
           "s2": "借りたお金がすでに取引にある場合は、その項目を開いて{more}で負債を選び、負債を開いてその項目の{principal}を選びます。これで一度だけ数えられます。",
@@ -769,7 +769,7 @@
         }
       },
       "analytics": {
-        "title": "イベントやプロジェクトを追う",
+        "title": "イベントとプロジェクト",
         "steps": {
           "s1": "{analytics}を開き、{addAnalytics}を選びます。予算と期間は任意です。",
           "s2": "項目で{more}を開き、分析アカウントを選びます。",
@@ -1062,7 +1062,7 @@
     "reconcile": {
       "button": "残高を照合",
       "title": "{name} の残高照合",
-      "description": "この口座の帳簿残高を明細と照合します。明細の期間を選び、期末残高を入力して、残った差額は調整として記帳します。",
+      "description": "残高を明細に合わせます。期間を選び、期末残高を入力して、差額を記帳します。",
       "summary": "帳簿残高",
       "before": "期首残高、{date}",
       "moneyIn": "入金",
@@ -1452,7 +1452,7 @@
     "insight": {
       "income": "収入",
       "expense": "支出",
-      "title": "月ごとの入金と出金",
+      "title": "月ごとの収支",
       "hint": "今日のレートで IDR 換算、振替は除外。上のフィルターが適用されます。"
     },
     "search": {
@@ -1667,7 +1667,7 @@
     "graph": {
       "budget": "予算",
       "spent": "使用額",
-      "title": "予算と支出、直近 6 か月",
+      "title": "予算、直近 6 か月",
       "hint": "その月に予算があるカテゴリだけを数えます。"
     }
   },
@@ -1818,7 +1818,7 @@
     "soon": "近日公開",
     "installment": {
       "add": "新しい分割払い",
-      "hint": "クレジットカードで購入して毎月支払う場合に使います。借入と、毎月の請求を記録する定期支払いを作成します。手数料と期日を迎えた請求は保存時に記録されます。購入自体は入力しないでください。",
+      "hint": "借入と毎月の請求を作成します。手数料と期日を迎えた請求はすぐ記録されます。購入は改めて入力しないでください。",
       "card": "クレジットカード",
       "monthly": "毎月の請求額",
       "months": "回数（月）",
