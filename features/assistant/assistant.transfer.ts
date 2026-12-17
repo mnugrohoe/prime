@@ -37,7 +37,12 @@ function destination(message: string, context: ReaderContext): Named[] {
     const found = account.kind === "one" ? [account.value] : account.values;
     if (!found.some((a) => a.name.toLowerCase().split(/\s+/).includes(first))) return [];
   }
-  return account.kind === "one" ? [account.value] : account.kind === "many" ? account.values : [];
+  if (account.kind === "one") return [account.value];
+  if (account.kind === "none") return [];
+  // "mandiri suami" fits Mandiri and Mandiri CC, but names all of Mandiri only (owner's chat 2026-12-17)
+  const said = new Set(text.toLowerCase().split(/[^\p{L}\p{N}]+/u));
+  const whole = account.values.filter((a) => a.name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).every((w) => said.has(w)));
+  return whole.length === 1 ? whole : account.values;
 }
 
 export function readTransfer(message: string, context: ReaderContext): TransferReading | null {

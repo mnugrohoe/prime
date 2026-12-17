@@ -77,6 +77,10 @@ const CORRECTION = [
   /^\s*(?:salah|harusnya|hapus|batal|batalin|cancel|koreksi|revisi|(?:ganti|ubah)\s+(?:akun|rekening|kategori|jumlah|nominal|tanggal|jadi|ke)(?:nya)?)(?![\p{L}])|(?<![\p{L}])(?:ga|gak|nggak|enggak|tidak) jadi(?![\p{L}])/iu,
   // "eh salah kategori", "bukan, kategorinya groceries", "bukan itu"
   /^\s*(?:(?:eh|duh|maaf|sorry)[\s,]+)?(?:salah|seharusnya|bukan\s*,|bukan\s+itu)(?![\p{L}])/iu,
+  // "bukan 2jt tapi 2,75jt", "bukan makan tapi groceries" (owner's chat 2026-12-17)
+  /^\s*bukan\s+\S.*?\s(?:tapi|tp|tpi|melainkan)\s+\S/iu,
+  // "kategorinya ride", "kategori nya trip", "akunnya bca": naming the part and its new value
+  /^\s*(?:kategori|category|akun|rekening)\s*nya\s+(?!apa|berapa|brp|ada)\S/iu,
   // "kategorinya harusnya internet", "nominalnya 50rb bukan 40rb"
   /^\s*(?:kategori|category|akun|rekening|nominal|jumlah|harga|tanggal|tgl)(?:nya)?\s+(?:harusnya|seharusnya|bukan|jadi|ganti|salah)(?![\p{L}])/iu,
   /^\s*(?:nominal|jumlah|harga)nya\s+(?:rp\.?\s*)?\d/iu,

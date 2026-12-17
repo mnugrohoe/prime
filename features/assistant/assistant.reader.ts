@@ -78,7 +78,8 @@ function parseNumber(token: string): number | null {
 const AMOUNT = new RegExp(`(?:${WORD}(rp)\\.?\\s*|${WORD})(\\d[\\d.,]*)\\s*(rb|ribu|rebu|k|jt|juta|mio)?${END}`, "giu");
 
 // "1jt500rb": a million and some thousands written together
-const COMPOUND = new RegExp(`${WORD}(\\d+(?:[.,]\\d+)?)\\s*(?:jt|juta)(\\d{1,3})\\s*(?:rb|ribu|k)?${END}`, "giu");
+// "2jt 750" too, with a space, three bare digits (owner's chat 2026-12-17); "1jt 500rb" stays two items, "1jt 2 orang" a million
+const COMPOUND = new RegExp(`${WORD}(\\d+(?:[.,]\\d+)?)\\s*(?:jt|juta)(?:(\\d{1,3})\\s*(?:rb|ribu|k)?|\\s+(\\d{3})(?!\\d)(?!\\s*(?:rb|ribu|rebu|k|jt|juta|mio)(?![\\p{L}])))${END}`, "giu");
 // "kopi25rb": a number glued to the word before it counts only with a unit, so "bca2" is never an amount
 const GLUED = /(?<=\p{L})(\d[\d.,]*)\s*(rb|ribu|rebu|jt|juta|k|mio)(?![\p{L}\p{N}])/giu;
 
@@ -94,7 +95,7 @@ function readAmounts(text: string): { values: number[]; spans: [number, number][
   for (const m of text.matchAll(COMPOUND)) {
     const millions = parseNumber(m[1]!);
     if (millions === null) continue;
-    add(Math.round((millions * 1e6 + Number(m[2]) * 1e3) * 100) / 100, m.index!, m.index! + m[0].length);
+    add(Math.round((millions * 1e6 + Number(m[2] ?? m[3]) * 1e3) * 100) / 100, m.index!, m.index! + m[0].length);
     rest = cut(rest, [[m.index!, m.index! + m[0].length]]);
   }
   for (const m of rest.matchAll(AMOUNT)) {
@@ -471,7 +472,7 @@ const has = (text: string, re: string) => new RegExp(`${WORD}(?:${re})${END}`, "
 const QUESTIONS: { tool: "get_bills_due" | "get_budget_left" | "get_balances" | "get_spending" | "get_todos"; words: string }[] = [
   { tool: "get_bills_due", words: "tagihan|cicilan|bills?|jatuh tempo|due|belum (?:di ?)?bayar" },
   { tool: "get_budget_left", words: "budget|anggaran|sisa (?:dana|jatah)(?= +\\p{L}{3,})|over|overbudget|melebihi|kelebihan|jebol" },
-  { tool: "get_balances", words: "saldo|balances?|sisa uang|sisa duit|duit(?:ku| gue| gw| saya| aku)? sisa|isi dompet|uang saya" },
+  { tool: "get_balances", words: "saldo|balances?|sisa uang|sisa duit|duit(?:ku| gue| gw| saya| aku)? sisa|isi dompet|uang saya|cek tabungan|lihat tabungan|tabungan(?:ku| gue| gw| saya| aku)? berapa" },
   { tool: "get_spending", words: "pemakaian|terpakai|pengeluaran|spending|spent|spend|habis berapa|abis berapa|keluar berapa|udah keluar|boncos|menguras|terboros|boros|paling banyak|(?:duit|uang)(?:ku|nya)? (?:ke ?mana|larinya)|ke ?mana (?:aja )?(?:duit|uang)" },
   { tool: "get_todos", words: "todos?|to-dos?|tugas|to do" },
 ];

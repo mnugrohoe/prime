@@ -1,4 +1,4 @@
-import { ownAccount, readMessage, type Named, type ReaderContext } from "./assistant.reader";
+import { optionNamed, ownAccount, readMessage, type Named, type ReaderContext } from "./assistant.reader";
 
 // "salah, harusnya 30rb", "ganti akun ke gopay": what to change on an entry already saved, and which one is
 // meant. Only what the line says is changed. Pure.
@@ -20,6 +20,9 @@ const has = (text: string, re: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${re
 
 export function readChange(message: string, context: ReaderContext): Change | null {
   // "50rb bukan 40rb", "internet bukan transport": what follows "bukan" is the value being replaced
+  // "bukan 2jt tapi 2750000": only what follows "tapi" is meant
+  const but = /^\s*bukan\s+.+?\s(?:tapi|tp|tpi|melainkan)\s+(.+)$/iu.exec(message);
+  if (but) return readChange(but[1]!, context);
   const wanted = message.replace(/(?<=\S\s+)bukan\s+(?:rp\.?\s*)?[^\s,]+(?:\s+(?:rb|ribu|k|jt|juta)(?![\p{L}]))?/giu, "");
   const reading = ownAccount(readMessage(wanted, context), context.person);
   // naming the part ("ganti kategori ...") changes that part alone
@@ -30,6 +33,11 @@ export function readChange(message: string, context: ReaderContext): Change | nu
   if (want("date") && !reading.dateAssumed && reading.date.kind === "one") change.date = reading.date.value;
   if (want("account") && reading.account.kind === "one") change.account = reading.account.value;
   if (want("category") && reading.category.kind === "one") change.category = reading.category.value;
+  // "kategorinya ride": a part of a category's name, when only one fits (owner's chat 2026-12-17)
+  else if (only === "category") {
+    const named = optionNamed(wanted.replace(/(?<![\p{L}])(?:kategori|category)\s*(?:nya)?(?![\p{L}])/giu, " "), context.categories.filter((c) => c.active && !c.group).map((c) => ({ appId: c.appId, name: c.fullName })));
+    if (named) change.category = named;
+  }
   return Object.keys(change).length > 0 ? change : null;
 }
 
