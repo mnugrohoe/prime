@@ -46,6 +46,19 @@ Verified on localhost (development database) with the MCP SDK's own OAuth client
 ### Gemini app (Google's help, read 2026-12-16)
 [Connect custom apps](https://support.google.com/gemini/answer/17209137): **18 or over and in the US**, a personal Google account (no Workspace), History on, English only. Added on gemini.google.com only (Settings → Connected Apps → Custom apps, the MCP server URL), then usable on mobile with `@`. A Client ID and secret are asked only when the server has no dynamic registration; Prime has it. So a household outside the US cannot use it yet. Not tried: Prime registers public clients only (`token_endpoint_auth_method` none, at most 5 redirect addresses), and Google's developer guide asks servers not to rotate refresh tokens, which Prime does.
 
+### Other clients (their documentation read 2026-12-17; none tried after these changes)
+ChatGPT connect failed on 2026-12-16; the step it failed at is not known (runtime logs had expired). Hardened since, to be re-tried after a deploy: `state` is returned whole (it was cut at 500), any port for http loopback addresses (RFC 8252 §7.3), a trailing slash on `resource`, `client_id` from HTTP Basic, a requested secret method answered with `none`, a 401 challenge on GET, and refusals logged as `mcp.oauth.*` warnings (reasons only, 10 a minute per instance).
+
+| Client | Note |
+|---|---|
+| ChatGPT | DCR, PKCE S256, `resource`: matches. Custom servers are added under Plugins |
+| Codex, Gemini CLI | loopback port varies: covered now. Gemini CLI: use `httpUrl`, not `url` |
+| Qwen Code | default `localhost:7777`; use `httpUrl` |
+| DeepSeek Harness | DCR on first authorization; rejects redirects, so give the final `/api/mcp` address |
+| Gemini app | Google asks servers not to rotate refresh tokens; Prime keeps rotating (security). US only |
+
+Not changed on purpose: refresh rotation, exact https addresses, no Client ID Metadata Documents (the server would fetch a caller's URL: SSRF).
+
 ## For the AI that connects: the guide
 The server sends its guide as the MCP `instructions` on connect (`features/mcp/mcp.guide.ts`); the same text is the local skill `prime-mcp` (gitignored, like `assistant-fallback`). Keep the three in step.
 

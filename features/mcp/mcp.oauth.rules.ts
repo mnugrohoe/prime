@@ -27,10 +27,32 @@ export function isAllowedRedirect(raw: string): boolean {
   return url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
 }
 
+const LOOPBACK = ["localhost", "127.0.0.1", "[::1]"];
+const loopback = (raw: string): URL | null => {
+  if (!isAllowedRedirect(raw)) return null;
+  const url = new URL(raw);
+  return url.protocol === "http:" && LOOPBACK.includes(url.hostname) ? url : null;
+};
+
+/**
+ * Is `sent` the registered address? Exactly, except that a desktop app's listener takes any free port: for http on this machine
+ * the port may differ, everything else may not (RFC 8252 §7.3).
+ */
+export function matchesRedirect(registered: string, sent: string): boolean {
+  if (registered === sent) return true;
+  const [a, b] = [loopback(registered), loopback(sent)];
+  return !!a && !!b && a.hostname === b.hostname && a.pathname === b.pathname && a.search === b.search;
+}
+
+/** The longest `state` carried: it goes back exactly as it came, so a longer one is refused and never cut. */
+export const STATE_MAX = 4096;
+
 export const registrationSchema = z.object({
-  client_name: z.string().trim().min(1).max(80).optional(),
+  // a long name is shortened, not refused (RFC 7591 lets the server change what was asked)
+  client_name: z.string().trim().min(1).transform((name) => name.slice(0, 80)).optional(),
   redirect_uris: z.array(z.string().max(500)).min(1).max(5),
-  token_endpoint_auth_method: z.enum(["none"]).optional(),
+  // only public clients exist here: whatever is asked, the answer says "none" and no secret is ever issued
+  token_endpoint_auth_method: z.string().max(40).optional(),
   grant_types: z.array(z.string()).optional(),
   response_types: z.array(z.string()).optional(),
   scope: z.string().max(200).optional(),
@@ -73,6 +95,8 @@ export function originFrom(env: { APP_URL?: string; VERCEL_PROJECT_PRODUCTION_UR
 }
 
 export const resourcePath = "/api/mcp";
+/** The same resource (RFC 8707), with or without a trailing slash. */
+export const sameResource = (sent: string, served: string) => sent.replace(/\/+$/, "") === served.replace(/\/+$/, "");
 
 // ---- The authorization request (RFC 6749 §4.1.1, RFC 7636, RFC 8707) ----
 
@@ -113,17 +137,18 @@ export type AuthorizeCheck =
 export function checkAuthorizeRequest(params: AuthorizeParams, client: ClientLike | null, resource: string | null): AuthorizeCheck {
   if (!resource || !client || params.client_id !== client.clientId) return { kind: "fatal" };
   const redirectUri = params.redirect_uri ?? (client.redirectUris.length === 1 ? client.redirectUris[0]! : "");
-  if (!redirectUri || !client.redirectUris.includes(redirectUri)) return { kind: "fatal" };
-  const state = params.state ? params.state.slice(0, 500) : null;
+  if (!redirectUri || !client.redirectUris.some((registered) => matchesRedirect(registered, redirectUri))) return { kind: "fatal" };
+  const state = params.state && params.state.length <= STATE_MAX ? params.state : null;
   const fail = (error: AuthorizeErrorCode, description: string): AuthorizeCheck => ({ kind: "error", redirectUri, state, error, description });
 
+  if (params.state && params.state.length > STATE_MAX) return fail("invalid_request", "state is too long.");
   if (params.response_type !== "code") return fail("unsupported_response_type", "Only response_type=code is supported.");
   // PKCE with S256 is required (OAuth 2.1, MCP authorization): none, "plain" or a malformed challenge is refused
   if (!params.code_challenge) return fail("invalid_request", "code_challenge is required (PKCE).");
   if (params.code_challenge_method !== "S256") return fail("invalid_request", "code_challenge_method must be S256.");
   if (!isChallenge(params.code_challenge)) return fail("invalid_request", "code_challenge is not a valid S256 challenge.");
   // RFC 8707: a token can only be asked for this server's MCP endpoint
-  if (params.resource && params.resource !== resource) return fail("invalid_target", "That resource is not served here.");
+  if (params.resource && !sameResource(params.resource, resource)) return fail("invalid_target", "That resource is not served here.");
   const prompt = promptOf(params.prompt);
   if (prompt.has("none") && prompt.size > 1) return fail("invalid_request", "prompt=none cannot be combined with other values.");
   return { kind: "ok", redirectUri, state, challenge: params.code_challenge, resource, prompt };
@@ -159,5 +184,5 @@ export const silentAnswer = (signedIn: boolean): AuthorizeErrorCode => (signedIn
 /** A client may name its redirect address at the token endpoint or, when the request left it out, omit it there too. */
 export function sameRedirect(granted: string, sent: string | null, registered: string[]): boolean {
   if (sent) return sent === granted;
-  return registered.length === 1 && registered[0] === granted;
+  return registered.length === 1 && matchesRedirect(registered[0]!, granted);
 }

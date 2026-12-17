@@ -24,6 +24,9 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - A new fill-up starts from the vehicle's last one (fuel, price, account, station). The nearest gas station is looked up only when you tap the location button.
 
 ### Fixed
+- Spending by category on Home had two "See all". The one in the title now opens every category's bar with a table of the subcategories; the button under the list and the ⋮ menu are gone.
+- Connecting another AI app (OAuth): the request's `state` goes back exactly as sent (it was cut at 500 characters), a desktop app may listen on any local port, a resource with a trailing slash is accepted, and a refused sign-in is now noted in the error log. Refresh tokens and https addresses are as strict as before.
+- The accounts on Home no longer scroll inside their card on a computer: all five show.
 - Card debt no longer says no card owes money when a card owes but has no payment day; it asks for the payment day instead.
 
 ## 0.1.21 · 2026-12-17

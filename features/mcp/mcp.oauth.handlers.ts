@@ -1,6 +1,7 @@
 import "server-only";
 import { recordLog } from "@/lib/app-log";
-import { ACCESS_SECONDS, AUTHORIZE_ENDPOINT, SCOPES, challengeOf, isAllowedRedirect, isVerifier, originFrom, registrationSchema, resourcePath, sameRedirect } from "./mcp.oauth.rules";
+import { ACCESS_SECONDS, AUTHORIZE_ENDPOINT, SCOPES, challengeOf, isAllowedRedirect, isVerifier, originFrom, registrationSchema, resourcePath, sameRedirect, sameResource } from "./mcp.oauth.rules";
+import { logRefusal } from "./mcp.oauth.log";
 import { consumeCode, createClient, familyOfCode, findClient, issueTokens, rotateRefresh } from "./mcp.oauth.store";
 
 // The OAuth 2 endpoints another AI app talks to (MCP authorization spec): the two metadata documents, client registration
@@ -63,12 +64,19 @@ export async function register(request: Request): Promise<Response> {
   try {
     body = await request.json();
   } catch {
+    logRefusal("register", "not a JSON body");
     return oauthError(400, "invalid_client_metadata", "Send a JSON body.");
   }
   const parsed = registrationSchema.safeParse(body);
-  if (!parsed.success) return oauthError(400, "invalid_client_metadata", "Send redirect_uris (1 to 5) and, optionally, client_name.");
+  if (!parsed.success) {
+    logRefusal("register", `invalid fields: ${parsed.error.issues.map((i) => i.path.join(".") || "body").join(", ")}`);
+    return oauthError(400, "invalid_client_metadata", "Send redirect_uris (1 to 5) and, optionally, client_name.");
+  }
   const bad = parsed.data.redirect_uris.find((uri) => !isAllowedRedirect(uri));
-  if (bad) return oauthError(400, "invalid_redirect_uri", "A redirect address must be https, or http on localhost, with no fragment.");
+  if (bad) {
+    logRefusal("register", `redirect address not allowed (scheme ${bad.split(":")[0]!.slice(0, 40)})`);
+    return oauthError(400, "invalid_redirect_uri", "A redirect address must be https, or http on localhost, with no fragment.");
+  }
   try {
     const client = await createClient(parsed.data.client_name ?? "Unnamed app", parsed.data.redirect_uris);
     return json(
@@ -95,34 +103,49 @@ export async function token(request: Request): Promise<Response> {
   if (!wanted) return notSetUp();
   const form = new URLSearchParams(await request.text().catch(() => ""));
   const grantType = form.get("grant_type");
-  const clientId = form.get("client_id") ?? "";
+  const clientId = form.get("client_id") ?? basicClientId(request.headers.get("authorization"));
   const client = await findClient(clientId).catch(() => null);
-  if (!client) return oauthError(401, "invalid_client", "Unknown client. Register first.");
+  const refuse = (status: number, error: string, description: string, why = error) => {
+    logRefusal("token", `${why} (grant_type ${grantType?.slice(0, 40) ?? "missing"})`);
+    return oauthError(status, error, description);
+  };
+  if (!client) return refuse(401, "invalid_client", "Unknown client. Register first.", clientId ? "unknown client_id" : "no client_id");
   // RFC 8707: when the client names a resource, it must be this one
   const resource = form.get("resource");
-  if (resource && resource !== wanted) return oauthError(400, "invalid_target", "That resource is not served here.");
+  if (resource && !sameResource(resource, wanted)) return refuse(400, "invalid_target", "That resource is not served here.");
 
   try {
     if (grantType === "authorization_code") {
       const code = form.get("code") ?? "";
       const verifier = form.get("code_verifier") ?? "";
       const redirectUri = form.get("redirect_uri");
-      if (!code || !isVerifier(verifier)) return oauthError(400, "invalid_request", "Send code and a code_verifier of 43 to 128 characters.");
+      if (!code || !isVerifier(verifier)) return refuse(400, "invalid_request", "Send code and a code_verifier of 43 to 128 characters.");
       const grant = await consumeCode(code);
       // one answer for every reason: unknown, used, expired, another client, another address, a wrong verifier
-      if (!grant || grant.clientId !== client.clientId || !sameRedirect(grant.redirectUri, redirectUri, client.redirectUris) || challengeOf(verifier) !== grant.challenge) return oauthError(400, "invalid_grant", "The code is not valid.");
+      if (!grant || grant.clientId !== client.clientId || !sameRedirect(grant.redirectUri, redirectUri, client.redirectUris) || challengeOf(verifier) !== grant.challenge) return refuse(400, "invalid_grant", "The code is not valid.");
       const issued = await issueTokens({ clientId: grant.clientId, userId: grant.userId, scope: grant.scope, resource: grant.resource }, familyOfCode(code));
       return tokens(issued);
     }
     if (grantType === "refresh_token") {
       const issued = await rotateRefresh(form.get("refresh_token") ?? "", client.clientId);
-      return issued ? tokens(issued) : oauthError(400, "invalid_grant", "The refresh token is not valid. Sign in again.");
+      return issued ? tokens(issued) : refuse(400, "invalid_grant", "The refresh token is not valid. Sign in again.");
     }
   } catch (error) {
     void recordLog("mcp.oauth.token", error instanceof Error ? `${error.name}: ${error.message}` : String(error));
     return oauthError(500, "server_error", "Try again.");
   }
-  return oauthError(400, "unsupported_grant_type", "Use authorization_code or refresh_token.");
+  return refuse(400, "unsupported_grant_type", "Use authorization_code or refresh_token.");
+}
+
+/** A public client that still names itself with HTTP Basic (`id:`): only the id is read, there is no secret to check. */
+function basicClientId(header: string | null): string {
+  const match = /^Basic\s+([A-Za-z0-9+/=]+)$/i.exec(header ?? "");
+  if (!match) return "";
+  try {
+    return decodeURIComponent(Buffer.from(match[1]!, "base64").toString("utf8").split(":")[0] ?? "");
+  } catch {
+    return "";
+  }
 }
 
 const tokens = (issued: { accessToken: string; refreshToken: string; expiresIn: number; scope: string }) =>

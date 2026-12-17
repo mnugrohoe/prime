@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorizeParamsOf, authorizePath, bearerOf, canWrite, challengeOf, checkAuthorizeRequest, hashSecret, isAllowedRedirect, isChallenge, isVerifier, newAccessToken, originFrom, parseScope, promptOf, registrationSchema, sameRedirect, silentAnswer, type AuthorizeParams } from "./mcp.oauth.rules";
+import { authorizeParamsOf, authorizePath, bearerOf, canWrite, challengeOf, checkAuthorizeRequest, hashSecret, isAllowedRedirect, isChallenge, isVerifier, newAccessToken, originFrom, parseScope, promptOf, registrationSchema, matchesRedirect, sameRedirect, silentAnswer, type AuthorizeParams } from "./mcp.oauth.rules";
 
 describe("redirect addresses", () => {
   it("accepts https and a local http listener", () => {
@@ -54,10 +54,10 @@ describe("tokens", () => {
 });
 
 describe("registration", () => {
-  it("needs at least one redirect address and takes no secret method", () => {
+  it("needs at least one redirect address; a client that asks for a secret method is still registered", () => {
     expect(registrationSchema.safeParse({ redirect_uris: [] }).success).toBe(false);
     expect(registrationSchema.safeParse({ client_name: "x", redirect_uris: ["https://a.com/cb"] }).success).toBe(true);
-    expect(registrationSchema.safeParse({ redirect_uris: ["https://a.com/cb"], token_endpoint_auth_method: "client_secret_basic" }).success).toBe(false);
+    expect(registrationSchema.safeParse({ redirect_uris: ["https://a.com/cb"], token_endpoint_auth_method: "client_secret_basic" }).success).toBe(true);
   });
 });
 
@@ -117,8 +117,9 @@ describe("the authorization request", () => {
     }
   });
 
-  it("keeps a long state short and leaves an empty one out", () => {
-    expect(checkAuthorizeRequest({ ...good, state: "s".repeat(900) }, client, resource)).toMatchObject({ state: "s".repeat(500) });
+  it("returns a long state as it came, refuses an endless one and leaves an empty one out", () => {
+    expect(checkAuthorizeRequest({ ...good, state: "s".repeat(900) }, client, resource)).toMatchObject({ state: "s".repeat(900) });
+    expect(checkAuthorizeRequest({ ...good, state: "s".repeat(5000) }, client, resource)).toMatchObject({ kind: "error", error: "invalid_request", state: null });
     expect(checkAuthorizeRequest({ ...good, state: "" }, client, resource)).toMatchObject({ state: null });
   });
 
@@ -144,6 +145,16 @@ describe("the authorization request", () => {
     const params = authorizeParamsOf(new URLSearchParams("client_id=c1&state=a&state=b&other=1"));
     expect(params).toEqual({ client_id: "c1" });
     expect(authorizeParamsOf({ client_id: "c1", state: ["a", "b"], scope: "mcp:read" })).toEqual({ client_id: "c1", scope: "mcp:read" });
+  });
+});
+
+describe("a loopback listener on any port (RFC 8252)", () => {
+  it("lets only the port differ, and only for http on this machine", () => {
+    expect(matchesRedirect("http://127.0.0.1/callback", "http://127.0.0.1:52011/callback")).toBe(true);
+    expect(matchesRedirect("http://localhost:7777/cb", "http://localhost:8888/cb")).toBe(true);
+    for (const sent of ["http://localhost:8888/other", "http://127.0.0.1:8888/cb", "http://localhost:8888/cb?x=1", "https://localhost:8888/cb", "http://evil.example/cb"])
+      expect(matchesRedirect("http://localhost:7777/cb", sent), sent).toBe(false);
+    expect(matchesRedirect("https://a.example/cb", "https://a.example:8443/cb")).toBe(false);
   });
 });
 

@@ -39,7 +39,8 @@ function unauthorized(): Response {
 export async function handleMcp(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...SECURITY, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, X-API-Key, Mcp-Protocol-Version, Mcp-Session-Id", "Access-Control-Max-Age": "86400" } });
   // stateless: there is no stream to open and no session to close
-  if (request.method !== "POST") return refuse(405, "-32000", "Use POST.", { Allow: "POST" });
+  // a client that probes with GET and no credential is told where to sign in, the same as with POST
+  if (request.method !== "POST") return request.headers.has("authorization") || request.headers.has("x-api-key") ? refuse(405, "-32000", "Use POST.", { Allow: "POST" }) : unauthorized();
   let caller: McpCaller | null;
   try {
     caller = await authenticate(request.headers);
