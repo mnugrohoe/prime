@@ -17,6 +17,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - No other website can show Prime inside a frame anymore.
 - The chat uses only a model its picker offers, even if a request names another.
 - An opening balance no longer counts as income or spending on Home, in the cash flow chart, in budgets or in the assistant's answers. It still counts in the account balance.
+- After 5 wrong passwords an account is now locked for 15 minutes and then opens by itself, instead of waiting for an Admin. A lock an Admin sets still stays until it is lifted.
 - A file import no longer accepts a group category (one that has sub-categories), the same as the entry form.
 
 ## 0.1.23 · 2026-12-17

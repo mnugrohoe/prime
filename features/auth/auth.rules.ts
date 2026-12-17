@@ -3,6 +3,20 @@
 /** Failed logins in a row before the account locks (F6, 10: 3.1 #2). */
 export const MAX_FAILED_ATTEMPTS = 5;
 
+/** Minutes a lock from wrong passwords lasts; it then ends by itself (owner 2026-12-17, audit S4). */
+export const LOCK_MINUTES = 15;
+
+/**
+ * Whether a login is locked now. A lock from wrong passwords (the count at the limit) ends by itself after
+ * LOCK_MINUTES, so someone who guesses wrong on purpose cannot keep a member out. A lock set by an Admin
+ * (the count set back to 0 when it is set) stays until an Admin lifts it.
+ */
+export function lockedNow(lockedAt: Date | null, failedAttempts: number, now: Date = new Date()): boolean {
+  if (!lockedAt) return false;
+  if (failedAttempts < MAX_FAILED_ATTEMPTS) return true;
+  return now.getTime() - lockedAt.getTime() < LOCK_MINUTES * 60_000;
+}
+
 /** Routes reachable without a session, without the locale prefix. */
 export const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password"] as const;
 

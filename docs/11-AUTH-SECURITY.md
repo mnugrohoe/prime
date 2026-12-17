@@ -28,11 +28,11 @@
 - **Username or email** (owner, 2026-12-06): the sign-in field takes either; an `@` means an email, matched without case (emails are unique by `lower(email)`). The answer stays the same for every miss. "Request unlock" and "Forgot password?" take either too.
 
 ## 4. Lockout and unlock ✅ (numbers 🟡)
-- After 5 failed logins in a row (🟡 default) the account is locked. A successful login resets the counter.
+- After 5 failed logins in a row (🟡 default) the account is locked for 15 minutes, then opens by itself (owner 2026-12-17, audit S4: before, it stayed locked until an Admin unlocked it, so anyone who knew a username could keep that member out). A successful login resets the counter. A lock an Admin sets in Members does not end by itself: it sets the counter back to 0, and only a lock at the limit expires (`lockedNow` in `features/auth/auth.rules.ts`).
 - A locked user opens "Request unlock". Admin gets an email (Foundation) and, from R2, a push too (Q79), and unlocks the account in the Members screen.
 - Built in F6:
   - The count is kept in the database: `record_login_failure` (migration 0005) adds one and sets `locked_at` at the fifth failure in a single statement, so two quick attempts cannot both read the old count. A correct password resets it to 0.
-  - A locked account answers `LOCKED` even to the right password, so the person sees why and can ask for an unlock. A lock also ends the account's open sessions (the session check refuses locked users), the same as an Admin lock.
+  - A locked account answers `LOCKED` even to the right password, so the person sees why and can wait or ask for an unlock. The first sign-in after the 15 minutes clears the old lock and count (`clearExpiredLock`), so the next 5 wrong passwords lock it again. A lock also ends the account's open sessions (the session check refuses locked users), the same as an Admin lock.
   - "Request unlock" appears under the login form after a `LOCKED` answer. It answers "Request sent" for every name, locked or not, so it cannot be used to probe accounts. Only a locked account gets a row in `unlock_requests`, and only one open row per account.
   - The request is emailed to every unlocked Admin and Developer with an email address (F7), and open requests show in the Members screen (F8). The email and push go out once per open request: asking again while one is open stores nothing and sends nothing, so the form cannot flood the Admins (audit S4, 2026-12-17).
 - Admin is a normal account with the same rules and the same recovery flow (Q6).

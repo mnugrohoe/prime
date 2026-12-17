@@ -24,6 +24,7 @@ export {
   findUserById,
   loginPersons,
   createUnlockRequest,
+  clearExpiredLock,
   recordLoginFailure,
   recordLoginSuccess,
   roles,

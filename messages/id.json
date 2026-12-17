@@ -250,7 +250,7 @@
     },
     "errors": {
       "INVALID_CREDENTIALS": "Nama pengguna, email, atau kata sandi salah.",
-      "LOCKED": "Akun ini terkunci karena terlalu banyak percobaan gagal.",
+      "LOCKED": "Akun ini terkunci 15 menit karena terlalu banyak percobaan gagal. Coba lagi nanti, atau minta buka kunci.",
       "STORAGE": "Saat ini belum bisa masuk. Coba lagi."
     },
     "reset": {

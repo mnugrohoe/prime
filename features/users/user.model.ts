@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isUniqueViolation } from "@/lib/prisma-rows";
+import { lockedNow } from "@/features/auth/auth.rules";
 
 // Credentials stay in Supabase, never the spreadsheet (Q5); password_hash never leaves users and auth.
 
@@ -51,9 +52,10 @@ const columns = {
   locale: true,
   session_version: true,
   locked_at: true,
+  failed_attempts: true,
   debug_mode: true,
 } as const;
-const credentialColumns = { ...columns, password_hash: true, failed_attempts: true } as const;
+const credentialColumns = { ...columns, password_hash: true } as const;
 
 interface UserRow {
   id: string;
@@ -66,6 +68,7 @@ interface UserRow {
   locale: string;
   session_version: number;
   locked_at: Date | null;
+  failed_attempts: number;
   debug_mode: boolean;
 }
 
@@ -80,7 +83,8 @@ function toAppUser(row: UserRow): AppUser {
     timezone: row.timezone,
     locale: row.locale,
     sessionVersion: row.session_version,
-    locked: row.locked_at !== null,
+    // a lock from wrong passwords ends by itself after 15 minutes (audit S4)
+    locked: lockedNow(row.locked_at, row.failed_attempts),
     debugMode: row.debug_mode,
   };
 }
@@ -114,6 +118,17 @@ export async function findCredentialsByLogin(login: string): Promise<UserCredent
 /** After a correct password: reset the failure counter and stamp the login time. */
 export async function recordLoginSuccess(id: string): Promise<void> {
   await prisma().users.update({ where: { id }, data: { failed_attempts: 0, last_login_at: new Date() } });
+}
+
+/**
+ * Clears a lock from wrong passwords that has run out (LOCK_MINUTES), so the count starts again from 0 and the
+ * next wrong passwords lock it anew. Only a lock at the limit that is old enough is cleared, never an Admin's.
+ */
+export async function clearExpiredLock(id: string, max: number, since: Date): Promise<void> {
+  await prisma().users.updateMany({
+    where: { id, locked_at: { lte: since }, failed_attempts: { gte: max } },
+    data: { locked_at: null, failed_attempts: 0 },
+  });
 }
 
 /** After a wrong password: count it in the database and lock at `max` (migration 0005). True when now locked. */
@@ -286,7 +301,7 @@ export async function listMembers(): Promise<Member[]> {
     person: row.person as LoginPerson | null,
     email: row.email,
     receiveEmail: row.receive_email,
-    locked: row.locked_at !== null,
+    locked: lockedNow(row.locked_at, row.failed_attempts),
     failedAttempts: row.failed_attempts,
     lastLoginAt: row.last_login_at?.toISOString() ?? null,
     createdAt: row.created_at.toISOString(),
@@ -362,7 +377,8 @@ export async function updateMember(
 
 /** Locks a login now and ends its sessions. */
 export async function lockMember(id: string): Promise<void> {
-  await prisma().users.update({ where: { id }, data: { locked_at: new Date() } });
+  // the count back to 0 marks the lock as an Admin's: it does not end by itself (audit S4, auth.rules lockedNow)
+  await prisma().users.update({ where: { id }, data: { locked_at: new Date(), failed_attempts: 0 } });
   await endMemberSessions(id);
 }
 

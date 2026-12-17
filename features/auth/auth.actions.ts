@@ -13,13 +13,15 @@ import { defaultLocale, hasLocale, localizePath, type Locale } from "@/lib/i18n/
 import {
   createUnlockRequest,
   findCredentialsByLogin,
+  clearExpiredLock,
   recordLoginFailure,
   recordLoginSuccess,
 } from "@/features/users";
-import { MAX_FAILED_ATTEMPTS, safeNextPath } from "./auth.rules";
+import { LOCK_MINUTES, MAX_FAILED_ATTEMPTS, safeNextPath } from "./auth.rules";
 import { emailUnlockRequest } from "./reset-email";
 
-// Lockout (F6, docs/11-AUTH-SECURITY.md §4): 5 wrong passwords in a row lock the account, a correct one
+// Lockout (F6, docs/11-AUTH-SECURITY.md §4): 5 wrong passwords in a row lock the account for 15 minutes
+// (audit S4, 2026-12-17; an Admin's lock stays until lifted), a correct one
 // resets the count. A locked user can ask for an unlock, and every Admin with an email hears of it (Q79).
 
 export type LoginError = "INVALID_CREDENTIALS" | "LOCKED" | "STORAGE";
@@ -59,6 +61,13 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const passwordOk = await bcrypt.compare(password, user?.passwordHash ?? PLACEHOLDER_HASH);
   if (!user) return { error: "INVALID_CREDENTIALS", username };
   if (user.locked) return { error: "LOCKED", username };
+  try {
+    // a lock from wrong passwords that has run out: the count starts again (audit S4)
+    if (user.failedAttempts >= MAX_FAILED_ATTEMPTS) await clearExpiredLock(user.id, MAX_FAILED_ATTEMPTS, new Date(Date.now() - LOCK_MINUTES * 60_000));
+  } catch (error) {
+    console.error(`[auth] lock reset failed: ${error instanceof Error ? error.message : String(error)}`);
+    return { error: "STORAGE", username };
+  }
   if (!passwordOk) {
     try {
       const locked = await recordLoginFailure(user.id, MAX_FAILED_ATTEMPTS);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME_PATH, isOpenPath, isPublicPath, loginKind, mayResendReset, safeNextPath, sessionStillValid } from "./auth.rules";
+import { HOME_PATH, isOpenPath, isPublicPath, lockedNow, loginKind, mayResendReset, MAX_FAILED_ATTEMPTS, safeNextPath, sessionStillValid } from "./auth.rules";
 
 describe("isPublicPath", () => {
   it("knows the sign-in and reset pages", () => {
@@ -57,5 +57,26 @@ describe("isOpenPath", () => {
   it("keeps the authorize request through a sign-in", () => {
     const next = "/oauth/authorize?client_id=c1&state=xyz";
     expect(safeNextPath(next)).toBe(next);
+  });
+});
+
+describe("lockedNow (audit S4)", () => {
+  const at = new Date("2026-12-17T10:00:00Z");
+  const later = (minutes: number) => new Date(at.getTime() + minutes * 60_000);
+
+  it("is open without a lock", () => {
+    expect(lockedNow(null, 0, at)).toBe(false);
+    expect(lockedNow(null, 3, at)).toBe(false);
+  });
+
+  it("ends a lock from wrong passwords after 15 minutes", () => {
+    expect(lockedNow(at, MAX_FAILED_ATTEMPTS, later(0))).toBe(true);
+    expect(lockedNow(at, MAX_FAILED_ATTEMPTS, later(14))).toBe(true);
+    expect(lockedNow(at, MAX_FAILED_ATTEMPTS, later(15))).toBe(false);
+    expect(lockedNow(at, MAX_FAILED_ATTEMPTS + 3, later(60))).toBe(false);
+  });
+
+  it("keeps an Admin's lock until it is lifted", () => {
+    expect(lockedNow(at, 0, later(60 * 24 * 30))).toBe(true);
   });
 });

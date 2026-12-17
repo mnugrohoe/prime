@@ -250,7 +250,7 @@
     },
     "errors": {
       "INVALID_CREDENTIALS": "Wrong username, email or password.",
-      "LOCKED": "This account is locked after too many failed attempts.",
+      "LOCKED": "This account is locked for 15 minutes after too many failed attempts. Try again then, or request an unlock.",
       "STORAGE": "Signing in is not possible right now. Please try again."
     },
     "reset": {
