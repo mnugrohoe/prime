@@ -139,7 +139,10 @@ export function FuelPanel({ openLog, openAsset, route, ...shared }: Shared & { o
       <Sheet open={editing !== null} onOpenChange={(value) => !value && setEditing(null)}>
         <FormSheetContent className="sm:max-w-md">
           {editing?.kind === "type" && <TypeForm key={editing.type?.appId ?? "new"} type={editing.type} format={format} text={text} onDone={() => setEditing(null)} />}
-          {editing?.kind === "log" && <FillForm key={editing.log?.appId ?? "new"} log={editing.log} assetAppId={editing.assetAppId} {...shared} onDone={() => setEditing(null)} />}
+          {editing?.kind === "log" && (
+            // the list turns to the vehicle just saved, or the save would look lost
+            <FillForm key={editing.log?.appId ?? "new"} log={editing.log} assetAppId={editing.assetAppId} {...shared} onDone={() => setEditing(null)} onSaved={setVehicleId} />
+          )}
         </FormSheetContent>
       </Sheet>
     </div>
@@ -243,7 +246,7 @@ function useStation(fill: (name: string) => void) {
 
 const choicesOf = (rows: Choice[], keep: string) => rows.filter((r) => r.active || r.appId === keep).map((r) => ({ value: r.appId, label: r.name }));
 
-function FillForm({ log, assetAppId, types, vehicles, accounts, logs, today, timeZone, format, locale, text, onDone }: Shared & { log: FuelLog | null; assetAppId?: string; onDone: () => void }) {
+function FillForm({ log, assetAppId, types, vehicles, accounts, logs, today, timeZone, format, locale, text, onDone, onSaved }: Shared & { log: FuelLog | null; assetAppId?: string; onDone: () => void; onSaved: (assetAppId: string) => void }) {
   const { t, common } = text;
   /** A new entry starts from the vehicle's last one: its fuel at today's price, account and station. */
   function startFrom(vehicleId: string) {
@@ -274,7 +277,10 @@ function FillForm({ log, assetAppId, types, vehicles, accounts, logs, today, tim
   });
   type Values = typeof values;
   const set = <K extends keyof Values>(key: K, value: Values[K]) => setValues((v) => ({ ...v, [key]: value }));
-  const save = useSave(text, onDone);
+  const save = useSave(text, () => {
+    onSaved(values.assetAppId);
+    onDone();
+  });
   const station = useStation((name) => set("gasStation", name));
   // litres are typed with a comma or a point
   const liters = Number(values.liters.replace(",", "."));

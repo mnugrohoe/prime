@@ -86,6 +86,8 @@ test("a vehicle, its fill-up, expense, detail page and dates", async ({ page }, 
 
   await test.step("deleting the fill-up removes its expense", async () => {
     await page.goto("/fuel");
+    // another vehicle may have the latest fill, and the page opens on that one
+    if (await page.locator("#fuel-shown").count()) await pick("fuel-shown", tag);
     // the row opens to its details, where Delete asks first
     await page.getByRole("button", { name: new RegExp(`${tag}.*6 l`) }).click();
     await page.getByRole("button", { name: en.common.delete, exact: true }).click();
