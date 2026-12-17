@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorizeParamsOf, authorizePath, bearerOf, canWrite, challengeOf, checkAuthorizeRequest, hashSecret, isAllowedRedirect, isChallenge, isVerifier, newAccessToken, originFrom, parseScope, promptOf, registrationSchema, matchesRedirect, sameRedirect, countHit, type AuthorizeParams } from "./mcp.oauth.rules";
+import { authorizeParamsOf, authorizePath, bearerOf, canWrite, challengeOf, checkAuthorizeRequest, hashSecret, isAllowedRedirect, isChallenge, isVerifier, newAccessToken, originFrom, parseScope, promptOf, registrationSchema, matchesRedirect, sameRedirect, type AuthorizeParams } from "./mcp.oauth.rules";
 
 describe("redirect addresses", () => {
   it("accepts https and a local http listener", () => {
@@ -165,11 +165,3 @@ describe("the redirect address at the token endpoint", () => {
   });
 });
 
-describe("countHit", () => {
-  it("counts within the window and starts again after it", () => {
-    const first = countHit(undefined, 1000, 60_000);
-    expect(first).toEqual({ start: 1000, hits: 1 });
-    expect(countHit(first, 30_000, 60_000)).toEqual({ start: 1000, hits: 2 });
-    expect(countHit({ start: 1000, hits: 9 }, 61_000, 60_000)).toEqual({ start: 61_000, hits: 1 });
-  });
-});

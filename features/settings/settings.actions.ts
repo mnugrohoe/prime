@@ -20,7 +20,7 @@ import {
 import { sheetsChanged } from "@/lib/sheets-cache";
 import { createSession, readSessionCookie } from "@/lib/session";
 import { revokeAppAccess, revokeSessions } from "@/lib/sessions";
-import { requireAdmin, requireDeveloper, requireSession } from "@/features/auth";
+import { checkOwnPassword, requireAdmin, requireDeveloper, requireSession } from "@/features/auth";
 import { historyChanged } from "@/features/accounts";
 import { checkAiProviders, type AiCheck } from "@/features/assistant";
 import { forgetSheetCopies, runSync } from "@/features/sync";
@@ -32,7 +32,6 @@ import { messagesFor } from "@/lib/i18n/dictionaries";
 import { z } from "zod";
 import {
   EmailTakenError,
-  findPasswordHash,
   findUserById,
   raiseSessionVersion,
   setDebugMode,
@@ -80,9 +79,10 @@ export async function saveAlerts(_prev: SettingsState, formData: FormData): Prom
     if (emailChanges(own.email, parsed.data.email)) {
       const password = String(formData.get("password") ?? "");
       if (!password) return fail("VALIDATION", "Password needed", { fields: { password: ["needed"] } });
-      const hash = await findPasswordHash(user.id);
-      if (!hash || !(await bcrypt.compare(password.slice(0, 200), hash)))
-        return fail("VALIDATION", "Wrong password", { fields: { password: ["wrong"] } });
+      // counted like a sign-in, so a stolen session cannot guess it without limit (Cloudflare audit F-93089d0d9e)
+      const checked = await checkOwnPassword(user.id, password);
+      if (checked === "gone") return fail("UNAUTHENTICATED", "User gone");
+      if (checked !== "ok") return fail("VALIDATION", "Wrong password", { fields: { password: [checked] } });
     }
     await updateAlerts(user.id, parsed.data);
   } catch (error) {
@@ -113,10 +113,12 @@ export async function changePassword(_prev: SettingsState, formData: FormData): 
   const parsed = passwordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return validationFailed(parsed.error);
   try {
-    const [hash, current] = await Promise.all([findPasswordHash(user.id), findUserById(user.id)]);
-    if (!hash || !current) return fail("UNAUTHENTICATED", "User gone");
-    if (!(await bcrypt.compare(parsed.data.current, hash)))
-      return fail("VALIDATION", "Wrong current password", { fields: { current: ["wrong"] } });
+    const current = await findUserById(user.id);
+    if (!current) return fail("UNAUTHENTICATED", "User gone");
+    // counted like a sign-in (Cloudflare audit F-93089d0d9e)
+    const checked = await checkOwnPassword(user.id, parsed.data.current);
+    if (checked === "gone") return fail("UNAUTHENTICATED", "User gone");
+    if (checked !== "ok") return fail("VALIDATION", "Wrong current password", { fields: { current: [checked] } });
     // a new password ends every other session (Q78), the API keys and the connected AI apps; this one gets a fresh cookie
     const version = await raiseSessionVersion(
       user.id,

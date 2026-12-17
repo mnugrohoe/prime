@@ -1,6 +1,7 @@
 import "server-only";
 import { recordLog } from "@/lib/app-log";
-import { ACCESS_SECONDS, AUTHORIZE_ENDPOINT, REGISTRATIONS_PER_HOUR, SCOPES, challengeOf, countHit, isAllowedRedirect, isVerifier, originFrom, registrationSchema, resourcePath, sameRedirect, sameResource } from "./mcp.oauth.rules";
+import { WindowCounter, clientAddress } from "@/lib/rate-window";
+import { ACCESS_SECONDS, AUTHORIZE_ENDPOINT, REGISTRATIONS_PER_HOUR, REGISTRATIONS_PER_HOUR_ALL, SCOPES, challengeOf, isAllowedRedirect, isVerifier, originFrom, registrationSchema, resourcePath, sameRedirect, sameResource } from "./mcp.oauth.rules";
 import { logRefusal } from "./mcp.oauth.log";
 import { createClient, exchangeCode, findClient, rotateRefresh } from "./mcp.oauth.store";
 
@@ -57,18 +58,21 @@ export function authorizationServerMetadata(): Response {
   );
 }
 
-const registrations = new Map<string, { start: number; hits: number }>();
+const registrations = new WindowCounter(3_600_000);
+const ALL = "*";
 
 /** RFC 7591: a client says who it is and where it may be sent back. Public clients only (no secret; PKCE protects the code). */
 export async function register(request: Request): Promise<Response> {
   if (!origin()) return notSetUp();
-  // open to anyone, so one address may register only a few clients an hour (S6)
-  const from = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
-  if (registrations.size > 5000) registrations.clear();
-  const window = countHit(registrations.get(from), Date.now(), 3_600_000);
-  registrations.set(from, window);
-  if (window.hits > REGISTRATIONS_PER_HOUR) {
+  // open to anyone: one address may register only a few clients an hour (S6), keyed on the address the platform set, and every
+  // address together only so many, so rotating addresses cannot fill the table (F-47a0b31b5b, F-a07686730a)
+  const now = Date.now();
+  if (registrations.hit(clientAddress(request.headers), now) > REGISTRATIONS_PER_HOUR) {
     logRefusal("register", "too many registrations from one address");
+    return oauthError(429, "temporarily_unavailable", "Too many registrations. Try again later.");
+  }
+  if (registrations.hit(ALL, now) > REGISTRATIONS_PER_HOUR_ALL) {
+    logRefusal("register", "too many registrations this hour");
     return oauthError(429, "temporarily_unavailable", "Too many registrations. Try again later.");
   }
   let body: unknown;

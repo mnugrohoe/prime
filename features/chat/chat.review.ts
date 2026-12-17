@@ -33,7 +33,8 @@ export async function loadReview(): Promise<ReviewData> {
     findTransactionRows(saved),
     readMessages(user.id, 300),
     listCategories(),
-    prisma().assistant_fallbacks.findMany({ where: { user_id: user.id, created_at: { gte: since } } }),
+    // a call still under way is not a fallback to review yet
+    prisma().assistant_fallbacks.findMany({ where: { user_id: user.id, reason: { not: "reserved" }, created_at: { gte: since } } }),
   ]);
   const lines = messages.map((m) =>
     m.payload.author === "member" ? { author: "member" as const, text: m.payload.text } : { author: "bot" as const, unknown: m.payload.reply.kind === "unknown" },

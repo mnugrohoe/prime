@@ -18,10 +18,22 @@ export interface OAuthClient {
   redirectUris: string[];
 }
 
+const MAX_CLIENTS = 500;
+
+/** Deletes clients older than `age` that never got a code or a token. */
+async function deleteUnusedClients(age: "1 day" | "10 minutes"): Promise<void> {
+  await prisma().$executeRaw`delete from public.oauth_clients c where c.created_at < now() - ${age}::interval and not exists (select 1 from public.oauth_tokens t where t.client_id = c.client_id) and not exists (select 1 from public.oauth_codes k where k.client_id = c.client_id)`;
+}
+
 export async function createClient(name: string, redirectUris: string[]): Promise<OAuthClient> {
   // a client that never got a grant and is a day old goes, so open registration cannot fill the table
-  await prisma().$executeRaw`delete from public.oauth_clients c where c.created_at < now() - interval '1 day' and not exists (select 1 from public.oauth_tokens t where t.client_id = c.client_id) and not exists (select 1 from public.oauth_codes k where k.client_id = c.client_id)`;
-  if ((await prisma().oauth_clients.count()) >= 500) throw new Error("TOO_MANY_CLIENTS");
+  await deleteUnusedClients("1 day");
+  if ((await prisma().oauth_clients.count()) >= MAX_CLIENTS) {
+    // full: unused clients a few minutes old go too, rather than refusing every new app for a day (Cloudflare audit F-a07686730a);
+    // a client that is being connected right now has a code within minutes, so it stays
+    await deleteUnusedClients("10 minutes");
+    if ((await prisma().oauth_clients.count()) >= MAX_CLIENTS) throw new Error("TOO_MANY_CLIENTS");
+  }
   const row = await prisma().oauth_clients.create({ data: { name, redirect_uris: redirectUris } });
   return { clientId: row.client_id, name: row.name, redirectUris: row.redirect_uris };
 }

@@ -524,7 +524,8 @@
       "currentPassword": "目前密碼",
       "currentPasswordHint": "重設連結會寄到這個地址，所以變更地址需要它。",
       "passwordNeeded": "請輸入目前密碼以變更地址。",
-      "passwordWrong": "密碼不正確。"
+      "passwordWrong": "密碼不正確。",
+      "passwordLocked": "密碼錯誤次數過多。請 15 分鐘後再試。"
     },
     "security": {
       "sessions": {"title": "使用中的裝置（{count}）", "thisDevice": "本裝置", "unknownDevice": "未知裝置", "unknownPlace": "位置未知", "lastSeen": "活動於 {time}", "signedIn": "登入於 {time}", "signOut": "登出", "failed": "無法讓該裝置登出，請再試一次。", "none": "沒有已登入的裝置。"},
@@ -538,6 +539,7 @@
       "changing": "正在變更…",
       "changed": "密碼已變更，其他裝置已登出，API 金鑰和已連結的 AI 應用程式也已停用。",
       "wrongCurrent": "目前密碼錯誤。",
+      "lockedCurrent": "密碼錯誤次數過多。請 15 分鐘後再試。",
       "mismatch": "兩次輸入的新密碼不一致。",
       "tooShort": "請至少使用 8 個字元。",
       "otherDevices": "在不再使用的地方仍處於登入狀態？",

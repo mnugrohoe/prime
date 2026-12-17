@@ -3,7 +3,7 @@ import { originFrom } from "@/lib/app-url";
 import { deliverEmail, sendEmail, type EmailResult } from "@/lib/email";
 import { defaultLocale, hasLocale, localizePath } from "@/lib/i18n/config";
 import { messagesFor } from "@/lib/i18n/dictionaries";
-import { createResetToken, listManagerEmails, RESET_MINUTES } from "@/features/users";
+import { createResetToken, createResetTokenWithin, listManagerEmails, RESET_MINUTES } from "@/features/users";
 
 // The emails of F7. Plain helpers, not server actions: a browser must never be able to call them
 // with an address of its choosing.
@@ -18,10 +18,17 @@ async function origin(): Promise<string> {
   return configured;
 }
 
-/** A new reset link by email; used by "Forgot password?" and by the Admin's "Send reset email". */
-export async function sendResetLink(user: { id: string; displayName: string; locale: string; email: string }): Promise<boolean> {
+/**
+ * A new reset link by email; used by "Forgot password?" and by the Admin's "Send reset email". With `may`, the link is made
+ * only when it allows one more given the last hour's links (counted with the new row, under a lock); false when it does not.
+ */
+export async function sendResetLink(
+  user: { id: string; displayName: string; locale: string; email: string },
+  may?: (sentAt: Date[], now: Date) => boolean,
+): Promise<boolean> {
   // in the user's own language: this runs inside server actions, which have no locale segment
-  const [{ auth }, token] = await Promise.all([messagesFor(user.locale), createResetToken(user.id)]);
+  const [{ auth }, token] = await Promise.all([messagesFor(user.locale), may ? createResetTokenWithin(user.id, may) : createResetToken(user.id)]);
+  if (!token) return false;
   const locale = hasLocale(user.locale) ? user.locale : defaultLocale;
   const link = `${await origin()}${localizePath(locale, "/reset-password")}?token=${token}`;
   return sendEmail({

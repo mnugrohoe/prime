@@ -2,7 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { recordLog } from "@/lib/app-log";
-import { findResetTarget, recentResetTimes, resetPasswordWithToken } from "@/features/users";
+import { findResetTarget, resetPasswordWithToken } from "@/features/users";
 import { mayResendReset } from "./auth.rules";
 import { sendResetLink } from "./reset-email";
 
@@ -19,8 +19,9 @@ export async function requestPasswordReset(_prev: ForgotState, formData: FormDat
   if (!login) return "SENT";
   try {
     const user = await findResetTarget(login);
-    // a few links an hour at most, so the form cannot flood a mailbox; the answer stays "sent" (S4)
-    if (user && mayResendReset(await recentResetTimes(user.id), new Date())) await sendResetLink(user);
+    // a few links an hour at most, so the form cannot flood a mailbox; the answer stays "sent" (S4). The count and the new link
+    // are one step, so requests sent at once cannot all pass it (Cloudflare audit F-4e618e2f7d)
+    if (user) await sendResetLink(user, mayResendReset);
   } catch (error) {
     // the answer stays the same, so a storage error cannot reveal whether the address exists
     await recordLog("auth.forgot", error instanceof Error ? error.message : String(error));

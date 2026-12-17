@@ -524,7 +524,8 @@
       "currentPassword": "現在のパスワード",
       "currentPasswordHint": "再設定リンクはこのアドレスに届くため、変更には必要です。",
       "passwordNeeded": "アドレスを変更するには現在のパスワードを入力してください。",
-      "passwordWrong": "パスワードが正しくありません。"
+      "passwordWrong": "パスワードが正しくありません。",
+      "passwordLocked": "パスワードの誤りが多すぎます。15分後にもう一度お試しください。"
     },
     "security": {
       "sessions": {"title": "使用中の端末（{count}）", "thisDevice": "この端末", "unknownDevice": "不明な端末", "unknownPlace": "場所不明", "lastSeen": "最終利用 {time}", "signedIn": "ログイン {time}", "signOut": "ログアウトさせる", "failed": "その端末をログアウトできませんでした。もう一度お試しください。", "none": "ログイン中の端末はありません。"},
@@ -538,6 +539,7 @@
       "changing": "変更中…",
       "changed": "パスワードを変更しました。ほかの端末はログアウトし、APIキーと接続中のAIアプリも無効になりました。",
       "wrongCurrent": "現在のパスワードが違います。",
+      "lockedCurrent": "パスワードの誤りが多すぎます。15分後にもう一度お試しください。",
       "mismatch": "2つの新しいパスワードが一致しません。",
       "tooShort": "8文字以上にしてください。",
       "otherDevices": "もう使っていない場所でログインしたままですか?",

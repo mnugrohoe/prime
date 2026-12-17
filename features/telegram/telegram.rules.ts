@@ -188,6 +188,17 @@ export const helpLines = {
   beta: "The assistant is a beta for Developers only.",
   linkedNow: "Linked. You can write to me now.",
   badCode: "That code is wrong or has expired. Get a new one in the app.",
+  tooManyCodes: "Too many wrong codes. Wait ten minutes, then get a new code in the app.",
   stopped: "Unlinked. Nothing more will be read from this chat.",
   groups: "Write to me in a private chat.",
 } as const;
+
+/** Wrong /start codes are counted for ten minutes (Cloudflare audit F-06b550de63): a few per chat, and a bound on every chat together. */
+export const BAD_CODE_WINDOW_MS = 10 * 60_000;
+export const BAD_CODES_PER_CHAT = 5;
+export const BAD_CODES_ALL_CHATS = 100;
+
+/** Whether a chat may try another code, given the wrong codes in the window from this chat and from every chat. */
+export function mayTryLinkCode(fromChat: number, fromAll: number): boolean {
+  return fromChat < BAD_CODES_PER_CHAT && fromAll < BAD_CODES_ALL_CHATS;
+}

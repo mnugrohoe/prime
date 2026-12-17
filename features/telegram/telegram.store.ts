@@ -1,7 +1,9 @@
 import "server-only";
 import { createHash, randomInt } from "node:crypto";
+import { recordLog } from "@/lib/app-log";
 import { prisma } from "@/lib/prisma";
 import { withAppAccessLock, withLiveSession } from "@/lib/sessions";
+import { BAD_CODE_WINDOW_MS, mayTryLinkCode } from "./telegram.rules";
 
 // Which Telegram chat belongs to which member (migration 0011). A code is shown once in the app, kept only as a hash,
 // and works once within ten minutes. In a private chat the chat id is the Telegram user id, so linking by chat is linking the person.
@@ -37,6 +39,24 @@ export async function consumeLinkCode(code: string, chatId: number): Promise<str
     await tx.telegram_links.create({ data: { user_id: row.user_id, chat_id: BigInt(chatId) } });
     return row.user_id;
   });
+}
+
+// A wrong code is written to the server log as a warning, so the count holds across server instances; the chat id is kept only as a hash.
+const BAD_CODE_CONTEXT = "telegram.badcode";
+const chatTag = (chatId: number) => `chat ${createHash("sha256").update(String(chatId)).digest("hex").slice(0, 16)}`;
+
+/** Whether the chat may try a /start code now: not after a few wrong codes from it, or many from every chat, in ten minutes. */
+export async function mayTryCode(chatId: number): Promise<boolean> {
+  const since = new Date(Date.now() - BAD_CODE_WINDOW_MS);
+  const [fromChat, fromAll] = await Promise.all([
+    prisma().app_logs.count({ where: { context: BAD_CODE_CONTEXT, message: chatTag(chatId), created_at: { gte: since } } }),
+    prisma().app_logs.count({ where: { context: BAD_CODE_CONTEXT, created_at: { gte: since } } }),
+  ]);
+  return mayTryLinkCode(fromChat, fromAll);
+}
+
+export async function recordBadCode(chatId: number): Promise<void> {
+  await recordLog(BAD_CODE_CONTEXT, chatTag(chatId), "warn");
 }
 
 export async function linkedUserId(chatId: number): Promise<string | null> {

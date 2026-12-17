@@ -536,7 +536,8 @@
       "currentPassword": "Current password",
       "currentPasswordHint": "Needed to change the address, because reset links go to it.",
       "passwordNeeded": "Enter your current password to change the address.",
-      "passwordWrong": "That password is not right."
+      "passwordWrong": "That password is not right.",
+      "passwordLocked": "Too many wrong passwords. Try again in 15 minutes."
     },
     "security": {
       "sessions": {"title": "Active devices ({count})", "thisDevice": "This device", "unknownDevice": "Unknown device", "unknownPlace": "Unknown location", "lastSeen": "Active {time}", "signedIn": "Signed in {time}", "signOut": "Sign out", "failed": "Could not sign that device out. Please try again.", "none": "No device is signed in."},
@@ -550,6 +551,7 @@
       "changing": "Changing…",
       "changed": "Password changed. Other devices are signed out, and your API keys and connected AI apps are turned off.",
       "wrongCurrent": "The current password is wrong.",
+      "lockedCurrent": "Too many wrong passwords. Try again in 15 minutes.",
       "mismatch": "The two new passwords differ.",
       "tooShort": "Use at least 8 characters.",
       "otherDevices": "Signed in somewhere you do not use any more?",

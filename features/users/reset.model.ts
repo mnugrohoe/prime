@@ -1,6 +1,8 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { withAppAccessLock } from "@/lib/sessions";
 import { sameEmail } from "@/features/auth/auth.rules";
 import { clearWrongPasswordLock, endMemberSessions, usernameSchema } from "./user.model";
 import { withoutAdminLock } from "@/lib/notice-filter";
@@ -9,6 +11,8 @@ import { withoutAdminLock } from "@/lib/notice-filter";
 // SHA-256 stored, single use, valid for 60 minutes. Unlock emails go to every Admin and Developer.
 
 export const RESET_MINUTES = 60;
+
+type Tx = Prisma.TransactionClient;
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 
@@ -56,25 +60,43 @@ export async function listManagerIds(): Promise<string[]> {
   return data.map((u) => u.id);
 }
 
-/** A new token for the user; older unused ones stop working. Returns the token for the link only. */
 /** When the reset links of the last hour were made for this login, for the request limit (audit S4). */
-export async function recentResetTimes(userId: string, now = new Date()): Promise<Date[]> {
-  const rows = await prisma().password_reset_tokens.findMany({
+async function resetTimesIn(db: Pick<Tx, "password_reset_tokens">, userId: string, now: Date): Promise<Date[]> {
+  const rows = await db.password_reset_tokens.findMany({
     where: { user_id: userId, created_at: { gte: new Date(now.getTime() - 60 * 60_000) } },
     select: { created_at: true },
   });
   return rows.map((row) => row.created_at);
 }
 
-export async function createResetToken(userId: string): Promise<string> {
+async function insertResetToken(tx: Tx, userId: string): Promise<string> {
   const token = randomBytes(32).toString("base64url");
-  await prisma().$transaction([
-    prisma().password_reset_tokens.updateMany({ where: { user_id: userId, used_at: null }, data: { used_at: new Date() } }),
-    prisma().password_reset_tokens.create({
-      data: { user_id: userId, token_hash: hash(token), expires_at: new Date(Date.now() + RESET_MINUTES * 60_000) },
-    }),
-  ]);
+  await tx.password_reset_tokens.updateMany({ where: { user_id: userId, used_at: null }, data: { used_at: new Date() } });
+  await tx.password_reset_tokens.create({
+    data: { user_id: userId, token_hash: hash(token), expires_at: new Date(Date.now() + RESET_MINUTES * 60_000) },
+  });
   return token;
+}
+
+/**
+ * A new token for the user; older unused ones stop working. Returns the token for the link only. Made under the member's
+ * app-access lock, the one "Sign out everywhere" takes to cancel open links (Cloudflare audit C2).
+ */
+export async function createResetToken(userId: string): Promise<string> {
+  return withAppAccessLock(userId, (tx) => insertResetToken(tx, userId));
+}
+
+/**
+ * Like createResetToken, but only when `may` allows another link given the links of the last hour; null when it does not.
+ * The count and the new row are one step under the member's lock, so requests sent at once cannot all pass the limit
+ * (Cloudflare audit F-4e618e2f7d).
+ */
+export async function createResetTokenWithin(userId: string, may: (sentAt: Date[], now: Date) => boolean): Promise<string | null> {
+  return withAppAccessLock(userId, async (tx) => {
+    const now = new Date();
+    if (!may(await resetTimesIn(tx, userId, now), now)) return null;
+    return insertResetToken(tx, userId);
+  });
 }
 
 /**

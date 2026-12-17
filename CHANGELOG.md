@@ -11,6 +11,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Home's Latest activity is now shown only to Developers. Admins and members see their open to-dos in its place, the late ones first.
 
 ### Fixed
+- Five wrong current passwords in Settings now lock the login for 15 minutes, as at sign-in. "Forgot password?" and the assistant's daily model limit can no longer be passed by sending many requests at once, and connecting AI apps, linking Telegram and the gas-station suggestion get limits a script cannot get around.
 - A new password, "Sign out other devices", "Sign out everywhere" and a lock now also turn off the member's API keys and connected AI apps, so a key or app made from a lost phone stops working too. Reconnect your own AI apps (for example Claude) after one of these.
 - Password reset, login details and unlock emails link to the app's configured address (APP_URL, or Vercel's production address), never to an address taken from the request.
 - An Admin can no longer edit, lock, unlock or set a new password for a Developer's login. Signing it out and sending it a reset email still work.

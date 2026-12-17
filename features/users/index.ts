@@ -2,6 +2,8 @@
 export {
   EmailTakenError,
   findPasswordHash,
+  findOwnCredentials,
+  clearFailedAttempts,
   findUserSettings,
   numberFormats,
   raiseSessionVersion,
@@ -37,12 +39,12 @@ export {
 export { MembersPanel, type MemberView, type MembersText } from "./members-panel";
 export {
   createResetToken,
+  createResetTokenWithin,
   findEmailOf,
   findResetTarget,
   findResetTokenOwner,
   listManagerEmails,
   listManagerIds,
-  recentResetTimes,
   resetPasswordWithToken,
   RESET_MINUTES,
 } from "./reset.model";

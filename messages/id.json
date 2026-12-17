@@ -532,7 +532,8 @@
       "currentPassword": "Kata sandi saat ini",
       "currentPasswordHint": "Diperlukan untuk mengganti alamat, karena link reset dikirim ke sana.",
       "passwordNeeded": "Isi kata sandi saat ini untuk mengganti alamat.",
-      "passwordWrong": "Kata sandi itu tidak cocok."
+      "passwordWrong": "Kata sandi itu tidak cocok.",
+      "passwordLocked": "Terlalu banyak kata sandi salah. Coba lagi 15 menit lagi."
     },
     "security": {
       "sessions": {"title": "Perangkat aktif ({count})", "thisDevice": "Perangkat ini", "unknownDevice": "Perangkat tidak dikenal", "unknownPlace": "Lokasi tidak diketahui", "lastSeen": "Aktif {time}", "signedIn": "Login {time}", "signOut": "Keluarkan", "failed": "Perangkat itu gagal dikeluarkan. Silakan coba lagi.", "none": "Tidak ada perangkat yang login."},
@@ -546,6 +547,7 @@
       "changing": "Mengganti…",
       "changed": "Kata sandi diganti. Perangkat lain sudah dikeluarkan, dan kunci API serta aplikasi AI yang tersambung sudah dimatikan.",
       "wrongCurrent": "Kata sandi saat ini salah.",
+      "lockedCurrent": "Terlalu banyak kata sandi salah. Coba lagi 15 menit lagi.",
       "mismatch": "Kedua kata sandi baru berbeda.",
       "tooShort": "Gunakan minimal 8 karakter.",
       "otherDevices": "Masih masuk di perangkat yang tidak dipakai lagi?",

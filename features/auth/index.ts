@@ -4,6 +4,7 @@ export { LoginForm } from "./login-form";
 export { ForgotScreen, ResetScreen, generateForgotMetadata, generateResetMetadata } from "./reset-screens";
 export { logout } from "./auth.actions";
 export { revokeOwnSession } from "./session.actions";
+export { checkOwnPassword } from "./own-password";
 export { sessionViews } from "./session.view";
 export {
   getCurrentUser,

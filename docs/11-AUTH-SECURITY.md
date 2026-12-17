@@ -76,6 +76,13 @@ Signing out one device from the list ends that device and its push subscription 
 - No IP-wide rate limit for now. The lockout after 5 failures per account is the only limit. Revisit if logs show guessing across accounts.
 - The REST API has its own limit: 120 requests a minute per key (§9).
 - "Forgot password?" sends at most 3 links an hour per login (§5), an unlock request emails the Admins once while it is open (§4), and the MCP door takes at most 10 client registrations an hour from one address, counted per server instance (audit S4, S6, 2026-12-17).
+- Cloudflare audit lot C5 (2026-12-17) made the limits hold under requests sent at once and added a few more:
+  - The reset-link limit is counted and the new link made in one step under the member's lock (`createResetTokenWithin`), so a burst of requests cannot all pass it.
+  - The current password in Settings (a new password, a new reset email) counts like a sign-in: 5 wrong ones lock the login for 15 minutes (`checkOwnPassword`). That lock stops sign-ins and these checks but does not end the session.
+  - The assistant's daily model cap (`ASSISTANT_MODEL_DAILY_CAP`) takes a slot before each model call, under a lock, as an `assistant_fallbacks` row with reason `reserved`; the call's own row replaces it afterwards. A count that cannot be read means no model call.
+  - MCP client registration is keyed on the address the platform sets (`x-vercel-forwarded-for`, then `x-real-ip`; the caller's own `x-forwarded-for` only last), with at most 60 registrations an hour from every address together. Counters are dropped oldest first, never all at once (`lib/rate-window.ts`). When 500 clients exist, clients that never got a code and are over 10 minutes old are dropped before a new one is refused.
+  - Telegram `/start` codes: after 5 wrong codes from one chat, or 100 from every chat, in 10 minutes, no code is tried. Wrong codes are counted as `telegram.badcode` warnings in the server log (the chat id only as a hash), so the count holds across server instances.
+  - The gas-station lookup takes 10 lookups a minute per member, and pauses for everyone for 5 minutes after Overpass answers "too many requests"; counted in memory per server instance.
 
 ## 9. API keys (2026-12-07) ✅
 Details in [18 REST API](18-REST-API.md) §2 and §3.

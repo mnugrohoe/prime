@@ -176,11 +176,8 @@ export function authorizeParamsOf(search: URLSearchParams | Record<string, strin
 /** What `prompt=none` answers: this server always asks the member, so it can never finish without them. */
 /** Self-registrations allowed from one address an hour (audit S6), counted in memory per server instance: a floor, not exact. */
 export const REGISTRATIONS_PER_HOUR = 10;
-
-/** One more hit in a fixed window: a new window once the old one is over. */
-export function countHit(current: { start: number; hits: number } | undefined, now: number, windowMs: number): { start: number; hits: number } {
-  return !current || now - current.start >= windowMs ? { start: now, hits: 1 } : { start: current.start, hits: current.hits + 1 };
-}
+/** Self-registrations allowed from every address together in an hour, counted the same way (Cloudflare audit F-a07686730a). */
+export const REGISTRATIONS_PER_HOUR_ALL = 60;
 
 /** A client may name its redirect address at the token endpoint or, when the request left it out, omit it there too. */
 export function sameRedirect(granted: string, sent: string | null, registered: string[]): boolean {

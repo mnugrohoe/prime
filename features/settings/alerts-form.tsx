@@ -42,7 +42,13 @@ export function AlertsForm({ values, t, errors }: { values: AlertValues; t: T; e
   // a new address asks for the current password (it receives password resets)
   const [email, setEmail] = useState(values.email ?? "");
   const emailChanged = email.trim().toLowerCase() !== (values.email ?? "").trim().toLowerCase();
-  const passwordError = fields.password ? (fields.password[0] === "wrong" ? a.passwordWrong : a.passwordNeeded) : undefined;
+  const passwordError = fields.password
+    ? fields.password[0] === "wrong"
+      ? a.passwordWrong
+      : fields.password[0] === "locked"
+        ? a.passwordLocked
+        : a.passwordNeeded
+    : undefined;
 
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>

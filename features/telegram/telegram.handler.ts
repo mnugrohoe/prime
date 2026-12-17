@@ -9,7 +9,7 @@ import { findUserById, findUserSettings } from "@/features/users";
 import type { NumberFormat } from "@/lib/money";
 import type { ChatDoor } from "./telegram.door";
 import { answerTap, clearButtons, sendText, showTyping } from "./telegram.api";
-import { alreadySeen, consumeLinkCode, linkedUserId, unlinkChat } from "./telegram.store";
+import { alreadySeen, consumeLinkCode, linkedUserId, mayTryCode, recordBadCode, unlinkChat } from "./telegram.store";
 import { escapeHtml, helpLines, parseCommand, parseTap, renderReply, updateSchema, type TelegramUpdate } from "./telegram.rules";
 
 // The Telegram door (C6, Q126): the same chat the app has, for a member whose Telegram chat was linked from the app.
@@ -52,7 +52,13 @@ async function handleText(message: Message, door: ChatDoor) {
   const text = message.text!.trim();
   const command = parseCommand(text);
   if (command?.command === "start" && command.arg) {
+    // wrong codes are counted, so guessing another member's live code is bounded (Cloudflare audit F-06b550de63)
+    if (!(await mayTryCode(chatId))) {
+      await sendText(chatId, escapeHtml(helpLines.tooManyCodes));
+      return;
+    }
     const userId = await consumeLinkCode(command.arg, chatId);
+    if (!userId) await recordBadCode(chatId);
     await sendText(chatId, escapeHtml(userId ? helpLines.linkedNow : helpLines.badCode));
     return;
   }

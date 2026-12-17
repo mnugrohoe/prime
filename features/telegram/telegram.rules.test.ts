@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
-import { escapeHtml, monoTable, parseCommand, parseTap, pickData, renderReply, undoData, updateSchema } from "./telegram.rules";
+import { BAD_CODES_ALL_CHATS, BAD_CODES_PER_CHAT, escapeHtml, mayTryLinkCode, monoTable, parseCommand, parseTap, pickData, renderReply, undoData, updateSchema } from "./telegram.rules";
 
 const t = en.chat as never;
 const id = "0190a2c4-1111-7222-8333-944455556666";
@@ -63,5 +63,14 @@ describe("replies as Telegram text", () => {
   it("an unreadable or failed reply says so in plain words", () => {
     expect(renderReply({ kind: "unknown" }, t, "id", id).html).toContain("cannot read");
     expect(renderReply({ kind: "error", code: "x" }, t, "id", id).html).toContain("did not work");
+  });
+});
+
+describe("mayTryLinkCode", () => {
+  it("stops a chat after a few wrong codes, and every chat after many", () => {
+    expect(mayTryLinkCode(0, 0)).toBe(true);
+    expect(mayTryLinkCode(BAD_CODES_PER_CHAT - 1, 10)).toBe(true);
+    expect(mayTryLinkCode(BAD_CODES_PER_CHAT, 10)).toBe(false);
+    expect(mayTryLinkCode(0, BAD_CODES_ALL_CHATS)).toBe(false);
   });
 });

@@ -51,16 +51,16 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
       .slice(-CONTEXT_LINES);
     const member = await appendMessage(user.id, { author: "member", text: parsed.data });
     // a failing read or save becomes an error reply, never a message that went unanswered
-    const { hooks, attempts } = await fallbackHooks(user.id, typeof model === "string" ? model.slice(0, 80) : undefined).catch(async (error) => {
+    const { hooks, attempts, reservations } = await fallbackHooks(user.id, typeof model === "string" ? model.slice(0, 80) : undefined).catch(async (error) => {
       // the model is skipped, never the reply; the log says why (a stale database client or a missing table shows up here)
       await recordLog("chat.fallback", error instanceof Error ? `${error.name}: ${error.message}` : String(error), "warn");
-      return { hooks: undefined, attempts: [] };
+      return { hooks: undefined, attempts: [], reservations: [] };
     });
     const answer = !pending && isCorrection(parsed.data) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous);
     const reply: BotReply = await answer.catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);
-    await recordFallbacks(user.id, member.id, bot.id, attempts);
+    await recordFallbacks(user.id, member.id, bot.id, attempts, reservations);
     if (isRepeat(before, parsed.data, Date.now())) await recordRepeat(user.id, bot.id);
     return ok({ member, bot });
   } catch (error) {

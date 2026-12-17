@@ -22,7 +22,7 @@ export function SecurityForm({
   const [state, action, pending] = useActionState<SettingsState, FormData>(changePassword, null);
   const fields = fieldErrors(state);
   const s = t.security;
-  const currentError = fields.current ? s.wrongCurrent : undefined;
+  const currentError = fields.current ? (fields.current[0] === "locked" ? s.lockedCurrent : s.wrongCurrent) : undefined;
   const nextError = fields.next ? s.tooShort : undefined;
   const confirmError = fields.confirm ? s.mismatch : undefined;
 

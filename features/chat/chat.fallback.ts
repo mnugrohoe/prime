@@ -15,26 +15,65 @@ const dailyCap = () => {
   return Number.isInteger(n) && n >= 0 ? n : DEFAULT_CAP;
 };
 
-/** The hooks for one message: the provider (a "capped" stub once the member used today's calls), and where attempts are kept. */
-export async function fallbackHooks(userId: string, choice?: string): Promise<{ hooks: FallbackHooks; attempts: ModelAttempt[] }> {
+/** Marks a call that is under way: counted toward the cap until recordFallbacks puts the call's own row in its place. */
+const RESERVED = "reserved";
+
+/**
+ * Takes one of today's model calls for the member, or null at the cap. The count and the new row are one step under a lock,
+ * so messages sent at once cannot all pass the cap (Cloudflare audit F-c8b2fc58d0). The row reads as an error until the
+ * call's own row replaces it, so a call whose reply never came still counts.
+ */
+async function reserveCall(userId: string, cap: number): Promise<string | null> {
+  return prisma().$transaction(async (tx) => {
+    await tx.$queryRaw`select count(*)::int as held from (select pg_advisory_xact_lock(hashtextextended(${`model-cap:${userId}`}, 0))) as l`;
+    const used = await tx.assistant_fallbacks.count({ where: { user_id: userId, created_at: { gte: new Date(Date.now() - 86_400_000) }, outcome: { not: "capped" } } });
+    if (used >= cap) return null;
+    const row = await tx.assistant_fallbacks.create({ data: { user_id: userId, reason: RESERVED, outcome: "error" } });
+    return row.id;
+  });
+}
+
+const capped: ModelProvider = { read: async () => ({ ok: false, outcome: "capped", model: "" }) };
+
+/**
+ * The hooks for one message: the provider (a "capped" stub once the member used today's calls), where attempts are kept, and the
+ * calls taken from today's cap, for recordFallbacks.
+ */
+export async function fallbackHooks(userId: string, choice?: string): Promise<{ hooks: FallbackHooks; attempts: ModelAttempt[]; reservations: string[] }> {
   const attempts: ModelAttempt[] = [];
+  const reservations: string[] = [];
   // Telegram sends no pick: it gets Prime too
   const provider = modelFor(choice ?? PRIME_MODEL);
   let model: ModelProvider | null = provider;
   if (provider) {
     // a model that keeps failing is left alone for a while: the member gets the dictionary's answer at once
     const recent = await prisma()
-      .assistant_fallbacks.findMany({ where: { user_id: userId, created_at: { gte: new Date(Date.now() - PAUSE_MS) } }, orderBy: { created_at: "desc" }, take: PAUSE_AFTER, select: { outcome: true } })
+      .assistant_fallbacks.findMany({ where: { user_id: userId, reason: { not: RESERVED }, created_at: { gte: new Date(Date.now() - PAUSE_MS) } }, orderBy: { created_at: "desc" }, take: PAUSE_AFTER, select: { outcome: true } })
       .catch(() => []);
-    if (shouldPause(recent.map((r) => r.outcome))) return { hooks: { model: null, note: (attempt) => attempts.push(attempt) }, attempts };
-    const since = new Date(Date.now() - 86_400_000);
-    const used = await prisma().assistant_fallbacks.count({ where: { user_id: userId, created_at: { gte: since }, outcome: { not: "capped" } } }).catch(() => 0);
-    if (used >= dailyCap()) model = { read: async () => ({ ok: false, outcome: "capped", model: "" }) };
+    if (shouldPause(recent.map((r) => r.outcome))) return { hooks: { model: null, note: (attempt) => attempts.push(attempt) }, attempts, reservations };
+    const cap = dailyCap();
+    model = {
+      // each call takes its slot first; a count that cannot be read is the cap, never a free call
+      read: async (request) => {
+        const id = await reserveCall(userId, cap).catch(async (error) => {
+          await recordLog("chat.fallback", error instanceof Error ? `${error.name}: ${error.message}` : String(error), "warn");
+          return null;
+        });
+        if (!id) return capped.read(request);
+        reservations.push(id);
+        return provider.read(request);
+      },
+    };
   }
-  return { hooks: { model, note: (attempt) => attempts.push(attempt) }, attempts };
+  return { hooks: { model, note: (attempt) => attempts.push(attempt) }, attempts, reservations };
 }
 
-export async function recordFallbacks(userId: string, messageId: string, botMessageId: string, attempts: ModelAttempt[]): Promise<void> {
+export async function recordFallbacks(userId: string, messageId: string, botMessageId: string, attempts: ModelAttempt[], reservations: string[] = []): Promise<void> {
+  // the calls' own rows take the place of their reservations
+  if (reservations.length > 0)
+    await prisma()
+      .assistant_fallbacks.deleteMany({ where: { id: { in: reservations }, user_id: userId, reason: RESERVED } })
+      .catch((error) => recordLog("chat.fallback", error instanceof Error ? `${error.name}: ${error.message}` : String(error), "warn"));
   for (const a of attempts) {
     if (a.detail) await recordLog("chat.model", `${a.outcome}: ${a.detail}`, "warn");
     try {

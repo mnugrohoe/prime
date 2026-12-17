@@ -273,6 +273,20 @@ export async function updateAlerts(
   }
 }
 
+/** The member's own password hash and wrong-password count, for checking the current password in Settings. */
+export async function findOwnCredentials(id: string): Promise<{ passwordHash: string; failedAttempts: number } | null> {
+  const data = await prisma().users.findUnique({ where: { id }, select: { password_hash: true, failed_attempts: true } });
+  return data ? { passwordHash: data.password_hash, failedAttempts: data.failed_attempts } : null;
+}
+
+/** After a right current password in Settings: the count starts again and a lock this check set is lifted; no sign-in is stamped. */
+export async function clearFailedAttempts(id: string): Promise<void> {
+  await prisma().$executeRaw`update public.users
+     set locked_at = case when failed_attempts >= ${MAX_FAILED_ATTEMPTS}::integer then null else locked_at end,
+         failed_attempts = 0
+   where id = ${id}::uuid`;
+}
+
 export async function findPasswordHash(id: string): Promise<string | null> {
   const data = await prisma().users.findUnique({ where: { id }, select: { password_hash: true } });
   return data?.password_hash ?? null;
