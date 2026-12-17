@@ -16,6 +16,8 @@ export type ImportColumn = (typeof importColumns)[number];
 export const IMPORT_MAX_ROWS = 500;
 /** At most this many bytes in one file; also the server action's body limit (1 MB). */
 export const IMPORT_MAX_BYTES = 900_000;
+/** The most an uploaded file may unpack to, counted while it unpacks (Cloudflare audit lot C4). */
+export const IMPORT_MAX_UNPACKED = 20_000_000;
 
 export type CellValue = string | number | boolean | Date | null;
 

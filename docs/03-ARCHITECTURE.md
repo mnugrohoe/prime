@@ -82,6 +82,7 @@ features/transactions/
   transaction-form.tsx       client
   use-transaction-list.ts    client hook: filter, pages, folding, delete (both lists)
   transaction-list.model.ts  pure: row names, group order and group headers, tested
+  transaction-import.zip.ts  unpacks an uploaded xlsx under a real size limit, keeping only what the import reads, tested
   transaction-list.phone.tsx client, rows and a bottom filter sheet
   transaction-list.desktop.tsx client, TanStack Table
 ```

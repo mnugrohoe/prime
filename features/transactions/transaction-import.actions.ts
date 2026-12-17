@@ -18,6 +18,7 @@ import {
   importRange,
   importWrites,
   IMPORT_MAX_BYTES,
+  IMPORT_MAX_UNPACKED,
   looksLikeXlsx,
   markDuplicates,
   zipUnpackedSize,
@@ -32,7 +33,6 @@ import { ImportFileError, readImportFile } from "./transaction-import.xlsx";
 // Any member may import, as any member may add transactions (10: 3.2 #12).
 
 /** An xlsx unpacks to more than its size; past this it is not a template filled by hand. */
-const MAX_UNPACKED = 20_000_000;
 
 export type ImportRefusal =
   | "missing"
@@ -63,7 +63,7 @@ async function readUpload(formData: FormData): Promise<{ bytes: Uint8Array; sha2
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!looksLikeXlsx(bytes)) return refuse("notXlsx");
   const unpacked = zipUnpackedSize(bytes);
-  if (unpacked === null || unpacked > MAX_UNPACKED) return refuse("unreadable");
+  if (unpacked === null || unpacked > IMPORT_MAX_UNPACKED) return refuse("unreadable");
   return { bytes, sha256: createHash("sha256").update(bytes).digest("hex") };
 }
 

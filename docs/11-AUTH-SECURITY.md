@@ -69,6 +69,7 @@ Signing out one device from the list ends that device and its push subscription 
 - Family members who open the spreadsheet can read and edit domain data. That is accepted (L3). The app must still never trust sheet data blindly: values are validated when read.
 - Gmail SMTP sends from a dedicated account. Do not use a personal inbox.
 - Every page answers `Content-Security-Policy: frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` (no other site may show Prime in a frame and trick a tap), `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` (`next.config.ts`, audit S8, 2026-12-17). A full script policy is not set yet.
+- An imported xlsx is a zip the member made, so its declared sizes are not trusted: `features/transactions/transaction-import.zip.ts` unpacks it counting the bytes that really come out (20 MB at most), keeps only the sheets, shared text, styles and workbook, drops named ranges, and packs that again for ExcelJS, which reads it without merges, validations, column ranges and the like and stops past 2,000 rows or 50 cells in a row of a sheet (Cloudflare audit lot C4, 2026-12-17). A small file can no longer unpack or grow into gigabytes in memory.
 - The chat's model pick is checked on the server: only a model the picker offers (Gemini, or a text model of Google, Anthropic or OpenAI through the AI Gateway) is used, so a direct call cannot run another paid model (audit S9, 2026-12-17).
 
 ## 8. Rate limiting (Q83)

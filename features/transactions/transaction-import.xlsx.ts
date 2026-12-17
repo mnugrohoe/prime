@@ -3,7 +3,8 @@ import ExcelJS from "exceljs";
 import type { Messages } from "@/lib/i18n/messages";
 import type { Person } from "@/lib/domain";
 import { persons } from "@/lib/domain";
-import { IMPORT_MAX_ROWS, importColumns, type CellValue, type RawImportRow } from "./transaction-import.rules";
+import { IMPORT_MAX_ROWS, IMPORT_MAX_UNPACKED, importColumns, type CellValue, type RawImportRow } from "./transaction-import.rules";
+import { IGNORED_SHEET_PARTS, safeXlsx } from "./transaction-import.zip";
 
 // The xlsx side of the import (owner, 2026-12-07): writes the template with a guide and dropdowns,
 // and reads a filled one back into cells. The checks are in transaction-import.rules.ts.
@@ -125,11 +126,20 @@ export class ImportFileError extends Error {
   }
 }
 
+/**
+ * What a sheet of a file may hold before it is refused while it is read, not after: the template's 500 rows with room for
+ * a guide and lists, and a few columns more than the import's. Each cell is an object in memory (Cloudflare audit lot C4).
+ */
+const READ_LIMITS = { maxRows: 2_000, maxCols: 50 };
+
 /** The filled rows of the first sheet, under its header row. Empty rows are skipped. */
 export async function readImportFile(bytes: Uint8Array): Promise<RawImportRow[]> {
+  // unpacked here with a real limit, and only the parts read below (transaction-import.zip.ts)
+  const safe = safeXlsx(bytes, IMPORT_MAX_UNPACKED);
+  if (!safe) throw new ImportFileError("unreadable");
   const book = new ExcelJS.Workbook();
   try {
-    await book.xlsx.load(bytes as unknown as ExcelJS.Buffer);
+    await book.xlsx.load(safe as unknown as ExcelJS.Buffer, { ignoreNodes: IGNORED_SHEET_PARTS, ...READ_LIMITS } as Partial<ExcelJS.XlsxReadOptions>);
   } catch {
     throw new ImportFileError("unreadable");
   }
