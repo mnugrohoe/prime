@@ -1,16 +1,14 @@
 "use server";
 
-import { after } from "next/server";
 import { updateEach } from "@/lib/data-store";
-import { sheetsChanged } from "@/lib/sheets-cache";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { newAppId } from "@/lib/id";
 import { isTransfer, type TransactionType } from "@/lib/domain";
-import { historyChanged, listAccounts } from "@/features/accounts";
+import { listAccounts } from "@/features/accounts";
 import { listAnalyticsAccounts } from "@/features/analytics-accounts";
 import { requireSession } from "@/features/auth";
 import { listCategories } from "@/features/categories";
-import { pushInstant } from "./instant-push";
+import { addRows, afterWrite } from "./transaction.writer";
 import { transactionModel } from "./transaction.model";
 import { toSheetWrites } from "./transaction.sheet";
 import { findGroupRows, findRowsOfGroups, findTransactionRow, findTransactionRows, listTransactions, summarizeTransactions, type TransactionPage } from "./transaction.queries";
@@ -53,11 +51,8 @@ export interface Saved {
   appIds: string[];
 }
 
-function changed() {
-  sheetsChanged();
-  // the accounts charts' older days follow the edit once the response is sent
-  historyChanged();
-}
+/** An edit or delete: the same after-save effects as a new row, without the notice to the others. */
+const changed = () => afterWrite();
 
 /** Field name of each link, for the error next to the right field. */
 type LinkField = "categoryAppId" | "accountAppId" | "analyticsAccountAppId";
@@ -120,16 +115,8 @@ async function linksProblem(
 async function createRows(rows: TransactionWrite[], context: string): Promise<ActionResult<Saved>> {
   const user = await requireSession();
   try {
-    const model = await transactionModel();
-    const created = await model.createMany(await toSheetWrites(rows));
-    changed();
-    // the other members hear of it after the answer (R2.8); a save outside a request has no one to tell
-    try {
-      after(() => pushInstant(user.id));
-    } catch {
-      // outside a request there is no one to tell
-    }
-    return ok({ appIds: created.map((row) => row.id) });
+    // the other members hear of it after the answer (R2.8)
+    return ok({ appIds: await addRows(rows, { by: user.id }) });
   } catch (error) {
     return storageFailed(context, error);
   }

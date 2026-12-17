@@ -1,11 +1,10 @@
 import "server-only";
-import { sheetsChanged } from "@/lib/sheets-cache";
-import { historyChanged } from "@/features/accounts";
 import { transactionModel } from "./transaction.model";
 import { toSheetWrites } from "./transaction.sheet";
 import { findTransactionRow } from "./transaction.queries";
 import { toWrite } from "./transaction.rules";
 import { transactionInputSchema, type TransactionValues } from "./transaction.schema";
+import { addRows, afterWrite } from "./transaction.writer";
 
 // Rows the app writes by itself, not from the entry form: the payments of auto-pay bills
 // (features/recurring/recurring.autopay.ts) and what a new installment records (features/debts).
@@ -14,12 +13,7 @@ import { transactionInputSchema, type TransactionValues } from "./transaction.sc
 
 /** Writes the rows in one go and returns their ids. Throws when one is not a valid row or the write fails. */
 export async function recordTransactions(inputs: TransactionValues[]): Promise<string[]> {
-  if (inputs.length === 0) return [];
-  const rows = inputs.map((input) => toWrite(transactionInputSchema.parse(input)));
-  const created = await (await transactionModel()).createMany(await toSheetWrites(rows));
-  sheetsChanged();
-  historyChanged();
-  return created.map((row) => row.id);
+  return addRows(inputs.map((input) => toWrite(transactionInputSchema.parse(input))));
 }
 
 /** The fuel or maintenance log an expense belongs to (Q63). */
@@ -47,14 +41,11 @@ export async function saveLogExpense(appId: string | null, input: TransactionVal
       { ...write, recurring_app_id: row.recurring_app_id, debt_app_id: row.debt_app_id, analytics_account_app_id: row.analytics_account_app_id, group_id: row.group_id },
     ]);
     await model.updateById(row.id, sheetWrite!, row.date);
-  } else {
-    const [sheetWrite] = await toSheetWrites([write]);
-    const [created] = await model.createMany([{ ...sheetWrite!, source_type: source.type, source_app_id: source.appId }]);
-    appId = created!.id;
+    afterWrite();
+    return row.id;
   }
-  sheetsChanged();
-  historyChanged();
-  return appId!;
+  const [created] = await addRows([write], { extra: { source_type: source.type, source_app_id: source.appId } });
+  return created!;
 }
 
 /** Removes the expense of a log, if it is still there and still the log's. */
@@ -62,6 +53,5 @@ export async function deleteLogExpense(appId: string, source: LogSource): Promis
   const row = await expenseOf(appId, source);
   if (!row) return;
   await (await transactionModel()).deleteById(row.id);
-  sheetsChanged();
-  historyChanged();
+  afterWrite();
 }

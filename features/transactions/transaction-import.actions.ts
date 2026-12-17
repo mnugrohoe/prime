@@ -1,20 +1,17 @@
 "use server";
 
 import { createHash } from "node:crypto";
-import { after } from "next/server";
 import { readAppSettings, writeAppSettings } from "@/lib/app-settings";
 import { fail, ok, storageFailed, type ActionResult } from "@/lib/action-result";
 import { calendarDate } from "@/lib/dates";
 import { newAppId } from "@/lib/id";
 import { messagesFor } from "@/lib/i18n/dictionaries";
-import { sheetsChanged } from "@/lib/sheets-cache";
-import { historyChanged, listAccounts } from "@/features/accounts";
+import { listAccounts } from "@/features/accounts";
 import { requireSession, type CurrentUser } from "@/features/auth";
 import { listCategories } from "@/features/categories";
 import { findUserSettings } from "@/features/users";
-import { pushInstant } from "./instant-push";
 import { transactionModel } from "./transaction.model";
-import { toSheetWrites } from "./transaction.sheet";
+import { addRows } from "./transaction.writer";
 import type { TransactionRead } from "./transaction.rules";
 import {
   checkImportRows,
@@ -146,15 +143,7 @@ export async function commitImport(formData: FormData): Promise<ActionResult<{ a
     if (writes.length === 0) return refuse("nothing");
     const rows = checked.rows.filter((row) => !row.duplicate || withDuplicates).length;
 
-    const model = await transactionModel();
-    const created = await model.createMany(await toSheetWrites(writes));
-    sheetsChanged();
-    historyChanged();
-    try {
-      after(() => pushInstant(user.id));
-    } catch {
-      // outside a request there is no one to tell
-    }
+    const appIds = await addRows(writes, { by: user.id });
     // the rows are saved; a failed log write only means the same file is not refused next time
     try {
       const entry = { sha256: upload.sha256, at: new Date().toISOString(), by: user.name, rows };
@@ -162,7 +151,7 @@ export async function commitImport(formData: FormData): Promise<ActionResult<{ a
     } catch (error) {
       console.error(`[import] log not saved: ${error instanceof Error ? error.message : String(error)}`);
     }
-    return ok({ appIds: created.map((row) => row.id), rows });
+    return ok({ appIds, rows });
   } catch (error) {
     return storageFailed("transactions.importCommit", error);
   }

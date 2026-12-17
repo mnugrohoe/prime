@@ -92,6 +92,22 @@ describe("checkImportRows", () => {
     expect(c!.problems).toEqual(["currencies"]);
     expect(d!.problems).toEqual(["neither", "description"]);
   });
+
+  it("refuses a group category, as the entry form does (A1)", () => {
+    const grouped: ImportContext = {
+      ...ctx,
+      categories: [...ctx.categories, { appId: "c-home", name: "Home", type: "EXPENSE", active: true }, { appId: "c-rent", name: "Rent", type: "EXPENSE", active: true, parentAppId: "c-home" }],
+    };
+    const [group, child] = checkImportRows(
+      [
+        row(2, { date: "2026-12-05", person: "Suami", account: "CIMB", category: "Home", amount: 1 }),
+        row(3, { date: "2026-12-05", person: "Suami", account: "CIMB", category: "Rent", amount: 1 }),
+      ],
+      grouped,
+    );
+    expect(group!.problems).toEqual(["category"]);
+    expect(child!.problems).toEqual([]);
+  });
 });
 
 describe("markDuplicates", () => {

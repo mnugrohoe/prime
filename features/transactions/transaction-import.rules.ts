@@ -40,7 +40,7 @@ export type ImportProblem =
 
 export interface ImportContext {
   accounts: { appId: string; name: string; currency: Currency; active: boolean }[];
-  categories: { appId: string; name: string; type: TransactionType; active: boolean }[];
+  categories: { appId: string; name: string; type: TransactionType; active: boolean; parentAppId?: string | null }[];
   /** Words accepted for each person besides the stored value (the labels in the person's language). */
   personLabels: Record<Person, string>;
   format: NumberFormat;
@@ -107,11 +107,15 @@ export function readPerson(value: CellValue, labels: Record<Person, string>): Pe
   return persons.find((p) => fold(p) === text || fold(labels[p]) === text) ?? null;
 }
 
-/** Checks every row. The categories offered are the active ones that are not transfers. */
+/**
+ * Checks every row. The categories offered are the ones the entry form offers: active, not a transfer and not a
+ * group (a group holds its children; audit A1, 2026-12-17). A group's name reads as an unknown category.
+ */
 export function checkImportRows(raw: RawImportRow[], ctx: ImportContext): ImportRow[] {
   const accounts = new Map(ctx.accounts.filter((a) => a.active).map((a) => [fold(a.name), a]));
+  const groups = new Set(ctx.categories.flatMap((c) => (c.parentAppId ? [c.parentAppId] : [])));
   const categories = new Map(
-    ctx.categories.filter((c) => c.active && !isTransfer(c.type)).map((c) => [fold(c.name), c]),
+    ctx.categories.filter((c) => c.active && !isTransfer(c.type) && !groups.has(c.appId)).map((c) => [fold(c.name), c]),
   );
   return raw.map(({ line, cells }) => {
     const problems: ImportProblem[] = [];
