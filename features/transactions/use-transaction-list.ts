@@ -5,57 +5,24 @@ import { useRouter } from "next/navigation";
 import { useInfiniteQuery, useQueryClient, type InfiniteData, type QueryKey } from "@tanstack/react-query";
 import type { ActionResult } from "@/lib/action-result";
 import { toast } from "@/components/ui/toast";
-import { persons, type TransactionType } from "@/lib/domain";
 import { deleteTransactions, fetchTransactions, linkRows, unlinkGroup } from "./transaction.actions";
 import { groupShape, type Transaction } from "./transaction.rules";
-import { dayLabel, emptyFilter, pageParams, toListRows, toQueryFilter, withDraft, withoutDraft, withSavedId, transactionListsKey, transactionsKey, type ListFilter, type ListRow, type Lookups, linkedFilter } from "./transaction.view";
+import { emptyFilter, pageParams, toListRows, toQueryFilter, withDraft, withoutDraft, withSavedId, transactionListsKey, transactionsKey, type ListFilter, type ListRow, type Lookups, linkedFilter } from "./transaction.view";
 import { entryModes, type EntryMode } from "@/features/categories/client";
 import { sameRange } from "@/components/date-range.rules";
 import type { FormTarget } from "./transaction-form";
 import type { TransactionPage } from "./transaction.queries";
 import type { TransactionsText } from "./transaction-list-parts";
 import { useListRange } from "./list-range";
+import { listModel, readGroupBy, type GroupBy } from "./transaction-list.model";
+
+export { groupByValues, type GroupBy, type GroupHeader } from "./transaction-list.model";
 
 // What the transactions list does, whatever it looks like (DESIGN.md §5): the filter, the pages from
 // TanStack Query (prefetched by the screen), grouping, the form target, deleting and the highlight
 // after a save. The phone list and the desktop table draw it.
 
-/**
- * What the header rows group by: one field, picked in the Group by toggle (owner 2026-12-08, audit 011: the
- * Odoo-style search went, the headers that fold with their count and total stayed); a grouped field leaves
- * the columns (owner, 2026-12-05). Month and category stay in the type for the rules below.
- */
-export type GroupBy = "date" | "month" | "person" | "account" | "category";
-export const groupByValues = ["date", "person", "account"] as const;
 const GROUP_KEY = "prime.transactions.groupBy";
-const MAX_LEVELS = 1;
-
-/** A group header row: its level, its name, and what it holds of the rows loaded. */
-export interface GroupHeader {
-  /** The keys from the top level down, joined: the id that folds it. */
-  path: string;
-  level: number;
-  label: string;
-  count: number;
-  /** Income minus expense in IDR; transfers move money between accounts and count nothing. */
-  total: number;
-  open: boolean;
-  /** A second-level header under a folded first level. */
-  hidden: boolean;
-}
-
-function readGroupBy(saved: string | null): GroupBy[] | null {
-  if (!saved) return null;
-  const isField = (v: unknown): v is GroupBy => typeof v === "string" && (groupByValues as readonly string[]).includes(v);
-  if (isField(saved)) return [saved]; // a value from before 2026-12-08: one field, not a list
-  try {
-    const parsed: unknown = JSON.parse(saved);
-    if (Array.isArray(parsed)) return parsed.filter(isField).slice(0, MAX_LEVELS);
-  } catch {
-    // ignore a broken value
-  }
-  return null;
-}
 
 /** A row to delete, with the number of rows in its transfer or split (1 for a plain row). */
 export interface DeletePick {
@@ -142,13 +109,12 @@ export function useTransactionList({
     ...pageParams(),
   });
 
-  const typeOf = useMemo(() => {
-    const map = new Map(lookups.categories.map((c) => [c.appId, c.type]));
-    return (id: string) => map.get(id);
-  }, [lookups.categories]);
-  const categoryById = useMemo(() => new Map(lookups.categories.map((c) => [c.appId, c])), [lookups.categories]);
-  const categoryName = useMemo(() => new Map(lookups.categories.map((c) => [c.appId, c.name])), [lookups.categories]);
-  const accountById = useMemo(() => new Map(lookups.accounts.map((a) => [a.appId, a])), [lookups.accounts]);
+  // names, sorting and grouping: pure rules in transaction-list.model.ts, rebuilt when the lookups or words change
+  const model = useMemo(
+    () => listModel(lookups, { people, today: t.today, yesterday: t.yesterday, transferOf: t.transferOf, splitOf: t.splitOf }),
+    [lookups, people, t],
+  );
+  const { typeOf, accountById } = model;
 
   const rows = useMemo(
     () =>
@@ -200,126 +166,10 @@ export function useTransactionList({
     setLink(null);
   }, [link, rows, query.isPending, lockedAccountAppId]);
 
-  /** The account a row is filed under: a transfer goes under the account the money left. */
-  function accountOfRow(row: ListRow): string {
-    if (row.kind === "group" && row.tone === "transfer") {
-      const out = row.legs.find((leg) => typeOf(leg.categoryAppId) === "TRANSFER_OUT") ?? row.legs[0];
-      return out.accountAppId;
-    }
-    return row.entry.accountAppId;
-  }
-
-  const monthName = useMemo(() => new Intl.DateTimeFormat(lookups.locale, { month: "long", year: "numeric", timeZone: "UTC" }), [lookups.locale]);
-
-  /** A transfer or split's "category" is its kind; a plain row's is its category. */
-  function categoryOfRow(row: ListRow): string {
-    return row.kind === "group" ? `~${row.tone}` : row.entry.categoryAppId;
-  }
-
-  function groupKeyOf(field: GroupBy, row: ListRow): string {
-    if (field === "person") return row.entry.person;
-    if (field === "account") return accountOfRow(row);
-    if (field === "category") return categoryOfRow(row);
-    if (field === "month") return row.date.toISOString().slice(0, 7);
-    return String(row.date.getTime());
-  }
-
-  function groupLabelOf(field: GroupBy, row: ListRow): string {
-    if (field === "person") return people[row.entry.person];
-    if (field === "account") {
-      const account = accountById.get(accountOfRow(row));
-      return account ? `${account.name} · ${account.currency}` : "?";
-    }
-    if (field === "category") return titleOf(row);
-    if (field === "month") return monthName.format(row.date);
-    return dayLabel(row.date, lookups.today, t);
-  }
-
-  /** Order of the groups: dates and months newest first, people in their order, names A to Z. */
-  function compareBy(field: GroupBy, a: ListRow, b: ListRow): number {
-    if (field === "date" || field === "month") return groupKeyOf(field, b).localeCompare(groupKeyOf(field, a), undefined, { numeric: true });
-    if (field === "person") return persons.indexOf(a.entry.person) - persons.indexOf(b.entry.person);
-    return groupLabelOf(field, a).toLowerCase().localeCompare(groupLabelOf(field, b).toLowerCase());
-  }
-
-  // rows stay newest first inside each group; the sort is stable
-  const groupedRows = useMemo(() => {
-    if (groupBy.length === 0 || (groupBy.length === 1 && groupBy[0] === "date")) return rows;
-    return [...rows].sort((a, b) => {
-      for (const field of groupBy) {
-        const order = compareBy(field, a, b);
-        if (order !== 0) return order;
-      }
-      return 0;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the helpers read the lookups listed here
-  }, [rows, groupBy, accountById, typeOf, categoryName, monthName]);
-
-  /** A row's signed amount in IDR for a group's total; a transfer counts nothing. */
-  function idrOf(row: ListRow): number {
-    if (!row.amount || row.tone === "transfer") return 0;
-    const rate = row.amount.currency === "IDR" ? 1 : (lookups.rates[row.amount.currency] ?? 0);
-    return row.amount.value * rate;
-  }
-
-  // the header rows before each top-level row that starts a group, with each group's count and total
-  const headerBefore = new Map<string, GroupHeader[]>();
-  /** Rows inside a folded group: kept in the data, left out of the drawn list. */
-  const hiddenRows = new Set<string>();
-  {
-    const stats = new Map<string, { count: number; total: number }>();
-    const pathsOf = (row: ListRow) => groupBy.map((_, level) => groupBy.slice(0, level + 1).map((field) => groupKeyOf(field, row)).join("|"));
-    for (const row of groupedRows)
-      for (const path of pathsOf(row)) {
-        const stat = stats.get(path) ?? { count: 0, total: 0 };
-        stat.count += 1;
-        stat.total += idrOf(row);
-        stats.set(path, stat);
-      }
-    let last: string[] = [];
-    for (const row of groupedRows) {
-      const paths = pathsOf(row);
-      const headers: GroupHeader[] = [];
-      paths.forEach((path, level) => {
-        if (path === last[level]) return;
-        const parentFolded = paths.slice(0, level).some((p) => folded.has(p));
-        const stat = stats.get(path)!;
-        headers.push({ path, level, label: groupLabelOf(groupBy[level], row), count: stat.count, total: stat.total, open: !folded.has(path), hidden: parentFolded });
-      });
-      if (headers.length > 0) headerBefore.set(row.id, headers);
-      if (paths.some((p) => folded.has(p))) hiddenRows.add(row.id);
-      last = paths;
-    }
-  }
-
-  /** "From → To" for a transfer, else the account's name. */
-  function accountLine(row: ListRow): string {
-    if (row.kind === "group" && row.tone === "transfer") {
-      // "Mandiri → CIMB, Mandiri CC": every source, then every destination (each account once)
-      const names = (type: TransactionType) =>
-        [...new Set(row.legs.filter((leg) => typeOf(leg.categoryAppId) === type).map((leg) => leg.accountAppId))]
-          .map((id) => accountById.get(id)?.name ?? "?")
-          .join(", ");
-      return `${names("TRANSFER_OUT")} → ${names("TRANSFER_IN")}`;
-    }
-    return accountById.get(row.entry.accountAppId)?.name ?? "?";
-  }
-
-  /** A row's title: its category, or "Transfer" or "Split (n)" for a group. */
-  function titleOf(row: ListRow): string {
-    if (row.kind !== "group") return categoryName.get(row.entry.categoryAppId) ?? "?";
-    return row.tone === "transfer" ? t.transferOf : t.splitOf.replace("{count}", String(row.legs.length));
-  }
-
-  /** A single row's category, for its icon; none for a group. */
-  function categoryOf(row: ListRow) {
-    return row.kind === "group" ? undefined : categoryById.get(row.entry.categoryAppId);
-  }
-
-  /** The line under the title: the description and, unless grouped by account, the account. */
-  function secondLineOf(row: ListRow): string {
-    return [row.entry.description, groupBy.includes("account") ? null : accountLine(row)].filter(Boolean).join(" · ");
-  }
+  const groupedRows = useMemo(() => model.sortForGroups(rows, groupBy), [model, rows, groupBy]);
+  const { headerBefore, hiddenRows } = useMemo(() => model.groupHeaders(groupedRows, groupBy, folded), [model, groupedRows, groupBy, folded]);
+  const { accountLine, titleOf, categoryOf } = model;
+  const secondLineOf = (row: ListRow) => model.secondLineOf(row, groupBy);
 
   // only rows in view count as selected, so a changed filter never deletes rows the user cannot see
   // a row still being saved takes no action, so it never counts as selected
