@@ -17,13 +17,30 @@ const API = "https://generativelanguage.googleapis.com/v1beta";
 /** A model id the API could have: letters, digits, dots and dashes, so no choice can reach another path. */
 export const isModelId = (id: string) => /^gemini-[a-z0-9][a-z0-9.-]{0,60}$/.test(id);
 
+// Google's own "-latest" names are always allowed: the picker features them
+const FREE_IDS = new Set(["gemini-flash-lite-latest", "gemini-flash-latest"]);
+
+/** Model kinds the picker leaves out: not for reading text. */
+const NOT_TEXT = /embedding|tts|image|live|audio|robotics|computer-use|vision|transcribe|nano-banana|omni|customtools/;
+
+/**
+ * Whether a picked id is one the picker could offer: a text model by name and, once this server has listed the key's models,
+ * one of them (Cloudflare audit F-8f1478dc78). Anything else falls back to the usual model.
+ */
+export function offeredGeminiModel(id: string): boolean {
+  if (!isModelId(id) || NOT_TEXT.test(id)) return false;
+  return !listed || listed.options.some((option) => option.id === id) || FREE_IDS.has(id);
+}
+
+
 export const hasModelKey = () => Boolean(process.env.GEMINI_API_KEY) && process.env.ASSISTANT_MODEL !== "off";
 
 /** The provider for the member's choice ("off" or nothing: none), or null without a key or when switched off. */
 export function modelProvider(choice?: string | null): ModelProvider | null {
   if (!hasModelKey() || !choice || choice === "off") return null;
   const key = process.env.GEMINI_API_KEY!;
-  return geminiProvider(key, isModelId(choice) ? choice : process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL);
+  const usual = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  return geminiProvider(key, choice === usual || offeredGeminiModel(choice) ? choice : usual);
 }
 
 export interface ModelOption {
@@ -46,7 +63,7 @@ export async function listGeminiModels(fetcher: typeof fetch = fetch): Promise<M
     const options = (body.models ?? [])
       .filter((m) => m.name?.startsWith("models/gemini-") && m.supportedGenerationMethods?.includes("generateContent"))
       .map((m) => ({ id: m.name!.slice("models/".length), label: m.displayName || m.name!.slice("models/".length) }))
-      .filter((m) => isModelId(m.id) && !/embedding|tts|image|live|audio|robotics|computer-use|vision|transcribe|nano-banana|omni|customtools/.test(m.id))
+      .filter((m) => isModelId(m.id) && !NOT_TEXT.test(m.id))
       .sort((x, y) => y.id.localeCompare(x.id));
     listed = { at: Date.now(), options };
     return options;

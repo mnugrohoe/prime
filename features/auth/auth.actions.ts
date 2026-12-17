@@ -119,8 +119,10 @@ export async function requestUnlock(_prev: UnlockState, formData: FormData): Pro
     const user = await findCredentialsByLogin(login);
     // the Admins hear of a request once; asking again while it is open sends nothing more (audit S4)
     if (user?.locked && (await createUnlockRequest(user.id))) {
-      // a failed email is logged by sendEmail; the request itself is stored and shows in Members
-      await emailUnlockRequest(user.username);
+      // a failed email is logged by sendEmail; the request itself is stored and shows in Members. Sent after the answer, so the
+      // answer takes no longer for a locked login than for any other (Cloudflare audit F-a9bddca892)
+      const username = user.username;
+      after(() => emailUnlockRequest(username));
       after(pushUnlockRequest);
     }
   } catch (error) {

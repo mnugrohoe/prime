@@ -33,8 +33,10 @@ export async function loadAccounts() {
 
 export async function loadAccount(id: string) {
   const context = await loadAccountsContext();
-  const [account, ledger, days] = await Promise.all([getAccountWithBalance(id), getLedger(), readAccountDays(id)]);
+  const [account, ledger] = await Promise.all([getAccountWithBalance(id), getLedger()]);
   if (!account) notFound();
+  // read (and cached) only for an account that exists, so made-up ids in the URL add no cache entries (Cloudflare audit F-7bfcb5f576)
+  const days = await readAccountDays(id);
   const month = context.today.slice(0, 7);
   return {
     ...context,

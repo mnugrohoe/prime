@@ -152,6 +152,9 @@ export interface BillState {
 /** How many past periods `billState` lists, newest first. */
 export const HISTORY_LENGTH = 12;
 
+/** At most this many periods, up to the current one, are read for one bill's overdue list, the latest ones. */
+export const OVERDUE_LIMIT = 500;
+
 /** Everything a screen shows about one bill, from its schedule, its payments and today. */
 export function billState(s: Schedule, payments: Payment[], today: Date, historyLength = HISTORY_LENGTH): BillState {
   const first = firstIndex(s);
@@ -182,9 +185,10 @@ export function billState(s: Schedule, payments: Payment[], today: Date, history
   const history: PeriodState[] = [];
   if (!noPeriod) for (let i = upTo; i >= first && history.length < historyLength; i--) history.push(stateOf(i));
 
-  // overdue periods sit after the latest paid one, so they are few; read them all, not only the listed history
+  // overdue periods sit after the latest paid one, so they are few; read them all, not only the listed history, up to the
+  // latest OVERDUE_LIMIT, so a bill started long ago cannot make every check walk its whole past (Cloudflare audit F-a3dad3c69a)
   const overdue: PeriodState[] = [];
-  if (!noPeriod) for (let i = Math.max(first, (latestPaid ?? first - 1) + 1); i <= upTo; i++) {
+  if (!noPeriod) for (let i = Math.max(first, (latestPaid ?? first - 1) + 1, upTo - OVERDUE_LIMIT + 1); i <= upTo; i++) {
     const state = stateOf(i);
     if (state.status === "OVERDUE") overdue.push(state);
   }

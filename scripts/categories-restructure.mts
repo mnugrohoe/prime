@@ -86,7 +86,9 @@ const totals = (list: Tx[]) => {
   return out;
 };
 const before = totals(rows);
-const log = (line: string) => console.log(line);
+// stored names and notes are printed with their control characters replaced (line breaks of the report itself stay), so a
+// category name cannot drive the terminal (Cloudflare audit X-32448fed13)
+const log = (line: string) => console.log(line.replace(/[\p{Cc}\p{Cf}]/gu, (c) => (c === "\n" ? c : "?")));
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 /* ------------------------------ the steps, worked out in memory ------------------------------ */

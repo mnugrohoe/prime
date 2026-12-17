@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const { geminiProvider, isModelId, listGeminiModels, modelProvider } = await import("./assistant.gemini");
+const { geminiProvider, isModelId, listGeminiModels, modelProvider, offeredGeminiModel } = await import("./assistant.gemini");
 
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -58,6 +58,11 @@ describe("Gemini provider", () => {
     const options = await listGeminiModels(fetcher as unknown as typeof fetch);
     expect(options.map((o) => o.id)).toEqual(["gemini-3-flash", "gemini-2.5-flash"]);
     expect(options[0]!.label).toBe("Gemini 3 Flash");
+    // once listed, only a listed model (or a free "-latest" name) can be picked
+    expect(offeredGeminiModel("gemini-3-flash")).toBe(true);
+    expect(offeredGeminiModel("gemini-flash-latest")).toBe(true);
+    expect(offeredGeminiModel("gemini-3-pro-preview")).toBe(false);
+    expect(offeredGeminiModel("gemini-2.5-flash-image")).toBe(false);
     process.env = keep;
   });
 });

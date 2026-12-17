@@ -86,6 +86,8 @@ export async function saveCategory(appId: string | null, input: CategoryInput): 
 /** Hides a category from new entries, or shows it again. Old rows keep it. */
 export async function setCategoryActive(appId: string, active: boolean): Promise<ActionResult<null>> {
   await requireSession();
+  // a server action takes whatever a request sends: "false" would skip the checks below (Cloudflare audit F-e9ee2b3762)
+  if (typeof appId !== "string" || typeof active !== "boolean") return fail("VALIDATION", "Bad input");
   try {
     const current = (await listCategories()).find((c) => c.appId === appId);
     if (!current) return fail("NOT_FOUND", "Category gone");

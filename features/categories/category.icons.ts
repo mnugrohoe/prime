@@ -137,7 +137,8 @@ const byType: Record<TransactionType, CategoryIconKey> = {
 
 /** The icon a category shows when it has none of its own: by its name, else by its type. */
 export function defaultCategoryIcon(name: string, type: TransactionType): CategoryIconKey {
-  return byName[name] ?? byType[type] ?? "tag";
+  // own keys only: a name like "constructor" must not reach Object.prototype (Cloudflare audit F-a3582fbb81)
+  return (Object.hasOwn(byName, name) ? byName[name] : undefined) ?? (Object.hasOwn(byType, type) ? byType[type] : undefined) ?? "tag";
 }
 
 /** The icon a category shows: its own, else the default. */

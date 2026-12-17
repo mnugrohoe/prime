@@ -35,7 +35,9 @@ function open(context, sealed) {
     return null;
   }
 }
-const mask = (text) => String(text).replace(/\d/g, "9").replace(/\s+/g, " ").slice(0, 160);
+// stored text is printed with its control characters replaced, so a message cannot drive the terminal (Cloudflare audit F-8e134bda89)
+const plain = (text) => String(text).replace(/[\p{Cc}\p{Cf}]/gu, "?");
+const mask = (text) => plain(String(text).replace(/\d/g, "9").replace(/\s+/g, " ")).slice(0, 160);
 
 const db = new pg.Client({ connectionString: env.SUPABASE_DB_URL || env.DATABASE_URL, connectionTimeoutMillis: 15_000 });
 await db.connect();
@@ -44,7 +46,7 @@ try {
   const counts = async (title, sql) => {
     const { rows } = await db.query(sql, [since]);
     console.log(`## ${title}`);
-    for (const row of rows) console.log(Object.values(row).map((v) => (v === null || v.length === 0 ? "-" : String(v))).join(" | "));
+    for (const row of rows) console.log(Object.values(row).map((v) => (v === null || v.length === 0 ? "-" : plain(v))).join(" | "));
   };
   await counts("events", "select kind, detail, count(*) from chat_events where created_at > $1 group by 1, 2 order by 1, 3 desc");
   await counts("model calls", "select reason, outcome, model, gap, verdict, count(*) from assistant_fallbacks where created_at > $1 group by 1, 2, 3, 4, 5 order by 6 desc");
@@ -60,7 +62,7 @@ try {
     const payload = open(`${row.conversation_id}:${row.id}`, row.payload);
     if (!payload) continue;
     if (payload.author === "member") console.log(`U: ${mask(payload.text)}`);
-    else console.log(`  B: ${payload.reply.kind} ${payload.reply.field ?? payload.reply.tool ?? payload.reply.code ?? ""}`);
+    else console.log(plain(`  B: ${payload.reply.kind} ${payload.reply.field ?? payload.reply.tool ?? payload.reply.code ?? ""}`));
   }
   const last = await db.query("select max(created_at) as at from chat_messages");
   console.log(`## read up to ${last.rows[0].at?.toISOString() ?? "-"} (use as --since next time)`);

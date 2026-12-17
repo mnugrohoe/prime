@@ -11,6 +11,11 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Home's Latest activity is now shown only to Developers. Admins and members see their open to-dos in its place, the late ones first.
 
 ### Fixed
+- A link to the sign-out address no longer signs you out by itself, so another site cannot log you out. The Log out button works as before.
+- The chat uses only a Gemini model that can write text and is offered in its picker.
+- A repeating bill's start date must be between 1990 and 2100, and a very old bill no longer slows every page that checks bills.
+- "Forgot password?" and "Request unlock" now answer in the same time whether or not the login exists.
+- The chat's privacy mask also hides amounts written in words.
 - Five wrong current passwords in Settings now lock the login for 15 minutes, as at sign-in. "Forgot password?" and the assistant's daily model limit can no longer be passed by sending many requests at once, and connecting AI apps, linking Telegram and the gas-station suggestion get limits a script cannot get around.
 - A new password, "Sign out other devices", "Sign out everywhere" and a lock now also turn off the member's API keys and connected AI apps, so a key or app made from a lost phone stops working too. Reconnect your own AI apps (for example Claude) after one of these.
 - Password reset, login details and unlock emails link to the app's configured address (APP_URL, or Vercel's production address), never to an address taken from the request.

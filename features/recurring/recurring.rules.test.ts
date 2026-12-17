@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calendarDate as d, todayIn } from "@/lib/dates";
-import { autoPayDue, billState, firstIndex, lastIndex, periodAt, periodIndexOf, type Schedule } from "./recurring.rules";
+import { autoPayDue, billState, OVERDUE_LIMIT, firstIndex, lastIndex, periodAt, periodIndexOf, type Schedule } from "./recurring.rules";
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 const monthly = (schedule: string | null, over: Partial<Schedule> = {}): Schedule => ({
@@ -100,6 +100,13 @@ describe("billState", () => {
     const state = billState(s, [], d(2026, 12, 3), 4);
     expect(state.history.map((p) => day(p.start).slice(0, 7))).toEqual(["2026-12", "2026-11", "2026-10", "2026-09"]);
     expect(state.overdue).toHaveLength(11);
+  });
+  it("reads only the latest overdue periods of a bill that started long ago", () => {
+    const daily: Schedule = { type: "DAILY", interval: 1, schedule: null, startDate: d(1000, 1, 1), endDate: null };
+    const state = billState(daily, [], d(2026, 12, 3));
+    // the window holds today's period too, which is not overdue yet
+    expect(state.overdue).toHaveLength(OVERDUE_LIMIT - 1);
+    expect(day(state.overdue.at(-1)!.due)).toBe("2026-12-02");
   });
 });
 

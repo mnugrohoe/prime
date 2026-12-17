@@ -36,7 +36,13 @@ export async function proxy(request: NextRequest) {
   // a signed-in user sees the app in the language of their profile (F12): move to its prefix
   if (session && !isPublicPath(path)) {
     const wanted: Locale = hasLocale(session.locale) ? session.locale : defaultLocale;
-    if (wanted !== locale) return NextResponse.redirect(new URL(localizePath(wanted, path) + search, request.url));
+    if (wanted !== locale) {
+      // the path is set on a copy of this request's address, so a path that starts with "//" cannot name another host
+      // (Cloudflare audit F-b107a45328)
+      const url = request.nextUrl.clone();
+      url.pathname = localizePath(wanted, path);
+      return NextResponse.redirect(url);
+    }
   }
 
   if (hasLocale(segment)) return NextResponse.next();

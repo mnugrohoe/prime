@@ -13,4 +13,11 @@ describe("maskNumbers", () => {
     ]);
     expect(JSON.stringify(masked)).not.toMatch(/240|30500|50\.000/);
   });
+
+  it("hides amounts written in words, as the assistant reads them", () => {
+    const masked = maskNumbers({ text: "bensin dua puluh ribu, gaji sejuta lima ratus ribu, dua orang" });
+    expect(masked.text).not.toMatch(/dua puluh|sejuta|20|1500/);
+    expect(masked.text).toContain("bensin 99rb");
+    expect(masked.text).toContain("dua orang");
+  });
 });
