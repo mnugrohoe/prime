@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { withLiveSession } from "@/lib/sessions";
 import { toRole, type Role } from "@/lib/roles";
 import type { KeyAccess } from "./api-key.rules";
 
@@ -83,6 +84,11 @@ export async function findKey(id: string): Promise<ApiKey | null> {
   return data ? toKey(data) : null;
 }
 
+/**
+ * Stores a new key, only while the session `sid` that makes it is live (under the maker's app-access lock): a key made by a
+ * request that was running when the member signed out everywhere is not stored (Cloudflare audit F-400b9b2bdb). The new
+ * key's id, or null when the session ended.
+ */
 export async function insertKey(row: {
   name: string;
   prefix: string;
@@ -91,20 +97,22 @@ export async function insertKey(row: {
   access: KeyAccess;
   createdBy: string;
   expiresAt: Date | null;
-}): Promise<string> {
-  const data = await prisma().api_keys.create({
-    data: {
-      name: row.name,
-      prefix: row.prefix,
-      key_hash: row.keyHash,
-      role: row.role,
-      access: row.access,
-      created_by: row.createdBy,
-      expires_at: row.expiresAt,
-    },
-    select: { id: true },
+}, sid: string | undefined): Promise<string | null> {
+  return withLiveSession(row.createdBy, sid, async (tx) => {
+    const data = await tx.api_keys.create({
+      data: {
+        name: row.name,
+        prefix: row.prefix,
+        key_hash: row.keyHash,
+        role: row.role,
+        access: row.access,
+        created_by: row.createdBy,
+        expires_at: row.expiresAt,
+      },
+      select: { id: true },
+    });
+    return data.id;
   });
-  return data.id;
 }
 
 export async function revokeKey(id: string, by: string): Promise<void> {

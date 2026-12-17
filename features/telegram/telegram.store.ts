@@ -1,9 +1,12 @@
 import "server-only";
 import { createHash, randomInt } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { withAppAccessLock, withLiveSession } from "@/lib/sessions";
 
 // Which Telegram chat belongs to which member (migration 0011). A code is shown once in the app, kept only as a hash,
 // and works once within ten minutes. In a private chat the chat id is the Telegram user id, so linking by chat is linking the person.
+// Making a code and using one hold the member's app-access lock, the one "Sign out everywhere" takes to drop the link and its
+// codes, so a code or link made by a request that was running then does not outlive it (Cloudflare audit C2).
 
 const CODE_LIFE_MS = 10 * 60_000;
 // no 0, O, 1, I or L: a code is read off a screen and typed
@@ -11,14 +14,14 @@ const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
 const hash = (code: string) => createHash("sha256").update(code.trim().toUpperCase()).digest("hex");
 
-/** A new code for the member; an older unused one stops working. */
-export async function newLinkCode(userId: string): Promise<string> {
+/** A new code for the member, made only while the session `sid` is live; an older unused one stops working. Null when the session ended. */
+export async function newLinkCode(userId: string, sid: string | undefined): Promise<string | null> {
   const code = Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
-  await prisma().$transaction([
-    prisma().telegram_link_codes.deleteMany({ where: { user_id: userId } }),
-    prisma().telegram_link_codes.create({ data: { code_hash: hash(code), user_id: userId, expires_at: new Date(Date.now() + CODE_LIFE_MS) } }),
-  ]);
-  return code;
+  const made = await withLiveSession(userId, sid, async (tx) => {
+    await tx.telegram_link_codes.deleteMany({ where: { user_id: userId } });
+    return tx.telegram_link_codes.create({ data: { code_hash: hash(code), user_id: userId, expires_at: new Date(Date.now() + CODE_LIFE_MS) } });
+  });
+  return made ? code : null;
 }
 
 /** Uses a code once: links the chat to its member, replacing the member's older chat and the chat's older member. Null for a wrong or old code. */
@@ -26,14 +29,14 @@ export async function consumeLinkCode(code: string, chatId: number): Promise<str
   const codeHash = hash(code);
   const row = await prisma().telegram_link_codes.findFirst({ where: { code_hash: codeHash, expires_at: { gt: new Date() } } });
   if (!row) return null;
-  // the delete is the lock: only one request can use the code
-  const used = await prisma().telegram_link_codes.deleteMany({ where: { code_hash: codeHash } });
-  if (used.count !== 1) return null;
-  await prisma().$transaction([
-    prisma().telegram_links.deleteMany({ where: { OR: [{ user_id: row.user_id }, { chat_id: BigInt(chatId) }] } }),
-    prisma().telegram_links.create({ data: { user_id: row.user_id, chat_id: BigInt(chatId) } }),
-  ]);
-  return row.user_id;
+  return withAppAccessLock(row.user_id, async (tx) => {
+    // the delete is the lock: only one request can use the code; one that a revoke dropped meanwhile is gone
+    const used = await tx.telegram_link_codes.deleteMany({ where: { code_hash: codeHash, expires_at: { gt: new Date() } } });
+    if (used.count !== 1) return null;
+    await tx.telegram_links.deleteMany({ where: { OR: [{ user_id: row.user_id }, { chat_id: BigInt(chatId) }] } });
+    await tx.telegram_links.create({ data: { user_id: row.user_id, chat_id: BigInt(chatId) } });
+    return row.user_id;
+  });
 }
 
 export async function linkedUserId(chatId: number): Promise<string | null> {
@@ -49,8 +52,12 @@ export async function unlinkChat(chatId: number): Promise<void> {
   await prisma().telegram_links.deleteMany({ where: { chat_id: BigInt(chatId) } });
 }
 
+/** Unlinks the member's chat and drops a code not used yet, so an older code cannot link it again. */
 export async function unlinkUser(userId: string): Promise<void> {
-  await prisma().telegram_links.deleteMany({ where: { user_id: userId } });
+  await withAppAccessLock(userId, async (tx) => {
+    await tx.telegram_links.deleteMany({ where: { user_id: userId } });
+    await tx.telegram_link_codes.deleteMany({ where: { user_id: userId } });
+  });
 }
 
 /** True when this update id was handled before (Telegram sends it again when it thinks the first try failed). */

@@ -23,6 +23,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - After 5 wrong passwords an account is now locked for 15 minutes and then opens by itself, instead of waiting for an Admin. A lock an Admin sets still stays until it is lifted.
 - A lock from wrong passwords now only stops signing in with a password: you stay signed in on your devices, and your API keys, AI apps, Telegram chat and notices keep working. A password reset or a new password from an Admin also lifts it. Many sign-in attempts sent at the same moment can no longer get past the limit of 5, and signing in by email needs the exact address.
 - A file import no longer accepts a group category (one that has sub-categories), the same as the entry form.
+- "Sign out other devices", a new password, a password reset and a lock now also unlink your Telegram chat and cancel unused reset links and app connection codes. Link Telegram again afterwards. A key, app connection or Telegram code being made at that same moment is no longer kept, a device that was signed out gets no more notices, and changing your email address cancels reset links sent to the old one.
 
 ## 0.1.23 · 2026-12-17
 

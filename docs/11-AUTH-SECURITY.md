@@ -58,6 +58,10 @@ The version is raised by a password reset (self or Admin), an Admin lock, and th
 
 The same moments also revoke the login's API keys and its connected AI apps (OAuth grants), and so does "Sign out other devices" (audit S1, 2026-12-17): a key or app made from a stolen session must not outlive it. The member makes new keys and reconnects their apps afterwards.
 
+`revokeAppAccess` (`lib/sessions.ts`) also ends OAuth codes not yet swapped for tokens, the linked Telegram chat and its unused link codes, and every reset link not yet used (Cloudflare audit lot C2, 2026-12-17). The member links Telegram again afterwards. It holds the member's app-access lock (a Postgres advisory lock for the transaction), and so does every write that hands out a way in: an API key, an OAuth code, the swap of a code or refresh token for tokens, Disconnect, a Telegram link code and its use. A key, code or link code is made only while the session that asks is still live, checked under the lock, so a request that was already running when the member signed out everywhere makes nothing. A refresh token or code brought twice, at once or later, revokes its whole grant. A push subscription whose session ended gets no notice, even one saved by a request that was running at the revoke. A changed email address (Settings or Members) cancels the reset links sent to the old one.
+
+Signing out one device from the list ends that device and its push subscription only; keys and apps made from it go on until "Sign out other devices", a new password or an Admin's "End sessions" (keys are not tied to the session that made them).
+
 ## 7. Secrets and exposure
 - Server-only variables: the database connection strings, Gmail App Password, AI keys, VAPID private key, `CRON_SECRET`, `AUTH_SECRET`.
 - Supabase tables have row security on with no policies, so only the server can read them.

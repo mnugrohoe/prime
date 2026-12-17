@@ -240,10 +240,22 @@ export class EmailTakenError extends Error {
   }
 }
 
+/**
+ * A reset link already sent to the old address stops working when the address changes, so whoever holds the old mailbox
+ * cannot use it after the login moved to a safe one (Cloudflare audit X-b675724514). Done before the change: a failed
+ * change then only costs a new link.
+ */
+async function cancelResetLinksIfEmailChanges(id: string, email: string | null): Promise<void> {
+  const current = await prisma().users.findUnique({ where: { id }, select: { email: true } });
+  if (!current || (current.email ?? "").trim().toLowerCase() === (email ?? "").trim().toLowerCase()) return;
+  await prisma().password_reset_tokens.updateMany({ where: { user_id: id, used_at: null }, data: { used_at: new Date() } });
+}
+
 export async function updateAlerts(
   id: string,
   alerts: Pick<UserSettings, "email" | "receiveEmail" | "receivePush" | "instantPush" | "todoPush">,
 ): Promise<void> {
+  await cancelResetLinksIfEmailChanges(id, alerts.email);
   try {
     await prisma().users.update({
       where: { id },
@@ -402,6 +414,7 @@ export async function updateMember(
     const data = await prisma().users.findUniqueOrThrow({ where: { id }, select: { session_version: true } });
     update.session_version = data.session_version + 1;
   }
+  await cancelResetLinksIfEmailChanges(id, changes.email);
   try {
     await prisma().users.update({ where: { id }, data: update });
   } catch (error) {

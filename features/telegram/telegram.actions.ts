@@ -2,6 +2,7 @@
 
 import { fail, ok, storageFailed, type ActionResult } from "@/lib/action-result";
 import { requireAccess } from "@/features/auth";
+import { readSessionCookie } from "@/lib/session";
 import { telegramReady } from "./telegram.api";
 import { newLinkCode, unlinkUser } from "./telegram.store";
 
@@ -11,7 +12,8 @@ export async function linkTelegram(): Promise<ActionResult<{ code: string }>> {
   const user = await requireAccess("developer");
   if (!telegramReady()) return fail("NOT_FOUND", "Telegram is not set up on this server");
   try {
-    return ok({ code: await newLinkCode(user.id) });
+    const code = await newLinkCode(user.id, (await readSessionCookie())?.sid);
+    return code ? ok({ code }) : fail("UNAUTHENTICATED", "Session ended");
   } catch (error) {
     return storageFailed("telegram.link", error);
   }

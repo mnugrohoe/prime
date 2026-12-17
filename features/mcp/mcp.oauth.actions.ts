@@ -56,7 +56,9 @@ export async function decideConnection(form: FormData): Promise<void> {
     challenge: request.challenge,
     scope: scopeString(form.get("write") === "on"),
     resource: request.resource,
-  });
+  }, (await readSessionCookie())?.sid);
+  // the session ended meanwhile (a sign-out everywhere): no code, the page asks to sign in again (Cloudflare audit C2)
+  if (!code) redirect(pageOf(form, params));
   redirect(redirectWith(request.redirectUri, { code, state: request.state }, issuer));
 }
 

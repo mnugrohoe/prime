@@ -2,7 +2,7 @@ import "server-only";
 import { recordLog } from "@/lib/app-log";
 import { ACCESS_SECONDS, AUTHORIZE_ENDPOINT, REGISTRATIONS_PER_HOUR, SCOPES, challengeOf, countHit, isAllowedRedirect, isVerifier, originFrom, registrationSchema, resourcePath, sameRedirect, sameResource } from "./mcp.oauth.rules";
 import { logRefusal } from "./mcp.oauth.log";
-import { consumeCode, createClient, familyOfCode, findClient, issueTokens, rotateRefresh } from "./mcp.oauth.store";
+import { createClient, exchangeCode, findClient, rotateRefresh } from "./mcp.oauth.store";
 
 // The OAuth 2 endpoints another AI app talks to (MCP authorization spec): the two metadata documents, client registration
 // (RFC 7591) and the token endpoint. The authorization endpoint is mcp.authorize.endpoint.ts; it opens the sign-in and consent
@@ -131,11 +131,9 @@ export async function token(request: Request): Promise<Response> {
       const verifier = form.get("code_verifier") ?? "";
       const redirectUri = form.get("redirect_uri");
       if (!code || !isVerifier(verifier)) return refuse(400, "invalid_request", "Send code and a code_verifier of 43 to 128 characters.");
-      const grant = await consumeCode(code);
+      const issued = await exchangeCode(code, (grant) => grant.clientId === client.clientId && sameRedirect(grant.redirectUri, redirectUri, client.redirectUris) && challengeOf(verifier) === grant.challenge);
       // one answer for every reason: unknown, used, expired, another client, another address, a wrong verifier
-      if (!grant || grant.clientId !== client.clientId || !sameRedirect(grant.redirectUri, redirectUri, client.redirectUris) || challengeOf(verifier) !== grant.challenge) return refuse(400, "invalid_grant", "The code is not valid.");
-      const issued = await issueTokens({ clientId: grant.clientId, userId: grant.userId, scope: grant.scope, resource: grant.resource }, familyOfCode(code));
-      return tokens(issued);
+      return issued ? tokens(issued) : refuse(400, "invalid_grant", "The code is not valid.");
     }
     if (grantType === "refresh_token") {
       const issued = await rotateRefresh(form.get("refresh_token") ?? "", client.clientId);

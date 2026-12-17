@@ -33,8 +33,8 @@ async function withTag(notice: (locale: string) => PushNotice | Promise<PushNoti
 }
 
 /**
- * Sends to every subscribed device of the members, each in the member's own language. Locked logins get
- * nothing. Never throws for one device; a subscription the push service rejects as gone is removed.
+ * Sends to every subscribed device of the members, each in the member's own language. Locked logins and
+ * devices whose session ended get nothing. Never throws for one device; a subscription the push service rejects as gone is removed.
  */
 export async function sendPush(
   userIds: string[],
@@ -43,7 +43,8 @@ export async function sendPush(
 ): Promise<{ sent: number; failed: number }> {
   if (userIds.length === 0) return { sent: 0, failed: 0 };
   const rows = await prisma().push_subscriptions.findMany({
-    where: { user_id: { in: userIds }, users: withoutAdminLock },
+    // a device whose session ended gets nothing, also one a request that was running then saved after the revoke (Cloudflare audit X-13bc3f29be)
+    where: { user_id: { in: userIds }, users: withoutAdminLock, OR: [{ session_id: null }, { sessions: { is: { revoked_at: null, expires_at: { gt: new Date() } } } }] },
     select: { id: true, user_id: true, endpoint: true, p256dh: true, auth: true, users: { select: { locale: true } } },
   });
   if (rows.length === 0) return { sent: 0, failed: 0 };

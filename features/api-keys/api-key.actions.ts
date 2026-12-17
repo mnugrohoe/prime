@@ -6,6 +6,7 @@ import { z } from "zod";
 import { fail, ok, storageFailed, validationFailed, type ActionResult } from "@/lib/action-result";
 import { recordLog } from "@/lib/app-log";
 import { requireSession } from "@/features/auth";
+import { readSessionCookie } from "@/lib/session";
 import { findKey, hashKey, insertKey, revokeKey } from "./api-key.model";
 import { canRevoke, expiresAt, generateKey, grantableRoles, newKeySchema, shownPart, type NewKeyValues } from "./api-key.rules";
 
@@ -30,7 +31,8 @@ export async function createApiKey(input: NewKeyValues): Promise<ActionResult<{ 
       access,
       createdBy: user.id,
       expiresAt: expiresAt(new Date(), lifetime),
-    });
+    }, (await readSessionCookie())?.sid);
+    if (!id) return fail("UNAUTHENTICATED", "Session ended");
     void recordLog("api.keys", `API key made: "${name}" (${shownPart(key)}…, ${role}, ${access})`, "info");
     revalidatePath("/", "layout");
     return ok({ id, key });

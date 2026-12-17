@@ -1,4 +1,5 @@
 import "server-only";
+import type { Prisma } from "./generated/prisma/client";
 import { prisma } from "./prisma";
 import { SESSION_MAX_AGE } from "./session-token";
 import type { Origin } from "./session-info.rules";
@@ -96,17 +97,54 @@ export async function revokeSessions(userId: string, which: { id?: string; excep
   return true;
 }
 
+type Tx = Prisma.TransactionClient;
+
 /**
- * Ends what a member's login gave to other programs: their API keys and the AI apps connected by OAuth. Called
- * wherever every other session of the login ends (a new password, "Sign out everywhere", a lock, a lost phone), so a
- * key or app made from a stolen session does not outlive the session (audit S1, 2026-12-17). `by` names who did it.
+ * Holds the member's app-access lock until the transaction ends. `revokeAppAccess` takes it, and so does every write that
+ * hands out a way in without a password (an API key, an OAuth code or token, a Telegram link or its code), so a grant made
+ * by a request that was already running when the member revoked cannot slip in after the revoke (Cloudflare audit C2).
+ */
+export async function lockAppAccess(tx: Tx, userId: string): Promise<void> {
+  await tx.$queryRaw`select count(*)::int as held from (select pg_advisory_xact_lock(hashtextextended(${`app-access:${userId}`}, 0))) as l`;
+}
+
+/** Runs `write` under the member's app-access lock. */
+export function withAppAccessLock<T>(userId: string, write: (tx: Tx) => Promise<T>): Promise<T> {
+  return prisma().$transaction(async (tx) => {
+    await lockAppAccess(tx, userId);
+    return write(tx);
+  });
+}
+
+/**
+ * Runs `write` under the member's app-access lock only while the session `sid` is still live; null otherwise. For a grant
+ * made from a session: one that a revoke ended a moment ago makes nothing (Cloudflare audit C2).
+ */
+export async function withLiveSession<T>(userId: string, sid: string | undefined, write: (tx: Tx) => Promise<T>): Promise<T | null> {
+  if (!sid) return null;
+  return withAppAccessLock(userId, async (tx) => {
+    const alive = await tx.sessions.count({ where: { id: sid, user_id: userId, ...live() } });
+    return alive === 1 ? write(tx) : null;
+  });
+}
+
+/**
+ * Ends what a member's login gave to other programs: their API keys, the AI apps connected by OAuth with their codes not yet
+ * swapped, the linked Telegram chat with its codes, and any password reset link not yet used. Called wherever every other
+ * session of the login ends (a new password, "Sign out everywhere", a lock, a lost phone, a reset), after the sessions end,
+ * so a key, app, chat or link made from a stolen session does not outlive the session (audit S1, Cloudflare audit C2,
+ * 2026-12-17). `by` names who did it.
  */
 export async function revokeAppAccess(userId: string, by?: string): Promise<void> {
-  const now = new Date();
-  await prisma().$transaction([
-    prisma().api_keys.updateMany({ where: { created_by: userId, revoked_at: null }, data: { revoked_at: now, revoked_by: by ?? null } }),
-    prisma().oauth_tokens.updateMany({ where: { user_id: userId, revoked_at: null }, data: { revoked_at: now } }),
-  ]);
+  await withAppAccessLock(userId, async (tx) => {
+    const now = new Date();
+    await tx.api_keys.updateMany({ where: { created_by: userId, revoked_at: null }, data: { revoked_at: now, revoked_by: by ?? null } });
+    await tx.oauth_tokens.updateMany({ where: { user_id: userId, revoked_at: null }, data: { revoked_at: now } });
+    await tx.oauth_codes.updateMany({ where: { user_id: userId, used_at: null }, data: { used_at: now } });
+    await tx.telegram_links.deleteMany({ where: { user_id: userId } });
+    await tx.telegram_link_codes.deleteMany({ where: { user_id: userId } });
+    await tx.password_reset_tokens.updateMany({ where: { user_id: userId, used_at: null }, data: { used_at: now } });
+  });
 }
 
 /** The midnight job: expired rows, and revoked ones after 30 days. */

@@ -1,9 +1,14 @@
 import "server-only";
+import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { withAppAccessLock, withLiveSession } from "@/lib/sessions";
 import { ACCESS_SECONDS, CODE_SECONDS, REFRESH_SECONDS, hashSecret, newAccessToken, newCode, newRefreshToken } from "./mcp.oauth.rules";
 
 // The database side of the OAuth door (migration 0013): clients, codes and tokens. Codes and tokens are only ever stored as
-// SHA-256 hashes; a value is handed out once, in the answer that made it.
+// SHA-256 hashes; a value is handed out once, in the answer that made it. Every write that makes or swaps a code or a token holds
+// the member's app-access lock, the one "Sign out everywhere" takes to revoke them, so neither runs half inside the other (Cloudflare audit C2).
+
+type Tx = Prisma.TransactionClient;
 
 const after = (seconds: number) => new Date(Date.now() + seconds * 1000);
 
@@ -27,14 +32,16 @@ export async function findClient(clientId: string): Promise<OAuthClient | null> 
   return row ? { clientId: row.client_id, name: row.name, redirectUris: row.redirect_uris } : null;
 }
 
-/** A code for a member's consent. Returns the value to put in the redirect. */
-export async function createCode(input: { clientId: string; userId: string; redirectUri: string; challenge: string; scope: string; resource: string }): Promise<string> {
+/** A code for a member's consent, made only while the session `sid` that consented is live. The value to put in the redirect, or null. */
+export async function createCode(input: { clientId: string; userId: string; redirectUri: string; challenge: string; scope: string; resource: string }, sid: string | undefined): Promise<string | null> {
   const code = newCode();
-  await prisma().oauth_codes.create({
-    data: { code_hash: hashSecret(code), client_id: input.clientId, user_id: input.userId, redirect_uri: input.redirectUri, code_challenge: input.challenge, scope: input.scope, resource: input.resource, expires_at: after(CODE_SECONDS) },
-  });
+  const made = await withLiveSession(input.userId, sid, (tx) =>
+    tx.oauth_codes.create({
+      data: { code_hash: hashSecret(code), client_id: input.clientId, user_id: input.userId, redirect_uri: input.redirectUri, code_challenge: input.challenge, scope: input.scope, resource: input.resource, expires_at: after(CODE_SECONDS) },
+    }),
+  );
   void prisma().oauth_codes.deleteMany({ where: { expires_at: { lt: new Date(Date.now() - 3600_000) } } }).catch(() => undefined);
-  return code;
+  return made ? code : null;
 }
 
 export interface Grant {
@@ -46,20 +53,6 @@ export interface Grant {
   resource: string;
 }
 
-/** Uses a code once. A code used before revokes everything it started (it was replayed). Null when it is unknown, expired or used. */
-export async function consumeCode(code: string): Promise<Grant | null> {
-  const hash = hashSecret(code);
-  const row = await prisma().oauth_codes.findUnique({ where: { code_hash: hash } });
-  if (!row) return null;
-  if (row.used_at) {
-    await revokeFamily(hash);
-    return null;
-  }
-  const taken = await prisma().oauth_codes.updateMany({ where: { code_hash: hash, used_at: null, expires_at: { gt: new Date() } }, data: { used_at: new Date() } });
-  if (taken.count !== 1) return null;
-  return { clientId: row.client_id, userId: row.user_id, redirectUri: row.redirect_uri, challenge: row.code_challenge, scope: row.scope, resource: row.resource };
-}
-
 export interface Issued {
   accessToken: string;
   refreshToken: string;
@@ -67,34 +60,70 @@ export interface Issued {
   scope: string;
 }
 
-export async function issueTokens(grant: { clientId: string; userId: string; scope: string; resource: string }, family: string): Promise<Issued> {
+/**
+ * Uses a code once and, when `accept` says the request fits it (client, address, verifier), swaps it for tokens, in one step
+ * under the member's lock. A code used before revokes everything it started (it was replayed). Null when it is unknown,
+ * expired, used or not accepted; a code that was not accepted is used up all the same.
+ */
+export async function exchangeCode(code: string, accept: (grant: Grant) => boolean): Promise<Issued | null> {
+  const hash = hashSecret(code);
+  const first = await prisma().oauth_codes.findUnique({ where: { code_hash: hash }, select: { user_id: true } });
+  if (!first) return null;
+  return withAppAccessLock(first.user_id, async (tx) => {
+    // read again under the lock: a revoke or another use of the code that ran meanwhile shows now
+    const row = await tx.oauth_codes.findUnique({ where: { code_hash: hash } });
+    if (!row) return null;
+    if (row.used_at) {
+      await revokeFamilyIn(tx, hash);
+      return null;
+    }
+    if (row.expires_at <= new Date()) return null;
+    await tx.oauth_codes.update({ where: { code_hash: hash }, data: { used_at: new Date() } });
+    const grant: Grant = { clientId: row.client_id, userId: row.user_id, redirectUri: row.redirect_uri, challenge: row.code_challenge, scope: row.scope, resource: row.resource };
+    if (!accept(grant)) return null;
+    return issueTokens(tx, grant, hash);
+  });
+}
+
+async function issueTokens(tx: Tx, grant: { clientId: string; userId: string; scope: string; resource: string }, family: string): Promise<Issued> {
   const accessToken = newAccessToken();
   const refreshToken = newRefreshToken();
-  await prisma().oauth_tokens.create({
+  await tx.oauth_tokens.create({
     data: { family, client_id: grant.clientId, user_id: grant.userId, access_hash: hashSecret(accessToken), refresh_hash: hashSecret(refreshToken), scope: grant.scope, resource: grant.resource, access_expires_at: after(ACCESS_SECONDS), refresh_expires_at: after(REFRESH_SECONDS) },
   });
   return { accessToken, refreshToken, expiresIn: ACCESS_SECONDS, scope: grant.scope };
 }
 
-/** The code's hash is the family of what it starts. */
-export const familyOfCode = (code: string) => hashSecret(code);
-
-/** Swaps a refresh token for a new pair. A refresh token that was already swapped is a replay: the whole family is revoked. */
+/**
+ * Swaps a refresh token for a new pair, under the member's lock. A refresh token that was already swapped or revoked is a
+ * replay: the whole family is revoked, also when two requests bring it at once (Cloudflare audit X-b3060071ea).
+ */
 export async function rotateRefresh(refreshToken: string, clientId: string): Promise<Issued | null> {
-  const row = await prisma().oauth_tokens.findUnique({ where: { refresh_hash: hashSecret(refreshToken) } });
-  if (!row || row.client_id !== clientId) return null;
-  if (row.revoked_at || row.rotated_at) {
-    await revokeFamily(row.family);
-    return null;
-  }
-  if (row.refresh_expires_at <= new Date()) return null;
-  const swapped = await prisma().oauth_tokens.updateMany({ where: { id: row.id, rotated_at: null, revoked_at: null }, data: { rotated_at: new Date(), revoked_at: new Date() } });
-  if (swapped.count !== 1) return null;
-  return issueTokens({ clientId: row.client_id, userId: row.user_id, scope: row.scope, resource: row.resource }, row.family);
+  const refreshHash = hashSecret(refreshToken);
+  const first = await prisma().oauth_tokens.findUnique({ where: { refresh_hash: refreshHash }, select: { user_id: true, client_id: true } });
+  if (!first || first.client_id !== clientId) return null;
+  return withAppAccessLock(first.user_id, async (tx) => {
+    const row = await tx.oauth_tokens.findUnique({ where: { refresh_hash: refreshHash } });
+    if (!row) return null;
+    if (row.revoked_at || row.rotated_at) {
+      await revokeFamilyIn(tx, row.family);
+      return null;
+    }
+    if (row.refresh_expires_at <= new Date()) return null;
+    await tx.oauth_tokens.update({ where: { id: row.id }, data: { rotated_at: new Date(), revoked_at: new Date() } });
+    return issueTokens(tx, { clientId: row.client_id, userId: row.user_id, scope: row.scope, resource: row.resource }, row.family);
+  });
 }
 
+async function revokeFamilyIn(tx: Tx, family: string): Promise<void> {
+  await tx.oauth_tokens.updateMany({ where: { family, revoked_at: null }, data: { revoked_at: new Date() } });
+}
+
+/** Revokes every token of a grant (Disconnect), under its member's lock, so a swap that was running cannot leave a live pair behind. */
 export async function revokeFamily(family: string): Promise<void> {
-  await prisma().oauth_tokens.updateMany({ where: { family, revoked_at: null }, data: { revoked_at: new Date() } });
+  const any = await prisma().oauth_tokens.findFirst({ where: { family }, select: { user_id: true } });
+  if (!any) return;
+  await withAppAccessLock(any.user_id, (tx) => revokeFamilyIn(tx, family));
 }
 
 export interface AccessGrant {
