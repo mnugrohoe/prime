@@ -7,7 +7,7 @@ export const manifest = defineManifest({
   category: "experimental",
   status: "experimental",
   since: "0.1.0",
-  depends: ["accounts", "auth", "dashboard", "transactions"],
+  depends: ["accounts", "auth", "dashboard"],
   routes: ["/design/system"],
   data: [],
   services: [],

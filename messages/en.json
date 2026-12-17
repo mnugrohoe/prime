@@ -1226,7 +1226,7 @@
       "done": "Show entries",
       "find": "Find entries",
       "amount": "Amount",
-      "chips": {
+      "chips": { "selectAll": "Select all",
         "add": "Filter",
         "clearAll": "Clear filters",
         "searchFields": "Search filters…",

@@ -19,6 +19,8 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Settings: Developer is three tabs; the test email moved to Email sender, where an Admin can use it; downloading a copy joined the spreadsheets as one Data page; API keys is now Connections & API, where everyone sees and disconnects their own AI apps.
 - Switches and choices in Alerts and Profile save as they are changed.
 - Fuel types and the chat review's parts are tabs.
+- Transactions filters work like Vercel's and Excel's: a checklist per field with search and Select all, several ticks at once, no "is" or "is not". The vendored ReUI filter and cascader code is gone.
+- Unit tests run on two workers with longer waits, so a full run neither freezes a slow machine nor times out.
 - Notification categories have an icon and a count, and the alerts setting has its own name apart from Notifications.
 - Shorter headings and hints across the app, one name for each thing (menu and page agree), and consistent Indonesian wording (Anda, rekening, rumah tangga).
 

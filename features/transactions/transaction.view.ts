@@ -51,7 +51,7 @@ export interface ListFilter {
   to: string | null;
   /** The account a page shows (an account, Reconcile); kept when filters clear. */
   accountAppId: string | null;
-  /** The filter chips (components/reui/filters): some accounts, categories, people, or all but them. */
+  /** The filters (components/facet-filter.tsx): some accounts, categories, people; `not` is no longer set. */
   accounts: Pick | null;
   categories: Pick | null;
   persons: Pick<Person> | null;

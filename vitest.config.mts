@@ -13,6 +13,9 @@ export default defineConfig({
   plugins: [react()],
   resolve: { tsconfigPaths: true },
   test: {
+    // this PC is fragile (docs/HANDOVER.md): two workers at most, so a full run neither freezes it nor
+    // starves the jsdom tests into their timeouts
+    maxWorkers: 2,
     projects: [
       { extends: true, test: { name: "unit", include: ["**/*.test.ts"], exclude, environment: "node" } },
       {
@@ -23,6 +26,8 @@ export default defineConfig({
           exclude,
           environment: "jsdom",
           setupFiles: ["./test/setup-dom.ts"],
+          // user-event drives Base UI popups step by step; under load one test can take seconds
+          testTimeout: 30_000,
         },
       },
     ],

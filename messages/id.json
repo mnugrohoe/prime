@@ -1221,7 +1221,7 @@
       "done": "Tampilkan transaksi",
       "find": "Cari entri",
       "amount": "Jumlah",
-      "chips": {
+      "chips": { "selectAll": "Pilih semua",
         "add": "Filter",
         "clearAll": "Hapus filter",
         "searchFields": "Cari filter…",

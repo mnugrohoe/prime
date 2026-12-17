@@ -1213,7 +1213,7 @@
       "done": "기록 보기",
       "find": "항목 찾기",
       "amount": "금액",
-      "chips": {
+      "chips": { "selectAll": "모두 선택",
         "add": "필터",
         "clearAll": "필터 지우기",
         "searchFields": "필터 검색…",

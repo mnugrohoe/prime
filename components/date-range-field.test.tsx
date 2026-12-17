@@ -31,7 +31,7 @@ function setup(value: DayRange | null = null, clearLabel?: string) {
 /** The selector loads on first open (next/dynamic), so wait for its tabs. */
 async function open(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Period" }));
-  await screen.findByRole("tab", { name: "Month" }, { timeout: 5000 });
+  await screen.findByRole("tab", { name: "Month" }, { timeout: 20_000 });
 }
 
 // the first opening loads the selector, and the day test taps many times: more than the default 5 s on a slow machine
@@ -102,7 +102,7 @@ describe("DateRangeField", () => {
     await open(user);
     await user.click(screen.getByRole("tab", { name: "Day" }));
     // an empty field opens on last month and this one: work in last month
-    await screen.findAllByRole("grid", {}, { timeout: 5000 });
+    await screen.findAllByRole("grid", {}, { timeout: 20_000 });
     const now = new Date();
     const month = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();

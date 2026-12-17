@@ -1213,7 +1213,7 @@
       "done": "显示记录",
       "find": "查找记录",
       "amount": "金额",
-      "chips": {
+      "chips": { "selectAll": "全选",
         "add": "筛选",
         "clearAll": "清除筛选",
         "searchFields": "搜索筛选项…",

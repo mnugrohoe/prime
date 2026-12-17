@@ -1213,7 +1213,7 @@
       "done": "記録を表示",
       "find": "記録を探す",
       "amount": "金額",
-      "chips": {
+      "chips": { "selectAll": "すべて選択",
         "add": "絞り込み",
         "clearAll": "絞り込みをクリア",
         "searchFields": "項目を検索…",

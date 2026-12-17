@@ -1,4 +1,4 @@
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach } from "vitest";
 
 // Browser features jsdom lacks that Prime's components read. Stubs only: layout is tested in e2e/.
@@ -30,3 +30,6 @@ Element.prototype.getAnimations ??= () => [];
 
 // one render per test
 afterEach(() => cleanup());
+
+// findBy and waitFor wait longer than the default second: a busy machine renders popups late
+configure({ asyncUtilTimeout: 5_000 });
