@@ -143,7 +143,8 @@ export async function saveMember(id: string, input: MemberChangesValues): Promis
 export async function setMemberLocked(id: string, locked: boolean): Promise<Result> {
   const admin = await requireAdmin();
   try {
-    const found = await target(id, locked ? admin : undefined);
+    // locking and unlocking a higher login are both refused: a Developer's lock is not an Admin's to lift (Cloudflare audit F-8349571f60)
+    const found = await target(id, admin);
     if ("ok" in found) return found;
     if (locked) {
       if (id === admin.id) return fail("VALIDATION", "Own lock", { reason: "self" });
