@@ -7,6 +7,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ## 0.1.24 · 2026-12-17
 
 ### Changed
+- Only a Developer can give the Developer role. An Admin adding a login or changing a role no longer sees Developer as a choice.
 - Home's Latest activity is now shown only to Developers. Admins and members see their open to-dos in its place, the late ones first.
 
 ### Fixed

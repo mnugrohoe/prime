@@ -35,7 +35,7 @@ import {
   sendMemberReset,
   setMemberLocked,
 } from "./member.actions";
-import { loginPersonValues, PASSWORD_MIN } from "./member.rules";
+import { loginPersonValues, PASSWORD_MIN, rolesToGive } from "./member.rules";
 import { EmptyState } from "@/components/states";
 import { PasswordInput } from "@/components/password-input";
 
@@ -120,6 +120,7 @@ export function MembersPanel({ members, selfId, text }: { members: MemberView[];
               // the list's current row, so a signed-out device leaves the open sheet too
               member={editing === "new" ? null : (members.find((m) => m.id === editing.id) ?? editing)}
               isSelf={editing !== "new" && editing.id === selfId}
+              viewerRole={members.find((m) => m.id === selfId)?.role ?? "ADMIN"}
               text={text}
               onDone={() => setEditing(null)}
             />
@@ -133,11 +134,13 @@ export function MembersPanel({ members, selfId, text }: { members: MemberView[];
 function MemberForm({
   member,
   isSelf,
+  viewerRole,
   text,
   onDone,
 }: {
   member: MemberView | null;
   isSelf: boolean;
+  viewerRole: Role;
   text: MembersText;
   onDone: () => void;
 }) {
@@ -232,7 +235,8 @@ function MemberForm({
             value={role}
             onValueChange={setRole}
             disabled={isSelf}
-            choices={roles.map((r) => ({ value: r, label: roleNames[r] }))}
+            // only the roles this viewer may give; a login's own role stays listed so its form still reads right
+            choices={roles.filter((r) => r === role || rolesToGive(viewerRole).includes(r)).map((r) => ({ value: r, label: roleNames[r] }))}
             {...describedBy("m-role", roleError, t.roleHints[role])}
           />
         </Field>

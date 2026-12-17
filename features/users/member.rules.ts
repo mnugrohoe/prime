@@ -77,3 +77,8 @@ export function keepsAManager(after: { role: Role; locked: boolean }[]): boolean
 export function canManage(actor: Role, target: Role): boolean {
   return atLeast(actor, target);
 }
+
+/** The roles `actor` may give: none above their own, so only a Developer makes a Developer (owner 2026-12-17, Cloudflare audit F-b1cd0a7c12). */
+export function rolesToGive(actor: Role): Role[] {
+  return roles.filter((role) => canManage(actor, role));
+}

@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { canManage, temporaryPassword } from "./member.rules";
+import { canManage, rolesToGive, temporaryPassword } from "./member.rules";
 
 describe("temporaryPassword", () => {
   it("is 12 characters that cannot be misread (no 0, O, 1, l, I)", () => {
@@ -32,5 +32,13 @@ describe("canManage", () => {
   it("keeps an Admin away from a Developer's login", () => {
     expect(canManage("ADMIN", "DEVELOPER")).toBe(false);
     expect(canManage("MEMBER", "ADMIN")).toBe(false);
+  });
+});
+
+describe("rolesToGive", () => {
+  it("lets only a Developer give the Developer role", () => {
+    expect(rolesToGive("DEVELOPER")).toContain("DEVELOPER");
+    expect(rolesToGive("ADMIN")).not.toContain("DEVELOPER");
+    expect(rolesToGive("ADMIN")).toEqual(expect.arrayContaining(["ADMIN", "MEMBER"]));
   });
 });

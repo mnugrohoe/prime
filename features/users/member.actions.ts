@@ -35,7 +35,7 @@ import {
 // Members (F8, docs/11-AUTH-SECURITY.md §1): Admins and Developers add logins, change roles, lock,
 // unlock, set a new password and end sessions. Nobody changes their own role or locks themselves,
 // and the household always keeps an unlocked Admin or Developer. A login above your role (a Developer, for
-// an Admin) cannot be edited, locked or given a new password by you (S3).
+// an Admin) cannot be edited, locked or given a new password by you (S3), and nobody gives a role above their own (F-b1cd0a7c12).
 
 const BCRYPT_COST = 12;
 
@@ -68,10 +68,12 @@ async function target(id: string, actor?: { role: Member["role"] }): Promise<{ a
  * `emailed` is null without an address, false when the email failed (the member exists either way).
  */
 export async function createMember(input: NewMemberValues): Promise<ActionResult<{ emailed: boolean | null }>> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const parsed = newMemberSchema.safeParse(input);
   if (!parsed.success) return validationFailed(parsed.error);
   const data = parsed.data;
+  // no role above your own: only a Developer makes a Developer (owner 2026-12-17, Cloudflare audit F-b1cd0a7c12)
+  if (!canManage(admin.role, data.role)) return fail("FORBIDDEN", "Above your role", { reason: "above" });
   try {
     const id = await insertMember({
       username: data.username,
@@ -129,6 +131,7 @@ export async function saveMember(id: string, input: MemberChangesValues): Promis
     if ("ok" in found) return found;
     const { all, member } = found;
     const roleChanged = member.role !== data.role;
+    if (roleChanged && !canManage(admin.role, data.role)) return fail("FORBIDDEN", "Above your role", { reason: "above" });
     if (roleChanged && id === admin.id) return fail("VALIDATION", "Own role", { fields: { role: ["self"] } });
     if (roleChanged && !keepsAManager(all.map((m) => (m.id === id ? { ...m, role: data.role } : m))))
       return fail("VALIDATION", "Last manager", { fields: { role: ["lastManager"] } });
