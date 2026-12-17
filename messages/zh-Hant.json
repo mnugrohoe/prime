@@ -372,7 +372,7 @@
     "ADMIN": "管理員",
     "MEMBER": "成員"
   },
-  "dashboard": { "overview": {"title":"家庭概覽","debts":"借貸","debtsLine":"欠款 {owe} · 應收 {owed}","debtsNone":"沒有未結清的","todos":"待辦","todosLine":"未完成 {open} · 逾期 {overdue}","todosNone":"全部完成","vehicles":"車輛","fuelLine":"本月油費 {amount}","serviceNone":"沒有到期保養","dates":"重要日子","dateLine":"{name}，{when}","datesNone":"暫無","assets":"資產","assetsLine":"持有 {count} 項 · {amount}"}, "activity": {"title":"最新動態","empty":"還沒有變更。","someone":"Prime","ops":{"create":"新增了","update":"修改了","delete":"刪除了"},"tables":{"transaction":"交易","account":"帳戶","budget":"預算","recurring":"定期帳單","debt":"借貸","todo":"待辦","asset":"資產","fuel_log":"加油","maintenance_log":"保養","maintenance_rule":"保養規則","important_date":"重要日子","category":"分類","vendor":"商家"}},
+  "dashboard": { "overview": {"title":"家庭概覽","debts":"借貸","debtsLine":"欠款 {owe} · 應收 {owed}","debtsNone":"沒有未結清的","todos":"待辦","todosLine":"未完成 {open} · 逾期 {overdue}","todosNone":"全部完成","vehicles":"車輛","fuelLine":"本月油費 {amount}","serviceNone":"沒有到期保養","dates":"重要日子","dateLine":"{name}，{when}","datesNone":"暫無","assets":"資產","assetsLine":"持有 {count} 項 · {amount}"}, "todoList": {"title":"未完成的待辦","empty":"沒有未完成的待辦。","noDue":"無截止日期","due":"截止 {when}","overdue":"已逾期，截止 {when}"}, "activity": {"title":"最新動態","empty":"還沒有變更。","someone":"Prime","ops":{"create":"新增了","update":"修改了","delete":"刪除了"},"tables":{"transaction":"交易","account":"帳戶","budget":"預算","recurring":"定期帳單","debt":"借貸","todo":"待辦","asset":"資產","fuel_log":"加油","maintenance_log":"保養","maintenance_rule":"保養規則","important_date":"重要日子","category":"分類","vendor":"商家"}},
     "title": "首頁",
     "greeting": "你好，{name}",
     "netOf": "{month}淨現金流",

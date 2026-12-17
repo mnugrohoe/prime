@@ -84,3 +84,33 @@ export function activity(changes: { id: string; at: Date; who: string | null; op
     .slice(0, limit)
     .map((c) => ({ id: c.id, at: c.at.toISOString(), who: c.who, op: c.op, table: c.tab, name: named(c.fields) }));
 }
+
+/** An open to-do as Home's to-do card reads it. */
+export interface TodoLine {
+  appId: string;
+  title: string;
+  assignee: string;
+  /** Days from today to the due date (negative when late), or null when it has none. */
+  days: number | null;
+  overdue: boolean;
+}
+
+/**
+ * The open to-dos for Home's card, in place of the activity for everyone but Developers (owner 2026-12-17):
+ * the late ones first, then the soonest due, those without a date last; at most `limit`.
+ */
+export function openTodos(todos: { appId: string; title: string; assignee: string; status: string; dueDate: string | null }[], today: string, limit = 6): { lines: TodoLine[]; open: number } {
+  const open = todos
+    .filter((t) => t.status !== "DONE")
+    .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999") || a.title.localeCompare(b.title));
+  return {
+    open: open.length,
+    lines: open.slice(0, limit).map((t) => ({
+      appId: t.appId,
+      title: t.title,
+      assignee: t.assignee,
+      days: t.dueDate ? dayNumber(t.dueDate) - dayNumber(today) : null,
+      overdue: t.dueDate !== null && t.dueDate < today,
+    })),
+  };
+}

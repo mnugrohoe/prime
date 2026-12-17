@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activity, overview } from "./dashboard.overview";
+import { activity, openTodos, overview } from "./dashboard.overview";
 
 const base = { today: "2026-12-17", debts: [], todos: [], fuelThisMonth: 0, service: null, dates: [], assets: [] };
 
@@ -54,6 +54,19 @@ describe("activity", () => {
     expect(lines.map((l) => [l.id, l.name])).toEqual([
       ["3", "Kopi"],
       ["0", "Galon"],
+    ]);
+  });
+});
+
+describe("openTodos", () => {
+  it("lists the late ones first, then the soonest due, those without a date last, and leaves done ones out", () => {
+    const todo = (appId: string, dueDate: string | null, status = "OPEN") => ({ appId, title: appId, assignee: "Bersama", status, dueDate });
+    const { lines, open } = openTodos([todo("later", "2026-12-25"), todo("none", null), todo("late", "2026-12-15"), todo("done", "2026-12-01", "DONE"), todo("today", "2026-12-17")], "2026-12-17", 3);
+    expect(open).toBe(4);
+    expect(lines.map((l) => [l.appId, l.days, l.overdue])).toEqual([
+      ["late", -2, true],
+      ["today", 0, false],
+      ["later", 8, false],
     ]);
   });
 });

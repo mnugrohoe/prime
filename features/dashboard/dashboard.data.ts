@@ -3,7 +3,7 @@ import { debtProgress, listDebts } from "@/features/debts";
 import { listTodos } from "@/features/todos";
 import { readChanges } from "@/lib/change-log";
 import { dueText, standings } from "@/features/maintenance";
-import { activity, overview } from "./dashboard.overview";
+import { activity, openTodos, overview } from "./dashboard.overview";
 import { monthRange, toIsoDay, todayIn } from "@/lib/dates";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { intlLocales } from "@/lib/i18n/config";
@@ -34,6 +34,8 @@ export async function loadDashboard() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
+  // who changed what is for Developers only (owner 2026-12-17); for anyone else the history is not even read
+  const developer = canAccess(user.role, "developer");
   const [sources, recent, notice, wealthDays, lookups, debts, todos, changes] = await Promise.all([
     // what needs attention is worked out from these, as on the notifications page (dashboard.attention.ts)
     readAttentionSources(),
@@ -44,8 +46,8 @@ export async function loadDashboard() {
     loadLookups(user),
     listDebts(),
     listTodos(),
-    // the household's latest changes for Home's activity; none when the history cannot be read
-    readChanges(40).catch(() => null),
+    // the household's latest changes for Home's activity, Developers only; none when the history cannot be read
+    developer ? readChanges(40).catch(() => null) : Promise.resolve(null),
   ]);
   const { accounts, ledger, rates, rules, logs, assets, fills, importantDates } = sources;
   const format = (settings?.numberFormat ?? "id") as NumberFormat;
@@ -119,7 +121,9 @@ export async function loadDashboard() {
   return {
     messages,
     overview: summary,
-    activity: changes ? activity(changes) : null,
+    activity: developer && changes ? activity(changes) : null,
+    // the open to-dos, in the activity's place for everyone but Developers (owner 2026-12-17)
+    todos: developer ? null : openTodos(todos, toIsoDay(today)),
     // when the page was read, for "5 minutes ago" (a component must not read the clock)
     now: Date.now(),
     locale,
@@ -135,7 +139,7 @@ export async function loadDashboard() {
     latest,
     syncNotice: notice,
     // the error log is on Settings → Developer, which only Developers open
-    canOpenLog: canAccess(user.role, "developer"),
+    canOpenLog: developer,
     entry: entryData(lookups, messages),
     // the change this month is against last month's end, when the history reaches it
     wealth: { now: wealthNow, points: series ? wealthTrend(series) : [], change: ends.length >= 2 ? wealthNow - ends[0]! : null },

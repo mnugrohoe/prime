@@ -6,6 +6,9 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ## 0.1.24 · 2026-12-17
 
+### Changed
+- Home's Latest activity is now shown only to Developers. Admins and members see their open to-dos in its place, the late ones first.
+
 ### Fixed
 - A new password, "Sign out other devices", "Sign out everywhere" and a lock now also turn off the member's API keys and connected AI apps, so a key or app made from a lost phone stops working too. Reconnect your own AI apps (for example Claude) after one of these.
 - Password reset, login details and unlock emails link to the app's configured address (APP_URL, or Vercel's production address), never to an address taken from the request.

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDaysIcon, CarIcon, ChevronRightIcon, ClipboardListIcon, HandCoinsIcon, HistoryIcon, PackageIcon } from "lucide-react";
+import { CalendarDaysIcon, CarIcon, ChevronRightIcon, CircleIcon, ClipboardListIcon, HandCoinsIcon, HistoryIcon, PackageIcon } from "lucide-react";
 import { SenText } from "@/components/money";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { formatMoney } from "@/lib/money";
@@ -10,7 +10,8 @@ import { SectionHeader } from "./dashboard-parts";
 import { Tile } from "./dashboard-tile";
 
 // Home's view of the whole household (owner 2026-12-17): one line per part of Prime outside the money
-// cards, each opening its page, and the latest changes anyone made.
+// cards, each opening its page, and the latest changes anyone made (Developers only), or the open to-dos for
+// everyone else (owner 2026-12-17).
 
 const fill = (text: string, values: Record<string, string | number>) => Object.entries(values).reduce((out, [k, v]) => out.replace(`{${k}}`, String(v)), text);
 
@@ -54,7 +55,7 @@ export function OverviewTile({ data, className }: { data: DashboardData; classNa
   );
 }
 
-/** Who changed what, newest first; hidden while the history cannot be read. */
+/** Who changed what, newest first; for Developers only, and hidden while the history cannot be read. */
 export function ActivityTile({ data, className, scroll }: { data: DashboardData; className?: string; scroll?: boolean }) {
   if (!data.activity) return null;
   const t = data.messages.dashboard.activity;
@@ -81,6 +82,44 @@ export function ActivityTile({ data, className, scroll }: { data: DashboardData;
                     {line.name && <span className="text-muted-foreground"> · {line.name}</span>}
                   </span>
                   <span className="text-xs text-muted-foreground">{ago(line.at)}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Tile>
+  );
+}
+
+/** The open to-dos, late ones first; in the activity's place for everyone but Developers (owner 2026-12-17). */
+export function TodosTile({ data, className, scroll }: { data: DashboardData; className?: string; scroll?: boolean }) {
+  if (!data.todos) return null;
+  const t = data.messages.dashboard.todoList;
+  const people = data.messages.people as Record<string, string>;
+  const when = new Intl.RelativeTimeFormat(intlLocales[data.locale], { numeric: "auto" });
+  const href = localizePath(data.locale, "/todo");
+  return (
+    <Tile
+      labelledBy="dash-todos"
+      header={<SectionHeader id="dash-todos" title={t.title} href={href} more={data.messages.dashboard.seeAll} />}
+      className={className}
+      bodyClassName="p-0"
+      scroll={scroll}
+    >
+      {data.todos.lines.length === 0 ? (
+        <p className="p-4 text-sm text-muted-foreground">{t.empty}</p>
+      ) : (
+        <ul className="flex flex-col divide-y">
+          {data.todos.lines.map((line) => (
+            <li key={line.appId}>
+              <Link href={href} className="flex min-h-12 items-start gap-3 px-4 py-2.5 outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+                <CircleIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-sm font-medium">{line.title}</span>
+                  <span className={cn("truncate text-xs", line.overdue ? "text-destructive" : "text-muted-foreground")}>
+                    {people[line.assignee] ?? line.assignee} · {line.days === null ? t.noDue : fill(line.overdue ? t.overdue : t.due, { when: when.format(line.days, "day") })}
+                  </span>
                 </span>
               </Link>
             </li>
