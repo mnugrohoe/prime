@@ -3,7 +3,8 @@
 import * as React from "react";
 
 import { Navigation } from "./navigation";
-import { visibleNavigations } from "./navigation-items";
+import { searchEntries, visibleNavigations } from "./navigation-items";
+import { NavSearchDialog } from "./nav-search";
 import { localizePath } from "@/lib/i18n/config";
 import { NavUser, type SidebarUser } from "./nav-user";
 import {
@@ -51,6 +52,7 @@ export function AppSidebar({
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <AppSidebarHeader homeHref={homeHref} app={messages.app} toggleLabel={messages.nav.toggleSidebar} />
+        <NavSearchDialog entries={searchEntries(role, messages.nav, (url) => localizePath(locale, url))} text={messages.nav.search} />
       </SidebarHeader>
       <Separator />
       <SidebarContent className="group-data-[state=collapsed]:overflow-y-auto">

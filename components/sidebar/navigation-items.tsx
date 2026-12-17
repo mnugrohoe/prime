@@ -191,3 +191,17 @@ export function moreNavigations(role: Role): NavGroup[] {
     }))
     .filter((group) => group.items.length > 0);
 }
+
+/** Every page and setting this user may open, by group, for the menu search (owner 2026-12-17). */
+export function searchNavigations(role: Role): NavGroup[] {
+  return [...allNavigations, ...settingsNavigations.filter((group) => group.key !== "back")]
+    .map((group) => ({ ...group, items: group.items.filter((item) => item.built && canAccess(role, item.access ?? "member")) }))
+    .filter((group) => group.items.length > 0);
+}
+
+/** The search's entries: each page with its name and its group's, in this language. */
+export function searchEntries(role: Role, nav: NavMessages, href: (url: string) => string) {
+  return searchNavigations(role).flatMap((group) =>
+    group.items.map((item) => ({ href: href(item.url), label: nav.items[item.key], group: nav.groups[group.key], icon: item.icon })),
+  );
+}

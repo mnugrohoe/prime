@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { moreNavigations } from "@/components/sidebar";
+import { moreNavigations, NavSearchInline, searchEntries } from "@/components/sidebar";
 import { localizePath } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { settingsPath } from "@/lib/settings-sections";
@@ -46,6 +46,8 @@ export async function MoreScreen() {
         <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       </Link>
 
+      {/* a search on top, as in X's and Instagram's settings (owner 2026-12-17); typing replaces the lists */}
+      <NavSearchInline entries={searchEntries(user.role, nav, (url) => localizePath(locale, url))} text={nav.search}>
       {/* pages first, then settings; one list per group, never icon tiles beside rows (owner 2026-12-17) */}
       {groups.map((group) => (
         <section key={group.key} aria-labelledby={`more-${group.key}`} className="flex flex-col gap-2">
@@ -68,6 +70,8 @@ export async function MoreScreen() {
           </ul>
         </section>
       ))}
+
+      </NavSearchInline>
 
       <MoreAccount locale={locale} t={messages.user} logoutAction={logout} />
     </div>

@@ -1,3 +1,4 @@
 export { AppSidebar, type AppSidebarProps } from "./app-sidebar";
 export type { SidebarUser } from "./nav-user";
-export { moreNavigations } from "./navigation-items";
+export { moreNavigations, searchEntries } from "./navigation-items";
+export { NavSearchDialog, NavSearchInline, type NavEntry, type NavSearchText } from "./nav-search";
