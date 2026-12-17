@@ -52,9 +52,11 @@ interface Props {
 }
 
 export function ChatPanel(props: Props) {
+  // messages that arrived from the server (a line sent from Home) start the thread again
+  const latest = props.initial.at(-1)?.id ?? "";
   return (
     <MessageScrollerProvider autoScroll>
-      <Thread {...props} />
+      <Thread key={latest} {...props} />
     </MessageScrollerProvider>
   );
 }

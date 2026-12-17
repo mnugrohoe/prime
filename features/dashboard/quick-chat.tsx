@@ -35,8 +35,10 @@ export function QuickChat({ locale, text }: { locale: Locale; text: QuickChatTex
     if (!clean || busy) return;
     start(async () => {
       const sent = await sendMessage(clean, pickedModel()).catch(() => null);
-      if (sent?.ok) router.push(localizePath(locale, "/chat"));
-      else toast.add({ title: text.failed, type: "error" });
+      if (sent?.ok) {
+        router.push(localizePath(locale, "/chat"));
+        router.refresh(); // a chat seen a moment ago is still cached without this exchange
+      } else toast.add({ title: text.failed, type: "error" });
     });
   };
 

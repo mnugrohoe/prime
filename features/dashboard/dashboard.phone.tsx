@@ -20,7 +20,7 @@ import {
 import { Tile } from "./dashboard-tile";
 import { QuickChat } from "./quick-chat";
 
-// Home on a phone or tablet (DESIGN.md §5), like a banking app's home: the stat tiles first, as on a computer
+// Home on a phone or tablet (DESIGN.md §5), like a banking app's home: a line to the assistant, then the stat tiles, as on a computer
 // (Bills and Budget side by side, what needs doing this week, then the two money tiles full width; owner
 // 2026-12-17), what needs attention, the shortcuts, the month's net, the five largest accounts as a list,
 // spending by category, then the latest entries, in one column. Every section is a card with its title inside,

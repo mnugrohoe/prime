@@ -21,7 +21,7 @@ import { Tile } from "./dashboard-tile";
 import { QuickChat } from "./quick-chat";
 
 // Home on a computer (DESIGN.md §5): one 12-column grid of cards, after the owner's draft (owner
-// 2026-12-07), no shortcuts (the sidebar has the pages). Row by row (owner 2026-12-17, audit 2026-12-16:
+// 2026-12-07), no shortcuts (the sidebar has the pages). A line to the assistant sits under the greeting. Then row by row (owner 2026-12-17, audit 2026-12-16:
 // the key numbers first, top left, where the eye starts): four stat tiles (3 each); the month's net with its
 // running line (4) beside the cash flow, as many months as the card is wide (8); what needs attention (4)
 // beside spending by category (8); the accounts (4) beside the latest entries (8). A list card keeps its

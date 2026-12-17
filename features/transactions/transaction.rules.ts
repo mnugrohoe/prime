@@ -199,7 +199,7 @@ export function groupShape(types: (TransactionType | undefined)[], linkedToLog: 
 
 /**
  * A row made by a fuel or maintenance log is changed through that log, not here (Q63).
- * Screens open the log instead (`LINKED`).
+ * Screens offer the log instead (`LINKED`).
  */
 export function isLinkedToLog(row: Pick<TransactionRead, "source_type">): boolean {
   return row.source_type !== null;
