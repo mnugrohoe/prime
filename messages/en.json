@@ -537,21 +537,21 @@
     "security": {
       "sessions": {"title": "Active devices ({count})", "thisDevice": "This device", "unknownDevice": "Unknown device", "unknownPlace": "Unknown location", "lastSeen": "Active {time}", "signedIn": "Signed in {time}", "signOut": "Sign out", "failed": "Could not sign that device out. Please try again.", "none": "No device is signed in."},
       "title": "Sign-in and security",
-      "description": "Changing your password signs you out on every other device.",
+      "description": "Changing your password signs you out on every other device and turns off your API keys and connected AI apps.",
       "current": "Current password",
       "next": "New password",
       "nextHint": "At least 8 characters.",
       "confirm": "Repeat new password",
       "change": "Change password",
       "changing": "Changing…",
-      "changed": "Password changed. Other devices are signed out.",
+      "changed": "Password changed. Other devices are signed out, and your API keys and connected AI apps are turned off.",
       "wrongCurrent": "The current password is wrong.",
       "mismatch": "The two new passwords differ.",
       "tooShort": "Use at least 8 characters.",
       "otherDevices": "Signed in somewhere you do not use any more?",
       "signOutOthers": "Sign out other devices",
       "signingOut": "Signing out…",
-      "signedOut": "Other devices are signed out."
+      "signedOut": "Other devices are signed out, and your API keys and connected AI apps are turned off."
     },
     "sheets": {
       "title": "Data",
@@ -1507,10 +1507,10 @@
     "lock": "Lock",
     "unlock": "Unlock",
     "endSessions": "Sign out everywhere",
-    "endSessionsDone": "Signed out on every device",
+    "endSessionsDone": "Signed out on every device, with their API keys and connected AI apps turned off",
     "newPassword": "New password",
     "setPassword": "Set password",
-    "passwordSet": "Password changed. They are signed out everywhere.",
+    "passwordSet": "Password changed. They are signed out everywhere, and their API keys and connected AI apps are turned off.",
     "security": "Access",
     "errors": {
       "taken": "This username is taken.",

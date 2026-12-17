@@ -1,4 +1,4 @@
-import { revokeSessions } from "@/lib/sessions";
+import { revokeAppAccess, revokeSessions } from "@/lib/sessions";
 import "server-only";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -379,9 +379,10 @@ export async function setMemberPassword(id: string, passwordHash: string): Promi
 }
 
 /** Ends every session of a login (Q78): raises session_version, retrying once if another change won. Its
- * devices also stop getting push notices (a lost phone). */
+ * devices also stop getting push notices (a lost phone), and its API keys and connected AI apps stop working. */
 export async function endMemberSessions(id: string): Promise<void> {
   await revokeSessions(id);
+  await revokeAppAccess(id);
   await prisma().push_subscriptions.deleteMany({ where: { user_id: id } });
   for (let attempt = 0; attempt < 2; attempt++) {
     const data = await prisma().users.findUniqueOrThrow({ where: { id }, select: { session_version: true } });

@@ -96,6 +96,19 @@ export async function revokeSessions(userId: string, which: { id?: string; excep
   return true;
 }
 
+/**
+ * Ends what a member's login gave to other programs: their API keys and the AI apps connected by OAuth. Called
+ * wherever every other session of the login ends (a new password, "Sign out everywhere", a lock, a lost phone), so a
+ * key or app made from a stolen session does not outlive the session (audit S1, 2026-12-17). `by` names who did it.
+ */
+export async function revokeAppAccess(userId: string, by?: string): Promise<void> {
+  const now = new Date();
+  await prisma().$transaction([
+    prisma().api_keys.updateMany({ where: { created_by: userId, revoked_at: null }, data: { revoked_at: now, revoked_by: by ?? null } }),
+    prisma().oauth_tokens.updateMany({ where: { user_id: userId, revoked_at: null }, data: { revoked_at: now } }),
+  ]);
+}
+
 /** The midnight job: expired rows, and revoked ones after 30 days. */
 export async function pruneSessions(): Promise<void> {
   await prisma().sessions.deleteMany({

@@ -525,21 +525,21 @@
     "security": {
       "sessions": {"title": "使用中的裝置（{count}）", "thisDevice": "本裝置", "unknownDevice": "未知裝置", "unknownPlace": "位置未知", "lastSeen": "活動於 {time}", "signedIn": "登入於 {time}", "signOut": "登出", "failed": "無法讓該裝置登出，請再試一次。", "none": "沒有已登入的裝置。"},
       "title": "登入與安全性",
-      "description": "變更密碼會讓你在其他所有裝置上登出。",
+      "description": "變更密碼會讓你在其他所有裝置上登出，並停用你的 API 金鑰和已連結的 AI 應用程式。",
       "current": "目前密碼",
       "next": "新密碼",
       "nextHint": "至少 8 個字元。",
       "confirm": "再次輸入新密碼",
       "change": "變更密碼",
       "changing": "正在變更…",
-      "changed": "密碼已變更，其他裝置已登出。",
+      "changed": "密碼已變更，其他裝置已登出，API 金鑰和已連結的 AI 應用程式也已停用。",
       "wrongCurrent": "目前密碼錯誤。",
       "mismatch": "兩次輸入的新密碼不一致。",
       "tooShort": "請至少使用 8 個字元。",
       "otherDevices": "在不再使用的地方仍處於登入狀態？",
       "signOutOthers": "登出其他裝置",
       "signingOut": "正在登出…",
-      "signedOut": "其他裝置已登出。"
+      "signedOut": "其他裝置已登出，API 金鑰和已連結的 AI 應用程式也已停用。"
     },
     "sheets": {
       "title": "資料",
@@ -1494,10 +1494,10 @@
     "lock": "鎖定",
     "unlock": "解鎖",
     "endSessions": "在所有裝置上登出",
-    "endSessionsDone": "已在所有裝置上登出",
+    "endSessionsDone": "已在所有裝置上登出，API 金鑰和已連結的 AI 應用程式也已停用",
     "newPassword": "新密碼",
     "setPassword": "設定密碼",
-    "passwordSet": "密碼已變更，對方已在所有裝置上登出。",
+    "passwordSet": "密碼已變更，對方已在所有裝置上登出，API 金鑰和已連結的 AI 應用程式也已停用。",
     "security": "存取",
     "errors": {
       "taken": "此使用者名稱已被使用。",

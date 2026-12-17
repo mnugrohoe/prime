@@ -525,21 +525,21 @@
     "security": {
       "sessions": {"title": "活动设备（{count}）", "thisDevice": "本设备", "unknownDevice": "未知设备", "unknownPlace": "位置未知", "lastSeen": "活跃于 {time}", "signedIn": "登录于 {time}", "signOut": "退出登录", "failed": "无法让该设备退出，请重试。", "none": "没有已登录的设备。"},
       "title": "登录与安全",
-      "description": "更改密码会让你在其他所有设备上退出登录。",
+      "description": "更改密码会让你在其他所有设备上退出登录，并停用你的 API 密钥和已连接的 AI 应用。",
       "current": "当前密码",
       "next": "新密码",
       "nextHint": "至少 8 个字符。",
       "confirm": "再次输入新密码",
       "change": "更改密码",
       "changing": "正在更改…",
-      "changed": "密码已更改，其他设备已退出登录。",
+      "changed": "密码已更改，其他设备已退出登录，API 密钥和已连接的 AI 应用也已停用。",
       "wrongCurrent": "当前密码错误。",
       "mismatch": "两次输入的新密码不一致。",
       "tooShort": "请至少使用 8 个字符。",
       "otherDevices": "在不再使用的地方仍处于登录状态？",
       "signOutOthers": "退出其他设备",
       "signingOut": "正在退出…",
-      "signedOut": "其他设备已退出登录。"
+      "signedOut": "其他设备已退出登录，API 密钥和已连接的 AI 应用也已停用。"
     },
     "sheets": {
       "title": "数据",
@@ -1494,10 +1494,10 @@
     "lock": "锁定",
     "unlock": "解锁",
     "endSessions": "在所有设备上退出",
-    "endSessionsDone": "已在所有设备上退出",
+    "endSessionsDone": "已在所有设备上退出，API 密钥和已连接的 AI 应用也已停用",
     "newPassword": "新密码",
     "setPassword": "设置密码",
-    "passwordSet": "密码已更改，对方已在所有设备上退出。",
+    "passwordSet": "密码已更改，对方已在所有设备上退出，API 密钥和已连接的 AI 应用也已停用。",
     "security": "访问",
     "errors": {
       "taken": "此用户名已被使用。",

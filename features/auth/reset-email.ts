@@ -1,5 +1,5 @@
 import "server-only";
-import { headers } from "next/headers";
+import { originFrom } from "@/lib/app-url";
 import { deliverEmail, sendEmail, type EmailResult } from "@/lib/email";
 import { defaultLocale, hasLocale, localizePath } from "@/lib/i18n/config";
 import { messagesFor } from "@/lib/i18n/dictionaries";
@@ -8,12 +8,14 @@ import { createResetToken, listManagerEmails, RESET_MINUTES } from "@/features/u
 // The emails of F7. Plain helpers, not server actions: a browser must never be able to call them
 // with an address of its choosing.
 
-/** The site's own address, for links in emails, from the request (works on Vercel and locally). */
+/**
+ * The site's own address, for links in emails: from configuration (APP_URL, else Vercel's production address), never
+ * from the request, because a forged Host header would put another site in a reset link (audit S2, 2026-12-17).
+ */
 async function origin(): Promise<string> {
-  const list = await headers();
-  const host = list.get("x-forwarded-host") ?? list.get("host") ?? "localhost:3000";
-  const proto = list.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
+  const configured = originFrom(process.env);
+  if (!configured) throw new Error("APP_URL is not set: emails cannot link to the app");
+  return configured;
 }
 
 /** A new reset link by email; used by "Forgot password?" and by the Admin's "Send reset email". */

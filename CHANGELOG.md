@@ -4,6 +4,12 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.24 · 2026-12-17
+
+### Fixed
+- A new password, "Sign out other devices", "Sign out everywhere" and a lock now also turn off the member's API keys and connected AI apps, so a key or app made from a lost phone stops working too. Reconnect your own AI apps (for example Claude) after one of these.
+- Password reset, login details and unlock emails link to the app's configured address (APP_URL, or Vercel's production address), never to an address taken from the request.
+
 ## 0.1.23 · 2026-12-17
 
 ### Added

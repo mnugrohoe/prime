@@ -1,7 +1,7 @@
 # 11. AUTHENTICATION & SECURITY
 
 **Status:** Built, except the app lock (later, Q106).
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-17
 **Related:** [1 PRD](01-PRD.md) · [4 DATABASE](04-DATABASE.md) · [5 API](05-API.md) · [13 INTEGRATIONS](13-INTEGRATIONS.md)
 
 ---
@@ -43,12 +43,15 @@
 - The reset screen never says whether an email exists.
 - **Reset screens** (owner, 2026-12-06): the reset page checks the link as it opens and names the login (name and `@username`) above the fields; a used or expired link says so at once, with "Ask for a new link". After saving, the page itself says "Password changed" for that `@username` and offers Sign in, which opens the login with the username filled in. Each result is the card's title.
 - **Login details email** (owner, 2026-12-06): adding a member with an email sends the sign-in address, the username and the starting password, and asks them to change it in Sign-in and security. The Admin's "Send login details" (Members, after a confirmation) makes a new 12-character temporary password from letters and digits that cannot be misread, emails it with the username, and only after the email went out saves it and ends the member's sessions; a failed email changes nothing. Logged as kind `WELCOME`. The password travels in plain text by email, at the owner's request; the email asks the member to change it and delete the email.
+- Links in emails (reset, login details, unlock requests) use the app's configured address: `APP_URL`, else Vercel's production address, else `http://localhost:3000` in development (`lib/app-url.ts`). Never the request's Host or X-Forwarded-Host, which a visitor can forge to send the reset link to another site (audit S2, 2026-12-17). Without either in production, no email link is sent.
 - Built (F7, 2026-12-05): the link carries 32 random bytes; only their SHA-256 is stored in `password_reset_tokens`. A new link cancels older unused ones. Using a link marks it used in the same update that checks it (`used_at is null`), so two submits cannot both win; the new password then raises `session_version`. The email helpers live in a server-only module, never in a `"use server"` file, so a browser cannot call them with an address of its choosing.
 
 ## 6. Lost or stolen phone ✅ (Q78)
 A signed cookie cannot be cancelled until it expires, so each user has a `session_version` (integer, default 1) in Supabase, and the session token carries the value it was issued with. Every session check compares the two (one small read, cached for the request). If the user's value is higher, the session is ended and the user goes to login.
 
 The version is raised by a password reset (self or Admin), an Admin lock, and the Admin action "End sessions" on a member (for a lost phone).
+
+The same moments also revoke the login's API keys and its connected AI apps (OAuth grants), and so does "Sign out other devices" (audit S1, 2026-12-17): a key or app made from a stolen session must not outlive it. The member makes new keys and reconnects their apps afterwards.
 
 ## 7. Secrets and exposure
 - Server-only variables: the database connection strings, Gmail App Password, AI keys, VAPID private key, `CRON_SECRET`, `AUTH_SECRET`.
@@ -69,5 +72,5 @@ Details in [18 REST API](18-REST-API.md) §2 and §3.
 - **Answers:** one 401 for a missing, wrong, revoked or expired key, so an answer never tells which. A read-only key gets 403 on writes.
 - **Limits:** 120 requests a minute per key (429 with Retry-After), bodies of at most 1 MB, and JSON only.
 - **Browser use:** no CORS, so pages on other sites cannot call the API from a browser. Every answer is `no-store` and `nosniff`.
-- **Revoking:** your own keys; Admins and Developers can also revoke any key at or below their role. It takes effect at once.
+- **Revoking:** your own keys; Admins and Developers can also revoke any key at or below their role. It takes effect at once. A new password, "Sign out other devices", "End sessions" and a lock revoke all of the member's keys at once (§6).
 - **Audit:** every write (method, path, status, item count) is kept for 90 days in `api_requests`. Making and revoking keys is in the server log.

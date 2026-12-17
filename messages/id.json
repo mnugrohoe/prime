@@ -533,21 +533,21 @@
     "security": {
       "sessions": {"title": "Perangkat aktif ({count})", "thisDevice": "Perangkat ini", "unknownDevice": "Perangkat tidak dikenal", "unknownPlace": "Lokasi tidak diketahui", "lastSeen": "Aktif {time}", "signedIn": "Login {time}", "signOut": "Keluarkan", "failed": "Perangkat itu gagal dikeluarkan. Silakan coba lagi.", "none": "Tidak ada perangkat yang login."},
       "title": "Masuk dan keamanan",
-      "description": "Mengganti kata sandi akan mengeluarkan Anda dari semua perangkat lain.",
+      "description": "Mengganti kata sandi akan mengeluarkan Anda dari semua perangkat lain dan mematikan kunci API serta aplikasi AI yang tersambung.",
       "current": "Kata sandi saat ini",
       "next": "Kata sandi baru",
       "nextHint": "Minimal 8 karakter.",
       "confirm": "Ulangi kata sandi baru",
       "change": "Ganti kata sandi",
       "changing": "Mengganti…",
-      "changed": "Kata sandi diganti. Perangkat lain sudah dikeluarkan.",
+      "changed": "Kata sandi diganti. Perangkat lain sudah dikeluarkan, dan kunci API serta aplikasi AI yang tersambung sudah dimatikan.",
       "wrongCurrent": "Kata sandi saat ini salah.",
       "mismatch": "Kedua kata sandi baru berbeda.",
       "tooShort": "Gunakan minimal 8 karakter.",
       "otherDevices": "Masih masuk di perangkat yang tidak dipakai lagi?",
       "signOutOthers": "Keluarkan perangkat lain",
       "signingOut": "Mengeluarkan…",
-      "signedOut": "Perangkat lain sudah dikeluarkan."
+      "signedOut": "Perangkat lain sudah dikeluarkan, dan kunci API serta aplikasi AI yang tersambung sudah dimatikan."
     },
     "sheets": {
       "title": "Data",
@@ -1502,10 +1502,10 @@
     "lock": "Kunci",
     "unlock": "Buka kunci",
     "endSessions": "Keluarkan dari semua perangkat",
-    "endSessionsDone": "Sudah dikeluarkan dari semua perangkat",
+    "endSessionsDone": "Sudah dikeluarkan dari semua perangkat, dan kunci API serta aplikasi AI yang tersambung dimatikan",
     "newPassword": "Kata sandi baru",
     "setPassword": "Atur kata sandi",
-    "passwordSet": "Kata sandi diganti. Mereka dikeluarkan dari semua perangkat.",
+    "passwordSet": "Kata sandi diganti. Mereka dikeluarkan dari semua perangkat, dan kunci API serta aplikasi AI yang tersambung sudah dimatikan.",
     "security": "Akses",
     "errors": {
       "taken": "Nama pengguna ini sudah dipakai.",

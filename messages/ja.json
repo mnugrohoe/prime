@@ -525,21 +525,21 @@
     "security": {
       "sessions": {"title": "使用中の端末（{count}）", "thisDevice": "この端末", "unknownDevice": "不明な端末", "unknownPlace": "場所不明", "lastSeen": "最終利用 {time}", "signedIn": "ログイン {time}", "signOut": "ログアウトさせる", "failed": "その端末をログアウトできませんでした。もう一度お試しください。", "none": "ログイン中の端末はありません。"},
       "title": "ログインとセキュリティ",
-      "description": "パスワードを変更すると、ほかのすべての端末からログアウトします。",
+      "description": "パスワードを変更すると、ほかのすべての端末からログアウトし、APIキーと接続中のAIアプリも無効になります。",
       "current": "現在のパスワード",
       "next": "新しいパスワード",
       "nextHint": "8文字以上。",
       "confirm": "新しいパスワード(確認)",
       "change": "パスワードを変更",
       "changing": "変更中…",
-      "changed": "パスワードを変更しました。ほかの端末はログアウトしました。",
+      "changed": "パスワードを変更しました。ほかの端末はログアウトし、APIキーと接続中のAIアプリも無効になりました。",
       "wrongCurrent": "現在のパスワードが違います。",
       "mismatch": "2つの新しいパスワードが一致しません。",
       "tooShort": "8文字以上にしてください。",
       "otherDevices": "もう使っていない場所でログインしたままですか?",
       "signOutOthers": "ほかの端末からログアウト",
       "signingOut": "ログアウト中…",
-      "signedOut": "ほかの端末からログアウトしました。"
+      "signedOut": "ほかの端末からログアウトし、APIキーと接続中のAIアプリも無効になりました。"
     },
     "sheets": {
       "title": "データ",
@@ -1494,10 +1494,10 @@
     "lock": "ロック",
     "unlock": "ロック解除",
     "endSessions": "すべての端末からログアウト",
-    "endSessionsDone": "すべての端末からログアウトしました",
+    "endSessionsDone": "すべての端末からログアウトし、APIキーと接続中のAIアプリも無効になりました",
     "newPassword": "新しいパスワード",
     "setPassword": "パスワードを設定",
-    "passwordSet": "パスワードを変更しました。すべての端末からログアウトしました。",
+    "passwordSet": "パスワードを変更しました。すべての端末からログアウトし、APIキーと接続中のAIアプリも無効になりました。",
     "security": "アクセス",
     "errors": {
       "taken": "このユーザー名は使われています。",

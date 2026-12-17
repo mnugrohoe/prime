@@ -87,12 +87,7 @@ export function bearerOf(header: string | null): string | null {
 }
 
 /** The address the app is served at, from configuration and never from the request (a forged Host header must not change the issuer). */
-export function originFrom(env: { APP_URL?: string; VERCEL_PROJECT_PRODUCTION_URL?: string; NODE_ENV?: string }): string | null {
-  const configured = env.APP_URL?.trim().replace(/\/+$/, "");
-  if (configured) return configured;
-  if (env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
-  return env.NODE_ENV === "production" ? null : "http://localhost:3000";
-}
+export { originFrom } from "@/lib/app-url";
 
 export const resourcePath = "/api/mcp";
 /** The same resource (RFC 8707), with or without a trailing slash. */

@@ -525,21 +525,21 @@
     "security": {
       "sessions": {"title": "사용 중인 기기 ({count})", "thisDevice": "이 기기", "unknownDevice": "알 수 없는 기기", "unknownPlace": "위치 알 수 없음", "lastSeen": "마지막 활동 {time}", "signedIn": "로그인 {time}", "signOut": "로그아웃", "failed": "해당 기기를 로그아웃하지 못했습니다. 다시 시도하세요.", "none": "로그인한 기기가 없습니다."},
       "title": "로그인 및 보안",
-      "description": "비밀번호를 바꾸면 다른 모든 기기에서 로그아웃됩니다.",
+      "description": "비밀번호를 바꾸면 다른 모든 기기에서 로그아웃되고, API 키와 연결된 AI 앱도 꺼집니다.",
       "current": "현재 비밀번호",
       "next": "새 비밀번호",
       "nextHint": "8자 이상.",
       "confirm": "새 비밀번호 확인",
       "change": "비밀번호 변경",
       "changing": "변경 중…",
-      "changed": "비밀번호를 바꿨습니다. 다른 기기는 로그아웃되었습니다.",
+      "changed": "비밀번호를 바꿨습니다. 다른 기기는 로그아웃되었고, API 키와 연결된 AI 앱도 꺼졌습니다.",
       "wrongCurrent": "현재 비밀번호가 틀렸습니다.",
       "mismatch": "두 새 비밀번호가 다릅니다.",
       "tooShort": "8자 이상 입력하세요.",
       "otherDevices": "더 이상 쓰지 않는 곳에 로그인되어 있나요?",
       "signOutOthers": "다른 기기에서 로그아웃",
       "signingOut": "로그아웃 중…",
-      "signedOut": "다른 기기에서 로그아웃되었습니다."
+      "signedOut": "다른 기기에서 로그아웃되었고, API 키와 연결된 AI 앱도 꺼졌습니다."
     },
     "sheets": {
       "title": "데이터",
@@ -1494,10 +1494,10 @@
     "lock": "잠그기",
     "unlock": "잠금 해제",
     "endSessions": "모든 기기에서 로그아웃",
-    "endSessionsDone": "모든 기기에서 로그아웃되었습니다",
+    "endSessionsDone": "모든 기기에서 로그아웃되었고 API 키와 연결된 AI 앱도 꺼졌습니다",
     "newPassword": "새 비밀번호",
     "setPassword": "비밀번호 설정",
-    "passwordSet": "비밀번호를 바꿨습니다. 모든 기기에서 로그아웃되었습니다.",
+    "passwordSet": "비밀번호를 바꿨습니다. 모든 기기에서 로그아웃되었고, API 키와 연결된 AI 앱도 꺼졌습니다.",
     "security": "접근",
     "errors": {
       "taken": "이미 사용 중인 사용자 이름입니다.",

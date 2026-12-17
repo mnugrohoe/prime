@@ -19,7 +19,7 @@ import {
 } from "@/lib/sheets-config";
 import { sheetsChanged } from "@/lib/sheets-cache";
 import { createSession, readSessionCookie } from "@/lib/session";
-import { revokeSessions } from "@/lib/sessions";
+import { revokeAppAccess, revokeSessions } from "@/lib/sessions";
 import { requireAdmin, requireDeveloper, requireSession } from "@/features/auth";
 import { historyChanged } from "@/features/accounts";
 import { checkAiProviders, type AiCheck } from "@/features/assistant";
@@ -107,7 +107,7 @@ export async function changePassword(_prev: SettingsState, formData: FormData): 
     if (!hash || !current) return fail("UNAUTHENTICATED", "User gone");
     if (!(await bcrypt.compare(parsed.data.current, hash)))
       return fail("VALIDATION", "Wrong current password", { fields: { current: ["wrong"] } });
-    // a new password ends every other session (Q78); this one gets a fresh cookie
+    // a new password ends every other session (Q78), the API keys and the connected AI apps; this one gets a fresh cookie
     const version = await raiseSessionVersion(
       user.id,
       current.sessionVersion,
@@ -116,6 +116,7 @@ export async function changePassword(_prev: SettingsState, formData: FormData): 
     if (version === null) return fail("CONFLICT", "Session changed meanwhile");
     await refreshSession({ sessionVersion: version });
     await revokeSessions(user.id, { except: (await readSessionCookie())?.sid });
+    await revokeAppAccess(user.id, user.id);
   } catch (error) {
     return storageFailed("settings.changePassword", error);
   }
@@ -131,6 +132,7 @@ export async function signOutOtherDevices(): Promise<SettingsState> {
     if (version === null) return fail("CONFLICT", "Session changed meanwhile");
     await refreshSession({ sessionVersion: version });
     await revokeSessions(user.id, { except: (await readSessionCookie())?.sid });
+    await revokeAppAccess(user.id, user.id);
   } catch (error) {
     return storageFailed("settings.signOutOtherDevices", error);
   }
