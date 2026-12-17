@@ -12,6 +12,19 @@ The owner asked for master v0.1.23 on 2026-12-17; only targeted tests, the type 
 - [ ] H4. By eye, phone and desktop: Home's overview and activity, the menu search (Ctrl+K and on top of Menu), the fuel badge on a 25th fill, the transaction filters.
 - [ ] H5. `pnpm perf` on Home: it now also loads debts, to-dos and the change log. Only if the owner asks.
 
+## Added 2026-12-17 (0.1.24, unreleased): audit lots, needs the owner's PC or word
+
+Branch `claude` holds the audit patches (security lots 1 to 4, A1 to A6, S4, Cloudflare lots C1 to C6, `be53715` to `38014b4`). In the cloud sandbox: full `pnpm test` (1020 passed), `pnpm exec tsc --noEmit` and full `pnpm lint` passed; the parts that touch the database were tried on a throwaway local Postgres, never on development or production. No migration, no new package and no new variable (`APP_URL` now also sets email links). Ask before running these on the owner's PC.
+
+- [ ] H6. `pnpm build` (never run for these lots).
+- [ ] H7. By eye on development, the transaction form after A6 (its rules moved to `transaction-form.draft.ts`): add a plain entry, edit one, Duplicate, a split, a transfer with a fee, edit a whole transfer and a whole split, Pay bill. Errors must show next to the same fields as before.
+- [ ] H8. By eye on development: Settings → Security, five wrong current passwords lock the login 15 minutes and say so; Alerts asks the current password to change the email; Members, an Admin cannot pick Developer as a role and cannot edit, lock or unlock a Developer.
+- [ ] H9. `e2e/crud.spec.ts` and the auth specs on development, one at a time (A6 and the lock changes touch them).
+- [ ] H10. Merge `claude` into `master`: the owner's call. After the production deploy, connected AI apps (Claude, ChatGPT) and API keys made before a password change or "Sign out everywhere" stop working by design: reconnect them.
+- [ ] H11. Check that email links (reset, unlock, login details) open the production address. If they do not, set `APP_URL` on Vercel production.
+- [ ] D1. Decide: retire the Sheets-first start mode (`data_master = 'sheets'` before the first import, `lib/data-store.ts`). Then audit A7 can drop `dateHint` from `updateTransaction` and `deleteTransaction` and move `sheetsChanged()` behind the model.
+- [ ] D2. Decide: signing out one device still leaves the API keys made from it (by design, docs/11 §6). Tying keys to the session that made them needs a migration.
+
 ## Prompt to paste
 
 > Read `docs/HANDOVER.md` and `docs/06-AGENTS.md`, work on branch `claude`, and finish what is open in order. Tick a box only when it ran and passed, write the result beside it, fix what fails, commit. Do not push `master` and never touch the production database or the real household spreadsheet without the owner's word. Reply in simple Indonesian.
