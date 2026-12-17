@@ -18,6 +18,7 @@ import {
   SyncNotice,
 } from "./dashboard-parts";
 import { Tile } from "./dashboard-tile";
+import { QuickChat } from "./quick-chat";
 
 // Home on a computer (DESIGN.md §5): one 12-column grid of cards, after the owner's draft (owner
 // 2026-12-07), no shortcuts (the sidebar has the pages). Row by row (owner 2026-12-17, audit 2026-12-16:
@@ -32,6 +33,7 @@ export function DashboardDesktop({ data }: { data: DashboardData }) {
     <div data-ux="desktop" className="flex flex-col gap-6 px-6 pt-4 pb-8">
       <Greeting data={data} />
       <SyncNotice data={data} />
+      <QuickChat locale={data.locale} text={{ title: data.messages.chat.title, placeholder: data.messages.chat.placeholder, send: data.messages.chat.send, failed: data.messages.errors.STORAGE }} />
       <div className="grid grid-cols-12 gap-4">
         <StatTiles data={data} className="col-span-12 sm:col-span-6 lg:col-span-3" />
 

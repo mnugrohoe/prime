@@ -1194,6 +1194,7 @@
     "legs": "Tampilkan {count} catatan terkait",
     "hideLegs": "Sembunyikan catatan terkait",
     "linkedLog": "Dibuat oleh log BBM atau perawatan. Ubah di sana.",
+    "openLogEntry": "Buka catatannya",
     "legEdit": "Ini satu catatan dari transfer atau pecahan. Catatan lainnya tidak berubah.",
     "groupEditTransfer": "Mengubah seluruh transfer: setiap rekening, jumlah, dan biaya.",
     "groupEditSplit": "Mengubah semua baris pecahan ini. Baris yang Anda hapus ikut terhapus.",

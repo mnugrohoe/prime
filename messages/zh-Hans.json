@@ -1186,6 +1186,7 @@
     "legs": "显示 {count} 条关联记录",
     "hideLegs": "隐藏关联记录",
     "linkedLog": "由加油或保养日志生成，请在那里修改。",
+    "openLogEntry": "打开记录",
     "legEdit": "这是转账或拆分中的一条记录，其他记录保持不变。",
     "groupEditTransfer": "修改整笔转账：每个账户、金额和手续费。",
     "groupEditSplit": "修改这次拆分的每一行。移除的行会被删除。",

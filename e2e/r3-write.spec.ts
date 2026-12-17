@@ -68,6 +68,7 @@ test("a vehicle, its fill-up, expense, detail page and dates", async ({ page }, 
   await test.step("its expense opens the fill-up, and follows a new cost", async () => {
     const rows = await findEntry();
     await rows.first().click();
+    await page.getByRole("button", { name: en.transactions.openLogEntry }).or(page.getByRole("link", { name: en.transactions.openLogEntry })).click();
     await expect(page).toHaveURL(/\/fuel\?log=/, { timeout: 90_000 });
     await expect(page.getByRole("dialog", { name: en.fuel.edit })).toBeVisible();
     await page.locator("#fuel-total").fill("60000");

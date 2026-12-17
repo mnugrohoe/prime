@@ -65,35 +65,34 @@ export function AssetsPanel({ heading, assets, format, locale, text }: { heading
       {shown.length === 0 ? (
         <EmptyState icon={<PackageIcon />} caption={t.empty} />
       ) : (
-        <ul className="flex flex-col divide-y rounded-xl border">
+        // cards in a grid (owner 2026-12-17); the picture is a placeholder, the type's icon, until assets hold photos
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {shown.map((asset) => {
             const Icon = icons[asset.type];
             const value = asset.status === "SOLD" ? asset.soldPriceIdr : (asset.currentValueIdr ?? asset.purchasePriceIdr);
             return (
-              <li key={asset.appId} className="flex items-stretch">
-                <button
-                  type="button"
-                  onClick={() => setEditing(asset)}
-                  className="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left outline-none first:rounded-t-xl last:rounded-b-xl hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className="truncate">{asset.name}</span>
-                      {asset.status !== "ACTIVE" && <Badge variant="secondary">{t.statuses[asset.status]}</Badge>}
-                    </span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {[t.types[asset.type], asset.plateNumber, asset.owner && text.people[asset.owner], asset.warrantyEnd && t.warrantyUntil.replace("{date}", formatDate(asset.warrantyEnd))].filter(Boolean).join(" · ")}
-                    </span>
+              <li key={asset.appId} className="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card">
+                <button type="button" onClick={() => setEditing(asset)} className="flex min-w-0 flex-1 flex-col text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+                  <span aria-hidden className="flex aspect-4/3 w-full items-center justify-center bg-muted">
+                    <Icon className="size-10 text-muted-foreground" />
                   </span>
-                  {value !== null && (
-                    <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
-                      <SenText format={format}>{formatMoney(value, "IDR", format)}</SenText>
+                  <span className="flex min-w-0 flex-1 flex-col gap-1 p-3">
+                    <span className="line-clamp-2 text-sm font-medium">{asset.name}</span>
+                    {asset.status !== "ACTIVE" && <Badge variant="secondary" className="self-start">{t.statuses[asset.status]}</Badge>}
+                    <span className="truncate text-xs text-muted-foreground">
+                      {[t.types[asset.type], asset.plateNumber, asset.owner && text.people[asset.owner]].filter(Boolean).join(" · ")}
                     </span>
-                  )}
+                    {asset.warrantyEnd && <span className="truncate text-xs text-muted-foreground">{t.warrantyUntil.replace("{date}", formatDate(asset.warrantyEnd))}</span>}
+                    {value !== null && (
+                      <span className="mt-auto pt-1 text-sm tabular-nums">
+                        <SenText format={format}>{formatMoney(value, "IDR", format)}</SenText>
+                      </span>
+                    )}
+                  </span>
                 </button>
                 {asset.type === "VEHICLE" && (
-                  <Link href={`${localizePath(hasLocale(routeLocale) ? routeLocale : defaultLocale, "/assets")}/${asset.appId}`} aria-label={`${t.details}: ${asset.name}`} className="flex min-w-12 items-center justify-center border-l text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+                  <Link href={`${localizePath(hasLocale(routeLocale) ? routeLocale : defaultLocale, "/assets")}/${asset.appId}`} aria-label={`${t.details}: ${asset.name}`} className="flex min-h-11 items-center justify-center gap-1 border-t text-xs text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+                    {t.details}
                     <ChevronRightIcon aria-hidden className="size-4" />
                   </Link>
                 )}

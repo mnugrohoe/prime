@@ -18,6 +18,7 @@ import {
   SyncNotice,
 } from "./dashboard-parts";
 import { Tile } from "./dashboard-tile";
+import { QuickChat } from "./quick-chat";
 
 // Home on a phone or tablet (DESIGN.md §5), like a banking app's home: the stat tiles first, as on a computer
 // (Bills and Budget side by side, what needs doing this week, then the two money tiles full width; owner
@@ -35,6 +36,7 @@ export function DashboardPhone({ data }: { data: DashboardData }) {
         <NotificationBell data={data} />
       </div>
       <SyncNotice data={data} />
+      <QuickChat locale={data.locale} text={{ title: data.messages.chat.title, placeholder: data.messages.chat.placeholder, send: data.messages.chat.send, failed: data.messages.errors.STORAGE }} />
       <div className="grid grid-cols-2 gap-3">
         <StatTiles data={data} moneyClassName="col-span-2" actionsFirst />
       </div>

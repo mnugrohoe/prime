@@ -1199,6 +1199,7 @@
     "legs": "Show the {count} linked entries",
     "hideLegs": "Hide the linked entries",
     "linkedLog": "Made by a fuel or maintenance log. Change it there.",
+    "openLogEntry": "Open the log",
     "legEdit": "This is one entry of a transfer or split. The other entries stay as they are.",
     "groupEditTransfer": "Changes the whole transfer: every account, amount and fee.",
     "groupEditSplit": "Changes every line of this split. A line you remove is deleted.",

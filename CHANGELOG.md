@@ -7,11 +7,14 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ## 0.1.23 · 2026-12-17
 
 ### Added
+- Home has a quick line to the assistant, with saldo, sisa budget and tagihan one tap away.
+- Assets are shown as cards, with a placeholder picture.
 - Settings → Developer: Test connection for the AI providers (Gemini and the Vercel AI Gateway), with each one's own reason when it fails.
 - Chat understands more ways to correct an entry ("bukan, kategorinya …", "itu masuk …", "nominalnya 50rb bukan 40rb") and to ask: what is left of a budget, where the money went, unpaid bills, what was just recorded, and a savings account by its purpose.
 
 ### Changed
 - Chat takes a typed category more loosely, and no longer asks an unreachable AI model twice for one message.
+- Opening a fuel or service expense shows its form, with a button to the log, instead of jumping to the Fuel or Maintenance page.
 - Shorter headings and hints across the app, one name for each thing (menu and page agree), and consistent Indonesian wording (Anda, rekening, rumah tangga).
 
 ### Fixed
