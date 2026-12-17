@@ -22,6 +22,7 @@ import {
   type Member,
 } from "./user.model";
 import {
+  canManage,
   keepsAManager,
   memberChangesSchema,
   memberPasswordSchema,
@@ -33,7 +34,8 @@ import {
 
 // Members (F8, docs/11-AUTH-SECURITY.md §1): Admins and Developers add logins, change roles, lock,
 // unlock, set a new password and end sessions. Nobody changes their own role or locks themselves,
-// and the household always keeps an unlocked Admin or Developer.
+// and the household always keeps an unlocked Admin or Developer. A login above your role (a Developer, for
+// an Admin) cannot be edited, locked or given a new password by you (S3).
 
 const BCRYPT_COST = 12;
 
@@ -49,11 +51,16 @@ function takenFailure(error: unknown): Result | null {
   return null;
 }
 
-/** The member, after the session check; NOT_FOUND when gone. */
-async function target(id: string): Promise<{ all: Member[]; member: Member } | Result> {
+/**
+ * The member, after the session check; NOT_FOUND when gone. With `actor`, a login above the actor's role is
+ * refused (FORBIDDEN, reason "above"): only signing out and the reset email reach a higher login (S3).
+ */
+async function target(id: string, actor?: { role: Member["role"] }): Promise<{ all: Member[]; member: Member } | Result> {
   const all = await listMembers();
   const member = all.find((m) => m.id === id);
-  return member ? { all, member } : fail("NOT_FOUND", "Member gone");
+  if (!member) return fail("NOT_FOUND", "Member gone");
+  if (actor && !canManage(actor.role, member.role)) return fail("FORBIDDEN", "Above your role", { reason: "above" });
+  return { all, member };
 }
 
 /**
@@ -92,9 +99,9 @@ export async function createMember(input: NewMemberValues): Promise<ActionResult
  * made, emailed with the username, and only then saved. A failed email changes nothing.
  */
 export async function sendMemberLogin(id: string): Promise<Result> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   try {
-    const found = await target(id);
+    const found = await target(id, admin);
     if ("ok" in found) return found;
     const user = await findEmailOf(id);
     if (!user?.email) return fail("VALIDATION", "No email", { fields: { email: ["noEmail"] } });
@@ -118,7 +125,7 @@ export async function saveMember(id: string, input: MemberChangesValues): Promis
   if (!parsed.success) return validationFailed(parsed.error);
   const data = parsed.data;
   try {
-    const found = await target(id);
+    const found = await target(id, admin);
     if ("ok" in found) return found;
     const { all, member } = found;
     const roleChanged = member.role !== data.role;
@@ -136,7 +143,7 @@ export async function saveMember(id: string, input: MemberChangesValues): Promis
 export async function setMemberLocked(id: string, locked: boolean): Promise<Result> {
   const admin = await requireAdmin();
   try {
-    const found = await target(id);
+    const found = await target(id, locked ? admin : undefined);
     if ("ok" in found) return found;
     if (locked) {
       if (id === admin.id) return fail("VALIDATION", "Own lock", { reason: "self" });
@@ -155,11 +162,11 @@ export async function setMemberLocked(id: string, locked: boolean): Promise<Resu
 
 /** A new password typed by the Admin, to hand over in person until reset emails arrive (F7). */
 export async function resetMemberPassword(id: string, password: string): Promise<Result> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const parsed = memberPasswordSchema.safeParse(password);
   if (!parsed.success) return fail("VALIDATION", "Password too short", { fields: { password: ["short"] } });
   try {
-    const found = await target(id);
+    const found = await target(id, admin);
     if ("ok" in found) return found;
     await setMemberPassword(id, await bcrypt.hash(parsed.data, BCRYPT_COST));
     changed();

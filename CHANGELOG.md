@@ -9,6 +9,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ### Fixed
 - A new password, "Sign out other devices", "Sign out everywhere" and a lock now also turn off the member's API keys and connected AI apps, so a key or app made from a lost phone stops working too. Reconnect your own AI apps (for example Claude) after one of these.
 - Password reset, login details and unlock emails link to the app's configured address (APP_URL, or Vercel's production address), never to an address taken from the request.
+- An Admin can no longer edit, lock or set a new password for a Developer's login. Signing it out and sending it a reset email still work.
 
 ## 0.1.23 · 2026-12-17
 

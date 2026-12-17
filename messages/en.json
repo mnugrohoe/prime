@@ -1517,6 +1517,7 @@
       "emailTaken": "Another login uses this email.",
       "self": "You cannot change your own role or lock yourself.",
       "lastManager": "Keep at least one unlocked Admin or Developer.",
+      "above": "Only a Developer can change a Developer's login.",
       "required": "Pick a person for a Member.",
       "short": "Use at least 8 characters.",
       "username": "Use 3 to 32 characters: a to z, 0 to 9, dot, dash or underscore.",

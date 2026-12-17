@@ -168,7 +168,9 @@ function MemberForm({
           ? t.errors.self
           : result.error.details?.reason === "lastManager"
             ? t.errors.lastManager
-            : (errors[result.error.code] ?? errors.STORAGE))
+            : result.error.details?.reason === "above"
+              ? t.errors.above
+              : (errors[result.error.code] ?? errors.STORAGE))
       : undefined;
 
   function run(action: () => Promise<ActionResult<unknown>>, done: string, close = true) {

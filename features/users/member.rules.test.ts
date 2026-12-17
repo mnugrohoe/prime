@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { temporaryPassword } from "./member.rules";
+import { canManage, temporaryPassword } from "./member.rules";
 
 describe("temporaryPassword", () => {
   it("is 12 characters that cannot be misread (no 0, O, 1, l, I)", () => {
@@ -18,5 +18,19 @@ describe("temporaryPassword", () => {
   it("differs each time", () => {
     const seen = new Set(Array.from({ length: 50 }, () => temporaryPassword((n) => randomBytes(n))));
     expect(seen.size).toBe(50);
+  });
+});
+
+describe("canManage", () => {
+  it("lets a manager change logins at or below their own role", () => {
+    expect(canManage("ADMIN", "MEMBER")).toBe(true);
+    expect(canManage("ADMIN", "ADMIN")).toBe(true);
+    expect(canManage("DEVELOPER", "DEVELOPER")).toBe(true);
+    expect(canManage("DEVELOPER", "MEMBER")).toBe(true);
+  });
+
+  it("keeps an Admin away from a Developer's login", () => {
+    expect(canManage("ADMIN", "DEVELOPER")).toBe(false);
+    expect(canManage("MEMBER", "ADMIN")).toBe(false);
   });
 });

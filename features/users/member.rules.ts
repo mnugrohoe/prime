@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { canAccess, roles, type Role } from "@/lib/roles";
+import { atLeast, canAccess, roles, type Role } from "@/lib/roles";
 
 // Pure rules of the Members screen (F8). No Supabase calls.
 
@@ -67,4 +67,13 @@ export type MemberChangesValues = z.input<typeof memberChangesSchema>;
  */
 export function keepsAManager(after: { role: Role; locked: boolean }[]): boolean {
   return after.some((m) => canAccess(m.role, "admin") && !m.locked);
+}
+
+/**
+ * An Admin or Developer changes only logins at or below their own role (audit S3, 2026-12-17): an Admin
+ * cannot edit, lock or set the password of a Developer, so an Admin login cannot take a Developer's over.
+ * Signing a higher login out and emailing it a reset link to its own address stay open to every manager.
+ */
+export function canManage(actor: Role, target: Role): boolean {
+  return atLeast(actor, target);
 }

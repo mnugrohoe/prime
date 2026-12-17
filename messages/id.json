@@ -1512,6 +1512,7 @@
       "emailTaken": "Email ini sudah dipakai akun lain.",
       "self": "Anda tidak bisa mengubah peran sendiri atau mengunci diri sendiri.",
       "lastManager": "Sisakan minimal satu Admin atau Developer yang tidak terkunci.",
+      "above": "Hanya Developer yang bisa mengubah login Developer.",
       "required": "Pilih orang untuk Anggota.",
       "short": "Gunakan minimal 8 karakter.",
       "username": "Gunakan 3 sampai 32 karakter: a sampai z, 0 sampai 9, titik, strip, atau garis bawah.",

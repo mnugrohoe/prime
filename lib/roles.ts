@@ -19,6 +19,11 @@ export function canAccess(role: Role, access: Access): boolean {
   return rank[role] >= needed[access];
 }
 
+/** True when `role` is the same as or above `other` (Developer > Admin > Member). */
+export function atLeast(role: Role, other: Role): boolean {
+  return rank[role] >= rank[other];
+}
+
 /** A stored value that is not a known role is read as MEMBER, the least access. */
 export function toRole(value: unknown): Role {
   return (roles as readonly unknown[]).includes(value) ? (value as Role) : "MEMBER";
