@@ -221,6 +221,14 @@ describe("summarize", () => {
     expect(opened.flows["2026-12"]!.bca!.gain).toBe(-300);
     expect(opened.flows["2026-11"]!.bca!.gain).toBe(0);
   });
+  it("leaves an opening balance out of income, the running net and spending, but not the balance (A3)", () => {
+    const outside = new Set(["salary", "food"]);
+    const opened = summarize(rows, (id) => types[id], undefined, (id) => !outside.has(id));
+    expect(opened.accounts.bca!.balance).toBe(500);
+    expect(opened.months["2026-12"]).toBeUndefined();
+    expect(opened.days["2026-12-31"]).toBeUndefined();
+    expect(opened.spending["2026-12"]?.food).toBeUndefined();
+  });
 });
 
 describe("flowSummary", () => {

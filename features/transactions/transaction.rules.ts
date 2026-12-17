@@ -247,16 +247,16 @@ export interface Ledger {
   categoryUse: Record<string, number>;
   /** Signed amounts in the account currency, per analytics account and account. */
   analytics: Record<string, Record<string, number>>;
-  /** Income and expense in the account currency, by month ("2026-12") and account. Transfers are left out. */
+  /** Income and expense in the account currency, by month ("2026-12") and account. Transfers and categories outside reports (an opening balance) are left out. */
   months: Record<string, Record<string, { income: number; expense: number }>>;
-  /** Income less expense in the account currency, by day ("2026-12-07") and account: Home's running net. */
+  /** Income less expense in the account currency, by day ("2026-12-07") and account: Home's running net. Same rows as `months`. */
   days: Record<string, Record<string, number>>;
   /**
    * Every row by month ("2026-12") and account, in the account currency: what came in and went out
    * (transfers included, both positive) and the signed sum of the rows that count towards wealth.
    */
   flows: Record<string, Record<string, MonthFlow>>;
-  /** Expense in the account currency, by month ("2026-12"), category and account: Home's spending and budgets. */
+  /** Expense in the account currency, by month ("2026-12"), category and account: Home's spending and budgets. Same rows as `months`. */
   spending: Record<string, Record<string, Record<string, number>>>;
   /** The rows that pay a recurring bill, by bill: day ("2026-12-07") and amount, for the bill's rules. */
   payments: Record<string, { day: string; amount: number }[]>;
@@ -315,8 +315,11 @@ export function summarize(
     if (signed >= 0) flow.in += signed;
     else flow.out -= signed;
     if (inWealth(row.category_app_id) ?? true) flow.wealth += signed;
-    if ((type === "INCOME" || type === "EXPENSE") && (inReports(row.category_app_id) ?? true)) flow.gain += signed;
-    if (type === "INCOME" || type === "EXPENSE") {
+    // income and spending count only categories in reports: an opening balance moves the balance, never Home's income,
+    // cash flow or a budget (docs/01-PRD.md, Q48; audit A3, 2026-12-17)
+    const reported = (type === "INCOME" || type === "EXPENSE") && (inReports(row.category_app_id) ?? true);
+    if (reported) flow.gain += signed;
+    if (reported) {
       const month = (ledger.months[monthKey] ??= {});
       const sums = (month[row.account_app_id] ??= { income: 0, expense: 0 });
       const day = (ledger.days[row.date.toISOString().slice(0, 10)] ??= {});

@@ -16,6 +16,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Connecting an AI app: a wrong request now stays on Prime's own page instead of being sent on to the app's address, and the page no longer tells other sites whether you are signed in.
 - No other website can show Prime inside a frame anymore.
 - The chat uses only a model its picker offers, even if a request names another.
+- An opening balance no longer counts as income or spending on Home, in the cash flow chart, in budgets or in the assistant's answers. It still counts in the account balance.
 
 ## 0.1.23 · 2026-12-17
 
