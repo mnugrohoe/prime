@@ -8,7 +8,7 @@ export const manifest = defineManifest({
   status: "beta",
   since: "0.1.20",
   depends: ["auth"],
-  routes: ["/settings/vendors"],
+  routes: ["/vendors"],
   data: ["vendor"],
   services: ["supabase", "sheets"],
   docs: ["docs/04-DATABASE.md §3"],

@@ -7,7 +7,7 @@ export const manifest = defineManifest({
   category: "settings",
   status: "stable",
   since: "0.1.0",
-  depends: ["about", "accounts", "api-keys", "assistant", "auth", "guide", "mcp", "reminders", "sync", "users", "vendors"],
+  depends: ["about", "accounts", "api-keys", "assistant", "auth", "guide", "mcp", "reminders", "sync", "users"],
   routes: ["/settings", "/settings/[section]"],
   data: ["job_runs", "change_log"],
   services: ["supabase"],

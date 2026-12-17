@@ -24,6 +24,7 @@ import {
   MoonIcon,
   SunIcon,
   Settings2Icon,
+  UserRoundIcon,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTheme } from "next-themes";
@@ -46,7 +47,11 @@ export function NavUser({
   messages,
   user,
   logoutAction,
+  household,
+  profileLabel,
 }: {
+  household: { title: string; links: { href: string; label: string; icon: React.ReactNode }[] };
+  profileLabel: string;
   locale: Locale;
   messages: Messages["user"];
   user: SidebarUser | null;
@@ -107,7 +112,26 @@ export function NavUser({
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            {household.links.length > 0 && (
+              <>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>{household.title}</DropdownMenuLabel>
+                  {household.links.map((link) => (
+                    <DropdownMenuItem key={link.href} render={<Link href={link.href} />} className={isMobile ? "min-h-11" : undefined}>
+                      {link.icon} {link.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+              </>
+            )}
             <DropdownMenuGroup>
+              <DropdownMenuItem
+                render={<Link href={localizePath(locale, "/settings/profile")} />}
+                className={isMobile ? "min-h-11" : undefined}
+              >
+                <UserRoundIcon /> {profileLabel}
+              </DropdownMenuItem>
               <DropdownMenuItem
                 render={<Link href={localizePath(locale, "/settings")} />}
                 className={isMobile ? "min-h-11" : undefined}

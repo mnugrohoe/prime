@@ -49,8 +49,7 @@ function NavigationGroups({ locale, messages, role, route }: NavigationProps & {
             <SidebarMenu>
               {nav.items.map((item) => {
                 const title = messages.items[item.key];
-                const active =
-                  route === item.url || route.startsWith(`${item.url}/`);
+                const active = [item.url, ...(item.also ?? [])].some((url) => route === url || route.startsWith(`${url}/`));
                 return (
                   <SidebarMenuItem key={item.key}>
                     <SidebarMenuButton

@@ -1,3 +1,4 @@
+import { SectionTabs } from "./section-tabs";
 import type { Metadata } from "next";
 import { TitleWithTip } from "@/components/info-tip";
 import { listFuelLogs } from "@/features/fuel";
@@ -44,6 +45,7 @@ export async function MaintenanceScreen({ searchParams }: { searchParams: Search
       <header>
         <TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />
       </header>
+      <SectionTabs locale={locale} current="all" labels={{ due: messages.maintenance.tasks.title, all: title, nav: title }} />
       <MaintenancePanel
         standings={standings(rules, logs, todayIn(user.timezone), fills)}
         fills={fills.map((f) => ({ assetAppId: f.assetAppId, odometerKm: f.odometerKm }))}

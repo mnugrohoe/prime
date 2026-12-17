@@ -15,6 +15,8 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ### Changed
 - Chat takes a typed category more loosely, and no longer asks an unreachable AI model twice for one message.
 - Opening a fuel or service expense shows its form, with a button to the log, instead of jumping to the Fuel or Maintenance page.
+- Menu: maintenance and what is due are one entry with two tabs, Vendors sits beside it, the profile menu lists the household settings, and the phone's Menu shows pages before settings.
+- Notification categories have an icon and a count, and the alerts setting has its own name apart from Notifications.
 - Shorter headings and hints across the app, one name for each thing (menu and page agree), and consistent Indonesian wording (Anda, rekening, rumah tangga).
 
 ### Fixed

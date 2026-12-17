@@ -10,6 +10,7 @@ import { requireSession } from "@/features/auth";
 import { todayIn } from "@/lib/dates";
 import { localizePath } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
+import { SectionTabs } from "./section-tabs";
 import { dueText } from "./maintenance.due-text";
 import { standings, type RuleStanding } from "./maintenance.overview";
 import { listMaintenanceLogs, listMaintenanceRules } from "./maintenance.queries";
@@ -38,6 +39,7 @@ export async function TasksScreen() {
       <header>
         <TitleWithTip title={t.tasks.title} tip={t.tasks.description} aboutLabel={messages.common.aboutTip.replace("{title}", t.tasks.title)} className="font-heading text-xl font-semibold" />
       </header>
+      <SectionTabs locale={locale} current="due" labels={{ due: t.tasks.title, all: t.title, nav: t.title }} />
       {watched.length === 0 && <EmptyState icon={<CircleCheckIcon />} caption={t.tasks.empty} />}
       {groups
         .filter((g) => g.rows.length > 0)

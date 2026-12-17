@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BellIcon, CalendarDaysIcon, CreditCardIcon, ReceiptTextIcon, ServerIcon, TargetIcon, WrenchIcon } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Messages } from "@/lib/i18n/messages";
 import type { NumberFormat } from "@/lib/money";
@@ -10,6 +11,8 @@ import { categoryCounts, inCategory, NOTIFICATION_LIMIT, visibleCategories, type
 
 // The notifications page's list (owner 2026-12-09): a nav by category (underlined tabs, DESIGN.md §9), each
 // with its count and its latest NOTIFICATION_LIMIT items; a bill's Pay opens the entry form here.
+
+const icons: Record<NotificationCategory, typeof BellIcon> = { all: BellIcon, bills: ReceiptTextIcon, cards: CreditCardIcon, services: WrenchIcon, dates: CalendarDaysIcon, budgets: TargetIcon, system: ServerIcon };
 
 export function NotificationsPanel({
   items,
@@ -53,13 +56,20 @@ export function NotificationsPanel({
 
   return (
     <Tabs value={category} onValueChange={(value) => setCategory(value as NotificationCategory)} className="flex flex-col gap-4">
-      <TabsList aria-label={t.nav} className="max-w-full overflow-x-auto">
-        {categories.map((c) => (
-          <TabsTrigger key={c} value={c}>
-            {t.categories[c]}
-            <span className="text-xs text-muted-foreground tabular-nums">{counts[c]}</span>
-          </TabsTrigger>
-        ))}
+      {/* an icon over each category with its count on it, to read at a glance (owner 2026-12-17) */}
+      <TabsList aria-label={t.nav} className="h-auto! max-w-full items-stretch overflow-x-auto">
+        {categories.map((c) => {
+          const Icon = icons[c];
+          return (
+            <TabsTrigger key={c} value={c} className="h-auto! min-w-20 flex-col gap-1 py-2 text-xs">
+              <span className="relative">
+                <Icon aria-hidden className="size-5" />
+                {counts[c] > 0 && <span className="absolute -top-1.5 left-3 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 text-primary-foreground tabular-nums">{counts[c]}</span>}
+              </span>
+              {t.categories[c]}
+            </TabsTrigger>
+          );
+        })}
       </TabsList>
       {categories.map((c) => (
         <TabsContent key={c} value={c} className="flex flex-col gap-2">

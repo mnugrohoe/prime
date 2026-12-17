@@ -3,6 +3,8 @@
 import * as React from "react";
 
 import { Navigation } from "./navigation";
+import { visibleNavigations } from "./navigation-items";
+import { localizePath } from "@/lib/i18n/config";
 import { NavUser, type SidebarUser } from "./nav-user";
 import {
   Sidebar,
@@ -39,6 +41,12 @@ export function AppSidebar({
   logoutAction,
   ...props
 }: AppSidebarProps) {
+  // the household's settings also sit under the profile (owner 2026-12-17); none for a plain member
+  const household = (visibleNavigations(role, "/settings").find((g) => g.key === "household")?.items ?? []).map((item) => ({
+    href: localizePath(locale, item.url),
+    label: messages.nav.items[item.key],
+    icon: item.icon,
+  }));
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -50,7 +58,7 @@ export function AppSidebar({
       </SidebarContent>
       <Separator />
       <SidebarFooter>
-        <NavUser locale={locale} messages={messages.user} user={user} logoutAction={logoutAction} />
+        <NavUser household={{ title: messages.nav.groups.household, links: household }} profileLabel={messages.nav.items.profile} locale={locale} messages={messages.user} user={user} logoutAction={logoutAction} />
       </SidebarFooter>
     </Sidebar>
   );

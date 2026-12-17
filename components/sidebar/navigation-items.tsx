@@ -8,7 +8,6 @@ import {
   PackageIcon,
   WrenchIcon,
   FuelIcon,
-  SquareCheckBigIcon,
   CalendarDaysIcon,
   CalendarRangeIcon,
   ChartColumnIcon,
@@ -44,6 +43,8 @@ export interface NavItem {
   /** Route path without a locale prefix, as in docs/03-ARCHITECTURE.md §2. */
   url: string;
   icon: React.ReactNode;
+  /** Other routes that are this same entry's tabs. */
+  also?: string[];
   /** Shown only once the page exists; flip to true when its feature ships. */
   built: boolean;
   /** Who sees it (lib/roles.ts); member when absent. The page itself must check the role too. */
@@ -87,8 +88,9 @@ const allNavigations: NavGroup[] = [
     items: [
       { key: "assets", url: "/assets", icon: <PackageIcon />, built: true },
       { key: "fuel", url: "/fuel", icon: <FuelIcon />, built: true },
-      { key: "maintenance", url: "/maintenance", icon: <WrenchIcon />, built: true },
-      { key: "tasks", url: "/tasks", icon: <SquareCheckBigIcon />, built: true },
+      // what is due (/tasks) is a tab of it, and its vendors sit beside it (owner 2026-12-17)
+      { key: "maintenance", url: "/maintenance", icon: <WrenchIcon />, built: true, also: ["/tasks"] },
+      { key: "vendors", url: "/vendors", icon: <StoreIcon />, built: true },
     ],
   },
   {
@@ -137,7 +139,6 @@ const settingsIcons: Record<SettingsSection, React.ReactNode> = {
   emailSender: <MailIcon />,
   data: <DatabaseIcon />,
   apiKeys: <KeySquareIcon />,
-  vendors: <StoreIcon />,
   guide: <CircleHelpIcon />,
   about: <InfoIcon />,
 };
@@ -179,12 +180,12 @@ export function visibleNavigations(role: Role, route: string): NavGroup[] {
 }
 
 /**
- * Every page this user may open, for the phone's More page (owner request 2026-12-05): the app's groups
- * without Home (the tab bar has it; Notifications stays, antislop audit 012 #1), then the Settings groups.
- * No back link.
+ * The pages of the phone's Menu (owner request 2026-12-05): the app's groups without the pages that have a tab
+ * of their own (owner 2026-12-17; Notifications stays, antislop audit 012 #1), then the Settings groups, so
+ * daily pages read before settings. No back link.
  */
 export function moreNavigations(role: Role): NavGroup[] {
-  const app = allNavigations.map((group) => ({ ...group, items: group.items.filter((item) => item.key !== "dashboard") }));
+  const app = allNavigations.map((group) => ({ ...group, items: group.items.filter((item) => !["dashboard", "transactions", "chat", "accounts"].includes(item.key)) }));
   return [...app, ...settingsNavigations.filter((group) => group.key !== "back")]
     .map((group) => ({
       ...group,

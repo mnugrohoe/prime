@@ -329,7 +329,7 @@
       "designDraft": "設計草稿",
       "backToApp": "返回 Prime",
       "profile": "個人資料",
-      "alerts": "通知",
+      "alerts": "提醒",
       "security": "登入與安全性",
       "spreadsheets": "試算表",
       "emailSender": "郵件寄件者",
@@ -506,7 +506,7 @@
     "alerts": {
       "push": {"label": "本機推播通知", "hint": "即使 Prime 已關閉，也會通知此裝置。", "unsupported": "此瀏覽器無法接收推播通知。", "install": "請先將 Prime 加到主畫面（設定、個人資料），再在那裡開啟。", "denied": "Prime 的通知已被封鎖。請在瀏覽器的網站設定中允許。", "notSetUp": "伺服器尚未設定推播。", "failed": "無法變更，請再試一次。"},
       "prompt": {"title":"開啟通知？","body":"帳單到期、有待辦指派給你、或有人新增交易時，Prime 會提醒你。鎖定畫面上不會顯示金額或姓名。","allow":"允許通知","later":"稍後再說","never":"不再詢問","failed":"未能開啟。請到設定的提醒中再試一次。"},
-      "title": "通知",
+      "title": "提醒",
       "description": "Prime 可以傳給你的內容。推播通知需要在手機上安裝應用程式。",
       "email": "電子郵件地址",
       "emailHint": "用於重設密碼，開啟後也用於通知郵件。",

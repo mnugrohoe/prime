@@ -13,9 +13,9 @@ test("Assets: the page and the add form open", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("Settings, Vendors: the section and the add form open", async ({ page }) => {
+test("Vendors: the page and the add form open", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/settings/vendors");
+  await page.goto("/vendors");
   await page.getByRole("button", { name: en.vendors.add }).click();
   await expect(page.getByRole("dialog", { name: en.vendors.add })).toBeVisible();
   await expectNoSidewaysScroll(page);

@@ -11,7 +11,6 @@ export const settingsSections = [
   { key: "alerts", group: "account", access: "member" },
   { key: "security", group: "account", access: "member" },
   { key: "apiKeys", group: "account", access: "member" },
-  { key: "vendors", group: "household", access: "member" },
   { key: "members", group: "household", access: "admin" },
   { key: "spreadsheets", group: "household", access: "admin" },
   { key: "emailSender", group: "household", access: "admin" },
@@ -36,6 +35,7 @@ export function sectionFromSlug(slug: string): SettingsSection | undefined {
 export const movedFromSettings: Record<string, string> = {
   categories: "/categories",
   "analytics-accounts": "/analytics-accounts",
+  vendors: "/vendors",
 };
 
 export const SETTINGS_HOME: SettingsSection = "profile";
