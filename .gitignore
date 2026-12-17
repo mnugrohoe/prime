@@ -41,7 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Claude Code: skill links into .agents/skills (recreated by `pnpm dlx skills add`) and worktrees
+# Claude Code: .claude/skills is a tracked symlink to .agents/skills (this pattern only matches a real folder, so the link stays tracked); worktrees stay local
 /.claude/skills/
 /.claude/worktrees/
 
