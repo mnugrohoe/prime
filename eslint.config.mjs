@@ -27,6 +27,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // third-party agent skills (skills-lock.json), not this app's code
+    ".agents/**",
     // Playwright's generated report and failure traces (pnpm test:e2e)
     "playwright-report/**",
     "test-results/**",
