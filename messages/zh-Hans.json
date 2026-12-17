@@ -421,9 +421,7 @@
       "share": "占比",
       "budget": "预算",
       "overBudget": "超出预算",
-      "untouched": "有预算、尚未支出：",
-      "showAll": "显示全部 {count} 项",
-      "showFewer": "收起"
+      "untouched": "有预算、尚未支出："
     },
     "attention": {
       "date": "重要日子 {when}",

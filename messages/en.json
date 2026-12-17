@@ -421,9 +421,7 @@
       "share": "Share",
       "budget": "Budget",
       "overBudget": "Over budget",
-      "untouched": "Budgeted, nothing spent yet:",
-      "showAll": "Show all {count}",
-      "showFewer": "Show fewer"
+      "untouched": "Budgeted, nothing spent yet:"
     },
     "attention": {
       "date": "Date {when}",

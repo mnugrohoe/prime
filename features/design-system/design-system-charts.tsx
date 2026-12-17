@@ -213,7 +213,6 @@ export function BudgetMeter({ t, dash }: { t: T; dash: Dash }) {
     <div className="flex flex-col gap-3">
       <SampleTag text={t.sample} />
       <SpendingMap locale="en-US"
-        tableLabel={t.showTable}
         pace={0.55}
         rows={[
           { key: "groceries", name: c.groceries, spent: 2_480_000, budget: 3_000_000 },

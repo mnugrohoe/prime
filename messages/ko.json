@@ -421,9 +421,7 @@
       "share": "비중",
       "budget": "예산",
       "overBudget": "예산 초과",
-      "untouched": "예산은 있고 아직 지출 없음:",
-      "showAll": "{count}개 모두 보기",
-      "showFewer": "간단히 보기"
+      "untouched": "예산은 있고 아직 지출 없음:"
     },
     "attention": {
       "date": "중요한 날 {when}",

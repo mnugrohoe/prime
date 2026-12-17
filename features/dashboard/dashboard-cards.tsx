@@ -122,7 +122,7 @@ export interface SpendRow {
   parts?: { key: string; name: string; spent: number }[];
 }
 
-export { SpendingMap } from "./spending-map";
+export { SpendingAll, SpendingMap } from "./spending-map";
 
 /** The item's reminder row, when the job has written one: what "Done" and "read" act on. */
 type ItemReminder = { id: string; unread: boolean };

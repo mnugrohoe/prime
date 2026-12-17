@@ -17,7 +17,7 @@ import { formatMoney } from "@/lib/money";
 import { intlLocales } from "@/lib/i18n/config";
 import { FlowChart } from "@/features/accounts/account-charts-lazy";
 import type { DashboardData, RecentEntry } from "./dashboard.data";
-import { AttentionList, BudgetMeter, SpendingMap, Sparkline, StatTile } from "./dashboard-cards";
+import { AttentionList, BudgetMeter, SpendingAll, SpendingMap, Sparkline, StatTile } from "./dashboard-cards";
 import { RunningNetChart, RunningNetDetails } from "./running-net-chart";
 import { Shortcuts as ShortcutsCard } from "./shortcuts";
 import { PayButton } from "./home-entry";
@@ -218,6 +218,7 @@ export function SectionHeader({
   tip,
   aboutLabel,
   soon,
+  action,
 }: {
   id: string;
   title: string;
@@ -230,6 +231,8 @@ export function SectionHeader({
   aboutLabel?: string;
   /** A See all whose page is not built yet: shown, disabled, with this reason. */
   soon?: string;
+  /** A control of the card's own in "See all"'s place. */
+  action?: React.ReactNode;
 }) {
   return (
     <div className="flex items-end justify-between gap-4">
@@ -237,6 +240,7 @@ export function SectionHeader({
         <TitleWithTip as="h2" id={id} title={title} tip={tip} aboutLabel={aboutLabel ?? title} className="font-heading text-base font-semibold" />
         {children}
       </div>
+      {action}
       {!href && soon && more && (
         <span aria-disabled="true" title={soon} className="-my-2 flex min-h-11 cursor-not-allowed items-center gap-0.5 px-2 text-sm text-muted-foreground">
           {more}
@@ -483,7 +487,15 @@ export function CashFlowChart({ data }: { data: DashboardData }) {
 export function SpendingHeader({ data }: { data: DashboardData }) {
   const t = data.messages.dashboard;
   return (
-    <SectionHeader id="dash-spending" title={t.spending.title} href={localizePath(data.locale, "/transactions")} more={t.seeAll}>
+    <SectionHeader
+      id="dash-spending"
+      title={t.spending.title}
+      action={
+        data.spending.rows.length > 0 && (
+          <SpendingAll rows={data.spending.rows} format={data.format} locale={intlLocales[data.locale]} text={t.spending} label={t.seeAll} />
+        )
+      }
+    >
       <Money amount={data.spending.total} currency="IDR" format={data.format} className="text-xs text-muted-foreground" />
     </SectionHeader>
   );
@@ -498,7 +510,6 @@ export function Spending({ data }: { data: DashboardData }) {
       format={data.format}
       locale={intlLocales[data.locale]}
       text={t}
-      tableLabel={data.messages.accounts.charts.showTable}
       pace={data.dayOfMonth / data.daysInMonth}
     />
   );

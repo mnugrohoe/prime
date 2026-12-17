@@ -421,9 +421,7 @@
       "share": "Porsi",
       "budget": "Anggaran",
       "overBudget": "Lewat anggaran",
-      "untouched": "Ada anggaran, belum terpakai:",
-      "showAll": "Lihat semua {count}",
-      "showFewer": "Tampilkan lebih sedikit"
+      "untouched": "Ada anggaran, belum terpakai:"
     },
     "attention": {
       "date": "Tanggal penting {when}",

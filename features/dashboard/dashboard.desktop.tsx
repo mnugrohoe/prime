@@ -53,7 +53,7 @@ export function DashboardDesktop({ data }: { data: DashboardData }) {
           <Spending data={data} />
         </Tile>
 
-        <Tile labelledBy="dash-accounts" header={<AccountsHeader data={data} />} scroll className="col-span-12 lg:col-span-4" bodyClassName="max-h-96">
+        <Tile labelledBy="dash-accounts" header={<AccountsHeader data={data} />} className="col-span-12 lg:col-span-4" bodyClassName="p-0">
           {data.active.length === 0 ? (
             <EmptyState icon={<WalletIcon />} caption={t.noAccounts} />
           ) : (

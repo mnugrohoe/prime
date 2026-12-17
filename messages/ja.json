@@ -421,9 +421,7 @@
       "share": "割合",
       "budget": "予算",
       "overBudget": "予算超過",
-      "untouched": "予算あり・支出はまだなし：",
-      "showAll": "すべて表示（{count}）",
-      "showFewer": "少なく表示"
+      "untouched": "予算あり・支出はまだなし："
     },
     "attention": {
       "date": "大事な日 {when}",
