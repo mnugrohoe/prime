@@ -77,9 +77,11 @@ features/transactions/
   transaction.rules.ts       pure rules: sign from type, IDR value, rate override
   transaction.queries.ts     reads (server only)
   transaction.actions.ts     writes ("use server")
+  transaction.writer.ts      the one way new rows are written, with the after-save effects (server only)
   transactions-screen.tsx    what page.tsx renders: prefetches, then picks the list for the device
   transaction-form.tsx       client
-  use-transaction-list.ts    client hook: filter, pages, grouping, delete (both lists)
+  use-transaction-list.ts    client hook: filter, pages, folding, delete (both lists)
+  transaction-list.model.ts  pure: row names, group order and group headers, tested
   transaction-list.phone.tsx client, rows and a bottom filter sheet
   transaction-list.desktop.tsx client, TanStack Table
 ```
