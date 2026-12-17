@@ -1,22 +1,9 @@
 import { ReceiptTextIcon, WalletIcon } from "lucide-react";
 import { EmptyState } from "@/components/states";
 import type { DashboardData } from "./dashboard.data";
-import {
-  AccountList,
-  AccountsHeader,
-  Attention,
-  AttentionHeader,
-  CashFlowChart,
-  CashFlowHeader,
-  Greeting,
-  NetPanel,
-  RecentHeader,
-  RecentList,
-  Spending,
-  SpendingHeader,
-  StatTiles,
-  SyncNotice,
-} from "./dashboard-parts";
+import { Greeting, SyncNotice } from "./dashboard-parts";
+import { AccountList, AccountsHeader, Attention, AttentionHeader, CashFlowChart, CashFlowHeader, RecentHeader, RecentList, Spending, SpendingHeader } from "./dashboard-lists";
+import { NetPanel, StatTiles } from "./dashboard-stats";
 import { Tile } from "./dashboard-tile";
 import { QuickChat } from "./quick-chat";
 import { ActivityTile, OverviewTile } from "./dashboard-overview";
