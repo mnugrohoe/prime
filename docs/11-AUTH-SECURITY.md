@@ -61,10 +61,13 @@ The same moments also revoke the login's API keys and its connected AI apps (OAu
 - Cron and export routes are protected (secret header, Admin role).
 - Family members who open the spreadsheet can read and edit domain data. That is accepted (L3). The app must still never trust sheet data blindly: values are validated when read.
 - Gmail SMTP sends from a dedicated account. Do not use a personal inbox.
+- Every page answers `Content-Security-Policy: frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` (no other site may show Prime in a frame and trick a tap), `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` (`next.config.ts`, audit S8, 2026-12-17). A full script policy is not set yet.
+- The chat's model pick is checked on the server: only a model the picker offers (Gemini, or a text model of Google, Anthropic or OpenAI through the AI Gateway) is used, so a direct call cannot run another paid model (audit S9, 2026-12-17).
 
 ## 8. Rate limiting (Q83)
 - No IP-wide rate limit for now. The lockout after 5 failures per account is the only limit. Revisit if logs show guessing across accounts.
 - The REST API has its own limit: 120 requests a minute per key (§9).
+- "Forgot password?" sends at most 3 links an hour per login (§5), an unlock request emails the Admins once while it is open (§4), and the MCP door takes at most 10 client registrations an hour from one address, counted per server instance (audit S4, S6, 2026-12-17).
 
 ## 9. API keys (2026-12-07) ✅
 Details in [18 REST API](18-REST-API.md) §2 and §3.

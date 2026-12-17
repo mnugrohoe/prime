@@ -13,8 +13,8 @@ import { recordEvent } from "./chat.events";
 import { handleMessage, handlePick, handleUndo, type Sent } from "./chat.service";
 import { appendMessage, chatDaysOfMonth, readMessages, type ChatMessage } from "./chat.store";
 
-// The chat's write side (C5), a beta for Developers only: every action checks the role itself, because a
-// page check does not stop a direct call. The bot answers in the same request, and a reply that waits for
+// The chat's write side (C5), a beta for every member: every action checks the session itself, because a
+// page check does not stop a direct call. A picked model must be one the picker offers (assistant.gateway). The bot answers in the same request, and a reply that waits for
 // a tap or an Undo is only honoured while it is the last message, so a double tap saves once.
 
 /** The chat's work is in chat.service.ts; each action checks the role, then calls it. */

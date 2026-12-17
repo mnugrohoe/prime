@@ -1,15 +1,14 @@
 import Image from "next/image";
-import { redirect } from "next/navigation";
 import { ShieldCheckIcon, TriangleAlertIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { canAccess } from "@/lib/roles";
 import { getCurrentUser, LoginForm } from "@/features/auth";
-import { checkAuthorize, redirectWith } from "./mcp.authorize";
+import { checkAuthorize } from "./mcp.authorize";
 import { origin } from "./mcp.oauth.handlers";
 import { decideConnection, switchAccount } from "./mcp.oauth.actions";
-import { AUTHORIZE_PARAMS, authorizeParamsOf, authorizePath, silentAnswer, type AuthorizeParams } from "./mcp.oauth.rules";
+import { AUTHORIZE_PARAMS, authorizeParamsOf, authorizePath, type AuthorizeParams } from "./mcp.oauth.rules";
 
 // The sign-in and consent page of the OAuth door (C8, Q128): another AI app asks to use Prime as a member. It stands outside the
 // app shell and never takes the browser's cookie on trust: it checks the session against the database, signs the member in on the
@@ -63,7 +62,8 @@ export async function ConsentScreen({ search }: { search: Record<string, string 
   const [locale, { oauth: t, auth, common, app }, request, user] = await Promise.all([getLocale(), getMessages(), checkAuthorize(params), getCurrentUser()]);
   const issuer = origin();
 
-  if (request.kind === "fatal" || !issuer) {
+  // a bad request stays here, never redirected (S6); prompt=none is asked like any other request, since Prime always asks
+  if (request.kind !== "ok" || !issuer) {
     return (
       <Frame title={t.title} appName={app.name}>
         <CardContent>
@@ -72,8 +72,6 @@ export async function ConsentScreen({ search }: { search: Record<string, string 
       </Frame>
     );
   }
-  if (request.kind === "error") redirect(redirectWith(request.redirectUri, { error: request.error, error_description: request.description, state: request.state }, issuer));
-  if (request.prompt.has("none")) redirect(redirectWith(request.redirectUri, { error: silentAnswer(user !== null), state: request.state }, issuer));
 
   const client = request.client.name;
   const host = new URL(request.redirectUri).host;

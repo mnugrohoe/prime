@@ -13,6 +13,9 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Changing your email address in Alerts now asks for your current password, because password reset links go to that address.
 - "Forgot password?" sends at most 3 links an hour to one login, and asking for an unlock again while one is open no longer emails the Admins again.
 - After signing in, a "next" address with a hidden tab or line break goes to the dashboard instead of possibly another site.
+- Connecting an AI app: a wrong request now stays on Prime's own page instead of being sent on to the app's address, and the page no longer tells other sites whether you are signed in.
+- No other website can show Prime inside a frame anymore.
+- The chat uses only a model its picker offers, even if a request names another.
 
 ## 0.1.23 · 2026-12-17
 

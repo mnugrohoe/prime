@@ -21,7 +21,7 @@ export const isGatewayModelId = (id: string) => /^[a-z0-9][a-z0-9-]{0,30}\/[a-z0
 
 /** The chat's picker writes a gateway model as `gw:provider/model`, to tell it from a Gemini one. */
 export const gatewayChoice = (id: string) => `gw:${id}`;
-export const fromGatewayChoice = (choice: string): string | null => (choice.startsWith("gw:") && isGatewayModelId(choice.slice(3)) ? choice.slice(3) : null);
+export const fromGatewayChoice = (choice: string): string | null => (choice.startsWith("gw:") && offeredGatewayModel(choice.slice(3)) ? choice.slice(3) : null);
 
 export function gatewayProvider(model: string, fetcher: typeof fetch = fetch): ModelProvider {
   return {
@@ -62,6 +62,19 @@ let listed: { at: number; options: GatewayOption[] } | null = null;
 // the picker stays short: the families a household chat is likely to want
 const FAMILIES = ["google/", "anthropic/", "openai/"];
 
+/**
+ * A gateway model the picker offers: a text model of one of those families. The chat accepts only these, so a direct call cannot
+ * pick any other model the gateway sells on the household's bill (audit S9, 2026-12-17).
+ */
+export function offeredGatewayModel(id: string, type?: string): boolean {
+  return (
+    isGatewayModelId(id) &&
+    FAMILIES.some((family) => id.startsWith(family)) &&
+    (!type || type === "language") &&
+    !/embed|image|video|tts|transcri|audio|speech|realtime|moderation|gemma|batch/.test(id)
+  );
+}
+
 /** The text models the gateway offers from a few families (an hour in memory); empty without a credential or when the call fails. */
 export async function listGatewayModels(fetcher: typeof fetch = fetch): Promise<GatewayOption[]> {
   if (!hasGatewayKey()) return [];
@@ -71,7 +84,7 @@ export async function listGatewayModels(fetcher: typeof fetch = fetch): Promise<
     if (!response.ok) return [];
     const body = (await response.json()) as { data?: { id?: string; name?: string; type?: string }[] };
     const options = (body.data ?? [])
-      .filter((m) => m.id && isGatewayModelId(m.id) && FAMILIES.some((f) => m.id!.startsWith(f)) && (!m.type || m.type === "language") && !/embed|image|video|tts|transcri|audio|speech|realtime|moderation|gemma|batch/.test(m.id))
+      .filter((m) => m.id && offeredGatewayModel(m.id, m.type))
       .map((m) => ({ id: m.id!, label: m.name || m.id! }))
       .sort((a, b) => a.id.localeCompare(b.id))
       .slice(0, 40);

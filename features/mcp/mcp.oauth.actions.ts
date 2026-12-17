@@ -43,8 +43,8 @@ function pageOf(form: FormData, params: AuthorizeParams): string {
 export async function decideConnection(form: FormData): Promise<void> {
   const params = paramsOf(form);
   const [request, issuer] = [await checkAuthorize(params), origin()];
-  if (request.kind === "fatal" || !issuer) redirect(pageOf(form, params));
-  if (request.kind === "error") redirect(redirectWith(request.redirectUri, { error: request.error, error_description: request.description, state: request.state }, issuer));
+  // a bad request goes back to Prime's own page, never to the client (S6)
+  if (request.kind !== "ok" || !issuer) redirect(pageOf(form, params));
   if (text(form, "decision") !== "allow") redirect(redirectWith(request.redirectUri, { error: "access_denied", state: request.state }, issuer));
   const user = await getCurrentUser();
   if (!user) redirect(pageOf(form, params));

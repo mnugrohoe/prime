@@ -42,6 +42,10 @@ describe("AI Gateway provider", () => {
     expect(fromGatewayChoice(gatewayChoice("openai/gpt-5"))).toBe("openai/gpt-5");
     expect(fromGatewayChoice("gemini-2.5-flash")).toBeNull();
     expect(fromGatewayChoice("gw:../x")).toBeNull();
+    // only what the picker offers (S9): another family or a non-text model is refused
+    expect(fromGatewayChoice("gw:xai/grok-4")).toBeNull();
+    expect(fromGatewayChoice("gw:openai/text-embedding-3-large")).toBeNull();
+    expect(fromGatewayChoice("gw:anthropic/claude-sonnet-4.5")).toBe("anthropic/claude-sonnet-4.5");
   });
   it("lists language models of a few families, without embeddings or images", async () => {
     env({ AI_GATEWAY_API_KEY: "KEY", ASSISTANT_MODEL: undefined });

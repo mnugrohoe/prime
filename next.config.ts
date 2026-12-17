@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
   // the push service worker is never cached, so a new one reaches phones at once (R2.5)
   async headers() {
     return [
+      // no other site may show Prime inside a frame, so a page cannot be overlaid to trick a tap (audit S8, 2026-12-17)
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
       {
         source: "/sw.js",
         headers: [

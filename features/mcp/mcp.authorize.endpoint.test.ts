@@ -56,17 +56,17 @@ describe("GET /api/oauth/authorize", () => {
     }
   });
 
-  it("sends other mistakes back to the client with error, state and iss", async () => {
+  it("keeps other mistakes on its own page too: anyone can register a client, so no error is redirected (S6)", async () => {
     const location = await call({ ...good, code_challenge_method: "plain" });
-    expect(location.origin + location.pathname).toBe(good.redirect_uri);
-    expect(location.searchParams.get("error")).toBe("invalid_request");
-    expect(location.searchParams.get("state")).toBe("xyz");
-    expect(location.searchParams.get("iss")).toBe(BASE);
+    expect(location.origin + location.pathname).toBe(`${BASE}/oauth/authorize`);
   });
 
-  it("answers prompt=none at once: login_required, or consent_required when signed in", async () => {
-    expect((await call({ ...good, prompt: "none" })).searchParams.get("error")).toBe("login_required");
-    user.current = { id: "u1" };
-    expect((await call({ ...good, prompt: "none" })).searchParams.get("error")).toBe("consent_required");
+  it("does not answer prompt=none, so a site cannot learn whether the browser is signed in (S6)", async () => {
+    for (const signedIn of [null, { id: "u1" }]) {
+      user.current = signedIn;
+      const location = await call({ ...good, prompt: "none" });
+      expect(location.origin + location.pathname).toBe(`${BASE}/oauth/authorize`);
+      expect(location.searchParams.get("error")).toBeNull();
+    }
   });
 });

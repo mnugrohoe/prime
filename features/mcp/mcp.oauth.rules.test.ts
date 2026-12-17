@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorizeParamsOf, authorizePath, bearerOf, canWrite, challengeOf, checkAuthorizeRequest, hashSecret, isAllowedRedirect, isChallenge, isVerifier, newAccessToken, originFrom, parseScope, promptOf, registrationSchema, matchesRedirect, sameRedirect, silentAnswer, type AuthorizeParams } from "./mcp.oauth.rules";
+import { authorizeParamsOf, authorizePath, bearerOf, canWrite, challengeOf, checkAuthorizeRequest, hashSecret, isAllowedRedirect, isChallenge, isVerifier, newAccessToken, originFrom, parseScope, promptOf, registrationSchema, matchesRedirect, sameRedirect, countHit, type AuthorizeParams } from "./mcp.oauth.rules";
 
 describe("redirect addresses", () => {
   it("accepts https and a local http listener", () => {
@@ -127,8 +127,6 @@ describe("the authorization request", () => {
     expect([...promptOf("login consent junk")]).toEqual(["login", "consent"]);
     expect(promptOf(undefined).size).toBe(0);
     expect(checkAuthorizeRequest({ ...good, prompt: "login" }, client, resource)).toMatchObject({ kind: "ok" });
-    expect(silentAnswer(false)).toBe("login_required");
-    expect(silentAnswer(true)).toBe("consent_required");
   });
 
   it("builds the page path again, dropping prompt after a sign-in", () => {
@@ -164,5 +162,14 @@ describe("the redirect address at the token endpoint", () => {
     expect(sameRedirect("https://a.example/cb", "https://b.example/cb", ["https://a.example/cb"])).toBe(false);
     expect(sameRedirect("https://a.example/cb", null, ["https://a.example/cb"])).toBe(true);
     expect(sameRedirect("https://a.example/cb", null, ["https://a.example/cb", "https://b.example/cb"])).toBe(false);
+  });
+});
+
+describe("countHit", () => {
+  it("counts within the window and starts again after it", () => {
+    const first = countHit(undefined, 1000, 60_000);
+    expect(first).toEqual({ start: 1000, hits: 1 });
+    expect(countHit(first, 30_000, 60_000)).toEqual({ start: 1000, hits: 2 });
+    expect(countHit({ start: 1000, hits: 9 }, 61_000, 60_000)).toEqual({ start: 61_000, hits: 1 });
   });
 });
