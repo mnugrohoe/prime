@@ -49,6 +49,15 @@
     "empty": "还没有加油或保养记录。"
   },
   "fuel": {
+    "between": "自上次加满以来",
+    "versus": "此前 {n} 次平均：{value}",
+    "unusual": "异常值，未计入",
+    "routine": "加油习惯",
+    "everyKm": "加油间隔里程",
+    "everyDays": "加油间隔天数",
+    "costPerKm": "每公里费用",
+    "monthly": "按此节奏每月",
+    "next": "预计下次加油",
     "vehicleDetails": "车辆详情",
     "lastReading": "最近里程 {n} km",
     "above": "比{month}高 {n}%",
@@ -89,6 +98,7 @@
     "deleteTitle": "删除这条加油记录？",
     "deleteText": "对应的支出也会删除。",
     "errors": {
+      "higher": "高于该车辆之后的记录。",
       "lower": "低于此车辆较早的读数。",
       "account": "请选择 IDR 账户。",
       "category": "缺少支出类别 Fuel。",

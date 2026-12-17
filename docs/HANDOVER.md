@@ -82,3 +82,4 @@ Passed: type check, ESLint on the changed folders, targeted Vitest (assistant, c
 - [ ] `pnpm build`, then `E2E_WRITE=1 pnpm test:e2e e2e/r3-write.spec.ts --project=desktop` (development only). Its delete step changed with the new rows; not run.
 - [ ] By eye, phone and desktop, light and dark: `/fuel` with two vehicles (picker, month bands, the line, a row opening, Delete), and a new fill-up (filled from the last one, the location button, the switch) at 360 px. Not looked at in a browser.
 - [ ] With a development API key: `GET /api/v1/fuel-logs`, `POST /api/v1/fuel-logs` with only `totalCost` (litres worked out), `PATCH /api/v1/reminders/{id}` `{"read": true}`, `GET /api/v1/openapi.json`. Unit tests only so far.
+- [ ] By eye at 360 px and on a computer: `/fuel` with four or more full tanks (routine card, "Since the last full tank", an unusual fill marked), and an odometer that clashes (the error names the entry).

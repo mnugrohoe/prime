@@ -49,6 +49,15 @@
     "empty": "給油や整備の記録はまだありません。"
   },
   "fuel": {
+    "between": "前回の満タン以降",
+    "versus": "直前{n}回の平均: {value}",
+    "unusual": "異常値のため対象外",
+    "routine": "給油の傾向",
+    "everyKm": "給油間隔(距離)",
+    "everyDays": "給油間隔(日数)",
+    "costPerKm": "1kmあたりの費用",
+    "monthly": "このペースでの1か月",
+    "next": "次回給油の予想",
     "vehicleDetails": "車両の詳細",
     "lastReading": "前回の走行距離 {n} km",
     "above": "{month}より {n}% 向上",
@@ -89,6 +98,7 @@
     "deleteTitle": "この給油記録を削除しますか？",
     "deleteText": "関連する支出も削除されます。",
     "errors": {
+      "higher": "この車両の後の記録より大きい値です。",
       "lower": "この車両の以前の記録より小さい値です。",
       "account": "IDR口座を選んでください。",
       "category": "支出カテゴリ Fuel がありません。",

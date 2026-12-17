@@ -49,6 +49,15 @@
     "empty": "주유나 정비 기록이 없습니다."
   },
   "fuel": {
+    "between": "지난 가득 주유 이후",
+    "versus": "이전 {n}회 평균: {value}",
+    "unusual": "비정상 값, 계산에서 제외",
+    "routine": "주유 패턴",
+    "everyKm": "주유 간격 거리",
+    "everyDays": "주유 간격 일수",
+    "costPerKm": "km당 비용",
+    "monthly": "이 속도라면 한 달",
+    "next": "다음 주유 예상",
     "vehicleDetails": "차량 상세",
     "lastReading": "마지막 주행거리 {n} km",
     "above": "{month}보다 {n}% 높음",
@@ -89,6 +98,7 @@
     "deleteTitle": "이 주유 기록을 삭제할까요?",
     "deleteText": "연결된 지출도 삭제됩니다.",
     "errors": {
+      "higher": "이 차량의 이후 기록보다 높습니다.",
       "lower": "이 차량의 이전 기록보다 작습니다.",
       "account": "IDR 계좌를 선택하세요.",
       "category": "지출 분류 Fuel이 없습니다.",

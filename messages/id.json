@@ -49,6 +49,15 @@
     "empty": "Belum ada pengisian atau servis."
   },
   "fuel": {
+    "between": "Sejak tangki penuh terakhir",
+    "versus": "Rata-rata {n} sebelumnya: {value}",
+    "unusual": "Tidak wajar, tidak dihitung",
+    "routine": "Kebiasaan isi BBM",
+    "everyKm": "Isi setiap",
+    "everyDays": "Jarak hari antar isi",
+    "costPerKm": "Biaya per km",
+    "monthly": "Sebulan dengan laju ini",
+    "next": "Perkiraan isi berikutnya",
     "vehicleDetails": "Detail kendaraan",
     "lastReading": "Odometer terakhir {n} km",
     "above": "{n}% di atas {month}",
@@ -89,6 +98,7 @@
     "deleteTitle": "Hapus pengisian ini?",
     "deleteText": "Pengeluarannya ikut terhapus.",
     "errors": {
+      "higher": "Lebih tinggi dari catatan sesudahnya untuk kendaraan ini.",
       "lower": "Lebih rendah dari catatan sebelumnya untuk kendaraan ini.",
       "account": "Pilih rekening IDR.",
       "category": "Kategori pengeluaran Fuel tidak ada.",

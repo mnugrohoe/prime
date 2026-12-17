@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { economy, litersFor, monthSummaries, odometerFloor, totalFor } from "./fuel.rules";
+import { economy, fillStats, litersFor, monthSummaries, odometerConflict, totalFor, unusualTanks } from "./fuel.rules";
 
 describe("cost and litres", () => {
   it("give each other through the price", () => {
@@ -8,15 +8,38 @@ describe("cost and litres", () => {
   });
 });
 
-describe("odometerFloor", () => {
+describe("odometerConflict", () => {
   const readings = [
     { date: new Date("2026-01-10"), km: 1000 },
     { date: new Date("2026-03-10"), km: 3000 },
   ];
-  it("is the highest reading on or before the day, so an older entry can still be added", () => {
-    expect(odometerFloor(readings, new Date("2026-04-01"))).toBe(3000);
-    expect(odometerFloor(readings, new Date("2026-02-01"))).toBe(1000);
-    expect(odometerFloor(readings, new Date("2025-12-01"))).toBeNull();
+  it("names the reading a figure clashes with, before or after its day", () => {
+    expect(odometerConflict(readings, new Date("2026-04-01"), 2999)).toMatchObject({ code: "lower", reading: { km: 3000 } });
+    expect(odometerConflict(readings, new Date("2026-02-01"), 3500)).toMatchObject({ code: "higher", reading: { km: 3000 } });
+    expect(odometerConflict(readings, new Date("2026-02-01"), 2000)).toBeNull();
+    expect(odometerConflict(readings, new Date("2025-12-01"), 500)).toBeNull();
+  });
+});
+
+describe("habits from the full tanks", () => {
+  const fill = (n: number, km: number, liters: number) => ({ appId: `f${n}`, date: new Date(Date.UTC(2026, 0, 1 + n * 7)), odometerKm: km, liters, totalCost: liters * 10_000, fullTank: true });
+  const steady = [0, 1, 2, 3, 4].map((n) => fill(n, 1000 + n * 200, 4));
+  it("gives the routine, the estimate and the newest tank against the ones before", () => {
+    const stats = fillStats(steady);
+    expect(stats.routine).toEqual({ kmPerFill: 200, daysPerFill: 7, costPerKm: 200, monthlyCost: 171_000 });
+    expect(stats.next).toEqual({ date: new Date(Date.UTC(2026, 1, 5)), km: 2000 });
+    expect(stats.latest).toEqual({ perLiter: 50, average: 50, of: 3, km: 200, costPerKm: 200 });
+  });
+  it("is not moved by one tiny fill, which is marked and never counted", () => {
+    const fills = [...steady, fill(5, 1801, 0.5)];
+    expect([...unusualTanks(fills)]).toEqual(["f5"]);
+    expect(fillStats(fills).routine?.kmPerFill).toBe(200);
+    expect(fillStats(fills).next?.km).toBe(2001);
+    expect(fillStats(fills).latest).toBeNull();
+    expect(monthSummaries(fills).get("2026-02")?.perLiter).toBeNull();
+  });
+  it("says nothing on too little history", () => {
+    expect(fillStats(steady.slice(0, 3))).toMatchObject({ routine: null, next: null });
   });
 });
 

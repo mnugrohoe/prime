@@ -25,14 +25,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { toIsoDay } from "@/lib/dates";
+import { formatDate, toIsoDay } from "@/lib/dates";
 import { localizePath, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { FuelHistory } from "./fuel-history";
 import { deleteFuelLog, saveFuelLog, saveFuelType } from "./fuel.actions";
 import type { FuelLog, FuelType } from "./fuel.queries";
-import { litersFor, totalFor } from "./fuel.rules";
+import { litersFor, totalFor, odometerConflict } from "./fuel.rules";
 import { useSaveAction } from "@/hooks/use-save-action";
 
 export interface FuelText {
@@ -160,7 +160,7 @@ function useSave(text: FuelText, onDone: () => void) {
     errorOf(field: string) {
       const code = fields[field]?.[0];
       if (!code) return undefined;
-      return code === "lower" || code === "account" || code === "category" || code === "taken" ? t.errors[code] : errors.VALIDATION;
+      return code === "lower" || code === "higher" || code === "account" || code === "category" || code === "taken" ? t.errors[code] : errors.VALIDATION;
     },
     failure: result && !result.ok && !result.error.details?.fields ? (errors[result.error.code] ?? errors.STORAGE) : null,
   };
@@ -284,8 +284,14 @@ function FillForm({ log, assetAppId, types, vehicles, accounts, logs, today, tim
   const station = useStation((name) => set("gasStation", name));
   // litres are typed with a comma or a point
   const liters = Number(values.liters.replace(",", "."));
-  const readings = logs.filter((l) => l.assetAppId === values.assetAppId).map((l) => l.odometerKm);
-  const last = readings.length ? Math.max(...readings) : undefined;
+  const readings = logs.filter((l) => l.assetAppId === values.assetAppId && l.appId !== log?.appId).map((l) => ({ date: l.date, km: l.odometerKm }));
+  const last = readings.length ? Math.max(...readings.map((r) => r.km)) : undefined;
+  /** The action's refusal, with the entry it clashes with. */
+  function odometerError() {
+    const error = save.errorOf("odometerKm");
+    const clash = error && values.odometerKm !== null ? odometerConflict(readings, new Date(`${values.date}T00:00:00Z`), values.odometerKm) : null;
+    return clash ? `${error} (${formatDate(clash.reading.date)}: ${clash.reading.km} km)` : error;
+  }
   const litersText = (total: number | null, price: number | null, keep: string) => (total && price ? String(litersFor(total, price)) : keep);
 
   return (
@@ -325,7 +331,7 @@ function FillForm({ log, assetAppId, types, vehicles, accounts, logs, today, tim
             <Input id="fuel-time" type="time" value={values.time} onChange={(e) => set("time", e.target.value)} />
           </Field>
         </div>
-        <Field id="fuel-odometer" label={t.odometer} hint={last === undefined ? undefined : t.lastOdometer.replace("{n}", String(last))} error={save.errorOf("odometerKm")}>
+        <Field id="fuel-odometer" label={t.odometer} hint={last === undefined ? undefined : t.lastOdometer.replace("{n}", String(last))} error={odometerError()}>
           <Input
             id="fuel-odometer"
             inputMode="numeric"
@@ -334,7 +340,7 @@ function FillForm({ log, assetAppId, types, vehicles, accounts, logs, today, tim
               const digits = e.target.value.replace(/\D/g, "");
               set("odometerKm", digits ? Number(digits) : null);
             }}
-            {...describedBy("fuel-odometer", save.errorOf("odometerKm"), last === undefined ? undefined : t.lastOdometer)}
+            {...describedBy("fuel-odometer", odometerError(), last === undefined ? undefined : t.lastOdometer)}
           />
         </Field>
         <Field id="fuel-type" label={t.type} error={save.errorOf("fuelTypeAppId")}>

@@ -49,6 +49,15 @@
     "empty": "No fill-ups or services yet."
   },
   "fuel": {
+    "between": "Since the last full tank",
+    "versus": "Average of the {n} before: {value}",
+    "unusual": "Unusual, not counted",
+    "routine": "Refuelling routine",
+    "everyKm": "A fill-up every",
+    "everyDays": "Days between fill-ups",
+    "costPerKm": "Cost per km",
+    "monthly": "A month at this pace",
+    "next": "Next fill-up, estimated",
     "vehicleDetails": "Vehicle details",
     "lastReading": "Last odometer {n} km",
     "above": "{n}% above {month}",
@@ -89,6 +98,7 @@
     "deleteTitle": "Delete this fill-up?",
     "deleteText": "Its expense is deleted too.",
     "errors": {
+      "higher": "Higher than a later reading for this vehicle.",
       "lower": "Lower than an earlier reading for this vehicle.",
       "account": "Choose an IDR account.",
       "category": "The expense category Fuel is missing.",

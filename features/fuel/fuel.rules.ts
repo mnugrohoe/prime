@@ -9,10 +9,20 @@ export interface Reading {
   km: number;
 }
 
-/** The odometer an entry of `date` may not be below: the highest one read on or before that day. */
-export function odometerFloor(readings: Reading[], date: Date): number | null {
-  const before = readings.filter((r) => r.date <= date).map((r) => r.km);
-  return before.length ? Math.max(...before) : null;
+export interface OdometerConflict {
+  code: "lower" | "higher";
+  reading: Reading;
+}
+
+/**
+ * The reading a new odometer figure clashes with: the highest one read on or before its day when it is below
+ * it, or the lowest one read after that day when it is above it (an older entry added late).
+ */
+export function odometerConflict(readings: Reading[], date: Date, km: number): OdometerConflict | null {
+  const floor = readings.filter((r) => r.date <= date).sort((a, b) => b.km - a.km)[0];
+  if (floor && km < floor.km) return { code: "lower", reading: floor };
+  const ceiling = readings.filter((r) => r.date > date).sort((a, b) => a.km - b.km)[0];
+  return ceiling && km > ceiling.km ? { code: "higher", reading: ceiling } : null;
 }
 
 export interface Fill {
@@ -20,21 +30,53 @@ export interface Fill {
   odometerKm: number;
   liters: number;
   fullTank: boolean;
+  date?: Date;
+  totalCost?: number;
 }
 
-/** The distance and litres each full tank after the first closes, one vehicle's entries. */
-function intervals(fills: Fill[]): Map<string, { km: number; liters: number }> {
-  const out = new Map<string, { km: number; liters: number }>();
-  let from: number | null = null;
-  let liters = 0;
+/** What one full tank closes: the distance, litres, cost, days and fills since the full tank before it. */
+export interface Tank {
+  appId: string;
+  km: number;
+  liters: number;
+  cost: number;
+  days: number;
+  fills: number;
+}
+
+/** The full tanks after the first, one vehicle's entries, in odometer order. */
+function intervals(fills: Fill[]): Map<string, Tank> {
+  const out = new Map<string, Tank>();
+  let from: Fill | null = null;
+  let since = { liters: 0, cost: 0, fills: 0 };
   for (const fill of [...fills].sort((a, b) => a.odometerKm - b.odometerKm)) {
-    liters += fill.liters;
+    since = { liters: since.liters + fill.liters, cost: since.cost + (fill.totalCost ?? 0), fills: since.fills + 1 };
     if (!fill.fullTank) continue;
-    if (from !== null && liters > 0) out.set(fill.appId, { km: fill.odometerKm - from, liters });
-    from = fill.odometerKm;
-    liters = 0;
+    if (from !== null && since.liters > 0) {
+      const days = from.date && fill.date ? Math.max(0, Math.round((fill.date.getTime() - from.date.getTime()) / DAY)) : 0;
+      out.set(fill.appId, { appId: fill.appId, km: fill.odometerKm - from.odometerKm, days, ...since });
+    }
+    from = fill;
+    since = { liters: 0, cost: 0, fills: 0 };
   }
   return out;
+}
+
+const DAY = 86_400_000;
+const median = (values: number[]) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
+};
+
+/**
+ * Tanks whose figure cannot be right (a fill not entered, a mistyped odometer): no distance, or, once there
+ * are three, under half or over twice the vehicle's usual KM per litre. Shown, but left out of every average.
+ */
+export function unusualTanks(fills: Fill[]): Set<string> {
+  const tanks = [...intervals(fills).values()];
+  const usual = tanks.length >= 3 ? median(tanks.map((t) => t.km / t.liters)) : null;
+  return new Set(tanks.filter((t) => t.km <= 0 || (usual !== null && (t.km / t.liters < usual / 2 || t.km / t.liters > usual * 2))).map((t) => t.appId));
 }
 
 const oneDecimal = (value: number) => Math.round(value * 10) / 10;
@@ -58,6 +100,7 @@ export interface MonthSummary {
 /** One vehicle's entries summed per month, by `yyyy-MM`. */
 export function monthSummaries(fills: (Fill & { date: Date; totalCost: number })[]): Map<string, MonthSummary> {
   const closed = intervals(fills);
+  for (const appId of unusualTanks(fills)) closed.delete(appId);
   const monthOf = (date: Date) => date.toISOString().slice(0, 7);
   const out = new Map<string, MonthSummary>();
   for (const month of new Set(fills.map((f) => monthOf(f.date)))) {
@@ -73,4 +116,48 @@ export function monthSummaries(fills: (Fill & { date: Date; totalCost: number })
     });
   }
   return out;
+}
+
+export interface FillStats {
+  /** The newest full tank against the (up to five) before it; null when it is unusual or there is nothing to compare. */
+  latest: { perLiter: number; average: number; of: number; km: number; costPerKm: number } | null;
+  /** From the last six usual tanks; null with fewer than three. */
+  routine: { kmPerFill: number; daysPerFill: number; costPerKm: number; monthlyCost: number | null } | null;
+  /** The newest fill plus the typical distance and days, so one small fill does not move it. */
+  next: { date: Date; km: number } | null;
+}
+
+/** One vehicle's habits, from its entries. */
+export function fillStats(fills: (Fill & { date: Date; totalCost: number })[]): FillStats {
+  const tanks = [...intervals(fills).values()];
+  const unusual = unusualTanks(fills);
+  const usual = tanks.filter((t) => !unusual.has(t.appId));
+  const total = (rows: Tank[], of: (t: Tank) => number) => rows.reduce((sum, t) => sum + of(t), 0);
+
+  const newest = tanks.at(-1);
+  const before = usual.filter((t) => t.appId !== newest?.appId).slice(-5);
+  const latest =
+    newest && !unusual.has(newest.appId) && before.length
+      ? {
+          perLiter: oneDecimal(newest.km / newest.liters),
+          average: oneDecimal(total(before, (t) => t.km) / total(before, (t) => t.liters)),
+          of: before.length,
+          km: newest.km,
+          costPerKm: Math.round(newest.cost / newest.km),
+        }
+      : null;
+
+  const recent = usual.slice(-6);
+  if (recent.length < 3) return { latest, routine: null, next: null };
+  const days = total(recent, (t) => t.days);
+  const routine = {
+    kmPerFill: Math.round(median(recent.map((t) => t.km / t.fills))),
+    daysPerFill: Math.round(median(recent.map((t) => t.days / t.fills))),
+    costPerKm: Math.round(total(recent, (t) => t.cost) / total(recent, (t) => t.km)),
+    // under two weeks of history says nothing about a month
+    monthlyCost: days >= 14 ? Math.round(((total(recent, (t) => t.cost) / days) * 30) / 1000) * 1000 : null,
+  };
+  const last = [...fills].sort((a, b) => a.odometerKm - b.odometerKm).at(-1)!;
+  const next = routine.daysPerFill > 0 ? { date: new Date(last.date.getTime() + routine.daysPerFill * DAY), km: last.odometerKm + routine.kmPerFill } : null;
+  return { latest, routine, next };
 }

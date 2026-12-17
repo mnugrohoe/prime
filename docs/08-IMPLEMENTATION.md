@@ -146,6 +146,8 @@ Done when: a member can add a transaction, ask a balance, a budget or the bills 
 | R3.8 ✅ | Vehicle detail: timeline, cost this month, cost per km | 10: 3.4 #11 |
 | R3.9 | R3 check | |
 
+Added 2026-12-17 from the Drivvo reference (22 §8), no schema change: refuelling routine and next fill-up estimate from typical values, last full tank against the ones before, unusual figures marked and left out, and an odometer check in both directions. Not taken: Drivvo's expense, income, route, reading and checklist records, which need new tables and the owner's choice.
+
 ## 8. R4: dates, calendar, budget, reports (about 12 sessions) 🟡
 | Step | What | Closes |
 |---|---|---|

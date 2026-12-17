@@ -7,6 +7,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ## 0.1.22 · 2026-12-17
 
 ### Added
+- Fuel: each vehicle shows its refuelling habits (distance and days between fill-ups, cost per km, a month at that pace, an estimate of the next one) and how the last full tank did against the ones before. A figure that cannot be right is marked and left out of the averages; an odometer that does not fit names the entry it clashes with.
 - Connected apps and API keys can now read and change vehicles and other assets, fuel types, fill-ups, service rules and services, vendors and important dates, and mark reminders done.
 - Fuel shows one vehicle's fill-ups as a timeline, each month with its cost, distance and KM per litre against the month before. A fill-up opens to its price, efficiency, station and how often you filled there.
 

@@ -21,7 +21,7 @@ import { formatMoney, type NumberFormat } from "@/lib/money";
 import type { FuelText } from "./fuel-panel";
 import { deleteFuelLog } from "./fuel.actions";
 import type { FuelLog, FuelType } from "./fuel.queries";
-import { economy, monthSummaries, type MonthSummary } from "./fuel.rules";
+import { economy, fillStats, monthSummaries, unusualTanks, type FillStats, type MonthSummary } from "./fuel.rules";
 
 // One vehicle's fill-ups as a timeline, newest first, each month headed by what it came to. A row opens to
 // its details (owner 2026-12-17, after the refuelling app the household used).
@@ -45,6 +45,8 @@ export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props
   const typeName = new Map(types.map((x) => [x.appId, x.name]));
   const perLiter = economy(logs);
   const months = monthSummaries(logs);
+  const unusual = unusualTanks(logs);
+  const stats = fillStats(logs);
   const money = (value: number) => <SenText format={format}>{formatMoney(value, "IDR", format)}</SenText>;
   const number = (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
   const monthName = (month: string) => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01`));
@@ -62,6 +64,7 @@ export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props
 
   return (
     <div className="flex flex-col gap-4">
+      {stats.routine && <Routine routine={stats.routine} next={stats.next} money={money} number={number} text={text} />}
       <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
         {logs.slice(0, shown).map((log, index) => {
           const month = log.date.toISOString().slice(0, 7);
@@ -107,12 +110,21 @@ export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props
                         <span className="shrink-0 tabular-nums">{money(log.totalCost)}</span>
                       </span>
                       <span className="flex justify-between gap-3 text-xs text-muted-foreground tabular-nums">
-                        <span className="truncate">{[`${number(log.odometerKm)} km`, economyOf !== undefined && perLiterText(economyOf), `${log.liters} l`].filter(Boolean).join(" · ")}</span>
+                        <span className={unusual.has(log.appId) ? "min-w-0" : "truncate"}>{[`${number(log.odometerKm)} km`, economyOf !== undefined && perLiterText(economyOf), unusual.has(log.appId) && t.unusual, `${log.liters} l`].filter(Boolean).join(" · ")}</span>
                         <span className="shrink-0">{formatDate(log.date)}</span>
                       </span>
                     </span>
                     <ChevronDownIcon aria-hidden className={`size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} />
                   </button>
+                  {index === 0 && stats.latest && (
+                    <div className="mb-3 flex flex-col gap-1 rounded-lg border p-3 text-sm tabular-nums">
+                      <h4 className="text-xs font-medium text-muted-foreground">{t.between}</h4>
+                      <p>
+                        {perLiterText(stats.latest.perLiter)} · {number(stats.latest.km)} km · {money(stats.latest.costPerKm)}/km
+                      </p>
+                      <p className="text-xs text-muted-foreground">{t.versus.replace("{n}", String(stats.latest.of)).replace("{value}", perLiterText(stats.latest.average))}</p>
+                    </div>
+                  )}
                   {expanded && (
                     <div className="flex flex-col gap-3 pb-3">
                       <dl className="flex flex-col gap-2 text-sm">
@@ -147,6 +159,34 @@ export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props
         </Button>
       )}
     </div>
+  );
+}
+
+/** How often this vehicle fills up and what that comes to, above its list. */
+function Routine({ routine, next, money, number, text }: { routine: NonNullable<FillStats["routine"]>; next: FillStats["next"]; money: (value: number) => React.ReactNode; number: (value: number) => string; text: FuelText }) {
+  const { t } = text;
+  const rows: [string, React.ReactNode][] = [
+    [t.everyKm, `${number(routine.kmPerFill)} km`],
+    [t.everyDays, routine.daysPerFill > 0 ? number(routine.daysPerFill) : null],
+    [t.costPerKm, money(routine.costPerKm)],
+    [t.monthly, routine.monthlyCost === null ? null : money(routine.monthlyCost)],
+    [t.next, next && `${formatDate(next.date)} · ${number(next.km)} km`],
+  ];
+  return (
+    <section className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-sm">
+      <h3 className="font-medium">{t.routine}</h3>
+      <dl className="flex flex-col gap-2">
+        {rows.map(
+          ([label, value]) =>
+            value !== null && (
+              <div key={label} className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="text-right tabular-nums">{value}</dd>
+              </div>
+            ),
+        )}
+      </dl>
+    </section>
   );
 }
 

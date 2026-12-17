@@ -10,7 +10,7 @@ import { toIsoDay } from "@/lib/dates";
 import { sheetsChanged } from "@/lib/sheets-cache";
 import { fuelLogModel, fuelTypeModel } from "./fuel.model";
 import { listFuelLogs, listFuelTypes } from "./fuel.queries";
-import { odometerFloor } from "./fuel.rules";
+import { odometerConflict } from "./fuel.rules";
 import { fuelLogInputSchema, fuelTypeInputSchema, type FuelLogInput, type FuelTypeInput } from "./fuel.schema";
 
 // Household data: any member may add or change fuel types and entries. An entry's expense follows it (Q63).
@@ -50,8 +50,10 @@ export async function saveFuelLog(appId: string | null, input: FuelLogInput): Pr
     const before = appId ? logs.find((l) => l.appId === appId) : undefined;
     if (appId && !before) return fail("NOT_FOUND", "Entry gone");
     const readings = logs.filter((l) => l.assetAppId === asset.appId && l.appId !== appId).map((l) => ({ date: l.date, km: l.odometerKm }));
-    const floor = odometerFloor(readings, data.date);
-    if (floor !== null && data.odometerKm < floor) return fail("VALIDATION", "Odometer went back", { fields: { odometerKm: ["lower"] } });
+    // an old entry whose reading, day and vehicle stay as they are can still have its cost corrected
+    const moved = !before || before.odometerKm !== data.odometerKm || before.assetAppId !== asset.appId || toIsoDay(before.date) !== toIsoDay(data.date);
+    const conflict = moved ? odometerConflict(readings, data.date, data.odometerKm) : null;
+    if (conflict) return fail("VALIDATION", "Odometer does not fit", { fields: { odometerKm: [conflict.code] } });
     // the cost is in IDR, so it is paid from an IDR account
     if (!accounts.some((a) => a.appId === data.accountAppId && a.currency === "IDR"))
       return fail("VALIDATION", "Not an IDR account", { fields: { accountAppId: ["account"] } });
