@@ -16,7 +16,7 @@ The owner asked for master v0.1.23 on 2026-12-17; only targeted tests, the type 
 
 Branch `claude` holds the audit patches (security lots 1 to 4, A1 to A6, S4, Cloudflare lots C1 to C6, `be53715` to `38014b4`). In the cloud sandbox: full `pnpm test` (1020 passed), `pnpm exec tsc --noEmit` and full `pnpm lint` passed; the parts that touch the database were tried on a throwaway local Postgres, never on development or production. No migration, no new package and no new variable (`APP_URL` now also sets email links). Ask before running these on the owner's PC.
 
-- [ ] H6. `pnpm build` (never run for these lots).
+- [x] H6. `pnpm build`: passed in the cloud sandbox on 2026-12-17 (local Postgres with `data_master` supabase and empty data, 304 pages).
 - [ ] H7. By eye on development, the transaction form after A6 (its rules moved to `transaction-form.draft.ts`): add a plain entry, edit one, Duplicate, a split, a transfer with a fee, edit a whole transfer and a whole split, Pay bill. Errors must show next to the same fields as before.
 - [ ] H8. By eye on development: Settings → Security, five wrong current passwords lock the login 15 minutes and say so; Alerts asks the current password to change the email; Members, an Admin cannot pick Developer as a role and cannot edit, lock or unlock a Developer.
 - [ ] H9. `e2e/crud.spec.ts` and the auth specs on development, one at a time (A6 and the lock changes touch them).
