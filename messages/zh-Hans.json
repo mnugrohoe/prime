@@ -677,6 +677,16 @@
           "gaveUp": "5 次后已停止"
         }
       },
+      "testAi": {
+        "title": "AI 连接",
+        "hint": "使用本服务器的密钥向每个 AI 提供商发送一个很小的问题。网关调用会产生极少费用。",
+        "run": "测试连接",
+        "running": "测试中…",
+        "ok": "已连接：{model} 用时 {ms} ms 作答（{key}）。",
+        "failed": "失败：{model}（{key}）：{reason}",
+        "noKey": "未设置：{key} 为空。",
+        "off": "AI 已关闭（ASSISTANT_MODEL=off）。"
+      },
       "testMail": {
         "title": "测试邮件",
         "hint": "通过 设置 → 邮件发件人 中的 Gmail 发件人发送一封简短邮件。请查看收件箱和垃圾邮件文件夹。",

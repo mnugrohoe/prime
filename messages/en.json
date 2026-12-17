@@ -689,6 +689,16 @@
           "gaveUp": "Stopped after 5 tries"
         }
       },
+      "testAi": {
+        "title": "AI connection",
+        "hint": "Asks each AI provider one tiny question with this server's keys. A gateway call costs a very small amount.",
+        "run": "Test connection",
+        "running": "Testing…",
+        "ok": "Connected: {model} answered in {ms} ms ({key}).",
+        "failed": "Failed: {model} ({key}): {reason}",
+        "noKey": "Not set up: {key} is empty.",
+        "off": "AI is switched off (ASSISTANT_MODEL=off)."
+      },
       "testMail": {
         "title": "Test email",
         "hint": "Sends a short email through the Gmail sender in Settings → Email sender. Check the inbox and the spam folder.",

@@ -3,5 +3,5 @@
 // words or phrasings; each version is written in the review log (docs/07-AI-FALLBACK.md).
 
 export const PRIME_MODEL = "prime";
-export const PRIME_MODEL_VERSION = "1.1";
+export const PRIME_MODEL_VERSION = "1.2";
 export const PRIME_MODEL_LABEL = `Prime-${PRIME_MODEL_VERSION}`;

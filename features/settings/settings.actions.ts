@@ -22,6 +22,7 @@ import { createSession, readSessionCookie } from "@/lib/session";
 import { revokeSessions } from "@/lib/sessions";
 import { requireAdmin, requireDeveloper, requireSession } from "@/features/auth";
 import { historyChanged } from "@/features/accounts";
+import { checkAiProviders, type AiCheck } from "@/features/assistant";
 import { forgetSheetCopies, runSync } from "@/features/sync";
 import { dataMaster } from "@/lib/data-store";
 import { after } from "next/server";
@@ -292,6 +293,14 @@ export async function sendTestEmail(_prev: TestEmailState, formData: FormData): 
     text: settings.developer.testMail.body.replace("{name}", developer.name).replace("{time}", time),
   });
   return result.sent ? { ok: true, to: parsed.data } : { ok: false, reason: result.reason };
+}
+
+export type AiCheckState = AiCheck[] | null;
+
+/** Developer: whether the AI keys of this deployment answer. */
+export async function checkAiConnection(): Promise<AiCheckState> {
+  await requireDeveloper();
+  return checkAiProviders();
 }
 
 /** Which UX this device gets: "auto" lets lib/device.ts decide, else the choice is kept a year. */

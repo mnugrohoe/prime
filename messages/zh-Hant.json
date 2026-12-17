@@ -677,6 +677,16 @@
           "gaveUp": "5 次後已停止"
         }
       },
+      "testAi": {
+        "title": "AI 連線",
+        "hint": "使用本伺服器的金鑰向每個 AI 供應商傳送一個很小的問題。閘道呼叫會產生極少費用。",
+        "run": "測試連線",
+        "running": "測試中…",
+        "ok": "已連線：{model} 用時 {ms} ms 回答（{key}）。",
+        "failed": "失敗：{model}（{key}）：{reason}",
+        "noKey": "未設定：{key} 是空的。",
+        "off": "AI 已關閉（ASSISTANT_MODEL=off）。"
+      },
       "testMail": {
         "title": "測試郵件",
         "hint": "透過 設定 → 郵件寄件者 中的 Gmail 寄件者寄出一封簡短郵件。請查看收件匣與垃圾郵件資料夾。",

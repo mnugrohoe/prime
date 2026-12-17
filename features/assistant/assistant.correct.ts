@@ -19,7 +19,9 @@ export interface SavedRef {
 const has = (text: string, re: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${re})(?:nya)?(?![\\p{L}\\p{N}])`, "iu").test(text);
 
 export function readChange(message: string, context: ReaderContext): Change | null {
-  const reading = ownAccount(readMessage(message, context), context.person);
+  // "50rb bukan 40rb", "internet bukan transport": what follows "bukan" is the value being replaced
+  const wanted = message.replace(/(?<=\S\s+)bukan\s+(?:rp\.?\s*)?[^\s,]+(?:\s+(?:rb|ribu|k|jt|juta)(?![\p{L}]))?/giu, "");
+  const reading = ownAccount(readMessage(wanted, context), context.person);
   // naming the part ("ganti kategori ...") changes that part alone
   const only = has(message, "kategori|category") ? "category" : has(message, "akun|rekening|account") ? "account" : has(message, "nominal|jumlah|harga|amount") ? "amount" : has(message, "tanggal|tgl|date") ? "date" : null;
   const want = (part: string) => only === null || only === part;
@@ -31,7 +33,7 @@ export function readChange(message: string, context: ReaderContext): Change | nu
   return Object.keys(change).length > 0 ? change : null;
 }
 
-const CHANGE_WORDS = new Set(["salah", "harusnya", "ganti", "ubah", "koreksi", "revisi", "kategori", "category", "akun", "rekening", "account", "nominal", "jumlah", "harga", "amount", "tanggal", "tgl", "date"]);
+const CHANGE_WORDS = new Set(["salah", "harusnya", "ganti", "ubah", "koreksi", "revisi", "kategori", "category", "akun", "rekening", "account", "nominal", "jumlah", "harga", "amount", "tanggal", "tgl", "date", "bukan", "itu", "tadi", "yang", "seharusnya", "masuk", "masukin", "masukkan", "pindahin", "pindahkan"]);
 
 /** The words that could name which entry is meant: not the correction's own, and not the new value. */
 function naming(message: string, change: Change | null): Set<string> {

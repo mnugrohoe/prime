@@ -4,6 +4,18 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.23 · 2026-12-17
+
+### Added
+- Settings → Developer: Test connection for the AI providers (Gemini and the Vercel AI Gateway), with each one's own reason when it fails.
+- Chat understands more ways to correct an entry ("bukan, kategorinya …", "itu masuk …", "nominalnya 50rb bukan 40rb") and to ask: what is left of a budget, where the money went, unpaid bills, what was just recorded, and a savings account by its purpose.
+
+### Changed
+- Chat takes a typed category more loosely, and no longer asks an unreachable AI model twice for one message.
+
+### Fixed
+- Settings → Developer no longer fails to open after a connected app has changed data; the change history names the app.
+
 ## 0.1.22 · 2026-12-17
 
 ### Added

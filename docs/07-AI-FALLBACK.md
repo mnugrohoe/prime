@@ -18,6 +18,7 @@ The dictionary reads a chat message first (`features/assistant/assistant.reader.
 ## Prime, the chat's own model ("Prime-a.b")
 The default pick, and what Telegram uses. `assistant.version.ts` holds the version: **a** goes up when routing or a reply's shape changes, **b** when it learns new words or phrasings; each version gets a line here.
 - **1.1** (2026-12-16): dictionary first, then a chain of models: `GEMINI_MODEL`, the other free Gemini models, the gateway last. A model that errors or times out is passed over for ten minutes (per server instance, in memory). With a gateway credential only, Prime is the gateway. `ASSISTANT_MODEL=off` turns every model off.
+- **1.2** (2026-12-17): more ways to correct and to ask (what is left of a budget, where the money went, unpaid bills, what was just recorded, a savings account by its remarks); a typed category is taken more loosely; a model that could not be reached is not asked a second time for the same message.
 
 ## Providers
 - **Gemini direct** (`GEMINI_API_KEY`): the picker lists the models the key can use.

@@ -33,7 +33,7 @@ export interface ReaderCategory extends Named {
 export interface ReaderContext {
   /** Today in the member's time zone. */
   today: Date;
-  accounts: (Named & { active: boolean; currency?: string })[];
+  accounts: (Named & { active: boolean; currency?: string; remarks?: string | null })[];
   categories: ReaderCategory[];
   learned: LearnedKeywords;
   /** Who is writing (Suami, Istri…): "cash" means their own when only the person tells two accounts apart. */
@@ -469,16 +469,16 @@ const has = (text: string, re: string) => new RegExp(`${WORD}(?:${re})${END}`, "
 
 /** Question words per tool, in the order a tool is tried when the message names only one. */
 const QUESTIONS: { tool: "get_bills_due" | "get_budget_left" | "get_balances" | "get_spending" | "get_todos"; words: string }[] = [
-  { tool: "get_bills_due", words: "tagihan|cicilan|bills?|jatuh tempo|due" },
+  { tool: "get_bills_due", words: "tagihan|cicilan|bills?|jatuh tempo|due|belum (?:di ?)?bayar" },
   { tool: "get_budget_left", words: "budget|anggaran|sisa (?:dana|jatah)(?= +\\p{L}{3,})|over|overbudget|melebihi|kelebihan|jebol" },
   { tool: "get_balances", words: "saldo|balances?|sisa uang|sisa duit|duit(?:ku| gue| gw| saya| aku)? sisa|isi dompet|uang saya" },
-  { tool: "get_spending", words: "pemakaian|terpakai|pengeluaran|spending|spent|spend|habis berapa|abis berapa|keluar berapa|udah keluar|boncos|menguras|terboros|boros" },
+  { tool: "get_spending", words: "pemakaian|terpakai|pengeluaran|spending|spent|spend|habis berapa|abis berapa|keluar berapa|udah keluar|boncos|menguras|terboros|boros|paling banyak|(?:duit|uang)(?:ku|nya)? (?:ke ?mana|larinya)|ke ?mana (?:aja )?(?:duit|uang)" },
   { tool: "get_todos", words: "todos?|to-dos?|tugas|to do" },
 ];
 
 // words a budget or spending question is made of; anything longer than these may name what is asked about
 const QUESTION_FILLER = new Set(
-  "sisa dana uang duit budget anggaran jatah pengeluaran pemakaian terpakai spending spent spend habis abis keluar udah sudah berapa bulan minggu tahun hari lalu kemarin kemaren saya kita dong donk nih masih untuk buat total semua overbudget melebihi kelebihan jebol yang apa aja saja cek lihat liat tampilkan show kategori category sekarang tersisa dari pakai pake much left this last month week year today yesterday what january february march april june july august september october november december januari februari maret mei juni juli agustus oktober desember".split(" "),
+  "paling banyak kemana mana larinya sisa dana uang duit budget anggaran jatah pengeluaran pemakaian terpakai spending spent spend habis abis keluar udah sudah berapa bulan minggu tahun hari lalu kemarin kemaren saya kita dong donk nih masih untuk buat total semua overbudget melebihi kelebihan jebol yang apa aja saja cek lihat liat tampilkan show kategori category sekarang tersisa dari pakai pake much left this last month week year today yesterday what january february march april june july august september october november december januari februari maret mei juni juli agustus oktober desember".split(" "),
 );
 
 /** A money question that names something no category or group answers to ("sisa budget fashion"): the model is asked first. */
@@ -537,10 +537,16 @@ export function routeAll(message: string, context: ReaderContext): Route[] {
     .sort((a, b) => a.at - b.at)
     .map((q) => q.route);
   if (asked.length > 0) return asked;
+  // "dana darurat berapa": an account asked for by what its remarks say it is for. Questions only: in an entry
+  // those words ("renov rumah") are what was bought
+  if (reading.account.kind === "none" && has(message, "berapa|brp|how much")) {
+    const meant = context.accounts.filter((a) => a.active && words(a.remarks ?? "").length > 1 && phraseIn(message, a.remarks!.trim()));
+    if (meant.length === 1) return [{ kind: "tool", tool: "get_balances", input: { account: meant[0]!.name } }];
+  }
   const listed = listRoute(message, reading, context);
   if (listed) return [listed];
   // "jajan bulan ini berapa": a category and a sum is what was spent on it
-  if (reading.category.kind === "one" && has(message, "berapa|brp|total|how much")) return [questionRoute("get_spending", message, reading, context)];
+  if (reading.category.kind === "one" && has(message, "berapa|brp|total|how much")) return [questionRoute(has(message, LEFT) ? "get_budget_left" : "get_spending", message, reading, context)];
   // "cash istri sama cash suami digabung jadi berapa": accounts and a sum, without the word "saldo"
   if (reading.account.kind !== "none" && has(message, "berapa|brp|gabung|digabung|total|jumlah|how much")) return [questionRoute("get_balances", message, reading, context)];
   const fixed = message.trim().split(/\s+/).length <= 3 ? fixTypos(message) : message;
@@ -565,17 +571,28 @@ export function groupNamed(message: string, context: ReaderContext): { name: str
   return children.length > 0 ? { name: group.fullName, children: children.map((c) => ({ appId: c.appId, name: c.fullName })) } : null;
 }
 
+// said around the name when answering ("masuk ke groceries aja")
+const AROUND = new Set(["kategori", "category", "masuk", "masukin", "masukkan", "aja", "saja", "deh", "dong", "yang", "itu", "pilih"]);
+
 /** A part of a listed name ("ride hailing") when it fits one of them only. */
 export function optionNamed(message: string, options: Named[]): Named | null {
-  const said = spoken(message);
+  const said = spoken(message).filter((w) => !AROUND.has(w.replace(/nya$/, "")));
   if (said.length === 0) return null;
-  const found = options.filter((o) => said.every((w) => spoken(o.name).includes(w)));
-  return found.length === 1 ? found[0]! : null;
+  const fitting = (fits: (name: string, word: string) => boolean, part: (o: Named) => string) => options.filter((o) => said.every((w) => spoken(part(o)).some((n) => fits(n, w))));
+  const same = (n: string, w: string) => n === w;
+  const starts = (n: string, w: string) => w.length >= 4 && n.startsWith(w);
+  // the whole word first, then its start ("grocer"); of several, the one whose own name (not its group's) has it
+  for (const fits of [same, starts]) {
+    const found = fitting(fits, (o) => o.name);
+    const narrowed = found.length > 1 ? fitting(fits, (o) => o.name.split(" › ").at(-1)!) : found;
+    if (found.length > 0) return narrowed.length === 1 ? narrowed[0]! : null;
+  }
+  return null;
 }
 
 /** "lihat transportasi ada apa aja": the latest entries of a category (a group too) or an account. */
 function listRoute(message: string, reading: Reading, context: ReaderContext): Route | null {
-  if (!has(message, "lihat|daftar|list|rincian|detail|show|ada apa|transaksi|transactions|history|riwayat|mutasi|input apa")) return null;
+  if (!has(message, "lihat|daftar|list|rincian|detail|show|ada apa|transaksi|transactions|history|riwayat|mutasi|input apa|catat apa|barusan (?:di)?(?:catat|input)")) return null;
   const said = message.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 5);
   // "transportasi" finds "Transport": one of the two starts with the other
   // the group itself before a child that happens to start with the same word
@@ -583,9 +600,12 @@ function listRoute(message: string, reading: Reading, context: ReaderContext): R
   const group = fits.find((c) => c.group) ?? fits[0];
   const category = reading.category.kind === "one" ? reading.category.value.name : group?.fullName;
   const account = reading.account.kind === "one" ? reading.account.value.name : undefined;
-  if (!category && !account && !has(message, "transaksi|transactions|input apa")) return null;
+  if (!category && !account && !has(message, "transaksi|transactions|input apa|catat apa|barusan (?:di)?(?:catat|input)")) return null;
   return { kind: "tool", tool: "recent_transactions", input: { ...(category ? { category } : {}), ...(account ? { account } : {}), ...(readPeriod(message, context.today) ?? {}) } };
 }
+
+// "jatah jajan tinggal berapa" asks what is left, not what was spent
+const LEFT = "sisa|tinggal|jatah|masih (?:bisa|boleh)";
 
 // words that ask for more than a figure: the tools can show numbers, not reasons or comparisons
 const MORE = "kenapa|mengapa|why|saran|advice|suggest|bandingkan|dibandingkan|dibanding|compare|versus|vs|gimana|bagaimana|how can|how do|should";

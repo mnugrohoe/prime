@@ -28,7 +28,7 @@ export async function readerContext(user: CurrentUser): Promise<ReaderContext> {
   const [accounts, categories, learned] = await Promise.all([listAccounts(), listCategories(), readLearnedKeywords()]);
   return {
     today: todayIn(user.timezone),
-    accounts: accounts.map((a) => ({ appId: a.appId, name: a.name, active: a.active, currency: a.currency })),
+    accounts: accounts.map((a) => ({ appId: a.appId, name: a.name, active: a.active, currency: a.currency, remarks: a.remarks })),
     categories: categories.map((c) => ({
       appId: c.appId,
       name: c.name,
@@ -60,6 +60,15 @@ export interface FallbackHooks {
 
 export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks, previous: string[] = []): Promise<BotReply> {
   const context = await readerContext(user);
+  // a model that could not be reached is not asked a second time for the same message: it only makes the member wait
+  let unreachable = false;
+  const watched: FallbackHooks | undefined = hooks && {
+    model: hooks.model,
+    note: (attempt) => {
+      unreachable ||= attempt.outcome === "error" || attempt.outcome === "timeout";
+      hooks.note(attempt);
+    },
+  };
   let routes = routeAll(message, context);
   // what the message asks by itself: only that may take it from a waiting question, never a follow-up of an
   // older one ("CIMB" after a balance question, then asked "Which account?", is the account)
@@ -101,7 +110,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   const transfer = route?.kind === "tool" ? null : readTransfer(message, context);
   if (transfer) return continueDraft(user, transfer.draft, context, { account: transfer.fromOptions, category: null, toAccount: transfer.toOptions });
   // "ga jadi beli kopi" must never come back from the model as a new entry to confirm
-  if (!route) return (isCorrection(message) ? null : await modelReply(user, message, context, "no_route", undefined, hooks, previous)) ?? (await modelAnswer(message, context, "no_route", hooks, previous)) ?? { kind: "unknown" };
+  if (!route) return (isCorrection(message) ? null : await modelReply(user, message, context, "no_route", undefined, watched, previous)) ?? (unreachable ? null : await modelAnswer(message, context, "no_route", hooks, previous)) ?? { kind: "unknown" };
   // a keyword matched, but the message asks why or compares: the model answers when there is one
   if (route.kind === "tool" && route.tool !== "add_todo" && (wantsMore(message) || unnamedTopic(message, route))) {
     const written = await modelAnswer(message, context, "partial_route", hooks, previous);

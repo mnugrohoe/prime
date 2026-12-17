@@ -3,6 +3,7 @@ export { assistantTools, runAssistantTool, toolCatalog, type AssistantToolName }
 export { canRead, chooseOption, replyTo, type FallbackHooks } from "./assistant.reply";
 export type { ModelOption } from "./assistant.gemini";
 export { anyModelKey, listModels, modelFor } from "./assistant.models";
+export { checkAiProviders, type AiCheck } from "./assistant.check";
 export type { ModelAttempt, ModelProvider } from "./assistant.model";
 export { savedChanges, undoneIds, type BotReply, type Draft } from "./assistant.draft";
 export type { Named } from "./assistant.reader";

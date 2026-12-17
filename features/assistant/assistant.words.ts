@@ -73,4 +73,15 @@ export const casual = (text: string) => spellNumbers(text).replace(SLANG_WORDS, 
 /** Calling something off: it never changes an entry and never records one. */
 export const isCancel = (message: string) => /^\s*(?:hapus|batal|batalin|cancel)(?![\p{L}])|(?<![\p{L}])(?:ga|gak|nggak|enggak|tidak) jadi(?![\p{L}])/iu.test(message);
 
-export const isCorrection = (message: string) => /^\s*(?:salah|harusnya|hapus|batal|batalin|cancel|koreksi|revisi|(?:ganti|ubah)\s+(?:akun|rekening|kategori|jumlah|nominal|tanggal|jadi|ke)(?:nya)?)(?![\p{L}])|(?<![\p{L}])(?:ga|gak|nggak|enggak|tidak) jadi(?![\p{L}])/iu.test(message);
+const CORRECTION = [
+  /^\s*(?:salah|harusnya|hapus|batal|batalin|cancel|koreksi|revisi|(?:ganti|ubah)\s+(?:akun|rekening|kategori|jumlah|nominal|tanggal|jadi|ke)(?:nya)?)(?![\p{L}])|(?<![\p{L}])(?:ga|gak|nggak|enggak|tidak) jadi(?![\p{L}])/iu,
+  // "eh salah kategori", "bukan, kategorinya groceries", "bukan itu"
+  /^\s*(?:(?:eh|duh|maaf|sorry)[\s,]+)?(?:salah|seharusnya|bukan\s*,|bukan\s+itu)(?![\p{L}])/iu,
+  // "kategorinya harusnya internet", "nominalnya 50rb bukan 40rb"
+  /^\s*(?:kategori|category|akun|rekening|nominal|jumlah|harga|tanggal|tgl)(?:nya)?\s+(?:harusnya|seharusnya|bukan|jadi|ganti|salah)(?![\p{L}])/iu,
+  /^\s*(?:nominal|jumlah|harga)nya\s+(?:rp\.?\s*)?\d/iu,
+  // with a number in it, a line starting like these is an entry of its own ("itu gaji masuk 5jt")
+  /^\s*(?:itu|(?:yang|yg)\s+tadi)(?![\p{L}])(?=\D*$).*(?<![\p{L}])(?:masuk|masukin|harusnya|seharusnya|bukan)(?![\p{L}])/iu,
+  /^\s*(?:(?:masukin|masukkan)\s+(?:aja\s+)?ke|(?:pindahin|pindahkan)\s+(?:ke\s+)?kategori)(?![\p{L}])(?=\D*$)/iu,
+];
+export const isCorrection = (message: string) => CORRECTION.some((re) => re.test(message));

@@ -708,6 +708,16 @@
           "gaveUp": "Berhenti setelah 5 percobaan"
         }
       },
+      "testAi": {
+        "title": "Koneksi AI",
+        "hint": "Mengirim satu pertanyaan kecil ke tiap penyedia AI dengan kunci di server ini. Panggilan gateway berbiaya sangat kecil.",
+        "run": "Tes koneksi",
+        "running": "Mengetes…",
+        "ok": "Tersambung: {model} menjawab dalam {ms} ms ({key}).",
+        "failed": "Gagal: {model} ({key}): {reason}",
+        "noKey": "Belum diatur: {key} kosong.",
+        "off": "AI dimatikan (ASSISTANT_MODEL=off)."
+      },
       "testMail": {
         "title": "Email tes",
         "hint": "Mengirim email singkat lewat pengirim Gmail di Pengaturan → Pengirim email. Cek kotak masuk dan folder spam.",

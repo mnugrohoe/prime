@@ -32,6 +32,7 @@ import { DeveloperPanel } from "./developer-panel";
 import { ChangeHistory } from "./change-history";
 import { readChanges } from "@/lib/change-log";
 import { TestEmailForm } from "./test-email-form";
+import { AiCheckForm } from "./ai-check-form";
 import { EmailSenderForm } from "./email-sender-form";
 import { jobs, latestJobRuns } from "./job-run.model";
 import { ProfileForm } from "./profile-form";
@@ -300,6 +301,7 @@ async function SectionBody({
             time={(at) => formatDateTime(at.toISOString(), user.timezone)}
           />
           <TestPush t={t.developer.testPush} aboutTip={messages.common.aboutTip} />
+          <AiCheckForm t={t.developer.testAi} aboutTip={messages.common.aboutTip} />
           <TestEmailForm defaultTo={own?.email ?? ""} t={t.developer.testMail} aboutTip={messages.common.aboutTip} />
           <section aria-labelledby="job-runs" className="flex flex-col gap-2">
             <h2 id="job-runs" className="text-sm font-medium">
