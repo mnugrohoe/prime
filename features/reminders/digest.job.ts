@@ -7,6 +7,7 @@ import { defaultLocale, hasLocale, intlLocales, localizePath } from "@/lib/i18n/
 import { messagesFor } from "@/lib/i18n/dictionaries";
 import { sendPush } from "@/lib/push";
 import { DIGEST_WINDOW_MS, digestCounts } from "./reminder.rules";
+import { withoutAdminLock } from "@/lib/notice-filter";
 
 // The lunch digest (R2.6, Q103): one push and one email per member, from the open reminder rows, which
 // the job refreshes first so a bill paid this morning is not sent. The push says only how many (Q75);
@@ -26,7 +27,7 @@ export async function sendDigests(origin: string, now: Date = new Date()): Promi
       .map((row) => ({ title: row.title, day: toIsoDay(row.due_date) }));
 
   const members = await prisma().users.findMany({
-    where: { locked_at: null, OR: [{ receive_push: true }, { receive_email: true, email: { not: null } }] },
+    where: { AND: [withoutAdminLock, { OR: [{ receive_push: true }, { receive_email: true, email: { not: null } }] }] },
     select: { id: true, email: true, locale: true, receive_push: true, receive_email: true },
   });
   const recent = await prisma().notification_log.findMany({

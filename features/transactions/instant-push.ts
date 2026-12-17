@@ -5,6 +5,7 @@ import { defaultLocale, hasLocale, localizePath } from "@/lib/i18n/config";
 import { messagesFor } from "@/lib/i18n/dictionaries";
 import { sendPush } from "@/lib/push";
 import { instantCutoff, withoutRecent } from "./instant-push.rules";
+import { withoutAdminLock } from "@/lib/notice-filter";
 
 // The instant notice (R2.8, Q71, Q75): once a transaction is saved, every other member with push and
 // the instant notice on gets one generic line, never an amount or a name. It runs after the response, so
@@ -14,7 +15,7 @@ import { instantCutoff, withoutRecent } from "./instant-push.rules";
 export async function pushInstant(actorId: string): Promise<void> {
   try {
     const members = await prisma().users.findMany({
-      where: { id: { not: actorId }, locked_at: null, receive_push: true, instant_push: true },
+      where: { id: { not: actorId }, ...withoutAdminLock, receive_push: true, instant_push: true },
       select: { id: true },
     });
     // one notice per member per window: a second and third transaction in a row are not told again

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME_PATH, isOpenPath, isPublicPath, lockedNow, loginKind, mayResendReset, MAX_FAILED_ATTEMPTS, safeNextPath, sessionStillValid } from "./auth.rules";
+import { adminLocked, HOME_PATH, sameEmail, isOpenPath, isPublicPath, lockedNow, loginKind, mayResendReset, MAX_FAILED_ATTEMPTS, safeNextPath, sessionStillValid } from "./auth.rules";
 
 describe("isPublicPath", () => {
   it("knows the sign-in and reset pages", () => {
@@ -78,5 +78,27 @@ describe("lockedNow (audit S4)", () => {
 
   it("keeps an Admin's lock until it is lifted", () => {
     expect(lockedNow(at, 0, later(60 * 24 * 30))).toBe(true);
+  });
+});
+
+describe("adminLocked (Cloudflare audit)", () => {
+  const at = new Date("2026-12-17T10:00:00Z");
+  it("is an Admin's lock only when the count is below the limit", () => {
+    expect(adminLocked(at, 0)).toBe(true);
+    expect(adminLocked(at, MAX_FAILED_ATTEMPTS - 1)).toBe(true);
+  });
+  it("is not a lock from wrong passwords, and not an open login", () => {
+    expect(adminLocked(at, MAX_FAILED_ATTEMPTS)).toBe(false);
+    expect(adminLocked(at, MAX_FAILED_ATTEMPTS + 2)).toBe(false);
+    expect(adminLocked(null, 0)).toBe(false);
+  });
+});
+
+describe("sameEmail (Cloudflare audit O-004)", () => {
+  it("matches the typed email whatever its case", () => expect(sameEmail("Rina@Example.com", " rina@example.COM ")).toBe(true));
+  it("does not let a wildcard stand for other letters", () => {
+    expect(sameEmail("rina@example.com", "%@%")).toBe(false);
+    expect(sameEmail("rina@example.com", "r_na@example.com")).toBe(false);
+    expect(sameEmail(null, "%")).toBe(false);
   });
 });

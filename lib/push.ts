@@ -4,6 +4,7 @@ import { prisma } from "./prisma";
 import { serverEnv } from "./env";
 import { recordLog } from "./app-log";
 import { isGone } from "./push.rules";
+import { withoutAdminLock } from "./notice-filter";
 
 // Web Push (R2.5, docs/13-INTEGRATIONS.md §6): one function for every notice. Lock-screen text is short
 // and generic (Q75). Every send is written to notification_log; an endpoint is as good as a password, so
@@ -42,7 +43,7 @@ export async function sendPush(
 ): Promise<{ sent: number; failed: number }> {
   if (userIds.length === 0) return { sent: 0, failed: 0 };
   const rows = await prisma().push_subscriptions.findMany({
-    where: { user_id: { in: userIds }, users: { locked_at: null } },
+    where: { user_id: { in: userIds }, users: withoutAdminLock },
     select: { id: true, user_id: true, endpoint: true, p256dh: true, auth: true, users: { select: { locale: true } } },
   });
   if (rows.length === 0) return { sent: 0, failed: 0 };

@@ -68,7 +68,7 @@ export async function signInWithKey(headers: Headers): Promise<{ key: ApiKey; us
   const key = await findKeyByHash(hashKey(raw));
   if (!key || keyState(key, new Date()) !== "active") return null;
   const maker = await findUserById(key.createdBy);
-  if (!maker || maker.locked) return null;
+  if (!maker || maker.adminLocked) return null;
   return {
     key,
     user: {

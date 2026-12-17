@@ -36,7 +36,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await readSessionCookie();
   if (!session) return null;
   const [user, row] = await Promise.all([findUserById(session.userId), findLiveSession(session.sid)]);
-  if (!user || !sessionStillValid(session.sessionVersion, user.sessionVersion, user.locked)) return null;
+  if (!user || !sessionStillValid(session.sessionVersion, user.sessionVersion, user.adminLocked)) return null;
   // signed out from the list, or by a lock or password change
   if (row?.userId !== user.id) return null;
   if (isStale(row.lastSeenAt, new Date())) {

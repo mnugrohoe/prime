@@ -1,7 +1,9 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { endMemberSessions, usernameSchema } from "./user.model";
+import { sameEmail } from "@/features/auth/auth.rules";
+import { clearWrongPasswordLock, endMemberSessions, usernameSchema } from "./user.model";
+import { withoutAdminLock } from "@/lib/notice-filter";
 
 // Password reset tokens (F7, docs/11-AUTH-SECURITY.md §5): 32 random bytes in the link, only their
 // SHA-256 stored, single use, valid for 60 minutes. Unlock emails go to every Admin and Developer.
@@ -22,7 +24,9 @@ export async function findResetTarget(
   let data;
   if (text.includes("@")) {
     // emails are unique whatever their case (users_email_key on lower(email))
-    data = await prisma().users.findFirst({ where: { email: { equals: text, mode: "insensitive" } }, select });
+    // the insensitive match is an ILIKE, where "%" and "_" match anything: keep only the exact email (O-004)
+    const rows = await prisma().users.findMany({ where: { email: { equals: text, mode: "insensitive" } }, select, take: 20 });
+    data = rows.find((row) => sameEmail(row.email, text));
   } else {
     const username = usernameSchema.safeParse(text);
     if (!username.success) return null;
@@ -40,7 +44,7 @@ export async function findEmailOf(id: string): Promise<{ email: string | null; d
 /** Admins and Developers with an email and email alerts allowed, for the unlock request email (Q79). */
 export async function listManagerEmails(): Promise<{ id: string; email: string; locale: string }[]> {
   const data = await prisma().users.findMany({
-    where: { role: { in: ["ADMIN", "DEVELOPER"] }, locked_at: null, email: { not: null } },
+    where: { role: { in: ["ADMIN", "DEVELOPER"] }, ...withoutAdminLock, email: { not: null } },
     select: { id: true, email: true, locale: true },
   });
   return data.map((u) => ({ id: u.id, email: u.email!, locale: u.locale }));
@@ -48,7 +52,7 @@ export async function listManagerEmails(): Promise<{ id: string; email: string; 
 
 /** Every Admin and Developer who can sign in, with an email or not: who a push for them goes to. */
 export async function listManagerIds(): Promise<string[]> {
-  const data = await prisma().users.findMany({ where: { role: { in: ["ADMIN", "DEVELOPER"] }, locked_at: null }, select: { id: true } });
+  const data = await prisma().users.findMany({ where: { role: { in: ["ADMIN", "DEVELOPER"] }, ...withoutAdminLock }, select: { id: true } });
   return data.map((u) => u.id);
 }
 
@@ -99,9 +103,11 @@ export async function resetPasswordWithToken(token: string, passwordHash: string
   if (!used) return null;
   const user = await prisma().users.update({
     where: { id: used.user_id },
-    data: { password_hash: passwordHash, failed_attempts: 0 },
+    data: { password_hash: passwordHash },
     select: { username: true },
   });
+  // a lock from wrong passwords ends with the reset; an Admin's lock stays (Cloudflare audit X-134e0878fb)
+  await clearWrongPasswordLock(used.user_id);
   await endMemberSessions(used.user_id);
   return user.username;
 }

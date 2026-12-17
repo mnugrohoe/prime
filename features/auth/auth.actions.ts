@@ -14,8 +14,8 @@ import {
   createUnlockRequest,
   findCredentialsByLogin,
   clearExpiredLock,
-  recordLoginFailure,
   recordLoginSuccess,
+  reserveLoginAttempt,
 } from "@/features/users";
 import { LOCK_MINUTES, MAX_FAILED_ATTEMPTS, safeNextPath } from "./auth.rules";
 import { emailUnlockRequest } from "./reset-email";
@@ -23,6 +23,8 @@ import { emailUnlockRequest } from "./reset-email";
 // Lockout (F6, docs/11-AUTH-SECURITY.md §4): 5 wrong passwords in a row lock the account for 15 minutes
 // (audit S4, 2026-12-17; an Admin's lock stays until lifted), a correct one
 // resets the count. A locked user can ask for an unlock, and every Admin with an email hears of it (Q79).
+// Each attempt is counted before its password is checked, so attempts sent at once cannot pass the limit, and a
+// lock from wrong passwords only holds back password sign-in: sessions, keys and apps go on (Cloudflare audit).
 
 export type LoginError = "INVALID_CREDENTIALS" | "LOCKED" | "STORAGE";
 
@@ -58,25 +60,24 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: "STORAGE", username };
   }
 
-  const passwordOk = await bcrypt.compare(password, user?.passwordHash ?? PLACEHOLDER_HASH);
-  if (!user) return { error: "INVALID_CREDENTIALS", username };
-  if (user.locked) return { error: "LOCKED", username };
+  if (!user) {
+    // the same work as a real check, so timing does not reveal which names exist
+    await bcrypt.compare(password, PLACEHOLDER_HASH);
+    return { error: "INVALID_CREDENTIALS", username };
+  }
+  let reserved: Awaited<ReturnType<typeof reserveLoginAttempt>>;
   try {
     // a lock from wrong passwords that has run out: the count starts again (audit S4)
     if (user.failedAttempts >= MAX_FAILED_ATTEMPTS) await clearExpiredLock(user.id, MAX_FAILED_ATTEMPTS, new Date(Date.now() - LOCK_MINUTES * 60_000));
+    // counted before the check, in one statement: parallel attempts cannot all read the old count (F-37789b904a)
+    reserved = user.locked ? null : await reserveLoginAttempt(user.id, MAX_FAILED_ATTEMPTS);
   } catch (error) {
-    console.error(`[auth] lock reset failed: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`[auth] failed-login count failed: ${error instanceof Error ? error.message : String(error)}`);
     return { error: "STORAGE", username };
   }
-  if (!passwordOk) {
-    try {
-      const locked = await recordLoginFailure(user.id, MAX_FAILED_ATTEMPTS);
-      return { error: locked ? "LOCKED" : "INVALID_CREDENTIALS", username };
-    } catch (error) {
-      console.error(`[auth] failed-login count failed: ${error instanceof Error ? error.message : String(error)}`);
-      return { error: "STORAGE", username };
-    }
-  }
+  const passwordOk = await bcrypt.compare(password, user.passwordHash);
+  if (!reserved) return { error: "LOCKED", username };
+  if (!passwordOk) return { error: reserved.setLock ? "LOCKED" : "INVALID_CREDENTIALS", username };
 
   try {
     await recordLoginSuccess(user.id);

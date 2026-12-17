@@ -24,7 +24,7 @@ export interface McpCaller {
 
 async function memberOf(userId: string): Promise<CurrentUser | null> {
   const member = await findUserById(userId);
-  if (!member || member.locked) return null;
+  if (!member || member.adminLocked) return null;
   return { id: member.id, name: member.displayName, role: member.role, person: member.person, timezone: member.timezone, locale: member.locale, debugMode: false };
 }
 

@@ -39,7 +39,7 @@ type Tap = NonNullable<TelegramUpdate["callback_query"]>;
 async function memberFor(chatId: number): Promise<CurrentUser | null> {
   const id = await linkedUserId(chatId);
   const user = id ? await findUserById(id) : null;
-  return user && !user.locked ? toCurrentUser(user) : null;
+  return user && !user.adminLocked ? toCurrentUser(user) : null;
 }
 
 async function handleText(message: Message, door: ChatDoor) {

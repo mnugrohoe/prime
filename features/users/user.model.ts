@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isUniqueViolation } from "@/lib/prisma-rows";
-import { lockedNow } from "@/features/auth/auth.rules";
+import { adminLocked, lockedNow, MAX_FAILED_ATTEMPTS, sameEmail } from "@/features/auth/auth.rules";
 
 // Credentials stay in Supabase, never the spreadsheet (Q5); password_hash never leaves users and auth.
 
@@ -24,7 +24,10 @@ export interface AppUser {
   timezone: string;
   locale: string;
   sessionVersion: number;
+  /** Any lock: holds back password sign-in. */
   locked: boolean;
+  /** An Admin's lock: also ends sessions, API keys, connected AI apps, the Telegram chat and notices. */
+  adminLocked: boolean;
   /** Developer debug mode (migration 0007); stored for anyone, used for Developers only. */
   debugMode: boolean;
 }
@@ -85,6 +88,7 @@ function toAppUser(row: UserRow): AppUser {
     sessionVersion: row.session_version,
     // a lock from wrong passwords ends by itself after 15 minutes (audit S4)
     locked: lockedNow(row.locked_at, row.failed_attempts),
+    adminLocked: adminLocked(row.locked_at, row.failed_attempts),
     debugMode: row.debug_mode,
   };
 }
@@ -110,14 +114,23 @@ export async function findCredentialsByLogin(login: string): Promise<UserCredent
     const username = usernameSchema.safeParse(text);
     return username.success ? findCredentialsByUsername(username.data) : null;
   }
-  const data = await prisma().users.findFirst({ where: { email: { equals: text, mode: "insensitive" } }, select: credentialColumns });
+  // the insensitive match is an ILIKE, where "%" and "_" match anything: keep only the exact email (O-004)
+  const rows = await prisma().users.findMany({ where: { email: { equals: text, mode: "insensitive" } }, select: credentialColumns, take: 20 });
+  const data = rows.find((row) => sameEmail(row.email, text));
   if (!data) return null;
   return { ...toAppUser(data), passwordHash: data.password_hash, failedAttempts: data.failed_attempts };
 }
 
-/** After a correct password: reset the failure counter and stamp the login time. */
+/**
+ * After a correct password: reset the failure counter, lift a lock from wrong passwords that this attempt's own
+ * count set (reserveLoginAttempt), and stamp the login time. An Admin's lock (the count below the limit) stays.
+ */
 export async function recordLoginSuccess(id: string): Promise<void> {
-  await prisma().users.update({ where: { id }, data: { failed_attempts: 0, last_login_at: new Date() } });
+  await prisma().$executeRaw`update public.users
+     set locked_at = case when failed_attempts >= ${MAX_FAILED_ATTEMPTS}::integer then null else locked_at end,
+         failed_attempts = 0,
+         last_login_at = now()
+   where id = ${id}::uuid`;
 }
 
 /**
@@ -131,10 +144,33 @@ export async function clearExpiredLock(id: string, max: number, since: Date): Pr
   });
 }
 
-/** After a wrong password: count it in the database and lock at `max` (migration 0005). True when now locked. */
-export async function recordLoginFailure(id: string, max: number): Promise<boolean> {
-  const [{ locked }] = await prisma().$queryRaw<{ locked: boolean }[]>`select public.record_login_failure(${id}::uuid, ${max}::integer) as locked`;
-  return locked === true;
+/**
+ * Counts a sign-in attempt before its password is checked, in one statement on an open login only, so attempts
+ * sent at the same moment cannot all read the old count (Cloudflare audit F-37789b904a): at most `max` attempts
+ * reach the password check before the lock. The attempt that reaches `max` sets the lock; when its password is
+ * right, recordLoginSuccess lifts it again. Null when the login was already locked (an Admin may have locked it
+ * since it was read); otherwise whether this attempt set the lock.
+ */
+export async function reserveLoginAttempt(id: string, max: number): Promise<{ setLock: boolean } | null> {
+  const rows = await prisma().$queryRaw<{ failed_attempts: number }[]>`update public.users
+     set failed_attempts = failed_attempts + 1,
+         locked_at = case when failed_attempts + 1 >= ${max}::integer then now() else locked_at end
+   where id = ${id}::uuid and locked_at is null
+  returning failed_attempts`;
+  const row = rows[0];
+  return row ? { setLock: row.failed_attempts >= max } : null;
+}
+
+/**
+ * Lifts a lock from wrong passwords (the count at the limit) and starts the count again; an Admin's lock stays.
+ * A reset link or a new password from an Admin uses it, so neither turns a lock that ends by itself into a lock
+ * that never ends (Cloudflare audit X-134e0878fb).
+ */
+export async function clearWrongPasswordLock(id: string): Promise<void> {
+  await prisma().$transaction([
+    prisma().users.updateMany({ where: { id, failed_attempts: { gte: MAX_FAILED_ATTEMPTS } }, data: { locked_at: null, failed_attempts: 0 } }),
+    prisma().users.updateMany({ where: { id, locked_at: null }, data: { failed_attempts: 0 } }),
+  ]);
 }
 
 /** Records an unlock request for a locked user. A second one while the first is open adds nothing. */
@@ -392,7 +428,8 @@ export async function unlockMember(id: string, handledBy: string): Promise<void>
 
 /** A new password set by an Admin: ends the login's sessions and clears a lock from failed attempts. */
 export async function setMemberPassword(id: string, passwordHash: string): Promise<void> {
-  await prisma().users.update({ where: { id }, data: { password_hash: passwordHash, failed_attempts: 0 } });
+  await clearWrongPasswordLock(id);
+  await prisma().users.update({ where: { id }, data: { password_hash: passwordHash } });
   await endMemberSessions(id);
 }
 

@@ -17,6 +17,16 @@ export function lockedNow(lockedAt: Date | null, failedAttempts: number, now: Da
   return now.getTime() - lockedAt.getTime() < LOCK_MINUTES * 60_000;
 }
 
+/**
+ * Whether a login carries an Admin's lock (the count below the limit), as opposed to a lock from wrong passwords.
+ * Only an Admin's lock ends the member's sessions, API keys, connected AI apps, Telegram chat and notices: anyone
+ * who knows a username can cause a lock from wrong passwords, so that lock only holds back password sign-in
+ * (Cloudflare audit, 2026-12-17).
+ */
+export function adminLocked(lockedAt: Date | null, failedAttempts: number): boolean {
+  return lockedAt !== null && failedAttempts < MAX_FAILED_ATTEMPTS;
+}
+
 /** Routes reachable without a session, without the locale prefix. */
 export const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password"] as const;
 
@@ -54,6 +64,14 @@ export function safeNextPath(next: unknown): string {
   }
   const path = next.split(/[?#]/)[0]!;
   return isPublicPath(path) ? HOME_PATH : next;
+}
+
+/**
+ * Whether a stored email is the one typed, whatever the case. The lookup in the database matches without case
+ * through ILIKE, where "%" and "_" match anything, so every match is checked again here (Cloudflare audit O-004).
+ */
+export function sameEmail(stored: string | null, typed: string): boolean {
+  return stored !== null && stored.toLowerCase() === typed.trim().toLowerCase();
 }
 
 /** The sign-in field takes a username or an email (owner 2026-12-06): an "@" means an email. */

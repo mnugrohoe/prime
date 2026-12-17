@@ -25,7 +25,7 @@ export {
   loginPersons,
   createUnlockRequest,
   clearExpiredLock,
-  recordLoginFailure,
+  reserveLoginAttempt,
   recordLoginSuccess,
   roles,
   usernameSchema,
