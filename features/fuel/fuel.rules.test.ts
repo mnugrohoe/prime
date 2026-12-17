@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { economy, litersFor, odometerFloor, totalFor } from "./fuel.rules";
+import { economy, litersFor, monthSummaries, odometerFloor, totalFor } from "./fuel.rules";
 
 describe("cost and litres", () => {
   it("give each other through the price", () => {
@@ -28,5 +28,14 @@ describe("economy", () => {
   });
   it("has nothing for partial fills before the first full tank", () => {
     expect([...economy([fill("a", 1000, 5, false), fill("b", 1200, 5, false), fill("c", 1400, 5)])]).toEqual([]);
+  });
+});
+
+describe("monthSummaries", () => {
+  const fill = (appId: string, day: string, odometerKm: number, liters: number, totalCost: number) => ({ appId, date: new Date(day), odometerKm, liters, totalCost, fullTank: true });
+  it("sums the cost, the distance from the month before and the full tanks closed in it", () => {
+    const months = monthSummaries([fill("c", "2026-02-20", 1500, 6, 60_000), fill("a", "2026-01-05", 1000, 5, 50_000), fill("b", "2026-02-10", 1200, 4, 40_000)]);
+    expect(months.get("2026-01")).toEqual({ cost: 50_000, km: 0, perLiter: null });
+    expect(months.get("2026-02")).toEqual({ cost: 100_000, km: 500, perLiter: 50 });
   });
 });

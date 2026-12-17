@@ -9,7 +9,6 @@ import { intlLocales } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { FuelPanel } from "./fuel-panel";
 import { listFuelLogs, listFuelTypes } from "./fuel.queries";
-import { economy } from "./fuel.rules";
 
 // Fuel (R3.5): every fill-up and the fuel types. `?log=` opens one entry, the transaction list's way in
 // (Q63); `?asset=` starts one for a vehicle.
@@ -34,13 +33,6 @@ export async function FuelScreen({ searchParams }: { searchParams: Search }) {
     findUserSettings(user.id),
   ]);
   const vehicles = assets.filter((a) => a.type === "VEHICLE");
-  const lastKm: Record<string, number> = {};
-  const perLiter: Record<string, number> = {};
-  for (const vehicle of vehicles) {
-    const fills = logs.filter((l) => l.assetAppId === vehicle.appId);
-    if (fills.length) lastKm[vehicle.appId] = Math.max(...fills.map((l) => l.odometerKm));
-    for (const [appId, value] of economy(fills)) perLiter[appId] = value;
-  }
   const { title, description } = messages.fuel;
   return (
     <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
@@ -52,8 +44,7 @@ export async function FuelScreen({ searchParams }: { searchParams: Search }) {
         types={types}
         vehicles={vehicles.map((v) => ({ appId: v.appId, name: v.name, active: v.status === "ACTIVE" }))}
         accounts={accounts.filter((a) => a.currency === "IDR").map((a) => ({ appId: a.appId, name: a.name, active: a.active }))}
-        lastKm={lastKm}
-        perLiter={perLiter}
+        route={locale}
         today={toIsoDay(todayIn(user.timezone))}
         timeZone={user.timezone}
         openLog={typeof search.log === "string" ? search.log : null}

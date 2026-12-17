@@ -49,6 +49,15 @@
     "empty": "給油や整備の記録はまだありません。"
   },
   "fuel": {
+    "vehicleDetails": "車両の詳細",
+    "lastReading": "前回の走行距離 {n} km",
+    "above": "{month}より {n}% 向上",
+    "below": "{month}より {n}% 低下",
+    "efficiency": "燃費",
+    "yes": "はい",
+    "no": "いいえ",
+    "visits": "このスタンドで {n} 回給油しました。",
+    "locate": "現在地を使う",
     "stationFrom": "最寄り（© OpenStreetMap contributors）",
     "title": "給油",
     "description": "給油の記録、燃料価格、車両ごとの燃費です。",

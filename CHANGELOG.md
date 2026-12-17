@@ -8,6 +8,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ### Added
 - Connected apps and API keys can now read and change vehicles and other assets, fuel types, fill-ups, service rules and services, vendors and important dates, and mark reminders done.
+- Fuel shows one vehicle's fill-ups as a timeline, each month with its cost, distance and KM per litre against the month before. A fill-up opens to its price, efficiency, station and how often you filled there.
 
 ### Changed
 - Home on a computer starts with the four figures (net worth, card debt, bills, budget), then the charts.
@@ -20,6 +21,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - The service-due page is called Service due instead of Tasks, and the sidebar group with To-do and Important dates is called Planner instead of Home, so no two names read alike.
 - Assets and Important dates have Add beside the title, like Recurring, Debts and Categories.
 - Fuel lists your fills first and the fuel types below them.
+- A new fill-up starts from the vehicle's last one (fuel, price, account, station). The nearest gas station is looked up only when you tap the location button.
 
 ### Fixed
 - Card debt no longer says no card owes money when a card owes but has no payment day; it asks for the payment day instead.

@@ -49,6 +49,15 @@
     "empty": "Belum ada pengisian atau servis."
   },
   "fuel": {
+    "vehicleDetails": "Detail kendaraan",
+    "lastReading": "Odometer terakhir {n} km",
+    "above": "{n}% di atas {month}",
+    "below": "{n}% di bawah {month}",
+    "efficiency": "Efisiensi BBM",
+    "yes": "Ya",
+    "no": "Tidak",
+    "visits": "Sudah {n} kali isi di SPBU ini.",
+    "locate": "Pakai lokasi saya",
     "stationFrom": "Terdekat, dari © kontributor OpenStreetMap",
     "title": "BBM",
     "description": "Pengisian, harga BBM, dan KM per liter tiap kendaraan.",

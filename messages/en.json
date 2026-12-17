@@ -49,6 +49,15 @@
     "empty": "No fill-ups or services yet."
   },
   "fuel": {
+    "vehicleDetails": "Vehicle details",
+    "lastReading": "Last odometer {n} km",
+    "above": "{n}% above {month}",
+    "below": "{n}% below {month}",
+    "efficiency": "Fuel efficiency",
+    "yes": "Yes",
+    "no": "No",
+    "visits": "Filled {n} times at this station.",
+    "locate": "Use my location",
     "stationFrom": "Nearest, from © OpenStreetMap contributors",
     "title": "Fuel",
     "description": "Fill-ups, fuel prices and each vehicle's KM per litre.",

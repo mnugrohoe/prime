@@ -76,3 +76,9 @@ Passed: type check, ESLint on the changed folders, targeted Vitest (assistant, c
 - Development holds test rows named `e2e-r3-*` (one inactive vendor, one disposed asset) and `e2e-m-*` (a disposed appliance with one rule) from the save checks, and `e2e-f-*` (vehicles, fuel types, fill-ups with their Rp 50.000 expenses) from the fuel checks.
 - [ ] T33. The OpenStreetMap lookup has not had a live answer yet (the public service returned 502 and then timed out on 2026-12-16). Fuel on a phone: add a fill-up with location allowed (a station is suggested) and with it refused; open its expense from Transactions (the fill-up opens); change the cost (the expense follows); delete it (the expense goes).
 - [ ] T34. The browser test `e2e/r3-write.spec.ts` covers the vehicle page, a reminder date and deleting it (passed 2026-12-16). Still to check by hand: adding an important date on its screen, and that a member you did not choose does not see it.
+
+## Fuel view and household API, added 2026-12-17 (ask the owner before running)
+
+- [ ] `pnpm build`, then `E2E_WRITE=1 pnpm test:e2e e2e/r3-write.spec.ts --project=desktop` (development only). Its delete step changed with the new rows; not run.
+- [ ] By eye, phone and desktop, light and dark: `/fuel` with two vehicles (picker, month bands, the line, a row opening, Delete), and a new fill-up (filled from the last one, the location button, the switch) at 360 px. Not looked at in a browser.
+- [ ] With a development API key: `GET /api/v1/fuel-logs`, `POST /api/v1/fuel-logs` with only `totalCost` (litres worked out), `PATCH /api/v1/reminders/{id}` `{"read": true}`, `GET /api/v1/openapi.json`. Unit tests only so far.

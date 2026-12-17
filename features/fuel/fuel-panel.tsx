@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { FuelIcon, PlusIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { FuelIcon, LocateFixedIcon, PlusIcon } from "lucide-react";
 import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { DateField } from "@/components/date-field";
@@ -21,12 +22,14 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { formatDate, toIsoDay } from "@/lib/dates";
+import { Switch } from "@/components/ui/switch";
+import { toIsoDay } from "@/lib/dates";
+import { localizePath, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
+import { FuelHistory } from "./fuel-history";
 import { deleteFuelLog, saveFuelLog, saveFuelType } from "./fuel.actions";
 import type { FuelLog, FuelType } from "./fuel.queries";
 import { litersFor, totalFor } from "./fuel.rules";
@@ -48,7 +51,8 @@ interface Shared {
   types: FuelType[];
   vehicles: Choice[];
   accounts: Choice[];
-  lastKm: Record<string, number>;
+  /** Every entry, newest first: the history, and what a new one starts from. */
+  logs: FuelLog[];
   today: string;
   timeZone: string;
   format: NumberFormat;
@@ -58,16 +62,20 @@ interface Shared {
 
 type Editing = { kind: "log"; log: FuelLog | null; assetAppId?: string } | { kind: "type"; type: FuelType | null };
 
-export function FuelPanel({ logs, perLiter, openLog, openAsset, ...shared }: Shared & { logs: FuelLog[]; perLiter: Record<string, number>; openLog: string | null; openAsset: string | null }) {
-  const { types, vehicles, format, text } = shared;
+export function FuelPanel({ openLog, openAsset, route, ...shared }: Shared & { openLog: string | null; openAsset: string | null; route: Locale }) {
+  const { logs, types, vehicles, format, locale, text } = shared;
   const { t } = text;
   const [editing, setEditing] = useState<Editing | null>(() => {
     const log = logs.find((l) => l.appId === openLog);
     if (log) return { kind: "log", log };
     return openAsset && types.length > 0 ? { kind: "log", log: null, assetAppId: openAsset } : null;
   });
-  const vehicleName = new Map(vehicles.map((v) => [v.appId, v.name]));
-  const typeName = new Map(types.map((x) => [x.appId, x.name]));
+  // the vehicle looked at: the one asked for, else the last filled
+  const [vehicleId, setVehicleId] = useState(
+    () => logs.find((l) => l.appId === openLog)?.assetAppId ?? openAsset ?? logs[0]?.assetAppId ?? vehicles.find((v) => v.active)?.appId ?? vehicles[0]?.appId ?? "",
+  );
+  const mine = logs.filter((l) => l.assetAppId === vehicleId);
+  const km = mine.length ? Math.max(...mine.map((l) => l.odometerKm)) : null;
   const row = "flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring";
   const money = (value: number) => <SenText format={format}>{formatMoney(value, "IDR", format)}</SenText>;
 
@@ -81,28 +89,25 @@ export function FuelPanel({ logs, perLiter, openLog, openAsset, ...shared }: Sha
           <h2 id="fills" className="text-sm font-medium">
             {t.fills}
           </h2>
-          <Button disabled={types.length === 0} onClick={() => setEditing({ kind: "log", log: null })}>
+          <Button disabled={types.length === 0} onClick={() => setEditing({ kind: "log", log: null, assetAppId: vehicleId })}>
             <PlusIcon /> {t.add}
           </Button>
         </div>
-        {logs.length === 0 ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {vehicles.length > 1 && (
+            <div className="w-full sm:w-64">
+              <ChoiceSelect id="fuel-shown" aria-label={t.vehicle} value={vehicleId} onValueChange={setVehicleId} choices={vehicles.map((v) => ({ value: v.appId, label: v.name }))} />
+            </div>
+          )}
+          {km !== null && <span className="text-sm text-muted-foreground tabular-nums">{t.lastReading.replace("{n}", new Intl.NumberFormat(locale).format(km))}</span>}
+          <Link href={localizePath(route, `/assets/${vehicleId}`)} className="flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:underline md:min-h-8">
+            {t.vehicleDetails}
+          </Link>
+        </div>
+        {mine.length === 0 ? (
           <EmptyState icon={<FuelIcon />} caption={t.empty} />
         ) : (
-          <ul className="flex flex-col divide-y overflow-hidden rounded-xl border">
-            {logs.map((log) => (
-              <li key={log.appId}>
-                <button type="button" onClick={() => setEditing({ kind: "log", log })} className={row}>
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="truncate text-sm">{[vehicleName.get(log.assetAppId), typeName.get(log.fuelTypeAppId), `${log.liters} l`].filter(Boolean).join(" · ")}</span>
-                    <span className="truncate text-xs text-muted-foreground tabular-nums">
-                      {[formatDate(log.date), `${log.odometerKm} km`, perLiter[log.appId] !== undefined && t.perLiter.replace("{n}", String(perLiter[log.appId])), log.gasStation].filter(Boolean).join(" · ")}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{money(log.totalCost)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <FuelHistory key={vehicleId} logs={mine} types={types} format={format} locale={locale} text={text} onEdit={(log) => setEditing({ kind: "log", log })} />
         )}
       </section>
       <section aria-labelledby="fuel-types" className="flex flex-col gap-4">
@@ -200,66 +205,81 @@ function TypeForm({ type, format, text, onDone }: { type: FuelType | null; forma
 }
 
 /**
- * The nearest station for a new fill-up (10: 3.4 #8). With location refused, no station near or no answer,
- * nothing happens and the name is typed.
+ * The nearest station on request (10: 3.4 #8). With location refused, no station near or no answer, nothing
+ * happens and the name is typed.
  */
-function useStation(wanted: boolean, fill: (name: string) => void) {
-  const [name, setName] = useState<string | null>(null);
-  useEffect(() => {
-    if (!wanted || !navigator.geolocation) return;
-    const stop = new AbortController();
+function useStation(fill: (name: string) => void) {
+  const [found, setFound] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+  const stop = useRef<AbortController | null>(null);
+  useEffect(() => () => stop.current?.abort(), []);
+  function locate() {
+    if (!navigator.geolocation) return;
+    stop.current = new AbortController();
+    const { signal } = stop.current;
+    setLocating(true);
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
         try {
           // rounded before it leaves the device
           const [lat, lon] = [coords.latitude.toFixed(3), coords.longitude.toFixed(3)];
-          const response = await fetch(`/api/fuel/station?lat=${lat}&lon=${lon}`, { signal: stop.signal });
-          const found = response.ok ? ((await response.json()) as { name: string | null }).name : null;
-          if (!found) return;
-          setName(found);
-          fill(found);
+          const response = await fetch(`/api/fuel/station?lat=${lat}&lon=${lon}`, { signal });
+          const name = response.ok ? ((await response.json()) as { name: string | null }).name : null;
+          if (name) {
+            setFound(name);
+            fill(name);
+          }
         } catch {
           // closed or offline: the field stays for typing
         }
+        setLocating(false);
       },
-      () => {},
+      () => setLocating(false),
       { timeout: 8000, maximumAge: 60_000 },
     );
-    return () => stop.abort();
-    // once, when the form opens
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return name;
+  }
+  return { found, locating, locate };
 }
 
 const choicesOf = (rows: Choice[], keep: string) => rows.filter((r) => r.active || r.appId === keep).map((r) => ({ value: r.appId, label: r.name }));
 
-function FillForm({ log, assetAppId, types, vehicles, accounts, lastKm, today, timeZone, format, locale, text, onDone }: Shared & { log: FuelLog | null; assetAppId?: string; onDone: () => void }) {
+function FillForm({ log, assetAppId, types, vehicles, accounts, logs, today, timeZone, format, locale, text, onDone }: Shared & { log: FuelLog | null; assetAppId?: string; onDone: () => void }) {
   const { t, common } = text;
+  /** A new entry starts from the vehicle's last one: its fuel at today's price, account and station. */
+  function startFrom(vehicleId: string) {
+    const last = logs.find((l) => l.assetAppId === vehicleId);
+    const type = types.find((x) => x.appId === last?.fuelTypeAppId) ?? (types.length === 1 ? types[0] : undefined);
+    return {
+      fuelTypeAppId: type?.appId ?? "",
+      pricePerLiter: type?.pricePerLiter ?? null,
+      accountAppId: accounts.find((a) => a.active && a.appId === last?.accountAppId)?.appId ?? "",
+      gasStation: last?.gasStation ?? "",
+    };
+  }
   const [values, setValues] = useState(() => {
     const active = vehicles.filter((v) => v.active);
-    const onlyType = types.length === 1 ? types[0]! : null;
+    const vehicleId = log?.assetAppId ?? (active.find((v) => v.appId === assetAppId) ?? (active.length === 1 ? active[0] : undefined))?.appId ?? "";
     return {
-      assetAppId: log?.assetAppId ?? assetAppId ?? (active.length === 1 ? active[0]!.appId : ""),
+      assetAppId: vehicleId,
       date: log ? toIsoDay(log.date) : today,
       time: log ? log.time : new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()),
       odometerKm: log?.odometerKm ?? null,
-      fuelTypeAppId: log?.fuelTypeAppId ?? onlyType?.appId ?? "",
-      pricePerLiter: log?.pricePerLiter ?? onlyType?.pricePerLiter ?? null,
+      ...(log
+        ? { fuelTypeAppId: log.fuelTypeAppId, pricePerLiter: log.pricePerLiter as number | null, accountAppId: log.accountAppId, gasStation: log.gasStation }
+        : startFrom(vehicleId)),
       totalCost: log?.totalCost ?? null,
       liters: log ? String(log.liters) : "",
       fullTank: log?.fullTank ?? true,
-      gasStation: log?.gasStation ?? "",
-      accountAppId: log?.accountAppId ?? "",
     };
   });
   type Values = typeof values;
   const set = <K extends keyof Values>(key: K, value: Values[K]) => setValues((v) => ({ ...v, [key]: value }));
   const save = useSave(text, onDone);
-  const suggested = useStation(!log, (name) => setValues((v) => (v.gasStation ? v : { ...v, gasStation: name })));
+  const station = useStation((name) => set("gasStation", name));
   // litres are typed with a comma or a point
   const liters = Number(values.liters.replace(",", "."));
-  const last = lastKm[values.assetAppId];
+  const readings = logs.filter((l) => l.assetAppId === values.assetAppId).map((l) => l.odometerKm);
+  const last = readings.length ? Math.max(...readings) : undefined;
   const litersText = (total: number | null, price: number | null, keep: string) => (total && price ? String(litersFor(total, price)) : keep);
 
   return (
@@ -284,14 +304,21 @@ function FillForm({ log, assetAppId, types, vehicles, accounts, lastKm, today, t
       </SheetHeader>
       <div className="flex flex-col gap-4 px-6">
         <Field id="fuel-vehicle" label={t.vehicle} error={save.errorOf("assetAppId")}>
-          <ChoiceSelect id="fuel-vehicle" value={values.assetAppId} onValueChange={(v) => set("assetAppId", v)} choices={choicesOf(vehicles, values.assetAppId)} />
+          <ChoiceSelect
+            id="fuel-vehicle"
+            value={values.assetAppId}
+            onValueChange={(id) => setValues((v) => (log ? { ...v, assetAppId: id } : { ...v, assetAppId: id, ...startFrom(id), liters: "", totalCost: null }))}
+            choices={choicesOf(vehicles, values.assetAppId)}
+          />
         </Field>
-        <Field id="fuel-date" label={t.date} error={save.errorOf("date")}>
-          <DateField id="fuel-date" value={values.date} onChange={(v) => set("date", v)} locale={locale} common={common} />
-        </Field>
-        <Field id="fuel-time" label={t.time} hint={common.optional}>
-          <Input id="fuel-time" type="time" value={values.time} onChange={(e) => set("time", e.target.value)} />
-        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field id="fuel-date" label={t.date} error={save.errorOf("date")}>
+            <DateField id="fuel-date" value={values.date} onChange={(v) => set("date", v)} locale={locale} common={common} />
+          </Field>
+          <Field id="fuel-time" label={t.time}>
+            <Input id="fuel-time" type="time" value={values.time} onChange={(e) => set("time", e.target.value)} />
+          </Field>
+        </div>
         <Field id="fuel-odometer" label={t.odometer} hint={last === undefined ? undefined : t.lastOdometer.replace("{n}", String(last))} error={save.errorOf("odometerKm")}>
           <Input
             id="fuel-odometer"
@@ -327,6 +354,7 @@ function FillForm({ log, assetAppId, types, vehicles, accounts, lastKm, today, t
             {...amountText(text)}
           />
         </Field>
+        <div className="grid grid-cols-2 gap-3">
         <Field id="fuel-total" label={t.total} error={save.errorOf("totalCost")}>
           <AmountInput
             id="fuel-total"
@@ -350,12 +378,18 @@ function FillForm({ log, assetAppId, types, vehicles, accounts, lastKm, today, t
             {...describedBy("fuel-liters", save.errorOf("liters"))}
           />
         </Field>
-        <label className="flex min-h-12 items-center gap-2 text-sm md:min-h-0">
-          <Checkbox checked={values.fullTank} onCheckedChange={(checked) => set("fullTank", checked === true)} />
+        </div>
+        <label className="flex min-h-12 items-center justify-between gap-3 text-sm md:min-h-0">
           {t.fullTank}
+          <Switch checked={values.fullTank} onCheckedChange={(checked) => set("fullTank", checked)} />
         </label>
-        <Field id="fuel-station" label={t.station} hint={suggested && values.gasStation === suggested ? t.stationFrom : common.optional}>
-          <Input id="fuel-station" value={values.gasStation} onChange={(e) => set("gasStation", e.target.value)} maxLength={80} />
+        <Field id="fuel-station" label={t.station} hint={station.found && values.gasStation === station.found ? t.stationFrom : common.optional}>
+          <div className="flex gap-2">
+            <Input id="fuel-station" value={values.gasStation} onChange={(e) => set("gasStation", e.target.value)} maxLength={80} />
+            <Button type="button" variant="outline" size="icon" className="size-11 shrink-0 md:size-8" aria-label={t.locate} title={t.locate} disabled={station.locating} onClick={station.locate}>
+              <LocateFixedIcon />
+            </Button>
+          </div>
         </Field>
         <Field id="fuel-account" label={t.paidFrom} hint={t.expenseHint} error={save.errorOf("accountAppId")}>
           <ChoiceSelect id="fuel-account" value={values.accountAppId} onValueChange={(v) => set("accountAppId", v)} choices={choicesOf(accounts, values.accountAppId)} search={common.listSearch} />

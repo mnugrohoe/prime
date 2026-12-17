@@ -86,8 +86,11 @@ test("a vehicle, its fill-up, expense, detail page and dates", async ({ page }, 
 
   await test.step("deleting the fill-up removes its expense", async () => {
     await page.goto("/fuel");
+    // the row opens to its details, where Delete asks first
     await page.getByRole("button", { name: new RegExp(`${tag}.*6 l`) }).click();
-    await remove();
+    await page.getByRole("button", { name: en.common.delete, exact: true }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: en.common.delete }).click();
+    await expect(page.getByText(en.common.deleted, { exact: true }).first()).toBeVisible({ timeout: 180_000 });
     const rows = await findEntry();
     await page.waitForTimeout(5_000);
     await expect(rows).toHaveCount(0);

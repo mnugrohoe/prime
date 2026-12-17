@@ -49,6 +49,15 @@
     "empty": "주유나 정비 기록이 없습니다."
   },
   "fuel": {
+    "vehicleDetails": "차량 상세",
+    "lastReading": "마지막 주행거리 {n} km",
+    "above": "{month}보다 {n}% 높음",
+    "below": "{month}보다 {n}% 낮음",
+    "efficiency": "연비",
+    "yes": "예",
+    "no": "아니요",
+    "visits": "이 주유소에서 {n}번 주유했습니다.",
+    "locate": "내 위치 사용",
     "stationFrom": "가장 가까운 곳, © OpenStreetMap 기여자",
     "title": "주유",
     "description": "주유 기록, 연료 가격, 차량별 연비입니다.",

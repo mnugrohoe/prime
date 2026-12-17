@@ -49,6 +49,15 @@
     "empty": "還沒有加油或保養記錄。"
   },
   "fuel": {
+    "vehicleDetails": "車輛詳情",
+    "lastReading": "最近里程 {n} km",
+    "above": "比{month}高 {n}%",
+    "below": "比{month}低 {n}%",
+    "efficiency": "油耗",
+    "yes": "是",
+    "no": "否",
+    "visits": "在此加油站已加油 {n} 次。",
+    "locate": "使用我的位置",
     "stationFrom": "最近的加油站，來自 © OpenStreetMap 貢獻者",
     "title": "加油",
     "description": "加油記錄、燃油價格和每輛車的油耗。",
