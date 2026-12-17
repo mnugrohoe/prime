@@ -161,3 +161,24 @@ export function fillStats(fills: (Fill & { date: Date; totalCost: number })[]): 
   const next = routine.daysPerFill > 0 ? { date: new Date(last.date.getTime() + routine.daysPerFill * DAY), km: last.odometerKm + routine.kmPerFill } : null;
   return { latest, routine, next };
 }
+
+/**
+ * Which fill each one is at its station, counted from the first ("the 30th here"), so a row tells its own
+ * count and not the station's total (owner 2026-12-17). Fills come newest first; same day keeps their order.
+ */
+export function stationVisits(fills: { appId: string; date: Date; gasStation: string }[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  const nth = new Map<string, number>();
+  const oldestFirst = fills.map((fill, index) => ({ fill, index })).sort((a, b) => a.fill.date.getTime() - b.fill.date.getTime() || b.index - a.index);
+  for (const { fill } of oldestFirst) {
+    const station = fill.gasStation.trim().toLowerCase();
+    if (!station) continue;
+    const n = (counts.get(station) ?? 0) + 1;
+    counts.set(station, n);
+    nth.set(fill.appId, n);
+  }
+  return nth;
+}
+
+/** Every 25th fill at one station earns a badge (owner 2026-12-17: ten came too often). */
+export const isMilestone = (n: number) => n > 0 && n % 25 === 0;

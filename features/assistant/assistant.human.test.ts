@@ -63,8 +63,11 @@ describe("amount written the way people write it", () => {
   });
   it("a million and thousands written together (1jt500rb)", () => {
     expect(amount("servis 1jt500rb")).toEqual({ kind: "one", value: 1_500_000 });
-    // spaced out it may be two items: left as many
-    expect(amount("servis 1jt 500rb")).toEqual({ kind: "many", values: [1_000_000, 500_000] });
+    // spaced out too (owner 2026-12-17); two items have a word between
+    expect(amount("servis 1jt 500rb")).toEqual({ kind: "one", value: 1_500_000 });
+    expect(amount("servis 1jt 50rb")).toEqual({ kind: "one", value: 1_050_000 });
+    expect(amount("servis 1jt oli 500rb")).toEqual({ kind: "many", values: [1_000_000, 500_000] });
+    expect(amount("beli 1jt 2 orang")).toEqual({ kind: "one", value: 1_000_000 });
   });
   it("a size, a weight or a glued digit is never an amount (from the owner's own chat: 1lt)", () => {
     expect(amount("beli kopi fore 1lt 85rb")).toEqual({ kind: "one", value: 85_000 });

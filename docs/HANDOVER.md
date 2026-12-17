@@ -2,6 +2,16 @@
 
 For a new Claude Code session (cloud or another computer). State on 2026-12-16: `master` is **v0.1.18** (`061c31e`, pushed 2026-12-16 and deployed, Ready) and migrations 0010 to 0013 are applied on production. Branch `claude` has newer work than that, including the composer as filled round buttons, the 8px grid and the 64px tab bar. Read `docs/06-AGENTS.md` first, and `docs/21-MCP-DOOR.md` for the MCP door.
 
+## Added 2026-12-17 (v0.1.23): heavy checks not run
+
+The owner asked for master v0.1.23 on 2026-12-17; only targeted tests, the type check and lint of the changed folders ran on the owner's PC. Ask before running these there.
+
+- [ ] H1. Full `pnpm test` and full `pnpm lint` (the last full run, before a manifest fix, was 926 passed and 2 failed, both then fixed).
+- [ ] H2. `pnpm build` locally (Vercel builds it on push).
+- [ ] H3. `e2e/r3-write.spec.ts` (fuel types tab, the "open the log" button) and `e2e/assets.spec.ts` (`/vendors`): edited, never run. One spec at a time.
+- [ ] H4. By eye, phone and desktop: Home's overview and activity, the menu search (Ctrl+K and on top of Menu), the fuel badge on a 25th fill, the transaction filters.
+- [ ] H5. `pnpm perf` on Home: it now also loads debts, to-dos and the change log. Only if the owner asks.
+
 ## Prompt to paste
 
 > Read `docs/HANDOVER.md` and `docs/06-AGENTS.md`, work on branch `claude`, and finish what is open in order. Tick a box only when it ran and passed, write the result beside it, fix what fails, commit. Do not push `master` and never touch the production database or the real household spreadsheet without the owner's word. Reply in simple Indonesian.

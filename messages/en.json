@@ -51,6 +51,8 @@
   "fuel": {
     "between": "Since the last full tank",
     "versus": "Average of the {n} before: {value}",
+    "visit": "Fill #{n} at this station.",
+    "milestone": "#{n} here",
     "unusual": "Unusual, not counted",
     "routine": "Refuelling routine",
     "everyKm": "A fill-up every",
@@ -65,7 +67,6 @@
     "efficiency": "Fuel efficiency",
     "yes": "Yes",
     "no": "No",
-    "visits": "Filled {n} times at this station.",
     "locate": "Use my location",
     "stationFrom": "Nearest, from © OpenStreetMap contributors",
     "title": "Fuel",

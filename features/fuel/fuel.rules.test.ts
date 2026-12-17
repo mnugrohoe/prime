@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { economy, fillStats, litersFor, monthSummaries, odometerConflict, totalFor, unusualTanks } from "./fuel.rules";
+import { economy, fillStats, isMilestone, litersFor, monthSummaries, odometerConflict, stationVisits, totalFor, unusualTanks } from "./fuel.rules";
 
 describe("cost and litres", () => {
   it("give each other through the price", () => {
@@ -60,5 +60,17 @@ describe("monthSummaries", () => {
     const months = monthSummaries([fill("c", "2026-02-20", 1500, 6, 60_000), fill("a", "2026-01-05", 1000, 5, 50_000), fill("b", "2026-02-10", 1200, 4, 40_000)]);
     expect(months.get("2026-01")).toEqual({ cost: 50_000, km: 0, perLiter: null });
     expect(months.get("2026-02")).toEqual({ cost: 100_000, km: 500, perLiter: 50 });
+  });
+});
+
+describe("stationVisits", () => {
+  it("counts each fill at its own station from the first, whatever the case", () => {
+    const fill = (appId: string, day: string, gasStation: string) => ({ appId, date: new Date(day), gasStation });
+    // newest first, as the history gives them
+    const nth = stationVisits([fill("d", "2026-03-01", "SPBU Pamulang"), fill("c", "2026-02-01", ""), fill("b", "2026-01-15", "spbu pamulang"), fill("a", "2026-01-01", "SPBU Pamulang")]);
+    expect([nth.get("a"), nth.get("b"), nth.get("c"), nth.get("d")]).toEqual([1, 2, undefined, 3]);
+  });
+  it("gives a badge every 25th", () => {
+    expect([10, 24, 25, 40, 50, 75].map(isMilestone)).toEqual([false, false, true, false, true, true]);
   });
 });

@@ -51,6 +51,8 @@
   "fuel": {
     "between": "Sejak tangki penuh terakhir",
     "versus": "Rata-rata {n} sebelumnya: {value}",
+    "visit": "Isi ke-{n} di SPBU ini.",
+    "milestone": "Ke-{n} di sini",
     "unusual": "Tidak wajar, tidak dihitung",
     "routine": "Kebiasaan isi BBM",
     "everyKm": "Isi setiap",
@@ -65,7 +67,6 @@
     "efficiency": "Efisiensi BBM",
     "yes": "Ya",
     "no": "Tidak",
-    "visits": "Sudah {n} kali isi di SPBU ini.",
     "locate": "Pakai lokasi saya",
     "stationFrom": "Terdekat, dari © kontributor OpenStreetMap",
     "title": "BBM",

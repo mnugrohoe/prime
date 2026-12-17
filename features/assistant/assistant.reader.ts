@@ -78,8 +78,9 @@ function parseNumber(token: string): number | null {
 const AMOUNT = new RegExp(`(?:${WORD}(rp)\\.?\\s*|${WORD})(\\d[\\d.,]*)\\s*(rb|ribu|rebu|k|jt|juta|mio)?${END}`, "giu");
 
 // "1jt500rb": a million and some thousands written together
-// "2jt 750" too, with a space, three bare digits (owner's chat 2026-12-17); "1jt 500rb" stays two items, "1jt 2 orang" a million
-const COMPOUND = new RegExp(`${WORD}(\\d+(?:[.,]\\d+)?)\\s*(?:jt|juta)(?:(\\d{1,3})\\s*(?:rb|ribu|k)?|\\s+(\\d{3})(?!\\d)(?!\\s*(?:rb|ribu|rebu|k|jt|juta|mio)(?![\\p{L}])))${END}`, "giu");
+// spaced too (owner 2026-12-17): "1jt 500rb" and "2jt 750" (three bare digits); "1jt 2 orang" stays a million, and
+// two items have a word between ("servis 1jt oli 500rb")
+const COMPOUND = new RegExp(`${WORD}(\\d+(?:[.,]\\d+)?)\\s*(?:jt|juta)(?:(\\d{1,3})\\s*(?:rb|ribu|k)?|\\s+(\\d{1,3})\\s*(?:rb|ribu|rebu|k)(?![\\p{L}])|\\s+(\\d{3})(?!\\d)(?!\\s*(?:rb|ribu|rebu|k|jt|juta|mio)(?![\\p{L}])))${END}`, "giu");
 // "kopi25rb": a number glued to the word before it counts only with a unit, so "bca2" is never an amount
 const GLUED = /(?<=\p{L})(\d[\d.,]*)\s*(rb|ribu|rebu|jt|juta|k|mio)(?![\p{L}\p{N}])/giu;
 
@@ -95,7 +96,7 @@ function readAmounts(text: string): { values: number[]; spans: [number, number][
   for (const m of text.matchAll(COMPOUND)) {
     const millions = parseNumber(m[1]!);
     if (millions === null) continue;
-    add(Math.round((millions * 1e6 + Number(m[2] ?? m[3]) * 1e3) * 100) / 100, m.index!, m.index! + m[0].length);
+    add(Math.round((millions * 1e6 + Number(m[2] ?? m[3] ?? m[4]) * 1e3) * 100) / 100, m.index!, m.index! + m[0].length);
     rest = cut(rest, [[m.index!, m.index! + m[0].length]]);
   }
   for (const m of rest.matchAll(AMOUNT)) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDownIcon, FuelIcon } from "lucide-react";
+import { ChevronDownIcon, FuelIcon, TrophyIcon } from "lucide-react";
 import { SenText } from "@/components/money";
 import {
   AlertDialog,
@@ -21,7 +21,7 @@ import { formatMoney, type NumberFormat } from "@/lib/money";
 import type { FuelText } from "./fuel-panel";
 import { deleteFuelLog } from "./fuel.actions";
 import type { FuelLog, FuelType } from "./fuel.queries";
-import { economy, fillStats, monthSummaries, unusualTanks, type FillStats, type MonthSummary } from "./fuel.rules";
+import { economy, fillStats, isMilestone, monthSummaries, stationVisits, unusualTanks, type FillStats, type MonthSummary } from "./fuel.rules";
 
 // One vehicle's fill-ups as a timeline, newest first, each month headed by what it came to. A row opens to
 // its details (owner 2026-12-17, after the refuelling app the household used).
@@ -43,6 +43,7 @@ export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props
   const [open, setOpen] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
   const typeName = new Map(types.map((x) => [x.appId, x.name]));
+  const visits = stationVisits(logs);
   const perLiter = economy(logs);
   const months = monthSummaries(logs);
   const unusual = unusualTanks(logs);
@@ -72,7 +73,7 @@ export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props
           const economyOf = perLiter.get(log.appId);
           const expanded = open === log.appId;
           const versus = summary && change(month, summary);
-          const visits = log.gasStation ? logs.filter((l) => l.gasStation.toLowerCase() === log.gasStation.toLowerCase()).length : 0;
+          const nth = visits.get(log.appId);
           const details: [string, React.ReactNode][] = [
             [t.price, money(log.pricePerLiter)],
             [t.efficiency, economyOf === undefined ? null : perLiterText(economyOf)],
@@ -106,7 +107,16 @@ export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props
                   >
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="flex justify-between gap-3 text-sm">
-                        <span className="truncate font-medium">{typeName.get(log.fuelTypeAppId)}</span>
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="truncate font-medium">{typeName.get(log.fuelTypeAppId)}</span>
+                          {/* every 25th fill at one station earns a badge, so the list is not flat (owner 2026-12-17) */}
+                          {nth !== undefined && isMilestone(nth) && (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                              <TrophyIcon aria-hidden className="size-3" />
+                              {t.milestone.replace("{n}", String(nth))}
+                            </span>
+                          )}
+                        </span>
                         <span className="shrink-0 tabular-nums">{money(log.totalCost)}</span>
                       </span>
                       <span className="flex justify-between gap-3 text-xs text-muted-foreground tabular-nums">
@@ -138,7 +148,12 @@ export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props
                             ),
                         )}
                       </dl>
-                      {visits > 1 && <p className="text-xs text-muted-foreground">{t.visits.replace("{n}", String(visits))}</p>}
+                      {nth !== undefined && (
+                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          {isMilestone(nth) && <TrophyIcon aria-hidden className="size-3.5 text-primary" />}
+                          {t.visit.replace("{n}", String(nth))}
+                        </p>
+                      )}
                       <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" className="min-h-11 md:min-h-8" onClick={() => onEdit(log)}>
                           {common.edit}

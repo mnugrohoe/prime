@@ -51,6 +51,8 @@
   "fuel": {
     "between": "前回の満タン以降",
     "versus": "直前{n}回の平均: {value}",
+    "visit": "この給油所で{n}回目の給油です。",
+    "milestone": "ここで{n}回目",
     "unusual": "異常値のため対象外",
     "routine": "給油の傾向",
     "everyKm": "給油間隔(距離)",
@@ -65,7 +67,6 @@
     "efficiency": "燃費",
     "yes": "はい",
     "no": "いいえ",
-    "visits": "このスタンドで {n} 回給油しました。",
     "locate": "現在地を使う",
     "stationFrom": "最寄り（© OpenStreetMap contributors）",
     "title": "給油",

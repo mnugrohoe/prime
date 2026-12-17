@@ -51,6 +51,8 @@
   "fuel": {
     "between": "自上次加滿以來",
     "versus": "此前 {n} 次平均：{value}",
+    "visit": "這是在此加油站的第{n}次加油。",
+    "milestone": "此站第{n}次",
     "unusual": "異常值，未計入",
     "routine": "加油習慣",
     "everyKm": "加油間隔里程",
@@ -65,7 +67,6 @@
     "efficiency": "油耗",
     "yes": "是",
     "no": "否",
-    "visits": "在此加油站已加油 {n} 次。",
     "locate": "使用我的位置",
     "stationFrom": "最近的加油站，來自 © OpenStreetMap 貢獻者",
     "title": "加油",

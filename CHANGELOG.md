@@ -8,6 +8,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ### Added
 - Chat understands more of how corrections are typed: "bukan 2jt tapi 2750000", "kategorinya ride"; reads "2jt 750" as 2,750,000; "tf ke mandiri suami" goes to Mandiri, not a choice with Mandiri CC; "cek tabungan" shows the balances.
+- Fuel: each fill-up says which fill it is at its station, and every 25th at one station has a badge.
 - Search the menu: every page and setting by name, from the sidebar or Ctrl+K on a computer and on top of Menu on a phone.
 - Home sums up the whole household: debts, to-dos, vehicles, the next important date and assets, and the latest activity (who added, changed or deleted what).
 - Home has a quick line to the assistant, with saldo, sisa budget and tagihan one tap away.
@@ -16,6 +17,8 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Chat understands more ways to correct an entry ("bukan, kategorinya …", "itu masuk …", "nominalnya 50rb bukan 40rb") and to ask: what is left of a budget, where the money went, unpaid bills, what was just recorded, and a savings account by its purpose.
 
 ### Changed
+- Chat reads "1jt 500rb" as 1,500,000; two amounts need a word between them ("servis 1jt oli 500rb").
+- Fuel no longer repeats "Filled 50 times at this station" on every fill-up.
 - Chat takes a typed category more loosely, and no longer asks an unreachable AI model twice for one message.
 - Opening a fuel or service expense shows its form, with a button to the log, instead of jumping to the Fuel or Maintenance page.
 - Menu: maintenance and what is due are one entry with two tabs, Vendors sits beside it, the profile menu lists the household settings, and the phone's Menu shows pages before settings.

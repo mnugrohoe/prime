@@ -51,6 +51,8 @@
   "fuel": {
     "between": "지난 가득 주유 이후",
     "versus": "이전 {n}회 평균: {value}",
+    "visit": "이 주유소에서 {n}번째 주유입니다.",
+    "milestone": "여기서 {n}번째",
     "unusual": "비정상 값, 계산에서 제외",
     "routine": "주유 패턴",
     "everyKm": "주유 간격 거리",
@@ -65,7 +67,6 @@
     "efficiency": "연비",
     "yes": "예",
     "no": "아니요",
-    "visits": "이 주유소에서 {n}번 주유했습니다.",
     "locate": "내 위치 사용",
     "stationFrom": "가장 가까운 곳, © OpenStreetMap 기여자",
     "title": "주유",
