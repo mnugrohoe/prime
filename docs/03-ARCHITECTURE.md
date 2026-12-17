@@ -79,7 +79,8 @@ features/transactions/
   transaction.actions.ts     writes ("use server")
   transaction.writer.ts      the one way new rows are written, with the after-save effects (server only)
   transactions-screen.tsx    what page.tsx renders: prefetches, then picks the list for the device
-  transaction-form.tsx       client
+  transaction-form.tsx       client: the form's state and fields
+  transaction-form.draft.ts  pure: where fields start, checks before sending, server messages, which save, tested
   use-transaction-list.ts    client hook: filter, pages, folding, delete (both lists)
   transaction-list.model.ts  pure: row names, group order and group headers, tested
   transaction-import.zip.ts  unpacks an uploaded xlsx under a real size limit, keeping only what the import reads, tested

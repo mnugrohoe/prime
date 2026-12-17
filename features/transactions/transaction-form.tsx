@@ -17,16 +17,16 @@ import { AmountInput } from "@/components/amount-input";
 import { ChoiceSelect } from "@/components/choice-select";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import type { ActionResult } from "@/lib/action-result";
-import { parseDay, toIsoDay } from "@/lib/dates";
-import { isTransfer, persons, type Currency, type Person, type TransactionType } from "@/lib/domain";
+import { isTransfer, persons, type Currency, type Person } from "@/lib/domain";
 import { formatMoney } from "@/lib/money";
-import { CategoryIcon, entryModes, isGroup, modeOf, mostUsed, suggestCategory, treeOrder, type Category, type EntryMode } from "@/features/categories/client";
+import { CategoryIcon, entryModes, isGroup, mostUsed, suggestCategory, treeOrder, type Category, type EntryMode } from "@/features/categories/client";
 import { createSplit, createTransaction, createTransfer, deleteTransaction, updateSplit, updateTransaction, updateTransfer, type Saved } from "./transaction.actions";
-import { groupShape, officeAnalyticsId, type Transaction } from "./transaction.rules";
+import { officeAnalyticsId, type Transaction } from "./transaction.rules";
 import { mostUsedAccounts, type Lookups } from "./transaction.view";
 import type { TransactionsText } from "./transaction-list-parts";
-import { effectiveTransfer, transferCheck, TransferFields, TransferSummary, type FeeLine, type MoneyLine } from "./transfer-fields";
+import { transferCheck, TransferFields, TransferSummary, type FeeLine, type MoneyLine } from "./transfer-fields";
 import { CategoryChips, QuickPicks } from "./transaction-form-picks";
+import { formStart, localIssues, modeTypesFor, savePlan, serverReason, type FormDraft, type Line } from "./transaction-form.draft";
 
 // The transaction form in a sheet (R1.6, R1.7, docs/02-DESIGN.md §3.7). The type comes from the category;
 // the tabs only narrow which categories are offered. Transfer writes one row per source, destination
@@ -117,16 +117,6 @@ export function TransactionSheet({
   );
 }
 
-interface Line {
-  key: number;
-  /** The row this line is, when a split is edited. */
-  appId?: string;
-  categoryAppId: string | null;
-  accountAppId: string | null;
-  amount: number | null;
-  description: string;
-}
-
 function TransactionForm({
   target,
   lookups,
@@ -142,106 +132,34 @@ function TransactionForm({
 }) {
   const { t, common, people, types, errors } = text;
   const phone = useDevice() === "phone";
-  const editing = target.kind === "edit" ? target.entry : null;
-  /** Where the bill and debt links start: the row edited, or a copy that keeps them (Pay bill, Record repayment). */
-  const links =
-    editing ?? (target.kind === "copy" && target.keepLinks ? target.entry : { recurringAppId: null, debtAppId: null });
-  const categoryById = useMemo(() => new Map(lookups.categories.map((c) => [c.appId, c])), [lookups.categories]);
-  /** The rows of the transfer or split being edited as one. */
-  const group = target.kind === "editGroup" ? target.legs : null;
-  const typeOfLeg = (leg: Transaction) => categoryById.get(leg.categoryAppId)?.type;
-  const groupKind = group ? groupShape(group.map(typeOfLeg), false) : null;
-  const outLeg = group?.find((leg) => typeOfLeg(leg) === "TRANSFER_OUT") ?? null;
-  const inLeg = group?.find((leg) => typeOfLeg(leg) === "TRANSFER_IN") ?? null;
-  // a leg whose text differs from the transfer's (the out row's) keeps it; the same text follows the transfer's
-  const asLine = (leg: Transaction, key: number): MoneyLine => ({
-    key,
-    appId: leg.appId,
-    accountAppId: leg.accountAppId,
-    amount: leg.amount,
-    description: leg.description === outLeg?.description ? "" : leg.description,
-  });
-  /** A split whose lines all carry one text shows it once, above the lines. */
-  const sharedText = group && group.every((leg) => leg.description === group[0]!.description) ? group[0]!.description : null;
-  /** Where the fields start from: the row edited, the row duplicated, or the group's first (out) row. */
-  const source = target.kind === "new" ? null : target.kind === "editGroup" ? (outLeg ?? target.legs[0]!) : target.entry;
-  const groupAccounts = new Set(group?.map((leg) => leg.accountAppId));
-  const groupCategories = new Set(group?.map((leg) => leg.categoryAppId));
+  // where the fields start and which rows are edited (transaction-form.draft.ts); worked out again only when the
+  // target or the lookups change, and read by useState once, as the form opens
+  const start = useMemo(() => formStart(target, lookups), [target, lookups]);
+  const { editing, group, groupKind, source, groupCategories, editingType, linked, activeAccounts, categoryById, initial } = start;
   const accountById = useMemo(() => new Map(lookups.accounts.map((a) => [a.appId, a])), [lookups.accounts]);
-  const editingType = editing ? categoryById.get(editing.categoryAppId)?.type : undefined;
-  const sourceType = source ? categoryById.get(source.categoryAppId)?.type : undefined;
-  const linked = editing?.sourceType != null;
 
-  const activeAccounts = lookups.accounts.filter(
-    (a) => a.active || a.appId === source?.accountAppId || groupAccounts.has(a.appId),
-  );
-  const firstAccount =
-    (target.kind === "new" && target.accountAppId) ||
-    activeAccounts.find((a) => a.person === lookups.defaultPerson)?.appId ||
-    activeAccounts[0]?.appId ||
-    null;
-
-  const [mode, setMode] = useState<EntryMode>(
-    sourceType ? modeOf(sourceType) : (target.kind === "new" && target.mode) || "EXPENSE",
-  );
-  const [date, setDate] = useState(
-    editing || (target.kind === "copy" && target.keepDate)
-      ? toIsoDay(source!.date)
-      : group
-        ? toIsoDay(group[0]!.date)
-        : lookups.today,
-  );
-  const [person, setPerson] = useState<Person>(source?.person ?? lookups.defaultPerson);
-  const [description, setDescription] = useState(groupKind === "split" ? (sharedText ?? "") : (source?.description ?? ""));
-  const [analyticsAppId, setAnalyticsAppId] = useState<string | null>(source?.analyticsAccountAppId ?? null);
-  const [recurringAppId, setRecurringAppId] = useState<string | null>(links.recurringAppId);
-  const [debtAppId, setDebtAppId] = useState<string | null>(links.debtAppId);
+  const [mode, setMode] = useState<EntryMode>(initial.mode);
+  const [date, setDate] = useState(initial.date);
+  const [person, setPerson] = useState<Person>(initial.person);
+  const [description, setDescription] = useState(initial.description);
+  const [analyticsAppId, setAnalyticsAppId] = useState<string | null>(initial.analyticsAppId);
+  const [recurringAppId, setRecurringAppId] = useState<string | null>(initial.recurringAppId);
+  const [debtAppId, setDebtAppId] = useState<string | null>(initial.debtAppId);
   /** More starts open on an entry that has a link; decided once, as the form opens. */
-  const [moreOpen] = useState(() => [links.recurringAppId, links.debtAppId, source?.analyticsAccountAppId].some(Boolean));
-  const [accountAppId, setAccountAppId] = useState<string | null>(source?.accountAppId ?? firstAccount);
-  const [categoryAppId, setCategoryAppId] = useState<string | null>(source?.categoryAppId ?? null);
-  const [categoryTouched, setCategoryTouched] = useState(source !== null);
-  const [analyticsTouched, setAnalyticsTouched] = useState(editing !== null);
+  const [moreOpen] = useState(initial.moreOpen);
+  const [accountAppId, setAccountAppId] = useState<string | null>(initial.accountAppId);
+  const [categoryAppId, setCategoryAppId] = useState<string | null>(initial.categoryAppId);
+  const [categoryTouched, setCategoryTouched] = useState(initial.categoryTouched);
+  const [analyticsTouched, setAnalyticsTouched] = useState(initial.analyticsTouched);
   /** A new office entry is tagged by itself, until the field is changed by hand. */
   const analytics =
     analyticsAppId ?? (analyticsTouched ? null : officeAnalyticsId(categoryById.get(categoryAppId ?? "")?.type, lookups.analytics));
-  // amounts are above 0: a 0 in a prefilled entry (Record more) leaves the field empty
-  const [amount, setAmount] = useState<number | null>(source?.amount || null);
-  const [split, setSplit] = useState(groupKind === "split");
-  const [lines, setLines] = useState<Line[]>(
-    groupKind === "split" && group
-      ? group.map((leg, index) => ({
-          key: index + 1,
-          appId: leg.appId,
-          categoryAppId: leg.categoryAppId,
-          accountAppId: leg.accountAppId,
-          amount: leg.amount,
-          description: sharedText === null ? leg.description : "",
-        }))
-      : [],
-  );
-  const isTransferGroup = groupKind === "transfer" && group !== null;
-  const [fromLines, setFromLines] = useState<MoneyLine[]>(
-    isTransferGroup
-      ? group.filter((leg) => typeOfLeg(leg) === "TRANSFER_OUT").map((leg, i) => asLine(leg, i + 1))
-      : [{ key: 1, accountAppId: source?.accountAppId ?? firstAccount, amount: source?.amount ?? null }],
-  );
-  const [toLines, setToLines] = useState<MoneyLine[]>(
-    isTransferGroup
-      ? group.filter((leg) => typeOfLeg(leg) === "TRANSFER_IN").map((leg, i) => asLine(leg, i + 101))
-      : [{ key: 101, accountAppId: null, amount: null }],
-  );
-  const [fees, setFees] = useState<FeeLine[]>(
-    isTransferGroup
-      ? group
-          .filter((leg) => !isTransfer(typeOfLeg(leg) ?? "EXPENSE"))
-          .map((leg, i) => ({
-            ...asLine(leg, i + 201),
-            categoryAppId: leg.categoryAppId,
-            description: leg.description === outLeg?.description ? "" : leg.description,
-          }))
-      : [],
-  );
+  const [amount, setAmount] = useState<number | null>(initial.amount);
+  const [split, setSplit] = useState(initial.split);
+  const [lines, setLines] = useState<Line[]>(initial.lines);
+  const [fromLines, setFromLines] = useState<MoneyLine[]>(initial.fromLines);
+  const [toLines, setToLines] = useState<MoneyLine[]>(initial.toLines);
+  const [fees, setFees] = useState<FeeLine[]>(initial.fees);
   const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState<ActionResult<unknown> | null>(null);
   const [pending, startTransition] = useTransition();
@@ -249,9 +167,7 @@ function TransactionForm({
   /** Save was pressed once: empty fields show their message from then on, and update as they are filled. */
   const [tried, setTried] = useState(false);
 
-  // a transfer leg keeps its type; a plain row picks from its mode's types
-  const modeTypes: readonly TransactionType[] =
-    editingType && isTransfer(editingType) ? [editingType] : entryModes[mode];
+  const modeTypes = modeTypesFor(editingType, mode);
   // a row keeps the category it has; a new pick is an active one that is not a group (its children are offered)
   const kept = (c: Category) => c.appId === source?.categoryAppId || groupCategories.has(c.appId);
   const categoryChoices = treeOrder(
@@ -306,45 +222,22 @@ function TransactionForm({
     setLines((all) => all.map((line) => (line.key === key ? { ...line, ...patch } : line)));
   }
 
-  // Checked on the device before anything is sent (owner 2026-12-05): what would fail on the server
-  // shows next to its field at once. The server checks the same again.
-  const isTransferForm = mode === "TRANSFER" && !editing;
+  /** The fields as they are now, for the checks and the save in transaction-form.draft.ts. */
+  const draft: FormDraft = {
+    mode, date, person, description, accountAppId, categoryAppId, amount, split, lines, fromLines, toLines, fees, recurringAppId, debtAppId, analytics,
+  };
   const transfer = transferCheck(fromLines, toLines, fees, currencyOf);
-  const localIssues: Record<string, keyof typeof t.errors> = {};
-  if (!linked) {
-    if (!date) localIssues.date = "date";
-    if (isTransferForm) {
-      for (const [key, reason] of Object.entries(transfer.issues)) localIssues[key] = reason;
-    } else if (split) {
-      for (const line of lines) {
-        if (!line.categoryAppId) localIssues[`line.${line.key}.category`] = "pickCategory";
-        if (!line.accountAppId) localIssues[`line.${line.key}.account`] = "pickAccount";
-        if (!line.amount || line.amount <= 0) localIssues[`line.${line.key}.amount`] = "amount";
-      }
-    } else {
-      if (!accountAppId) localIssues.accountAppId = "pickAccount";
-      if (!categoryAppId) localIssues.categoryAppId = "pickCategory";
-      if (!amount || amount <= 0) localIssues.amount = "amount";
-    }
-  }
-  const blocked = Object.keys(localIssues).length > 0;
+  const issues = localIssues(draft, start, currencyOf);
+  const blocked = Object.keys(issues).length > 0;
 
   /** The text for a field's error: the device's check once Save was pressed, else the server's reason. */
   function errorFor(field: string): string | undefined {
-    const local = tried ? localIssues[field] : undefined;
+    const local = tried ? issues[field] : undefined;
     if (local) return t.errors[local];
     const reasons = fields[field];
     if (!reasons?.length) return undefined;
-    if (field === "amountIn" && reasons.includes("same")) return t.errors.sameAmount;
-    if (field === "to" && reasons.includes("unbalanced")) return t.errors.unbalanced;
-    if (field === "to" && reasons.includes("currencies")) return t.errors.currencies;
-    if (field === "to" && reasons.includes("tooMany")) return t.errors.tooMany;
-    if (field === "toAccountAppId" && reasons.includes("same")) return t.errors.same;
-    const known = reasons.find((r): r is keyof typeof t.errors => r in t.errors);
-    if (known) return t.errors[known];
-    if (field === "date") return t.errors.date;
-    if (field.startsWith("amount")) return t.errors.amount;
-    return errors.VALIDATION;
+    const key = serverReason(field, reasons, (reason) => reason in t.errors);
+    return key in t.errors ? t.errors[key as keyof typeof t.errors] : errors.VALIDATION;
   }
 
   function finish(saved: ActionResult<Saved>, message: string) {
@@ -352,22 +245,6 @@ function TransactionForm({
     if (!saved.ok) return;
     toast.add({ title: message, type: "success" });
     onDone(saved.data.appIds);
-  }
-
-  /** The transfer's lines as sent: the worked-out side filled in, blanks as "" and 0 for the schema to name. */
-  function transferPayload() {
-    const { from, to } = effectiveTransfer(fromLines, toLines, currencyOf);
-    const send = (line: MoneyLine) => ({
-      appId: line.appId,
-      accountAppId: line.accountAppId ?? "",
-      amount: line.amount ?? 0,
-      description: line.description ?? "",
-    });
-    return {
-      from: from.map(send),
-      to: to.map(send),
-      fees: fees.map((fee) => ({ ...send(fee), categoryAppId: fee.categoryAppId ?? "" })),
-    };
   }
 
   function submit(event: React.FormEvent) {
@@ -379,123 +256,38 @@ function TransactionForm({
       requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"], [data-problem="true"]')?.focus());
       return;
     }
-    const base = { date, person, description };
+    const plan = savePlan(draft, start, target, {
+      background: onBackground !== undefined,
+      categories: lookups.categories,
+      currencyOf,
+      newId: () => `pending-${crypto.randomUUID()}`,
+    });
     // a plain entry shows in the list at once and saves in the background (docs/17-PERFORMANCE.md #2)
-    const plainEdit = editing && target.kind === "edit" && target.legCount === 1 && !linked;
-    const plainNew = !editing && !group && mode !== "TRANSFER" && !split;
-    const day = parseDay(date);
-    if (onBackground && day && (plainEdit || plainNew)) {
-      const values = {
-        ...base,
-        categoryAppId: categoryAppId ?? "",
-        accountAppId: accountAppId ?? "",
-        amount: amount ?? 0,
-        recurringAppId,
-        debtAppId,
-        analyticsAccountAppId: analytics,
-      };
-      const draft: Transaction = {
-        ...values,
-        appId: editing?.appId ?? `pending-${crypto.randomUUID()}`,
-        date: day,
-        description: description.trim(),
-        groupId: null,
-        sourceType: null,
-        sourceAppId: null,
-        updatedAt: null,
-      };
-      if (editing && target.kind === "edit") {
-        const savedDate = target.savedDate ?? editing.date;
-        onBackground(draft, () => updateTransaction(editing.appId, values, savedDate), { kind: "edit", entry: draft, legCount: 1, savedDate }, t.saved);
-      } else {
-        onBackground(draft, () => createTransaction(values), { kind: "copy", entry: draft, keepDate: true, keepLinks: true }, t.saved);
-      }
+    if (plan.kind === "backgroundEdit") {
+      const { appId, values, savedDate, row } = plan;
+      onBackground?.(row, () => updateTransaction(appId, values, savedDate), { kind: "edit", entry: row, legCount: 1, savedDate }, t.saved);
+      return;
+    }
+    if (plan.kind === "backgroundNew") {
+      const { values, row } = plan;
+      onBackground?.(row, () => createTransaction(values), { kind: "copy", entry: row, keepDate: true, keepLinks: true }, t.saved);
       return;
     }
     startTransition(async () => {
-      if (group && groupKind === "transfer" && outLeg && inLeg) {
-        return finish(
-          await updateTransfer(outLeg.groupId ?? "", {
-            ...base,
-            ...transferPayload(),
-            outCategoryAppId: outLeg.categoryAppId,
-            inCategoryAppId: inLeg.categoryAppId,
-          }),
-          t.saved,
-        );
+      switch (plan.kind) {
+        case "updateTransfer":
+          return finish(await updateTransfer(plan.groupId, plan.input), t.saved);
+        case "updateSplit":
+          return finish(await updateSplit(plan.groupId, plan.input), t.saved);
+        case "updateTransaction":
+          return finish(await updateTransaction(plan.appId, plan.values, plan.savedDate), t.saved);
+        case "createTransfer":
+          return finish(await createTransfer(plan.input), t.saved);
+        case "createSplit":
+          return finish(await createSplit(plan.input), t.saved);
+        case "createTransaction":
+          return finish(await createTransaction(plan.values), t.saved);
       }
-      if (group && groupKind === "split") {
-        return finish(
-          await updateSplit(group[0]!.groupId ?? "", {
-            ...base,
-            lines: lines.map((line) => ({
-              appId: line.appId,
-              categoryAppId: line.categoryAppId ?? "",
-              accountAppId: line.accountAppId ?? "",
-              amount: line.amount ?? 0,
-              description: line.description,
-            })),
-          }),
-          t.saved,
-        );
-      }
-      if (editing) {
-        return finish(
-          await updateTransaction(
-            editing.appId,
-            {
-              ...base,
-              categoryAppId: categoryAppId ?? "",
-              accountAppId: accountAppId ?? "",
-              amount: amount ?? 0,
-              recurringAppId,
-              debtAppId,
-              analyticsAccountAppId: analytics,
-            },
-            target.kind === "edit" ? (target.savedDate ?? editing.date) : editing.date,
-          ),
-          t.saved,
-        );
-      }
-      if (mode === "TRANSFER") {
-        const outCategory = transferCategory(lookups.categories, "TRANSFER_OUT");
-        const inCategory = transferCategory(lookups.categories, "TRANSFER_IN");
-        return finish(
-          await createTransfer({
-            ...base,
-            ...transferPayload(),
-            outCategoryAppId: outCategory ?? "",
-            inCategoryAppId: inCategory ?? "",
-          }),
-          t.saved,
-        );
-      }
-      if (split) {
-        return finish(
-          await createSplit({
-            ...base,
-            lines: lines.map((line) => ({
-              categoryAppId: line.categoryAppId ?? "",
-              accountAppId: line.accountAppId ?? "",
-              amount: line.amount ?? 0,
-              description: line.description,
-            })),
-          }),
-          t.saved,
-        );
-      }
-      return finish(
-        await createTransaction({
-          ...base,
-          categoryAppId: categoryAppId ?? "",
-          accountAppId: accountAppId ?? "",
-          amount: amount ?? 0,
-          recurringAppId,
-          debtAppId,
-          analyticsAccountAppId: analytics,
-        }),
-        t.saved,
-      );
     });
   }
 
@@ -891,12 +683,3 @@ function TransactionForm({
   );
 }
 
-/** The fixed transfer category of this type, or else the first active one. */
-function transferCategory(categories: Category[], type: "TRANSFER_OUT" | "TRANSFER_IN"): string | null {
-  const fixedName = type === "TRANSFER_OUT" ? "Transfer Out" : "Transfer In";
-  return (
-    categories.find((c) => c.name === fixedName && c.active)?.appId ??
-    categories.find((c) => c.type === type && c.active)?.appId ??
-    null
-  );
-}
