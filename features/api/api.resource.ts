@@ -73,9 +73,16 @@ export function listResource<T extends { appId: string }>(spec: {
   save: (id: string | null, input: never) => Promise<Result>;
   setActive?: (id: string, active: boolean) => Promise<Result>;
   remove?: (id: string) => Promise<Result>;
+  /** Values a create may leave out; the sent fields go over them. */
+  blank?: () => Record<string, unknown> | Promise<Record<string, unknown>>;
+  /** Works out fields from the ones sent, on a create and a PATCH. */
+  complete?: (value: Record<string, unknown>, sent: Record<string, unknown>) => Record<string, unknown>;
+  /** `active` is a field of the input itself, saved like any other. */
+  activeInInput?: boolean;
 }): Resource {
   const toInput = spec.toInput ?? ((item: T) => item as Record<string, unknown>);
   const save = spec.save as (id: string | null, input: unknown) => Promise<Result>;
+  const complete = spec.complete ?? ((value: Record<string, unknown>) => value);
   return {
     name: spec.name,
     summary: spec.summary,
@@ -91,18 +98,26 @@ export function listResource<T extends { appId: string }>(spec: {
       return ok({ items: kept });
     },
     get: (id) => findIn(spec.all, id, spec.what),
-    create: (item) => save(null, item),
+    async create(item) {
+      const sent = item as Record<string, unknown>;
+      return save(null, complete({ ...(await spec.blank?.()), ...sent }, sent));
+    },
     async update(id, patch) {
       const found = await findIn(spec.all, id, spec.what);
       if (!found.ok) return found;
       const next = merged(toInput(found.data), patch);
       if ("error" in next) return fail("VALIDATION", next.error);
-      const { active, ...fields } = patch as Record<string, unknown>;
+      const sent = patch as Record<string, unknown>;
+      if (spec.activeInInput) {
+        const saved = await save(id, complete(next.value, sent));
+        return saved.ok ? ok({ appId: id }) : saved;
+      }
+      const { active, ...fields } = sent;
       if (active !== undefined && (typeof active !== "boolean" || !spec.setActive))
         return fail("VALIDATION", spec.setActive ? "active must be true or false" : `${spec.what} has no active field to set`, { fields: { active: ["invalid"] } });
       // a PATCH of `active` alone only switches it
       if (Object.keys(fields).filter((key) => key !== "appId").length > 0) {
-        const saved = await save(id, next.value);
+        const saved = await save(id, complete(next.value, sent));
         if (!saved.ok) return saved;
       }
       if (typeof active === "boolean" && spec.setActive) {

@@ -1,6 +1,6 @@
 ---
 name: prime-api
-description: Use Prime's REST API (/api/v1) to read or change the household's money data with an API key — transactions, transfers, splits, accounts, categories, analytics accounts, budgets, bills (recurring), debts and exchange rates, one item or up to 200 at a time, lists with filters. Use when asked to log expenses, import or fix rows, read balances or spending, or script anything against a Prime deployment.
+description: Use Prime's REST API (/api/v1) to read or change the household's money data with an API key — transactions, transfers, splits, accounts, categories, analytics accounts, budgets, bills (recurring), debts, exchange rates, vehicles and other assets, fuel, maintenance, vendors, important dates and reminders, one item or up to 200 at a time, lists with filters. Use when asked to log expenses, import or fix rows, read balances or spending, or script anything against a Prime deployment.
 ---
 
 # Prime REST API
@@ -65,7 +65,7 @@ POST /transactions
 **Delete:**
 - `DELETE /transactions/{appId}`, or `DELETE /transactions?ids=a,b,c` for many (up to 200).
 - Deleting one leg of a transfer or split deletes the whole group. Say so before you do it.
-- LINKED means a fuel or maintenance log made the row: change it there.
+- LINKED means a fuel or maintenance log made the row: change it in `/fuel-logs` or `/maintenance-logs`.
 
 **Read spending or balances:**
 - `GET /transactions` with `from`, `to`, `category`, `account`, `person` and their `not…` forms. Lists are comma separated. The filters also include `q` (text), `min` and `max`.
@@ -78,6 +78,10 @@ POST /transactions
 - `/debts`
 - `/exchange-rates`: Admin only to write.
 - `POST /sync {}`: Admin only; runs the Google Sheets sync.
+- `/assets` (vehicles have `"type": "VEHICLE"`), `/vendors`, `/fuel-types`.
+- `/fuel-logs`: `assetAppId`, `date`, `odometerKm`, `fuelTypeAppId`, `pricePerLiter`, `totalCost` or `liters`, `accountAppId` (IDR). It makes its own expense: do not add one to `/transactions`.
+- `/maintenance-rules` and `/maintenance-logs`: a log with a `costIdr` makes its own expense too.
+- `/important-dates`, and `/reminders` (PATCH `{ "status": "DONE" }` or `{ "read": true }`).
 
 ## Rules that save mistakes
 - An account is never deleted: `PATCH /accounts/{appId}` with `{ "active": false }`. Categories and analytics accounts can be deactivated the same way.

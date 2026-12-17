@@ -85,6 +85,14 @@ Members read and write everything below except where the table says otherwise. E
 | `/recurring` | Member | Member | list (`active`), get, create, PATCH, delete | `schedule`: weekday 1–7, day 1–31 or `MM-DD` by `type`. Delete answers LINKED when payments point to it: set `endDate` |
 | `/debts` | Member | Member | list (`active`), get, create, PATCH, delete | `paid`, `remaining`, `active` come from the spreadsheet's formulas (null until the sync) |
 | `/exchange-rates` | Member | **Admin** | list, get, create, PATCH, delete | IDR per unit; IDR itself is always 1 and cannot be written. The midnight job refreshes the rates |
+| `/assets` | Member | Member | list (`type`, `status`), get, create, PATCH | Vehicles and other assets. Never deleted: `status`. A new vehicle takes `taxDue`, `plateDue`, `insuranceDue` |
+| `/vendors` | Member | Member | list (`active`), get, create, PATCH | Deactivate instead of delete |
+| `/fuel-types` | Member | Member | list, get, create, PATCH | `pricePerLiter` in IDR |
+| `/fuel-logs` | Member | Member | list (`asset`, `from`, `to`), get, create, PATCH, delete | Makes, changes and removes its expense. `totalCost` or `liters`: the other is worked out from the price |
+| `/maintenance-rules` | Member | Member | list (`asset`, `active`), get, create, PATCH | `intervalMonths`, `intervalKm` or both |
+| `/maintenance-logs` | Member | Member | list (`asset`, `from`, `to`), get, create, PATCH, delete | A cost makes its expense; `costIdr: null` or delete removes it |
+| `/important-dates` | Member | Member | list (`kind`, `active`), get, create, PATCH, delete | `userIds`: who is reminded (the key's user when left out) |
+| `/reminders` | Member | Member | list (`status`, `from`, `to`), get, PATCH | Paged, latest first. PATCH `status: "DONE"` or `read: true`. An important date's reminder shows only to the members it names |
 | `/sync` | | **Admin** | POST `{}` | Runs Sync now with Google Sheets |
 
 Not in the API, on purpose: API keys themselves (a key cannot make keys), members and logins, passwords, settings, the import from Excel, and the data export.

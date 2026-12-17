@@ -38,6 +38,7 @@ import {
   updateTransfer,
   type Transaction,
 } from "@/features/transactions";
+import { householdResources } from "./api.household";
 import { listResource, type FilterDoc, type Resource } from "./api.resource";
 import { listParam, merged, numberParam } from "./api.rules";
 
@@ -102,7 +103,7 @@ const transactions: Resource = {
   filters: transactionFilters,
   notes: [
     "Newest first. A bulk create (an array) is all or none: a bad row fails the request with its `details.index`.",
-    "DELETE of a transfer or split leg deletes the whole transfer or split. Rows made by a fuel or maintenance log answer LINKED.",
+    "DELETE of a transfer or split leg deletes the whole transfer or split. Rows made by a fuel or maintenance log answer LINKED: change them in fuel-logs or maintenance-logs.",
     "PATCH changes one row; a transfer or split leg is changed alone. To change a transfer or split as a whole, PUT /transfers/{groupId} or /splits/{groupId}.",
   ],
   async list(query, limit, cursor) {
@@ -418,6 +419,7 @@ export const resources: Resource[] = [
   recurring,
   debts,
   exchangeRates,
+  ...householdResources,
   sync,
 ];
 

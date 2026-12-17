@@ -14,7 +14,7 @@ Prime is an MCP server, so another AI app (Claude, ChatGPT, an MCP client such a
 Both resolve to the same thing: a member, read or write, an id for the rate limit (120 calls a minute: in the database for a key, in memory per instance for an OAuth grant). A locked member, a revoked or expired credential, or a token issued for another resource gets 401 with `WWW-Authenticate: Bearer resource_metadata="…"`.
 
 ## Tools
-- Read (always): `get_balances`, `get_spending`, `get_budget_left`, `get_bills_due`, `get_todos` (the assistant's summaries) and `list_resources`, `describe_resource`, `query`, `get_item` over the REST API's resources (transactions, transfers, splits, accounts, categories, analytics-accounts, budgets, recurring, debts, exchange-rates).
+- Read (always): `get_balances`, `get_spending`, `get_budget_left`, `get_bills_due`, `get_todos` (the assistant's summaries) and `list_resources`, `describe_resource`, `query`, `get_item` over the REST API's resources (transactions, transfers, splits, accounts, categories, analytics-accounts, budgets, recurring, debts, exchange-rates, assets, vendors, fuel-types, fuel-logs, maintenance-rules, maintenance-logs, important-dates, reminders).
 - Write (only with write access, otherwise they do not exist): `create_item`, `update_item`, `delete_item`. Each resource keeps its own role rules; a delete is a real delete and its description says so. Writes by a key land in `api_requests`; all of them in the change log (source "api").
 
 ## OAuth 2 (MCP authorization spec 2025-06-18 / 2026-07-28)
@@ -66,7 +66,7 @@ Changing (only if create_item, update_item and delete_item are listed; a read-on
 - Say what you will change and get the person's yes first. Do one item at a time and tell them the result.
 - create_item transactions: {date, person, categoryAppId, accountAppId, amount, description}. Amounts are positive numbers in rupiah. Look up the account and category appIds with query first.
 - update_item sends only the fields that change. delete_item is a real delete with no undo: ask first, every time.
-- A transfer or a split is changed or deleted as a whole (any leg). Rows made by a fuel or maintenance log cannot be changed here (LINKED).
+- A transfer or a split is changed or deleted as a whole (any leg). Rows made by a fuel or maintenance log are changed through fuel-logs or maintenance-logs, not transactions (LINKED).
 - An error is final for that call: do not retry FORBIDDEN (the member's role or this connection cannot do it) or VALIDATION (fix the fields). At most 120 calls a minute.
 
 Answer in the language the person writes. Show amounts like Rp 1.234.000.

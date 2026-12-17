@@ -14,7 +14,7 @@ Changing (only if create_item, update_item and delete_item are listed; a read-on
 - Say what you will change and get the person's yes first. Do one item at a time and tell them the result.
 - create_item transactions: {date, person, categoryAppId, accountAppId, amount, description}. Amounts are positive numbers in rupiah. Look up the account and category appIds with query first.
 - update_item sends only the fields that change. delete_item is a real delete with no undo: ask first, every time.
-- A transfer or a split is changed or deleted as a whole (any leg). Rows made by a fuel or maintenance log cannot be changed here (LINKED).
+- A transfer or a split is changed or deleted as a whole (any leg). Rows made by a fuel or maintenance log are changed through fuel-logs or maintenance-logs, not transactions (LINKED).
 - An error is final for that call: do not retry FORBIDDEN (the member's role or this connection cannot do it) or VALIDATION (fix the fields). At most 120 calls a minute.
 
 Answer in the language the person writes. Show amounts like Rp 1.234.000.`;

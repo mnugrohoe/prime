@@ -8,7 +8,7 @@ import { BODY_MAX, BULK_MAX, PAGE_DEFAULT, PAGE_MAX, RATE_LIMIT } from "./api.ru
 // schemas the actions check with, so it cannot drift from what the API accepts.
 
 /** A body schema as JSON Schema: what a client sends (`io: "input"`), dates as `yyyy-MM-dd` text. */
-function bodySchema(schema: z.ZodType, partial = false): Record<string, unknown> {
+export function bodySchema(schema: z.ZodType, partial = false): Record<string, unknown> {
   const json = z.toJSONSchema(schema, {
     io: "input",
     unrepresentable: "any",

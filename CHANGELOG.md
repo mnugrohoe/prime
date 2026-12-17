@@ -6,6 +6,9 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ## 0.1.22 · 2026-12-17
 
+### Added
+- Connected apps and API keys can now read and change vehicles and other assets, fuel types, fill-ups, service rules and services, vendors and important dates, and mark reminders done.
+
 ### Changed
 - Home on a computer starts with the four figures (net worth, card debt, bills, budget), then the charts.
 - Home on a phone starts with the four figures too (Bills and Budget first, then net worth and card debt), then Needs attention, quick actions and the month's net.

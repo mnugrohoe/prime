@@ -4,11 +4,12 @@ import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { canAccess } from "@/lib/roles";
 import { recordApiWrite } from "@/features/api-keys";
-import { jsonDates, limitOf, PAGE_MAX, resourceNamed, resources, type Resource } from "@/features/api";
+import { bodySchema, jsonDates, limitOf, PAGE_MAX, resourceNamed, resources, type Resource } from "@/features/api";
 import type { McpCaller } from "./mcp.auth";
 
 // Read and change the household's data through the REST API's resources (docs/18-REST-API.md): transactions, transfers,
-// splits, accounts, categories, budgets, recurring bills, debts, exchange rates. Six generic tools take the resource's name,
+// splits, accounts, categories, budgets, recurring bills, debts, exchange rates, assets, fuel, maintenance, vendors,
+// important dates, reminders. Seven generic tools take the resource's name,
 // so an AI app learns the data with `describe_resource` and no tool is written twice. Each resource's own rules and the
 // member's role decide what works (the same ones the screens and the REST API keep); a caller with read access never sees the
 // tools that change anything. Deleting is a real delete, as in the app, so the tool says so and the client asks first.
@@ -75,7 +76,7 @@ export function registerResourceTools(server: McpServer, caller: McpCaller) {
       const r = found.resource;
       let fields: unknown = null;
       try {
-        if (r.input) fields = z.toJSONSchema(r.input);
+        if (r.input) fields = bodySchema(r.input);
       } catch {
         // a schema with a transform has no JSON form: the notes still say what to send
       }

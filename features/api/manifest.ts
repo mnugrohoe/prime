@@ -7,7 +7,7 @@ export const manifest = defineManifest({
   category: "platform",
   status: "internal",
   since: "0.1.6",
-  depends: ["accounts", "analytics-accounts", "api-keys", "auth", "budgets", "categories", "debts", "exchange-rates", "recurring", "sync", "transactions", "users"],
+  depends: ["accounts", "analytics-accounts", "api-keys", "assets", "auth", "budgets", "categories", "debts", "exchange-rates", "fuel", "important-dates", "maintenance", "recurring", "reminders", "sync", "transactions", "users", "vendors"],
   routes: ["/api/v1/[resource]", "/api/v1/[resource]/[id]", "/api/v1/openapi.json"],
   data: [],
   services: ["supabase"],
