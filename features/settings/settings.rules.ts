@@ -70,3 +70,8 @@ export interface SheetsDraft {
   spreadsheet: string;
   shards: ShardDraft[];
 }
+
+/** True when the saved address would change (audit S7): a new or removed address needs the current password. */
+export function emailChanges(before: string | null, after: string | null): boolean {
+  return (before ?? "").trim().toLowerCase() !== (after ?? "").trim().toLowerCase();
+}

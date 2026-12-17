@@ -123,12 +123,14 @@ export async function recordLoginFailure(id: string, max: number): Promise<boole
 }
 
 /** Records an unlock request for a locked user. A second one while the first is open adds nothing. */
-export async function createUnlockRequest(userId: string): Promise<void> {
+/** True when a new request was stored; false when one is already open (unlock_requests_one_open_idx). */
+export async function createUnlockRequest(userId: string): Promise<boolean> {
   try {
     await prisma().unlock_requests.create({ data: { user_id: userId } });
+    return true;
   } catch (error) {
-    // the open request already exists (unlock_requests_one_open_idx)
     if (!isUniqueViolation(error)) throw error;
+    return false;
   }
 }
 

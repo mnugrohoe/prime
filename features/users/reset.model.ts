@@ -53,6 +53,15 @@ export async function listManagerIds(): Promise<string[]> {
 }
 
 /** A new token for the user; older unused ones stop working. Returns the token for the link only. */
+/** When the reset links of the last hour were made for this login, for the request limit (audit S4). */
+export async function recentResetTimes(userId: string, now = new Date()): Promise<Date[]> {
+  const rows = await prisma().password_reset_tokens.findMany({
+    where: { user_id: userId, created_at: { gte: new Date(now.getTime() - 60 * 60_000) } },
+    select: { created_at: true },
+  });
+  return rows.map((row) => row.created_at);
+}
+
 export async function createResetToken(userId: string): Promise<string> {
   const token = randomBytes(32).toString("base64url");
   await prisma().$transaction([

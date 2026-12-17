@@ -520,7 +520,11 @@
       "todoPush": "ToDo の更新",
       "todoPushHint": "ToDo が自分に割り当てられたときや完了したとき。",
       "emailTaken": "ほかのアカウントがすでにこのメールを使っています。",
-      "emailNeeded": "メール通知を受け取るには、メールアドレスを追加してください。"
+      "emailNeeded": "メール通知を受け取るには、メールアドレスを追加してください。",
+      "currentPassword": "現在のパスワード",
+      "currentPasswordHint": "再設定リンクはこのアドレスに届くため、変更には必要です。",
+      "passwordNeeded": "アドレスを変更するには現在のパスワードを入力してください。",
+      "passwordWrong": "パスワードが正しくありません。"
     },
     "security": {
       "sessions": {"title": "使用中の端末（{count}）", "thisDevice": "この端末", "unknownDevice": "不明な端末", "unknownPlace": "場所不明", "lastSeen": "最終利用 {time}", "signedIn": "ログイン {time}", "signOut": "ログアウトさせる", "failed": "その端末をログアウトできませんでした。もう一度お試しください。", "none": "ログイン中の端末はありません。"},

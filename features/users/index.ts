@@ -41,6 +41,7 @@ export {
   findResetTokenOwner,
   listManagerEmails,
   listManagerIds,
+  recentResetTimes,
   resetPasswordWithToken,
   RESET_MINUTES,
 } from "./reset.model";

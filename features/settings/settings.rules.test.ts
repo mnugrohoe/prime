@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertsSchema, emailSenderSchema, isTimeZone, passwordSchema, profileSchema } from "./settings.rules";
+import { alertsSchema, emailChanges, emailSenderSchema, isTimeZone, passwordSchema, profileSchema } from "./settings.rules";
 
 describe("profile", () => {
   it("accepts a real time zone and one of the two number formats", () => {
@@ -48,5 +48,15 @@ describe("email sender address", () => {
   it("trims spaces around a pasted address", () => {
     const ok = emailSenderSchema.safeParse({ enabled: "on", address: " Bot@Example.com ", name: "Prime" });
     expect(ok.success && ok.data.address).toBe("bot@example.com");
+  });
+});
+
+describe("emailChanges", () => {
+  it("ignores case and spaces", () => expect(emailChanges("Eko@Example.com", " eko@example.com ")).toBe(false));
+  it("sees a new, changed or removed address", () => {
+    expect(emailChanges(null, "a@example.com")).toBe(true);
+    expect(emailChanges("a@example.com", "b@example.com")).toBe(true);
+    expect(emailChanges("a@example.com", null)).toBe(true);
+    expect(emailChanges(null, null)).toBe(false);
   });
 });

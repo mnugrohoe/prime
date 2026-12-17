@@ -532,7 +532,11 @@
       "todoPush": "To-do updates",
       "todoPushHint": "When a to-do is assigned to you or completed.",
       "emailTaken": "Another login already uses this email.",
-      "emailNeeded": "Add an email address to get email alerts."
+      "emailNeeded": "Add an email address to get email alerts.",
+      "currentPassword": "Current password",
+      "currentPasswordHint": "Needed to change the address, because reset links go to it.",
+      "passwordNeeded": "Enter your current password to change the address.",
+      "passwordWrong": "That password is not right."
     },
     "security": {
       "sessions": {"title": "Active devices ({count})", "thisDevice": "This device", "unknownDevice": "Unknown device", "unknownPlace": "Unknown location", "lastSeen": "Active {time}", "signedIn": "Signed in {time}", "signOut": "Sign out", "failed": "Could not sign that device out. Please try again.", "none": "No device is signed in."},

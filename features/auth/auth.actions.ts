@@ -107,8 +107,8 @@ export async function requestUnlock(_prev: UnlockState, formData: FormData): Pro
   if (!login) return "SENT";
   try {
     const user = await findCredentialsByLogin(login);
-    if (user?.locked) {
-      await createUnlockRequest(user.id);
+    // the Admins hear of a request once; asking again while it is open sends nothing more (audit S4)
+    if (user?.locked && (await createUnlockRequest(user.id))) {
       // a failed email is logged by sendEmail; the request itself is stored and shows in Members
       await emailUnlockRequest(user.username);
       after(pushUnlockRequest);

@@ -520,7 +520,11 @@
       "todoPush": "待办更新",
       "todoPushHint": "待办分配给你或完成时。",
       "emailTaken": "另一个账号已经使用这个邮箱。",
-      "emailNeeded": "添加邮箱地址才能接收邮件通知。"
+      "emailNeeded": "添加邮箱地址才能接收邮件通知。",
+      "currentPassword": "当前密码",
+      "currentPasswordHint": "重置链接会发到这个地址，所以更改地址需要它。",
+      "passwordNeeded": "请输入当前密码以更改地址。",
+      "passwordWrong": "密码不正确。"
     },
     "security": {
       "sessions": {"title": "活动设备（{count}）", "thisDevice": "本设备", "unknownDevice": "未知设备", "unknownPlace": "位置未知", "lastSeen": "活跃于 {time}", "signedIn": "登录于 {time}", "signOut": "退出登录", "failed": "无法让该设备退出，请重试。", "none": "没有已登录的设备。"},

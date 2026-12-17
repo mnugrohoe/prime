@@ -520,7 +520,11 @@
       "todoPush": "待辦更新",
       "todoPushHint": "待辦指派給你或完成時。",
       "emailTaken": "另一個帳號已經使用這個電子郵件。",
-      "emailNeeded": "新增電子郵件地址才能收到郵件通知。"
+      "emailNeeded": "新增電子郵件地址才能收到郵件通知。",
+      "currentPassword": "目前密碼",
+      "currentPasswordHint": "重設連結會寄到這個地址，所以變更地址需要它。",
+      "passwordNeeded": "請輸入目前密碼以變更地址。",
+      "passwordWrong": "密碼不正確。"
     },
     "security": {
       "sessions": {"title": "使用中的裝置（{count}）", "thisDevice": "本裝置", "unknownDevice": "未知裝置", "unknownPlace": "位置未知", "lastSeen": "活動於 {time}", "signedIn": "登入於 {time}", "signOut": "登出", "failed": "無法讓該裝置登出，請再試一次。", "none": "沒有已登入的裝置。"},

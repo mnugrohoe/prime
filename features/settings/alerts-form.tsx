@@ -39,6 +39,10 @@ export function AlertsForm({ values, t, errors }: { values: AlertValues; t: T; e
     });
   };
   const emailError = fields.email ? (fields.email[0] === "taken" ? a.emailTaken : a.emailNeeded) : undefined;
+  // a new address asks for the current password (it receives password resets)
+  const [email, setEmail] = useState(values.email ?? "");
+  const emailChanged = email.trim().toLowerCase() !== (values.email ?? "").trim().toLowerCase();
+  const passwordError = fields.password ? (fields.password[0] === "wrong" ? a.passwordWrong : a.passwordNeeded) : undefined;
 
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
@@ -50,11 +54,25 @@ export function AlertsForm({ values, t, errors }: { values: AlertValues; t: T; e
           name="email"
           type="email"
           autoComplete="email"
-          defaultValue={values.email ?? ""}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
           className="sm:w-72"
           {...describedBy("email", emailError, a.emailHint)}
         />
       </Field>
+      {(emailChanged || passwordError) && (
+        <Field id="email-password" label={a.currentPassword} hint={a.currentPasswordHint} error={passwordError}>
+          <Input
+            id="email-password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            maxLength={200}
+            className="sm:w-72"
+            {...describedBy("email-password", passwordError, a.currentPasswordHint)}
+          />
+        </Field>
+      )}
 
       <ul className="flex flex-col divide-y rounded-lg border">
         {toggles.map((key) => (

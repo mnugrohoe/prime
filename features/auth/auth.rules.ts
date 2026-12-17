@@ -23,9 +23,19 @@ export function isOpenPath(path: string): boolean {
   return (OPEN_PATHS as readonly string[]).includes(path);
 }
 
-/** Only a local, non-public path; another site, "//evil" or /login fall back to the dashboard. */
+/**
+ * Only a local, non-public path; another site, "//evil" or /login fall back to the dashboard. Control
+ * characters are refused too: a browser drops a tab or line break from an address, so "/\t/evil" would
+ * become "//evil" (audit S5, 2026-12-17).
+ */
 export function safeNextPath(next: unknown): string {
-  if (typeof next !== "string" || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) {
+  if (
+    typeof next !== "string" ||
+    !next.startsWith("/") ||
+    next.startsWith("//") ||
+    next.includes("\\") ||
+    /[\u0000-\u001f\u007f]/.test(next)
+  ) {
     return HOME_PATH;
   }
   const path = next.split(/[?#]/)[0]!;
@@ -40,4 +50,15 @@ export function loginKind(text: string): "email" | "username" {
 /** A password reset, an Admin lock or "End sessions" raises the version and ends older sessions (Q78). */
 export function sessionStillValid(tokenVersion: number, currentVersion: number, locked: boolean): boolean {
   return !locked && tokenVersion >= currentVersion;
+}
+
+/** "Forgot password?" sends at most this many links to one login an hour, and not twice within the gap (audit S4). */
+export const RESET_LINKS_PER_HOUR = 3;
+export const RESET_GAP_MINUTES = 2;
+
+/** True when another reset link may go out now, given when the earlier links of the last hour were made. */
+export function mayResendReset(sentAt: Date[], now: Date): boolean {
+  const hour = sentAt.filter((at) => now.getTime() - at.getTime() < 60 * 60_000);
+  if (hour.length >= RESET_LINKS_PER_HOUR) return false;
+  return !hour.some((at) => now.getTime() - at.getTime() < RESET_GAP_MINUTES * 60_000);
 }

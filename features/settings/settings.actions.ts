@@ -39,7 +39,7 @@ import {
   findUserSettings, updateAlerts,
   updateProfile,
 } from "@/features/users";
-import { alertsSchema, emailSenderSchema, passwordSchema, profileSchema, type SheetsDraft } from "./settings.rules";
+import { alertsSchema, emailChanges, emailSenderSchema, passwordSchema, profileSchema, type SheetsDraft } from "./settings.rules";
 
 // Settings (F9, docs/02-DESIGN.md §3.4). Personal sections for every user, app sections for Admin only.
 
@@ -74,6 +74,16 @@ export async function saveAlerts(_prev: SettingsState, formData: FormData): Prom
   const parsed = alertsSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return validationFailed(parsed.error);
   try {
+    // the address receives password resets, so changing it asks for the current password (audit S7)
+    const own = await findUserSettings(user.id);
+    if (!own) return fail("UNAUTHENTICATED", "User gone");
+    if (emailChanges(own.email, parsed.data.email)) {
+      const password = String(formData.get("password") ?? "");
+      if (!password) return fail("VALIDATION", "Password needed", { fields: { password: ["needed"] } });
+      const hash = await findPasswordHash(user.id);
+      if (!hash || !(await bcrypt.compare(password.slice(0, 200), hash)))
+        return fail("VALIDATION", "Wrong password", { fields: { password: ["wrong"] } });
+    }
     await updateAlerts(user.id, parsed.data);
   } catch (error) {
     if (error instanceof EmailTakenError) return fail("CONFLICT", "Email in use", { fields: { email: ["taken"] } });

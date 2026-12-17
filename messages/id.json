@@ -528,7 +528,11 @@
       "todoPush": "Pembaruan to-do",
       "todoPushHint": "Saat to-do diberikan kepada Anda atau selesai.",
       "emailTaken": "Email ini sudah dipakai akun lain.",
-      "emailNeeded": "Isi alamat email untuk menerima notifikasi email."
+      "emailNeeded": "Isi alamat email untuk menerima notifikasi email.",
+      "currentPassword": "Kata sandi saat ini",
+      "currentPasswordHint": "Diperlukan untuk mengganti alamat, karena link reset dikirim ke sana.",
+      "passwordNeeded": "Isi kata sandi saat ini untuk mengganti alamat.",
+      "passwordWrong": "Kata sandi itu tidak cocok."
     },
     "security": {
       "sessions": {"title": "Perangkat aktif ({count})", "thisDevice": "Perangkat ini", "unknownDevice": "Perangkat tidak dikenal", "unknownPlace": "Lokasi tidak diketahui", "lastSeen": "Aktif {time}", "signedIn": "Login {time}", "signOut": "Keluarkan", "failed": "Perangkat itu gagal dikeluarkan. Silakan coba lagi.", "none": "Tidak ada perangkat yang login."},

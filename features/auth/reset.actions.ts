@@ -2,7 +2,8 @@
 
 import bcrypt from "bcryptjs";
 import { recordLog } from "@/lib/app-log";
-import { findResetTarget, resetPasswordWithToken } from "@/features/users";
+import { findResetTarget, recentResetTimes, resetPasswordWithToken } from "@/features/users";
+import { mayResendReset } from "./auth.rules";
 import { sendResetLink } from "./reset-email";
 
 // Forgot password and reset (F7, docs/11-AUTH-SECURITY.md §5). The request answers the same whether
@@ -18,7 +19,8 @@ export async function requestPasswordReset(_prev: ForgotState, formData: FormDat
   if (!login) return "SENT";
   try {
     const user = await findResetTarget(login);
-    if (user) await sendResetLink(user);
+    // a few links an hour at most, so the form cannot flood a mailbox; the answer stays "sent" (S4)
+    if (user && mayResendReset(await recentResetTimes(user.id), new Date())) await sendResetLink(user);
   } catch (error) {
     // the answer stays the same, so a storage error cannot reveal whether the address exists
     await recordLog("auth.forgot", error instanceof Error ? error.message : String(error));

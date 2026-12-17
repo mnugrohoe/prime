@@ -520,7 +520,11 @@
       "todoPush": "할 일 업데이트",
       "todoPushHint": "할 일이 나에게 배정되거나 완료되었을 때.",
       "emailTaken": "다른 계정이 이미 이 이메일을 사용합니다.",
-      "emailNeeded": "이메일 알림을 받으려면 이메일 주소를 추가하세요."
+      "emailNeeded": "이메일 알림을 받으려면 이메일 주소를 추가하세요.",
+      "currentPassword": "현재 비밀번호",
+      "currentPasswordHint": "재설정 링크가 이 주소로 가므로 주소를 바꾸려면 필요합니다.",
+      "passwordNeeded": "주소를 바꾸려면 현재 비밀번호를 입력하세요.",
+      "passwordWrong": "비밀번호가 맞지 않습니다."
     },
     "security": {
       "sessions": {"title": "사용 중인 기기 ({count})", "thisDevice": "이 기기", "unknownDevice": "알 수 없는 기기", "unknownPlace": "위치 알 수 없음", "lastSeen": "마지막 활동 {time}", "signedIn": "로그인 {time}", "signOut": "로그아웃", "failed": "해당 기기를 로그아웃하지 못했습니다. 다시 시도하세요.", "none": "로그인한 기기가 없습니다."},

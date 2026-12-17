@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME_PATH, isOpenPath, isPublicPath, loginKind, safeNextPath, sessionStillValid } from "./auth.rules";
+import { HOME_PATH, isOpenPath, isPublicPath, loginKind, mayResendReset, safeNextPath, sessionStillValid } from "./auth.rules";
 
 describe("isPublicPath", () => {
   it("knows the sign-in and reset pages", () => {
@@ -14,6 +14,24 @@ describe("safeNextPath", () => {
   it("sends anything else to the dashboard", () => {
     for (const next of [undefined, 42, "", "https://evil.example", "//evil.example", "/\\evil", "/login", "/login?next=/x"])
       expect(safeNextPath(next)).toBe(HOME_PATH);
+  });
+  it("refuses control characters a browser would drop (S5)", () => {
+    for (const next of ["/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/x\u0000", "/\u007f/evil"])
+      expect(safeNextPath(next)).toBe(HOME_PATH);
+  });
+});
+
+describe("mayResendReset", () => {
+  const now = new Date("2026-12-17T10:00:00Z");
+  const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
+  it("sends the first link and one after the gap", () => {
+    expect(mayResendReset([], now)).toBe(true);
+    expect(mayResendReset([ago(5)], now)).toBe(true);
+  });
+  it("waits a moment between links and stops at three an hour", () => {
+    expect(mayResendReset([ago(1)], now)).toBe(false);
+    expect(mayResendReset([ago(10), ago(20), ago(30)], now)).toBe(false);
+    expect(mayResendReset([ago(10), ago(20), ago(70)], now)).toBe(true);
   });
 });
 
