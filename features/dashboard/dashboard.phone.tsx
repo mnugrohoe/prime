@@ -19,6 +19,7 @@ import {
 } from "./dashboard-parts";
 import { Tile } from "./dashboard-tile";
 import { QuickChat } from "./quick-chat";
+import { ActivityTile, OverviewTile } from "./dashboard-overview";
 
 // Home on a phone or tablet (DESIGN.md §5), like a banking app's home: a line to the assistant, then the stat tiles, as on a computer
 // (Bills and Budget side by side, what needs doing this week, then the two money tiles full width; owner
@@ -44,6 +45,7 @@ export function DashboardPhone({ data }: { data: DashboardData }) {
         <Attention data={data} />
       </Tile>
       <Shortcuts data={data} />
+      <OverviewTile data={data} />
       <NetPanel data={data} />
       <Tile labelledBy="dash-accounts" header={<AccountsHeader data={data} />} bodyClassName="p-0">
         {data.active.length === 0 ? <EmptyState icon={<WalletIcon />} caption={t.noAccounts} /> : <AccountList data={data} framed={false} />}
@@ -54,6 +56,7 @@ export function DashboardPhone({ data }: { data: DashboardData }) {
       <Tile labelledBy="dash-recent" header={<RecentHeader data={data} />} bodyClassName="p-0">
         {data.latest.length === 0 ? <EmptyState icon={<ReceiptTextIcon />} caption={t.noRecent} /> : <RecentList data={data} framed={false} />}
       </Tile>
+      <ActivityTile data={data} />
     </div>
   );
 }

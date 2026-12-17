@@ -19,6 +19,7 @@ import {
 } from "./dashboard-parts";
 import { Tile } from "./dashboard-tile";
 import { QuickChat } from "./quick-chat";
+import { ActivityTile, OverviewTile } from "./dashboard-overview";
 
 // Home on a computer (DESIGN.md §5): one 12-column grid of cards, after the owner's draft (owner
 // 2026-12-07), no shortcuts (the sidebar has the pages). A line to the assistant sits under the greeting. Then row by row (owner 2026-12-17, audit 2026-12-16:
@@ -75,6 +76,10 @@ export function DashboardDesktop({ data }: { data: DashboardData }) {
             <RecentList data={data} framed={false} />
           )}
         </Tile>
+
+        {/* the rest of the household beside who changed what (owner 2026-12-17) */}
+        <OverviewTile data={data} className="col-span-12 lg:col-span-6" />
+        <ActivityTile data={data} scroll className="col-span-12 max-h-96 lg:col-span-6" />
       </div>
     </div>
   );

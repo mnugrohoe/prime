@@ -371,7 +371,7 @@
     "ADMIN": "관리자",
     "MEMBER": "구성원"
   },
-  "dashboard": {
+  "dashboard": { "overview": {"title":"가계 한눈에 보기","debts":"빌린 돈·빌려준 돈","debtsLine":"갚을 돈 {owe} · 받을 돈 {owed}","debtsNone":"남은 것 없음","todos":"할 일","todosLine":"남음 {open} · 기한 지남 {overdue}","todosNone":"모두 완료","vehicles":"차량","fuelLine":"이번 달 주유 {amount}","serviceNone":"예정된 정비 없음","dates":"중요한 날","dateLine":"{name}, {when}","datesNone":"예정 없음","assets":"자산","assetsLine":"{count}개 보유 · {amount}"}, "activity": {"title":"최근 활동","empty":"아직 변경이 없습니다.","someone":"Prime","ops":{"create":"추가","update":"변경","delete":"삭제"},"tables":{"transaction":"거래","account":"계좌","budget":"예산","recurring":"정기 결제","debt":"빌린 돈·빌려준 돈","todo":"할 일","asset":"자산","fuel_log":"주유","maintenance_log":"정비","maintenance_rule":"정비 규칙","important_date":"중요한 날","category":"카테고리","vendor":"업체"}},
     "title": "홈",
     "greeting": "안녕하세요, {name} 님",
     "netOf": "{month} 순현금흐름",

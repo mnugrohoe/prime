@@ -371,7 +371,7 @@
     "ADMIN": "Admin",
     "MEMBER": "Anggota"
   },
-  "dashboard": {
+  "dashboard": { "overview": {"title":"Ringkasan rumah tangga","debts":"Utang piutang","debtsLine":"Utang {owe} · piutang {owed}","debtsNone":"Tidak ada yang terbuka","todos":"To-do","todosLine":"{open} terbuka · {overdue} terlambat","todosNone":"Semua selesai","vehicles":"Kendaraan","fuelLine":"BBM bulan ini {amount}","serviceNone":"Tidak ada servis jatuh tempo","dates":"Tanggal penting","dateLine":"{name}, {when}","datesNone":"Belum ada","assets":"Aset","assetsLine":"{count} dimiliki · {amount}"}, "activity": {"title":"Aktivitas terbaru","empty":"Belum ada perubahan.","someone":"Prime","ops":{"create":"menambah","update":"mengubah","delete":"menghapus"},"tables":{"transaction":"transaksi","account":"rekening","budget":"anggaran","recurring":"tagihan rutin","debt":"utang piutang","todo":"to-do","asset":"aset","fuel_log":"isi BBM","maintenance_log":"servis","maintenance_rule":"jadwal servis","important_date":"tanggal penting","category":"kategori","vendor":"vendor"}},
     "title": "Beranda",
     "greeting": "Halo, {name}",
     "netOf": "Arus kas bersih {month}",

@@ -7,6 +7,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ## 0.1.23 · 2026-12-17
 
 ### Added
+- Home sums up the whole household: debts, to-dos, vehicles, the next important date and assets, and the latest activity (who added, changed or deleted what).
 - Home has a quick line to the assistant, with saldo, sisa budget and tagihan one tap away.
 - Assets are shown as cards, with a placeholder picture.
 - Settings → Developer: Test connection for the AI providers (Gemini and the Vercel AI Gateway), with each one's own reason when it fails.

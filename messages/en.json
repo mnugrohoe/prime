@@ -371,7 +371,7 @@
     "ADMIN": "Admin",
     "MEMBER": "Member"
   },
-  "dashboard": {
+  "dashboard": { "overview": {"title":"Household at a glance","debts":"Debts","debtsLine":"You owe {owe} · owed to you {owed}","debtsNone":"Nothing open","todos":"To-do","todosLine":"{open} open · {overdue} overdue","todosNone":"All done","vehicles":"Vehicles","fuelLine":"Fuel this month {amount}","serviceNone":"No service due","dates":"Important dates","dateLine":"{name}, {when}","datesNone":"Nothing ahead","assets":"Assets","assetsLine":"{count} owned · {amount}"}, "activity": {"title":"Latest activity","empty":"Nothing changed yet.","someone":"Prime","ops":{"create":"added","update":"changed","delete":"deleted"},"tables":{"transaction":"an entry","account":"an account","budget":"a budget","recurring":"a recurring bill","debt":"a debt","todo":"a to-do","asset":"an asset","fuel_log":"a fill-up","maintenance_log":"a service","maintenance_rule":"a service rule","important_date":"an important date","category":"a category","vendor":"a vendor"}},
     "title": "Home",
     "greeting": "Hello, {name}",
     "netOf": "Net cash flow in {month}",

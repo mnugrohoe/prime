@@ -1,4 +1,9 @@
-import { listImportantDates } from "@/features/important-dates";
+import { listImportantDates, nextOccurrence } from "@/features/important-dates";
+import { debtProgress, listDebts } from "@/features/debts";
+import { listTodos } from "@/features/todos";
+import { readChanges } from "@/lib/change-log";
+import { dueText } from "@/features/maintenance";
+import { activity, overview } from "./dashboard.overview";
 import { listFuelLogs } from "@/features/fuel";
 import { recordLog } from "@/lib/app-log";
 import { keyOf, reminderStates, type ReminderState } from "@/features/reminders";
@@ -57,7 +62,7 @@ export async function loadDashboard() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
-  const [accounts, categories, ledger, rates, recent, sync, billRows, budgets, wealthDays, lookups, rules, logs, assets, fills, importantDates] = await Promise.all([
+  const [accounts, categories, ledger, rates, recent, sync, billRows, budgets, wealthDays, lookups, rules, logs, assets, fills, importantDates, debts, todos, changes] = await Promise.all([
     listAccountsWithBalances(),
     listCategories(),
     getLedger(),
@@ -75,6 +80,10 @@ export async function loadDashboard() {
     listAssets(),
     listFuelLogs(),
     listImportantDates(),
+    listDebts(),
+    listTodos(),
+    // the household's latest changes for Home's activity; none when the history cannot be read
+    readChanges(40).catch(() => null),
   ]);
   const format = (settings?.numberFormat ?? "id") as NumberFormat;
   const today = todayIn(user.timezone);
@@ -136,8 +145,31 @@ export async function loadDashboard() {
   };
   const top = groupSpending(spending, parentOf).filter((s) => s.spent > 0 || s.budget !== null);
 
+  // the rest of the household at a glance (owner 2026-12-17): debts, to-dos, vehicles, dates, assets
+  const monthKey = toIsoDay(today).slice(0, 7);
+  const assetName = new Map(assets.map((a) => [a.appId, a.name]));
+  const urgent = standings(rules, logs, today, fills)
+    .filter((s) => s.rule.active && assetName.has(s.rule.assetAppId) && (s.due.state === "overdue" || s.due.state === "soon"))
+    .sort((a, b) => (a.due.state === b.due.state ? (a.due.days ?? 0) - (b.due.days ?? 0) : a.due.state === "overdue" ? -1 : 1))[0];
+  const summary = overview({
+    today: toIsoDay(today),
+    debts: debts.map((d) => ({ type: d.type === "LENT" ? "LENT" : "BORROWED", ...debtProgress(d, ledger.debts[d.appId] ?? []) })),
+    todos,
+    fuelThisMonth: fills.filter((l) => toIsoDay(l.date).startsWith(monthKey)).reduce((sum, l) => sum + l.totalCost, 0),
+    service: urgent ? { name: `${assetName.get(urgent.rule.assetAppId)} · ${urgent.rule.name}`, when: dueText(urgent, messages.maintenance), overdue: urgent.due.state === "overdue" } : null,
+    dates: importantDates.filter((d) => d.active).map((d) => {
+      const next = nextOccurrence(d, today);
+      return { title: d.title, next: next ? toIsoDay(next) : null };
+    }),
+    assets: assets.map((a) => ({ status: a.status, value: a.currentValueIdr ?? a.purchasePriceIdr })),
+  });
+
   return {
     messages,
+    overview: summary,
+    activity: changes ? activity(changes) : null,
+    // when the page was read, for "5 minutes ago" (a component must not read the clock)
+    now: Date.now(),
     locale,
     format,
     today: toIsoDay(today),

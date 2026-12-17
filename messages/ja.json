@@ -371,7 +371,7 @@
     "ADMIN": "管理者",
     "MEMBER": "メンバー"
   },
-  "dashboard": {
+  "dashboard": { "overview": {"title":"家計のまとめ","debts":"貸し借り","debtsLine":"借り {owe} · 貸し {owed}","debtsNone":"未決済なし","todos":"To-do","todosLine":"未完了 {open} · 期限切れ {overdue}","todosNone":"すべて完了","vehicles":"車両","fuelLine":"今月の燃料 {amount}","serviceNone":"期限の整備なし","dates":"大切な日","dateLine":"{name}、{when}","datesNone":"予定なし","assets":"資産","assetsLine":"{count} 件 · {amount}"}, "activity": {"title":"最近の動き","empty":"まだ変更はありません。","someone":"Prime","ops":{"create":"追加","update":"変更","delete":"削除"},"tables":{"transaction":"取引","account":"口座","budget":"予算","recurring":"定期払い","debt":"貸し借り","todo":"To-do","asset":"資産","fuel_log":"給油","maintenance_log":"整備","maintenance_rule":"整備ルール","important_date":"大切な日","category":"カテゴリ","vendor":"業者"}},
     "title": "ホーム",
     "greeting": "こんにちは、{name} さん",
     "netOf": "{month}の純キャッシュフロー",

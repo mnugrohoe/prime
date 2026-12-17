@@ -371,7 +371,7 @@
     "ADMIN": "管理员",
     "MEMBER": "成员"
   },
-  "dashboard": {
+  "dashboard": { "overview": {"title":"家庭概览","debts":"借贷","debtsLine":"欠款 {owe} · 应收 {owed}","debtsNone":"没有未结清的","todos":"待办","todosLine":"未完成 {open} · 逾期 {overdue}","todosNone":"全部完成","vehicles":"车辆","fuelLine":"本月油费 {amount}","serviceNone":"没有到期保养","dates":"重要日子","dateLine":"{name}，{when}","datesNone":"暂无","assets":"资产","assetsLine":"持有 {count} 项 · {amount}"}, "activity": {"title":"最新动态","empty":"还没有变更。","someone":"Prime","ops":{"create":"添加了","update":"修改了","delete":"删除了"},"tables":{"transaction":"交易","account":"账户","budget":"预算","recurring":"定期账单","debt":"借贷","todo":"待办","asset":"资产","fuel_log":"加油","maintenance_log":"保养","maintenance_rule":"保养规则","important_date":"重要日子","category":"分类","vendor":"商家"}},
     "title": "首页",
     "greeting": "你好，{name}",
     "netOf": "{month}净现金流",
