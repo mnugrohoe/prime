@@ -2,7 +2,7 @@
 
 import { createContext, use, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowDownIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, CoffeeIcon, CopyIcon, PiggyBankIcon, ReceiptIcon, SparklesIcon, WalletIcon } from "lucide-react";
+import { ArrowDownIcon, TerminalIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, CoffeeIcon, CopyIcon, PiggyBankIcon, ReceiptIcon, SparklesIcon, WalletIcon } from "lucide-react";
 import { AssistantRuntimeProvider, AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useAui, useAuiState, useExternalStoreRuntime, type ThreadMessageLike, type ToolCallMessagePartComponent } from "@assistant-ui/react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
@@ -484,8 +484,38 @@ function BotMessage() {
               </div>
             </details>
           )}
+          {meta?.tools && meta.tools.length > 0 && (
+            <details className="group/tools relative">
+              <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                <TerminalIcon className="size-3" aria-hidden />
+                {text.via.tools.replace("{count}", String(meta.tools.length))}
+                <ChevronDownIcon className="size-3 transition-transform group-open/tools:rotate-180" aria-hidden />
+              </summary>
+              <div className="absolute bottom-full left-0 z-10 mb-1 w-72 max-w-[85vw] rounded-xl border bg-popover p-3 text-xs text-popover-foreground shadow-md">
+                <p className="mb-2 font-medium">{text.via.toolsTitle}</p>
+                <ul className="flex flex-col gap-2 font-mono">
+                  {meta.tools.map((call, i) => {
+                    const args = Object.entries(call.input ?? {}).filter(([, v]) => v !== undefined && v !== null && v !== "");
+                    return (
+                      <li key={`${call.tool}-${i}`} className="rounded-lg bg-muted px-2 py-1.5">
+                        <span className="text-primary">{call.tool}</span>
+                        <span className="text-muted-foreground">(</span>
+                        {args.length === 0 ? <span className="text-muted-foreground">{text.via.noInput}</span> : args.map(([k, v], j) => (
+                          <span key={k}>
+                            {j > 0 && <span className="text-muted-foreground">, </span>}
+                            {k}: <span className="break-all">{typeof v === "string" ? `"${v}"` : JSON.stringify(v)}</span>
+                          </span>
+                        ))}
+                        <span className="text-muted-foreground">)</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </details>
+          )}
           {canAi && (
-            <Button type="button" variant="outline" size="xs" className="rounded-full" disabled={busy} title={text.askAiHint} onClick={() => ask(line, true)}>
+            <Button type="button" variant="link" size="xs" className="h-auto px-1" disabled={busy} title={text.askAiHint} onClick={() => ask(line, true)}>
               <SparklesIcon aria-hidden />
               {text.askAi}
             </Button>

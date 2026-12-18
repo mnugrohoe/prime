@@ -15,6 +15,8 @@ export interface BotMeta {
   confidence?: number;
   /** How the score adds up, for the reply's dropdown. */
   steps?: Step[];
+  /** The read tools that ran, with what they were asked: the reply's "tools" dropdown. */
+  tools?: { tool: string; input?: Record<string, unknown> }[];
   model?: string;
 }
 

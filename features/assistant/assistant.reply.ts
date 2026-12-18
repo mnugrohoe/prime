@@ -73,6 +73,8 @@ export interface ReplyTrace {
   confidence?: number;
   /** How the score adds up, line by line. */
   steps?: Step[];
+  /** The read tools that ran for the answer, with what they were asked (never the result). */
+  tools?: { tool: string; input?: Record<string, unknown> }[];
 }
 
 export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks, previous: string[] = [], trace: ReplyTrace = {}, ai = false): Promise<BotReply> {
@@ -146,12 +148,14 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     for (const r of routes) {
       if (r.kind !== "tool") continue;
       const data = await runAssistantTool(r.tool, r.input, KEPT);
+      trace.tools = [...(trace.tools ?? []), { tool: r.tool, input: r.input }];
       if (!data.error) items.push({ tool: r.tool, data });
     }
     return items.length > 0 ? { kind: "answers", items } : { kind: "error", code: "failed" };
   }
   if (route.kind === "tool") {
     const data = await runAssistantTool(route.tool, route.input, KEPT);
+    trace.tools = [{ tool: route.tool, input: route.input }];
     if (route.tool === "add_todo") {
       return data.status === "saved"
         ? { kind: "todoSaved", appId: String(data.appId), title: String(data.title), assignee: String(data.assignee), dueDate: (data.dueDate as string | null) ?? null }

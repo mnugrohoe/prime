@@ -68,7 +68,9 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
     const reply: BotReply = await answer.catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     // the model that read the message (null when the dictionary settled it) and how sure the dictionary was
     const readBy = attempts.findLast((a) => (a.outcome === "valid" || a.result) && a.model)?.model ?? undefined;
-    const bot = await appendMessage(user.id, { author: "bot", reply, meta: { ...(trace.confidence !== undefined ? { confidence: trace.confidence, steps: trace.steps } : {}), ...(readBy ? { model: readBy } : {}) } });
+    // the tools the dictionary ran, then the ones the model called by name (its answer reads the same read tools)
+    const toolsRan = [...(trace.tools ?? []), ...attempts.flatMap((a) => (a.tools ?? []).map((tool) => ({ tool })))];
+    const bot = await appendMessage(user.id, { author: "bot", reply, meta: { ...(trace.confidence !== undefined ? { confidence: trace.confidence, steps: trace.steps } : {}), ...(readBy ? { model: readBy } : {}), ...(toolsRan.length ? { tools: toolsRan } : {}) } });
     await recordEvent(user.id, bot.id, reply);
     await recordFallbacks(user.id, member.id, bot.id, attempts, reservations);
     if (isRepeat(before, parsed.data, Date.now())) await recordRepeat(user.id, bot.id);
