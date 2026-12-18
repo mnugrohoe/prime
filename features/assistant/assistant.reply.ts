@@ -183,7 +183,8 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     if (reply) return reply;
   }
   // anything else the dictionary is not sure of (under CONFIDENCE_MIN): the model reads it too; the member still decides
-  if (!triedModel && trace.confidence < CONFIDENCE_MIN) {
+  // with no amount the model has nothing to add: it reads only what was typed, so the amount is simply asked
+  if (!triedModel && route.reading.amount.kind === "one" && trace.confidence < CONFIDENCE_MIN) {
     const reply = await modelReply(user, message, context, "partial_route", route.reading, hooks, previous);
     if (reply) return reply;
   }
