@@ -403,7 +403,7 @@
       "open": "Open Spreadsheets"
     },
     "stats": {
-      "netWorth": "Net worth",
+      "netWorth": "Wealth",
       "thisMonth": "{amount} this month",
       "cardDebt": "Card debt",
       "cardNext": "Due {date} · {name}",

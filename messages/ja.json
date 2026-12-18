@@ -403,7 +403,7 @@
       "open": "スプレッドシートを開く"
     },
     "stats": {
-      "netWorth": "純資産",
+      "netWorth": "資産",
       "thisMonth": "今月 {amount}",
       "cardDebt": "カードの残高",
       "cardNext": "{date} 期限 · {name}",

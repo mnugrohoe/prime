@@ -403,7 +403,7 @@
       "open": "開啟試算表"
     },
     "stats": {
-      "netWorth": "淨資產",
+      "netWorth": "財富",
       "thisMonth": "本月 {amount}",
       "cardDebt": "信用卡欠款",
       "cardNext": "{date} 到期 · {name}",

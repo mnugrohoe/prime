@@ -403,7 +403,7 @@
       "open": "Buka Spreadsheet"
     },
     "stats": {
-      "netWorth": "Kekayaan bersih",
+      "netWorth": "Kekayaan",
       "thisMonth": "{amount} bulan ini",
       "cardDebt": "Utang kartu",
       "cardNext": "Jatuh tempo {date} · {name}",

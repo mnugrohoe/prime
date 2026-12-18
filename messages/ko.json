@@ -403,7 +403,7 @@
       "open": "스프레드시트 열기"
     },
     "stats": {
-      "netWorth": "순자산",
+      "netWorth": "자산",
       "thisMonth": "이번 달 {amount}",
       "cardDebt": "카드 대금",
       "cardNext": "{date} 납부 · {name}",
