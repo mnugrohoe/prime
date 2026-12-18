@@ -19,6 +19,11 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - "Ask AI instead" no longer shows the same answer again when the AI model could not be reached. It says the model did not answer, that today's AI limit is reached, that no model is on, or that the model's reading could not be used.
 - For now, a Developer sees the numbers in another member's chat room (they are no longer hidden), to find where and when an error happened.
 
+### Fixed
+- Service due says only what is past once something is ("5.720 km past"), writes km with a thousands mark and lists the nearest first.
+- The Calendar no longer says "Nothing on this day" above a day's spending.
+- An asset's warranty says it ended once its last day has passed.
+
 ## 0.1.26 · 2026-12-18
 
 ### Added

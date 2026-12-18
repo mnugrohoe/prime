@@ -21,6 +21,11 @@ export function tidyAsset<T extends { type: AssetType; status: AssetStatus; plat
 }
 
 /** The fields that contradict each other: a sale needs its date, and nothing ends or sells before the purchase. */
+/** True once the warranty's last day is before today (`yyyy-MM-dd`): the row then says it ended (docs/23-REDESIGN.md §2.7). */
+export function warrantyEnded(warrantyEnd: Date, today: string): boolean {
+  return warrantyEnd.toISOString().slice(0, 10) < today;
+}
+
 export function assetProblems(asset: { status: AssetStatus; purchaseDate: Date | null; warrantyEnd: Date | null; soldDate: Date | null }): Partial<Record<"soldDate" | "warrantyEnd", "required" | "order">> {
   const problems: Partial<Record<"soldDate" | "warrantyEnd", "required" | "order">> = {};
   const before = (date: Date | null) => date !== null && asset.purchaseDate !== null && date < asset.purchaseDate;

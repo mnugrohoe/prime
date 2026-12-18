@@ -43,7 +43,7 @@
     "in": "In",
     "out": "Out",
     "net": "Net",
-    "nothing": "Nothing on this day.",
+    "nothing": "No bills, dates or services on this day.",
     "open": "Open",
     "kinds": {
       "bill": "Bill",
@@ -255,6 +255,7 @@
     "remarks": "Remarks",
     "noDate": "No date",
     "warrantyUntil": "Warranty until {date}",
+    "warrantyEnded": "Warranty ended {date}",
     "types": {
       "PROPERTY": "Property",
       "VEHICLE": "Vehicle",

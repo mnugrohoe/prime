@@ -19,6 +19,14 @@ export function odometers(logs: Reading[]): Map<string, number> {
 }
 
 /** `logs` newest first; `fills` are the fuel entries, whose odometer readings count too. */
+/** Soonest first: by days left, then km left; a rule with neither goes last (docs/23-REDESIGN.md §2.5). */
+export function bySoonest(a: Pick<RuleStanding, "due">, b: Pick<RuleStanding, "due">): number {
+  const key = (s: Pick<RuleStanding, "due">) => [s.due.days ?? Number.POSITIVE_INFINITY, s.due.km ?? Number.POSITIVE_INFINITY] as const;
+  const [ad, ak] = key(a);
+  const [bd, bk] = key(b);
+  return ad !== bd ? (ad < bd ? -1 : 1) : ak === bk ? 0 : ak < bk ? -1 : 1;
+}
+
 export function standings(rules: MaintenanceRule[], logs: MaintenanceLog[], today: Date, fills: Reading[] = []): RuleStanding[] {
   const km = odometers([...logs, ...fills]);
   return rules.map((rule) => {

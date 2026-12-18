@@ -37,14 +37,14 @@ A new "Surfaces and depth" section shows the four steps nested inside each other
 ## 2. What the audit found that shows wrong numbers (stage 2, fix before any new look)
 1. **Done 2026-12-18.** **Rows dated after today count now.** Future rows (19 to 31 Dec, the December salary on the 25th) sit above Today and count in balances, "paid" and Wealth; five accounts show a negative balance. Balances, Wealth and "paid" should be as of today; future rows show as Scheduled. Built: balances and Wealth as of today, later rows shown as Scheduled. A bill paid by a row dated later still reads as paid; that is left for the bills page in stage 4.
 2. **Reconcile.** Book balance (-Rp 572.428,69 on Mandiri) matches neither the listed rows nor the account; there is no difference line, no cleared tick and no Finish.
-3. **Reports.** "Adjustment In" counts as Income (Rp 3,98 jt); "Last 12 months" shows 8 on a phone; Wealth shows negative cash balances (follows from 1).
+3. **Reports.** "Adjustment In" counts as Income (Rp 3,98 jt): that is the category's own "Count in reports" switch (Settings → Categories), left to the owner, not changed in code; "Last 12 months" shows 8 on a phone; Wealth shows negative cash balances (follows from 1).
 4. **Notifications.** The Budgets tab says 5, its section 4; overdue to-dos (8 and 15 Dec), the car insurance due 20 Dec and a to-do due today are missing; bills and card payments never show though the subtitle promises them; a service 25 days out sits under This week.
-5. **Service due.** "in 24 days · 5720 km past" beside an Overdue badge: due is whichever comes first, so it reads "Overdue by 5.720 km"; km has no thousands mark; Watching is not sorted by due.
-6. **Calendar.** "Nothing on this day" on a day with Rp 563.500 spent.
-7. **Assets.** Expired warranties shown as valid.
-8. **Debts.** The card debt is missing; no installment or next due.
-9. **Budget.** Expired lines still listed; "over" said three times.
-10. **Short amounts in Indonesian.** "Rp 35 M" reads as miliar; the id locale writes jt, rb, M(iliar) per DESIGN.md §3, so check where the English suffix leaks into an Indonesian page.
+5. **Done 2026-12-18.** **Service due.** "in 24 days · 5720 km past" beside an Overdue badge: due is whichever comes first, so it reads "Overdue by 5.720 km"; km has no thousands mark; Watching is not sorted by due. Built: only the past measure is said once one is past, km grouped in the reader's language, every group soonest first (`bySoonest`).
+6. **Done 2026-12-18.** **Calendar.** "Nothing on this day" on a day with Rp 563.500 spent. Built: the line now says no bills, dates or services on this day, above the day's money.
+7. **Done 2026-12-18.** **Assets.** Expired warranties shown as valid. Built: "Warranty ended 5 Aug 2026" after its last day.
+8. **Debts.** The card debt is missing; no installment or next due. Moved to the Debts rebuild in stage 4.
+9. **Budget.** Expired lines still listed; "over" said three times. Moved to the Budget rebuild in stage 4.
+10. **Not a bug.** **Short amounts in Indonesian.** "Rp 35 M" reads as miliar; the id locale writes jt, rb, M(iliar) per DESIGN.md §3, so check where the English suffix leaks into an Indonesian page. Checked: the audit account reads Prime in English, where M is million by the owner's rule of 2026-12-10; Indonesian pages write jt.
 
 ## 3. Page rebuilds (stages 3 to 6)
 Each page is rebuilt on the same blocks for the phone and the computer (UX-R7), checked on both, then committed alone.

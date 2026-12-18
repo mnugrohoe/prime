@@ -43,7 +43,7 @@
     "in": "수입",
     "out": "지출",
     "net": "순액",
-    "nothing": "이 날에는 아무것도 없습니다.",
+    "nothing": "이날은 청구서, 중요한 날짜, 정비가 없습니다.",
     "open": "열기",
     "kinds": {
       "bill": "청구서",
@@ -255,6 +255,7 @@
     "remarks": "메모",
     "noDate": "날짜 없음",
     "warrantyUntil": "보증 {date}까지",
+    "warrantyEnded": "보증 {date} 종료",
     "types": {
       "PROPERTY": "부동산",
       "VEHICLE": "차량",

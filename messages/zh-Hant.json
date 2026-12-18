@@ -43,7 +43,7 @@
     "in": "收入",
     "out": "支出",
     "net": "淨額",
-    "nothing": "這一天沒有安排。",
+    "nothing": "這一天沒有帳單、重要日期或保養。",
     "open": "開啟",
     "kinds": {
       "bill": "帳單",
@@ -255,6 +255,7 @@
     "remarks": "備註",
     "noDate": "無日期",
     "warrantyUntil": "保固至 {date}",
+    "warrantyEnded": "保固已於 {date} 結束",
     "types": {
       "PROPERTY": "房產",
       "VEHICLE": "車輛",

@@ -3,6 +3,7 @@ import { TitleWithTip } from "@/components/info-tip";
 import { requireSession } from "@/features/auth";
 import { findUserSettings } from "@/features/users";
 import { intlLocales } from "@/lib/i18n/config";
+import { todayIn, toIsoDay } from "@/lib/dates";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { AssetsPanel } from "./assets-panel";
 import { listAssets } from "./asset.queries";
@@ -26,6 +27,7 @@ export async function AssetsScreen() {
         assets={assets}
         format={own?.numberFormat ?? "id"}
         locale={intlLocales[locale]}
+        today={toIsoDay(todayIn(user.timezone))}
         text={{ t: messages.assets, common: messages.common, errors: messages.errors, people: messages.people }}
       />
     </div>

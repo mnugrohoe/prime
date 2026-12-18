@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calendarDate } from "@/lib/dates";
-import { assetProblems, tidyAsset } from "./asset.rules";
+import { assetProblems, tidyAsset, warrantyEnded } from "./asset.rules";
 
 const day = (d: number) => calendarDate(2026, 3, d);
 
@@ -28,5 +28,13 @@ describe("assetProblems", () => {
   });
   it("does not let a warranty end before the purchase", () => {
     expect(assetProblems({ ...base, warrantyEnd: day(9) })).toEqual({ warrantyEnd: "order" });
+  });
+});
+
+describe("warrantyEnded", () => {
+  it("ends after the warranty's last day, not on it", () => {
+    expect(warrantyEnded(calendarDate(2026, 12, 17), "2026-12-18")).toBe(true);
+    expect(warrantyEnded(calendarDate(2026, 12, 18), "2026-12-18")).toBe(false);
+    expect(warrantyEnded(calendarDate(2027, 6, 1), "2026-12-18")).toBe(false);
   });
 });

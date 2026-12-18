@@ -43,7 +43,7 @@
     "in": "入金",
     "out": "出金",
     "net": "差引",
-    "nothing": "この日には何もありません。",
+    "nothing": "この日は請求、大切な日、整備の予定はありません。",
     "open": "開く",
     "kinds": {
       "bill": "請求",
@@ -255,6 +255,7 @@
     "remarks": "メモ",
     "noDate": "日付なし",
     "warrantyUntil": "保証は{date}まで",
+    "warrantyEnded": "保証は{date}に終了",
     "types": {
       "PROPERTY": "不動産",
       "VEHICLE": "車両",

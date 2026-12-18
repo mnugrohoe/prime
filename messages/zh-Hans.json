@@ -43,7 +43,7 @@
     "in": "收入",
     "out": "支出",
     "net": "净额",
-    "nothing": "这一天没有安排。",
+    "nothing": "这一天没有账单、重要日期或保养。",
     "open": "打开",
     "kinds": {
       "bill": "账单",
@@ -255,6 +255,7 @@
     "remarks": "备注",
     "noDate": "无日期",
     "warrantyUntil": "保修至 {date}",
+    "warrantyEnded": "保修已于 {date} 结束",
     "types": {
       "PROPERTY": "房产",
       "VEHICLE": "车辆",

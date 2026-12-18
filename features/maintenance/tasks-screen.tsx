@@ -12,7 +12,7 @@ import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { SectionTabs } from "./section-tabs";
 import { dueText } from "./maintenance.due-text";
-import { standings, type RuleStanding } from "./maintenance.overview";
+import { bySoonest, standings, type RuleStanding } from "./maintenance.overview";
 import { listMaintenanceLogs, listMaintenanceRules } from "./maintenance.queries";
 
 // Tasks (R3.4, 10: 3.4 #10; docs/02-DESIGN.md §3.13): only what is overdue, due soon or watched.
@@ -28,7 +28,7 @@ export async function TasksScreen() {
   const [messages, locale, rules, logs, assets, fills] = await Promise.all([getMessages(), getLocale(), listMaintenanceRules(), listMaintenanceLogs(), listAssets(), listFuelLogs()]);
   const t = messages.maintenance;
   const names = new Map(assets.filter((a) => a.status === "ACTIVE").map((a) => [a.appId, a.name]));
-  const watched = standings(rules, logs, todayIn(user.timezone), fills).filter((s) => s.rule.active && names.has(s.rule.assetAppId));
+  const watched = standings(rules, logs, todayIn(user.timezone), fills).filter((s) => s.rule.active && names.has(s.rule.assetAppId)).sort(bySoonest);
   const groups: { key: "overdue" | "soon" | "watching"; rows: RuleStanding[] }[] = [
     { key: "overdue", rows: watched.filter((s) => s.due.state === "overdue") },
     { key: "soon", rows: watched.filter((s) => s.due.state === "soon") },

@@ -43,7 +43,7 @@
     "in": "Masuk",
     "out": "Keluar",
     "net": "Bersih",
-    "nothing": "Tidak ada apa-apa di tanggal ini.",
+    "nothing": "Tidak ada tagihan, tanggal penting atau servis di hari ini.",
     "open": "Buka",
     "kinds": {
       "bill": "Tagihan",
@@ -255,6 +255,7 @@
     "remarks": "Catatan",
     "noDate": "Tanpa tanggal",
     "warrantyUntil": "Garansi sampai {date}",
+    "warrantyEnded": "Garansi berakhir {date}",
     "types": {
       "PROPERTY": "Properti",
       "VEHICLE": "Kendaraan",

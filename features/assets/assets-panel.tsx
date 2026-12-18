@@ -25,7 +25,7 @@ import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { purchaseChoices, saveAsset, type PurchaseChoice } from "./asset.actions";
 import type { Asset } from "./asset.queries";
-import { assetStatuses, assetTypes, type AssetStatus, type AssetType } from "./asset.rules";
+import { assetStatuses, assetTypes, warrantyEnded, type AssetStatus, type AssetType } from "./asset.rules";
 import { useDayText } from "@/components/day-text";
 
 export interface AssetText {
@@ -38,7 +38,7 @@ export interface AssetText {
 const icons: Record<AssetType, typeof PackageIcon> = { PROPERTY: HouseIcon, VEHICLE: CarIcon, GADGET: LaptopIcon, APPLIANCE: WashingMachineIcon };
 
 /** The page's title comes in as heading, so Add sits beside it as on Recurring, Debts and Categories. */
-export function AssetsPanel({ heading, assets, format, locale, text }: { heading: React.ReactNode; assets: Asset[]; format: NumberFormat; locale: string; text: AssetText }) {
+export function AssetsPanel({ heading, assets, format, locale, today, text }: { heading: React.ReactNode; assets: Asset[]; format: NumberFormat; locale: string; today: string; text: AssetText }) {
   const writeDay = useDayText();
   const { t } = text;
   const [editing, setEditing] = useState<Asset | "new" | null>(null);
@@ -84,7 +84,7 @@ export function AssetsPanel({ heading, assets, format, locale, text }: { heading
                     <span className="truncate text-xs text-muted-foreground">
                       {[t.types[asset.type], asset.plateNumber, asset.owner && text.people[asset.owner]].filter(Boolean).join(" · ")}
                     </span>
-                    {asset.warrantyEnd && <span className="truncate text-xs text-muted-foreground">{t.warrantyUntil.replace("{date}", writeDay(asset.warrantyEnd))}</span>}
+                    {asset.warrantyEnd && <span className="truncate text-xs text-muted-foreground">{(warrantyEnded(asset.warrantyEnd, today) ? t.warrantyEnded : t.warrantyUntil).replace("{date}", writeDay(asset.warrantyEnd))}</span>}
                     {value !== null && (
                       <span className="mt-auto pt-1 text-sm tabular-nums">
                         <SenText format={format}>{formatMoney(value, "IDR", format)}</SenText>
