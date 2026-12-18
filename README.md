@@ -1,7 +1,7 @@
 # Prime
 
 **Status:** Live for the family since 2026-12-06. What is done and what is next: [8 IMPLEMENTATION](docs/08-IMPLEMENTATION.md) §1.
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-18
 
 Prime (Personal Resource & Inventory Management) is a shared household PWA that keeps monthly cash flow stable. It tracks spending against a budget and reminds the family of bills, maintenance and important dates before they become expensive surprises. One household, one login per member, English first, with Indonesian, Korean, Japanese and Chinese (Simplified and Traditional).
 

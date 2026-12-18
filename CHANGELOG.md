@@ -4,6 +4,26 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.26 · 2026-12-18
+
+### Added
+- The assistant shows how sure it is, as "Prime-1.3 92%", with a small dropdown of how the score adds up, and another dropdown of what it read to answer.
+- When the assistant is under 80 % sure, it also asks an AI model. A message with no amount is just asked for the amount, which is faster.
+- An "Ask AI instead" link under an answer sends that message to the AI model once.
+- The assistant learns your categories from your own entries and guesses the category of a new one, even with a typo.
+- You can ask the assistant to compare two periods ("this month against last month"), to show income against spending by month, and for transactions above an amount.
+- The latest-transactions answer marks income with + and its own colour.
+- A Developer can open another member's chat read only, with numbers hidden.
+- A copy button on every answer; a welcome with four example questions; the model's name in the chat header; on a computer, Ctrl K search and the bell are together on the top bar.
+
+### Changed
+- The chat looks and works like the other chat apps (assistant-ui); the old one is kept at /chat/legacy for now.
+- A long written answer opens folded; "Read the full answer" shows the rest. Answers lead with the point and use short bullets, and say plainly when there is no data instead of guessing.
+- The Sheets sync reads eight tabs per request, so it uses less of Google's quota.
+
+### Fixed
+- The daily limit on AI calls used a value the database refused, so every AI call was cancelled before it started. It works again.
+
 ## 0.1.25 · 2026-12-18
 
 ### Changed

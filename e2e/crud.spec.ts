@@ -4,7 +4,7 @@ import { reconcilePath, watchErrors } from "./helpers";
 
 // Add, edit and delete one entry through the UI (owner 2026-12-10): the one end-to-end test that saves.
 // It runs only with E2E_WRITE=1, against the development Supabase project and spreadsheet copy in
-// .env.local (never production, docs/06-AGENTS.md §5), and only on a local server. The entry carries a
+// .env.local (never production, docs/06-AGENTS.md §4), and only on a local server. The entry carries a
 // marker in its description and is deleted in the test; afterEach then deletes any entry still carrying
 // the prefix, which also runs when the test times out (a `finally` does not) and clears earlier runs' entries.
 // On Reconcile because a save there once never reached the server: the list's background save took the

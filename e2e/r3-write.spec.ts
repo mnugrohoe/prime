@@ -4,7 +4,7 @@ import { expectNoSidewaysScroll, watchErrors } from "./helpers";
 
 // R3 and R4.1, saving: a vehicle with a reminder date, a fill-up and its expense, the vehicle page and an
 // important date. It runs only with E2E_WRITE=1, against the development project in .env.local (never
-// production, docs/06-AGENTS.md §5). The rows it leaves are named `e2e-w-*`; assets are never deleted.
+// production, docs/06-AGENTS.md §4). The rows it leaves are named `e2e-w-*`; assets are never deleted.
 test.skip(process.env.E2E_WRITE !== "1", "saves: run with E2E_WRITE=1 against the development project");
 
 test("a vehicle, its fill-up, expense, detail page and dates", async ({ page }, info) => {

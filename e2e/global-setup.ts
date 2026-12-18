@@ -5,7 +5,7 @@ import { SESSION_COOKIE, signSession, type SessionPayload } from "../lib/session
 
 // Signs a session for the Developer login `dev` and saves it as Playwright's storage state, with the
 // install guide marked as seen so it never covers a page. Reads .env.local: the development Supabase
-// project only (docs/06-AGENTS.md §5). The token stays on this machine (e2e/.auth is not committed).
+// project only (docs/06-AGENTS.md §4). The token stays on this machine (e2e/.auth is not committed).
 export default async function globalSetup(config: FullConfig) {
   // a cloud session has the variables set and no file
   if (existsSync(".env.local")) process.loadEnvFile(".env.local");

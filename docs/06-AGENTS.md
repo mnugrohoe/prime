@@ -1,71 +1,81 @@
 # 6. AGENTS: rules for AI coding assistants
 
 **Status:** In force.
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-18
 **Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [4 DATABASE](04-DATABASE.md) · [15 DEBUGGING](15-DEBUGGING.md)
 
-The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines. Project rules live here, and the root file gets one pointer line outside the marked block (see Q68 in [1 PRD](01-PRD.md)).
+The repo root `AGENTS.md` is rewritten by `next dev` between its marker lines; the project rules live here and the root file points to this one (Q68 in [1 PRD](01-PRD.md)). Where two documents disagree, this file and the owner's latest word win; fix the other document in the same change.
 
 ---
 
-## 1. Before you write anything
-0. Read [HANDOVER](HANDOVER.md): checks an earlier session left open, to run only after asking the owner.
-1. This repo uses a Next.js version that differs from older knowledge. Read the relevant guide in `node_modules/next/dist/docs/` first and follow its deprecation notices.
-2. Read [8 IMPLEMENTATION](08-IMPLEMENTATION.md) §1 for what is next, then [1 PRD](01-PRD.md), [3 ARCHITECTURE](03-ARCHITECTURE.md), [4 DATABASE](04-DATABASE.md) and the root [`DESIGN.md`](../DESIGN.md) before any UI work, then the screen's page in the Figma draft (`design/figma-draft/`, [`DESIGN.md`](../DESIGN.md) §0). A reference such as (Q30) is explained in [16 Q&A LOG](16-QA-LOG.md). If a decision is missing or an open question (❓) blocks the work, **ask the owner. Do not guess.**
-3. For planning and Q&A requests, change no code. Start coding when the owner asks for it.
+## 1. Start of a session
+1. Read [HANDOVER](HANDOVER.md): checks an earlier session left open. Run none of its heavy checks without asking the owner.
+2. This repo's Next.js differs from older knowledge: read the matching guide in `node_modules/next/dist/docs/` first and follow its deprecation notices.
+3. Read what the task touches (map below). A reference such as (Q30) is explained in [16 Q&A LOG](16-QA-LOG.md). If a decision is missing or an open question (❓) blocks the work, **ask the owner; do not guess.**
+4. Planning and Q&A requests change no code. Start coding when the owner asks.
 
-## 2. Architecture rules
-- One feature per business entity under `features/`. Flat files with a layer suffix: `*.model.ts`, `*.rules.ts`, `*.queries.ts`, `*.actions.ts`, and screens and components named after the feature.
-- `app/**/page.tsx` is one import and one render of the feature screen. Metadata, loading state and logic live in the feature. Files Next.js requires in `app/` (`loading.tsx`, `error.tsx`, `layout.tsx`, `route.ts`) are thin wrappers.
-- A view calls controllers. A controller calls models and `lib/`. A model never imports view or controller. A feature uses another feature only through its `index.ts`.
-- Business rules are pure functions in `*.rules.ts`.
-- Every feature folder has a `manifest.ts` ([3 ARCHITECTURE](03-ARCHITECTURE.md) §2, Feature manifests; owner 2026-12-08). A change that makes a feature import another one adds it to `depends` in the same change; the manifest test fails otherwise. Manifests are pure data, the one file of a feature that `features/manifests.ts` may import besides its doors.
-- Phone and desktop are separate layouts picked on the server by device (`getDevice()` in `lib/device.ts`, DESIGN.md §5), never by window width. A new screen whose UX differs gets `<page>.phone.tsx` and `<page>.desktop.tsx` sharing one loader (`<page>.data.ts`) or one client hook, and the screen renders only the one for the device. Tablets get the phone layout. In client code use `useDevice()` from `components/device`, not `useIsMobile` or a `md:hidden` switch; forms use `FormSheetContent`.
-- One shared zod schema per entity for types, form and action.
-- Reads use TanStack Query with server prefetch and hydrate. Lists use TanStack Table.
-- A spreadsheet read a page shows is a `'use cache: remote'` function that starts with `sheetsCacheEntry()` and wraps its body in `loggedRead` (`lib/sheets-cache.ts`); wrap it in React `cache(() => readX())`, an arrow, never `cache(readX)`. Never cache raw rows or a read a write checks. Every server action that writes to the spreadsheets calls `sheetsChanged()` (docs/03-ARCHITECTURE.md, Cache).
-- Every element returned from a loop (`map`, `flatMap`, `Array.from`) has a stable `key`, with no exception for fragments: write `<Fragment key={...}>`, never `<>` inside a loop (owner rule, 2026-12-04). Lint enforces it (`react/jsx-key` with `checkFragmentShorthand` in `eslint.config.mjs`). Use an id, not the index, when the list can change order.
+| For | Read |
+|---|---|
+| What is next, the release plan | [8 IMPLEMENTATION](08-IMPLEMENTATION.md) §1 |
+| What the product must do, decisions and the change log | [1 PRD](01-PRD.md) |
+| Structure, cache, sync, features | [3 ARCHITECTURE](03-ARCHITECTURE.md), [4 DATABASE](04-DATABASE.md) |
+| How a screen looks: colour, type, layout, components, the owner's style choices | root [`DESIGN.md`](../DESIGN.md) (and the Figma draft in `design/figma-draft/`, §0 there) |
+| How a screen behaves: the UX laws and rules, screen flows | [2 DESIGN](02-DESIGN.md) |
+| The chat's model, Prime-a.b, the review log | [7 AI FALLBACK](07-AI-FALLBACK.md) |
+| Another AI app reading Prime (Prime as an MCP server) · a dev tool reading Prime's repo | [21 MCP DOOR](21-MCP-DOOR.md) · [12 MCP CONNECTION](12-MCP-CONNECTION.md) |
+| Login, roles, keys | [11 AUTH & SECURITY](11-AUTH-SECURITY.md) |
+| Tests · speed · debugging | [14](14-TESTING-QA.md) · [17](17-PERFORMANCE.md) · [15](15-DEBUGGING.md) |
 
-## 3. Data safety rules (never break)
-- **Supabase first (owner, 2026-12-06).** The household data lives in the `data_<tab>` tables; the spreadsheets are kept in step (docs/03-ARCHITECTURE.md §5). Features read and write through their models only: never write a `data_*` table or a spreadsheet tab directly, or the sync loses track of the change. A script that changes data goes through the models too, then runs the sync.
-- **Never write or overwrite a formula column.** The app computes derived values itself and leaves formula columns untouched.
-- Every row has a permanent `app_id` (UUID v7). Every link, including account and category, stores `app_id`, never a row number, a name or the transaction `readable_id`.
-- Set `updated_at` on every write.
-- Before updating or deleting a row, re-read it and check its `app_id` at that position.
-- `amount` is always positive. The sign comes from the transaction type.
-- Hard delete only after a confirmation. A row with `source_type` is edited through its fuel or maintenance log.
-- Dates are calendar dates stored at 00:00 UTC. "Today" uses the user's timezone.
-- IDR values use the current exchange rate (Q30).
+## 2. Code structure
+- One feature per business entity under `features/`: flat files with a layer suffix (`*.model.ts`, `*.rules.ts`, `*.queries.ts`, `*.actions.ts`), screens and components named after the feature.
+- `app/**/page.tsx` is one import and one render of the feature screen. Metadata, loading and logic live in the feature; the files Next.js requires in `app/` (`loading.tsx`, `error.tsx`, `layout.tsx`, `route.ts`) are thin wrappers.
+- A view calls controllers; a controller calls models and `lib/`; a model never imports a view or controller. A feature uses another feature only through its `index.ts`.
+- Business rules are pure functions in `*.rules.ts`. One shared zod schema per entity for types, form and action.
+- Every feature has a `manifest.ts` ([3 ARCHITECTURE](03-ARCHITECTURE.md) §2). A change that makes a feature import another adds it to `depends` in the same change; the manifest test fails otherwise.
+- Reads use TanStack Query with server prefetch and hydrate; lists use TanStack Table.
+- A spreadsheet read a page shows is a `'use cache: remote'` function that starts with `sheetsCacheEntry()` and wraps its body in `loggedRead` (`lib/sheets-cache.ts`), exported as `cache(() => readX())` (an arrow, never `cache(readX)`). Never cache raw rows or a read a write checks. Every action that writes to the spreadsheets calls `sheetsChanged()`.
+- Every element returned from a loop has a stable `key`, fragments included: `<Fragment key={...}>`, never `<>` (owner 2026-12-04; lint enforces it). Use an id, not the index, when the order can change.
 
-## 4. Security rules
-- Passwords and credentials never go into the spreadsheet. The family can open it.
-- Secrets live only in server environment variables: Supabase service key, Gmail App Password, AI keys, VAPID private key, cron secret, `AUTH_SECRET`. Never use a `NEXT_PUBLIC_` prefix for them.
-- Every action checks the session. Admin actions check the role.
-- Never log passwords, tokens or full keys. Never show raw storage errors to users.
+## 3. Data safety (never break)
+- **Supabase first (owner 2026-12-06).** The household data lives in the `data_<tab>` tables and the spreadsheets are kept in step ([3 ARCHITECTURE](03-ARCHITECTURE.md) §5). Read and write through the models only; never write a `data_*` table or a spreadsheet tab directly, or the sync loses the change. A script that changes data goes through the models, then runs the sync.
+- Never write or overwrite a formula column.
+- Every row has a permanent `app_id` (UUID v7); every link stores `app_id`, never a row number, a name or the `readable_id`. Set `updated_at` on every write. Before updating or deleting, re-read the row and check its `app_id` at that position.
+- `amount` is always positive; the sign comes from the type. Dates are calendar dates at 00:00 UTC; "today" uses the user's timezone. IDR values use the current exchange rate (Q30).
+- **Hard delete only after a confirmation.** A row with `source_type` is edited through its fuel or maintenance log.
 
-## 5. Tools
-- Use the MCP servers and guardrails in [12 MCP CONNECTION](12-MCP-CONNECTION.md). Look up current library and framework docs (for example through Context7) before using an API you are not sure about.
-- Never point a tool at the real household spreadsheet or the production Supabase project.
-- Running `shadcn add` again on button, input or select brings back `rounded-4xl` and drops `cursor-pointer`. After any re-generation, check radius (`rounded-lg`) and cursor against [`DESIGN.md`](../DESIGN.md) §9.
+## 4. Security
+- Passwords and credentials never go into the spreadsheet (the family can open it). Secrets live only in server environment variables (Supabase service key, Gmail App Password, AI keys, VAPID private key, cron secret, `AUTH_SECRET`), never with a `NEXT_PUBLIC_` prefix.
+- Every action checks the session; admin actions check the role.
+- Never log passwords, tokens or full keys; never show raw storage errors to users.
+- **Never point a tool, script or review at the real household spreadsheet or the production Supabase project** unless the owner asks for that run (a read-only review such as `scripts/chat-read.mjs` is the example). No tool, MCP server or other door that can write is opened without the owner's word.
 
-## 6. Working rules
-- Tests ([14 TESTING](14-TESTING-QA.md), Q99; the Next.js testing guide's setup, owner 2026-12-06): Vitest next to the file it tests, `*.test.ts` for pure rules (`money.ts` → `money.test.ts`) and `*.test.tsx` for client components with React Testing Library. A new or changed pure rule gets a test in the same change; so does a new shared component's behaviour. Layout, phone drawers and whole screens go to Playwright in `e2e/` (`pnpm test:e2e`), which reads and never saves, except the opt-in `e2e/crud.spec.ts` (`E2E_WRITE=1`, development data only, owner 2026-12-10): run it when a change touches the entry form, the list's save or the transaction actions. Run `pnpm test`, `pnpm exec tsc --noEmit` and `pnpm lint` before every commit; `pnpm test:e2e` when a change touches layout or a screen's flow. Keep rules pure so they stay cheap to test.
-- UI text goes through the i18n messages from the start (English first). A new key goes into `messages/en.json` and, in the same change, into `id`, `ko`, `ja`, `zh-Hans` and `zh-Hant`; keep every `{placeholder}`. Check: each translation has every key of `en.json` except `designSystem`, and no key `en.json` lacks.
-- One toast system. Remove the unused `sonner` leftovers instead of mounting a second one.
-- Keep changes small and in the feature that owns them. Do not reorganize folders or rename files without asking.
-- Speed ([17 PERFORMANCE](17-PERFORMANCE.md), owner 2026-12-06): run `pnpm perf` only when the owner asks for it (owner, 2026-12-07: "perf test now not before pushing but manual as i want"), never on your own, not even before a `master` push. When pushing to `master`, remind the owner of the last measurement: its date and numbers from the last entry in §4 of that doc. Hold new code to the rules in §2 of that doc: the first screen from the server, plain saves shown at once, a timeout on every outside call, heavy parts loaded on open, no new service without a measurement.
-- Update the docs in the same change when a decision changes, and add a line to the change log in [1 PRD](01-PRD.md).
-- A style or behavior the owner prefers (for example underlined tabs, centered empty states, the amount keypad) is written in the root [`DESIGN.md`](../DESIGN.md) in the same change, with the date, so later work follows it.
-- A form that saves, toasts and closes uses `hooks/use-save-action.ts`; do not copy that block into a screen. A form that does more after a save keeps its own.
-- A new shared component (in `components/` or `components/ui/`), or a new variant of one, gets its specimen on the design system page (`features/design-system/*`, `/design/system`) in the same change. The page is the reference: change a component there first, then in the screens.
+## 5. UI, text and tests
+- Phone and desktop are separate layouts chosen on the server by `getDevice()` (`lib/device.ts`, DESIGN.md §5), never by window width. A screen whose UX differs gets `<page>.phone.tsx` and `<page>.desktop.tsx` sharing one loader or hook; tablets get the phone layout. In client code use `useDevice()`, not `useIsMobile` or `md:hidden`; forms use `FormSheetContent`.
+- A style or behaviour the owner prefers goes into `DESIGN.md` in the same change, with the date. A new UX rule is checked against the existing ones first ([2 DESIGN](02-DESIGN.md) §1.6); on a conflict, ask, compare strengths and weaknesses, and recommend keeping or changing.
+- A new shared component or variant gets its specimen on `/design/system` (`features/design-system/*`) in the same change; change a component there first. Re-running `shadcn add` on button, input or select brings back `rounded-4xl` and drops `cursor-pointer`: check `rounded-lg` and the cursor against DESIGN.md §9.
+- A form that saves, toasts and closes uses `hooks/use-save-action.ts`. One toast system; remove leftover `sonner`.
+- **UI text goes through i18n from the start.** A new key goes into `messages/en.json` and, in the same change, into `id`, `ko`, `ja`, `zh-Hans` and `zh-Hant`, keeping every `{placeholder}`.
+- **Tests** ([14 TESTING](14-TESTING-QA.md)): Vitest beside the file (`*.test.ts` for pure rules, `*.test.tsx` for client components); a new or changed pure rule gets its test in the same change. Layout and whole screens go to Playwright in `e2e/`, which reads and never saves, except the opt-in `e2e/crud.spec.ts` (`E2E_WRITE=1`, development data only).
+- **Checks on the owner's PC.** Before a commit run the tests of the folders you changed, `pnpm exec tsc --noEmit` and lint of those folders. `tsc` takes about 100 seconds: run it in the background. The full `pnpm test`, `pnpm lint`, `pnpm build` and any e2e go in [HANDOVER](HANDOVER.md) and run only when the owner agrees: the full e2e suite has crashed the PC, so one spec at a time.
+- **Speed** ([17 PERFORMANCE](17-PERFORMANCE.md)): run `pnpm perf` only when the owner asks, never on your own and not before a `master` push. Hold new code to §2 of that doc (first screen from the server, plain saves shown at once, a timeout on every outside call, heavy parts loaded on open, no new service without a measurement).
+- Keep changes small and in the feature that owns them; do not reorganize folders or rename files without asking. Update the docs in the same change when a decision changes, with a line in the change log of [1 PRD](01-PRD.md).
 
-### 6.1 AI rules (the chat's model fallback, Q125)
+## 6. The chat's model (Q125)
+A model reads, code decides. Read [7 AI FALLBACK](07-AI-FALLBACK.md) before changing it. In short:
+- Prime (the default) reads with the dictionary and the typing pattern, and asks a model only for what it cannot read or is under 80% sure of.
+- Only the message, the member's last six lines (Q129) and the names of accounts and categories are sent. The answer is validated JSON and its names are matched by code; it never overrides the dictionary and never saves by itself. The model does no arithmetic: the read tools compute.
+- No write tools for the model. (One write door was opened on 2026-12-18: the chat deletes an entry this conversation saved, after a confirmation.)
+- Every call is recorded in `assistant_fallbacks` with the reason and no text. Keys live only in server env vars.
+- New read tools go into `assistantTools` once; the model, the in-app chat and the MCP door all read that list ([21 MCP DOOR](21-MCP-DOOR.md)).
 
-A model reads, code decides. Read `docs/07-AI-FALLBACK.md` (also kept as the local skill `assistant-fallback`) before changing it. In short: Prime (the default) reads with the dictionary and asks a model only for the rest; only the message, the member's last six lines (Q129) and the names of accounts and categories are sent; the answer is validated JSON and its names are matched by code; it never overrides the dictionary and never saves by itself (the category is asked, its guess first); no write tools (the model may also answer a question in its own words from the read tools, docs/07-AI-FALLBACK.md); every call is recorded in `assistant_fallbacks` with the reason and no text, so the dictionary can be taught that reason and the model called less. The key lives only in server env vars. No tool, MCP server or other door that can write is opened without the owner's word. (One was opened on 2026-12-18: the chat deletes an entry this conversation saved after a confirmation, docs/07-AI-FALLBACK.md rule 5.)
+## 7. Git, releases and gsheet-orm
+- **Prime:** work, commit and push on the `claude` branch without asking. Pool minor patches into one commit at a checkpoint. Stage explicit paths, never `git add -A` (the owner adds files in parallel).
+- **`master`:** never merge or push unless the owner asks in that conversation; each request covers that one push. When pushing, remind the owner of the last measurement in [17 PERFORMANCE](17-PERFORMANCE.md) §4 (date and numbers).
+- **Version:** `package.json` stays 0.x until v1. A finished release raises the middle number, a `master` push between releases the last. Bump it on `claude` with the first change after a release, so `master` never carries a number twice. Before a `master` push, the version gets its entry at the top of `CHANGELOG.md` (`## <version> · <date>`, then Added, Changed, Fixed in plain words for the household; a test fails if its first version differs from `package.json`), and the pushed commit is tagged `v<version>`.
+- **gsheet-orm** (`c:\xampp\htdocs\gsheet-orm` on the office PC, `c:\App\gsheet-orm` on the home PC; its own `AGENTS.md`): commit on its `claude` branch, build and commit `dist/` with the source, fast-forward `main`, push both, without asking. Changes stay general, never Prime-specific.
+- **After every gsheet-orm push**, update Prime at once: change the pin in `package.json` (`github:mnugrohoe/gsheet-orm#<commit>`), run `pnpm install`, the type check, lint and tests, and commit `package.json` and the lockfile on `claude`.
+- This PC's Git fails on HTTPS with "unable to get local issuer certificate": use `git -c http.sslBackend=schannel ...`; for pnpm set `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.sslBackend GIT_CONFIG_VALUE_0=schannel`.
+- A manual deploy is `vercel deploy` from the working tree (a preview); `.vercelignore` keeps `.env*` out of it.
 
-## 7. Git and the gsheet-orm dependency (set by the owner, 2026-12-04)
-- **Prime:** work, commit and push only on the `claude` branch, without asking. **Never merge or push to `master` unless the owner asks in that conversation**; each request covers that one push only (2026-12-04).
-- **gsheet-orm** (`c:\xampp\htdocs\gsheet-orm` on the office PC, `c:\App\gsheet-orm` on the home PC, its own `AGENTS.md`): commit on its `claude` branch, build and commit `dist/` with the source, then fast-forward its `main` and push both, without asking. Library changes stay general, never Prime-specific.
-- **After every gsheet-orm push**, update Prime right away: the dependency is pinned to one gsheet-orm commit (`github:mnugrohoe/gsheet-orm#<commit>`, since F16), so change the pin in `package.json` to the new commit, run `pnpm install`, the type check, lint and `pnpm test`, and commit `package.json` and the lockfile on Prime's `claude` branch.
-- **Version** (owner question 2026-12-06): `version` in `package.json` stays 0.x until v1 (R4). A finished release raises the middle number (Foundation 0.1.0, R1 0.2.0, R2 0.3.0, R3 0.4.0, R4 1.0.0); a `master` push between releases raises the last (0.1.1, 0.1.2): every fix or small feature that reaches production gets its own patch number. Bump it on `claude` as soon as the first change after a release lands, so `master` always carries a number it has not carried before, and tag the commit `v<version>` when it goes to `master`. **Before every `master` push (owner, 2026-12-08)**, the version gets its entry at the top of the root `CHANGELOG.md` (`## <version> · <date>`, then Added, Changed, Fixed in plain words for the household); the About page in Settings shows it, and a test fails when its first version differs from `package.json`. **Check before every commit (owner, 2026-12-06: "don't forget to update versioning"):** if `package.json` still carries the version of the latest `v*` tag (`git describe --tags --abbrev=0 origin/master`), this commit raises it, in the same commit. Never leave new work on `claude` under a released number.
-- This machine's Git fails on HTTPS with "unable to get local issuer certificate". Use `git -c http.sslBackend=schannel ...`; for pnpm, set `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.sslBackend GIT_CONFIG_VALUE_0=schannel` on the command.
+## 8. Tools
+Use the dev-tool MCP servers and guardrails in [12 MCP CONNECTION](12-MCP-CONNECTION.md), and look up current library docs (for example through Context7) before using an API you are not sure about.

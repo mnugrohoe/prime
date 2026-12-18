@@ -1,7 +1,7 @@
 # 12. MCP CONNECTION: development tools for AI assistants
 
-**Status:** DRAFT (Q69). Covers the MCP servers an AI coding assistant uses while building Prime. Prime itself does not offer or use an MCP server.
-**Last updated:** 2026-12-04
+**Status:** DRAFT (Q69). Covers the MCP servers an AI coding assistant uses while building Prime. Prime itself is also an MCP server for other AI apps, which is a separate matter: [21 MCP DOOR](21-MCP-DOOR.md).
+**Last updated:** 2026-12-18
 **Related:** [6 AGENTS](06-AGENTS.md) · [9 SETUP](09-SETUP.md) · [11 AUTH & SECURITY](11-AUTH-SECURITY.md)
 
 Server names, flags and URLs change. Check each server's own page before setup. The details below were read on 2026-12-04.

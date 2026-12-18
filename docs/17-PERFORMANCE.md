@@ -31,7 +31,7 @@ pnpm perf http://localhost:3005 <file holding a dev prime_session token> /dashbo
 pnpm perf https://primehome-app.vercel.app - /login
 ```
 
-`pnpm perf` runs Lighthouse on mobile with real DevTools throttling (slow 4G, 4x slower CPU), twice per page; read the second run. Signed-in pages are measured on the production build served locally with development data; never forge a production session (docs/06-AGENTS.md §5). Lighthouse's default simulated throttling overstates pages that stream, so use the real throttling this script sets.
+`pnpm perf` runs Lighthouse on mobile with real DevTools throttling (slow 4G, 4x slower CPU), twice per page; read the second run. Signed-in pages are measured on the production build served locally with development data; never forge a production session (docs/06-AGENTS.md §4). Lighthouse's default simulated throttling overstates pages that stream, so use the real throttling this script sets.
 
 Server time without the browser: `curl -w "%{time_starttransfer} %{time_total}"` on a page with the session cookie. Production function start: `curl` the cron route, which answers 401 at once.
 

@@ -2,7 +2,7 @@
 //   node scripts/chat-read.mjs <envfile> [--since=<ISO time>] [--members]
 // Counts cover every member; message text is Developer logins only, unless --members. Digits are masked.
 // The same rule as the app (Q123): another member's text only ever with numbers masked.
-// Production only when the owner asks (docs/06-AGENTS.md §5).
+// Production only when the owner asks (docs/06-AGENTS.md §4).
 import crypto from "node:crypto";
 import fs from "node:fs";
 import pg from "pg";

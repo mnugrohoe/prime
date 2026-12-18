@@ -8,7 +8,7 @@ import { SESSION_COOKIE, signSession, type SessionPayload } from "../lib/session
 import { watchErrors } from "./helpers";
 
 // Sign-in and the session manager through the real login form. It adds two temporary logins to the
-// development Supabase project (never production, docs/06-AGENTS.md §5) and deletes them afterwards,
+// development Supabase project (never production, docs/06-AGENTS.md §4) and deletes them afterwards,
 // so it runs only with E2E_WRITE=1 and against a local server.
 const write = process.env.E2E_WRITE === "1";
 const password = randomBytes(18).toString("base64url");

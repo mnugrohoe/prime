@@ -2,7 +2,7 @@
 //   pnpm build && pnpm start -p 3005
 //   pnpm perf http://localhost:3005 <file with a prime_session token, or -> /dashboard /transactions ...
 // Prints LCP, CLS, TBT (the lab stand-in for INP), FCP and the bytes loaded. Never point it at production
-// with a forged session (docs/06-AGENTS.md §5); the signed-out pages there are fine.
+// with a forged session (docs/06-AGENTS.md §4); the signed-out pages there are fine.
 import lighthouse from "lighthouse";
 import * as chromeLauncher from "chrome-launcher";
 import { readFileSync } from "node:fs";
