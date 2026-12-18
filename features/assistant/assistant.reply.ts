@@ -14,7 +14,8 @@ import { classify, train } from "./assistant.classify";
 import { splitItems } from "./assistant.items";
 import { readTransfer } from "./assistant.transfer";
 import { answerWithModel } from "./assistant.answer";
-import { CONFIDENCE_MIN, confidenceOf, confidenceSteps, type Step } from "./assistant.confidence";
+import { CONFIDENCE_MIN, confidenceSteps, sumOf, type Step } from "./assistant.confidence";
+import { patternPenalty, shapeOf, signature } from "./assistant.shape";
 import { readWithModel, type FallbackReason, type ModelAttempt, type ModelProvider } from "./assistant.model";
 import { followUp, groupNamed, optionNamed, readMessage, routeAll, unnamedTopic, wantsMore, type Named, type Reading, type ReaderContext } from "./assistant.reader";
 import { runAssistantTool, type AssistantToolName } from "./assistant.tools";
@@ -73,6 +74,8 @@ export interface ReplyTrace {
   confidence?: number;
   /** How the score adds up, line by line. */
   steps?: Step[];
+  /** How the message was typed, as classes (`CAT AMT ACC`): no word and no figure, so it can be kept and counted. */
+  shape?: string;
   /** The read tools that ran for the answer, with what they were asked (never the result). */
   tools?: { tool: string; input?: Record<string, unknown> }[];
 }
@@ -98,8 +101,13 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   }
   const route = routes[0] ?? null;
   const more = route?.kind === "tool" && route.tool !== "add_todo" && (wantsMore(message) || unnamedTopic(message, route));
-  trace.confidence = confidenceOf(route, more);
-  trace.steps = confidenceSteps(route, more);
+  // how it was typed: `CAT AMT ACC`, no word and no figure; a mix of kinds takes points off the score
+  const shape = shapeOf(message, context);
+  trace.shape = signature(shape);
+  const penalty = patternPenalty(shape, routes.map((r) => r.kind));
+  const scored = (remembered?: { category: boolean; guess?: number }): Step[] => [...confidenceSteps(route, more, remembered), ...(penalty.points ? [{ k: "shape" as const, points: penalty.points, max: 0 }] : [])];
+  trace.steps = scored();
+  trace.confidence = sumOf(trace.steps);
   // the member asked for the model instead of the dictionary: it answers in its own words, or reads the message as an entry to confirm
   if (ai && !pending && hooks?.model) {
     const viaModel = route?.kind === "transaction" ? await modelReply(user, message, context, "partial_route", route.reading, hooks, previous) : ((await modelAnswer(message, context, "partial_route", hooks, previous)) ?? (await modelReply(user, message, context, "no_route", undefined, hooks, previous)));
@@ -173,8 +181,8 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   if (route.reading.category.kind === "none") draft.category = past?.category ?? null;
   const guessed = route.reading.category.kind === "none" && !draft.category ? (past?.guessed ?? null) : null;
   const remembered = { category: route.reading.category.kind === "none" && draft.category !== null, ...(guessed ? { guess: guessed.probability } : {}) };
-  trace.confidence = confidenceOf(route, false, remembered);
-  trace.steps = confidenceSteps(route, false, remembered);
+  trace.steps = scored(remembered);
+  trace.confidence = sumOf(trace.steps);
   // an amount with no category the dictionary or the past knows: the model may suggest one, asked first, never saved
   let triedModel = false;
   if (route.reading.category.kind === "none" && !draft.category && !route.reading.guess?.category && !guessed) {

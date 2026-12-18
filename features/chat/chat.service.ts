@@ -70,7 +70,7 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
     const readBy = attempts.findLast((a) => (a.outcome === "valid" || a.result) && a.model)?.model ?? undefined;
     // the tools the dictionary ran, then the ones the model called by name (its answer reads the same read tools)
     const toolsRan = [...(trace.tools ?? []), ...attempts.flatMap((a) => (a.tools ?? []).map((tool) => ({ tool })))];
-    const bot = await appendMessage(user.id, { author: "bot", reply, meta: { ...(trace.confidence !== undefined ? { confidence: trace.confidence, steps: trace.steps } : {}), ...(readBy ? { model: readBy } : {}), ...(toolsRan.length ? { tools: toolsRan } : {}) } });
+    const bot = await appendMessage(user.id, { author: "bot", reply, meta: { ...(trace.confidence !== undefined ? { confidence: trace.confidence, steps: trace.steps, ...(trace.shape ? { shape: trace.shape } : {}) } : {}), ...(readBy ? { model: readBy } : {}), ...(toolsRan.length ? { tools: toolsRan } : {}) } });
     await recordEvent(user.id, bot.id, reply);
     await recordFallbacks(user.id, member.id, bot.id, attempts, reservations);
     if (isRepeat(before, parsed.data, Date.now())) await recordRepeat(user.id, bot.id);

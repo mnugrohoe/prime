@@ -16,7 +16,7 @@ export interface Remembered {
 
 /** One line of the sum: what was read (`k`), the points it gave and the most it could give. Shown in the reply's small dropdown. */
 export interface Step {
-  k: "noRoute" | "talk" | "keyword" | "keywordMore" | "amount" | "category" | "account" | "date" | "words";
+  k: "noRoute" | "talk" | "keyword" | "keywordMore" | "amount" | "category" | "account" | "date" | "words" | "shape";
   points: number;
   max: number;
 }
@@ -37,6 +37,9 @@ export function confidenceSteps(route: Route | null, more = false, remembered: R
   ];
 }
 
+/** The score of a list of steps, between 0 and 100. */
+export const sumOf = (steps: Step[]) => Math.max(0, Math.min(100, steps.reduce((sum, step) => sum + step.points, 0)));
+
 export function confidenceOf(route: Route | null, more = false, remembered: Remembered = { category: false }): number {
-  return Math.min(100, confidenceSteps(route, more, remembered).reduce((sum, step) => sum + step.points, 0));
+  return sumOf(confidenceSteps(route, more, remembered));
 }

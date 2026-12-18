@@ -469,7 +469,7 @@ function BotMessage() {
                     <li key={step.k} className="flex items-center justify-between gap-3">
                       <span className="text-muted-foreground">{text.via.steps[step.k]}</span>
                       <span className={cn("tabular-nums", step.points < step.max && "text-amber-700 dark:text-amber-300")}>
-                        {step.points}/{step.max}
+                        {step.max === 0 ? step.points : `${step.points}/${step.max}`}
                       </span>
                     </li>
                   ))}
@@ -480,6 +480,12 @@ function BotMessage() {
                     </li>
                   )}
                 </ul>
+                {meta?.shape && (
+                  <p className="mt-2 flex items-center justify-between gap-3 text-muted-foreground">
+                    <span>{text.via.steps.shapeLine}</span>
+                    <span className="font-mono text-popover-foreground">{meta.shape}</span>
+                  </p>
+                )}
                 {meta?.model && <p className="mt-2 text-muted-foreground">{text.via.steps.model.replace("{model}", meta.model)}</p>}
               </div>
             </details>
