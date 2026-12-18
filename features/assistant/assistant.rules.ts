@@ -106,6 +106,8 @@ export interface EntryRow {
   category: string;
   amount: number;
   currency: string;
+  /** Income is rare, so the list marks it; absent or false is an expense or a transfer. */
+  income?: boolean;
 }
 
 /** The latest entries first; `rows` are already filtered. */
