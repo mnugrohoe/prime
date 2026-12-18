@@ -10,6 +10,7 @@ import { answerAsk, draftFrom, nextGap, shareAnswer, withChoice, type BotReply, 
 import { readChange } from "./assistant.correct";
 import { isCancel, isCorrection } from "./assistant.words";
 import { recall } from "./assistant.history";
+import { classify, train } from "./assistant.classify";
 import { splitItems } from "./assistant.items";
 import { readTransfer } from "./assistant.transfer";
 import { answerWithModel } from "./assistant.answer";
@@ -45,12 +46,20 @@ export async function readerContext(user: CurrentUser): Promise<ReaderContext> {
 }
 
 /** The past entry with the same words: its category, and its account to offer first. */
-async function recalled(description: string, context: ReaderContext): Promise<{ category: Named | null; account: Named | null }> {
+async function recalled(description: string, context: ReaderContext): Promise<{ category: Named | null; account: Named | null; guessed: { category: Named; probability: number } | null }> {
   const rows = await allTransactionRows();
   const found = recall(description, rows.map((r) => ({ description: r.description, categoryAppId: r.category_app_id, accountAppId: r.account_app_id, date: r.date })));
   const category = context.categories.find((c) => c.appId === found.categoryAppId && c.active && !c.group && (c.type === "EXPENSE" || c.type === "INCOME"));
   const account = context.accounts.find((a) => a.appId === found.accountAppId && a.active);
-  return { category: category ? { appId: category.appId, name: category.fullName } : null, account: account ? { appId: account.appId, name: account.name } : null };
+  // no category from the same words: the classifier guesses from the household's whole history (assistant.classify.ts)
+  let guessed: { category: Named; probability: number } | null = null;
+  if (!category) {
+    const usable = new Map(context.categories.filter((c) => c.active && !c.group && (c.type === "EXPENSE" || c.type === "INCOME")).map((c) => [c.appId, c]));
+    const guess = classify(train(rows.filter((r) => usable.has(r.category_app_id)).map((r) => ({ description: r.description, categoryAppId: r.category_app_id }))), description);
+    const found = guess && usable.get(guess.categoryAppId);
+    if (guess && found) guessed = { category: { appId: found.appId, name: found.fullName }, probability: guess.probability };
+  }
+  return { category: category ? { appId: category.appId, name: category.fullName } : null, account: account ? { appId: account.appId, name: account.name } : null, guessed };
 }
 
 /** What the chat hands in for the model fallback: the provider (null when it is off) and where each attempt is reported. */
@@ -158,12 +167,13 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   const draft = draftFrom(route.reading);
   const past = route.reading.category.kind === "none" || route.reading.account.kind !== "one" ? await recalled(draft.description, context) : null;
   if (route.reading.category.kind === "none") draft.category = past?.category ?? null;
-  const remembered = { category: route.reading.category.kind === "none" && draft.category !== null };
+  const guessed = route.reading.category.kind === "none" && !draft.category ? (past?.guessed ?? null) : null;
+  const remembered = { category: route.reading.category.kind === "none" && draft.category !== null, ...(guessed ? { guess: guessed.probability } : {}) };
   trace.confidence = confidenceOf(route, false, remembered);
   trace.steps = confidenceSteps(route, false, remembered);
   // an amount with no category the dictionary or the past knows: the model may suggest one, asked first, never saved
   let triedModel = false;
-  if (route.reading.category.kind === "none" && !draft.category && !route.reading.guess?.category) {
+  if (route.reading.category.kind === "none" && !draft.category && !route.reading.guess?.category && !guessed) {
     triedModel = true;
     const reply = await modelReply(user, message, context, "category_none", route.reading, hooks, previous);
     if (reply) return reply;
@@ -181,7 +191,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   };
   // a mistyped word's meaning, or the account used last time for the same words, is offered first; still a tap
   for (const field of ["account", "category"] as const) {
-    const first = reading.guess?.[field] ?? (field === "account" ? past?.account : null);
+    const first = reading.guess?.[field] ?? (field === "account" ? past?.account : guessed?.category);
     if (draft[field] || hint[field] || !first) continue;
     const options = await fallbackOptions(user, field, context);
     hint[field] = [first, ...options.filter((o) => o.appId !== first.appId)].slice(0, TOP);

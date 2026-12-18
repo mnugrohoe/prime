@@ -10,6 +10,8 @@ export const CONFIDENCE_MIN = 80;
 /** What a past entry with the same words gave: counts as a category found, though not as surely as a keyword. */
 export interface Remembered {
   category: boolean;
+  /** The classifier's guess for the category (0 to 1), when the dictionary and the past had none. */
+  guess?: number;
 }
 
 /** One line of the sum: what was read (`k`), the points it gave and the most it could give. Shown in the reply's small dropdown. */
@@ -28,7 +30,7 @@ export function confidenceSteps(route: Route | null, more = false, remembered: R
   return [
     // an amount under a thousand with no unit ("kopi 50") may be thousands
     { k: "amount", points: r.amount.kind === "one" ? (r.small !== undefined ? 25 : 35) : 0, max: 35 },
-    { k: "category", points: r.category.kind === "one" ? 30 : r.category.kind === "many" ? 10 : remembered.category ? 24 : r.guess?.category ? 12 : 0, max: 30 },
+    { k: "category", points: r.category.kind === "one" ? 30 : r.category.kind === "many" ? 10 : remembered.category ? 24 : remembered.guess !== undefined ? 12 + Math.round(12 * remembered.guess) : r.guess?.category ? 12 : 0, max: 30 },
     { k: "account", points: r.account.kind === "one" ? 20 : r.account.kind === "many" ? 8 : r.guess?.account ? 10 : 12, max: 20 },
     { k: "date", points: 5, max: 5 },
     { k: "words", points: r.description.trim() ? 10 : 0, max: 10 },

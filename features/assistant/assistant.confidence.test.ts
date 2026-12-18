@@ -26,6 +26,11 @@ describe("confidenceOf", () => {
     expect(confidenceOf(none)).toBeLessThan(CONFIDENCE_MIN);
     expect(confidenceOf(none, false, { category: true })).toBeGreaterThanOrEqual(CONFIDENCE_MIN);
   });
+  it("counts a classifier guess by how sure it is", () => {
+    const none = reading({ category: { kind: "none" }, account: { kind: "none" } });
+    expect(confidenceOf(none, false, { category: false, guess: 1 })).toBeGreaterThanOrEqual(CONFIDENCE_MIN);
+    expect(confidenceOf(none, false, { category: false, guess: 0.3 })).toBeLessThan(CONFIDENCE_MIN);
+  });
   it("falls under the limit with no amount", () => {
     expect(confidenceOf(reading({ amount: { kind: "none" } }))).toBeLessThan(CONFIDENCE_MIN);
   });
