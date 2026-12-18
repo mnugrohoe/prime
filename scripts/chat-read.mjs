@@ -1,6 +1,7 @@
 // Reads the chat for a review, read-only, from a given time on (docs/07-AI-FALLBACK.md, "Review log").
 //   node scripts/chat-read.mjs <envfile> [--since=<ISO time>] [--members]
-// Counts cover every member; message text is Developer logins only, unless --members. Digits are masked.
+// Counts cover every member; message text is Developer logins only, unless --members. Digits are masked unless --numbers
+// (owner 2026-12-18, for now: to see where and when an error happened).
 // The same rule as the app (Q123): another member's text only ever with numbers masked.
 // Production only when the owner asks (docs/06-AGENTS.md §4).
 import crypto from "node:crypto";
@@ -37,7 +38,7 @@ function open(context, sealed) {
 }
 // stored text is printed with its control characters replaced, so a message cannot drive the terminal (Cloudflare audit F-8e134bda89)
 const plain = (text) => String(text).replace(/[\p{Cc}\p{Cf}]/gu, "?");
-const mask = (text) => plain(String(text).replace(/\d/g, "9").replace(/\s+/g, " ")).slice(0, 160);
+const mask = (text) => plain(args.includes("--numbers") ? String(text).replace(/\s+/g, " ") : String(text).replace(/\d/g, "9").replace(/\s+/g, " ")).slice(0, 160);
 
 const db = new pg.Client({ connectionString: env.SUPABASE_DB_URL || env.DATABASE_URL, connectionTimeoutMillis: 15_000 });
 await db.connect();
@@ -46,11 +47,11 @@ try {
   const counts = async (title, sql) => {
     const { rows } = await db.query(sql, [since]);
     console.log(`## ${title}`);
-    for (const row of rows) console.log(Object.values(row).map((v) => (v === null || v.length === 0 ? "-" : plain(v))).join(" | "));
+    for (const row of rows) console.log(Object.values(row).map((v) => (v === null || (typeof v === "string" && v.length === 0) ? "-" : v instanceof Date ? v.toISOString() : plain(v))).join(" | "));
   };
   await counts("events", "select kind, detail, count(*) from chat_events where created_at > $1 group by 1, 2 order by 1, 3 desc");
   await counts("model calls", "select reason, outcome, model, gap, verdict, count(*) from assistant_fallbacks where created_at > $1 group by 1, 2, 3, 4, 5 order by 6 desc");
-  await counts("model errors", "select message, count(*) from app_logs where context = 'chat.model' and created_at > $1 group by 1 order by 2 desc limit 10");
+  await counts("model errors", "select message, count(*), min(created_at) as first, max(created_at) as last from app_logs where context = 'chat.model' and created_at > $1 group by 1 order by 2 desc limit 10");
 
   const roles = args.includes("--members") ? ["DEVELOPER", "ADMIN", "MEMBER"] : ["DEVELOPER"];
   const { rows } = await db.query(
@@ -61,8 +62,8 @@ try {
   for (const row of rows) {
     const payload = open(`${row.conversation_id}:${row.id}`, row.payload);
     if (!payload) continue;
-    if (payload.author === "member") console.log(`U: ${mask(payload.text)}`);
-    else console.log(plain(`  B: ${payload.reply.kind} ${payload.reply.field ?? payload.reply.tool ?? payload.reply.code ?? ""}`));
+    if (payload.author === "member") console.log(`${row.created_at.toISOString()} U: ${mask(payload.text)}`);
+    else console.log(plain(`${row.created_at.toISOString()}   B: ${payload.reply.kind} ${payload.reply.field ?? payload.reply.tool ?? payload.reply.code ?? ""}`));
   }
   const last = await db.query("select max(created_at) as at from chat_messages");
   console.log(`## read up to ${last.rows[0].at?.toISOString() ?? "-"} (use as --since next time)`);

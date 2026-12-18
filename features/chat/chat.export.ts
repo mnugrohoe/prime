@@ -2,7 +2,7 @@ import "server-only";
 import { getCurrentUser } from "@/features/auth";
 import { canAccess } from "@/lib/roles";
 import { recordLog } from "@/lib/app-log";
-import { maskNumbers } from "./chat.mask";
+import { roomNumbers } from "./chat.mask";
 import { listRooms } from "./chat.rooms";
 import { readMessages } from "./chat.store";
 import { toJson, toMarkdown } from "./chat.export.rules";
@@ -26,7 +26,7 @@ export async function exportChat(request: Request): Promise<Response> {
     const room = other ? (await listRooms()).find((r) => r.userId === member) : null;
     if (other && !room) return new Response(null, { status: 404 });
     const messages = await readMessages(room?.userId ?? user.id, 5000, new Date(0));
-    const shown = room ? maskNumbers(messages) : messages;
+    const shown = room ? roomNumbers(messages) : messages;
     body = json ? toJson(shown) : toMarkdown(shown, user.timezone, room?.name ?? user.name);
   } catch (error) {
     // the button shows a toast for any failed answer; the log keeps why (never the messages)

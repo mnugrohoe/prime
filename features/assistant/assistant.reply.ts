@@ -84,9 +84,11 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   const context = await readerContext(user);
   // a model that could not be reached is not asked a second time for the same message: it only makes the member wait
   let unreachable = false;
+  const outcomes: string[] = [];
   const watched: FallbackHooks | undefined = hooks && {
     model: hooks.model,
     note: (attempt) => {
+      outcomes.push(attempt.outcome);
       unreachable ||= attempt.outcome === "error" || attempt.outcome === "timeout";
       hooks.note(attempt);
     },
@@ -109,9 +111,12 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   trace.steps = scored();
   trace.confidence = sumOf(trace.steps);
   // the member asked for the model instead of the dictionary: it answers in its own words, or reads the message as an entry to confirm
+  if (ai && !pending && !hooks?.model) return { kind: "error", code: "model_off" };
   if (ai && !pending && hooks?.model) {
-    const viaModel = route?.kind === "transaction" ? await modelReply(user, message, context, "partial_route", route.reading, hooks, previous) : ((await modelAnswer(message, context, "partial_route", hooks, previous)) ?? (await modelReply(user, message, context, "no_route", undefined, hooks, previous)));
+    const viaModel = route?.kind === "transaction" ? await modelReply(user, message, context, "partial_route", route.reading, watched, previous) : ((await modelAnswer(message, context, "partial_route", watched, previous)) ?? (await modelReply(user, message, context, "no_route", undefined, watched, previous)));
     if (viaModel) return viaModel;
+    // the member asked for the model and got nothing from it: say why, never the dictionary's answer again as if it had been asked
+    return { kind: "error", code: outcomes.includes("capped") ? "model_capped" : unreachable ? "model_unreachable" : outcomes.length === 0 ? "model_off" : "model_unread" };
   }
   // the bot is waiting on an answer: a typed one counts as much as a tap
   if (pending && isCorrection(message)) {

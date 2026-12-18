@@ -22,7 +22,7 @@ The member can also press **Ask AI instead** on the last answer to skip the dict
 3. Its answer is JSON in a fixed shape (`modelReadingSchema`); anything else is `invalid_json`. Its names are matched to the household's rows by code (`matchName`); an unknown or ambiguous name is a gap. An id it makes up is never used.
 4. It never overrides what the dictionary already read, and a model-read entry never saves by itself: the category is asked with its guess first, one tap to accept.
 5. **Delete from the chat (owner 2026-12-18):** "hapus kopi" or "delete the last one" names one entry this conversation saved and asks "Delete …? This cannot be undone" with Delete (red) and Keep entry. Only a tap on Delete, or a typed yes while that question is the last line, deletes it, through the transactions feature's own `deleteTransaction`. Code decides, the model is never asked; an entry made by a log and a transfer leg are refused. Nothing else the chat can do deletes, and it has no other write tool.
-6. A failure (timeout, error, bad JSON, capped) falls back to the plain "I cannot read that" reply. The chat never fails because of the model.
+6. A failure (timeout, error, bad JSON, capped) falls back to the plain "I cannot read that" reply. The chat never fails because of the model. When the member pressed **Ask AI instead**, a model that gave nothing is said so (`model_unreachable`, `model_capped`, `model_off`, `model_unread`), never the dictionary's answer again.
 7. **The model does no arithmetic and fills no gap.** A written answer uses only the totals, changes and averages the read tools return; a tool that found nothing reaches the writer as `notAvailable` so the answer says "no data for October" instead of guessing; answers open with the point, then short bullets or a table (the chat folds a long one behind "Read the full answer").
 
 ## Tools (`assistant.tools.ts`)
@@ -40,7 +40,7 @@ The default pick, and what Telegram uses. `assistant.version.ts` holds the versi
 - Costs and budgets for the gateway are on Vercel; the per-member daily cap here still counts every call.
 
 ## The table: why the model was called (`assistant_fallbacks`, migration 0010)
-One row per call: `reason` (`no_route` = could not tell it was an entry, `category_none` = amount read but no category known, `partial_route` = read, but under 80% sure or a question that asks for more than a figure), `outcome`, which fields the model `filled`, the ids it was matched to, the member's `verdict` (`accepted` / `chose_other`), the model id, latency and tokens. No message text, no amounts (Q123, Q124, Q125). `/chat/review` shows it per reason, and a Developer can open another member's room read only, numbers masked (`/chat/room/<id>`).
+One row per call: `reason` (`no_route` = could not tell it was an entry, `category_none` = amount read but no category known, `partial_route` = read, but under 80% sure or a question that asks for more than a figure), `outcome`, which fields the model `filled`, the ids it was matched to, the member's `verdict` (`accepted` / `chose_other`), the model id, latency and tokens. No message text, no amounts (Q123, Q124, Q125). `/chat/review` shows it per reason, and a Developer can open another member's room read only (`/chat/room/<id>`); its numbers are shown for now (owner 2026-12-18, to see where and when an error happened): `MASK_ROOM_NUMBERS` in `chat.mask.ts` brings the masking of Q123 back.
 
 ## Answer mode (Q127)
 When no route fits and a model is picked, `assistant.answer.ts` asks the model for a plan (which read tools, plus a developer note: `gap` and `dictionary_tools`), runs the tools, then asks it to write the answer from the results alone. The note never reaches the chat; `recordFallbacks` keeps it. Read tools only.
@@ -54,7 +54,7 @@ When no route fits and a model is picked, `assistant.answer.ts` asks the model f
 Never read production chats or point this at the production database without the owner's word ([6 AGENTS](06-AGENTS.md) §4).
 
 ## Review log: how far the chat has been read
-Start a review from the last row, not from the beginning: `node scripts/chat-read.mjs <envfile> --since=<read up to>` (read-only, digits masked, `--members` adds other members' text). After a review, add a row with the time the script prints. No message text in this table. Production only when the owner asks.
+Start a review from the last row, not from the beginning: `node scripts/chat-read.mjs <envfile> --since=<read up to>` (read-only, digits masked unless `--numbers`, `--members` adds other members' text; each line carries its time). After a review, add a row with the time the script prints. No message text in this table. Production only when the owner asks.
 
 | Reviewed | Database | Read up to (UTC) | Messages then | Found | Done |
 |---|---|---|---|---|---|

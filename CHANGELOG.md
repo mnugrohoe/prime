@@ -4,6 +4,12 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.27 · 2026-12-18
+
+### Changed
+- "Ask AI instead" no longer shows the same answer again when the AI model could not be reached. It says the model did not answer, that today's AI limit is reached, that no model is on, or that the model's reading could not be used.
+- For now, a Developer sees the numbers in another member's chat room (they are no longer hidden), to find where and when an error happened.
+
 ## 0.1.26 · 2026-12-18
 
 ### Added

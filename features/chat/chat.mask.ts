@@ -16,3 +16,10 @@ export function maskNumbers<T>(value: T): T {
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, maskNumbers(v)])) as T;
   return value;
 }
+
+/**
+ * Owner 2026-12-18, "for now": another member's room is shown with its numbers, so a Developer can see where and when an
+ * error happened. Set to true to mask them again (Q123).
+ */
+export const MASK_ROOM_NUMBERS = false;
+export const roomNumbers = <T,>(value: T): T => (MASK_ROOM_NUMBERS ? maskNumbers(value) : value);

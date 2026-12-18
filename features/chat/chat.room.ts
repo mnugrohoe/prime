@@ -1,7 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/features/auth";
-import { maskNumbers } from "./chat.mask";
+import { roomNumbers } from "./chat.mask";
 import { loadChat, type ChatData } from "./chat.data";
 import { listRooms } from "./chat.rooms";
 import { readMessages } from "./chat.store";
@@ -20,5 +20,5 @@ export async function loadRoom(member: string): Promise<RoomData> {
   const room = (await listRooms()).find((r) => r.userId === member);
   if (!room) notFound();
   const [base, messages] = await Promise.all([loadChat(), readMessages(room.userId, 200)]);
-  return { ...base, messages: maskNumbers(messages), who: room.name, canExport: false, reviewHref: null, telegram: null };
+  return { ...base, messages: roomNumbers(messages), who: room.name, canExport: false, reviewHref: null, telegram: null };
 }
