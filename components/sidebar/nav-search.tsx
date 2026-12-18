@@ -58,7 +58,7 @@ function Results({ entries, onPick }: { entries: NavEntry[]; onPick?: () => void
 }
 
 /** The sidebar's search button and its dialog; Ctrl+K (⌘K) opens it anywhere. */
-export function NavSearchDialog({ entries, text, className }: { entries: NavEntry[]; text: NavSearchText; className?: string }) {
+export function NavSearchDialog({ entries, text, className, compact }: { entries: NavEntry[]; text: NavSearchText; className?: string; /** An icon button for the top bar, next to the bell. */ compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const router = useRouter();
@@ -75,6 +75,18 @@ export function NavSearchDialog({ entries, text, className }: { entries: NavEntr
   }, []);
   return (
     <>
+      {compact ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={text.label}
+          title={`${text.label} (Ctrl K)`}
+          className={cn("flex h-8 items-center gap-2 rounded-lg border bg-background px-2.5 text-sm text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", className)}
+        >
+          <SearchIcon aria-hidden className="size-4 shrink-0" />
+          <kbd className="rounded border px-1 text-xs">Ctrl K</kbd>
+        </button>
+      ) : (
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -85,6 +97,7 @@ export function NavSearchDialog({ entries, text, className }: { entries: NavEntr
         <span className="flex-1 truncate text-left group-data-[collapsible=icon]:hidden">{text.label}</span>
         <kbd className="rounded border px-1 text-xs group-data-[collapsible=icon]:hidden">Ctrl K</kbd>
       </button>
+      )}
       <Dialog
         open={open}
         onOpenChange={(next) => {

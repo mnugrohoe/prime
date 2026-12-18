@@ -81,12 +81,13 @@ function crumbsFor(route: string, text: TopBarText, page: PageTitle | null): Cru
 
 const barClass = "flex h-12 shrink-0 items-center gap-4 border-b bg-background px-6";
 
-export function TopBar(props: { locale: Locale; text: TopBarText }) {
+export function TopBar({ actions, ...props }: { locale: Locale; text: TopBarText; /** The search and the bell, on the right. */ actions?: React.ReactNode }) {
   return (
     <div data-top-bar="" className={`sticky top-0 z-10 ${barClass}`}>
       <Suspense fallback={null}>
         <Crumbs {...props} />
       </Suspense>
+      {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
     </div>
   );
 }

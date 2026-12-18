@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, use, useState, useTransition } from "react";
+import { createContext, use, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowUpIcon, ClipboardCheckIcon, SparklesIcon } from "lucide-react";
-import { AssistantRuntimeProvider, AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useAui, useAuiState, useExternalStoreRuntime, type ThreadMessageLike } from "@assistant-ui/react";
+import { ArrowDownIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ClipboardCheckIcon, CopyIcon, SparklesIcon } from "lucide-react";
+import { ActionBarPrimitive, AssistantRuntimeProvider, AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useAui, useAuiState, useExternalStoreRuntime, type ThreadMessageLike } from "@assistant-ui/react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
@@ -15,8 +15,9 @@ import type { NumberFormat } from "@/lib/money";
 import { MODEL_COOKIE } from "./chat.model-cookie";
 import { TelegramLink } from "./chat-telegram";
 import { ChatExport } from "./chat-export";
-import { correctSave, pickOption, sendMessage, undoSave } from "./chat.actions";
-import { timeLabel } from "./chat.days";
+import { chatFrom, correctSave, pickOption, sendMessage, undoSave } from "./chat.actions";
+import { dayKey, dayLabel, previousDay, timeLabel } from "./chat.days";
+import { DayJump } from "./chat-calendar";
 import type { ChatMessage } from "./chat.store";
 import { ReplyView, type ChatText, type Choices } from "./chat-reply";
 import { EXAMPLES } from "./chat-panel-parts";
@@ -26,7 +27,8 @@ import { ModelSlot, QuickMenu, VoiceButton } from "./chat-controls";
 // Every line still goes through `sendMessage`, so the dictionary, the models, the rules of docs/07-AI-FALLBACK.md and the
 // delete confirmation are untouched; only the thread, the composer and the scrolling are the library's. A bot reply is one
 // assistant message whose `custom` data carries the `BotReply`, and the message component draws it with `ReplyView`, the
-// way a tool UI would. Not carried over yet (chat-panel.tsx keeps them): the day separators and the date jump.
+// way a tool UI would. The day separators, the date jump, the way back to the latest and the timed progress labels of
+// chat-panel.tsx are here too; the library adds the copy button and the jump to the bottom.
 
 type Answer = ActionResult<{ member?: ChatMessage; bot: ChatMessage }>;
 
@@ -36,6 +38,7 @@ interface Props {
   format: NumberFormat;
   timeZone: string;
   intlLocale: string;
+  today: string;
   reviewHref: string | null;
   canExport: boolean;
   choices: Choices;
@@ -52,6 +55,11 @@ interface ThreadContext {
   timeZone: string;
   intlLocale: string;
   choices: Choices;
+  dayStarts: Set<string>;
+  dayName: (day: string) => string;
+  jump: (day: string) => void;
+  today: string;
+  detached: boolean;
   lastId: string | undefined;
   busy: boolean;
   undone: Set<string>;
@@ -77,11 +85,24 @@ function convert(message: ChatMessage): ThreadMessageLike {
 }
 
 export function ChatThread(props: Props) {
-  const { initial, text, format, timeZone, intlLocale, reviewHref, canExport, choices, models, model: initialModel, telegram, className } = props;
+  const { initial, text, format, timeZone, intlLocale, today, reviewHref, canExport, choices, models, model: initialModel, telegram, className } = props;
   const [model, setModel] = useState(initialModel);
   const [messages, setMessages] = useState(initial);
   const [busy, start] = useTransition();
   const [sending, setSending] = useState(false);
+  // true while the log shows a slice from an older day (after a date jump) and not the latest messages
+  const [detached, setDetached] = useState(false);
+  const [jumpTo, setJumpTo] = useState<string | null>(null);
+
+  // after a slice from an older day replaces the log, bring that day to the top
+  useEffect(() => {
+    if (!jumpTo) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(`day-${jumpTo}`)?.scrollIntoView({ block: "start" });
+      setJumpTo(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [jumpTo]);
 
   const replies = messages.flatMap((m) => (m.payload.author === "bot" ? [m.payload.reply] : []));
 
@@ -94,9 +115,45 @@ export function ChatThread(props: Props) {
     setMessages((list) => [...list.filter((m) => m.id !== pending), ...(result.data.member ? [result.data.member] : []), result.data.bot]);
   }
 
+  const yesterday = previousDay(today);
+  const dayName = (day: string) => (day === today ? text.today : day === yesterday ? text.yesterday : dayLabel(day, intlLocale));
+  const dayStarts = new Set(messages.filter((m, i) => i === 0 || dayKey(m.at, timeZone) !== dayKey(messages[i - 1]!.at, timeZone)).map((m) => m.id));
+
+  async function latest() {
+    const result = await chatFrom();
+    if (result.ok) {
+      setMessages(result.data.messages);
+      setDetached(false);
+    }
+    return result.ok;
+  }
+
+  function jump(day: string) {
+    const here = document.getElementById(`day-${day}`);
+    if (here) {
+      here.scrollIntoView({ block: "start", behavior: "smooth" });
+      return;
+    }
+    start(async () => {
+      const result = await chatFrom(day);
+      if (!result.ok) {
+        toast.add({ title: text.failed, type: "error" });
+        return;
+      }
+      setMessages(result.data.messages);
+      setDetached(true);
+      setJumpTo(day);
+    });
+  }
+
   async function submit(line: string) {
     const clean = line.trim();
     if (!clean) return;
+    // a message always goes to the end of the conversation, so leave an older slice first
+    if (detached && !(await latest())) {
+      toast.add({ title: text.failed, type: "error" });
+      return;
+    }
     const pending = `pending-${Date.now()}`;
     setMessages((list) => [...list, { id: pending, at: new Date().toISOString(), payload: { author: "member", text: clean } }]);
     setSending(true);
@@ -123,8 +180,13 @@ export function ChatThread(props: Props) {
     timeZone,
     intlLocale,
     choices,
+    dayStarts,
+    dayName,
+    jump,
+    today,
+    detached,
     lastId: messages.at(-1)?.id,
-    busy: busy || sending,
+    busy: busy || sending || detached,
     undone: undoneIds(replies),
     changes: savedChanges(replies),
     pick: (messageId, appId) => start(async () => settle(await pickOption({ messageId, appId }))),
@@ -147,6 +209,17 @@ export function ChatThread(props: Props) {
             <h1 className="text-base font-semibold">{text.title}</h1>
             <Badge variant="secondary">{text.beta}</Badge>
             <div className="ml-auto flex items-center gap-1">
+              <DayJump
+                today={today}
+                intlLocale={intlLocale}
+                text={text}
+                onPick={jump}
+                trigger={
+                  <Button type="button" variant="ghost" size="icon" aria-label={text.jump}>
+                    <CalendarDaysIcon aria-hidden />
+                  </Button>
+                }
+              />
               {telegram && <TelegramLink linked={telegram.linked} text={text} />}
               {canExport && <ChatExport text={text} />}
               {reviewHref && (
@@ -166,7 +239,21 @@ export function ChatThread(props: Props) {
                 <Typing model={model === PRIME_MODEL ? null : (models.find((m) => m.id === model)?.label ?? null)} />
               </AuiIf>
             </div>
+            <ThreadPrimitive.ViewportFooter className="pointer-events-none sticky bottom-2 flex justify-center">
+              <ThreadPrimitive.ScrollToBottom asChild>
+                <Button type="button" variant="secondary" size="icon" aria-label={text.latest} className="pointer-events-auto rounded-full shadow disabled:hidden">
+                  <ArrowDownIcon />
+                </Button>
+              </ThreadPrimitive.ScrollToBottom>
+            </ThreadPrimitive.ViewportFooter>
           </ThreadPrimitive.Viewport>
+          {detached && (
+            <div className="flex shrink-0 justify-center pb-1">
+              <Button type="button" variant="secondary" size="sm" className="rounded-full" disabled={busy} onClick={() => start(async () => void (await latest()))}>
+                {text.latest}
+              </Button>
+            </div>
+          )}
           <Composer models={models} model={model} onModel={pickModel} />
         </ThreadPrimitive.Root>
       </Thread>
@@ -199,9 +286,34 @@ function Time({ at }: { at: Date | string }) {
   return <span className="px-1 text-xs text-muted-foreground tabular-nums">{timeLabel(typeof at === "string" ? at : at.toISOString(), timeZone, intlLocale)}</span>;
 }
 
+/** The day's separator above its first message; it opens the date jump. */
+function DaySeparator({ id, at }: { id: string; at: Date | string }) {
+  const { dayStarts, dayName, jump, today, intlLocale, text, timeZone } = useThread();
+  if (!dayStarts.has(id)) return null;
+  const day = dayKey(typeof at === "string" ? at : at.toISOString(), timeZone);
+  return (
+    <div id={`day-${day}`} className="flex scroll-mt-2 justify-center pb-4">
+      <DayJump
+        today={today}
+        intlLocale={intlLocale}
+        text={text}
+        onPick={jump}
+        trigger={
+          <button type="button" aria-label={`${dayName(day)}. ${text.jump}`} className="cursor-pointer rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground">
+            {dayName(day)}
+          </button>
+        }
+      />
+    </div>
+  );
+}
+
 function UserMessage() {
   const at = useAuiState((s) => s.message.createdAt);
+  const id = useAuiState((s) => s.message.id);
   return (
+    <>
+    {at && <DaySeparator id={id} at={at} />}
     <MessagePrimitive.Root className="flex flex-col items-end">
       <Bubble variant="muted" align="end" className="max-w-[85%]">
         <BubbleContent className="rounded-2xl px-4 py-2.5 text-[0.9375rem] whitespace-pre-wrap">
@@ -210,6 +322,7 @@ function UserMessage() {
       </Bubble>
       {at && <Time at={at} />}
     </MessagePrimitive.Root>
+    </>
   );
 }
 
@@ -222,6 +335,8 @@ function BotMessage() {
   if (!reply) return null;
   const isUndone = (reply.kind === "saved" && undone.has(reply.appId)) || (reply.kind === "savedMany" && reply.items.every((item) => undone.has(item.appId)));
   return (
+    <>
+    {custom?.at && <DaySeparator id={id} at={custom.at} />}
     <MessagePrimitive.Root className="flex items-start gap-3">
       <span className="mt-0.5 flex size-7 min-w-7 items-center justify-center rounded-full bg-primary/10 text-primary">
         <SparklesIcon className="size-4" aria-hidden />
@@ -251,14 +366,36 @@ function BotMessage() {
             ))}
           </div>
         )}
-        {custom?.at && <Time at={custom.at} />}
+        <div className="flex items-center gap-1">
+          {custom?.at && <Time at={custom.at} />}
+          <ActionBarPrimitive.Root hideWhenRunning className="flex">
+            <ActionBarPrimitive.Copy asChild>
+              <Button type="button" variant="ghost" size="icon-xs" aria-label={text.copy}>
+                <AuiIf condition={(s) => s.message.isCopied}>
+                  <CheckIcon aria-hidden />
+                </AuiIf>
+                <AuiIf condition={(s) => !s.message.isCopied}>
+                  <CopyIcon aria-hidden />
+                </AuiIf>
+              </Button>
+            </ActionBarPrimitive.Copy>
+          </ActionBarPrimitive.Root>
+        </div>
       </div>
     </MessagePrimitive.Root>
+    </>
   );
 }
 
 function Typing({ model }: { model: string | null }) {
   const { text } = useThread();
+  // timed labels, not real stages (the reply is one round trip): reading, checking, the model, still working
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const timers = [setTimeout(() => setStep(1), 1200), setTimeout(() => setStep(2), 2500), setTimeout(() => setStep(3), 6000)];
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  const label = step >= 3 ? text.progress.still : step === 2 && model ? text.progress.asking.replace("{model}", model) : step >= 1 ? text.progress.checking : text.progress.reading;
   return (
     <div role="status" aria-label={text.title} className="flex items-center gap-3">
       <span className="flex size-7 min-w-7 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -270,7 +407,7 @@ function Typing({ model }: { model: string | null }) {
           <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:-0.15s]" />
           <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60" />
         </span>
-        {model ? text.progress.asking.replace("{model}", model) : text.progress.reading}
+        <span key={label} className="animate-in fade-in">{label}</span>
       </span>
     </div>
   );

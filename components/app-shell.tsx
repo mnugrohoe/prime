@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { cn } from "cn";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebar, type SidebarUser } from "@/components/sidebar";
+import { AppSidebar, NavSearchDialog, searchEntries, type SidebarUser } from "@/components/sidebar";
 import { StatesProvider } from "@/components/states";
 import { MoneyNav, PhoneBack, TabBar } from "@/components/tabbar";
-import { TopBar, TopBarProvider } from "@/components/top-bar";
+import { TopBar, TopBarBell, TopBarProvider } from "@/components/top-bar";
 import { OfflineBanner } from "@/components/offline-banner";
 import { DebugBar } from "@/components/debug-bar";
 import { DeviceProvider } from "@/components/device";
@@ -77,6 +77,11 @@ async function DeviceShell({
               <TopBar
                 locale={locale}
                 text={{ items: messages.nav.items, settings: messages.settings.title, label: messages.nav.topBar }}
+                actions={
+                  <Suspense fallback={null}>
+                    <SessionTopBarTools locale={locale} messages={messages} />
+                  </Suspense>
+                }
               />
             )}
             <OfflineBanner text={messages.states.offline} />
@@ -135,4 +140,15 @@ async function SessionSidebar({
 async function SessionTabBar(props: Omit<React.ComponentProps<typeof TabBar>, "userName">) {
   const current = await requireSession();
   return <TabBar {...props} userName={current.name} />;
+}
+
+/** The search (Ctrl K) and the bell on the top bar's right; the search lists what this role may open. */
+async function SessionTopBarTools({ locale, messages }: { locale: Locale; messages: Messages }) {
+  const current = await requireSession();
+  return (
+    <>
+      <NavSearchDialog compact entries={searchEntries(current.role, messages.nav, (url) => localizePath(locale, url))} text={messages.nav.search} />
+      <TopBarBell href={localizePath(locale, "/notifications")} label={messages.nav.items.notifications} unreadLabel={messages.dashboard.unreadCount} unread={unreadNotifications} />
+    </>
+  );
 }

@@ -16,12 +16,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export async function ChatScreen() {
-  const data = await loadChat();
-  return (await getDevice()) === "phone" ? <ChatPhone data={data} /> : <ChatDesktop data={data} />;
-}
-
-/** The chat on assistant-ui's primitives, at /chat/preview beside the one in use (docs/13-INTEGRATIONS.md §9b). */
-export async function ChatPreviewScreen() {
   const [data, device] = await Promise.all([loadChat(), getDevice()]);
   const phone = device === "phone";
   return (
@@ -31,6 +25,7 @@ export async function ChatPreviewScreen() {
       format={data.format}
       timeZone={data.timeZone}
       intlLocale={data.intlLocale}
+      today={data.today}
       reviewHref={data.reviewHref}
       canExport={data.canExport}
       choices={data.choices}
@@ -40,4 +35,10 @@ export async function ChatPreviewScreen() {
       className={phone ? "-mb-2 h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]" : "h-[calc(100dvh-var(--top-bar))]"}
     />
   );
+}
+
+/** The chat as it was before assistant-ui, kept at /chat/legacy while the new one settles. */
+export async function ChatLegacyScreen() {
+  const data = await loadChat();
+  return (await getDevice()) === "phone" ? <ChatPhone data={data} /> : <ChatDesktop data={data} />;
 }
