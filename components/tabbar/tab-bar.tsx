@@ -3,7 +3,7 @@
 import { activeTab } from "./tab.rules";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { CircleUserRoundIcon, HouseIcon, ListIcon, MessageCircleIcon, WalletIcon } from "lucide-react";
 import { cn } from "cn";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -37,20 +37,41 @@ const itemClass =
   "group/tab flex min-h-[calc(4rem-1px)] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 // the icon sits in a pill that fills for the active tab, like the sidebar's active item
 const pillClass =
-  "flex h-8 w-14 items-center justify-center rounded-full transition-colors [&_svg]:size-6 group-hover/tab:bg-sidebar-accent group-aria-[current=page]/tab:bg-sidebar-active group-aria-[current=page]/tab:text-sidebar-active-foreground";
+  "relative flex h-8 w-14 items-center justify-center rounded-full transition-colors [&_svg]:size-6 group-hover/tab:bg-sidebar-accent group-aria-[current=page]/tab:bg-sidebar-active group-aria-[current=page]/tab:text-sidebar-active-foreground";
 
-type TabBarProps = { locale: Locale; text: TabBarText; /** Your name, for the Profile tab's avatar. */ userName?: string };
+type TabBarProps = {
+  locale: Locale;
+  text: TabBarText;
+  /** Your name, for the Profile tab's avatar. */
+  userName?: string;
+  /** Reads how many notifications are unread, for the Home tab's badge (audit 014 N5); read again as the path changes. */
+  unread?: () => Promise<number>;
+};
 
-export function TabBar(props: TabBarProps) {
+export function TabBar({ unread, ...props }: TabBarProps) {
   return (
     <Suspense fallback={<Tabs {...props} route="" fixed />}>
-      <RoutedTabs {...props} />
+      <RoutedTabs unread={unread} {...props} />
     </Suspense>
   );
 }
 
-function RoutedTabs(props: TabBarProps) {
-  return <Tabs {...props} route={stripLocale(usePathname())} fixed />;
+function RoutedTabs({ unread, ...props }: TabBarProps) {
+  const path = usePathname();
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!unread) return;
+    let current = true;
+    const read = () => void unread().then((n) => current && setCount(n)).catch(() => undefined);
+    read();
+    // a notice read on another page or device: look again when the app comes back
+    document.addEventListener("visibilitychange", read);
+    return () => {
+      current = false;
+      document.removeEventListener("visibilitychange", read);
+    };
+  }, [unread, path]);
+  return <Tabs {...props} route={stripLocale(path)} fixed unread={count} />;
 }
 
 /** The bar in place, for the design system page: not fixed, Home active. */
@@ -65,6 +86,7 @@ function Tabs({
   route,
   fixed,
   className,
+  unread = 0,
 }: {
   locale: Locale;
   text: TabBarText;
@@ -73,6 +95,7 @@ function Tabs({
   /** The real bar: marked so globals.css can lift toasts above it. */
   fixed?: boolean;
   className?: string;
+  unread?: number;
 }) {
   return (
     <nav
@@ -118,6 +141,11 @@ function Tabs({
                     </Avatar>
                   ) : (
                     tab.icon
+                  )}
+                  {tab.key === "dashboard" && unread > 0 && (
+                    <span className="absolute top-0 right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-foreground px-1 text-[10px] leading-none font-medium text-background tabular-nums">
+                      {unread > 9 ? "9+" : unread}
+                    </span>
                   )}
                 </span>
                 <span className="max-w-full truncate px-0.5">{text[tab.key]}</span>

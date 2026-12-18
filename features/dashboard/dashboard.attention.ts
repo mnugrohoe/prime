@@ -145,3 +145,13 @@ export async function loadAttention() {
     entry: entryData(lookups, messages),
   };
 }
+
+/**
+ * How many things the bell would show as unread for this member: what Home's bell counts, so the Home tab's badge
+ * on every page and the bell never differ (audit 014 N5). Budgets have no reminder row, so they are not counted.
+ */
+export async function countUnread(): Promise<number> {
+  const user = await requireSession();
+  const { items } = await attentionFor(await readAttentionSources(), user.id, todayIn(user.timezone));
+  return items.filter((item) => item.kind !== "budget" && item.reminder?.unread).length;
+}

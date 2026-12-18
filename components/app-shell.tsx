@@ -15,6 +15,7 @@ import type { Messages } from "@/lib/i18n/messages";
 import { HOME_PATH, logout, requireSession } from "@/features/auth";
 import { pushPublicKey } from "@/features/reminders";
 import { PushPrompt } from "@/features/reminders/client";
+import { unreadNotifications } from "@/features/notifications";
 import { InstallGuideOnce } from "@/features/settings";
 
 // The app's frame, one per device (DESIGN.md §5): the server reads the device (lib/device.ts) and sends
@@ -101,7 +102,7 @@ async function DeviceShell({
           <>
             <InstallGuideOnce t={messages.settings.install} />
             <Suspense fallback={<TabBar locale={locale} text={tabText} />}>
-              <SessionTabBar locale={locale} text={tabText} />
+              <SessionTabBar locale={locale} text={tabText} unread={unreadNotifications} />
             </Suspense>
           </>
         )}
