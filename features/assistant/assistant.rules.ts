@@ -152,3 +152,64 @@ export function todosSummary(rows: TodoRow[], limit = TOP) {
     more: list.more,
   };
 }
+
+export interface CompareRow {
+  name: string;
+  spentIdr: number;
+}
+
+/**
+ * Two periods of spending side by side: each total, the change, and the categories that moved most (by size of the
+ * change, not by direction). A category that exists in one period only counts as 0 in the other.
+ */
+export function compareSummary(first: CategoryMonth[], second: CategoryMonth[], limit = TOP) {
+  const sums = (rows: CategoryMonth[]) => new Map(rows.filter((r) => r.spent > 0).map((r) => [r.name, r.spent]));
+  const a = sums(first);
+  const b = sums(second);
+  const names = [...new Set([...a.keys(), ...b.keys()])];
+  const moved = names
+    .map((name) => ({ name, firstIdr: idr(a.get(name) ?? 0), secondIdr: idr(b.get(name) ?? 0) }))
+    .map((r) => ({ ...r, changeIdr: r.secondIdr - r.firstIdr }))
+    .filter((r) => r.changeIdr !== 0)
+    .sort((x, y) => Math.abs(y.changeIdr) - Math.abs(x.changeIdr) || x.name.localeCompare(y.name));
+  const list = top(moved, limit);
+  const total = (m: Map<string, number>) => idr([...m.values()].reduce((sum, n) => sum + n, 0));
+  return {
+    firstIdr: total(a),
+    secondIdr: total(b),
+    changeIdr: total(b) - total(a),
+    categories: list.rows,
+    more: list.more,
+  };
+}
+
+export interface FlowMonth {
+  month: string;
+  incomeIdr: number;
+  spentIdr: number;
+}
+
+/** Month by month: income, spending and what was left, the average left, and the months that spent more than came in. Newest month last. */
+export function cashflowSummary(months: FlowMonth[], limit = TOP) {
+  const rows = months.map((m) => ({ month: m.month, incomeIdr: idr(m.incomeIdr), spentIdr: idr(m.spentIdr), netIdr: idr(m.incomeIdr - m.spentIdr) }));
+  const over = rows.filter((r) => r.netIdr < 0).map((r) => r.month);
+  const list = top(rows.slice().reverse(), limit);
+  return {
+    monthCount: rows.length,
+    incomeIdr: rows.reduce((sum, r) => sum + r.incomeIdr, 0),
+    spentIdr: rows.reduce((sum, r) => sum + r.spentIdr, 0),
+    averageNetIdr: rows.length === 0 ? 0 : idr(rows.reduce((sum, r) => sum + r.netIdr, 0) / rows.length),
+    overspentMonths: over,
+    months: list.rows.reverse(),
+    more: list.more,
+  };
+}
+
+/** Whether an entry passes the amount and income filters of the entries list. `amount` is in the account's own currency. */
+export function passesEntryFilter(entry: { amount: number; income: boolean }, filter: { min?: number; max?: number; kind?: "income" | "expense" }): boolean {
+  if (filter.min !== undefined && entry.amount < filter.min) return false;
+  if (filter.max !== undefined && entry.amount > filter.max) return false;
+  if (filter.kind === "income" && !entry.income) return false;
+  if (filter.kind === "expense" && entry.income) return false;
+  return true;
+}

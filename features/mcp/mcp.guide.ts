@@ -4,7 +4,7 @@
 export const GUIDE = `Prime is a household finance app (IDR). You act as the signed-in member, through their role.
 
 Start here:
-1. For a question about money, use the summary tools first: get_balances, get_spending, get_budget_left, get_bills_due, get_todos. They answer in one call.
+1. For a question about money, use the summary tools first: get_balances, get_spending, get_budget_left, get_bills_due, get_todos, compare_spending (two periods side by side), get_cashflow (income against spending by month). They answer in one call.
 2. For anything else, call list_resources, then describe_resource for the one you need (its notes and filters), then query / get_item.
 3. Never invent an id. Ids (appId) come from query results (accounts, categories, transactions).
 

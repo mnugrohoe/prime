@@ -12,7 +12,7 @@ import { allTransactionRows, createTransaction, getLedger, summarize } from "@/f
 import { persons } from "@/lib/domain";
 import { todayIn, toIsoDay } from "@/lib/dates";
 import { isWholeMonth, type Period } from "./assistant.period";
-import { balancesSummary, billsSummary, budgetSummary, entriesSummary, matchName, spendingSummary, todosSummary, TOP, top, type CategoryMonth } from "./assistant.rules";
+import { balancesSummary, billsSummary, budgetSummary, cashflowSummary, compareSummary, entriesSummary, matchName, passesEntryFilter, spendingSummary, todosSummary, TOP, top, type CategoryMonth } from "./assistant.rules";
 
 // The tools the assistant may call (C1, Q112). Each one runs as the signed-in member through the same
 // queries and actions the screens use, and returns a compact summary (Q119), never a raw list. The model
@@ -133,10 +133,17 @@ export const getSpending = define({
 
 export const recentTransactions = define({
   name: "recent_transactions",
-  description: "The latest entries of the last 31 days (or between `from` and `to`), newest first. Give `category` (a group includes its children) or `account` to narrow them.",
+  description: "The latest entries of the last 31 days (or between `from` and `to`), newest first. Give `category` (a group includes its children) or `account` to narrow them, `min_amount` or `max_amount` (in the account's own currency, e.g. every entry over 200000), and `kind` (income or expense). Income entries come marked `income: true`.",
   writes: false,
-  input: z.object({ category: z.string().trim().max(80).optional(), account: z.string().trim().max(80).optional(), ...periodShape }),
-  async run(user, { category, account, from: start, to: end }, limit) {
+  input: z.object({
+    category: z.string().trim().max(80).optional(),
+    account: z.string().trim().max(80).optional(),
+    min_amount: z.number().nonnegative().optional(),
+    max_amount: z.number().nonnegative().optional(),
+    kind: z.enum(["income", "expense"]).optional(),
+    ...periodShape,
+  }),
+  async run(user, { category, account, min_amount: min, max_amount: max, kind, from: start, to: end }, limit) {
     const period = start && end ? { from: start, to: end } : undefined;
     const [rows, categories, accounts] = await Promise.all([allTransactionRows(), listCategories(), listAccountsWithBalances()]);
     const named = categories.map((c) => ({ appId: c.appId, name: fullName(c, categories) }));
@@ -160,10 +167,53 @@ export const recentTransactions = define({
     const summary = entriesSummary(
       rows
         .filter((r) => (period ? toIsoDay(r.date) >= period.from && toIsoDay(r.date) <= period.to : r.date >= since) && (!ids || ids.has(r.category_app_id)) && (!from || r.account_app_id === from))
-        .map((r) => ({ date: toIsoDay(r.date), description: r.description ?? "", category: nameOf.get(r.category_app_id) ?? "?", amount: r.amount, currency: currencyOf.get(r.account_app_id) ?? "IDR", ...(incomeIds.has(r.category_app_id) ? { income: true } : {}) })),
+        .map((r) => ({ date: toIsoDay(r.date), description: r.description ?? "", category: nameOf.get(r.category_app_id) ?? "?", amount: r.amount, currency: currencyOf.get(r.account_app_id) ?? "IDR", ...(incomeIds.has(r.category_app_id) ? { income: true } : {}) }))
+        .filter((e) => passesEntryFilter({ amount: e.amount, income: e.income === true }, { min, max, kind })),
       limit,
     );
     return { ...summary, ...(period ? { period } : {}) };
+  },
+});
+
+const periodOf = z.object({ from: day, to: day });
+
+export const compareSpending = define({
+  name: "compare_spending",
+  description: "Two periods of spending side by side, in IDR: each total, the change, and the categories that moved most (this month against last month, this year against last year). Give `first` and `second`, each with `from` and `to` (yyyy-MM-dd); `second` is the later one. Give `category` to compare one category or a group.",
+  writes: false,
+  input: z.object({ first: periodOf, second: periodOf, category: z.string().trim().max(80).optional() }),
+  async run(user, { first, second, category }, limit) {
+    const [a, b] = await Promise.all([monthByCategory(user, undefined, first), monthByCategory(user, undefined, second)]);
+    if (!category) return { first, second, ...compareSummary(a, b, limit) };
+    const left = ofCategory(a, category);
+    const right = ofCategory(b, category);
+    if ("error" in left) return left;
+    if ("error" in right) return right;
+    return { first, second, category: left.name, ...compareSummary(left.rows, right.rows, limit) };
+  },
+});
+
+export const getCashflow = define({
+  name: "get_cashflow",
+  description: "Income against spending month by month in IDR, for the last `months` months (default 6, at most 12, the current month included): what was left each month, the average left, and the months that spent more than came in. Transfers and opening balances are left out.",
+  writes: false,
+  input: z.object({ months: z.number().int().min(1).max(12).optional() }),
+  async run(user, { months = 6 }, limit) {
+    const [accounts, ledger, rates] = await Promise.all([listAccountsWithBalances(), getLedger(), getRates()]);
+    const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
+    const toIdr = (accountAppId: string, amount: number) => {
+      const currency = currencyOf.get(accountAppId) ?? "IDR";
+      if (currency === "IDR") return amount;
+      const rate = rates[currency];
+      return rate === undefined ? 0 : amount * rate;
+    };
+    const today = todayIn(user.timezone);
+    const keys = Array.from({ length: months }, (_, i) => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - (months - 1 - i), 1)).toISOString().slice(0, 7));
+    const flow = keys.map((month) => {
+      const sums = Object.entries(ledger.months[month] ?? {});
+      return { month, incomeIdr: sums.reduce((t, [id, v]) => t + toIdr(id, v.income), 0), spentIdr: sums.reduce((t, [id, v]) => t + toIdr(id, v.expense), 0) };
+    });
+    return cashflowSummary(flow, Math.max(limit, months));
   },
 });
 
@@ -259,7 +309,7 @@ export const addTodo = define({
   },
 });
 
-export const assistantTools = [getBalances, getSpending, recentTransactions, getBudgetLeft, getBillsDue, getTodos, addTransaction, addTodo] as const;
+export const assistantTools = [getBalances, getSpending, recentTransactions, compareSpending, getCashflow, getBudgetLeft, getBillsDue, getTodos, addTransaction, addTodo] as const;
 
 export type AssistantToolName = (typeof assistantTools)[number]["name"];
 
