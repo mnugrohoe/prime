@@ -28,6 +28,7 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-field: var(--field);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-income: var(--income);
@@ -85,6 +86,8 @@
   --highlight: oklch(0.960 0.035 187.7);
   --border: oklch(0.915 0.008 205);
   --input: oklch(0.915 0.008 205);
+  /* the edge of a field and an off switch: 3:1 on the page and on a card (Impeccable audit 2026-12-17 #5, #11) */
+  --field: oklch(0.64 0.012 205);
   --ring: oklch(0.600 0.100 198);
   /* Chart series: the brand hue turned by 360°/5 for each further color, at one lightness and chroma
      so the set stays in the theme (owner, 2026-12-07; DESIGN.md §3 Charts). Teal sits 0.02 lighter in
@@ -132,6 +135,7 @@
   --highlight: oklch(0.330 0.060 195);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 10%);
+  --field: oklch(1 0 0 / 35%);
   --ring: oklch(0.651 0.109 198.8);
   --chart-1: oklch(0.690 0.120 var(--chart-hue));
   --chart-2: oklch(0.690 0.130 calc(var(--chart-hue) + 3 * var(--chart-step)));

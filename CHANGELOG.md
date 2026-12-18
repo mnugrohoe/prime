@@ -12,6 +12,8 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - The × that closes a form panel or a message is now read out in your language, and on a phone it is as big as the other buttons.
 - On a phone, buttons, fields, pick lists and menu rows are at least 44 px tall, so small ones like Pay, Undo and the edit pencil are easier to tap.
 - The quick questions under the assistant on Home (Balance, Budget left, Bills) are in your language and wrap instead of scrolling sideways.
+- Text fields, pick lists and date fields have a clearer edge, and a switch that is off is easy to see in the light theme.
+- A checkbox and the assistant's message box show a clear outline when you reach them with the keyboard.
 
 ## 0.1.24 · 2026-12-17
 

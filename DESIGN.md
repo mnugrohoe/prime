@@ -109,11 +109,12 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 1 (DS7)
 | `expense` | rose, hue 355 | rose, hue 355 | Expense amounts only; never for errors. Kept 35° of hue away from `destructive` so an overdue expense row shows two different colors |
 | `highlight` | `#d9faf6` | dark teal | The row just saved, for about one second |
 | `border`, `input`, `ring` | | | Dividers, control outlines, focus ring (`#0fa3a8` family) |
+| `field` | `0.64 0.012 205` | white at 35 % | The edge of a text field, select, combobox, date field and number field, and the track of an off switch (2026-12-18, Impeccable audit 2026-12-17 #5, #11): 3.2:1 on the page and on a card in both themes, so a field and an off switch can be seen. `input` stays the light fill inside a field (`bg-input/30`). |
 | `sidebar-*` | | | The sidebar and the phone tab bar only |
 | `sidebar-active`, `sidebar-active-foreground` | light teal fill, teal text (5.97:1) | deep teal fill, `#2ed4c7` text (7.11:1) | The active navigation item only |
 | `chart-1` to `chart-5` | teal, amber, blue, green, rose at lightness 0.58 (teal 0.60) | the same hues at 0.69 | Chart series only, in that order. Built from `--chart-hue` (the brand's 198.3) and `--chart-step` (72°, 360° / 5) |
 
-Every text pair meets WCAG AA (4.5:1) and the ring and chart colors meet 3:1 against their surface, in both themes (checked 2026-12-04).
+Every text pair meets WCAG AA (4.5:1) and the ring and chart colors meet 3:1 against their surface, in both themes (checked 2026-12-04). A focused control shows the full-strength `ring` color: fields and buttons turn their border `ring` with a 3 px `ring/50` halo, a checkbox (no border) gets a 2 px full `ring` (2026-12-18).
 
 **Money.** (DS11, DS12)
 - Income: `+Rp 500.000` in `text-income`.

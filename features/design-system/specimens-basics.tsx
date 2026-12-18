@@ -66,8 +66,8 @@ export function Colors({ text }: { text: ShowcaseText }) {
           <code className="text-xs text-muted-foreground">border</code>
         </div>
         <div className="flex flex-col gap-1">
-          <div className="h-10 rounded-lg border border-input dark:bg-input/30" />
-          <code className="text-xs text-muted-foreground">input</code>
+          <div className="h-10 rounded-lg border border-field bg-input/30" />
+          <code className="text-xs text-muted-foreground">field</code>
         </div>
         <div className="flex flex-col gap-1">
           <div className="h-10 rounded-lg border border-ring ring-3 ring-ring/50" />

@@ -215,7 +215,7 @@ function TodoForm({
             maxLength={1000}
             rows={3}
             onChange={(event) => setNotes(event.target.value)}
-            className="w-full min-w-0 rounded-lg border border-input bg-input/30 px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
+            className="w-full min-w-0 rounded-lg border border-field bg-input/30 px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
           />
         </Field>
         <div className="grid grid-cols-2 gap-4">

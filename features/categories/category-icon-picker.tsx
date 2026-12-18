@@ -79,7 +79,7 @@ export function CategoryIconPicker({
     <Popover open={open} onOpenChange={openChange}>
       <PopoverTrigger
         id={id}
-        className="flex h-9 w-fit cursor-pointer items-center gap-2 rounded-lg border border-input bg-input/30 px-3 text-sm outline-none hover:bg-input/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex h-9 w-fit cursor-pointer pointer-coarse:h-11 items-center gap-2 rounded-lg border border-field bg-input/30 px-3 text-sm outline-none hover:bg-input/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <CategoryIcon category={{ name, type, icon: shown }} />
         <span>{iconLabel(shown)}</span>
@@ -98,7 +98,7 @@ export function CategoryIconPicker({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               autoComplete="off"
-              className="h-9 w-full rounded-lg border border-input bg-input/30 pr-3 pl-8 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="h-9 w-full rounded-lg pointer-coarse:h-11 border border-field bg-input/30 pr-3 pl-8 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
             />
           </div>
         </div>

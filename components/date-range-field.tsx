@@ -66,7 +66,7 @@ export function weekStart(locale: string): 0 | 1 {
 
 /** The field's face, shared with the single date field (components/date-field.tsx): a select box's style. */
 export const dateTriggerClass =
-  "flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-input/30 px-3 text-left text-sm whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:hover:bg-input/50";
+  "flex h-9 w-full min-w-0 items-center gap-2 rounded-lg pointer-coarse:h-11 border border-field bg-input/30 px-3 text-left text-sm whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:hover:bg-input/50";
 
 export function DateRangeField({
   id,

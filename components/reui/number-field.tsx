@@ -17,7 +17,7 @@ function NumberFieldGroup({ className, ...props }: NumberFieldPrimitive.Group.Pr
   return (
     <NumberFieldPrimitive.Group
       className={cn(
-        "relative flex h-9 w-full items-stretch rounded-lg border border-input bg-input/30 transition-colors",
+        "relative flex h-9 w-full items-stretch rounded-lg border border-field bg-input/30 transition-colors",
         "focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
         "has-aria-invalid:border-destructive has-aria-invalid:ring-[3px] has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
