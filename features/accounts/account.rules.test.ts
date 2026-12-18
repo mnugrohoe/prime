@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { remainingOf, typeFields, withBalance, type Account } from "./account.rules";
+import { remainingOf, splitEmpty, typeFields, withBalance, type Account } from "./account.rules";
 import { spentIdr } from "@/features/analytics-accounts/analytics-account.rules";
 
 const account = (over: Partial<Account> = {}): Account => ({
@@ -65,5 +65,12 @@ describe("analytics spentIdr", () => {
   it("counts expenses up and refunds down", () => {
     expect(spentIdr([-100_000, -50_000, 20_000])).toBe(130_000);
     expect(spentIdr([])).toBe(0);
+  });
+});
+
+describe("splitEmpty", () => {
+  it("folds the accounts at exactly zero and keeps the order of the rest", () => {
+    const rows = [{ id: "a", balance: 5 }, { id: "b", balance: 0 }, { id: "c", balance: -2 }, { id: "d", balance: 0 }];
+    expect(splitEmpty(rows)).toEqual({ withMoney: [rows[0], rows[2]], empty: [rows[1], rows[3]] });
   });
 });

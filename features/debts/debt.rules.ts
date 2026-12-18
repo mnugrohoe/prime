@@ -153,6 +153,23 @@ export function openDebtNet(debts: NettedDebt[], rows: Record<string, DebtEntry[
 }
 
 /**
+ * The two sides of that netting, for the Wealth breakdown: what others still owe the household (lent) and
+ * what the household still owes (borrowed), each in IDR and positive. `lent - borrowed` is `openDebtNet`.
+ */
+export function openDebtSides(debts: NettedDebt[], rows: Record<string, DebtEntry[]>, idr: (accountAppId: string | null, amount: number) => number | null): { lent: number; borrowed: number } {
+  let lent = 0;
+  let borrowed = 0;
+  for (const debt of debts) {
+    const { remaining } = debtProgress(debt, rows[debt.appId] ?? []);
+    const value = idr(debt.accountAppId, remaining);
+    if (value === null) continue;
+    if (debt.type === "LENT") lent += value;
+    else borrowed += value;
+  }
+  return { lent: Math.round(lent * 100) / 100, borrowed: Math.round(borrowed * 100) / 100 };
+}
+
+/**
  * The same netting as changes by day, for the wealth history: on each day a debt's open remaining moved (its
  * start, more money its way, a repayment), the change it makes to wealth in IDR. Days after `today` are left
  * out. Summed over every day up to today it equals `openDebtNet`.

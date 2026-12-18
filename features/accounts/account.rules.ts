@@ -103,3 +103,14 @@ export function typeFields(
     target: type === "SAVINGS" ? fields.target : null,
   };
 }
+
+/**
+ * The accounts with money in them, in their order, and the ones at exactly zero, which a list folds behind
+ * "Show {count} empty" (redesign stage 4): a row of Rp 0 tells nobody anything and pushes the rest down.
+ */
+export function splitEmpty<T extends { balance: number }>(accounts: T[]): { withMoney: T[]; empty: T[] } {
+  const withMoney: T[] = [];
+  const empty: T[] = [];
+  for (const account of accounts) (account.balance === 0 ? empty : withMoney).push(account);
+  return { withMoney, empty };
+}

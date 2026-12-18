@@ -145,6 +145,10 @@ export function ReconcileBar({
             {errors.STORAGE}
           </p>
         )}
+        {/* the third part of the comparison is always there: a hint until the statement's balance is typed */}
+        {real === null && !loadingSums && (
+          <p className="border-t pt-3 text-sm text-muted-foreground">{t.waiting}</p>
+        )}
         {real !== null && !loadingSums && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
             <p role="status" className="text-sm tabular-nums">

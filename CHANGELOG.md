@@ -19,6 +19,8 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - "Ask AI instead" no longer shows the same answer again when the AI model could not be reached. It says the model did not answer, that today's AI limit is reached, that no model is on, or that the model's reading could not be used.
 - The menu is grouped by task: Reports sits with the money pages, and on a phone Categories and Analytics accounts join it, with no heading of a single page. On a computer, Menu opens Settings, since the sidebar lists every page.
 - Budget says a category is over once, by the amount over, and keeps budget lines that ended behind one line.
+- Accounts shows what Wealth is made of under its number: the money in accounts, what others owe you and what you owe. On a phone the number comes first, the accounts open as a list, and accounts at Rp 0 wait behind one line.
+- Reconcile calls the book balance "Balance in Prime" and says what to type to see the difference.
 - Debts lists what each credit card owes and when to pay it, says how much of each debt is paid back, shows an installment's monthly charge and keeps settled debts behind one line.
 - On a phone, the "Add to Home Screen" guide shows on the third day you open Prime instead of on the very first open.
 - For now, a Developer sees the numbers in another member's chat room (they are no longer hidden), to find where and when an error happened.

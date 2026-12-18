@@ -16,7 +16,7 @@ export function AccountsView({
   cards: React.ReactNode;
   list: React.ReactNode;
   text: ViewText;
-  /** Where a device with no saved choice opens: the table on a computer, cards on a phone. */
+  /** Where a device with no saved choice opens: the list (a table on a computer). */
   initial: (typeof modes)[number];
 }) {
   const [view, setView] = useViewMode("accounts", modes, initial);

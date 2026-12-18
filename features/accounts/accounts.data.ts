@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { listDebts, openDebtNet } from "@/features/debts";
+import { listDebts, openDebtNet, openDebtSides } from "@/features/debts";
 import { getRates } from "@/features/exchange-rates";
 import { getLedger } from "@/features/transactions";
 import { loadAccountsContext } from "./accounts-parts";
@@ -21,15 +21,18 @@ export async function loadAccounts() {
   const [accounts, ledger, rates, wealthDays, debts] = await Promise.all([listAccountsWithBalances(), getLedger(), getRates(), readWealthDays(), listDebts()]);
   const active = accounts.filter((a) => a.active);
   // open debts are netted into wealth (Q65): borrowed money is not ours, lent money still is
-  const debtNet = openDebtNet(debts, ledger.debts, idrOnAccount(accounts, rates));
+  const idr = idrOnAccount(accounts, rates);
+  const debtNet = openDebtNet(debts, ledger.debts, idr);
   const wealthNow = liveWealth(ledger.flows, accounts, rates, context.today.slice(0, 7), debtNet);
+  // its parts, so a negative number explains itself (redesign stage 4): the money in accounts, then the debts
+  const sides = openDebtSides(debts, ledger.debts, idr);
   return {
     ...context,
     accounts,
     active,
     inactive: accounts.filter((a) => !a.active),
     total: active.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0),
-    wealth: { now: wealthNow, series: wealthDays && wealthSeries(wealthDays, context.today, wealthNow) },
+    wealth: { now: wealthNow, parts: { accounts: Math.round((wealthNow - debtNet) * 100) / 100, ...sides }, series: wealthDays && wealthSeries(wealthDays, context.today, wealthNow) },
     shares: shares(active, SHARE_LIMIT),
   };
 }

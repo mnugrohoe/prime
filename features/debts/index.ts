@@ -1,6 +1,6 @@
 // Public door of the debts feature (R2): the Debts page.
 export { debtModel } from "./debt.model";
-export { cardInstallments, debtNetByDay, debtProgress, debtTypes, openDebtNet, type DebtType, type NettedDebt } from "./debt.rules";
+export { cardInstallments, debtNetByDay, debtProgress, debtTypes, openDebtNet, openDebtSides, type DebtType, type NettedDebt } from "./debt.rules";
 export { listDebts, type Debt } from "./debt.queries";
 export { deleteDebt, saveDebt } from "./debt.actions";
 export { debtInputSchema, type DebtValues } from "./debt.schema";

@@ -31,9 +31,11 @@ export function AccountsPhone({ data }: { data: AccountsData }) {
         <EmptyState icon={<WalletIcon />} caption={t.empty} />
       ) : (
         <>
-          {/* finding an account is what this page is opened for: the accounts first (audit 013 A1) */}
+          {/* the one number first, with its parts, then the accounts to find one (audit 013 A1), then the
+              history and where the money is (redesign stage 4) */}
+          <WealthPanel data={data} part="now" />
           <AccountsBody data={data} />
-          <WealthPanel data={data} />
+          <WealthPanel data={data} part="history" />
           <SharesPanel data={data} phone />
         </>
       )}
@@ -83,7 +85,7 @@ export function AccountDetailPhone({ data }: { data: AccountData }) {
           reached (audit 013 A2) */}
       <Tabs defaultValue="entries" className="gap-4">
         <TabsList>
-          <TabsTrigger value="entries">{t.transactions}</TabsTrigger>
+          <TabsTrigger value="entries">{t.entriesTab}</TabsTrigger>
           <TabsTrigger value="summary">{t.summary}</TabsTrigger>
         </TabsList>
         <TabsContent value="entries">

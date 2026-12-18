@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, cardDebts, cardInstallments, debtCategoryName, debtNetByDay, debtProgress, installmentEntries, installmentPlan, openDebtNet } from "./debt.rules";
+import { addMonths, cardDebts, cardInstallments, debtCategoryName, debtNetByDay, debtProgress, installmentEntries, installmentPlan, openDebtNet, openDebtSides } from "./debt.rules";
 
 const row = (appId: string, amount: number, income: boolean) => ({ appId, day: "2026-12-01", amount, income });
 
@@ -102,6 +102,12 @@ describe("wealth netting (Q65)", () => {
 
   it("takes the open borrowed amount off and adds the open lent amount, in IDR", () => {
     expect(openDebtNet([borrowed, lent], rows, idr)).toBe(-6_000_000 + 60 * 16_000);
+  });
+
+  it("splits the netting into what is owed to the household and what it owes", () => {
+    const sides = openDebtSides([borrowed, lent], rows, idr);
+    expect(sides).toEqual({ lent: 60 * 16_000, borrowed: 6_000_000 });
+    expect(sides.lent - sides.borrowed).toBe(openDebtNet([borrowed, lent], rows, idr));
   });
 
   it("leaves out a debt whose currency has no rate", () => {
