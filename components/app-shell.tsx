@@ -83,7 +83,7 @@ async function DeviceShell({
                 own title, the tab bar has the pages and More the sidebar with the logo. Room is kept for the
                 notch on top and for the tab bar and the home indicator below. */}
             <main
-              className={cn("mx-auto w-full max-w-360 flex-1", phone && "pt-[env(safe-area-inset-top)] pb-[calc(4.5rem+env(safe-area-inset-bottom))]")}
+              className={cn("mx-auto w-full max-w-360 flex-1", phone && "pt-[env(safe-area-inset-top)] pb-[calc(5.5rem+env(safe-area-inset-bottom))]")}
             >
               {phone && (
                 <Suspense fallback={null}>

@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ChoiceSelect, type ChoiceSearchText } from "@/components/choice-select";
 import { locales } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { saveProfile, type SettingsState } from "./settings.actions";
@@ -25,11 +26,14 @@ export function ProfileForm({
   timeZones,
   t,
   errors,
+  search,
 }: {
   values: ProfileValues;
   timeZones: string[];
   t: T;
   errors: Messages["errors"];
+  /** The time zone list's search box (common.listSearch). */
+  search: ChoiceSearchText;
 }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveProfile, null);
   const [timezone, setTimezone] = useState(values.timezone);
@@ -59,26 +63,19 @@ export function ProfileForm({
       <Field id="timezone" label={p.timezone}>
         {/* the device's zone is a small action under the field, not a second button beside it (owner 2026-12-09) */}
         <div className="flex flex-col items-start gap-1">
-          <Select
-            name="timezone"
+          {/* a long list, so it has the search box (audit 2026-12-17 #28); the form reads the hidden field */}
+          <input type="hidden" name="timezone" value={timezone} />
+          <ChoiceSelect
+            id="timezone"
             value={timezone}
             onValueChange={(value) => {
-              if (typeof value === "string") setTimezone(value);
+              setTimezone(value);
               saveNow();
             }}
-            items={zones.map((zone) => ({ value: zone, label: zone.replaceAll("_", " ") }))}
-          >
-            <SelectTrigger id="timezone" className="w-full sm:w-72">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {zones.map((zone) => (
-                <SelectItem key={zone} value={zone}>
-                  {zone.replaceAll("_", " ")}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            choices={zones.map((zone) => ({ value: zone, label: zone.replaceAll("_", " ") }))}
+            search={search}
+            className="w-full sm:w-72"
+          />
           <Button
             type="button"
             variant="link"

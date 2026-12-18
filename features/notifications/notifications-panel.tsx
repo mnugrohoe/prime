@@ -64,7 +64,7 @@ export function NotificationsPanel({
             <TabsTrigger key={c} value={c} className="h-auto! min-w-20 flex-col gap-1 py-2 text-xs">
               <span className="relative">
                 <Icon aria-hidden className="size-5" />
-                {counts[c] > 0 && <span className="absolute -top-1.5 left-3 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 text-primary-foreground tabular-nums">{counts[c]}</span>}
+                {counts[c] > 0 && <span className="absolute -top-1.5 left-3 min-w-5 rounded-full bg-primary px-1 text-center text-xs leading-5 text-primary-foreground tabular-nums">{counts[c]}</span>}
               </span>
               {t.categories[c]}
             </TabsTrigger>

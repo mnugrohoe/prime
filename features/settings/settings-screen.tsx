@@ -145,7 +145,7 @@ async function SectionBody({
       if (!own) throw new Error("signed-in user has no row");
       return section === "profile" ? (
         <>
-          <ProfileForm values={own} timeZones={Intl.supportedValuesOf("timeZone")} t={t} errors={errors} />
+          <ProfileForm values={own} timeZones={Intl.supportedValuesOf("timeZone")} t={t} errors={errors} search={messages.common.listSearch} />
           <section aria-labelledby="install-app" className="flex flex-col gap-2 border-t pt-6">
             <TitleWithTip as="h2" id="install-app" title={t.install.title} tip={t.install.description} aboutLabel={messages.common.aboutTip.replace("{title}", t.install.title)} className="text-sm font-medium" />
             <InstallGuideButton t={t.install} />

@@ -4,7 +4,7 @@ import {
   TargetIcon,
   RefreshCwIcon,
   HandCoinsIcon,
-  LayoutDashboardIcon,
+  HouseIcon,
   PackageIcon,
   WrenchIcon,
   FuelIcon,
@@ -62,7 +62,7 @@ const allNavigations: NavGroup[] = [
   {
     key: "overview",
     items: [
-      { key: "dashboard", url: "/dashboard", icon: <LayoutDashboardIcon />, built: true },
+      { key: "dashboard", url: "/dashboard", icon: <HouseIcon />, built: true },
       { key: "chat", url: "/chat", icon: <MessageCircleIcon />, built: true, access: "member" },
       { key: "notifications", url: "/notifications", icon: <BellIcon />, built: true },
     ],

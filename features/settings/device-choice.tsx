@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { MonitorIcon, SmartphoneIcon, MonitorSmartphoneIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { toast } from "@/components/ui/toast";
 import type { Messages } from "@/lib/i18n/messages";
 import { saveDevicePreference } from "./settings.actions";
 
@@ -27,8 +26,8 @@ export function DeviceChoice({ value, t }: { value: Choice; t: Messages["setting
         if (!picked || picked === current) return;
         setCurrent(picked);
         start(async () => {
+          // no toast: the screen changes at once, and a toast covered the control (audit 2026-12-17 N10)
           await saveDevicePreference(picked);
-          toast.add({ title: t.saved, type: "success" });
           router.refresh();
         });
       }}

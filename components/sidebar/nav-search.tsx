@@ -83,7 +83,7 @@ export function NavSearchDialog({ entries, text, className }: { entries: NavEntr
       >
         <SearchIcon aria-hidden className="size-4 shrink-0" />
         <span className="flex-1 truncate text-left group-data-[collapsible=icon]:hidden">{text.label}</span>
-        <kbd className="rounded border px-1 text-[10px] group-data-[collapsible=icon]:hidden">Ctrl K</kbd>
+        <kbd className="rounded border px-1 text-xs group-data-[collapsible=icon]:hidden">Ctrl K</kbd>
       </button>
       <Dialog
         open={open}

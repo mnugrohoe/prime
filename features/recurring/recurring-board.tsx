@@ -168,7 +168,15 @@ export function RecurringBoard({
       </header>
 
       {bills.length === 0 ? (
-        <EmptyState icon={<RefreshCwIcon />} caption={t.empty} />
+        <EmptyState
+          icon={<RefreshCwIcon />}
+          caption={t.empty}
+          action={
+            <Button variant="outline" onClick={() => setEditing("new")}>
+              <PlusIcon /> {t.add}
+            </Button>
+          }
+        />
       ) : (
         <>
           {view === "list" &&

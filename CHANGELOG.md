@@ -17,6 +17,13 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Charts write short numbers the same way as the rest of the app (`17 M`, `3,8 jt`), with your decimal sign.
 - A bill, debt or installment saved without a name now says "Write a name." instead of a general error.
 - After asking to be unlocked, the message now says you can also wait 15 minutes.
+- The time zone list in Settings has a search box.
+- On a phone, the last row of a page and a message are no longer hidden behind the raised Assistant button.
+- Choosing a layout in Settings no longer shows a message over the choice; the screen itself changes.
+- Bills and Debts with nothing in them offer the Add button in the empty list too.
+- A day in the Transactions list that adds up to 0 is no longer green.
+- Home has the same house icon in the sidebar as on the phone tab bar.
+- Small text (the Notifications count, Ctrl K, the time under a chat message) is now at least 12 px, and a red button keeps readable text when the pointer is on it.
 
 ## 0.1.24 · 2026-12-17
 

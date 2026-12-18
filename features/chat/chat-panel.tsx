@@ -240,7 +240,7 @@ function Thread({ initial, text, format, timeZone, intlLocale, today, reviewHref
             {messages.map((message) => {
               const day = dayKey(message.at, timeZone);
               const separator = dayStarts.has(message.id);
-              const time = <span className="px-1 text-[0.6875rem] text-muted-foreground tabular-nums">{timeLabel(message.at, timeZone, intlLocale)}</span>;
+              const time = <span className="px-1 text-xs text-muted-foreground tabular-nums">{timeLabel(message.at, timeZone, intlLocale)}</span>;
               return (
                 <Fragment key={message.id}>
                   {separator && (

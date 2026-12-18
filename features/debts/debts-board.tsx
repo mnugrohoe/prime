@@ -129,7 +129,15 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
       </header>
 
       {debts.length === 0 ? (
-        <EmptyState icon={<HandCoinsIcon />} caption={t.empty} />
+        <EmptyState
+          icon={<HandCoinsIcon />}
+          caption={t.empty}
+          action={
+            <Button variant="outline" onClick={() => setEditing("new")}>
+              <PlusIcon /> {t.add}
+            </Button>
+          }
+        />
       ) : (
         <>
           {/* phone: one row per total, label and amount side by side, so a large sum never splits (audit 009 #3) */}

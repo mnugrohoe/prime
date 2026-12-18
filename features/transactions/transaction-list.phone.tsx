@@ -197,7 +197,7 @@ export function TransactionListPhone({
                       </span>
                       <span className="flex items-baseline gap-1 text-xs font-normal text-muted-foreground">
                         {t.search.total}
-                        <Money amount={header.total} currency="IDR" format={lookups.format} tone={header.total < 0 ? "expense" : "income"} signed />
+                        <Money amount={header.total} currency="IDR" format={lookups.format} tone={header.total < 0 ? "expense" : header.total > 0 ? "income" : "plain"} signed />
                       </span>
                     </span>
                   </button>

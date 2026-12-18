@@ -62,7 +62,8 @@
   --bottom-bar: 0px;
 }
 :root:has([data-tab-bar]) {
-  --bottom-bar: calc(4.5rem + env(safe-area-inset-bottom));
+  /* the bar is 4 rem and the raised Assistant button 1 rem above it (audit 2026-12-17 N9) */
+  --bottom-bar: calc(5.5rem + env(safe-area-inset-bottom));
 }
 
 :root {
