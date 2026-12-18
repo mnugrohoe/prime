@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ArrowLeftRightIcon, ReceiptTextIcon, TrendingUpIcon } from "lucide-react";
 import { cn } from "cn";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar, NavSearchDialog, searchEntries, type SidebarUser } from "@/components/sidebar";
@@ -17,6 +18,7 @@ import { pushPublicKey } from "@/features/reminders";
 import { PushPrompt } from "@/features/reminders/client";
 import { unreadNotifications } from "@/features/notifications";
 import { InstallGuideOnce } from "@/features/settings";
+import { addActions, type AddActionKey } from "@/features/search";
 
 // The app's frame, one per device (DESIGN.md §5): the server reads the device (lib/device.ts) and sends
 // the phone frame (tab bar, More page) or the desktop frame (the sidebar),
@@ -142,12 +144,26 @@ async function SessionTabBar(props: Omit<React.ComponentProps<typeof TabBar>, "u
   return <TabBar {...props} userName={current.name} />;
 }
 
-/** The search (Ctrl K) and the bell on the top bar's right; the search lists what this role may open. */
+const actionIcons: Record<AddActionKey, React.ReactNode> = {
+  expense: <ReceiptTextIcon />,
+  income: <TrendingUpIcon />,
+  transfer: <ArrowLeftRightIcon />,
+};
+
+/** The search (Ctrl K) and the bell on the top bar's right; the search lists what this role may open, and as
+ * the command palette (R4.8) the add actions and the transactions, assets and vendors that match. */
 async function SessionTopBarTools({ locale, messages }: { locale: Locale; messages: Messages }) {
   const current = await requireSession();
+  const { palette } = messages.nav;
+  const actions = addActions.map((action) => ({ href: localizePath(locale, action.url), label: palette.actions[action.key], group: palette.add, icon: actionIcons[action.key] }));
   return (
     <>
-      <NavSearchDialog compact entries={searchEntries(current.role, messages.nav, (url) => localizePath(locale, url))} text={messages.nav.search} />
+      <NavSearchDialog
+        compact
+        entries={searchEntries(current.role, messages.nav, (url) => localizePath(locale, url))}
+        text={messages.nav.search}
+        palette={{ actions, locale, text: { placeholder: palette.placeholder, searching: palette.searching, failed: palette.failed, kinds: palette.kinds } }}
+      />
       <TopBarBell href={localizePath(locale, "/notifications")} label={messages.nav.items.notifications} unreadLabel={messages.dashboard.unreadCount} unread={unreadNotifications} />
     </>
   );

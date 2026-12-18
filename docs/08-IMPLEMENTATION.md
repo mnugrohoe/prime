@@ -158,7 +158,7 @@ Added 2026-12-17 from the Drivvo reference (22 §8), no schema change: refuellin
 | R4.5 ✅ | Wealth and its history. Done: wealth by day on Accounts and each account's balance by day ([2 DESIGN](02-DESIGN.md) §3.8); debt netting (Q65, 2026-12-18: `openDebtNet` live, `debtNetByDay` in the stored history); the Reports → Wealth tab (2026-12-18): wealth at the month's end, each account's part as a sorted bar list with open debts as their own line (the legacy donut), and the 12 month ends with their change, all at today's rates (Q30). Reference: the legacy "Account Summary" tab | 10: 3.5 #5 |
 | R4.6 ✅ | PDF of the selected report, made on the server with a JavaScript library; check React 19 and Next.js 16 support first (Q88). Built 2026-12-18: `@react-pdf/renderer` 4.9.2 at `/api/reports/pdf`, the Export PDF button on Reports ([13 INTEGRATIONS](13-INTEGRATIONS.md) §9) | 10: 3.5 #6 |
 | R4.7 | Yearly rollover: before 1 January, create next year's spreadsheet with `pnpm sheets:setup`, add it in Settings → Spreadsheets and close the current year range. Write it as a runbook in [9 SETUP](09-SETUP.md) | |
-| R4.8 | Command palette (Ctrl+K and a top bar button): go to every page, run "add" actions, search transactions, assets and vendors (Q92, Q93) | |
+| R4.8 ✅ | Command palette (Ctrl+K and a top bar button): go to every page, run "add" actions, search transactions, assets and vendors (Q92, Q93). Built 2026-12-18: the top bar's Ctrl K dialog lists Add expense, Add income and Add transfer (each opens the entry form on Transactions), then the pages, then from two letters up to five transactions (from 1 January last year), assets and vendors each from `/api/search` (`features/search`) | |
 | R4.9 | R4 check, v1 done | |
 
 ---

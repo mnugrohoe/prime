@@ -25,6 +25,7 @@ import { manifest as notifications } from "./notifications/manifest";
 import { manifest as progress } from "./progress/manifest";
 import { manifest as recurring } from "./recurring/manifest";
 import { manifest as reports } from "./reports/manifest";
+import { manifest as search } from "./search/manifest";
 import { manifest as reminders } from "./reminders/manifest";
 import { manifest as fuel } from "./fuel/manifest";
 import { manifest as importantDates } from "./important-dates/manifest";
@@ -66,6 +67,7 @@ export const featureManifests: readonly FeatureManifest[] = [
   guide,
   about,
   auth,
+  search,
   api,
   sync,
   exchangeRates,

@@ -355,6 +355,7 @@
     "askItem": "「{item}」について",
     "ask": {"toAccount": "どの口座へ送りますか？", "account": "どの口座ですか？", "category": "どのカテゴリですか？", "amount": "いくらですか？「25rb」のように金額で返信してください。", "date": "いつですか？「yesterday」や「10/12」のように1日で返信してください。"}, "answer": {"spendingIn": "支出", "budgetIn": "残り予算", "entries": "最近の記録", "cols": {"date": "日付", "entry": "内容", "account": "口座", "balance": "残高", "category": "カテゴリ", "spent": "支出", "left": "残り", "bill": "請求", "due": "期限", "amount": "金額", "todo": "やること", "assignee": "担当"}, "total": "合計 {amount}", "more": "ほか{count}件", "showMore": "ほか{count}件を表示", "readAll": "回答をすべて読む", "showFewer": "閉じる", "nothing": "表示するものはありません。", "balances": "残高", "spending": "今月の支出", "budget": "今月の残り予算", "bills": "期限の請求", "todos": "未完了のToDo", "overdue": "期限切れ", "left": "残り {amount}", "over": "{amount} 超過", "due": "期限 {date}"}},
   "nav": { "search": {"label":"メニューを検索","placeholder":"ページや設定を探す…","empty":"一致するものはありません。","close":"閉じる"},
+    "palette": {"placeholder":"ページ、取引、資産、取引先を探す…","add":"追加","actions":{"expense":"支出を追加","income":"収入を追加","transfer":"振替を追加"},"searching":"取引、資産、取引先を検索中…","failed":"取引、資産、取引先を検索できませんでした。もう一度お試しください。","kinds":{"transaction":"取引","asset":"資産","vendor":"取引先"}},
     "groups": {
       "setup": "マスタ",
       "overview": "概要",

@@ -101,6 +101,7 @@ Rules of `updateTransaction` and `deleteTransaction`: if the row has a `source_t
 | (server actions) | | `subscribePush`, `unsubscribePush`, `hasPushSubscription`, `sendTestPush` (`features/reminders`): no push route | session |
 | `/api/export/data` | GET | Download non-secret Supabase data (Q51 d) | Admin |
 | `/api/reports/pdf` | GET | Server-generated PDF (R4) | session |
+| `/api/search?q=` | GET | The command palette's record search (R4.8): up to five transactions (from 1 January last year), assets and vendors each, as `{kind, url, label, detail}` | session |
 | `/api/cron/midnight` | GET | Sync with the spreadsheets, exchange rates, auto-pay bills' payments, reminder rows, balance and wealth by day, the learned category words | cron secret |
 | `/api/cron/lunch` | GET | Send the daily digest | cron secret |
 | `/api/v1/{resource}`, `/api/v1/{resource}/{appId}` | GET, POST, PATCH, PUT, DELETE | The REST API for scripts and other apps: every feature, one item or up to 200, lists with filters ([18 REST API](18-REST-API.md)) | API key |

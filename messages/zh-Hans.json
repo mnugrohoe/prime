@@ -355,6 +355,7 @@
     "askItem": "关于“{item}”",
     "ask": {"toAccount": "转到哪个账户？", "account": "哪个账户？", "category": "哪个类别？", "amount": "多少钱？请回复金额，如“25rb”。", "date": "哪一天？请回复一个日期，如“yesterday”或“10/12”。"}, "answer": {"spendingIn": "支出", "budgetIn": "剩余预算", "entries": "最近记录", "cols": {"date": "日期", "entry": "内容", "account": "账户", "balance": "余额", "category": "分类", "spent": "已花", "left": "剩余", "bill": "账单", "due": "到期", "amount": "金额", "todo": "待办", "assignee": "负责人"}, "total": "合计 {amount}", "more": "还有 {count} 项", "showMore": "再显示 {count} 项", "readAll": "阅读完整回答", "showFewer": "收起", "nothing": "没有可显示的内容。", "balances": "余额", "spending": "本月支出", "budget": "本月剩余预算", "bills": "到期账单", "todos": "未完成待办", "overdue": "已逾期", "left": "剩余 {amount}", "over": "超出 {amount}", "due": "到期 {date}"}},
   "nav": { "search": {"label":"搜索菜单","placeholder":"查找页面或设置…","empty":"没有匹配项。","close":"关闭"},
+    "palette": {"placeholder":"查找页面、交易、资产或商家…","add":"添加","actions":{"expense":"添加支出","income":"添加收入","transfer":"添加转账"},"searching":"正在搜索交易、资产和商家…","failed":"无法搜索交易、资产和商家，请重试。","kinds":{"transaction":"交易","asset":"资产","vendor":"商家"}},
     "groups": {
       "setup": "基础数据",
       "overview": "概览",

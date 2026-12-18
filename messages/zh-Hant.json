@@ -355,6 +355,7 @@
     "askItem": "關於「{item}」",
     "ask": {"toAccount": "轉到哪個帳戶？", "account": "哪個帳戶？", "category": "哪個類別？", "amount": "多少錢？請回覆金額，如「25rb」。", "date": "哪一天？請回覆一個日期，如「yesterday」或「10/12」。"}, "answer": {"spendingIn": "支出", "budgetIn": "剩餘預算", "entries": "最近紀錄", "cols": {"date": "日期", "entry": "內容", "account": "帳戶", "balance": "餘額", "category": "分類", "spent": "已花", "left": "剩餘", "bill": "帳單", "due": "到期", "amount": "金額", "todo": "待辦", "assignee": "負責人"}, "total": "合計 {amount}", "more": "還有 {count} 項", "showMore": "再顯示 {count} 項", "readAll": "閱讀完整回答", "showFewer": "收起", "nothing": "沒有可顯示的內容。", "balances": "餘額", "spending": "本月支出", "budget": "本月剩餘預算", "bills": "到期帳單", "todos": "未完成待辦", "overdue": "已逾期", "left": "剩餘 {amount}", "over": "超出 {amount}", "due": "到期 {date}"}},
   "nav": { "search": {"label":"搜尋選單","placeholder":"尋找頁面或設定…","empty":"沒有相符項目。","close":"關閉"},
+    "palette": {"placeholder":"尋找頁面、交易、資產或商家…","add":"新增","actions":{"expense":"新增支出","income":"新增收入","transfer":"新增轉帳"},"searching":"正在搜尋交易、資產和商家…","failed":"無法搜尋交易、資產和商家，請再試一次。","kinds":{"transaction":"交易","asset":"資產","vendor":"商家"}},
     "groups": {
       "setup": "基礎資料",
       "overview": "總覽",

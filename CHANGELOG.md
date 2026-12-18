@@ -10,6 +10,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Calendar: one month of bills, important dates and services due. Pick a day to see what is on it and that day's money in, out and net.
 - Reports: cash flow, spending by category against the budget and the month before, accounts, events and wealth, for one month and the year before it, for everyone or one member.
 - Export PDF on Reports downloads the report you are looking at.
+- The Ctrl K search on a computer is now a command palette: Add expense, Add income and Add transfer open the entry form, and it finds transactions, assets and vendors as well as pages.
 
 ### Changed
 - Wealth now counts open debts: money still owed is taken off and money lent out is added, so borrowing no longer makes the household look richer. Its history on Home and Accounts follows after the next rebuild.

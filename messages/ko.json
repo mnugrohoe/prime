@@ -355,6 +355,7 @@
     "askItem": "“{item}”에 대해",
     "ask": {"toAccount": "어느 계좌로 보낼까요?", "account": "어느 계정인가요?", "category": "어느 카테고리인가요?", "amount": "얼마인가요? “25rb”처럼 금액으로 답해 주세요.", "date": "어느 날인가요? “yesterday”나 “10/12”처럼 하루로 답해 주세요."}, "answer": {"spendingIn": "지출", "budgetIn": "남은 예산", "entries": "최근 내역", "cols": {"date": "날짜", "entry": "내역", "account": "계정", "balance": "잔액", "category": "카테고리", "spent": "지출", "left": "남음", "bill": "청구서", "due": "기한", "amount": "금액", "todo": "할 일", "assignee": "담당"}, "total": "합계 {amount}", "more": "외 {count}개", "showMore": "{count}개 더 보기", "readAll": "전체 답변 보기", "showFewer": "접기", "nothing": "표시할 내용이 없어요.", "balances": "잔액", "spending": "이번 달 지출", "budget": "이번 달 남은 예산", "bills": "납부 예정 청구서", "todos": "진행 중인 할 일", "overdue": "기한 지남", "left": "{amount} 남음", "over": "{amount} 초과", "due": "기한 {date}"}},
   "nav": { "search": {"label":"메뉴 검색","placeholder":"페이지나 설정 찾기…","empty":"일치하는 항목이 없습니다.","close":"닫기"},
+    "palette": {"placeholder":"페이지, 거래, 자산, 업체 찾기…","add":"추가","actions":{"expense":"지출 추가","income":"수입 추가","transfer":"이체 추가"},"searching":"거래, 자산, 업체를 찾는 중…","failed":"거래, 자산, 업체를 검색하지 못했습니다. 다시 시도해 주세요.","kinds":{"transaction":"거래","asset":"자산","vendor":"업체"}},
     "groups": {
       "setup": "기본 목록",
       "overview": "개요",
