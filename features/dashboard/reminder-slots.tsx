@@ -29,7 +29,9 @@ export function itemTitle(locale: Locale) {
             ? "/tasks"
             : item.kind === "date"
               ? "/important-dates"
-              : `/accounts/${item.cardAppId}`;
+              : item.kind === "todo"
+                ? "/todo"
+                : `/accounts/${item.cardAppId}`;
     const href = localizePath(locale, path);
     if (item.kind === "budget" || !item.reminder) {
       return (

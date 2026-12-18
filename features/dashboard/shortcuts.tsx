@@ -52,7 +52,7 @@ const items: { key: ShortcutKey; url: string; icon: React.ReactNode; add?: Entry
 
 const ON_CARD = 4;
 
-export function Shortcuts({ locale, text }: { locale: Locale; text: ShortcutsText }) {
+export function Shortcuts({ locale, text, children }: { locale: Locale; text: ShortcutsText; /** Under the shortcuts, in the same card: the line to the assistant (audit 014 R1). */ children?: React.ReactNode }) {
   const href = (url: string) => localizePath(locale, url);
   const [all, setAll] = useState(false);
   return (
@@ -81,6 +81,7 @@ export function Shortcuts({ locale, text }: { locale: Locale; text: ShortcutsTex
         </Dialog>
       </div>
       <Grid list={items.slice(0, ON_CARD)} href={href} text={text} />
+      {children}
     </section>
   );
 }

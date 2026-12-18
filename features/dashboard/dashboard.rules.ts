@@ -14,6 +14,7 @@ import type { Budget } from "@/features/budgets";
 // the loader passes the rows, rates and today (a calendar date at UTC midnight).
 
 /** Amount in IDR, or null when the currency has no rate yet. */
+import type { TodoDue } from "./dashboard.todos";
 export type ToIdr = (accountAppId: string, amount: number) => number | null;
 
 const DAY = 86_400_000;
@@ -240,6 +241,7 @@ export type Attention =
   | { kind: "card"; key: string; cardAppId: string; name: string; amount: number; due: string; days: number; overdue: false }
   | { kind: "service"; key: string; ruleAppId: string; name: string; due: string | null; days: number | null; overdue: boolean }
   | { kind: "date"; key: string; dateAppId: string; name: string; due: string; days: number; overdue: false }
+  | { kind: "todo"; key: string; todoAppId: string; name: string; due: string; days: number; overdue: boolean }
   | { kind: "budget"; key: string; categoryAppId: string; spent: number; budget: number };
 
 /** The reminder source behind a dated item, as its row is stored (features/reminders); none for a budget. */
@@ -277,7 +279,7 @@ export function dueGroup(item: { kind: string; days?: number; overdue?: boolean 
 }
 
 /** What needs a look, worst first: overdue bills, then bills and card payments by due day, then budgets gone over. */
-export function attention(bills: BillDue[], cards: CardDue[], spending: CategorySpend[], horizon = 7, services: ServiceDue[] = [], dates: DateDue[] = []): Attention[] {
+export function attention(bills: BillDue[], cards: CardDue[], spending: CategorySpend[], horizon = 7, services: ServiceDue[] = [], dates: DateDue[] = [], todos: TodoDue[] = []): Attention[] {
   const dated: Attention[] = [
     ...bills.map((b) => ({ kind: "bill" as const, key: `bill-${b.appId}-${b.due}`, billAppId: b.appId, name: b.name, amount: b.amount, accountAppId: b.accountAppId, due: b.due, days: b.days, overdue: b.overdue, missed: b.missed })),
     ...cards
@@ -285,6 +287,7 @@ export function attention(bills: BillDue[], cards: CardDue[], spending: Category
       .map((c) => ({ kind: "card" as const, key: `card-${c.appId}`, cardAppId: c.appId, name: c.name, amount: c.owed, due: c.due, days: c.days, overdue: false as const })),
     // due by the odometer alone: today, as there is no date to wait for
     ...dates.map((d) => ({ kind: "date" as const, key: `date-${d.dateAppId}`, ...d, overdue: false as const })),
+    ...todos.map((t) => ({ kind: "todo" as const, key: `todo-${t.todoAppId}`, ...t })),
     ...services.map((s) => ({ kind: "service" as const, key: `service-${s.ruleAppId}`, ...s, days: s.days ?? 0 })),
   ].sort((a, b) => Number(b.overdue) - Number(a.overdue) || (a.days ?? 0) - (b.days ?? 0));
   const over: Attention[] = spending

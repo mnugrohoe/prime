@@ -440,6 +440,8 @@
       "serviceKm": "Servis jatuh tempo menurut odometer",
       "serviceOverdue": "Servis seharusnya {when}",
       "serviceDue": "Servis jatuh tempo {when}",
+      "todoDue": "Tugas jatuh tempo {when}",
+      "todoOverdue": "Tugas seharusnya selesai {when}",
       "title": "Perlu perhatian",
       "clear": "Semua beres",
       "clearText": "Tidak ada tagihan terlambat, pembayaran minggu ini, atau anggaran yang terlampaui.",

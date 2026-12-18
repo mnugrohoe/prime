@@ -32,7 +32,7 @@ const ASK = [
 /** The model picked in the chat, so Home asks the same one. */
 const pickedModel = () => decodeURIComponent(document.cookie.match(new RegExp(`(?:^|; )${MODEL_COOKIE}=([^;]*)`))?.[1] ?? "") || PRIME_MODEL;
 
-export function QuickChat({ locale, text }: { locale: Locale; text: QuickChatText }) {
+export function QuickChat({ locale, text, bare = false }: { locale: Locale; text: QuickChatText; /** Inside another card, with no frame and no example chips (they are in the chat's empty state). */ bare?: boolean }) {
   const [line, setLine] = useState("");
   const [busy, start] = useTransition();
   const router = useRouter();
@@ -50,7 +50,7 @@ export function QuickChat({ locale, text }: { locale: Locale; text: QuickChatTex
   };
 
   return (
-    <section aria-label={text.title} className="flex flex-col gap-2 rounded-xl border bg-card p-3">
+    <section aria-label={text.title} className={bare ? "flex flex-col gap-2 px-1" : "flex flex-col gap-2 rounded-xl border bg-card p-3"}>
       <form
         className="flex items-center gap-2"
         onSubmit={(event) => {
@@ -64,6 +64,7 @@ export function QuickChat({ locale, text }: { locale: Locale; text: QuickChatTex
           <SendHorizontalIcon aria-hidden />
         </Button>
       </form>
+      {!bare && (
       <div className="flex flex-wrap gap-2">
         {ASK.map((ask) => (
           <Button key={ask.key} type="button" variant="outline" size="sm" className="shrink-0 rounded-full" disabled={busy} onClick={() => submit(locale === "en" ? ask.en : ask.id)}>
@@ -71,6 +72,7 @@ export function QuickChat({ locale, text }: { locale: Locale; text: QuickChatTex
           </Button>
         ))}
       </div>
+      )}
     </section>
   );
 }

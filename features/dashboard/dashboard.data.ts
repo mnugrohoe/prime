@@ -55,7 +55,7 @@ export async function loadDashboard() {
 
   // this month's income and expense in IDR; transfers and office rows are not spending (Q59)
   // (the ledger keeps the month totals per account in the account currency)
-  const { items: attentionList, bills, cards, spending, category, currencyOf, toIdrOrNull } = await attentionFor(sources, user.id, today);
+  const { items: attentionList, bills, cards, spending, category, currencyOf, toIdrOrNull } = await attentionFor(sources, user.id, today, user.person);
   const toIdr = (accountAppId: string, amount: number) => {
     const currency = currencyOf.get(accountAppId) ?? "IDR";
     return amount * (currency === "IDR" ? 1 : (rates[currency] ?? 0));

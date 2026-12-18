@@ -440,6 +440,8 @@
       "serviceKm": "Service due by odometer",
       "serviceOverdue": "Service was due {when}",
       "serviceDue": "Service due {when}",
+      "todoDue": "To-do due {when}",
+      "todoOverdue": "To-do was due {when}",
       "title": "Needs attention",
       "clear": "All clear",
       "clearText": "No overdue bills, no payments due this week, no budget gone over.",

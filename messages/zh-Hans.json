@@ -440,6 +440,8 @@
       "serviceKm": "按里程应保养",
       "serviceOverdue": "保养原定 {when}",
       "serviceDue": "保养到期 {when}",
+      "todoDue": "待办到期 {when}",
+      "todoOverdue": "待办已逾期 {when}",
       "title": "需要注意",
       "clear": "一切正常",
       "clearText": "没有逾期账单、本周到期的付款或超支的预算。",

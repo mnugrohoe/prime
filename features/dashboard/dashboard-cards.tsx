@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { CalendarClockIcon, CalendarHeartIcon, CircleCheckIcon, CreditCardIcon, TriangleAlertIcon, WrenchIcon } from "lucide-react";
+import { CalendarClockIcon, CalendarHeartIcon, CircleCheckIcon, ClipboardListIcon, CreditCardIcon, TriangleAlertIcon, WrenchIcon } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { Money } from "@/components/money";
 import { budgetBar, overColor } from "@/features/budgets/client";
@@ -153,6 +153,7 @@ export type AttentionItem =
   | { kind: "card"; key: string; cardAppId?: string; name: string; amount: number; days: number; reminder?: ItemReminder }
   | { kind: "service"; key: string; name: string; days: number; dated: boolean; overdue: boolean; reminder?: ItemReminder }
   | { kind: "date"; key: string; name: string; days: number; reminder?: ItemReminder }
+  | { kind: "todo"; key: string; name: string; days: number; overdue: boolean; reminder?: undefined }
   | { kind: "budget"; key: string; name: string; spent: number; budget: number };
 
 /** A message with `{name}` placeholders, each replaced by its node: an amount drawn in its place. */
@@ -191,6 +192,10 @@ export function attentionParts(
   } else if (item.kind === "date") {
     icon = <CalendarHeartIcon aria-hidden />;
     detail = <span>{text.date.replace("{when}", when.format(item.days, "day"))}</span>;
+  } else if (item.kind === "todo") {
+    icon = <ClipboardListIcon aria-hidden />;
+    problem = item.overdue;
+    detail = <span>{(item.overdue ? text.todoOverdue : text.todoDue).replace("{when}", when.format(item.days, "day"))}</span>;
   } else if (item.kind === "service") {
     icon = <WrenchIcon aria-hidden />;
     problem = item.overdue;

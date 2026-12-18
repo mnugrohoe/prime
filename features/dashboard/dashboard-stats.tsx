@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { MinusIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { Money, SenText } from "@/components/money";
 import { localizePath } from "@/lib/i18n/config";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, formatMoneyShort } from "@/lib/money";
 import { intlLocales } from "@/lib/i18n/config";
 import type { DashboardData } from "./dashboard.data";
 import { BudgetMeter, Sparkline, StatTile } from "./dashboard-cards";
@@ -83,12 +83,15 @@ export function StatTiles({
   className,
   moneyClassName,
   actionsFirst = false,
+  short = false,
 }: {
   data: DashboardData;
   className?: string;
   moneyClassName?: string;
   /** Bills and Budget before the two money tiles: on a phone, what needs doing this week comes first (audit 2026-12-16). */
   actionsFirst?: boolean;
+  /** Wealth and Card debt in short amounts (`Rp 3,8 jt`), so two fit side by side on a phone (audit 014 R1, owner 2026-12-18). */
+  short?: boolean;
 }) {
   const t = data.messages.dashboard.stats;
   const idr = (amount: number) => formatMoney(amount, "IDR", data.format);
@@ -97,11 +100,20 @@ export function StatTiles({
   const share = budget && budget.budget > 0 ? budget.spent / budget.budget : null;
   // the meter's mark: how far the month is
   const pace = t.budgetPace.replace("{day}", String(data.dayOfMonth)).replace("{days}", String(data.daysInMonth));
+  // a short amount, its whole value kept for a screen reader
+  const amountOf = (amount: number) =>
+    short ? (
+      <span aria-label={idr(amount)} className="whitespace-nowrap tabular-nums">
+        {formatMoneyShort(amount, "IDR", data.format, intlLocales[data.locale])}
+      </span>
+    ) : (
+      <Money amount={amount} currency="IDR" format={data.format} />
+    );
   const netTile = (
       <StatTile
         className={cn(className, moneyClassName)}
         label={t.netWorth}
-        value={<Money amount={wealth.now} currency="IDR" format={data.format} />}
+        value={amountOf(wealth.now)}
         detail={wealth.change === null ? "" : <Trend change={wealth.change} now={wealth.now} data={data} />}
         chart={<Sparkline points={wealth.points} />}
         href={localizePath(data.locale, "/accounts")}
@@ -111,7 +123,7 @@ export function StatTiles({
       <StatTile
         className={cn(className, moneyClassName)}
         label={t.cardDebt}
-        value={<Money amount={cards.owed} currency="IDR" format={data.format} />}
+        value={amountOf(cards.owed)}
         // a card can owe without a due day: then it asks for the day instead of saying nothing is owed (audit 2026-12-16)
         detail={cards.next ? t.cardNext.replace("{date}", day.format(new Date(`${cards.next.due}T00:00:00Z`))).replace("{name}", cards.next.name) : cards.owed > 0 ? t.cardNoDay : t.cardNone}
         href={localizePath(data.locale, "/accounts")}

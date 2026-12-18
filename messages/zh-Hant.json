@@ -440,6 +440,8 @@
       "serviceKm": "依里程應保養",
       "serviceOverdue": "保養原定 {when}",
       "serviceDue": "保養到期 {when}",
+      "todoDue": "待辦到期 {when}",
+      "todoOverdue": "待辦已逾期 {when}",
       "title": "需要注意",
       "clear": "一切正常",
       "clearText": "沒有逾期帳單、本週到期的付款或超支的預算。",

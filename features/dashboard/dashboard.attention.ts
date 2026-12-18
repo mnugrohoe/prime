@@ -4,9 +4,9 @@ import { listFuelLogs } from "@/features/fuel";
 import { recordLog } from "@/lib/app-log";
 import { keyOf, reminderStates, type ReminderState } from "@/features/reminders";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
-import { todayIn } from "@/lib/dates";
+import { todayIn, toIsoDay } from "@/lib/dates";
 import type { NumberFormat } from "@/lib/money";
-import type { Currency } from "@/lib/domain";
+import type { Currency, Person } from "@/lib/domain";
 import { canAccess } from "@/lib/roles";
 import { requireSession } from "@/features/auth";
 import { listAccountsWithBalances } from "@/features/accounts";
@@ -19,7 +19,9 @@ import { listBudgets } from "@/features/budgets";
 import { listAssets } from "@/features/assets";
 import { listMaintenanceLogs, listMaintenanceRules, serviceDues, standings } from "@/features/maintenance";
 import { listRecurring, type Recurring } from "@/features/recurring";
+import { listTodos } from "@/features/todos";
 import { dateDues } from "./dashboard.dates";
+import { todoDues } from "./dashboard.todos";
 import { attention, billsDue, budgetsFor, cardDues, reminderSource, spendingThisMonth, withReminders, type ToIdr } from "./dashboard.rules";
 import type { AttentionItem } from "./dashboard-cards";
 import type { HomeEntryData } from "./home-entry";
@@ -34,7 +36,7 @@ export const SOON_DAYS = 7;
 
 /** The household's rows that what needs attention is worked out from. Home reads more beside them. */
 export async function readAttentionSources() {
-  const [accounts, categories, ledger, rates, billRows, budgets, rules, logs, assets, fills, importantDates] = await Promise.all([
+  const [accounts, categories, ledger, rates, billRows, budgets, rules, logs, assets, fills, importantDates, todos] = await Promise.all([
     listAccountsWithBalances(),
     listCategories(),
     getLedger(),
@@ -46,8 +48,9 @@ export async function readAttentionSources() {
     listAssets(),
     listFuelLogs(),
     listImportantDates(),
+    listTodos(),
   ]);
-  return { accounts, categories, ledger, rates, billRows, budgets, rules, logs, assets, fills, importantDates };
+  return { accounts, categories, ledger, rates, billRows, budgets, rules, logs, assets, fills, importantDates, todos };
 }
 
 export type AttentionSources = Awaited<ReturnType<typeof readAttentionSources>>;
@@ -66,8 +69,8 @@ export function idrOrNull(currencyOf: Map<string, Currency>, rates: AttentionSou
  * What needs attention for this member today, with the parts Home's tiles also show: the bills and card payments
  * due soon and this month's spending against the budgets.
  */
-export async function attentionFor(sources: AttentionSources, userId: string, today: Date) {
-  const { accounts, categories, ledger, rates, billRows, budgets, rules, logs, assets, fills, importantDates } = sources;
+export async function attentionFor(sources: AttentionSources, userId: string, today: Date, person: Person | null) {
+  const { accounts, categories, ledger, rates, billRows, budgets, rules, logs, assets, fills, importantDates, todos } = sources;
   const category = new Map(categories.map((c) => [c.appId, c]));
   const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
   const toIdrOrNull = idrOrNull(currencyOf, rates);
@@ -76,7 +79,7 @@ export async function attentionFor(sources: AttentionSources, userId: string, to
   const cards = cardDues(accounts, today);
   const services = serviceDues(standings(rules, logs, today, fills), assets);
   const items = attentionItems(
-    await joinReminders(attention(bills, cards, spending, SOON_DAYS, services, dateDues(importantDates, userId, today)), userId),
+    await joinReminders(attention(bills, cards, spending, SOON_DAYS, services, dateDues(importantDates, userId, today), todoDues(todos, person, toIsoDay(today), SOON_DAYS)), userId),
     category,
     currencyOf,
     new Map(billRows.map((b) => [b.appId, b])),
@@ -104,6 +107,7 @@ function attentionItems(
   return items.map((item): AttentionItem => {
     if (item.kind === "budget") return { kind: "budget", key: item.key, name: category.get(item.categoryAppId)?.name ?? "?", spent: item.spent, budget: item.budget };
     if (item.kind === "date") return { kind: "date", key: item.key, name: item.name, days: item.days, reminder: item.reminder };
+    if (item.kind === "todo") return { kind: "todo", key: item.key, name: item.name, days: item.days, overdue: item.overdue };
     if (item.kind === "service")
       return { kind: "service", key: item.key, name: item.name, days: item.days ?? 0, dated: item.due !== null, overdue: item.overdue, reminder: item.reminder };
     if (item.kind === "card")
@@ -134,7 +138,7 @@ export async function loadAttention() {
   const user = await requireSession();
   const [messages, locale, settings] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id)]);
   const [sources, notice, lookups] = await Promise.all([readAttentionSources(), readSyncNotice(user.role), loadLookups(user)]);
-  const { items } = await attentionFor(sources, user.id, todayIn(user.timezone));
+  const { items } = await attentionFor(sources, user.id, todayIn(user.timezone), user.person);
   return {
     messages,
     locale,
@@ -152,6 +156,6 @@ export async function loadAttention() {
  */
 export async function countUnread(): Promise<number> {
   const user = await requireSession();
-  const { items } = await attentionFor(await readAttentionSources(), user.id, todayIn(user.timezone));
+  const { items } = await attentionFor(await readAttentionSources(), user.id, todayIn(user.timezone), user.person);
   return items.filter((item) => item.kind !== "budget" && item.reminder?.unread).length;
 }

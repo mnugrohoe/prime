@@ -440,6 +440,8 @@
       "serviceKm": "走行距離による整備時期",
       "serviceOverdue": "整備期限は{when}でした",
       "serviceDue": "整備予定 {when}",
+      "todoDue": "ToDoの期限 {when}",
+      "todoOverdue": "ToDoの期限は {when} でした",
       "title": "確認が必要",
       "clear": "問題なし",
       "clearText": "期限切れの請求、今週の支払い、超過した予算はありません。",

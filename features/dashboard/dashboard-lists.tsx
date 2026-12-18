@@ -25,10 +25,11 @@ export function AccountsHeader({ data }: { data: DashboardData }) {
 }
 
 /** The accounts as a short list, the largest balances first; See all opens Accounts (owner 2026-12-08: no strip of cards). */
-export function AccountList({ data, framed = true, limit = 5 }: { data: DashboardData; framed?: boolean; limit?: number }) {
+export function AccountList({ data, framed = true, limit = 5, byUse = false }: { data: DashboardData; framed?: boolean; limit?: number; /** The most used first (the most entries), not the largest balance: on a phone (audit 014 R1, owner 2026-12-18). */ byUse?: boolean }) {
+  const accounts = byUse ? [...data.active].sort((a, b) => b.rowCount - a.rowCount || (b.balanceIdr ?? 0) - (a.balanceIdr ?? 0)) : data.active;
   return (
     <ul className={`flex flex-col divide-y ${framed ? "rounded-xl border bg-card" : ""}`}>
-      {data.active.slice(0, limit).map((account) => (
+      {accounts.slice(0, limit).map((account) => (
         <AccountRow key={account.appId} account={account} data={data} />
       ))}
     </ul>
@@ -154,12 +155,12 @@ export function SpendingHeader({ data }: { data: DashboardData }) {
   );
 }
 
-export function Spending({ data }: { data: DashboardData }) {
+export function Spending({ data, limit }: { data: DashboardData; limit?: number }) {
   const t = data.messages.dashboard.spending;
   if (data.spending.rows.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">{t.empty}</p>;
   return (
     <SpendingMap
-      rows={data.spending.rows}
+      rows={limit ? data.spending.rows.slice(0, limit) : data.spending.rows}
       format={data.format}
       locale={intlLocales[data.locale]}
       text={t}
@@ -174,10 +175,11 @@ export function AttentionHeader({ data }: { data: DashboardData }) {
   return <SectionHeader id="dash-attention" title={t.attention.title} href={localizePath(data.locale, "/notifications")} more={t.seeAll} />;
 }
 
-export function Attention({ data }: { data: DashboardData }) {
+export function Attention({ data, limit }: { data: DashboardData; limit?: number }) {
   return (
     <AttentionList
       items={data.attention}
+      limit={limit}
       format={data.format}
       locale={intlLocales[data.locale]}
       text={data.messages.dashboard.attention}

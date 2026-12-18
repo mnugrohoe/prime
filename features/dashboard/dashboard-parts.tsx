@@ -126,7 +126,7 @@ export function SyncNoticeView({
 }
 
 /** Phone only: the shortcuts card with its title and See more (features/dashboard/shortcuts.tsx). */
-export function Shortcuts({ data }: { data: DashboardData }) {
+export function Shortcuts({ data, children }: { data: DashboardData; children?: React.ReactNode }) {
   const { messages: m } = data;
   return (
     <ShortcutsCard
@@ -150,7 +150,9 @@ export function Shortcuts({ data }: { data: DashboardData }) {
           dates: m.nav.items.importantDates,
         },
       }}
-    />
+    >
+      {children}
+    </ShortcutsCard>
   );
 }
 

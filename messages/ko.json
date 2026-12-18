@@ -440,6 +440,8 @@
       "serviceKm": "주행거리 기준 정비 시기",
       "serviceOverdue": "정비 기한 {when}",
       "serviceDue": "정비 예정 {when}",
+      "todoDue": "할 일 마감 {when}",
+      "todoOverdue": "할 일 마감이 지났습니다 {when}",
       "title": "확인 필요",
       "clear": "모두 정상",
       "clearText": "연체된 청구서, 이번 주 납부, 초과한 예산이 없습니다.",
