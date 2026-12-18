@@ -532,7 +532,7 @@
     "seeMore": "もっと見る",
     "addIncome": "収入を追加",
     "soon": "近日公開",
-    "ofWealth": "{name}、資産に占める割合"
+    "ofWealth": "{name}、口座のお金に占める割合"
   },
   "notifications": {
     "title": "通知",

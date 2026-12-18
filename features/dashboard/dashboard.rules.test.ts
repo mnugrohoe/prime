@@ -3,6 +3,8 @@ import { calendarDate } from "@/lib/dates";
 import type { Recurring } from "@/features/recurring";
 import {
   attention,
+  moneyShare,
+  trendRatio,
   billsDue,
   budgetTotal,
   budgetsFor,
@@ -250,5 +252,27 @@ describe("withReminders", () => {
   });
   it("groups by date", () => {
     expect([dueGroup({ ...bill, overdue: true }), dueGroup({ ...card, days: 0 }), dueGroup(card), dueGroup({ kind: "budget" })]).toEqual(["overdue", "today", "week", "budgets"]);
+  });
+});
+
+describe("trendRatio", () => {
+  it("gives the change against the month's start when the start is above zero", () => {
+    expect(trendRatio(10, 110)).toBe(0.1);
+  });
+  it("gives no percent against a start at or below zero", () => {
+    expect(trendRatio(-50, -100)).toBeNull();
+    expect(trendRatio(100, 100)).toBeNull();
+  });
+});
+
+describe("moneyShare", () => {
+  const accounts = [{ balanceIdr: 300 }, { balanceIdr: 100 }, { balanceIdr: -500 }, { balanceIdr: null }];
+  it("is the share of the positive balances, whatever the negative ones", () => {
+    expect(moneyShare(300, accounts)).toBe(0.75);
+  });
+  it("gives no share to an account at or below zero", () => {
+    expect(moneyShare(-500, accounts)).toBeNull();
+    expect(moneyShare(0, accounts)).toBeNull();
+    expect(moneyShare(null, accounts)).toBeNull();
   });
 });

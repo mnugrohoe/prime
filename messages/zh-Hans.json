@@ -532,7 +532,7 @@
     "seeMore": "查看更多",
     "addIncome": "添加收入",
     "soon": "即将推出",
-    "ofWealth": "{name}占总资产的比例"
+    "ofWealth": "{name}占账户里的钱的比例"
   },
   "notifications": {
     "title": "通知",

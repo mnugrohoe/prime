@@ -532,7 +532,7 @@
     "seeMore": "더 보기",
     "addIncome": "수입 추가",
     "soon": "곧 제공",
-    "ofWealth": "{name}, 자산 중 비중"
+    "ofWealth": "{name}, 계좌에 있는 돈 중 비중"
   },
   "notifications": {
     "title": "알림",

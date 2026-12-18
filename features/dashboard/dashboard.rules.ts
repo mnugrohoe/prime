@@ -295,3 +295,22 @@ export function attention(bills: BillDue[], cards: CardDue[], spending: Category
     .map((s) => ({ kind: "budget" as const, key: `budget-${s.categoryAppId}`, categoryAppId: s.categoryAppId, spent: s.spent, budget: s.budget! }));
   return [...dated, ...over];
 }
+
+/**
+ * The percent beside Wealth's change this month, or null when it would mislead: against a start at or below
+ * zero a percent says nothing ("-395,9%" on a negative Wealth, audit 2026-12-18), so the amount stands alone.
+ */
+export function trendRatio(change: number, now: number): number | null {
+  const start = now - change;
+  return start > 0 ? change / start : null;
+}
+
+/**
+ * An account's share of the money in accounts (the positive balances), for Home's account meters; null for an
+ * account at or below zero, which gets no meter: a share of a negative Wealth was 0% on every row (audit 2026-12-18).
+ */
+export function moneyShare(balanceIdr: number | null, accounts: { balanceIdr: number | null }[]): number | null {
+  if (balanceIdr === null || balanceIdr <= 0) return null;
+  const total = accounts.reduce((sum, a) => sum + Math.max(a.balanceIdr ?? 0, 0), 0);
+  return total > 0 ? balanceIdr / total : null;
+}

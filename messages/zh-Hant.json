@@ -532,7 +532,7 @@
     "seeMore": "查看更多",
     "addIncome": "新增收入",
     "soon": "即將推出",
-    "ofWealth": "{name}占總資產的比例"
+    "ofWealth": "{name}占帳戶裡的錢的比例"
   },
   "notifications": {
     "title": "通知",

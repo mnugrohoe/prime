@@ -6,6 +6,7 @@ import { formatMoney, formatMoneyShort } from "@/lib/money";
 import { intlLocales } from "@/lib/i18n/config";
 import type { DashboardData } from "./dashboard.data";
 import { BudgetMeter, Sparkline, StatTile } from "./dashboard-cards";
+import { trendRatio } from "./dashboard.rules";
 import { RunningNetChart, RunningNetDetails } from "./running-net-chart";
 
 // Home's numbers: the stat tiles and the month's net (split from dashboard-parts.tsx).
@@ -189,13 +190,14 @@ export function StatTiles({
 
 /**
  * Net worth against the month's start: an arrow, the amount and the percentage, green when it grew and rose
- * when it fell, then "this month" (owner 2026-12-10, was the arrow and percentage alone, audit 011).
+ * when it fell, then "this month" (owner 2026-12-10, was the arrow and percentage alone, audit 011). The
+ * percentage only when the month started above zero (redesign stage 4).
  */
 function Trend({ change, now, data }: { change: number; now: number; data: DashboardData }) {
   const t = data.messages.dashboard.stats;
-  const start = now - change;
-  const ratio = start !== 0 ? change / Math.abs(start) : 0;
-  const percent = new Intl.NumberFormat(intlLocales[data.locale], { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(ratio);
+  // no percent against a start at or below zero: it would say nothing (trendRatio)
+  const ratio = trendRatio(change, now);
+  const percent = ratio === null ? null : new Intl.NumberFormat(intlLocales[data.locale], { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(ratio);
   const tone = change > 0 ? "income" : change < 0 ? "expense" : "plain";
   const Icon = change > 0 ? TrendingUpIcon : change < 0 ? TrendingDownIcon : MinusIcon;
   // "{amount} this month" in every language: the amount drawn in its place, the words around it as they are
@@ -206,7 +208,7 @@ function Trend({ change, now, data }: { change: number; now: number; data: Dashb
       <Icon aria-hidden className={cn("size-4 shrink-0", color)} />
       {before.trim() && <span>{before.trim()}</span>}
       <Money amount={change} currency="IDR" format={data.format} tone={tone} signed />
-      <span className={cn("tabular-nums", color)}>({percent})</span>
+      {percent !== null && <span className={cn("tabular-nums", color)}>({percent})</span>}
       {after.trim() && <span>{after.trim()}</span>}
     </span>
   );

@@ -13,6 +13,7 @@ import { AttentionList, SpendingAll, SpendingMap } from "./dashboard-cards";
 import { PayButton } from "./home-entry";
 import { doneButton, itemTitle } from "./reminder-slots";
 import { SectionHeader } from "./dashboard-parts";
+import { moneyShare } from "./dashboard.rules";
 
 // Home's cards with a list or a chart: accounts, latest entries, cash flow, spending, needs attention (split from dashboard-parts.tsx).
 
@@ -36,11 +37,14 @@ export function AccountList({ data, framed = true, limit = 5, byUse = false }: {
   );
 }
 
-/** Each row's bar is its share of Wealth; the list has no "Other" row (owner 2026-12-08, audit 011). */
+/**
+ * Each row's bar is its share of the money in accounts (the positive balances); the list has no "Other" row
+ * (owner 2026-12-08, audit 011). An account at or below zero has no bar: a share of a negative Wealth read 0%
+ * on every row (redesign stage 4).
+ */
 function AccountRow({ account, data }: { account: AccountWithBalance; data: DashboardData }) {
-  const wealth = data.wealth.now;
-  const share = wealth > 0 && account.balanceIdr !== null && account.balanceIdr > 0 ? account.balanceIdr / wealth : 0;
-  const percent = new Intl.NumberFormat(intlLocales[data.locale], { style: "percent", maximumFractionDigits: 1 }).format(share);
+  const share = moneyShare(account.balanceIdr, data.active);
+  const percent = share === null ? "" : new Intl.NumberFormat(intlLocales[data.locale], { style: "percent", maximumFractionDigits: 1 }).format(share);
   return (
     <li>
       <Link
@@ -54,6 +58,7 @@ function AccountRow({ account, data }: { account: AccountWithBalance; data: Dash
           </span>
           <Money amount={account.balance} currency={account.currency} format={data.format} className="text-sm" />
         </span>
+        {share !== null && (
         <span className="flex items-center gap-2">
           <span
             role="meter"
@@ -70,6 +75,7 @@ function AccountRow({ account, data }: { account: AccountWithBalance; data: Dash
             {percent}
           </span>
         </span>
+        )}
       </Link>
     </li>
   );
