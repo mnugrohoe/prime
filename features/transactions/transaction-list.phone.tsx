@@ -233,7 +233,7 @@ export function TransactionListPhone({
                 lit={row.legs.some((leg) => list.highlight.includes(leg.appId))}
                 onOpen={() => (row.kind === "group" ? toggle(row.id) : list.openEntry(row, 1))}
                 onCopy={() => list.setTarget({ kind: "copy", entry: row.entry })}
-                onDetails={row.kind === "group" && list.canEditGroup(row.legs) ? () => list.openGroup(row.legs) : undefined}
+                onDetails={row.kind === "group" ? (list.canEditGroup(row.legs) ? () => list.openGroup(row.legs) : undefined) : () => list.openEntry(row, 1)}
                 onUnlink={
                   row.kind === "group" && !row.legs.some((leg) => leg.sourceType != null) ? () => list.unlinkLegs(row.legs) : undefined
                 }

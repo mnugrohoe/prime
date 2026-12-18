@@ -1,7 +1,7 @@
-# 2. DESIGN: UX rules, benchmarks and screens
+# 2. DESIGN: UX system, benchmarks and screens
 
 **Status:** Sections marked 🟡 are proposals for screens that are not built yet. The visual rules live in the root [`DESIGN.md`](../DESIGN.md).
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-18
 **Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md)
 
 ---
@@ -11,12 +11,57 @@ Moved to the root [`DESIGN.md`](../DESIGN.md) on 2026-12-04 (DS1): identity, dia
 
 ---
 
-## 1. Design rules 🟡
+## 1. UX system ✅
+One place for how Prime behaves: where a page lives, how a screen reads, how an action works. The root [`DESIGN.md`](../DESIGN.md) says how it looks and points here for anything about flow. Every rule has an id (`UX-…`), where it came from and where it shows; a screen is checked against them before it is done ([`DESIGN.md`](../DESIGN.md) §10).
+
+### 1.1 Principles (laws of UX the owner adopted, 2026-12-18)
+Each law is a lens, not a rule: the rules in 1.2 to 1.5 are what it became here. A law is adopted only for the part that serves the household; a trick that pressures the person is left out (see 1.7 C2).
+
+| Law | In short | What it means in Prime | Seen in the app | Left out |
+|---|---|---|---|---|
+| **Parkinson's law** | The more time a task is given, the longer it takes: keep flows tight | Defaults first (date today, account last used, category suggested), a form of at most five fields before More, a due date said plainly ("due in 3 days") | Transaction form order; the amount keypad | Fake scarcity ("only 1 left"), guilt streaks |
+| **Serial position effect** | The first and the last of a sequence are remembered best | Put the key thing first and the next most-used last; the middle is for the rest | Tabs: Home first, Menu last; stat tiles first on Home; Needs attention right after them | None |
+| **Zeigarnik effect** | An unfinished task is remembered; a progress mark keeps it | Show how far something is, and where to continue | Budget bar and "left or over"; bills due; to-dos; debts repaid so far; an import in progress | Nagging push for the sake of return visits |
+| **Selective attention** | People miss what is not relevant to their goal | One thing per block that matters; the rest quiet; red only for late or over | Clean screens; notifications as plain rows, red only for late or over; five-block first screen on Home | None |
+| **Jakob's law** | People expect your app to work like the others they use | Follow the common pattern unless there is a reason: a bottom tab bar, a back arrow top-left, a bell for alerts, a sheet for a form, swipe or ⋮ for row actions | Tab bar; Menu as a list of rows; the chat copies Claude's chat | See 1.7 C1 (centre button) |
+| **Hick's law** | More choices, slower choice | At most five tabs; a menu group of at most seven rows; Add offers three choices (Expense, Income, Transfer) | Tab bar; quick actions; Money's four tabs | None |
+| **Fitts's law** | Big, near targets are quick to hit | 44 px under a finger; main actions in the thumb's reach (bottom); a destructive action never beside the main one | Base controls grow on touch; tab bar; sheets from the bottom | None |
+| **Miller's law** | Short-term memory holds about seven things | Lists of more than seven are grouped; a group has a header; figures round on a phone | Menu groups; spending groups; short amounts on a phone | None |
+| **Doherty threshold** | A reply under about 400 ms keeps the person in flow | A save is shown at once, a skeleton for a load, a timeout for every outside call | Optimistic saves; loading states | None |
+| **Proximity and common region** | Things that belong together sit together and in one box | One card per section, flat rows inside it; a button sits by what it changes | Lists are rows in one card | None |
+
+### 1.2 Navigation rules
+- **UX-N1 Tabs.** The phone has five tabs: Home, Transactions, Chat (centre, raised), Money, Menu. Only pages used every day are tabs. *Laws:* Hick, serial position, Fitts. *Since:* 2026-12-18 (audit 014).
+- **UX-N2 One home per page.** A page is reachable from one place in navigation. A shortcut elsewhere (a Home card, a chat reply) is a shortcut, not a second home. *Law:* Jakob.
+- **UX-N3 Money is one place with four views.** Accounts, Budget, Recurring and Debts are a row of underlined tabs on every one of their list pages (`components/tabbar/money-nav.tsx`). An account's own page is a detail page and keeps its back link. *Owner:* 2026-12-18 (D2).
+- **UX-N4 Groups by task.** Money, Things (Assets, Fuel, Maintenance, Vendors), Plan (To-do, Important dates, Calendar), Setup (Categories, Analytics accounts), Experimental (Developers). A page name says what is inside; no two read alike. *Owner:* 2026-12-18 (D3), 2026-12-17.
+- **UX-N5 Back.** A page that is not a tab root has one way back, top-left on a phone (`components/back-link.tsx`), the breadcrumb on a computer. Reconcile keeps its breadcrumb (owner, audit 011). Every page marks one tab; Menu's pages mark Menu, read from the nav groups (`MENU_ROUTES`).
+- **UX-N6 Alerts are always in reach.** Home has the bell with the unread count, and Menu lists Notifications. *Pending (not built):* the unread count on the Home tab on every page, which needs a count that is cheap and the same as the bell's (audit 014 N5; see register C6).
+- **UX-N7 Device decides the layout.** Phone and computer are separate screens picked by the server, never by window width; tablets get the phone one ([`DESIGN.md`](../DESIGN.md) §5).
+
+### 1.3 Layout and read-flow rules
+- **UX-R1 Three zones on Home.** Now (the key numbers and what needs attention), Do (ask, add), Look (net, accounts, spending, latest). The first screen shows only Now and the start of Do. *Laws:* serial position, selective attention, Parkinson.
+- **UX-R2 The figure answers first.** A page opens with the one number the person came for, then the detail. Labels sit with the figure (a unit or period in 12 px muted text); headers carry no caption, the explanation is an info tip ([`DESIGN.md`](../DESIGN.md) §5, Clean screens). *Laws:* selective attention.
+- **UX-R3 Progress is shown, not asked for.** Anything with an end (a budget, a debt, a to-do list, a bill cycle) shows how far it is and what is left or over. *Law:* Zeigarnik.
+- **UX-R4 Section headers have one shape.** The title (and its info tip) on the left; on the right at most one link, See all or Add; a ⋮ only for secondary actions. *Law:* Jakob, proximity.
+- **UX-R5 A summary is short.** A Home block shows a few rows and See all; detail opens in a sheet or its own page. Lists are flat rows in one card.
+- **UX-R6 Colour is for meaning.** Red only for late or over; green only for growth; everything else is neutral or the brand teal.
+- **UX-R7 Phone and computer share the blocks.** Each page has one list of blocks and their order; the phone and computer frames arrange the same blocks, so a change of read order is made once (`<page>.blocks.ts`, from the next page touched).
+
+### 1.4 Action-flow rules
+- **UX-A1 One Add pattern.** Adding happens inside the related screen: the page header's Add opens the form as a sheet (bottom on a phone, right on a computer). There is no global Add button; the chat can also add an entry and shows what it saved with Undo. *Source:* Q I2, audit 014 F1, D1.
+- **UX-A2 A row opens a sheet; a thing with a history opens a page.** A row of money you act on (a transaction, a budget line, a bill, a debt, a notice) opens a sheet with its figures and its actions first. A thing with its own history and sub-pages (an account, an asset, a vehicle) opens a page. *Source:* audit 014 F3.
+- **UX-A3 A row's actions.** Tap = the sheet. The ⋮ menu: Edit, Duplicate, Delete, in that order, destructive last and apart, on a phone and a computer. The word is **Edit** (owner 2026-12-18; was Details, 2026-12-05).
+- **UX-A4 Delete asks first, always.** A hard delete is only after a confirmation (docs/06-AGENTS.md §3, data safety): a restored row would get a new `app_id` and lose its links, so there is no Undo toast for a delete. Undo stays where nothing is deleted (the chat's saved reply). *Source:* audit 014 F4, register C5.
+- **UX-A5 A form saves, toasts and closes** (`hooks/use-save-action.ts`). Defaults first, optional parts under More. The amount opens a keypad on a phone.
+- **UX-A6 The fastest path to the common action.** Money in or out is at most three taps from anywhere: the page's Add, then the form; or one message to the chat.
+
+### 1.5 Product rules (from before 2026-12-18, kept)
 - **Phone first.** Bottom tab bar on phone, sidebar on desktop. Everything must work one-handed on a small Android screen.
 - **Fast entry.** A normal expense takes a date (default today), an account, a category suggestion, and an amount. The amount field has a calculator.
 - **Who and when.** Rows show the person who recorded them.
 - **Formats.** Money is shown as `Rp 1.250.000`. Foreign accounts show their own currency and the IDR value. Dates in text are words in the reader's language (`25 Des 2026`); date fields take `dd/MM/yyyy` (owner 2026-12-18). English is the default language; Indonesian, Korean, Japanese, Simplified and Traditional Chinese live under `/id`, `/ko`, `/ja`, `/zh-Hans` and `/zh-Hant` (owner, 2026-12-05). Each user picks one in Settings → Profile.
-- **No global quick-add button.** Adding happens inside the related screen (Transactions, Accounts, and so on).
+- **No global quick-add button** (Q I2): see UX-A1.
 - **Tables.** TanStack Table with a density toggle (compact or comfortable).
 - **View modes** (owner, 2026-12-08). Every page that lists records offers the same switch: List, Cards, Graph and Calendar where they fit, and a record opens in its form sheet ([DESIGN](../DESIGN.md) §9 "View modes"). Per page:
 
@@ -34,6 +79,27 @@ Moved to the root [`DESIGN.md`](../DESIGN.md) on 2026-12-04 (DS1): identity, dia
 - **Touch and contrast basics.** Touch targets of at least 44 px and readable contrast in both themes.
 - **Online only.** Show a clear offline message, no offline writes.
 - **PWA.** Standard install, PNG icons, and an "Add to Home Screen" guide at first login.
+
+### 1.6 Conflict protocol: adding a new UX rule or system
+When a rule the owner brings conflicts with one here, do not append it and do not pick quietly. Ask, and show:
+1. the two rules side by side, each with its source and date;
+2. the **strength** and the **weakness** of each, for this app and these users (a household, mostly on phones, in several languages);
+3. a **recommendation: keep or change**, and why;
+4. what else would change if the new rule wins (screens, tests, messages).
+The owner's answer is written in 1.7 with the date. A rule that does not conflict goes straight into 1.1 to 1.5 with its id, source and date.
+
+How to add a reference: put the law or system in 1.1 (what it says, what it means here, where it shows, what is left out), turn what it asks into rules in 1.2 to 1.4, and check the register in 1.7 for a clash.
+
+### 1.7 Decision register
+| # | Rules | Decision | Why | Date |
+|---|---|---|---|---|
+| C1 | Jakob's law (a raised centre button is Add) against UX-N1 (the raised centre button is Chat) | **Keep Chat in the centre.** Strength of Chat: it adds an entry too, so it is the more flexible button, and it answers questions. Weakness: people may look for Add there. Offset: every page's header has Add (UX-A1), Home has the shortcuts card | The owner chose Chat: "bisa add transaction juga, lebih flexible" | 2026-12-18 |
+| C2 | Parkinson's law examples (urgency, "only 1 left", streak guilt) against the calm voice ([`DESIGN.md`](../DESIGN.md) §7) | **Adopt the law, drop the pressure.** Tight flows and honest deadlines yes; false scarcity and guilt no. Strength of the tricks: they raise return visits. Weakness: they erode trust in a family app people must rely on | Recommended by Claude; the owner may overrule | 2026-12-18 |
+| C3 | "No caption lines" ([`DESIGN.md`](../DESIGN.md) §5) against selective attention (a figure with no meaning) | **Split:** headers stay clean; a figure keeps a short unit or period line (UX-R2). Strength of no captions: a calm page. Weakness: a number nobody can read | Audit 014 R2 | 2026-12-18 |
+| C4 | The five-block first screen (UX-R1) against "stat tiles first" (owner 2026-12-17) | **Compatible.** Stat tiles are Now | Audit 014 R1 | 2026-12-18 |
+| C5 | Undo toast on delete (audit 014 F4, owner "do it") against the data-safety rule "hard delete only after a confirmation" | **Keep the confirmation; no Undo for a delete.** Strength of Undo: faster, calmer. Weakness: a deleted row cannot come back as itself (new `app_id`, links lost, sheet and database both written), so Undo would be a copy, not an undo. Strength of asking first: nothing is lost by a slip. Weakness: one more tap | Recommended by Claude; the owner may overrule | 2026-12-18 |
+| C6 | Home tab badge for unread notifications (N5) against "no new query without a measurement" ([17 PERFORMANCE](17-PERFORMANCE.md)) | **Open.** A count of the reminder rows would differ from the bell's (which comes from `attentionFor`); `attentionFor` on every phone page is heavy. Recommend: have the reminder job keep one unread count per member, then read that one row | Waiting for the owner | 2026-12-18 |
+| C7 | The Home rethink by the Opus review (audit 014 R1) against five earlier owner decisions | **Open**, see audit 014 R1 | Waiting for the owner | 2026-12-18 |
 
 ---
 
@@ -86,15 +152,14 @@ Phone and desktop are separate layouts that the server picks by device, not by w
 Phone: bottom tab bar with up to 5 tabs, forms and filters as bottom sheets. Desktop: the current sidebar, forms as side sheets. There is no global quick-add button (Q I2). Adding happens inside the related screen.
 
 ```
- [ Home ] [ Transactions ] [ Bills ] [ Assets ] [ More ]     (target)
- [ Home ] [ Transactions ] [ Accounts ] [ More ]             (now, 2026-12-05)
+ [ Home ] [ Transactions ] [ Chat ] [ Money ] [ Menu ]       (now, 2026-12-18)
 ```
-- Only built pages are tabs. Until Bills (R2) and Assets (R3) ship, Accounts holds a place; More opens the More page: the profile card first, then Your account and Household settings as a list, the other pages as icon tiles by category, then dark mode and Log out (owner, 2026-12-05). A phone has no sidebar.
+- The rules for tabs, groups and back are UX-N1 to UX-N7 above. Money holds Accounts, Budget, Recurring and Debts as a row of tabs on each page; Menu is the profile card, then the other pages by group as lists of rows, the settings, dark mode and Log out. A phone has no sidebar. (Earlier targets with Bills and Assets tabs were dropped, owner 2026-12-18.)
 - Home: dashboard.
 - Transactions: list and form.
 - Bills: recurring and debts (R2).
 - Assets: assets, maintenance, tasks, fuel (R3), shown as underlined tabs ([`DESIGN.md`](../DESIGN.md) §9).
-- More: Accounts, Budget, Debts, To-do, Reports, Calendar, Important Dates, Notifications, Settings.
+- Menu: Assets, Fuel, Maintenance, Vendors, To-do, Reports, Calendar, Important Dates, Notifications, Categories, Settings.
 
 ### 3.2 Login and recovery (Foundation)
 ```
@@ -470,4 +535,3 @@ Period [Dec 2026 v]  Person [All v]           [Export PDF]
 ---
 
 ## 4. Open design points
-- Which tabs the phone bar gets once Bills and Assets exist (3.1).

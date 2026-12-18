@@ -1322,7 +1322,7 @@
     "skippedMany": "由加油或保養日誌產生的 {count} 筆保持不變。",
     "actions": {
       "menu": "此紀錄的動作",
-      "details": "詳細資料",
+      "details": "編輯",
       "duplicate": "複製",
       "delete": "刪除",
       "showLegs": "顯示相關紀錄",

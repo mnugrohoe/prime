@@ -1335,7 +1335,7 @@
     "skippedMany": "{count} made by a fuel or maintenance log were left as they are.",
     "actions": {
       "menu": "Actions for this entry",
-      "details": "Details",
+      "details": "Edit",
       "duplicate": "Duplicate",
       "delete": "Delete",
       "showLegs": "Show linked entries",

@@ -1322,7 +1322,7 @@
     "skippedMany": "주유 또는 유지보수 일지에서 만든 {count}개는 그대로 두었습니다.",
     "actions": {
       "menu": "이 기록의 작업",
-      "details": "자세히",
+      "details": "수정",
       "duplicate": "복제",
       "delete": "삭제",
       "showLegs": "연결된 기록 보기",

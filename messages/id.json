@@ -1330,7 +1330,7 @@
     "skippedMany": "{count} catatan dari log BBM atau perawatan dibiarkan.",
     "actions": {
       "menu": "Aksi untuk catatan ini",
-      "details": "Detail",
+      "details": "Ubah",
       "duplicate": "Duplikat",
       "delete": "Hapus",
       "showLegs": "Tampilkan catatan terkait",

@@ -1322,7 +1322,7 @@
     "skippedMany": "由加油或保养日志生成的 {count} 条保持不变。",
     "actions": {
       "menu": "此记录的操作",
-      "details": "详情",
+      "details": "编辑",
       "duplicate": "复制",
       "delete": "删除",
       "showLegs": "显示关联记录",

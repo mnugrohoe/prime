@@ -1322,7 +1322,7 @@
     "skippedMany": "給油またはメンテナンスのログから作られた {count} 件はそのままにしました。",
     "actions": {
       "menu": "この記録の操作",
-      "details": "詳細",
+      "details": "編集",
       "duplicate": "複製",
       "delete": "削除",
       "showLegs": "関連する記録を表示",
