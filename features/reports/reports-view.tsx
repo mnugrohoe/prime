@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, FileDownIcon } from "lucide-react";
 import { cn } from "cn";
 import { ChoiceSelect } from "@/components/choice-select";
+import { useDevice } from "@/components/device";
 import { TitleWithTip } from "@/components/info-tip";
 import { SenText } from "@/components/money";
 import { buttonVariants } from "@/components/ui/button";
@@ -48,6 +49,7 @@ export function ReportsView({
 }) {
   const { t } = text;
   const router = useRouter();
+  const phone = useDevice() === "phone";
   const [tab, setTab] = useState(initialTab);
   const monthName = (key: string, style: "long" | "short" = "long") =>
     new Intl.DateTimeFormat(locale, { month: style, year: "numeric", timeZone: "UTC" }).format(new Date(`${key}-01T00:00:00Z`));
@@ -80,28 +82,30 @@ export function ReportsView({
           <FileDownIcon /> {t.exportPdf}
         </a>
       </header>
-      <div className="flex flex-wrap items-center gap-2">
-        <Link href={href({ month: shift(-1) })} aria-label={text.common.views.prevMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>
-          <ChevronLeftIcon />
-        </Link>
-        <h2 className="min-w-40 text-center font-heading text-base font-semibold" aria-live="polite">
-          {monthName(report.month)}
-        </h2>
-        <Link href={href({ month: shift(1) })} aria-label={text.common.views.nextMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>
-          <ChevronRightIcon />
-        </Link>
-        {report.month !== today.slice(0, 7) && (
-          <Link href={href({ month: today.slice(0, 7) })} className={buttonVariants({ variant: "ghost" })}>
-            {text.common.views.thisMonth}
+      <div className={cn("flex flex-wrap items-center gap-2", phone && "flex-col items-stretch")}>
+        <div className="flex items-center gap-2">
+          <Link href={href({ month: shift(-1) })} aria-label={text.common.views.prevMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>
+            <ChevronLeftIcon />
           </Link>
-        )}
+          <h2 className={cn("min-w-40 text-center font-heading text-base font-semibold", phone && "flex-1")} aria-live="polite">
+            {monthName(report.month)}
+          </h2>
+          <Link href={href({ month: shift(1) })} aria-label={text.common.views.nextMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>
+            <ChevronRightIcon />
+          </Link>
+          {report.month !== today.slice(0, 7) && (
+            <Link href={href({ month: today.slice(0, 7) })} className={buttonVariants({ variant: "ghost" })}>
+              {text.common.views.thisMonth}
+            </Link>
+          )}
+        </div>
         <ChoiceSelect<string>
           id="report-person"
           aria-label={t.person}
           value={report.person ?? "all"}
           onValueChange={(value) => router.push(href({ person: value === "all" ? null : (value as Person) }))}
           choices={[{ value: "all", label: t.everyone }, ...persons.map((p) => ({ value: p, label: text.people[p] }))]}
-          className="ml-auto w-40"
+          className={phone ? "w-full" : "ml-auto w-40"}
         />
       </div>
 
