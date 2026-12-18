@@ -7,7 +7,9 @@ import type { ViewText } from "@/components/view-switch";
 
 // The Calendar view mode (DESIGN.md §9 "View modes"): a month grid from Monday, each day with its
 // records as small chips (a dot on a phone), previous and next month above it. On a phone the month's
-// records are also listed under the grid by day, since the cells are too small to read.
+// records are also listed under the grid by day, since the cells are too small to read. With `onDay` a day
+// can be picked (the Calendar page, R4.2): its number is a button, the picked day is ringed, and the page
+// shows the day's list itself, so the list under the grid is left out.
 
 export interface CalendarEvent {
   key: string;
@@ -48,6 +50,8 @@ export function MonthCalendar({
   events,
   locale,
   text,
+  selected,
+  onDay,
 }: {
   /** `yyyy-MM`. */
   month: string;
@@ -58,6 +62,9 @@ export function MonthCalendar({
   /** Intl locale. */
   locale: string;
   text: ViewText;
+  /** The picked day, `yyyy-MM-dd`. */
+  selected?: string;
+  onDay?: (day: string) => void;
 }) {
   const first = new Date(`${month}-01T00:00:00Z`);
   const days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
@@ -103,11 +110,29 @@ export function MonthCalendar({
           return (
             <div
               key={day ?? `blank-${i}`}
-              className={cn("flex min-h-14 flex-col gap-1 border-b border-l p-1 md:min-h-24 [&:nth-child(7n+1)]:border-l-0", !day && "bg-muted/30")}
+              className={cn(
+                "flex min-h-14 flex-col gap-1 border-b border-l p-1 md:min-h-24 [&:nth-child(7n+1)]:border-l-0",
+                !day && "bg-muted/30",
+                day && day === selected && "bg-accent ring-2 ring-ring ring-inset",
+              )}
+              onClick={day && onDay ? () => onDay(day) : undefined}
             >
               {/* a screen reader hears the day before its records */}
-              {day && list.length > 0 && <span className="sr-only">{dayName.format(new Date(`${day}T00:00:00Z`))}</span>}
-              {day && (
+              {day && list.length > 0 && !onDay && <span className="sr-only">{dayName.format(new Date(`${day}T00:00:00Z`))}</span>}
+              {day && onDay && (
+                <button
+                  type="button"
+                  aria-pressed={day === selected}
+                  aria-label={dayName.format(new Date(`${day}T00:00:00Z`))}
+                  className={cn(
+                    "flex size-7 items-center justify-center self-end rounded-full text-xs tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    day === today ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent",
+                  )}
+                >
+                  {Number(day.slice(8))}
+                </button>
+              )}
+              {day && !onDay && (
                 <span
                   aria-hidden
                   className={cn(
@@ -144,7 +169,7 @@ export function MonthCalendar({
           );
         })}
       </div>
-      <ul className="flex flex-col divide-y rounded-xl border md:hidden">
+      <ul className={cn("flex flex-col divide-y rounded-xl border md:hidden", onDay && "hidden")}>
         {listed.length === 0 && <li className="px-4 py-3 text-sm text-muted-foreground">{text.emptyDay}</li>}
         {listed.flatMap((day) =>
           byDay.get(day)!.map((e) => (

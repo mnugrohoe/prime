@@ -35,6 +35,28 @@
       "nobody": "구성원을 한 명 이상 선택하세요."
     }
   },
+  "calendar": {
+    "title": "캘린더",
+    "description": "청구서, 중요한 날짜, 정비 예정일을 월별로 보여 줍니다. 날짜를 고르면 그날의 일정과 들어오고 나간 돈을 볼 수 있습니다.",
+    "dayTotal": "하루 합계",
+    "monthTotal": "이번 달",
+    "in": "수입",
+    "out": "지출",
+    "net": "순액",
+    "nothing": "이 날에는 아무것도 없습니다.",
+    "open": "열기",
+    "kinds": {
+      "bill": "청구서",
+      "date": "중요한 날짜",
+      "service": "정비"
+    },
+    "states": {
+      "due": "납부 예정",
+      "overdue": "연체",
+      "paid": "납부함",
+      "skipped": "건너뜀"
+    }
+  },
   "vehicles": {
     "title": "차량",
     "monthCost": "이번 달 비용",

@@ -548,6 +548,8 @@ Calendar   < December 2026 >
 ```
 - Dots: bills and planned entries. Filled dot: important date or maintenance.
 
+**Built (2026-12-18, R4.2):** `/calendar?month=yyyy-MM`, this month by default, from the shared month grid (`components/month-calendar.tsx`, which now takes a picked day). A computer shows chips in the cells and a side panel; a phone shows dots and the panel under the grid. Bills by due day in the bill's state (paid quiet, overdue red, skipped struck through), important dates (one-off, yearly, every N years), and the next service of each active rule of an asset in use. Today is picked in the running month, else the 1st; the panel lists the day's items (each opens its page) and the day's in, out and net from the transactions, transfers left out, then the month's. Future-dated entries count on their day.
+
 ### 3.16 Budget (R4) 🟡
 **Built (2026-12-08):** `/budget?month=yyyy-MM`, this month by default, with previous and next month. A total card, then each budgeted category with a bar (red when over), spent of budget and %, the most used first; a group's budget counts its subcategories. This month's bars carry the day-of-month mark, as on Home. Under it the budget lines (start month, end month or open-ended) open the add and edit sheet.
 ```

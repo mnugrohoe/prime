@@ -35,6 +35,28 @@
       "nobody": "Pilih setidaknya satu anggota."
     }
   },
+  "calendar": {
+    "title": "Kalender",
+    "description": "Tagihan, tanggal penting dan servis yang jatuh tempo, per bulan. Pilih tanggal untuk melihat isinya dan uang masuk dan keluar hari itu.",
+    "dayTotal": "Total hari ini",
+    "monthTotal": "Bulan ini",
+    "in": "Masuk",
+    "out": "Keluar",
+    "net": "Bersih",
+    "nothing": "Tidak ada apa-apa di tanggal ini.",
+    "open": "Buka",
+    "kinds": {
+      "bill": "Tagihan",
+      "date": "Tanggal penting",
+      "service": "Servis"
+    },
+    "states": {
+      "due": "Belum dibayar",
+      "overdue": "Terlambat",
+      "paid": "Lunas",
+      "skipped": "Dilewati"
+    }
+  },
   "vehicles": {
     "title": "Kendaraan",
     "monthCost": "Biaya bulan ini",

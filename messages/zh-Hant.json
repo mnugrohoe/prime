@@ -35,6 +35,28 @@
       "nobody": "請至少選擇一位成員。"
     }
   },
+  "calendar": {
+    "title": "日曆",
+    "description": "按月查看帳單、重要日期和到期的保養。選一天即可看到當天的事項以及收入和支出。",
+    "dayTotal": "當天合計",
+    "monthTotal": "本月",
+    "in": "收入",
+    "out": "支出",
+    "net": "淨額",
+    "nothing": "這一天沒有安排。",
+    "open": "開啟",
+    "kinds": {
+      "bill": "帳單",
+      "date": "重要日期",
+      "service": "保養"
+    },
+    "states": {
+      "due": "待付",
+      "overdue": "逾期",
+      "paid": "已付",
+      "skipped": "已略過"
+    }
+  },
   "vehicles": {
     "title": "車輛",
     "monthCost": "本月費用",

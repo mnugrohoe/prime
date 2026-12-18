@@ -35,6 +35,28 @@
       "nobody": "Choose at least one member."
     }
   },
+  "calendar": {
+    "title": "Calendar",
+    "description": "Bills, important dates and services due, month by month. Pick a day to see what is on it and that day's money in and out.",
+    "dayTotal": "Day total",
+    "monthTotal": "This month",
+    "in": "In",
+    "out": "Out",
+    "net": "Net",
+    "nothing": "Nothing on this day.",
+    "open": "Open",
+    "kinds": {
+      "bill": "Bill",
+      "date": "Important date",
+      "service": "Service"
+    },
+    "states": {
+      "due": "To pay",
+      "overdue": "Overdue",
+      "paid": "Paid",
+      "skipped": "Skipped"
+    }
+  },
   "vehicles": {
     "title": "Vehicle",
     "monthCost": "Cost this month",

@@ -11,6 +11,7 @@ import { manifest as mcp } from "./mcp/manifest";
 import { manifest as telegram } from "./telegram/manifest";
 import { manifest as auth } from "./auth/manifest";
 import { manifest as budgets } from "./budgets/manifest";
+import { manifest as calendar } from "./calendar/manifest";
 import { manifest as categories } from "./categories/manifest";
 import { manifest as dashboard } from "./dashboard/manifest";
 import { manifest as debts } from "./debts/manifest";
@@ -46,6 +47,7 @@ export const featureManifests: readonly FeatureManifest[] = [
   transactions,
   accounts,
   budgets,
+  calendar,
   recurring,
   debts,
   categories,

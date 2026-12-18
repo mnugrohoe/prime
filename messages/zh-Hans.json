@@ -35,6 +35,28 @@
       "nobody": "请至少选择一位成员。"
     }
   },
+  "calendar": {
+    "title": "日历",
+    "description": "按月查看账单、重要日期和到期的保养。选一天即可看到当天的事项以及收入和支出。",
+    "dayTotal": "当天合计",
+    "monthTotal": "本月",
+    "in": "收入",
+    "out": "支出",
+    "net": "净额",
+    "nothing": "这一天没有安排。",
+    "open": "打开",
+    "kinds": {
+      "bill": "账单",
+      "date": "重要日期",
+      "service": "保养"
+    },
+    "states": {
+      "due": "待付",
+      "overdue": "逾期",
+      "paid": "已付",
+      "skipped": "已跳过"
+    }
+  },
   "vehicles": {
     "title": "车辆",
     "monthCost": "本月费用",

@@ -35,6 +35,28 @@
       "nobody": "メンバーを1人以上選んでください。"
     }
   },
+  "calendar": {
+    "title": "カレンダー",
+    "description": "請求、大切な日、点検予定を月ごとに表示します。日付を選ぶと、その日の予定と入出金が見られます。",
+    "dayTotal": "その日の合計",
+    "monthTotal": "今月",
+    "in": "入金",
+    "out": "出金",
+    "net": "差引",
+    "nothing": "この日には何もありません。",
+    "open": "開く",
+    "kinds": {
+      "bill": "請求",
+      "date": "大切な日",
+      "service": "点検"
+    },
+    "states": {
+      "due": "支払い予定",
+      "overdue": "期限切れ",
+      "paid": "支払済み",
+      "skipped": "スキップ"
+    }
+  },
   "vehicles": {
     "title": "車両",
     "monthCost": "今月の費用",

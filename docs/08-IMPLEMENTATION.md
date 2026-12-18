@@ -152,7 +152,7 @@ Added 2026-12-17 from the Drivvo reference (22 §8), no schema change: refuellin
 | Step | What | Closes |
 |---|---|---|
 | R4.1 ✅ | Important dates screen, recipients, reminders | 10: 3.5 #1 |
-| R4.2 | Calendar month view with day details (in, out, net) | 10: 3.5 #2 |
+| R4.2 ✅ | Calendar month view with day details (in, out, net). Built 2026-12-18: `/calendar?month=yyyy-MM` (`features/calendar`): bills by due day (paid, overdue, to pay), important dates, the next service of each rule in use, and the picked day's list with its in, out and net, plus the month's | 10: 3.5 #2 |
 | R4.3 ✅ | Budgets: month view, budget lines, and the overlap rule (the later start wins, Q62, Q108) | 10: 3.5 #3 |
 | R4.4 | Reports: cash flow, categories against budget, accounts, analytics accounts, month comparison, person filter. Reference: the legacy "Dashboard Monthly" tab (month picker, four total tiles, cash flow line, a chart and table each for income, savings and expense, bars per account). Prime's chart rules apply ([`DESIGN.md`](../DESIGN.md) §3) | 10: 3.5 #4, #7 |
 | R4.5 🟡 | Wealth and its history. Done: wealth by day on Accounts and each account's balance by day ([2 DESIGN](02-DESIGN.md) §3.8); debt netting (Q65, 2026-12-18: `openDebtNet` live, `debtNetByDay` in the stored history). Open: the Reports → Wealth tab. Reference: the legacy "Account Summary" tab; its donut becomes a sorted bar list | 10: 3.5 #5 |

@@ -24,6 +24,7 @@ export {
   findTransactionRows,
   listLatestEntries,
   listTransactions,
+  summarizeTransactions,
   type TransactionPage,
 } from "./transaction.queries";
 export { fromRead, summarize, type DebtRow, type Ledger, type MonthFlow, type Transaction } from "./transaction.rules";
