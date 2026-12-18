@@ -4,9 +4,20 @@ import { moneyParts, type NumberFormat } from "@/lib/money";
 import type { Currency } from "@/lib/domain";
 
 // Amounts on screen (DESIGN.md §3 Money): the sign is always written, so the meaning never depends on
-// color. Income green, expense rose, transfers muted, plain balances in the text color. Sen and cents are
-// drawn small and raised, as banking apps do (owner, 2026-12-08); the decimal sign stays for screen
-// readers, so `Rp 117.276²⁴` is read as 117.276,24.
+// color. Income green, expense rose, transfers muted, plain balances in the text color. Sen and cents follow
+// the decimal sign on the line, a little smaller and lighter, so they read as part of the amount and still
+// stand apart from the rupiah (owner 2026-12-18, replacing the raised 0.65em sen of 2026-12-08, which read
+// as a footnote): `Rp 117.276,24`.
+
+/** The sen of an amount: the decimal sign and two digits, smaller and lighter, on the line. */
+function Sen({ mark, digits }: { mark: string; digits: string }) {
+  return (
+    <span data-sen="" className="text-[0.8em] opacity-70">
+      {mark}
+      {digits}
+    </span>
+  );
+}
 
 export type MoneyTone = "income" | "expense" | "transfer" | "plain";
 
@@ -40,12 +51,7 @@ export function Money({
       {sign}
       {p.symbol}
       {p.whole}
-      {p.fraction !== null && (
-        <>
-          <span className="sr-only">{p.mark}</span>
-          <sup className="ml-px text-[0.65em]">{p.fraction}</sup>
-        </>
-      )}
+      {p.fraction !== null && <Sen mark={p.mark} digits={p.fraction} />}
     </span>
   );
 }
@@ -55,7 +61,7 @@ export type SenPart = { text: string } | { sen: string; mark: string };
 
 /**
  * Splits a text that holds formatted amounts (`Rp 117.276,24 of Rp 3.000.000`) so the sen can be drawn
- * small and raised like `<Money>` does (owner 2026-12-15: every amount, not only the ones `<Money>` draws).
+ * smaller and lighter like `<Money>` does (owner 2026-12-15: every amount, not only the ones `<Money>` draws).
  * The number format says which mark is the decimal sign; thousands marks never match because the sen are
  * exactly two digits after the decimal sign and no digit follows.
  */
@@ -73,7 +79,7 @@ export function splitSen(text: string, format: NumberFormat): SenPart[] {
   return parts;
 }
 
-/** A text with amounts in it, their sen drawn small and raised. For a sentence built from a template. */
+/** A text with amounts in it, their sen drawn smaller and lighter. For a sentence built from a template. */
 export function SenText({ children, format }: { children: string; format: NumberFormat }) {
   return (
     <>
@@ -81,10 +87,7 @@ export function SenText({ children, format }: { children: string; format: Number
         "text" in part ? (
           <Fragment key={i}>{part.text}</Fragment>
         ) : (
-          <Fragment key={i}>
-            <span className="sr-only">{part.mark}</span>
-            <sup className="ml-px text-[0.65em]">{part.sen}</sup>
-          </Fragment>
+          <Sen key={i} mark={part.mark} digits={part.sen} />
         ),
       )}
     </>

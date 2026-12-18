@@ -22,10 +22,10 @@ describe("splitSen", () => {
 });
 
 describe("SenText", () => {
-  it("draws the sen as superscript and keeps the decimal sign for screen readers", () => {
+  it("draws the sen with its decimal sign on the line, apart from the rupiah", () => {
     const { container } = render(<SenText format="id">{"Rp 117.276,24"}</SenText>);
-    expect(container.querySelector("sup")?.textContent).toBe("24");
-    expect(container.querySelector(".sr-only")?.textContent).toBe(",");
+    expect(container.querySelector("sup")).toBeNull();
+    expect(container.querySelector("[data-sen]")?.textContent).toBe(",24");
     expect(container.textContent).toBe("Rp 117.276,24");
   });
 });
