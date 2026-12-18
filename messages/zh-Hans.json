@@ -1134,7 +1134,7 @@
       "belowZero": "低于零的账户（多为信用卡）：{amount}",
       "months": "按月",
       "lastMonth": "上月",
-      "wealthVsTotal": "活跃账户合计 {total}。财富也计入停用账户，不含公司资金。",
+      "wealthVsTotal": "活跃账户合计 {total}。财富也计入停用账户，减去未还的借款，加上借出的钱，不含公司资金。",
       "rangeName": "{short}（{long}）",
       "custom": "自定义",
       "customEmpty": "此范围内的天数太少，无法画线。",

@@ -7,6 +7,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ## 0.1.27 · 2026-12-18
 
 ### Changed
+- Wealth now counts open debts: money still owed is taken off and money lent out is added, so borrowing no longer makes the household look richer. Its history on Home and Accounts follows after the next rebuild.
 - "Ask AI instead" no longer shows the same answer again when the AI model could not be reached. It says the model did not answer, that today's AI limit is reached, that no model is on, or that the model's reading could not be used.
 - For now, a Developer sees the numbers in another member's chat room (they are no longer hidden), to find where and when an error happened.
 

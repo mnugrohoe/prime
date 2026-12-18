@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, cardInstallments, debtCategoryName, debtProgress, installmentEntries, installmentPlan } from "./debt.rules";
+import { addMonths, cardInstallments, debtCategoryName, debtNetByDay, debtProgress, installmentEntries, installmentPlan, openDebtNet } from "./debt.rules";
 
 const row = (appId: string, amount: number, income: boolean) => ({ appId, day: "2026-12-01", amount, income });
 
@@ -84,5 +84,44 @@ describe("cardInstallments", () => {
   it("leaves out money lent and debts without a bill", () => {
     expect(cardInstallments([{ ...debt, type: "LENT" }], {}, [{ accountAppId: "card", debtAppId: "d" }])).toEqual({});
     expect(cardInstallments([debt], {}, [])).toEqual({});
+  });
+});
+
+describe("wealth netting (Q65)", () => {
+  const day = (d: string) => new Date(`${d}T00:00:00Z`);
+  const idr = (account: string | null, amount: number) => (account === "usd" ? amount * 16_000 : account === "none" ? null : amount);
+  const borrowed = { appId: "b", type: "BORROWED" as const, amount: 10_000_000, date: day("2026-11-01"), accountAppId: "bca", initialTransactionAppId: "t0" };
+  const lent = { appId: "l", type: "LENT" as const, amount: 100, date: day("2026-11-10"), accountAppId: "usd", initialTransactionAppId: null };
+  const rows = {
+    b: [
+      { appId: "t0", day: "2026-11-01", amount: 10_000_000, income: true },
+      { appId: "t1", day: "2026-12-01", amount: 4_000_000, income: false },
+    ],
+    l: [{ appId: "t2", day: "2026-12-05", amount: 40, income: true }],
+  };
+
+  it("takes the open borrowed amount off and adds the open lent amount, in IDR", () => {
+    expect(openDebtNet([borrowed, lent], rows, idr)).toBe(-6_000_000 + 60 * 16_000);
+  });
+
+  it("leaves out a debt whose currency has no rate", () => {
+    expect(openDebtNet([{ ...lent, accountAppId: "none" }], rows, idr)).toBe(0);
+  });
+
+  it("spreads the same netting over the days the debts moved, and sums to the netting now", () => {
+    const byDay = debtNetByDay([borrowed, lent], rows, idr, "2026-12-18");
+    expect(Object.fromEntries(byDay)).toEqual({
+      "2026-11-01": -10_000_000,
+      "2026-11-10": 1_600_000,
+      "2026-12-01": 4_000_000,
+      "2026-12-05": -640_000,
+    });
+    expect([...byDay.values()].reduce((a, b) => a + b, 0)).toBe(openDebtNet([borrowed, lent], rows, idr));
+  });
+
+  it("stops at today and at zero once a debt is paid off", () => {
+    const over = { b: [{ appId: "t1", day: "2026-11-05", amount: 12_000_000, income: false }, { appId: "t3", day: "2027-01-01", amount: 1, income: true }] };
+    const byDay = debtNetByDay([{ ...borrowed, initialTransactionAppId: null }], over, idr, "2026-12-18");
+    expect(Object.fromEntries(byDay)).toEqual({ "2026-11-01": -10_000_000, "2026-11-05": 10_000_000 });
   });
 });

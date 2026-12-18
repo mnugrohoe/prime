@@ -1134,7 +1134,7 @@
       "belowZero": "低於零的帳戶（多為信用卡）：{amount}",
       "months": "按月",
       "lastMonth": "上月",
-      "wealthVsTotal": "使用中帳戶合計 {total}。財富也計入停用帳戶，不含公司資金。",
+      "wealthVsTotal": "使用中帳戶合計 {total}。財富也計入停用帳戶，減去未還的借款，加上借出的錢，不含公司資金。",
       "rangeName": "{short}（{long}）",
       "custom": "自訂",
       "customEmpty": "此範圍內的天數太少，無法畫線。",

@@ -1142,7 +1142,7 @@
       "belowZero": "Rekening di bawah nol, kebanyakan kartu kredit: {amount}",
       "months": "Per bulan",
       "lastMonth": "Bulan lalu",
-      "wealthVsTotal": "Total rekening aktif {total}. Kekayaan juga menghitung rekening nonaktif dan tidak menghitung dana kantor.",
+      "wealthVsTotal": "Total rekening aktif {total}. Kekayaan juga menghitung rekening nonaktif, dikurangi utang yang belum lunas, ditambah piutang, dan tidak menghitung dana kantor.",
       "rangeName": "{short}, {long}",
       "custom": "Pilih sendiri",
       "customEmpty": "Rentang ini terlalu sedikit harinya untuk digambar.",

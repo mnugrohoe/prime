@@ -4,6 +4,7 @@ import {
   accountSeries,
   addDays,
   dailyHistory,
+  idrOnAccount,
   liveWealth,
   monthFlows,
   rangePoints,
@@ -52,6 +53,10 @@ describe("dailyHistory", () => {
     const noRate = dailyHistory(rows, (id) => types[id], (id) => wealthFlag[id], [{ appId: "usd", currency: "USD" }], {}, "2026-12-03");
     expect(noRate.wealthDays.at(-1)).toEqual({ day: "2026-12-03", value_idr: 700 });
     expect(noRate.accountDays.find((d) => d.account_app_id === "usd")!.balance).toBe(2);
+  });
+  it("nets open debts into wealth on the days they moved (Q65)", () => {
+    const netted = dailyHistory(rows, (id) => types[id], (id) => wealthFlag[id], [{ appId: "bca", currency: "IDR" }, { appId: "usd", currency: "USD" }], { USD: 100 }, "2026-12-04", new Map([["2026-12-02", -400], ["2026-12-09", 50]]));
+    expect(netted.wealthDays.map((d) => d.value_idr)).toEqual([1000, 600, 500, 500]);
   });
   it("is empty without rows", () =>
     expect(dailyHistory([], () => undefined, () => true, [], {}, "2026-12-04")).toEqual({ accountDays: [], wealthDays: [] }));
@@ -110,6 +115,8 @@ describe("liveWealth and monthFlows", () => {
   };
   it("sums wealth up to this month at today's rates", () =>
     expect(liveWealth(flows, [{ appId: "usd", currency: "USD" }], { USD: 10 }, "2026-12")).toBe(70));
+  it("adds what open debts net to wealth", () =>
+    expect(liveWealth(flows, [{ appId: "usd", currency: "USD" }], { USD: 10 }, "2026-12", -20)).toBe(50));
   it("lists the last months oldest first, empty months as zero", () =>
     expect(monthFlows(flows, "bca", "2026-12", 3)).toEqual([
       { month: "2026-10", in: 0, out: 0, gain: 0 },
@@ -135,4 +142,13 @@ describe("shares", () => {
     expect(result.other).toEqual({ count: 1, value: 100, share: 0.1 });
     expect(result.belowZero).toBe(-250);
   });
+});
+
+describe("idrOnAccount", () => {
+  const idr = idrOnAccount([{ appId: "usd", currency: "USD" }], { USD: 16_000 });
+  it("turns an amount on an account into IDR, an unknown account as IDR", () => {
+    expect(idr("usd", 2)).toBe(32_000);
+    expect(idr(null, 5)).toBe(5);
+  });
+  it("gives null for a currency without a rate", () => expect(idrOnAccount([{ appId: "usd", currency: "USD" }], {})("usd", 1)).toBeNull());
 });

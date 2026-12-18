@@ -1134,7 +1134,7 @@
       "belowZero": "0 미만인 계좌(주로 카드): {amount}",
       "months": "월별",
       "lastMonth": "지난달",
-      "wealthVsTotal": "활성 계좌 합계 {total}. 자산에는 비활성 계좌도 포함되고 회사 자금은 제외됩니다.",
+      "wealthVsTotal": "활성 계좌 합계 {total}. 자산에는 비활성 계좌도 포함되고, 갚지 않은 빚은 빼고 빌려준 돈은 더하며, 회사 자금은 제외됩니다.",
       "rangeName": "{short}, {long}",
       "custom": "직접 선택",
       "customEmpty": "이 기간은 날짜가 너무 적어 선을 그릴 수 없습니다.",

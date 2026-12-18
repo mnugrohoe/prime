@@ -1134,7 +1134,7 @@
       "belowZero": "マイナスの口座(主にカード):{amount}",
       "months": "月ごと",
       "lastMonth": "先月",
-      "wealthVsTotal": "有効な口座の合計 {total}。資産には無効な口座も含み、会社の資金は除きます。",
+      "wealthVsTotal": "有効な口座の合計 {total}。資産には無効な口座も含み、未返済の借入を差し引き、貸したお金を加え、会社の資金は除きます。",
       "rangeName": "{short}、{long}",
       "custom": "期間指定",
       "customEmpty": "この期間は日数が少なく、線を描けません。",

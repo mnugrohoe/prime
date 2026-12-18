@@ -1,5 +1,5 @@
 import { nextOccurrence } from "@/features/important-dates";
-import { debtProgress, listDebts } from "@/features/debts";
+import { debtProgress, listDebts, openDebtNet } from "@/features/debts";
 import { listTodos } from "@/features/todos";
 import { readChanges } from "@/lib/change-log";
 import { dueText, standings } from "@/features/maintenance";
@@ -14,7 +14,7 @@ import { listLatestEntries, loadLookups } from "@/features/transactions";
 import { findUserSettings } from "@/features/users";
 import { canAccess } from "@/lib/roles";
 import { readWealthDays } from "@/features/accounts/account-history.queries";
-import { liveWealth, wealthSeries } from "@/features/accounts/account-history.rules";
+import { idrOnAccount, liveWealth, wealthSeries } from "@/features/accounts/account-history.rules";
 import { budgetTotal, cardsOwed, cashFlow, monthEnds, runningNet, groupSpending, wealthTrend } from "./dashboard.rules";
 import { attentionFor, entryData, readAttentionSources, readSyncNotice } from "./dashboard.attention";
 import type { SpendRow } from "./dashboard-cards";
@@ -88,7 +88,7 @@ export async function loadDashboard() {
     }));
 
   const todayIso = toIsoDay(today);
-  const wealthNow = liveWealth(ledger.flows, accounts, rates, todayIso.slice(0, 7));
+  const wealthNow = liveWealth(ledger.flows, accounts, rates, todayIso.slice(0, 7), openDebtNet(debts, ledger.debts, idrOnAccount(accounts, rates)));
   const series = wealthDays ? wealthSeries(wealthDays, todayIso, wealthNow) : null;
   // last month's end, for the change this month
   const ends = series ? monthEnds(series, today, 2) : [];

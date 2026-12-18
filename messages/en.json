@@ -1147,7 +1147,7 @@
       "belowZero": "Accounts below zero, mostly cards: {amount}",
       "months": "Month by month",
       "lastMonth": "Last month",
-      "wealthVsTotal": "Active accounts total {total}. Wealth also counts inactive accounts and leaves office funds out.",
+      "wealthVsTotal": "Active accounts total {total}. Wealth also counts inactive accounts, takes off money still owed, adds money lent out, and leaves office funds out.",
       "rangeName": "{short}, {long}",
       "custom": "Custom",
       "customEmpty": "This range has too few days to draw a line.",
