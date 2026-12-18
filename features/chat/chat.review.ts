@@ -36,7 +36,7 @@ export async function loadReview(): Promise<ReviewData> {
     readMessages(user.id, 300),
     listCategories(),
     // a call still under way is not a fallback to review yet
-    prisma().assistant_fallbacks.findMany({ where: { user_id: user.id, reason: { not: "reserved" }, created_at: { gte: since } } }),
+    prisma().assistant_fallbacks.findMany({ where: { user_id: user.id, OR: [{ model: null }, { model: { not: "reserved" } }], created_at: { gte: since } } }),
     getLocale(),
   ]);
   const lines = messages.map((m) =>

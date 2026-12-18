@@ -15,8 +15,13 @@ const dailyCap = () => {
   return Number.isInteger(n) && n >= 0 ? n : DEFAULT_CAP;
 };
 
-/** Marks a call that is under way: counted toward the cap until recordFallbacks puts the call's own row in its place. */
+/**
+ * Marks a call that is under way: counted toward the cap until recordFallbacks puts the call's own row in its place. It is the
+ * row's `model`, not its reason: the table's check constraint allows only the three real reasons, and a reservation with a
+ * fourth was refused, so every call failed closed as "capped" (log "assistant_fallbacks_reason_check", 2026-12-18).
+ */
 const RESERVED = "reserved";
+const notReserved = { OR: [{ model: null }, { model: { not: RESERVED } }] };
 
 /**
  * Takes one of today's model calls for the member, or null at the cap. The count and the new row are one step under a lock,
@@ -28,7 +33,7 @@ async function reserveCall(userId: string, cap: number): Promise<string | null> 
     await tx.$queryRaw`select count(*)::int as held from (select pg_advisory_xact_lock(hashtextextended(${`model-cap:${userId}`}, 0))) as l`;
     const used = await tx.assistant_fallbacks.count({ where: { user_id: userId, created_at: { gte: new Date(Date.now() - 86_400_000) }, outcome: { not: "capped" } } });
     if (used >= cap) return null;
-    const row = await tx.assistant_fallbacks.create({ data: { user_id: userId, reason: RESERVED, outcome: "error" } });
+    const row = await tx.assistant_fallbacks.create({ data: { user_id: userId, reason: "no_route", outcome: "error", model: RESERVED } });
     return row.id;
   });
 }
@@ -48,7 +53,7 @@ export async function fallbackHooks(userId: string, choice?: string): Promise<{ 
   if (provider) {
     // a model that keeps failing is left alone for a while: the member gets the dictionary's answer at once
     const recent = await prisma()
-      .assistant_fallbacks.findMany({ where: { user_id: userId, reason: { not: RESERVED }, created_at: { gte: new Date(Date.now() - PAUSE_MS) } }, orderBy: { created_at: "desc" }, take: PAUSE_AFTER, select: { outcome: true } })
+      .assistant_fallbacks.findMany({ where: { user_id: userId, ...notReserved, created_at: { gte: new Date(Date.now() - PAUSE_MS) } }, orderBy: { created_at: "desc" }, take: PAUSE_AFTER, select: { outcome: true } })
       .catch(() => []);
     if (shouldPause(recent.map((r) => r.outcome))) return { hooks: { model: null, note: (attempt) => attempts.push(attempt) }, attempts, reservations };
     const cap = dailyCap();
@@ -72,7 +77,7 @@ export async function recordFallbacks(userId: string, messageId: string, botMess
   // the calls' own rows take the place of their reservations
   if (reservations.length > 0)
     await prisma()
-      .assistant_fallbacks.deleteMany({ where: { id: { in: reservations }, user_id: userId, reason: RESERVED } })
+      .assistant_fallbacks.deleteMany({ where: { id: { in: reservations }, user_id: userId, model: RESERVED } })
       .catch((error) => recordLog("chat.fallback", error instanceof Error ? `${error.name}: ${error.message}` : String(error), "warn"));
   for (const a of attempts) {
     if (a.detail) await recordLog("chat.model", `${a.outcome}: ${a.detail}`, "warn");
