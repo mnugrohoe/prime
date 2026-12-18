@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balancesSummary, billsSummary, budgetSummary, matchName, spendingSummary, todosSummary, top } from "./assistant.rules";
+import { balancesSummary, billsSummary, budgetSummary, cutAnswer, KEPT, matchName, spendingSummary, todosSummary, top } from "./assistant.rules";
 
 describe("assistant rules", () => {
   it("top cuts a list and counts the rest", () => {
@@ -46,5 +46,17 @@ describe("assistant rules", () => {
     expect(billsSummary(bills)).toMatchObject({ billCount: 7, overdueCount: 1, totalIdr: 70, more: 2 });
     const todos = todosSummary([{ title: "a", assignee: "Suami", dueDate: "2026-12-01", overdue: true }, { title: "b", assignee: "Bersama", dueDate: null, overdue: false }]);
     expect(todos).toMatchObject({ openCount: 2, overdueCount: 1, more: 0 });
+  });
+
+  it("keeps more rows when the in-app chat asks, and cuts them again for a short door", () => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({ name: `C${i}`, spent: 100 - i, budget: null }));
+    const kept = spendingSummary(rows, KEPT);
+    expect(kept.categories).toHaveLength(12);
+    expect(kept.more).toBe(0);
+    const cut = cutAnswer(kept);
+    expect((cut.categories as unknown[]).length).toBe(5);
+    expect(cut.more).toBe(7);
+    expect(spendingSummary(rows).categories).toHaveLength(5);
+    expect(cutAnswer({ totalIdr: 1, categories: [{ name: "a" }], more: 0 })).toEqual({ totalIdr: 1, categories: [{ name: "a" }], more: 0 });
   });
 });

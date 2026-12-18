@@ -5,7 +5,7 @@ import { fullName, isGroup, listCategories, mostUsed, readLearnedKeywords } from
 import { allTransactionRows, createTransaction, createTransactions, createTransfer, getLedger, tidyDescription } from "@/features/transactions";
 import { persons } from "@/lib/domain";
 import { todayIn } from "@/lib/dates";
-import { TOP } from "./assistant.rules";
+import { KEPT, TOP } from "./assistant.rules";
 import { answerAsk, draftFrom, nextGap, shareAnswer, withChoice, type BotReply, type Draft, type Pending } from "./assistant.draft";
 import { readChange } from "./assistant.correct";
 import { isCancel, isCorrection } from "./assistant.words";
@@ -120,13 +120,13 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     const items: { tool: AssistantToolName; data: Record<string, unknown> }[] = [];
     for (const r of routes) {
       if (r.kind !== "tool") continue;
-      const data = await runAssistantTool(r.tool, r.input);
+      const data = await runAssistantTool(r.tool, r.input, KEPT);
       if (!data.error) items.push({ tool: r.tool, data });
     }
     return items.length > 0 ? { kind: "answers", items } : { kind: "error", code: "failed" };
   }
   if (route.kind === "tool") {
-    const data = await runAssistantTool(route.tool, route.input);
+    const data = await runAssistantTool(route.tool, route.input, KEPT);
     if (route.tool === "add_todo") {
       return data.status === "saved"
         ? { kind: "todoSaved", appId: String(data.appId), title: String(data.title), assignee: String(data.assignee), dueDate: (data.dueDate as string | null) ?? null }

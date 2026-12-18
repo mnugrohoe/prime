@@ -27,7 +27,8 @@ interface AssistantTool<S extends z.ZodType> {
   /** True when it changes data (C3 decides when a write may go ahead without asking). */
   writes: boolean;
   input: S;
-  run: (user: CurrentUser, input: z.infer<S>) => Promise<Reply>;
+  /** `rows`: how many rows a list keeps (TOP for a model or MCP, KEPT for the in-app chat). */
+  run: (user: CurrentUser, input: z.infer<S>, rows: number) => Promise<Reply>;
 }
 
 function define<S extends z.ZodType>(tool: AssistantTool<S>): AssistantTool<S> {
@@ -86,15 +87,15 @@ export const getBalances = define({
   description: "Balances of the active accounts and their total in IDR. Give `account` for one account.",
   writes: false,
   input: z.object({ account: z.string().trim().max(80).optional(), accounts: z.array(z.string().trim().max(80)).max(5).optional() }),
-  async run(_user, { account, accounts }) {
+  async run(_user, { account, accounts }, limit) {
     const all = await listAccountsWithBalances();
     // several named accounts ("cc" fits two): exactly those, each matched by name like a single one
     if (accounts && accounts.length > 0) {
       const chosen = accounts.map((name) => matchName(all.filter((a) => a.active), name));
       const items = chosen.flatMap((c) => (c.kind === "one" ? [c.item] : []));
-      return items.length > 0 ? balancesSummary(items) : { error: "no_such_account", accounts: top(all.filter((a) => a.active).map((a) => a.name)).rows };
+      return items.length > 0 ? balancesSummary(items, limit) : { error: "no_such_account", accounts: top(all.filter((a) => a.active).map((a) => a.name)).rows };
     }
-    if (!account) return balancesSummary(all);
+    if (!account) return balancesSummary(all, limit);
     const found = matchName(all.filter((a) => a.active), account);
     if (found.kind === "none") return { error: "no_such_account", accounts: top(all.filter((a) => a.active).map((a) => a.name)).rows };
     if (found.kind === "many") return { error: "several_accounts", accounts: top(found.items.map((a) => a.name)).rows };
@@ -107,7 +108,7 @@ export const getSpending = define({
   description: "This month's spending in IDR: the total and the largest categories. Give `category` for one category, `accounts` for what was paid from those accounts.",
   writes: false,
   input: z.object({ category: z.string().trim().max(80).optional(), accounts: z.array(z.string().trim().max(80)).max(5).optional(), ...periodShape }),
-  async run(user, { category, accounts, from, to }) {
+  async run(user, { category, accounts, from, to }, limit) {
     const period = from && to ? { from, to } : undefined;
     let only: Set<string> | undefined;
     let label: string | undefined;
@@ -124,9 +125,9 @@ export const getSpending = define({
     const rows = await monthByCategory(user, only, period);
     const scope = { ...(label ? { account: label } : {}), ...(period ? { period } : {}) };
     // spendingSummary leaves out what was not spent
-    if (!category) return { ...spendingSummary(rows), ...scope };
+    if (!category) return { ...spendingSummary(rows, limit), ...scope };
     const chosen = ofCategory(rows, category);
-    return "error" in chosen ? chosen : { ...spendingSummary(chosen.rows), ...scope, category: chosen.name };
+    return "error" in chosen ? chosen : { ...spendingSummary(chosen.rows, limit), ...scope, category: chosen.name };
   },
 });
 
@@ -135,7 +136,7 @@ export const recentTransactions = define({
   description: "The latest entries of the last 31 days (or between `from` and `to`), newest first. Give `category` (a group includes its children) or `account` to narrow them.",
   writes: false,
   input: z.object({ category: z.string().trim().max(80).optional(), account: z.string().trim().max(80).optional(), ...periodShape }),
-  async run(user, { category, account, from: start, to: end }) {
+  async run(user, { category, account, from: start, to: end }, limit) {
     const period = start && end ? { from: start, to: end } : undefined;
     const [rows, categories, accounts] = await Promise.all([allTransactionRows(), listCategories(), listAccountsWithBalances()]);
     const named = categories.map((c) => ({ appId: c.appId, name: fullName(c, categories) }));
@@ -159,6 +160,7 @@ export const recentTransactions = define({
       rows
         .filter((r) => (period ? toIsoDay(r.date) >= period.from && toIsoDay(r.date) <= period.to : r.date >= since) && (!ids || ids.has(r.category_app_id)) && (!from || r.account_app_id === from))
         .map((r) => ({ date: toIsoDay(r.date), description: r.description ?? "", category: nameOf.get(r.category_app_id) ?? "?", amount: r.amount, currency: currencyOf.get(r.account_app_id) ?? "IDR" })),
+      limit,
     );
     return { ...summary, ...(period ? { period } : {}) };
   },
@@ -169,13 +171,13 @@ export const getBudgetLeft = define({
   description: "This month's budgets (or a whole month's, with `from` and `to`): what each has left in IDR (below zero is over), most over first, and the sum. Give `category` for one category or a group.",
   writes: false,
   input: z.object({ category: z.string().trim().max(80).optional(), ...periodShape }),
-  async run(user, { category, from, to }) {
+  async run(user, { category, from, to }, limit) {
     const period = from && to && isWholeMonth({ from, to }) ? { from, to } : undefined;
     const rows = await monthByCategory(user, undefined, period);
     const scope = period ? { period } : {};
-    if (!category) return { ...budgetSummary(rows), ...scope };
+    if (!category) return { ...budgetSummary(rows, limit), ...scope };
     const chosen = ofCategory(rows, category);
-    return "error" in chosen ? chosen : { ...budgetSummary(chosen.rows), ...scope, category: chosen.name };
+    return "error" in chosen ? chosen : { ...budgetSummary(chosen.rows, limit), ...scope, category: chosen.name };
   },
 });
 
@@ -184,9 +186,9 @@ export const getBillsDue = define({
   description: "Recurring bills overdue or due within `days` days (default 7), soonest first.",
   writes: false,
   input: z.object({ days: z.number().int().min(1).max(60).default(7) }),
-  async run(user, { days }) {
+  async run(user, { days }, limit) {
     const [bills, ledger] = await Promise.all([listRecurring(), getLedger()]);
-    return billsSummary(billsDue(bills, ledger.payments, todayIn(user.timezone), days));
+    return billsSummary(billsDue(bills, ledger.payments, todayIn(user.timezone), days), limit);
   },
 });
 
@@ -195,10 +197,10 @@ export const getTodos = define({
   description: "Open to-dos, the soonest due first. `scope` mine (default) is the member's own and the shared ones; all is everyone's.",
   writes: false,
   input: z.object({ scope: z.enum(["mine", "all"]).default("mine") }),
-  async run(user, { scope }) {
+  async run(user, { scope }, limit) {
     const today = toIsoDay(todayIn(user.timezone));
     const open = sortTodos(filterTodos(filterTodos(await listTodos(), "open", user.person), scope === "mine" ? "mine" : "all", user.person));
-    return todosSummary(open.map((t) => ({ title: t.title, assignee: t.assignee, dueDate: t.dueDate, overdue: isOverdue(t, today) })));
+    return todosSummary(open.map((t) => ({ title: t.title, assignee: t.assignee, dueDate: t.dueDate, overdue: isOverdue(t, today) })), limit);
   },
 });
 
@@ -261,17 +263,17 @@ export const assistantTools = [getBalances, getSpending, recentTransactions, get
 export type AssistantToolName = (typeof assistantTools)[number]["name"];
 
 /**
- * Runs a tool by name for the signed-in member. Bad input or a failed read comes back as `{ error }` for
+ * Runs a tool by name for the signed-in member. A list keeps `rows` rows (TOP unless the in-app chat asks for KEPT). Bad input or a failed read comes back as `{ error }` for
  * the model to read; it never throws to the chat.
  */
-export async function runAssistantTool(name: string, rawInput: unknown): Promise<Reply> {
+export async function runAssistantTool(name: string, rawInput: unknown, rows = TOP): Promise<Reply> {
   const user = await requireSession();
   const tool = assistantTools.find((t) => t.name === name);
   if (!tool) return { error: "unknown_tool" };
   const parsed = (tool.input as z.ZodType).safeParse(rawInput ?? {});
   if (!parsed.success) return { error: "bad_input", fields: parsed.error.issues.slice(0, TOP).map((i) => i.path.join(".")) };
   try {
-    return await (tool.run as (u: CurrentUser, i: unknown) => Promise<Reply>)(user, parsed.data);
+    return await (tool.run as (u: CurrentUser, i: unknown, r: number) => Promise<Reply>)(user, parsed.data, rows);
   } catch {
     return { error: "failed" };
   }

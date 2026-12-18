@@ -60,6 +60,13 @@ describe("replies as Telegram text", () => {
     expect(r.html).toMatch(/^<b>Balances<\/b>/);
     expect(r.html).toContain("<pre>");
   });
+  it("shows five rows of a stored answer that kept more, and counts the rest", () => {
+    const accounts = Array.from({ length: 8 }, (_, n) => ({ name: `Acc${n}`, currency: "IDR", balance: 100 }));
+    const html = renderReply({ kind: "answer", tool: "get_balances", data: { totalIdr: 800, accounts, more: 0 } }, t, "id", id).html;
+    expect(html).toContain("Acc4");
+    expect(html).not.toContain("Acc5");
+    expect(html).toContain("and 3 more");
+  });
   it("an unreadable or failed reply says so in plain words", () => {
     expect(renderReply({ kind: "unknown" }, t, "id", id).html).toContain("cannot read");
     expect(renderReply({ kind: "error", code: "x" }, t, "id", id).html).toContain("did not work");

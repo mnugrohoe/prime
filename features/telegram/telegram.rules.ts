@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { BotReply } from "@/features/assistant/client";
+import { cutAnswer } from "@/features/assistant/assistant.rules";
 import { formatDate } from "@/lib/dates";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
@@ -91,7 +92,8 @@ interface AnswerData {
 }
 
 function answerHtml(tool: string, raw: Record<string, unknown>, t: ChatText, format: NumberFormat): string {
-  const d = raw as AnswerData;
+  // a stored answer keeps up to KEPT rows for the in-app chat; a Telegram message shows TOP and counts the rest
+  const d = cutAnswer(raw) as AnswerData;
   const idr = (n: number) => formatMoney(n, "IDR", format);
   const cols = t.answer.cols;
   const span = d.period ? (d.period.from === d.period.to ? day(d.period.from) : `${day(d.period.from)} – ${day(d.period.to)}`) : "";

@@ -24,6 +24,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - A day in the Transactions list that adds up to 0 is no longer green.
 - Home has the same house icon in the sidebar as on the phone tab bar.
 - Small text (the Notifications count, Ctrl K, the time under a chat message) is now at least 12 px, and a red button keeps readable text when the pointer is on it.
+- A table in an assistant answer (balances, spending, budget left, entries, bills, to-dos) shows five rows and a "Show N more" link that opens the rest, instead of a plain "and N more". Answers from before this change keep their old text; ask again to get the full list.
 
 ## 0.1.24 · 2026-12-17
 

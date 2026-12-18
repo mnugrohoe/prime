@@ -1,7 +1,8 @@
 "use client";
 
 import { SenText } from "@/components/money";
-import { repairMarkdown, type BotReply } from "@/features/assistant/client";
+import { useState } from "react";
+import { repairMarkdown, TOP, type BotReply } from "@/features/assistant/client";
 import { ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -54,6 +55,28 @@ interface Todos extends Listed {
 
 const Note = ({ more, t }: { more?: number; t: ChatText }) => (more ? <p className="-mt-1 text-sm text-muted-foreground">{fill(t.answer.more, { count: more })}</p> : null);
 
+/**
+ * A data answer's table: TOP rows, and a tap opens the rest the answer kept (assistant.rules.ts KEPT). Rows past
+ * what was kept, and answers stored before it kept more, stay a plain "and N more".
+ */
+export function Listing({ head, align, rows, more, t }: { head: string[]; align: CellAlign[]; rows: { key: string; cells: React.ReactNode[] }[]; more?: number; t: ChatText }) {
+  const [open, setOpen] = useState(false);
+  const hidden = rows.length - TOP;
+  const shown = open || hidden <= 0 ? rows : rows.slice(0, TOP);
+  return (
+    <>
+      <ChatTable head={head} align={align} rows={shown} />
+      {hidden > 0 && (
+        <Button type="button" variant="link" size="sm" className="-mt-1 px-0" aria-expanded={open} onClick={() => setOpen((was) => !was)}>
+          {open ? t.answer.showFewer : fill(t.answer.showMore, { count: hidden })}
+          <ChevronDownIcon aria-hidden className={open ? "rotate-180" : undefined} />
+        </Button>
+      )}
+      {open || hidden <= 0 ? <Note more={more} t={t} /> : null}
+    </>
+  );
+}
+
 function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer" }>; t: ChatText; format: NumberFormat }) {
   const idr = (n: number) => formatMoney(n, "IDR", format);
   const money = (text: string) => <SenText format={format}>{text}</SenText>;
@@ -71,10 +94,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
     rows.length === 0 ? (
       <p>{t.answer.nothing}</p>
     ) : (
-      <>
-        <ChatTable head={head} align={align} rows={rows} />
-        <Note more={more} t={t} />
-      </>
+      <Listing head={head} align={align} rows={rows} more={more} t={t} />
     );
   switch (reply.tool) {
     case "get_balances": {
