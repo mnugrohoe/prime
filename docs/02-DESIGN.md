@@ -54,7 +54,7 @@ Each law is a lens, not a rule: the rules in 1.2 to 1.5 are what it became here.
 - **UX-N1 Tabs.** The phone has five tabs: Home, Transactions, Chat (centre, raised), Money, Menu. Only pages used every day are tabs. *Laws:* Hick, serial position, Fitts. *Since:* 2026-12-18 (audit 014).
 - **UX-N2 One home per page.** A page is reachable from one place in navigation. A shortcut elsewhere (a Home card, a chat reply) is a shortcut, not a second home. *Law:* Jakob.
 - **UX-N3 Money is one place with four views.** Accounts, Budget, Recurring and Debts are a row of underlined tabs on every one of their list pages (`components/tabbar/money-nav.tsx`). An account's own page is a detail page and keeps its back link. *Owner:* 2026-12-18 (D2).
-- **UX-N4 Groups by task.** Money, Things (Assets, Fuel, Maintenance, Vendors), Plan (To-do, Important dates, Calendar), Setup (Categories, Analytics accounts), Experimental (Developers). A page name says what is inside; no two read alike. *Owner:* 2026-12-18 (D3), 2026-12-17.
+- **UX-N4 Groups by task.** Money, Things (Assets, Fuel, Maintenance, Vendors), Plan (To-do, Important dates, Calendar), Setup (Categories, Analytics accounts), Experimental (Developers: Progress, Design system, Design draft, Chat review). Reports sits in Money. No group of one: the phone's Menu opens with Notifications under no heading and puts Setup's two lists under Money; Settings → Developer closes the App group. The Design draft, drawn for a computer, is left out of the phone's Menu. On a computer /more opens Settings, because the sidebar already lists every page. *Owner:* 2026-12-18 (D3), 2026-12-17; redesign stage 3, 2026-12-18.
 - **UX-N5 Back.** A page that is not a tab root has one way back, top-left on a phone (`components/back-link.tsx`), the breadcrumb on a computer. Reconcile keeps its breadcrumb (owner, audit 011). Every page marks one tab; Menu's pages mark Menu, read from the nav groups (`MENU_ROUTES`).
 - **UX-N6 Alerts are always in reach.** Home has the bell with the unread count, Menu lists Notifications, and the Home tab carries the same count as a badge on every page (`countUnread` in `dashboard.attention.ts`, the bell's own rule; read again as the path changes). *Source:* audit 014 N5, register C6.
 - **UX-N7 Device decides the layout.** Phone and computer are separate screens picked by the server, never by window width; tablets get the phone one ([`DESIGN.md`](../DESIGN.md) §5).
@@ -110,7 +110,7 @@ Each law is a lens, not a rule: the rules in 1.2 to 1.5 are what it became here.
 - **One toast system:** the base-ui toast mounted by the layout.
 - **Touch and contrast basics.** Touch targets of at least 44 px and readable contrast in both themes.
 - **Online only.** Show a clear offline message, no offline writes.
-- **PWA.** Standard install, PNG icons, and an "Add to Home Screen" guide at first login.
+- **PWA.** Standard install, PNG icons, and an "Add to Home Screen" guide on the third day the app is opened on a phone (redesign stage 3: not on arrival), and any time from Settings → Profile.
 
 ### 1.6 Conflict protocol: adding a new UX rule or system
 When a rule the owner brings conflicts with one here, do not append it and do not pick quietly. Ask, and show:

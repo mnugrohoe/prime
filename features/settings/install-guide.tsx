@@ -12,9 +12,10 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import type { Messages } from "@/lib/i18n/messages";
+import { installVisit, parseDays } from "./install.rules";
 
-// "Add to Home Screen" (F11, docs/02-DESIGN.md §3.3): shown once on a phone after sign-in, and again
-// from Settings → Profile. Android gets the browser's own install prompt; iPhone gets the steps.
+// "Add to Home Screen" (F11, docs/02-DESIGN.md §3.3): shown once on a phone, on the third day Prime is opened
+// (install.rules.ts, redesign stage 3), and again from Settings → Profile. Android gets the browser's own install prompt; iPhone gets the steps.
 
 type InstallText = Messages["settings"]["install"];
 
@@ -24,6 +25,15 @@ interface InstallPromptEvent extends Event {
 }
 
 const SEEN_KEY = "prime.installGuide.seen";
+const DAYS_KEY = "prime.installGuide.days";
+/** Set for this tab's session while the guide is open, so the notifications prompt waits (push-prompt.tsx). */
+const GUIDE_OPEN_KEY = "prime.installGuide.open";
+
+/** Today on this device, as yyyy-MM-dd. */
+function localDay(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
 
 function isInstalled(): boolean {
   return window.matchMedia("(display-mode: standalone)").matches || ("standalone" in navigator && navigator.standalone === true);
@@ -107,12 +117,20 @@ export function InstallGuideOnce({ t }: { t: InstallText }) {
   useEffect(() => {
     // rendered on phones only (components/app-shell.tsx)
     if (localStorage.getItem(SEEN_KEY) || isInstalled()) return;
+    const visit = installVisit(parseDays(localStorage.getItem(DAYS_KEY)), localDay());
+    localStorage.setItem(DAYS_KEY, JSON.stringify(visit.days));
+    if (!visit.offer) return;
+    sessionStorage.setItem(GUIDE_OPEN_KEY, "1");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- decided once after hydration
     setOpen(true);
   }, []);
   function change(next: boolean) {
     setOpen(next);
-    if (!next) localStorage.setItem(SEEN_KEY, "1");
+    if (!next) {
+      localStorage.setItem(SEEN_KEY, "1");
+      localStorage.removeItem(DAYS_KEY);
+      sessionStorage.removeItem(GUIDE_OPEN_KEY);
+    }
   }
   return <GuideDrawer open={open} onOpenChange={change} t={t} />;
 }

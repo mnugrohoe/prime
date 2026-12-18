@@ -7,6 +7,8 @@ import { localizePath } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { settingsPath } from "@/lib/settings-sections";
 import { getColorByString, getInitials } from "@/lib/utils";
+import { redirect } from "next/navigation";
+import { getDevice } from "@/lib/device";
 import { logout, requireSession } from "@/features/auth";
 import { MoreAccount } from "./more-account";
 
@@ -21,7 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export async function MoreScreen() {
-  const [user, messages, locale] = await Promise.all([requireSession(), getMessages(), getLocale()]);
+  const [user, messages, locale, device] = await Promise.all([requireSession(), getMessages(), getLocale(), getDevice()]);
+  // a computer has no Menu tab, and its sidebar already lists every page: the profile, the settings and Log out
+  // live in Settings there (redesign stage 3, audit: the same links twice side by side)
+  if (device === "desktop") redirect(localizePath(locale, settingsPath("profile")));
   const { nav } = messages;
   const groups = moreNavigations(user.role);
   const person = user.person ? messages.people[user.person] : "";
@@ -51,7 +56,7 @@ export async function MoreScreen() {
       {/* pages first, then settings; one list per group, never icon tiles beside rows (owner 2026-12-17) */}
       {groups.map((group) => (
         <section key={group.key} aria-labelledby={`more-${group.key}`} className="flex flex-col gap-2">
-          <h2 id={`more-${group.key}`} className="px-1 text-xs font-medium text-muted-foreground uppercase">
+          <h2 id={`more-${group.key}`} className={group.hiddenLabel ? "sr-only" : "px-1 text-xs font-medium text-muted-foreground uppercase"}>
             {nav.groups[group.key]}
           </h2>
           <ul className="flex flex-col divide-y rounded-xl border bg-card shadow-card">

@@ -12,7 +12,8 @@ import { NEVER_KEY, shouldAskPush, SNOOZE_KEY, snoozeUntil } from "./push-prompt
 // after the app opens. Allow is a tap, so the browser agrees to show its own permission dialog. Mounted by
 // the app shell. On a phone it waits until the install guide has been seen.
 
-const GUIDE_SEEN_KEY = "prime.installGuide.seen";
+// the key features/settings/install-guide.tsx sets for the tab's session while the guide is open
+const GUIDE_OPEN_KEY = "prime.installGuide.open";
 const DELAY_MS = 4000;
 
 const installed = () => window.matchMedia("(display-mode: standalone)").matches;
@@ -33,7 +34,7 @@ export function PushPrompt({ publicKey, waitForGuide, t }: { publicKey: string |
         now: Date.now(),
         snoozedUntil: until > 0 ? until : null,
         never: localStorage.getItem(NEVER_KEY) === "1",
-        guidePending: waitForGuide && !installed() && localStorage.getItem(GUIDE_SEEN_KEY) === null,
+        guidePending: waitForGuide && !installed() && sessionStorage.getItem(GUIDE_OPEN_KEY) === "1",
       });
       if (live && ask) setOpen(true);
     }, DELAY_MS);

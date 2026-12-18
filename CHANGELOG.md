@@ -17,6 +17,8 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Cards, the blocks inside them and the page behind them now each sit one shade apart, and cards have a thin shadow in light mode, so what is inside what is easier to see. Menus, sheets and dialogs float with a soft shadow.
 - Wealth now counts open debts: money still owed is taken off and money lent out is added, so borrowing no longer makes the household look richer. Its history on Home and Accounts follows after the next rebuild.
 - "Ask AI instead" no longer shows the same answer again when the AI model could not be reached. It says the model did not answer, that today's AI limit is reached, that no model is on, or that the model's reading could not be used.
+- The menu is grouped by task: Reports sits with the money pages, and on a phone Categories and Analytics accounts join it, with no heading of a single page. On a computer, Menu opens Settings, since the sidebar lists every page.
+- On a phone, the "Add to Home Screen" guide shows on the third day you open Prime instead of on the very first open.
 - For now, a Developer sees the numbers in another member's chat room (they are no longer hidden), to find where and when an error happened.
 
 ### Fixed

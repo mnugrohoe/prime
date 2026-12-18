@@ -1,6 +1,6 @@
 # 23. REDESIGN: page-by-page rebuild after the full UI audit
 
-**Status:** stage 1 done (2026-12-18), stage 2 in progress
+**Status:** stages 1 to 3 done (2026-12-18); stage 4 next
 **Last updated:** 2026-12-18
 **Related:** [2 DESIGN](02-DESIGN.md) §1 (UX rules) · root [`DESIGN.md`](../DESIGN.md) (look) · [16 QA LOG](16-QA-LOG.md)
 
@@ -51,14 +51,22 @@ Each page is rebuilt on the same blocks for the phone and the computer (UX-R7), 
 
 | Stage | Pages | The main change |
 |---|---|---|
-| 3 Shell | Menu, sidebar, tab bar, install sheet | Menu in the four task groups of UX-N4 with Developer pages (Progress, Design system, Draft, Chat review) behind the Developer role; no install sheet on the first open; /more on a computer goes to Settings |
+| 3 Shell (done 2026-12-18) | Menu, sidebar, tab bar, install sheet | Menu in the four task groups of UX-N4 with Developer pages (Progress, Design system, Draft, Chat review) behind the Developer role; no install sheet on the first open; /more on a computer goes to Settings |
 | 4 Money | Home, Accounts, Account, Reconcile, Transactions, Budget, Recurring, Debts | Home: Now (tiles), Needs attention, Do, Look. Accounts: Wealth as accounts + assets − debts on top, compact card rows. Reconcile: Bank says / Prime says / difference, tick rows, Finish. Add sheet: the amount as the hero |
 | 5 Things and plan | Assets, Asset, Fuel, Maintenance, Service due, Vendors, To-do, Important dates, Calendar | One urgency language (overdue, today, this week, later) across all five plan pages; vendor phone taps to call; vehicle opens on the household's car, not a test vehicle |
 | 6 Reports, alerts, chat, settings | Reports, Notifications, Chat, Categories, Analytics accounts, Settings pages, Guide, About | Reports rotated labels gone, Wealth trend on a phone; Notifications covers every source with one count; chat answers in the member's language, no model chip on every bubble; Settings: the selected accent and base show, one place for dark mode, sync status at the top of Data; About: what's new first, old versions and feature list behind links |
 
+## 3.1 Stage 3, built 2026-12-18
+- Sidebar groups by task (UX-N4): Reports moved into Money; Experimental adds Chat review (Developers).
+- Phone Menu: no group of one. Notifications leads with no heading; Categories and Analytics accounts join Reports under Money; the Design draft (computer only) is left out.
+- Settings: Developer closes the App group instead of a group of one.
+- /more on a computer opens Settings → Profile; the sidebar already lists every page.
+- The install guide opens on the third day the app is opened on a phone (`features/settings/install.rules.ts`), not on arrival; the notifications prompt waits only while the guide is open.
+- Kept as decided: the raised centre tab is the Assistant (owner C1).
+
 ## 4. Points that change an earlier owner decision (asked first, docs/02-DESIGN.md §1.6)
-- **Sen on IDR.** DESIGN.md §3 keeps two decimals (owner 2026-12-08, 2026-12-18). The audit found sen on cash and on Wealth hard to read on a phone. Asked: keep, or whole rupiah for IDR outside an account's own page.
-- **KPI tiles with a sparkline** (the Figma draft) were left out on 2026-12-05 (antislop R-14). Asked: add a 30-day line to Home's stat tiles, from real data only.
+- **Sen on IDR.** DESIGN.md §3 keeps two decimals (owner 2026-12-08, 2026-12-18). The audit found sen on cash and on Wealth hard to read on a phone. Asked; **answered 2026-12-18: sen stay** ("sen tetap ada di rupiah").
+- **KPI tiles with a sparkline** (the Figma draft) were left out on 2026-12-05 (antislop R-14). Asked how a number tile should look (owner: "Tile angka bagusnya gmn"); proposed 2026-12-18, used in stage 4 unless the owner says otherwise: each tile is a small label, one large figure and one comparison line against last month (red only when it is worse); a 30-day line only on Wealth and on This month's spending (running total, with last month as a thin line), from real rows only and left out when there are too few; the other tiles carry no line.
 
 ## 5. Owner items seen in the Developer log (not code)
 - The AI Gateway fallback answers 403 and asks for a card in Vercel; Gemini times out at times. Billing is the owner's step.

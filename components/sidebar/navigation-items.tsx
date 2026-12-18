@@ -30,6 +30,7 @@ import {
   ClipboardListIcon,
   MessageCircleIcon,
   InfoIcon,
+  MessagesSquareIcon,
 } from "lucide-react";
 import { canAccess, type Access, type Role } from "@/lib/roles";
 import type { Messages } from "@/lib/i18n/messages";
@@ -48,6 +49,8 @@ export interface NavItem {
   built: boolean;
   /** Who sees it (lib/roles.ts); member when absent. The page itself must check the role too. */
   access?: Access;
+  /** Left out of the phone's Menu: a page drawn for a computer only (the Figma draft, redesign stage 3). */
+  computerOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -83,6 +86,8 @@ const allNavigations: NavGroup[] = [
       { key: "budget", url: "/budget", icon: <TargetIcon />, built: true },
       { key: "recurring", url: "/recurring", icon: <RefreshCwIcon />, built: true },
       { key: "debts", url: "/debts", icon: <HandCoinsIcon />, built: true },
+      // Money's group in UX-N4: Reports reads with the money pages, not in a group of one (redesign stage 3)
+      { key: "reports", url: "/reports", icon: <ChartColumnIcon />, built: true },
     ],
   },
   {
@@ -109,10 +114,6 @@ const allNavigations: NavGroup[] = [
     ],
   },
   {
-    key: "reports",
-    items: [{ key: "reports", url: "/reports", icon: <ChartColumnIcon />, built: true }],
-  },
-  {
     // the lists the money pages are built from, apart from daily money (antislop audit 012 #7)
     key: "setup",
     items: [
@@ -126,7 +127,9 @@ const allNavigations: NavGroup[] = [
     items: [
       { key: "progress", url: "/progress", icon: <ListChecksIcon />, built: true, access: "developer" },
       { key: "designSystem", url: "/design/system", icon: <ShapesIcon />, built: true, access: "developer" },
-      { key: "designDraft", url: "/design/draft", icon: <PaletteIcon />, built: true, access: "developer" },
+      { key: "designDraft", url: "/design/draft", icon: <PaletteIcon />, built: true, access: "developer", computerOnly: true },
+      // the chat review beta, also linked from the chat itself (C7b)
+      { key: "chatReview", url: "/chat/review", icon: <MessagesSquareIcon />, built: true, access: "developer" },
     ],
   },
 ];
@@ -162,8 +165,8 @@ const settingsNavigations: NavGroup[] = [
   },
   { key: "settings", items: settingsSections.filter((s) => s.group === "account").map(settingsItem) },
   { key: "household", items: settingsSections.filter((s) => s.group === "household").map(settingsItem) },
-  { key: "developer", items: settingsSections.filter((s) => s.group === "developer").map(settingsItem) },
-  { key: "app", items: settingsSections.filter((s) => s.group === "app").map(settingsItem) },
+  // Developer has one page, so it closes the App group instead of a group of one (redesign stage 3, Hick)
+  { key: "app", items: [...settingsSections.filter((s) => s.group === "app"), ...settingsSections.filter((s) => s.group === "developer")].map(settingsItem) },
 ];
 
 /**
@@ -193,10 +196,20 @@ export function visibleNavigations(role: Role, route: string): NavGroup[] {
 /**
  * The pages of the phone's Menu (owner request 2026-12-05): the app's groups without the pages that have a tab
  * of their own (Money's four sit in its row of tabs) (owner 2026-12-17; Notifications stays, antislop audit 012 #1), then the Settings groups, so
- * daily pages read before settings. No back link.
+ * daily pages read before settings. No back link. Redesign stage 3 (Hick): no group of one: Notifications
+ * opens the list with no heading, Setup's lists join Money's (Reports, Categories, Analytics accounts), and a
+ * page drawn for a computer only is left out.
  */
 export function moreNavigations(role: Role): NavGroup[] {
-  const app = allNavigations.map((group) => ({ ...group, items: group.items.filter((item) => item.key === "notifications" || !TAB_KEYS.includes(item.key)) }));
+  const onPhone = (item: NavItem) => !item.computerOnly && (item.key === "notifications" || !TAB_KEYS.includes(item.key));
+  const setup = allNavigations.find((group) => group.key === "setup")?.items ?? [];
+  const app = allNavigations
+    .filter((group) => group.key !== "setup")
+    .map((group): NavGroup => {
+      if (group.key === "overview") return { ...group, hiddenLabel: true, items: group.items.filter(onPhone) };
+      if (group.key === "finance") return { ...group, items: [...group.items, ...setup].filter(onPhone) };
+      return { ...group, items: group.items.filter(onPhone) };
+    });
   return [...app, ...settingsNavigations.filter((group) => group.key !== "back")]
     .map((group) => ({
       ...group,
