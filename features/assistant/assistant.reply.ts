@@ -13,6 +13,7 @@ import { recall } from "./assistant.history";
 import { splitItems } from "./assistant.items";
 import { readTransfer } from "./assistant.transfer";
 import { answerWithModel } from "./assistant.answer";
+import { CONFIDENCE_MIN, confidenceOf, confidenceSteps, type Step } from "./assistant.confidence";
 import { readWithModel, type FallbackReason, type ModelAttempt, type ModelProvider } from "./assistant.model";
 import { followUp, groupNamed, optionNamed, readMessage, routeAll, unnamedTopic, wantsMore, type Named, type Reading, type ReaderContext } from "./assistant.reader";
 import { runAssistantTool, type AssistantToolName } from "./assistant.tools";
@@ -58,7 +59,14 @@ export interface FallbackHooks {
   note: (attempt: ModelAttempt) => void;
 }
 
-export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks, previous: string[] = []): Promise<BotReply> {
+/** What the chat keeps about one answer: how sure the dictionary was of the message (assistant.confidence.ts). */
+export interface ReplyTrace {
+  confidence?: number;
+  /** How the score adds up, line by line. */
+  steps?: Step[];
+}
+
+export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks, previous: string[] = [], trace: ReplyTrace = {}): Promise<BotReply> {
   const context = await readerContext(user);
   // a model that could not be reached is not asked a second time for the same message: it only makes the member wait
   let unreachable = false;
@@ -78,6 +86,9 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
     if (again) routes = [again];
   }
   const route = routes[0] ?? null;
+  const more = route?.kind === "tool" && route.tool !== "add_todo" && (wantsMore(message) || unnamedTopic(message, route));
+  trace.confidence = confidenceOf(route, more);
+  trace.steps = confidenceSteps(route, more);
   // the bot is waiting on an answer: a typed one counts as much as a tap
   if (pending && isCorrection(message)) {
     // the entry is not saved yet: a correction changes the draft, and calling it off drops it
@@ -142,9 +153,19 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   const draft = draftFrom(route.reading);
   const past = route.reading.category.kind === "none" || route.reading.account.kind !== "one" ? await recalled(draft.description, context) : null;
   if (route.reading.category.kind === "none") draft.category = past?.category ?? null;
+  const remembered = { category: route.reading.category.kind === "none" && draft.category !== null };
+  trace.confidence = confidenceOf(route, false, remembered);
+  trace.steps = confidenceSteps(route, false, remembered);
   // an amount with no category the dictionary or the past knows: the model may suggest one, asked first, never saved
+  let triedModel = false;
   if (route.reading.category.kind === "none" && !draft.category && !route.reading.guess?.category) {
+    triedModel = true;
     const reply = await modelReply(user, message, context, "category_none", route.reading, hooks, previous);
+    if (reply) return reply;
+  }
+  // anything else the dictionary is not sure of (under CONFIDENCE_MIN): the model reads it too; the member still decides
+  if (!triedModel && trace.confidence < CONFIDENCE_MIN) {
+    const reply = await modelReply(user, message, context, "partial_route", route.reading, hooks, previous);
     if (reply) return reply;
   }
   // two accounts or two categories read from the text: they are the options, not the whole list
@@ -175,7 +196,7 @@ async function modelAnswer(message: string, context: ReaderContext, reason: Fall
  * on top (one tap to accept), so a model-read entry never saves by itself. Null when the model is off,
  * failed or found no transaction, and the caller answers as it would without a model.
  */
-async function modelReply(user: CurrentUser, message: string, context: ReaderContext, reason: "no_route" | "category_none", base: Reading | undefined, hooks?: FallbackHooks, previous?: string[]): Promise<BotReply | null> {
+async function modelReply(user: CurrentUser, message: string, context: ReaderContext, reason: "no_route" | "category_none" | "partial_route", base: Reading | undefined, hooks?: FallbackHooks, previous?: string[]): Promise<BotReply | null> {
   if (!hooks?.model) return null;
   const attempt = await readWithModel(hooks.model, message, context, reason, base, previous);
   hooks.note(attempt);

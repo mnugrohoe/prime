@@ -1,14 +1,14 @@
 "use client";
 
-import { createContext, use, useEffect, useState, useTransition } from "react";
+import { createContext, use, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowDownIcon, ArrowUpIcon, CalendarDaysIcon, ClipboardCheckIcon, SparklesIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, CopyIcon, SparklesIcon } from "lucide-react";
 import { AssistantRuntimeProvider, AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useAui, useAuiState, useExternalStoreRuntime, type ThreadMessageLike, type ToolCallMessagePartComponent } from "@assistant-ui/react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { PRIME_MODEL, savedChanges, undoneIds, type BotReply } from "@/features/assistant/client";
+import { CONFIDENCE_MIN, PRIME_MODEL, savedChanges, undoneIds, type BotReply } from "@/features/assistant/client";
 import type { ActionResult } from "@/lib/action-result";
 import type { NumberFormat } from "@/lib/money";
 import { MODEL_COOKIE } from "./chat.model-cookie";
@@ -17,7 +17,7 @@ import { ChatExport } from "./chat-export";
 import { chatFrom, correctSave, pickOption, sendMessage, undoSave } from "./chat.actions";
 import { dayKey, dayLabel, previousDay, timeLabel } from "./chat.days";
 import { DayJump } from "./chat-calendar";
-import type { ChatMessage } from "./chat.store";
+import type { BotMeta, ChatMessage } from "./chat.store";
 import { ReplyView, type ChatText, type Choices } from "./chat-reply";
 import { EXAMPLES } from "./chat-panel-parts";
 import { ModelSlot, QuickMenu, VoiceButton } from "./chat-controls";
@@ -87,7 +87,7 @@ function convert(message: ChatMessage): ThreadMessageLike {
     role: "assistant",
     createdAt: new Date(message.at),
     content: [{ type: "tool-call", toolCallId: message.id, toolName: reply.kind === "answer" ? reply.tool : reply.kind, args: {}, result: reply }],
-    metadata: { custom: { at: message.at } },
+    metadata: { custom: { at: message.at, meta: message.payload.meta } },
   };
 }
 
@@ -366,14 +366,34 @@ function BotMessage() {
     const part = s.message.content[0];
     return part?.type === "tool-call" ? (part.result as BotReply | undefined) : undefined;
   });
-  const at = useAuiState((s) => (s.message.metadata?.custom as { at?: string } | undefined)?.at);
+  const custom = useAuiState((s) => s.message.metadata?.custom) as { at?: string; meta?: BotMeta } | undefined;
+  const at = custom?.at;
+  const body = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
   if (!reply) return null;
+  const meta = custom?.meta;
+  const percent = meta?.confidence;
+  const via = meta?.model
+    ? percent !== undefined
+      ? text.via.model.replace("{model}", meta.model).replace("{percent}", String(percent))
+      : text.via.modelOnly.replace("{model}", meta.model)
+    : percent !== undefined
+      ? text.via.dictionary.replace("{percent}", String(percent))
+      : null;
+  const copy = () => {
+    const value = body.current?.innerText.trim();
+    if (!value) return;
+    void navigator.clipboard.writeText(value).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  };
   return (
     <>
     {at && <DaySeparator id={id} at={at} />}
     <MessagePrimitive.Root className="group/message flex flex-col">
       <div className="flex min-w-0 flex-col gap-1">
-        <div className="px-2 text-[0.9375rem] leading-relaxed wrap-break-word">
+        <div ref={body} className="px-2 text-[0.9375rem] leading-relaxed wrap-break-word">
           <MessagePrimitive.Parts components={{ tools: { Fallback: ReplyCard } }} />
         </div>
         {reply.kind === "unknown" && id === lastId && (
@@ -387,6 +407,37 @@ function BotMessage() {
         )}
         <div className="flex items-center gap-1">
           {at && <Time at={at} />}
+          {via && (
+            <details className="group/steps relative">
+              <summary className={cn("flex cursor-pointer list-none items-center gap-1 rounded-full px-2 py-0.5 text-xs outline-none select-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden", meta?.model ? "bg-primary/10 text-primary" : percent !== undefined && percent < CONFIDENCE_MIN ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-muted text-muted-foreground")}>
+                {via}
+                <ChevronDownIcon className="size-3 transition-transform group-open/steps:rotate-180" aria-hidden />
+              </summary>
+              <div className="absolute bottom-full left-0 z-10 mb-1 w-64 rounded-xl border bg-popover p-3 text-xs text-popover-foreground shadow-md">
+                <p className="mb-2 font-medium">{text.via.steps.title}</p>
+                <ul className="flex flex-col gap-1">
+                  {(meta?.steps ?? []).map((step) => (
+                    <li key={step.k} className="flex items-center justify-between gap-3">
+                      <span className="text-muted-foreground">{text.via.steps[step.k]}</span>
+                      <span className={cn("tabular-nums", step.points < step.max && "text-amber-700 dark:text-amber-300")}>
+                        {step.points}/{step.max}
+                      </span>
+                    </li>
+                  ))}
+                  {percent !== undefined && (
+                    <li className="mt-1 flex items-center justify-between gap-3 border-t pt-1 font-medium">
+                      <span>{text.via.steps.total}</span>
+                      <span className="tabular-nums">{percent}%</span>
+                    </li>
+                  )}
+                </ul>
+                {meta?.model && <p className="mt-2 text-muted-foreground">{text.via.steps.model.replace("{model}", meta.model)}</p>}
+              </div>
+            </details>
+          )}
+          <Button type="button" variant="ghost" size="icon-xs" aria-label={copied ? text.copied : text.copy} title={copied ? text.copied : text.copy} onClick={copy}>
+            {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+          </Button>
         </div>
       </div>
     </MessagePrimitive.Root>

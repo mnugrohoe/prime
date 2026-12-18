@@ -5,3 +5,4 @@ export type { EntryState } from "./assistant.draft";
 export { repairMarkdown } from "./assistant.markdown";
 export { TOP } from "./assistant.rules";
 export { PRIME_MODEL, PRIME_MODEL_LABEL } from "./assistant.version";
+export { CONFIDENCE_MIN, type Step } from "./assistant.confidence";

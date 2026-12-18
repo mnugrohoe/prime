@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { fail, ok, storageFailed, type ActionResult } from "@/lib/action-result";
-import { chooseOption, isCorrection, isDelete, isNo, isYes, replyTo, revert, reviseSaved, undoneIds, type BotReply, type Named } from "@/features/assistant";
+import { chooseOption, isCorrection, isDelete, isNo, isYes, replyTo, revert, reviseSaved, undoneIds, type BotReply, type Named, type ReplyTrace } from "@/features/assistant";
 import type { CurrentUser } from "@/features/auth";
 import { deleteTransaction } from "@/features/transactions";
 import { recordLog } from "@/lib/app-log";
@@ -62,9 +62,12 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
       await recordLog("chat.fallback", error instanceof Error ? `${error.name}: ${error.message}` : String(error), "warn");
       return { hooks: undefined, attempts: [], reservations: [] };
     });
-    const answer = !pending && (isCorrection(parsed.data) || (isDelete(parsed.data) && standing(recent).length > 0)) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous);
+    const trace: ReplyTrace = {};
+    const answer = !pending && (isCorrection(parsed.data) || (isDelete(parsed.data) && standing(recent).length > 0)) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous, trace);
     const reply: BotReply = await answer.catch(() => ({ kind: "error", code: "failed" }) as BotReply);
-    const bot = await appendMessage(user.id, { author: "bot", reply });
+    // the model that read the message (null when the dictionary settled it) and how sure the dictionary was
+    const readBy = attempts.findLast((a) => (a.outcome === "valid" || a.result) && a.model)?.model ?? undefined;
+    const bot = await appendMessage(user.id, { author: "bot", reply, meta: { ...(trace.confidence !== undefined ? { confidence: trace.confidence, steps: trace.steps } : {}), ...(readBy ? { model: readBy } : {}) } });
     await recordEvent(user.id, bot.id, reply);
     await recordFallbacks(user.id, member.id, bot.id, attempts, reservations);
     if (isRepeat(before, parsed.data, Date.now())) await recordRepeat(user.id, bot.id);

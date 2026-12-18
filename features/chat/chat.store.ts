@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { serverEnv } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
-import type { BotReply } from "@/features/assistant";
+import type { BotReply, Step } from "@/features/assistant";
 import { openText, sealContext, sealText } from "./chat.crypto";
 import { dayKey, startOfDay } from "./chat.days";
 
@@ -10,7 +10,15 @@ import { dayKey, startOfDay } from "./chat.days";
 // signed-in member's id and reaches only that member's conversation. A message is sealed before it is
 // stored, and a seal that does not open is dropped from the list, never shown as text.
 
-export type Payload = { author: "member"; text: string } | { author: "bot"; reply: BotReply };
+/** What the chat keeps beside a bot reply: how sure the dictionary was (percent) and the model that read the message, if one did. */
+export interface BotMeta {
+  confidence?: number;
+  /** How the score adds up, for the reply's dropdown. */
+  steps?: Step[];
+  model?: string;
+}
+
+export type Payload = { author: "member"; text: string } | { author: "bot"; reply: BotReply; meta?: BotMeta };
 
 export interface ChatMessage {
   id: string;
