@@ -61,6 +61,9 @@
 - A lightweight JavaScript PDF library, for example `@react-pdf/renderer`, run in the `/api/reports/pdf` route. No headless browser, to stay inside Vercel Hobby bundle size and function time limits.
 - Check its React 19 and Next.js 16 support before R4.6. The PDF has its own layout and does not copy the screen.
 
+## 9b. assistant-ui (installed 2026-12-18, not wired)
+`@assistant-ui/react` 0.15.40 is a dependency (owner: "install assistant ui"). It is headless React primitives for a chat (thread, composer, messages, streaming) with a runtime you bring, and `makeAssistantToolUI` / `makeAssistantTool` to draw a tool call as a component (a balance, a saved entry, a delete question) instead of text. Nothing imports it yet: `/chat` is still the shadcn-based chat of DESIGN.md §5. To use it, write a runtime adapter over `handleMessage` (`features/chat/chat.service.ts`, which already returns structured `BotReply` objects: each kind maps to one tool UI), keep the rules of docs/07-AI-FALLBACK.md (the model reads, code decides, a delete asks first), and replace `chat-panel.tsx` page by page behind the same server actions. Check the library's own docs for the current runtime API before writing code; it moves quickly.
+
 ## 10. Later
 - **Google Calendar sync:** decide between a service account writing into a calendar shared with it, or per-user sign-in, when the feature starts.
 - **AI providers:** Gemini, GPT, Grok, Perplexity listed in the Admin settings, keys in environment variables. A provider that returns a quota or token error is switched off for the rest of the period. Receipts use vision-capable models and the image is kept only in memory. Check which providers have a free tier and which bill per use.
