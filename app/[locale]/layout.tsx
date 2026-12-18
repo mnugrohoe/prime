@@ -6,6 +6,7 @@ import { locales } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toast";
+import { CloseLabelProvider } from "@/components/ui/close-label";
 import { QueryProvider } from "@/components/query-provider";
 import { ThemeProvider } from "next-themes";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -55,6 +56,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: LayoutProps<"/[locale]">) {
+  const { common } = await getMessages();
   return (
     <html
       lang={await getLocale()}
@@ -78,12 +80,14 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <QueryProvider>
-            <TooltipProvider>{children}</TooltipProvider>
-          </QueryProvider>
-        </ThemeProvider>
-        <Toaster />
+        <CloseLabelProvider label={common.close}>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+            <QueryProvider>
+              <TooltipProvider>{children}</TooltipProvider>
+            </QueryProvider>
+          </ThemeProvider>
+          <Toaster />
+        </CloseLabelProvider>
         {/* real-user LCP, INP and CLS at p75 from the family's phones (docs/17-PERFORMANCE.md #5) */}
         <SpeedInsights />
       </body>

@@ -6,6 +6,7 @@ import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { useCloseLabel } from "@/components/ui/close-label"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -46,6 +47,7 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const closeLabel = useCloseLabel()
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -65,14 +67,14 @@ function SheetContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-4 right-4"
+                aria-label={closeLabel}
+                // 44 px under a finger (DESIGN.md §9 Touch targets), as the dialog's close button
+                className="absolute top-4 right-4 pointer-coarse:top-2.5 pointer-coarse:right-2.5 pointer-coarse:size-11"
                 size="icon-sm"
               />
             }
           >
-            <XIcon
-            />
-            <span className="sr-only">Close</span>
+            <XIcon aria-hidden />
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

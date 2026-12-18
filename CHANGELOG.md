@@ -4,6 +4,13 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.25 · 2026-12-18
+
+### Fixed
+- Menus and pick lists (categories, accounts, time zone, every ⋮ menu) are now plain white in the light theme, no longer dark and see-through, so their text is easy to read.
+- Delete in a ⋮ menu is red again, so it stands apart from the other choices.
+- The × that closes a form panel or a message is now read out in your language, and on a phone it is as big as the other buttons.
+
 ## 0.1.24 · 2026-12-17
 
 ### Changed
