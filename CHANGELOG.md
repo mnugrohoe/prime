@@ -10,6 +10,8 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Menus and pick lists (categories, accounts, time zone, every ⋮ menu) are now plain white in the light theme, no longer dark and see-through, so their text is easy to read.
 - Delete in a ⋮ menu is red again, so it stands apart from the other choices.
 - The × that closes a form panel or a message is now read out in your language, and on a phone it is as big as the other buttons.
+- On a phone, buttons, fields, pick lists and menu rows are at least 44 px tall, so small ones like Pay, Undo and the edit pencil are easier to tap.
+- The quick questions under the assistant on Home (Balance, Budget left, Bills) are in your language and wrap instead of scrolling sideways.
 
 ## 0.1.24 · 2026-12-17
 

@@ -17,10 +17,17 @@ export interface QuickChatText {
   placeholder: string;
   send: string;
   failed: string;
+  /** The chips' labels in the reader's language (audit 2026-12-17 N3). */
+  ask: { balance: string; budget: string; bills: string };
 }
 
-// questions only: a tap on an example entry would save it
-const ASK = ["saldo", "sisa budget", "tagihan"];
+// Questions only: a tap on an example entry would save it. The chip shows the reader's language;
+// what it sends is a line the dictionary reads, which knows Indonesian and English only.
+const ASK = [
+  { key: "balance", en: "balance", id: "saldo" },
+  { key: "budget", en: "budget left", id: "sisa budget" },
+  { key: "bills", en: "bills", id: "tagihan" },
+] as const;
 
 /** The model picked in the chat, so Home asks the same one. */
 const pickedModel = () => decodeURIComponent(document.cookie.match(new RegExp(`(?:^|; )${MODEL_COOKIE}=([^;]*)`))?.[1] ?? "") || PRIME_MODEL;
@@ -57,10 +64,10 @@ export function QuickChat({ locale, text }: { locale: Locale; text: QuickChatTex
           <SendHorizontalIcon aria-hidden />
         </Button>
       </form>
-      <div className="flex gap-2 overflow-x-auto">
-        {ASK.map((example) => (
-          <Button key={example} type="button" variant="outline" size="sm" className="shrink-0 rounded-full" disabled={busy} onClick={() => submit(example)}>
-            {example}
+      <div className="flex flex-wrap gap-2">
+        {ASK.map((ask) => (
+          <Button key={ask.key} type="button" variant="outline" size="sm" className="shrink-0 rounded-full" disabled={busy} onClick={() => submit(locale === "en" ? ask.en : ask.id)}>
+            {text.ask[ask.key]}
           </Button>
         ))}
       </div>

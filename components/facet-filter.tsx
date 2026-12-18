@@ -38,14 +38,14 @@ function summary(label: string, picked: FacetOption[]): React.ReactNode {
 
 function FacetButton({ active, icon, children, onClear, clearLabel }: { active: boolean; icon?: React.ReactNode; children: React.ReactNode; onClear: () => void; clearLabel: string }) {
   return (
-    <span className={cn("inline-flex h-11 items-center rounded-full border md:h-9", active ? "border-primary/60 bg-primary/5" : "border-dashed")}>
+    <span className={cn("inline-flex h-9 items-center rounded-full border pointer-coarse:h-11", active ? "border-primary/60 bg-primary/5" : "border-dashed")}>
       <PopoverTrigger render={<button type="button" className="flex h-full items-center gap-1.5 rounded-full pr-2 pl-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:text-muted-foreground" />}>
         {icon}
         {children}
         {!active && <ChevronDownIcon aria-hidden />}
       </PopoverTrigger>
       {active && (
-        <button type="button" aria-label={clearLabel} onClick={onClear} className="mr-1 flex size-7 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+        <button type="button" aria-label={clearLabel} onClick={onClear} className="mr-1 flex size-7 items-center pointer-coarse:mr-0 pointer-coarse:size-11 justify-center rounded-full text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
           <XIcon aria-hidden className="size-3.5" />
         </button>
       )}

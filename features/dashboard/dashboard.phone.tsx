@@ -24,7 +24,7 @@ export function DashboardPhone({ data }: { data: DashboardData }) {
         <NotificationBell data={data} />
       </div>
       <SyncNotice data={data} />
-      <QuickChat locale={data.locale} text={{ title: data.messages.chat.title, placeholder: data.messages.chat.placeholder, send: data.messages.chat.send, failed: data.messages.errors.STORAGE }} />
+      <QuickChat locale={data.locale} text={{ title: data.messages.chat.title, placeholder: data.messages.chat.placeholder, send: data.messages.chat.send, failed: data.messages.errors.STORAGE, ask: data.messages.chat.quickAsk }} />
       <div className="grid grid-cols-2 gap-3">
         <StatTiles data={data} moneyClassName="col-span-2" actionsFirst />
       </div>
