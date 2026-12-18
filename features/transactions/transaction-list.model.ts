@@ -153,8 +153,21 @@ export function listModel(lookups: Pick<Lookups, "categories" | "accounts" | "ra
   /**
    * The header rows before each top-level row that starts a group, with each group's count and total, and the
    * rows inside a folded group (kept in the data, left out of the drawn list). `rows` in group order.
+   *
+   * A day after today starts folded, so the list opens with today near the top and the scheduled days as one
+   * header each (redesign stage 4: rows dated 28 to 31 Dec pushed today below the fold). For those days
+   * `folded` holds the ones opened: the same toggle opens and folds either kind.
    */
-  function groupHeaders(rows: ListRow[], groupBy: readonly GroupBy[], folded: ReadonlySet<string>) {
+  function groupHeaders(rows: ListRow[], groupBy: readonly GroupBy[], toggled: ReadonlySet<string>) {
+    const laterDay = (row: ListRow) => row.date.toISOString().slice(0, 10) > lookups.today;
+    const foldedPaths = new Set<string>();
+    for (const row of rows)
+      groupBy.forEach((field, level) => {
+        const path = groupBy.slice(0, level + 1).map((f) => groupKeyOf(f, row)).join("|");
+        const later = field === "date" && laterDay(row);
+        if (toggled.has(path) !== later) foldedPaths.add(path);
+      });
+    const folded: ReadonlySet<string> = foldedPaths;
     const headerBefore = new Map<string, GroupHeader[]>();
     const hiddenRows = new Set<string>();
     const stats = new Map<string, { count: number; total: number }>();

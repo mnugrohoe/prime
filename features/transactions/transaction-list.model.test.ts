@@ -72,6 +72,21 @@ describe("transaction list model", () => {
     ]);
   });
 
+  it("starts the days after today folded, and opens one when it is toggled", () => {
+    const rows = rowsOf([tx({ date: utc(2026, 12, 25), amount: 5 }), tx({ amount: 7 }), tx({ date: utc(2026, 12, 16) })]);
+    const { headerBefore, hiddenRows } = model.groupHeaders(rows, ["date"], new Set());
+    const headers = [...headerBefore.values()].flat();
+    expect(headers.map((h) => [h.label, h.open])).toEqual([
+      ["Fri 25 Dec", false],
+      ["Today", true],
+      ["Yesterday", true],
+    ]);
+    expect([...hiddenRows]).toEqual([rows[0].id]);
+    const opened = model.groupHeaders(rows, ["date"], new Set([headers[0].path]));
+    expect(opened.hiddenRows.size).toBe(0);
+    expect(model.groupHeaders(rows, ["date"], new Set([headers[1].path])).hiddenRows.has(rows[1].id)).toBe(true);
+  });
+
   it("orders groups by person in the household's order, and hides the rows of a folded group", () => {
     const rows = rowsOf([tx({ person: "Istri" }), tx({ person: "Suami" }), tx({ person: "Istri" })]);
     const sorted = model.sortForGroups(rows, ["person"]);

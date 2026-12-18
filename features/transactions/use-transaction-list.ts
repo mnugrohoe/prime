@@ -54,7 +54,7 @@ export function useTransactionList({
   );
   const [search, setSearch] = useState(initialFilter.text);
   const [groupBy, setGroupByState] = useState<GroupBy[]>(["date"]);
-  /** Paths of the folded groups. */
+  /** Paths of the groups toggled from how they start: folded, or for a day after today opened (groupHeaders). */
   const [folded, setFolded] = useState<Set<string>>(new Set());
   const [target, setTarget] = useState<FormTarget | null>(null);
   const [highlight, setHighlight] = useState<string[]>([]);
