@@ -2,8 +2,8 @@
 
 import { createContext, use, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowDownIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ClipboardCheckIcon, CopyIcon, SparklesIcon } from "lucide-react";
-import { ActionBarPrimitive, AssistantRuntimeProvider, AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useAui, useAuiState, useExternalStoreRuntime, type ThreadMessageLike, type ToolCallMessagePartComponent } from "@assistant-ui/react";
+import { ArrowDownIcon, ArrowUpIcon, CalendarDaysIcon, ClipboardCheckIcon, SparklesIcon } from "lucide-react";
+import { AssistantRuntimeProvider, AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useAui, useAuiState, useExternalStoreRuntime, type ThreadMessageLike, type ToolCallMessagePartComponent } from "@assistant-ui/react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -28,7 +28,7 @@ import { ModelSlot, QuickMenu, VoiceButton } from "./chat-controls";
 // assistant message whose `custom` data carries the `BotReply`, and the message component draws it with `ReplyView`, the
 // way a tool UI would: each reply is a tool-call part (its name the reply's kind, its result the reply) that the Parts
 // fallback below draws as a card, the way assistant-ui draws any tool. The day separators, the date jump, the way back to the latest and the timed progress labels of
-// chat-panel.tsx are here too; the library adds the copy button and the jump to the bottom.
+// chat-panel.tsx are here too; the library adds the jump to the bottom.
 
 type Answer = ActionResult<{ member?: ChatMessage; bot: ChatMessage }>;
 
@@ -193,7 +193,7 @@ export function ChatThread(props: Props) {
     today,
     detached,
     lastId: messages.at(-1)?.id,
-    busy: busy || sending || detached,
+    busy: busy || sending,
     undone: undoneIds(replies),
     changes: savedChanges(replies),
     pick: (messageId, appId) => start(async () => settle(await pickOption({ messageId, appId }))),
@@ -336,7 +336,7 @@ const CARD = new Set<BotReply["kind"]>(["answer", "answers", "saved", "savedMany
 
 /** The part of a bot message: the reply (the tool call's result) drawn by the same view as the old panel. */
 const ReplyCard: ToolCallMessagePartComponent = ({ result }) => {
-  const { text, format, choices, lastId, busy, undone, changes, pick, undo, correct } = useThread();
+  const { text, format, choices, lastId, busy, detached, undone, changes, pick, undo, correct } = useThread();
   const id = useAuiState((s) => s.message.id);
   const reply = result as BotReply | undefined;
   if (!reply) return null;
@@ -348,7 +348,7 @@ const ReplyCard: ToolCallMessagePartComponent = ({ result }) => {
       format={format}
       live={id === lastId}
       undone={isUndone}
-      busy={busy}
+      busy={busy || detached}
       onPick={(appId) => pick(id, appId)}
       onUndo={() => undo(id)}
       choices={choices}
@@ -387,18 +387,6 @@ function BotMessage() {
         )}
         <div className="flex items-center gap-1">
           {at && <Time at={at} />}
-          <ActionBarPrimitive.Root hideWhenRunning autohide="not-last" className="flex data-floating:absolute">
-            <ActionBarPrimitive.Copy asChild>
-              <Button type="button" variant="ghost" size="icon-xs" aria-label={text.copy}>
-                <AuiIf condition={(s) => s.message.isCopied}>
-                  <CheckIcon aria-hidden />
-                </AuiIf>
-                <AuiIf condition={(s) => !s.message.isCopied}>
-                  <CopyIcon aria-hidden />
-                </AuiIf>
-              </Button>
-            </ActionBarPrimitive.Copy>
-          </ActionBarPrimitive.Root>
         </div>
       </div>
     </MessagePrimitive.Root>
