@@ -1,6 +1,6 @@
 # HANDOVER: what is still open
 
-For a new Claude Code session (cloud or another computer). **State on 2026-12-18:** `master` is **v0.1.26** (this push; `package.json` and `CHANGELOG.md` agree). Migrations 0010 to 0014 are applied on production. Read [6 AGENTS](06-AGENTS.md) first, then the area you work in.
+For a new Claude Code session (cloud or another computer). **State on 2026-12-18:** `master` is **v0.1.26**. Branch `claude` is ahead of it with **0.1.27** (`package.json` and `CHANGELOG.md` agree): the V1 wrap-up and redesign stages 1 to 4 (section R below), on a preview only, **not merged**; merge or deploy production only on the owner's word. Migrations 0010 to 0014 are applied on production. Read [6 AGENTS](06-AGENTS.md) first, then the area you work in.
 
 Tick a box only when it ran and passed, with the result beside it. A box that needs a heavy command or the owner's PC is run only after asking (see [6 AGENTS](06-AGENTS.md) §5): the full e2e suite has crashed the PC, so one spec at a time and commit first; a dev server killed that way leaves a broken `.next/dev`, delete it.
 
@@ -15,6 +15,22 @@ Tick a box only when it ran and passed, with the result beside it. A box that ne
 4. `pnpm db:status` must reach the development database (project `wvpo…`) and show 0014 applied. A cloud sandbox may block the Postgres port.
 5. Browser tests: `pnpm exec playwright install chrome`; the development project needs the login `dev`.
 
+## R. Redesign on branch `claude` (2026-12-18, read [23 REDESIGN](23-REDESIGN.md) first)
+The owner asked for every page to be looked at on a phone and a computer and rebuilt by the UX laws, antislop and plain copy, with layered surfaces and a thin card shadow. The audit and the plan are in [23 REDESIGN](23-REDESIGN.md); the raw audit notes were kept in the task's working notes, not in the repo.
+
+Done and pushed (each commit has its tests, docs, a [1 PRD](01-PRD.md) §9 line and a CHANGELOG line under 0.1.27):
+- Stage 1, foundations: surfaces 0 to 3 and `shadow-card` / `shadow-float` (§1).
+- Stage 2: balances and Wealth as of today, later rows shown as Scheduled; wording fixes (§2).
+- Stage 3, the shell: menu grouped by task, /more on a computer opens Settings, install guide on the third day (§3.1).
+- Stage 4, money pages (§3.2): Budget, Recurring, Debts, Accounts (Wealth with its parts, list first, empty accounts folded), Reconcile wording, Home (no percent against a negative start, bars as shares of the money in accounts), Transactions (days after today start folded), add sheet (the amount as the hero). Last commit 15635f1; checks there: `tsc` clean, `eslint .` clean, `vitest` 1156 passed and 1 skipped (cloud sandbox).
+
+Open, in order:
+- [ ] R1. Look at stage 4 on the preview of branch `claude` (Vercel alias `prime-git-claude-…`, protected; ask the owner for access), phone and computer: Accounts, an account, Reconcile (type a statement balance, never press Post adjustment), Home, Transactions, the add sheet (open it, never save). Phone mode: Settings → Profile → Layout → Phone. Preview rules: signed in as the Developer account, read only; create, edit or delete nothing; do not press Sync now, Send test email, Save, Change password, Sign out or a theme change.
+- [ ] R2. Stage 5, Things and plan (to-dos, dates, calendar, assets, fuel, service), per [23 REDESIGN](23-REDESIGN.md) §2 and the stage table.
+- [ ] R3. Stage 6: Reports, Notifications covering every source with one count (§2.4), Chat, Categories, Analytics accounts, Settings pages, Guide, About.
+- [ ] R4. Owner questions in [23 REDESIGN](23-REDESIGN.md) §4: a tick per reconciled row needs a cleared column in the transactions sheet (not built); the number-tile proposal is in use unless the owner objects. Answered: sen stay on rupiah; the raised centre tab stays the Assistant (C1).
+- [ ] R5. After R1 to R3, the full checks in section B, then the owner decides the merge to `master`.
+
 ## A. Production and the owner's accounts (owner only)
 - [ ] O3. `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on Vercel production, or push stays off there.
 - [ ] O4. Tell the household everyone signs in once more (sessions and API keys made before a password change stop working by design; connected AI apps must reconnect). Sign in on production and check that Security shows city and country.
@@ -27,7 +43,7 @@ Tick a box only when it ran and passed, with the result beside it. A box that ne
 - [ ] D4. Decide: delete `/chat/legacy` (the old chat panel) once the assistant-ui chat is accepted.
 
 ## B. Heavy checks not run (ask first)
-- [ ] H1. Full `pnpm test` and `pnpm lint` (last full runs: 1023 passed in the cloud sandbox on 2026-12-18 before the chat work; since then only the folders changed were run).
+- [ ] H1. Full `pnpm test` and `pnpm lint` on the owner's PC (last full runs in the cloud sandbox: 1156 passed, 1 skipped, and `eslint .` clean on branch `claude` at 15635f1, 2026-12-18).
 - [ ] H2. `pnpm build` locally (Vercel builds it on push).
 - [ ] H3. `e2e/r3-write.spec.ts` (fuel types tab, the "open the log" button; with `E2E_WRITE=1 … --project=desktop`, development only; its delete step changed with the fuel rows), `e2e/assets.spec.ts` (`/vendors`), `e2e/crud.spec.ts` (T28: the edit step expects the saved row to be dimmed and `inert` while it saves, line 95, and it never is; passed once on 2026-12-16, code unchanged since 0.1.16), the auth specs, `e2e/chat.spec.ts` and `e2e/home-entry.spec.ts` (T27: the tab bar has five tabs, `/chat` is not under Profile, **Members see the Assistant**; selectors may need to follow). One spec at a time.
 - [ ] H5. `pnpm perf` on Home and `/chat` (only if the owner asks). Numbers: [17 PERFORMANCE](17-PERFORMANCE.md) §4; `/chat` LCP was 7 s on 2026-12-15. A chat entry without a category, "recent entries", and a question about a day, week or year read the whole transaction table: time them (T22, T26).

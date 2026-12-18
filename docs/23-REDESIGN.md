@@ -1,6 +1,6 @@
 # 23. REDESIGN: page-by-page rebuild after the full UI audit
 
-**Status:** stages 1 to 3 done (2026-12-18); stage 4 next
+**Status:** stages 1 to 4 built (2026-12-18); next a look at stage 4 on the preview, then stages 5 and 6 ([HANDOVER](HANDOVER.md) §R)
 **Last updated:** 2026-12-18
 **Related:** [2 DESIGN](02-DESIGN.md) §1 (UX rules) · root [`DESIGN.md`](../DESIGN.md) (look) · [16 QA LOG](16-QA-LOG.md)
 
