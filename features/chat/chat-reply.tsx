@@ -30,7 +30,7 @@ interface Balances extends Listed {
 }
 interface Entries extends Listed {
   period?: { from: string; to: string };
-  entries: { date: string; description: string; category: string; amount: number; currency: string }[];
+  entries: { date: string; description: string; category: string; amount: number; currency: string; income?: boolean }[];
 }
 interface Spending extends Listed {
   totalIdr: number;
@@ -123,7 +123,7 @@ function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer
           {table(
             [cols.date, cols.entry, cols.amount],
             [null, null, "right"],
-            d.entries.map((e, n) => ({ key: `${e.date}-${n}`, cells: [day(e.date), e.description || e.category, money(formatMoney(e.amount, e.currency as Currency, format))] })),
+            d.entries.map((e, n) => ({ key: `${e.date}-${n}`, cells: [day(e.date), e.description || e.category, e.income ? <span key="v" className="font-medium text-income">+{money(formatMoney(e.amount, e.currency as Currency, format))}</span> : money(formatMoney(e.amount, e.currency as Currency, format))] })),
             d.more,
           )}
         </>

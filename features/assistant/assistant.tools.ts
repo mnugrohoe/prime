@@ -156,10 +156,11 @@ export const recentTransactions = define({
     const since = new Date(todayIn(user.timezone).getTime() - 31 * 86_400_000);
     const nameOf = new Map(named.map((c) => [c.appId, c.name]));
     const currencyOf = new Map(accounts.map((a) => [a.appId, a.currency]));
+    const incomeIds = new Set(categories.filter((c) => c.type === "INCOME").map((c) => c.appId));
     const summary = entriesSummary(
       rows
         .filter((r) => (period ? toIsoDay(r.date) >= period.from && toIsoDay(r.date) <= period.to : r.date >= since) && (!ids || ids.has(r.category_app_id)) && (!from || r.account_app_id === from))
-        .map((r) => ({ date: toIsoDay(r.date), description: r.description ?? "", category: nameOf.get(r.category_app_id) ?? "?", amount: r.amount, currency: currencyOf.get(r.account_app_id) ?? "IDR" })),
+        .map((r) => ({ date: toIsoDay(r.date), description: r.description ?? "", category: nameOf.get(r.category_app_id) ?? "?", amount: r.amount, currency: currencyOf.get(r.account_app_id) ?? "IDR", ...(incomeIds.has(r.category_app_id) ? { income: true } : {}) })),
       limit,
     );
     return { ...summary, ...(period ? { period } : {}) };
