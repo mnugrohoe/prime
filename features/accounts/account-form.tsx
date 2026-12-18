@@ -362,7 +362,7 @@ function AccountForm({
       </div>
       <SheetFooter className="flex-row flex-wrap justify-between">
         <Button type="submit" disabled={pending}>
-          {pending ? common.saving : common.save}
+          {pending ? common.saving : common.saveAs.account}
         </Button>
         {account && (
           <Button type="button" variant="outline" disabled={pending} onClick={() => run(() => setAccountActive(account.appId, !account.active))}>

@@ -179,7 +179,7 @@ function DateForm({ date, members, me, locale, text, onDone }: Shared & { date: 
       </div>
       <SheetFooter className="flex-row flex-wrap justify-between">
         <Button type="submit" disabled={pending}>
-          {pending ? common.saving : common.save}
+          {pending ? common.saving : common.saveAs.date}
         </Button>
         {date && (
           <AlertDialog>

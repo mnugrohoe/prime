@@ -287,7 +287,7 @@ function MemberForm({
           </p>
         )}
         <Button type="submit" className="self-start" disabled={pending}>
-          {pending ? common.saving : common.save}
+          {pending ? common.saving : common.saveAs.member}
         </Button>
       </div>
 

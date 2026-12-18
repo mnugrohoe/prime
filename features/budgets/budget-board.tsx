@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TargetIcon } from "lucide-react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
+import { FloatingAdd, useAddWatch } from "@/components/floating-add";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormSheetContent } from "@/components/device";
 import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -75,6 +76,7 @@ export function BudgetBoard({
 }) {
   const { t } = text;
   const [editing, setEditing] = useState<Line | "new" | null>(null);
+  const { ref: addRef, gone: addGone } = useAddWatch();
   const [view, setView] = useViewMode("budget", modes, "list");
   const [opened, setOpened] = useState<Row | null>(null);
   const money = (amount: number) => formatMoney(amount, "IDR", format);
@@ -111,10 +113,11 @@ export function BudgetBoard({
           aboutLabel={text.common.aboutTip.replace("{title}", t.title)}
           className="font-heading text-xl font-semibold"
         />
-        <Button onClick={() => setEditing("new")}>
+        <Button ref={addRef} onClick={() => setEditing("new")}>
           <PlusIcon /> {t.add}
         </Button>
       </header>
+      <FloatingAdd label={t.add} onClick={() => setEditing("new")} show={addGone} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label={t.title} className="flex flex-wrap items-center gap-2">

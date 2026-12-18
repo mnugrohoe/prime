@@ -117,7 +117,7 @@ export function DebtForm({ debt, lookups, text, onDone }: { debt: DebtItem | nul
         ) : (
           <>
             <Button type="submit" disabled={pending}>
-              {pending ? common.saving : common.save}
+              {pending ? common.saving : common.saveAs.debt}
             </Button>
             {debt && (
               <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirming(true)}>

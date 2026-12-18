@@ -826,7 +826,8 @@
     "description": "你要找的页面不存在。",
     "home": "前往仪表板"
   },
-  "common": {"nameRequired": "请填写名称。", 
+  "common": {
+    "saveAs": {"entry": "保存交易", "account": "保存账户", "budget": "保存预算", "debt": "保存债务", "bill": "保存账单", "category": "保存类别", "todo": "保存待办", "vendor": "保存商家", "asset": "保存资产", "date": "保存重要日期", "analytics": "保存分析账户", "member": "保存成员"},"nameRequired": "请填写名称。", 
     "add": "添加",
     "edit": "编辑",
     "save": "保存",

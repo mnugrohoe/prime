@@ -115,7 +115,7 @@ export function BudgetForm({
         ) : (
           <>
             <Button type="submit" disabled={pending}>
-              {pending ? common.saving : common.save}
+              {pending ? common.saving : common.saveAs.budget}
             </Button>
             {line && (
               <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirming(true)}>

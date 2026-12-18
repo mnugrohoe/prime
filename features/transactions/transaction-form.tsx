@@ -668,7 +668,7 @@ function TransactionForm({
             <>
               {/* full width and 44 px on a phone, in thumb reach (audit 2026-12-16) */}
               <Button type="submit" size="lg" disabled={pending} className={cn(phone && "h-11 flex-1")}>
-                {pending ? common.saving : common.save}
+                {pending ? common.saving : common.saveAs.entry}
               </Button>
               {(editing || group) && (
                 <Button type="button" variant="ghost" className="text-destructive" onClick={() => setConfirming(true)}>

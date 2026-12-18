@@ -834,7 +834,8 @@
     "description": "Halaman yang Anda cari tidak ada.",
     "home": "Ke beranda"
   },
-  "common": {"nameRequired": "Tulis namanya.", 
+  "common": {
+    "saveAs": {"entry": "Simpan transaksi", "account": "Simpan akun", "budget": "Simpan anggaran", "debt": "Simpan utang", "bill": "Simpan tagihan", "category": "Simpan kategori", "todo": "Simpan tugas", "vendor": "Simpan vendor", "asset": "Simpan aset", "date": "Simpan tanggal penting", "analytics": "Simpan akun analitik", "member": "Simpan anggota"},"nameRequired": "Tulis namanya.", 
     "add": "Tambah",
     "edit": "Ubah",
     "save": "Simpan",

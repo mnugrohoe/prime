@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { PlusIcon, RefreshCwIcon } from "lucide-react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
+import { FloatingAdd, useAddWatch } from "@/components/floating-add";
 import { Button } from "@/components/ui/button";
 import { FormSheetContent } from "@/components/device";
 import { Sheet } from "@/components/ui/sheet";
@@ -47,6 +48,7 @@ export function RecurringBoard({
   const { t } = text;
   const [open, setOpen] = useState<BillItem | null>(null);
   const [editing, setEditing] = useState<BillItem | "new" | null>(null);
+  const { ref: addRef, gone: addGone } = useAddWatch();
   const [paying, setPaying] = useState<FormTarget | null>(null);
   const accountName = (id: string) => lookups.accounts.find((a) => a.appId === id)?.name ?? "—";
   // a bill is in its account's currency
@@ -162,12 +164,13 @@ export function RecurringBoard({
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <TitleWithTip title={t.title} tip={t.description} aboutLabel={text.common.aboutTip.replace("{title}", t.title)} className="font-heading text-xl font-semibold" />
         <div className="flex items-center justify-between gap-2 sm:justify-end">
-          <Button onClick={() => setEditing("new")}>
+          <Button ref={addRef} onClick={() => setEditing("new")}>
             <PlusIcon /> {t.add}
           </Button>
           {bills.length > 0 && <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} />}
         </div>
       </header>
+      <FloatingAdd label={t.add} onClick={() => setEditing("new")} show={addGone} />
 
       {bills.length === 0 ? (
         <EmptyState

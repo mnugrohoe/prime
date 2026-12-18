@@ -287,7 +287,7 @@ function AnalyticsAccountForm({
       </div>
       <SheetFooter className="flex-row flex-wrap justify-between">
         <Button type="submit" disabled={pending}>
-          {pending ? common.saving : common.save}
+          {pending ? common.saving : common.saveAs.analytics}
         </Button>
         {account && (
           <Button

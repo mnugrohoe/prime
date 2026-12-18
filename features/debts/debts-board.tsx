@@ -5,6 +5,7 @@ import { TitleWithTip } from "@/components/info-tip";
 import { useState } from "react";
 import { CreditCardIcon, HandCoinsIcon, PlusIcon } from "lucide-react";
 import { cn } from "cn";
+import { FloatingAdd, useAddWatch } from "@/components/floating-add";
 import { Button } from "@/components/ui/button";
 import { FormSheetContent } from "@/components/device";
 import { Sheet } from "@/components/ui/sheet";
@@ -42,6 +43,7 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
   const { t } = text;
   const [open, setOpen] = useState<DebtItem | null>(null);
   const [editing, setEditing] = useState<DebtItem | "new" | null>(null);
+  const { ref: addRef, gone: addGone } = useAddWatch();
   const [recording, setRecording] = useState<{ target: FormTarget; debt: DebtItem; action: Action } | null>(null);
   const [installment, setInstallment] = useState(false);
   const hasCard = lookups.accounts.some((a) => a.active && a.type === "CREDIT_CARD");
@@ -118,7 +120,7 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <TitleWithTip title={t.title} tip={t.description} aboutLabel={text.common.aboutTip.replace("{title}", t.title)} className="font-heading text-xl font-semibold" />
         <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
-          <Button onClick={() => setEditing("new")}>
+          <Button ref={addRef} onClick={() => setEditing("new")}>
             <PlusIcon /> {t.add}
           </Button>
           {hasCard && (
@@ -129,6 +131,7 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
           {debts.length > 0 && <ViewSwitch modes={modes} value={view} onChange={setView} text={text.views} />}
         </div>
       </header>
+      <FloatingAdd label={t.add} onClick={() => setEditing("new")} show={addGone} />
 
       {debts.length === 0 ? (
         <EmptyState

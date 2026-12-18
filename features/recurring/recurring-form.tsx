@@ -258,7 +258,7 @@ export function RecurringForm({
         ) : (
           <>
             <Button type="submit" disabled={pending}>
-              {pending ? common.saving : common.save}
+              {pending ? common.saving : common.saveAs.bill}
             </Button>
             {bill && (
               <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirming(true)}>

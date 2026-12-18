@@ -120,7 +120,7 @@ function VendorForm({ vendor, text, onDone }: { vendor: Vendor | null; text: Ven
       </div>
       <SheetFooter className="flex-row flex-wrap justify-between">
         <Button type="submit" disabled={pending}>
-          {pending ? common.saving : common.save}
+          {pending ? common.saving : common.saveAs.vendor}
         </Button>
         {vendor && (
           <Button type="button" variant="outline" disabled={pending} onClick={() => run(() => setVendorActive(vendor.appId, !vendor.active))}>

@@ -838,7 +838,8 @@
     "description": "The page you are looking for does not exist.",
     "home": "Go to dashboard"
   },
-  "common": {"nameRequired": "Write a name.", 
+  "common": {
+    "saveAs": {"entry": "Save entry", "account": "Save account", "budget": "Save budget", "debt": "Save debt", "bill": "Save bill", "category": "Save category", "todo": "Save to-do", "vendor": "Save vendor", "asset": "Save asset", "date": "Save date", "analytics": "Save analytics account", "member": "Save member"},"nameRequired": "Write a name.", 
     "add": "Add",
     "edit": "Edit",
     "save": "Save",

@@ -826,7 +826,8 @@
     "description": "찾는 페이지가 없습니다.",
     "home": "대시보드로 이동"
   },
-  "common": {"nameRequired": "이름을 입력하세요.", 
+  "common": {
+    "saveAs": {"entry": "거래 저장", "account": "계좌 저장", "budget": "예산 저장", "debt": "부채 저장", "bill": "청구서 저장", "category": "카테고리 저장", "todo": "할 일 저장", "vendor": "업체 저장", "asset": "자산 저장", "date": "중요한 날 저장", "analytics": "분석 계정 저장", "member": "구성원 저장"},"nameRequired": "이름을 입력하세요.", 
     "add": "추가",
     "edit": "편집",
     "save": "저장",

@@ -248,7 +248,7 @@ function TodoForm({
         ) : (
           <>
             <Button type="submit" disabled={pending}>
-              {pending ? common.saving : common.save}
+              {pending ? common.saving : common.saveAs.todo}
             </Button>
             <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirming(true)}>
               {common.delete}

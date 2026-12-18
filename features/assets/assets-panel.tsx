@@ -283,7 +283,7 @@ function AssetForm({ asset, format, locale, text, onDone }: { asset: Asset | nul
       </div>
       <SheetFooter>
         <Button type="submit" disabled={pending}>
-          {pending ? common.saving : common.save}
+          {pending ? common.saving : common.saveAs.asset}
         </Button>
       </SheetFooter>
     </form>

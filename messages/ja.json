@@ -826,7 +826,8 @@
     "description": "お探しのページは存在しません。",
     "home": "ダッシュボードへ"
   },
-  "common": {"nameRequired": "名前を入力してください。", 
+  "common": {
+    "saveAs": {"entry": "取引を保存", "account": "口座を保存", "budget": "予算を保存", "debt": "借金を保存", "bill": "請求を保存", "category": "カテゴリを保存", "todo": "ToDoを保存", "vendor": "取引先を保存", "asset": "資産を保存", "date": "大切な日を保存", "analytics": "分析口座を保存", "member": "メンバーを保存"},"nameRequired": "名前を入力してください。", 
     "add": "追加",
     "edit": "編集",
     "save": "保存",

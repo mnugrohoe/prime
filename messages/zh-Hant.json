@@ -826,7 +826,8 @@
     "description": "你要找的頁面不存在。",
     "home": "前往儀表板"
   },
-  "common": {"nameRequired": "請填寫名稱。", 
+  "common": {
+    "saveAs": {"entry": "保存交易", "account": "保存帳戶", "budget": "保存預算", "debt": "保存債務", "bill": "保存帳單", "category": "保存類別", "todo": "保存待辦", "vendor": "保存商家", "asset": "保存資產", "date": "保存重要日期", "analytics": "保存分析帳戶", "member": "保存成員"},"nameRequired": "請填寫名稱。", 
     "add": "新增",
     "edit": "編輯",
     "save": "儲存",
