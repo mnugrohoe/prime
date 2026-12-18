@@ -241,7 +241,7 @@
       "push": "有人请求解锁。",
       "request": "申请解锁",
       "sending": "正在发送申请…",
-      "sent": "申请已发送。管理员解锁账号后，请重新登录。",
+      "sent": "申请已发送。管理员解锁账号后，或等待 15 分钟后，请重新登录。",
       "failed": "申请未能发送，请重试。",
       "email": {
         "subject": "Prime：{username} 申请解锁",
@@ -821,7 +821,7 @@
     "description": "你要找的页面不存在。",
     "home": "前往仪表板"
   },
-  "common": {
+  "common": {"nameRequired": "请填写名称。", 
     "add": "添加",
     "edit": "编辑",
     "save": "保存",

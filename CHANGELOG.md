@@ -14,6 +14,9 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - The quick questions under the assistant on Home (Balance, Budget left, Bills) are in your language and wrap instead of scrolling sideways.
 - Text fields, pick lists and date fields have a clearer edge, and a switch that is off is easy to see in the light theme.
 - A checkbox and the assistant's message box show a clear outline when you reach them with the keyboard.
+- Charts write short numbers the same way as the rest of the app (`17 M`, `3,8 jt`), with your decimal sign.
+- A bill, debt or installment saved without a name now says "Write a name." instead of a general error.
+- After asking to be unlocked, the message now says you can also wait 15 minutes.
 
 ## 0.1.24 · 2026-12-17
 

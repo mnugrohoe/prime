@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateAmount, formatMoney, formatMoneyShort, groupTyped, roundMoney, signedAmount, toIdr } from "./money";
+import { evaluateAmount, formatMoney, formatMoneyShort, formatNumberShort, groupTyped, roundMoney, signedAmount, toIdr } from "./money";
 
 describe("signedAmount", () => {
   it("adds income, transfers in and office income", () => {
@@ -101,5 +101,15 @@ describe("formatMoneyShort", () => {
   it("counts in the language's own units in Korean, Japanese and Chinese", () => {
     expect(formatMoneyShort(3_806_225, "IDR", "id", "ko-KR")).toBe("Rp 381만");
     expect(formatMoneyShort(1_500_000_000, "IDR", "id", "ja-JP")).toBe("Rp 15億");
+  });
+});
+
+describe("formatNumberShort", () => {
+  it("is the short amount without a currency, for chart labels too (audit N7)", () => {
+    expect(formatNumberShort(17_400_000, "en", "en-GB")).toBe("17 M");
+    expect(formatNumberShort(3_806_225, "id", "id-ID")).toBe("3,8 jt");
+    expect(formatNumberShort(-250_000, "id", "id-ID")).toBe("-250 rb");
+    expect(formatNumberShort(950, "id", "id-ID")).toBe("950");
+    expect(formatNumberShort(3_806_225, "id", "ko-KR")).toBe("381만");
   });
 });

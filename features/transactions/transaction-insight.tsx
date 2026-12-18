@@ -67,9 +67,9 @@ export function TransactionInsight({
       const open = () => onPickDay(day);
       const out: CalendarEvent[] = [];
       if (sums.in > 0)
-        out.push({ key: `${day}-in`, day, label: `+${compactNumber(sums.in, lookups.locale)}`, detail: t.insight.income, tone: "default", onSelect: open });
+        out.push({ key: `${day}-in`, day, label: `+${compactNumber(sums.in, lookups.locale, lookups.format)}`, detail: t.insight.income, tone: "default", onSelect: open });
       if (sums.out > 0)
-        out.push({ key: `${day}-out`, day, label: `−${compactNumber(sums.out, lookups.locale)}`, detail: t.insight.expense, tone: "done", onSelect: open });
+        out.push({ key: `${day}-out`, day, label: `−${compactNumber(sums.out, lookups.locale, lookups.format)}`, detail: t.insight.expense, tone: "done", onSelect: open });
       return out;
     });
   return (

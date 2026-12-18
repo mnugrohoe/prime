@@ -36,7 +36,7 @@ export function InstallmentForm({ lookups, text, onDone }: { lookups: Lookups; t
   const [result, setResult] = useState<ActionResult<unknown> | null>(null);
   const [pending, startTransition] = useTransition();
   const fields = fieldErrorsOf(result);
-  const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? errors.VALIDATION : undefined;
+  const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? common.nameRequired : undefined;
   const amountError = fields.monthly ? t.errors.amount : undefined;
   const monthsError = fields.months ? t.installment.monthsError : undefined;
   const cardError = fields.accountAppId ? errors.VALIDATION : undefined;

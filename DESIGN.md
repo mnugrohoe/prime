@@ -235,7 +235,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
   - Indonesian words belong in `messages/id.json` only. (DS31)
 - **No emoji** anywhere in the app, emails or notifications. (DS32)
 - **No em dashes** in app copy.
-- **Formats:** money as `Rp 1.250.000`, dates as `dd/MM/yyyy`.
+- **Formats:** money as `Rp 1.250.000`, dates as `dd/MM/yyyy`. A short number (a phone row, a chart axis or bar label) follows one rule, `formatNumberShort` in `lib/money.ts` (2026-12-18, Impeccable audit 2026-12-17 N7): the owner's units (K M B T in English, rb jt Mil T in Indonesian) with the user's decimal sign, never rounded up past the amount; Korean, Japanese and Chinese count in their own units.
 - **Errors:** say what happened and what to do next. Never show a raw storage error.
 
 ## 8. Motion and feedback

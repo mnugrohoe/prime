@@ -140,25 +140,30 @@ const shortUnits: Record<"en" | "id", [number, string][]> = {
 };
 
 /**
- * An amount shortened for a small space on a phone (owner 2026-12-10): `Rp 3,8 jt`, `Rp 12 K`. Below a
+ * A number shortened for a small space (owner 2026-12-10), the one rule for amounts and chart labels
+ * (Impeccable audit 2026-12-17 N7: a card wrote `3,9 M` and a chart `17.4m`): `3,8 jt`, `12 K`. Below a
  * thousand it is written in full. English and Indonesian use the owner's units with the user's decimal
  * sign; Korean, Japanese and Chinese count in their own units (만, 万, 億), as Intl writes them. One
- * decimal below 10 of a unit, none above, so a row keeps its width.
+ * decimal below 10 of a unit, none above, so a row keeps its width; never rounded up past the amount.
  * @param locale - the Intl locale of the app's language (`id-ID`, `en-GB`, `ko-KR`, ...)
  */
-export function formatMoneyShort(amount: number, currency: Currency, format: NumberFormat, locale: string): string {
-  const size = Math.abs(amount);
-  if (size < 1000) return formatMoney(amount, currency, format);
-  const p = moneyParts(amount, currency, format);
+export function formatNumberShort(value: number, format: NumberFormat, locale: string): string {
+  const size = Math.abs(value);
+  const sign = value < 0 ? "-" : "";
+  const grouped = format === "id" ? "id-ID" : "en-US";
+  if (size < 1000) return sign + new Intl.NumberFormat(grouped, { maximumFractionDigits: 2 }).format(size);
   const units = locale.startsWith("id") ? shortUnits.id : locale.startsWith("en") ? shortUnits.en : null;
-  if (!units) {
-    return `${p.sign}${p.symbol}${new Intl.NumberFormat(locale, { notation: "compact", maximumSignificantDigits: 3 }).format(size)}`;
-  }
+  if (!units) return sign + new Intl.NumberFormat(locale, { notation: "compact", maximumSignificantDigits: 3 }).format(size);
   const [unit, name] = units.findLast(([at]) => size >= at)!;
   const scaled = size / unit;
   const digits = scaled < 10 ? 1 : 0;
-  const number = new Intl.NumberFormat(format === "id" ? "id-ID" : "en-US", { maximumFractionDigits: digits }).format(
-    Math.floor(scaled * 10 ** digits) / 10 ** digits,
-  );
-  return `${p.sign}${p.symbol}${number} ${name}`;
+  const number = new Intl.NumberFormat(grouped, { maximumFractionDigits: digits }).format(Math.floor(scaled * 10 ** digits) / 10 ** digits);
+  return `${sign}${number} ${name}`;
+}
+
+/** An amount shortened for a small space on a phone: `Rp 3,8 jt`, `Rp 12 K` (formatNumberShort with the currency). */
+export function formatMoneyShort(amount: number, currency: Currency, format: NumberFormat, locale: string): string {
+  if (Math.abs(amount) < 1000) return formatMoney(amount, currency, format);
+  const p = moneyParts(amount, currency, format);
+  return `${p.sign}${p.symbol}${formatNumberShort(Math.abs(amount), format, locale)}`;
 }

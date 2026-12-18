@@ -241,7 +241,7 @@
       "push": "有人要求解除鎖定。",
       "request": "申請解鎖",
       "sending": "正在送出申請…",
-      "sent": "申請已送出。管理員解鎖帳號後，請重新登入。",
+      "sent": "申請已送出。管理員解鎖帳號後，或等待 15 分鐘後，請重新登入。",
       "failed": "申請無法送出，請再試一次。",
       "email": {
         "subject": "Prime：{username} 申請解鎖",
@@ -821,7 +821,7 @@
     "description": "你要找的頁面不存在。",
     "home": "前往儀表板"
   },
-  "common": {
+  "common": {"nameRequired": "請填寫名稱。", 
     "add": "新增",
     "edit": "編輯",
     "save": "儲存",

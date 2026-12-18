@@ -51,7 +51,7 @@ export function RecurringForm({
   const [confirming, setConfirming] = useState(false);
   const { result, pending, run } = useSaveAction(onDone, common.saved);
   const fields = fieldErrorsOf(result);
-  const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? errors.VALIDATION : undefined;
+  const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? common.nameRequired : undefined;
   const amountError = fields.amount ? t.errors.amount : undefined;
   const categoryError = fields.categoryAppId ? t.errors.category : undefined;
   const accountError = fields.accountAppId ? t.errors.account : undefined;

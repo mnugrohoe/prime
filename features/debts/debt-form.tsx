@@ -26,7 +26,7 @@ export function DebtForm({ debt, lookups, text, onDone }: { debt: DebtItem | nul
   const [confirming, setConfirming] = useState(false);
   const { result, pending, run } = useSaveAction(onDone, common.saved);
   const fields = fieldErrorsOf(result);
-  const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? errors.VALIDATION : undefined;
+  const nameError = fields.name?.includes("taken") ? t.errors.taken : fields.name ? common.nameRequired : undefined;
   const amountError = fields.amount ? t.errors.amount : undefined;
   const accounts = lookups.accounts.filter((a) => a.active || a.appId === debt?.accountAppId);
 

@@ -241,7 +241,7 @@
       "push": "Ada yang minta dibuka kuncinya.",
       "request": "Minta buka kunci",
       "sending": "Mengirim permintaan…",
-      "sent": "Permintaan terkirim. Admin akan membuka kunci akun; setelah itu masuk lagi.",
+      "sent": "Permintaan terkirim. Admin bisa membuka kunci akun, atau tunggu 15 menit; setelah itu masuk lagi.",
       "failed": "Permintaan gagal dikirim. Coba lagi.",
       "email": {
         "subject": "Prime: {username} minta dibuka kuncinya",
@@ -829,7 +829,7 @@
     "description": "Halaman yang Anda cari tidak ada.",
     "home": "Ke beranda"
   },
-  "common": {
+  "common": {"nameRequired": "Tulis namanya.", 
     "add": "Tambah",
     "edit": "Ubah",
     "save": "Simpan",

@@ -8,7 +8,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { Badge } from "@/components/ui/badge";
-import { axisTick, ChartTable, valueLabel } from "@/components/chart-parts";
+import { axisTick, ChartTable, compactNumber, valueLabel } from "@/components/chart-parts";
 import { Money } from "@/components/money";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney } from "@/lib/money";
@@ -24,13 +24,8 @@ import { FlowChart, type ChartText } from "@/features/accounts/account-charts";
 type T = Messages["designSystem"];
 type Dash = Messages["dashboard"];
 
-/** `12,5 jt` style axis labels: short, in the mono face. */
-function shortIdr(value: number): string {
-  const abs = Math.abs(value);
-  if (abs >= 1_000_000) return `${(value / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`;
-  if (abs >= 1_000) return `${(value / 1_000).toLocaleString("id-ID", { maximumFractionDigits: 0 })} rb`;
-  return String(value);
-}
+/** `12,5 jt` style axis labels: short, in the mono face, by the app's one rule (compactNumber). */
+const shortIdr = (value: number) => compactNumber(value, "id-ID", "id");
 
 const idr = (value: number) => formatMoney(value, "IDR", "id");
 

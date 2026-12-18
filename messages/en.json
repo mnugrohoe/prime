@@ -241,7 +241,7 @@
       "push": "Someone asks to be unlocked.",
       "request": "Request unlock",
       "sending": "Sending request…",
-      "sent": "Request sent. The Admin will unlock the account; then sign in again.",
+      "sent": "Request sent. An Admin can unlock the account, or wait 15 minutes; then sign in again.",
       "failed": "The request could not be sent. Please try again.",
       "email": {
         "subject": "Prime: {username} asks to be unlocked",
@@ -833,7 +833,7 @@
     "description": "The page you are looking for does not exist.",
     "home": "Go to dashboard"
   },
-  "common": {
+  "common": {"nameRequired": "Write a name.", 
     "add": "Add",
     "edit": "Edit",
     "save": "Save",

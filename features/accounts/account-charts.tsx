@@ -92,7 +92,7 @@ export function HistoryChart({
           tickLine={false}
           axisLine={false}
           tick={axisTick}
-          tickFormatter={(v: number) => compactNumber(v, locale)}
+          tickFormatter={(v: number) => compactNumber(v, locale, format)}
           width={52}
           domain={["auto", "auto"]}
         />
@@ -252,7 +252,7 @@ export function FlowChart({
         <ChartLegend content={<ChartLegendContent />} />
         {(["in", "out"] as const).map((key) => (
           <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={[4, 4, 0, 0]} barSize={BAR} isAnimationActive={false}>
-            <LabelList dataKey={key} content={(props) => <UprightValue {...(props as UprightProps)} locale={locale} />} />
+            <LabelList dataKey={key} content={(props) => <UprightValue {...(props as UprightProps)} locale={locale} format={format} />} />
           </Bar>
         ))}
       </BarChart>
@@ -281,17 +281,18 @@ interface UprightProps {
   width?: number | string;
   value?: number | string;
   locale: string;
+  format: NumberFormat;
 }
 
 /** A bar's value read bottom to top, starting just above the bar: one column per bar, so labels never collide. */
-function UprightValue({ x, y, width, value, locale }: UprightProps) {
+function UprightValue({ x, y, width, value, locale, format }: UprightProps) {
   const amount = Number(value);
   if (!amount) return null;
   const cx = Number(x) + Number(width) / 2;
   const top = Number(y) - 6;
   return (
     <text x={cx} y={top} transform={`rotate(-90 ${cx} ${top})`} textAnchor="start" dominantBaseline="central" style={valueLabel}>
-      {compactNumber(amount, locale)}
+      {compactNumber(amount, locale, format)}
     </text>
   );
 }
