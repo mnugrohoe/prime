@@ -6,6 +6,14 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 
 ## 0.1.25 · 2026-12-18
 
+### Changed
+- Home puts its numbers first, then Needs attention and the assistant line; a problem with the spreadsheets is one short line that opens Notifications, and to-dos are no longer shown twice.
+- Home and Accounts call the household's total the same name, Wealth (Kekayaan), since open debts are not counted yet.
+- A budget gone over fills its whole bar with one red that gets deeper the further over it is, with a mark where the budget ended, so 103 % and 436 % no longer look alike.
+- Dates in lists and sentences are written with the month's name in your language (25 Des 2026); date fields still take dd/MM/yyyy.
+- Sen and cents sit on the line after the comma, a little smaller and lighter, instead of small and raised.
+- Notifications are grouped into Overdue, Today, This week and Budgets as plain rows; red is kept for what is late or over, and a budget says how much it is over with its percent, furthest over first.
+
 ### Fixed
 - Menus and pick lists (categories, accounts, time zone, every ⋮ menu) are now plain white in the light theme, no longer dark and see-through, so their text is easy to read.
 - Delete in a ⋮ menu is red again, so it stands apart from the other choices.
