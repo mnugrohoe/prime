@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetBar, budgetMonth, parseMonth, shiftMonthKey } from "./budget.rules";
+import { budgetBar, budgetMonth, overColor, parseMonth, shiftMonthKey } from "./budget.rules";
 
 describe("budgetMonth", () => {
   it("adds a group's subcategories to its spending and puts the most used first", () => {
@@ -36,19 +36,33 @@ describe("months", () => {
 
 describe("budgetBar", () => {
   it("paints up to the budget in primary over grey", () => {
-    expect(budgetBar(0, 100)).toEqual({ base: null, fill: -1, width: 0 });
-    expect(budgetBar(40, 100)).toEqual({ base: null, fill: -1, width: 0.4 });
-    expect(budgetBar(100, 100)).toEqual({ base: null, fill: -1, width: 1 });
+    expect(budgetBar(0, 100)).toEqual({ over: false, width: 0, depth: 0, mark: null });
+    expect(budgetBar(40, 100)).toEqual({ over: false, width: 0.4, depth: 0, mark: null });
+    expect(budgetBar(100, 100)).toEqual({ over: false, width: 1, depth: 0, mark: null });
   });
-  it("draws each further 100 % over the band before it, a step darker", () => {
-    expect(budgetBar(150, 100)).toEqual({ base: -1, fill: 0, width: 0.5 });
-    expect(budgetBar(250, 100)).toEqual({ base: 0, fill: 1, width: 0.5 });
-    expect(budgetBar(350, 100)).toEqual({ base: 1, fill: 2, width: 0.5 });
-    expect(budgetBar(450, 100)).toEqual({ base: 2, fill: 3, width: 0.5 });
+  it("fills an over bar with one color that deepens with how far over it is", () => {
+    const a = budgetBar(103, 100);
+    const b = budgetBar(195, 100);
+    const c = budgetBar(436, 100);
+    expect(a.over && b.over && c.over).toBe(true);
+    expect(a.width).toBe(1);
+    expect(a.depth).toBeCloseTo(0.0075);
+    expect(b.depth).toBeCloseTo(0.2375);
+    expect(c.depth).toBeCloseTo(0.84);
+    expect(budgetBar(500, 100).depth).toBe(1);
+    expect(budgetBar(900, 100).depth).toBe(1);
   });
-  it("keeps the darkest pair for 500–600 % and fills the bar from 600 %", () => {
-    expect(budgetBar(550, 100)).toEqual({ base: 2, fill: 3, width: 0.5 });
-    expect(budgetBar(600, 100)).toEqual({ base: 3, fill: 3, width: 1 });
-    expect(budgetBar(5, 0)).toEqual({ base: 3, fill: 3, width: 1 });
+  it("marks where the budget ended along an over bar", () => {
+    expect(budgetBar(200, 100).mark).toBe(0.5);
+    expect(budgetBar(400, 100).mark).toBe(0.25);
+    expect(budgetBar(5, 0)).toEqual({ over: true, width: 1, depth: 1, mark: null });
+  });
+});
+
+describe("overColor", () => {
+  it("is the over color just past the budget and deepens to 55 % darker", () => {
+    expect(overColor(0)).toBe("var(--destructive)");
+    expect(overColor(0.5)).toBe("color-mix(in oklch, var(--destructive), black 28%)");
+    expect(overColor(1)).toBe("color-mix(in oklch, var(--destructive), black 55%)");
   });
 });

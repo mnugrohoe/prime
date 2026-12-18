@@ -37,27 +37,33 @@ export function shiftMonthKey(key: string, by: number): string {
 }
 
 /**
- * How a budget bar is painted (owner 2026-12-08, audit 011): up to 100 % the spent part in `primary` over
- * grey; past it, each further 100 % is one band, its fill drawn over the band before it, in the over color
- * (`destructive`) that darkens a step (25 %) each band, so a bar still shows how far over it is while its
- * colors stay one family. 100–200 %: over color on primary; 200–300 %: 25 % darker on the over color; up to
- * 75 % darker; 500–600 % keeps the 400–500 % pair; from 600 % the whole bar is the darkest tint.
- * A shade is -1 for `primary`, 0 for the over color, 1 to 3 for 25 to 75 % darker; `base` null is grey.
+ * How a budget bar is painted (owner 2026-12-18, replacing the bands of audit 011): up to 100 % the spent
+ * part in `primary` over grey. Over budget the whole bar is one color, the over color (`destructive`), deeper
+ * the further over it is: `depth` runs from 0 just past 100 % to 1 at 500 % and beyond, and a thin mark shows
+ * where the budget ended (at 1/ratio of the bar), so 103 % and 436 % no longer look alike or half teal.
  */
 export interface BudgetBar {
-  base: number | null;
-  fill: number;
-  /** The fill's width over the base, 0 to 1. */
+  over: boolean;
+  /** The fill's width, 0 to 1 (1 when over). */
   width: number;
+  /** How deep the over color is, 0 to 1; 0 while within budget. */
+  depth: number;
+  /** Where the budget ended along an over bar, 0 to 1; null within budget or with no budget. */
+  mark: number | null;
 }
+
+/** The spent share at which an over bar is at its deepest. */
+export const DEEPEST = 5;
 
 export function budgetBar(spent: number, budget: number): BudgetBar {
   const ratio = budget > 0 ? spent / budget : spent > 0 ? Infinity : 0;
-  if (ratio <= 1) return { base: null, fill: -1, width: Math.max(0, ratio) };
-  if (ratio >= 6) return { base: 3, fill: 3, width: 1 };
-  // the band past 100 %: 1 for 100–200 %, up to 5 for 500–600 %
-  const band = Math.ceil(ratio - 1);
-  const width = ratio - band;
-  const step = Math.min(band, 4);
-  return { base: step === 1 ? -1 : step - 2, fill: step - 1, width };
+  if (ratio <= 1) return { over: false, width: Math.max(0, ratio), depth: 0, mark: null };
+  const depth = Math.min(1, (ratio - 1) / (DEEPEST - 1));
+  return { over: true, width: 1, depth, mark: Number.isFinite(ratio) ? 1 / ratio : null };
+}
+
+/** The over color at a depth 0 to 1 (budgetBar): `destructive`, up to 55 % darker. */
+export function overColor(depth: number): string {
+  const dark = Math.round(Math.min(1, Math.max(0, depth)) * 55);
+  return dark === 0 ? "var(--destructive)" : `color-mix(in oklch, var(--destructive), black ${dark}%)`;
 }

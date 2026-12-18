@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import { CalendarClockIcon, CalendarHeartIcon, CircleCheckIcon, CreditCardIcon, TriangleAlertIcon, WrenchIcon } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { Money } from "@/components/money";
+import { budgetBar, overColor } from "@/features/budgets/client";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import type { NumberFormat } from "@/lib/money";
@@ -38,7 +39,8 @@ export function Sparkline({ points, className }: { points: number[]; className?:
 
 /**
  * What the month's budgets allow, as one bar: the part spent, and a mark for how far the month is.
- * Spending ahead of the mark is ahead of pace; the bar turns red only past the budget.
+ * Spending ahead of the mark is ahead of pace; past the budget the whole bar is red, deeper the further
+ * over (budgetBar, owner 2026-12-18), with a mark where the budget ended.
  */
 export function BudgetMeter({
   spent,
@@ -55,7 +57,7 @@ export function BudgetMeter({
   label: string;
   valueText: string;
 }) {
-  const over = spent > budget;
+  const bar = budgetBar(spent, budget);
   return (
     <div
       role="meter"
@@ -66,7 +68,13 @@ export function BudgetMeter({
       aria-valuetext={valueText}
       className="relative my-4 h-2 rounded-full bg-muted"
     >
-      <div className={cn("h-full rounded-full", over ? "bg-destructive" : "bg-primary")} style={{ width: `${Math.min(1, spent / budget) * 100}%` }} />
+      <div
+        className={cn("h-full rounded-full", !bar.over && "bg-primary")}
+        style={{ width: `${bar.width * 100}%`, background: bar.over ? overColor(bar.depth) : undefined }}
+      />
+      {bar.mark !== null && (
+        <span aria-hidden className="absolute inset-y-0 w-0.5 bg-background/80" style={{ left: `calc(${bar.mark * 100}% - 1px)` }} />
+      )}
       <span aria-hidden className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-foreground/70" style={{ left: `calc(${(day / days) * 100}% - 1px)` }} />
     </div>
   );
