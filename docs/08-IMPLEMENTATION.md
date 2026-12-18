@@ -1,7 +1,7 @@
 # 8. IMPLEMENTATION: plan, build steps and to-do list
 
-**Status:** Foundation is done. R1 waits for the owner's check. R2 is built (v0.1.16 is on `master`) but not tried on a phone, and its check (R2.11) is open. The chatbot comes next, before R3 (section 6b). Parts of R4 are built ahead of order. Estimates are rough and count 2-hour sessions.
-**Last updated:** 2026-12-15
+**Status:** Every coding step up to R4 is built (2026-12-18, on `claude`), except R3.6's nearest gas station, which is not checked on a phone. What is left for v1 is the owner's: the checks R1.11, R2.11, C8, R3.9 and R4.9, the production spreadsheet steps, and the yearly rollover before 1 January ([9 SETUP](09-SETUP.md) §10). Estimates are rough and count 2-hour sessions.
+**Last updated:** 2026-12-18
 **Related:** [1 PRD](01-PRD.md) · [3 ARCHITECTURE](03-ARCHITECTURE.md) · [5 API](05-API.md) · [9 SETUP](09-SETUP.md) · [10 FEATURE DEVELOPMENT](10-FEATURE-DEVELOPMENT.md)
 
 This is the single plan of record. Section 1 lists what to do next. Sections 3 to 8 cut each release into steps of about one session, each ending in one or a few small commits on `claude`.
@@ -25,6 +25,8 @@ The Developer page **Project progress** (`/progress`, `features/progress`) reads
 2. Confirm that production has the readable links of Q101 (names in the link columns, ids last). The steps are in [9 SETUP](09-SETUP.md) §9; this file has no record that they ran on production.
 3. Make one transfer between two currencies on the phone, for example to CIMB USD (R1.11, criterion 6).
 4. Log real expenses for a week (R1.11). R1 is done after that.
+5. Before 1 January 2027: roll the spreadsheets over to 2027 with the runbook in [9 SETUP](09-SETUP.md) §10 (R4.7).
+6. The R4 check (R4.9) on the phone and the computer: Calendar (`/calendar`), Reports with each tab, the person filter and Export PDF, the Ctrl K palette (add actions, a search for a transaction, an asset and a vendor), and wealth on Home and Accounts after the next history rebuild (open debts now count). Then the R2, chatbot and R3 checks (R2.11, C8, R3.9); v1 is done when all pass.
 
 **Coding**
 0. R3 is being built in step order, then R4 (owner, 2026-12-16).
@@ -33,6 +35,7 @@ The Developer page **Project progress** (`/progress`, `features/progress`) reads
 3. The shared to-do list (R2.9, R2.10, Q105) is built; its check is in R2.11.
 4. The chatbot (C1 to C7, section 6b), in the app and on Telegram, before R3 (Q112, owner 2026-12-15).
 5. Close the gaps in the R4 pages built early: done 2026-12-18 (debt netting and the Reports → Wealth tab, R4.5).
+7. R4 is built (2026-12-18): Calendar (R4.2), Reports (R4.4, R4.5), the report PDF (R4.6), the rollover runbook (R4.7) and the command palette (R4.8). Next: fix what the owner's checks find; the PDF has English labels for Korean, Japanese and Chinese readers until a CJK font is chosen.
 6. User guide, one stage at a time, each checked by the owner before the next (section 12).
 
 ---
@@ -157,7 +160,7 @@ Added 2026-12-17 from the Drivvo reference (22 §8), no schema change: refuellin
 | R4.4 ✅ | Reports: cash flow, categories against budget, accounts, analytics accounts, month comparison, person filter. Reference: the legacy "Dashboard Monthly" tab (month picker, four total tiles, cash flow line, a chart and table each for income, savings and expense, bars per account). Prime's chart rules apply ([`DESIGN.md`](../DESIGN.md) §3). Built 2026-12-18: `/reports?month=yyyy-MM&person=…&tab=…` (`features/reports`): tabs Cash flow (tiles, 12 months chart and table), Categories (top-level groups against the month's budget and the month before), Accounts, Events (analytics accounts: this month and 12 months against their budget) and Wealth; person filter on everything but wealth | 10: 3.5 #4, #7 |
 | R4.5 ✅ | Wealth and its history. Done: wealth by day on Accounts and each account's balance by day ([2 DESIGN](02-DESIGN.md) §3.8); debt netting (Q65, 2026-12-18: `openDebtNet` live, `debtNetByDay` in the stored history); the Reports → Wealth tab (2026-12-18): wealth at the month's end, each account's part as a sorted bar list with open debts as their own line (the legacy donut), and the 12 month ends with their change, all at today's rates (Q30). Reference: the legacy "Account Summary" tab | 10: 3.5 #5 |
 | R4.6 ✅ | PDF of the selected report, made on the server with a JavaScript library; check React 19 and Next.js 16 support first (Q88). Built 2026-12-18: `@react-pdf/renderer` 4.9.2 at `/api/reports/pdf`, the Export PDF button on Reports ([13 INTEGRATIONS](13-INTEGRATIONS.md) §9) | 10: 3.5 #6 |
-| R4.7 | Yearly rollover: before 1 January, create next year's spreadsheet with `pnpm sheets:setup`, add it in Settings → Spreadsheets and close the current year range. Write it as a runbook in [9 SETUP](09-SETUP.md) | |
+| R4.7 ✅ | Yearly rollover: before 1 January, create next year's spreadsheet with `pnpm sheets:setup`, add it in Settings → Spreadsheets and close the current year range. Write it as a runbook in [9 SETUP](09-SETUP.md). Written 2026-12-18 as [9 SETUP](09-SETUP.md) §10; running it each December is the owner's (Owner list) | |
 | R4.8 ✅ | Command palette (Ctrl+K and a top bar button): go to every page, run "add" actions, search transactions, assets and vendors (Q92, Q93). Built 2026-12-18: the top bar's Ctrl K dialog lists Add expense, Add income and Add transfer (each opens the entry form on Transactions), then the pages, then from two letters up to five transactions (from 1 January last year), assets and vendors each from `/api/search` (`features/search`) | |
 | R4.9 | R4 check, v1 done | |
 
