@@ -47,6 +47,8 @@ export interface ListWords {
   people: Record<Person, string>;
   today: string;
   yesterday: string;
+  /** Added after the date of a day after today (docs/23-REDESIGN.md §2.1). */
+  scheduled?: string;
   transferOf: string;
   /** "Split ({count})". */
   splitOf: string;

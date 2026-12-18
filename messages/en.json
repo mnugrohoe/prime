@@ -1237,7 +1237,8 @@
       "menu": "Actions for {name}",
       "actions": "Actions"
     },
-    "installmentsOpen": "{amount} in installments"
+    "installmentsOpen": "{amount} in installments",
+    "scheduledLater": "{amount} dated after today"
   },
   "transactions": {
     "title": "Transactions",
@@ -1361,6 +1362,7 @@
     },
     "today": "Today",
     "yesterday": "Yesterday",
+    "scheduled": "Scheduled",
     "columns": {
       "date": "Date",
       "category": "Category",

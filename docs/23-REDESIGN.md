@@ -1,6 +1,6 @@
 # 23. REDESIGN: page-by-page rebuild after the full UI audit
 
-**Status:** plan, stage 1 in progress
+**Status:** stage 1 done (2026-12-18), stage 2 in progress
 **Last updated:** 2026-12-18
 **Related:** [2 DESIGN](02-DESIGN.md) §1 (UX rules) · root [`DESIGN.md`](../DESIGN.md) (look) · [16 QA LOG](16-QA-LOG.md)
 
@@ -35,7 +35,7 @@ In light mode the inner steps go darker than the card, in dark mode lighter; eit
 A new "Surfaces and depth" section shows the four steps nested inside each other, a card with a stat block and chips, and a floating menu, in the theme that is on.
 
 ## 2. What the audit found that shows wrong numbers (stage 2, fix before any new look)
-1. **Rows dated after today count now.** Future rows (19 to 31 Dec, the December salary on the 25th) sit above Today and count in balances, "paid" and Wealth; five accounts show a negative balance. Balances, Wealth and "paid" should be as of today; future rows show as Scheduled.
+1. **Done 2026-12-18.** **Rows dated after today count now.** Future rows (19 to 31 Dec, the December salary on the 25th) sit above Today and count in balances, "paid" and Wealth; five accounts show a negative balance. Balances, Wealth and "paid" should be as of today; future rows show as Scheduled. Built: balances and Wealth as of today, later rows shown as Scheduled. A bill paid by a row dated later still reads as paid; that is left for the bills page in stage 4.
 2. **Reconcile.** Book balance (-Rp 572.428,69 on Mandiri) matches neither the listed rows nor the account; there is no difference line, no cleared tick and no Finish.
 3. **Reports.** "Adjustment In" counts as Income (Rp 3,98 jt); "Last 12 months" shows 8 on a phone; Wealth shows negative cash balances (follows from 1).
 4. **Notifications.** The Budgets tab says 5, its section 4; overdue to-dos (8 and 15 Dec), the car insurance due 20 Dec and a to-do due today are missing; bills and card payments never show though the subtitle promises them; a service 25 days out sits under This week.

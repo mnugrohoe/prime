@@ -41,8 +41,16 @@ export async function loadAccountsContext() {
   };
 }
 
-/** Card limit left or savings still to go, as a short line. */
+/** Card limit left or savings still to go, and what is dated after today, as a short line. */
 export function remainingLine(account: AccountWithBalance, t: Messages["accounts"], format: NumberFormat): string | null {
+  const left = limitLine(account, t, format);
+  if (!account.scheduled) return left;
+  const sign = account.scheduled > 0 ? "+" : "-";
+  const later = t.scheduledLater.replace("{amount}", sign + formatMoney(Math.abs(account.scheduled), account.currency, format));
+  return left ? `${left} · ${later}` : later;
+}
+
+function limitLine(account: AccountWithBalance, t: Messages["accounts"], format: NumberFormat): string | null {
   if (account.remaining === null) return null;
   const amount = formatMoney(account.remaining, account.currency, format);
   if (account.type === "CREDIT_CARD") {

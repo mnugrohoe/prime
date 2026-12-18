@@ -1224,7 +1224,8 @@
       "menu": "{name}的操作",
       "actions": "操作"
     },
-    "installmentsOpen": "分期未还 {amount}"
+    "installmentsOpen": "分期未还 {amount}",
+    "scheduledLater": "今天之后的日期 {amount}"
   },
   "transactions": {
     "title": "交易",
@@ -1348,6 +1349,7 @@
     },
     "today": "今天",
     "yesterday": "昨天",
+    "scheduled": "计划中",
     "columns": {
       "date": "日期",
       "category": "分类",

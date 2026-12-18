@@ -111,7 +111,7 @@ export function useTransactionList({
 
   // names, sorting and grouping: pure rules in transaction-list.model.ts, rebuilt when the lookups or words change
   const model = useMemo(
-    () => listModel(lookups, { people, today: t.today, yesterday: t.yesterday, transferOf: t.transferOf, splitOf: t.splitOf }),
+    () => listModel(lookups, { people, today: t.today, yesterday: t.yesterday, scheduled: t.scheduled, transferOf: t.transferOf, splitOf: t.splitOf }),
     [lookups, people, t],
   );
   const { typeOf, accountById } = model;

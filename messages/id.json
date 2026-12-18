@@ -1232,7 +1232,8 @@
       "menu": "Aksi untuk {name}",
       "actions": "Aksi"
     },
-    "installmentsOpen": "{amount} dalam cicilan"
+    "installmentsOpen": "{amount} dalam cicilan",
+    "scheduledLater": "{amount} bertanggal setelah hari ini"
   },
   "transactions": {
     "title": "Transaksi",
@@ -1356,6 +1357,7 @@
     },
     "today": "Hari ini",
     "yesterday": "Kemarin",
+    "scheduled": "Terjadwal",
     "columns": {
       "date": "Tanggal",
       "category": "Kategori",

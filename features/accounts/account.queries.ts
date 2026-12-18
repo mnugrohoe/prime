@@ -42,7 +42,7 @@ export const listAccountsWithBalances = cache(async (): Promise<AccountWithBalan
   const installments = cardInstallments(debts, ledger.debts, bills);
   return accounts.map((account) => {
     const sums = ledger.accounts[account.appId] ?? { balance: 0, rowCount: 0 };
-    return withBalance(account, sums.balance, sums.rowCount, rates, installments[account.appId]);
+    return withBalance(account, sums.balance, sums.rowCount, rates, installments[account.appId], sums.scheduled);
   });
 });
 

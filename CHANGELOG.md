@@ -13,6 +13,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - The Ctrl K search on a computer is now a command palette: Add expense, Add income and Add transfer open the entry form, and it finds transactions, assets and vendors as well as pages.
 
 ### Changed
+- A transaction dated after today no longer counts in an account's balance or in Wealth until its day comes. The account shows it as "dated after today" and Transactions marks its day Scheduled.
 - Cards, the blocks inside them and the page behind them now each sit one shade apart, and cards have a thin shadow in light mode, so what is inside what is easier to see. Menus, sheets and dialogs float with a soft shadow.
 - Wealth now counts open debts: money still owed is taken off and money lent out is added, so borrowing no longer makes the household look richer. Its history on Home and Accounts follows after the next rebuild.
 - "Ask AI instead" no longer shows the same answer again when the AI model could not be reached. It says the model did not answer, that today's AI limit is reached, that no model is on, or that the model's reading could not be used.

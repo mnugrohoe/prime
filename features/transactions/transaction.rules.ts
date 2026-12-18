@@ -243,7 +243,11 @@ export function filterParts(filter: TransactionFilter): {
 
 /** What all rows together say: per account its balance and row count, per category its use count. */
 export interface Ledger {
-  accounts: Record<string, { balance: number; rowCount: number }>;
+  /**
+   * Per account: the balance as of `asOf` (rows dated later are left out, owner audit 2026-12-18,
+   * docs/23-REDESIGN.md §2.1), the row count, and the signed sum and count of the later rows (scheduled).
+   */
+  accounts: Record<string, { balance: number; rowCount: number; scheduled?: number; scheduledCount?: number }>;
   categoryUse: Record<string, number>;
   /** Signed amounts in the account currency, per analytics account and account. */
   analytics: Record<string, Record<string, number>>;
@@ -296,25 +300,31 @@ export function summarize(
   typeOf: (categoryAppId: string) => TransactionType | undefined,
   inWealth: (categoryAppId: string) => boolean | undefined = () => true,
   inReports: (categoryAppId: string) => boolean | undefined = () => true,
+  /** `yyyy-MM-dd`: rows dated after it count as scheduled, not in a balance or in wealth. Left out, every row counts. */
+  asOf?: string,
 ): Ledger {
   const ledger: Ledger = { accounts: {}, categoryUse: {}, analytics: {}, months: {}, days: {}, flows: {}, spending: {}, payments: {}, debts: {} };
   for (const row of rows) {
     const type = typeOf(row.category_app_id);
     const signed = (type ? signOf(type) : -1) * row.amount;
     const account = (ledger.accounts[row.account_app_id] ??= { balance: 0, rowCount: 0 });
-    account.balance += signed;
+    // calendar dates are stored at UTC midnight, as lib/dates.ts monthRange reads them
+    const later = asOf !== undefined && row.date.toISOString().slice(0, 10) > asOf;
+    if (later) {
+      account.scheduled = (account.scheduled ?? 0) + signed;
+      account.scheduledCount = (account.scheduledCount ?? 0) + 1;
+    } else account.balance += signed;
     account.rowCount += 1;
     ledger.categoryUse[row.category_app_id] = (ledger.categoryUse[row.category_app_id] ?? 0) + 1;
     if (row.analytics_account_app_id) {
       const byAccount = (ledger.analytics[row.analytics_account_app_id] ??= {});
       byAccount[row.account_app_id] = (byAccount[row.account_app_id] ?? 0) + signed;
     }
-    // calendar dates are stored at UTC midnight, as lib/dates.ts monthRange reads them
     const monthKey = row.date.toISOString().slice(0, 7);
     const flow = ((ledger.flows[monthKey] ??= {})[row.account_app_id] ??= { in: 0, out: 0, wealth: 0, gain: 0 });
     if (signed >= 0) flow.in += signed;
     else flow.out -= signed;
-    if (inWealth(row.category_app_id) ?? true) flow.wealth += signed;
+    if (!later && (inWealth(row.category_app_id) ?? true)) flow.wealth += signed;
     // income and spending count only categories in reports: an opening balance moves the balance, never Home's income,
     // cash flow or a budget (docs/01-PRD.md, Q48; audit A3, 2026-12-17)
     const reported = (type === "INCOME" || type === "EXPENSE") && (inReports(row.category_app_id) ?? true);

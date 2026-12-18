@@ -1224,7 +1224,8 @@
       "menu": "{name} 작업",
       "actions": "작업"
     },
-    "installmentsOpen": "할부 {amount}"
+    "installmentsOpen": "할부 {amount}",
+    "scheduledLater": "오늘 이후 날짜 {amount}"
   },
   "transactions": {
     "title": "거래",
@@ -1348,6 +1349,7 @@
     },
     "today": "오늘",
     "yesterday": "어제",
+    "scheduled": "예정",
     "columns": {
       "date": "날짜",
       "category": "카테고리",

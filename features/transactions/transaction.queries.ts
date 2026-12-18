@@ -7,6 +7,7 @@ import { getRates } from "@/features/exchange-rates";
 import { filterParts, flowSummary, fromRead, summarize, type FlowSummary, type Ledger, type Transaction, type TransactionRead } from "./transaction.rules";
 import type { TransactionFilter } from "./transaction.schema";
 import { loggedRead, sheetsCacheEntry } from "@/lib/sheets-cache";
+import { HOUSEHOLD_TIME_ZONE, todayIn, toIsoDay } from "@/lib/dates";
 
 // Read side of transactions (R1.5). Newest first. Without filters other than dates, gsheet-orm pages
 // one year spreadsheet at a time (`findPage`); with text, link, person or amount filters, the date
@@ -190,9 +191,11 @@ export const allTransactionRows = cache(async (): Promise<TransactionRead[]> => 
 
 /** Balances per account, use counts per category, analytics sums, month totals and flows, from all rows. Cached. */
 // an arrow: the cached function below is only defined once the module has run
-export const getLedger = cache(() => readLedger());
+// As of today in the household's time zone: the cache entry changes with the day, so a row dated later
+// joins the balances on its day (docs/23-REDESIGN.md §2.1).
+export const getLedger = cache(() => readLedger(toIsoDay(todayIn(HOUSEHOLD_TIME_ZONE))));
 
-async function readLedger(): Promise<Ledger> {
+async function readLedger(asOf: string): Promise<Ledger> {
   "use cache: remote";
   sheetsCacheEntry();
   return loggedRead("transactions.ledger", async () => {
@@ -203,6 +206,7 @@ async function readLedger(): Promise<Ledger> {
       (id) => byId.get(id)?.type,
       (id) => byId.get(id)?.inWealth,
       (id) => byId.get(id)?.inReports,
+      asOf,
     );
   });
 }

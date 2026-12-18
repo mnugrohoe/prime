@@ -192,6 +192,14 @@ describe("summarize", () => {
   const ledger = summarize(rows, (id) => types[id]);
   it("sums balances by the sign of the type", () => expect(ledger.accounts.bca).toEqual({ balance: 500, rowCount: 3 }));
   it("counts an unknown category as an expense, like the sheet", () => expect(ledger.accounts.cash!.balance).toBe(-50));
+  it("leaves rows after the as-of day out of the balance and wealth, and counts them as scheduled", () => {
+    const asOf = summarize(rows, (id) => types[id], undefined, undefined, "2026-12-18");
+    expect(asOf.accounts.bca).toEqual({ balance: -200, rowCount: 3, scheduled: 700, scheduledCount: 2 });
+    expect(asOf.flows["2026-12"]!.bca!.wealth).toBe(0);
+    // a planned row still shows on its day in the month's income and spending
+    expect(asOf.months["2026-12"]).toEqual({ bca: { income: 1000, expense: 300 } });
+    expect(summarize(rows, (id) => types[id], undefined, undefined, "2026-12-31").accounts.bca).toEqual({ balance: 500, rowCount: 3 });
+  });
   it("counts category use and analytics accounts", () => {
     expect(ledger.categoryUse).toEqual({ salary: 1, food: 1, move: 1, gone: 1 });
     expect(ledger.analytics).toEqual({ trip: { bca: -300 } });

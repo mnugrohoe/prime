@@ -1224,7 +1224,8 @@
       "menu": "{name}の操作",
       "actions": "操作"
     },
-    "installmentsOpen": "分割残高 {amount}"
+    "installmentsOpen": "分割残高 {amount}",
+    "scheduledLater": "今日より後の日付 {amount}"
   },
   "transactions": {
     "title": "取引",
@@ -1348,6 +1349,7 @@
     },
     "today": "今日",
     "yesterday": "昨日",
+    "scheduled": "予定",
     "columns": {
       "date": "日付",
       "category": "カテゴリ",

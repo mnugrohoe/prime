@@ -17,6 +17,9 @@ export function isCalendarDate(date: Date): boolean {
   return !Number.isNaN(date.getTime()) && date.getTime() === toCalendarDate(date).getTime();
 }
 
+/** The household's time zone: the day the ledger, the jobs and the reminders count from. */
+export const HOUSEHOLD_TIME_ZONE = "Asia/Jakarta";
+
 /** Today in the given time zone, as a calendar date. */
 export function todayIn(timeZone: string, now: Date = new Date()): Date {
   const parts = new Intl.DateTimeFormat("en-CA", {

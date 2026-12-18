@@ -36,6 +36,8 @@ export interface AccountWithBalance extends Account {
   /** Card installments not charged yet: they take limit, not balance. 0 for other accounts. */
   installments: number;
   rowCount: number;
+  /** Signed sum of its rows dated after today, in the account currency: not in `balance` yet. 0 when none. */
+  scheduled: number;
 }
 
 /** A card's payment or statement day in a month (1 to 12, rolling over); a day the month lacks is its last. */
@@ -73,6 +75,7 @@ export function withBalance(
   rowCount: number,
   rates: Record<string, number>,
   installments = 0,
+  scheduled = 0,
 ): AccountWithBalance {
   const rounded = roundMoney(balance);
   const rate = rates[account.currency];
@@ -83,6 +86,7 @@ export function withBalance(
     remaining: remainingOf(account, account.type === "CREDIT_CARD" ? rounded - installments : rounded),
     installments: account.type === "CREDIT_CARD" ? installments : 0,
     rowCount,
+    scheduled: roundMoney(scheduled),
   };
 }
 

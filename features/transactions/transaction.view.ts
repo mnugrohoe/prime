@@ -100,14 +100,22 @@ export function toQueryFilter(list: ListFilter): TransactionFilter {
 }
 
 
-/** Date header of the list (DESIGN.md §5): Today, Yesterday, or `Mon 1 Dec` (with the year when not this year). */
-export function dayLabel(date: Date, today: string, words: { today: string; yesterday: string }): string {
+/**
+ * Date header of the list (DESIGN.md §5): Today, Yesterday, or `Mon 1 Dec` (with the year when not this year).
+ * A day after today gets `· Scheduled` when `words.scheduled` is given: it is not in a balance yet (docs/23-REDESIGN.md §2.1).
+ */
+export function dayLabel(date: Date, today: string, words: { today: string; yesterday: string; scheduled?: string }): string {
   const now = parseDay(today);
   if (now) {
     const days = Math.round((now.getTime() - date.getTime()) / 86_400_000);
     if (days === 0) return words.today;
     if (days === 1) return words.yesterday;
+    if (days < 0 && words.scheduled) return `${dayText(date, now)} · ${words.scheduled}`;
   }
+  return dayText(date, now);
+}
+
+function dayText(date: Date, now: Date | null): string {
   const sameYear = now?.getUTCFullYear() === date.getUTCFullYear();
   return new Intl.DateTimeFormat("en-GB", {
     weekday: "short",

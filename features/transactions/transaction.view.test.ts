@@ -72,6 +72,8 @@ describe("day labels", () => {
     expect(dayLabel(utc(2026, 12, 5), "2026-12-06", words)).toBe("Yesterday");
     expect(dayLabel(utc(2026, 12, 1), "2026-12-06", words)).toBe("Tue 1 Dec");
     expect(dayLabel(utc(2025, 12, 1), "2026-12-06", words)).toBe("Mon, 1 Dec 2025");
+    expect(dayLabel(utc(2026, 12, 25), "2026-12-06", words)).toBe("Fri 25 Dec");
+    expect(dayLabel(utc(2026, 12, 25), "2026-12-06", { ...words, scheduled: "Scheduled" })).toBe("Fri 25 Dec · Scheduled");
   });
 });
 
