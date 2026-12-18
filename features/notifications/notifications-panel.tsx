@@ -5,12 +5,14 @@ import { BellIcon, CalendarDaysIcon, CreditCardIcon, ReceiptTextIcon, ServerIcon
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Messages } from "@/lib/i18n/messages";
 import type { NumberFormat } from "@/lib/money";
-import { AttentionList, doneButton, itemTitle, PayButton, type AttentionItem } from "@/features/dashboard/client";
+import { doneButton, itemTitle, PayButton, type AttentionItem } from "@/features/dashboard/client";
 import type { Locale } from "@/lib/i18n/config";
+import { NotificationList } from "./notification-list";
 import { categoryCounts, inCategory, NOTIFICATION_LIMIT, visibleCategories, type NotificationCategory } from "./notification.rules";
 
-// The notifications page's list (owner 2026-12-09): a nav by category (underlined tabs, DESIGN.md §9), each
-// with its count and its latest NOTIFICATION_LIMIT items; a bill's Pay opens the entry form here.
+// The notifications page (owner 2026-12-09, reworked 2026-12-18): a nav by category (underlined tabs,
+// DESIGN.md §9), each with its count and its latest NOTIFICATION_LIMIT items in sections (NotificationList);
+// the server's problem, for Admins, is the one red notice, above the list; a bill's Pay opens the entry form here.
 
 const icons: Record<NotificationCategory, typeof BellIcon> = { all: BellIcon, bills: ReceiptTextIcon, cards: CreditCardIcon, services: WrenchIcon, dates: CalendarDaysIcon, budgets: TargetIcon, system: ServerIcon };
 
@@ -41,13 +43,13 @@ export function NotificationsPanel({
   const [category, setCategory] = useState<NotificationCategory>("all");
 
   const list = (shown: AttentionItem[]) => (
-    <AttentionList
+    <NotificationList
       items={shown}
       format={format}
       locale={locale}
       text={attention}
+      t={t}
       limit={NOTIFICATION_LIMIT}
-      grouped
       doneButton={doneButton(attention.done, failed)}
       title={itemTitle(appLocale)}
       payButton={(bill) => <PayButton bill={bill} label={attention.pay} />}

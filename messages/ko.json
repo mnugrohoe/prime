@@ -477,7 +477,7 @@
       "budgets": "예산",
       "system": "시스템"
     },
-    "limit": "각 분류는 최근 {count}건을 표시합니다."
+    "limit": "각 분류는 최근 {count}건을 표시합니다.", "overBy": "{amount} 초과", "ofBudget": "{budget} 중 {spent}"
   },
   "settings": {
     "vendors": {

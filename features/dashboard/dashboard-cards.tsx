@@ -161,6 +161,49 @@ function fill(template: string, values: Record<string, React.ReactNode>): React.
 }
 
 /**
+ * What an attention item says: its icon, whether it is a problem (overdue, or a budget gone over), and its
+ * line under the name. Shared by Home's Needs attention and the notifications page.
+ */
+export function attentionParts(
+  item: AttentionItem,
+  text: DashboardText["attention"],
+  when: Intl.RelativeTimeFormat,
+  amount: (value: number, currency?: Currency) => React.ReactNode,
+): { icon: React.ReactNode; problem: boolean; detail: React.ReactNode } {
+  let icon = <CalendarClockIcon aria-hidden />;
+  let problem = false;
+  let detail: React.ReactNode;
+  if (item.kind === "bill") {
+    problem = item.overdue;
+    detail = (
+      <span>
+        {(item.overdue ? text.overdue : text.due).replace("{when}", when.format(item.days, "day"))} · {amount(item.amount, item.currency)}
+        {item.missed > 1 && ` · ${text.missed.replace("{count}", String(item.missed))}`}
+      </span>
+    );
+  } else if (item.kind === "card") {
+    icon = <CreditCardIcon aria-hidden />;
+    detail = (
+      <span>
+        {text.card.replace("{when}", when.format(item.days, "day"))} · {fill(text.owes, { amount: amount(item.amount) })}
+      </span>
+    );
+  } else if (item.kind === "date") {
+    icon = <CalendarHeartIcon aria-hidden />;
+    detail = <span>{text.date.replace("{when}", when.format(item.days, "day"))}</span>;
+  } else if (item.kind === "service") {
+    icon = <WrenchIcon aria-hidden />;
+    problem = item.overdue;
+    detail = <span>{item.dated ? (item.overdue ? text.serviceOverdue : text.serviceDue).replace("{when}", when.format(item.days, "day")) : text.serviceKm}</span>;
+  } else {
+    icon = <TriangleAlertIcon aria-hidden />;
+    problem = true;
+    detail = <span>{fill(text.over, { spent: amount(item.spent), budget: amount(item.budget) })}</span>;
+  }
+  return { icon, problem, detail };
+}
+
+/**
  * What needs a look, as notices (components/reui/alert): destructive for an overdue bill or a budget gone
  * over, the plain notice for a payment coming due. One quiet notice says when nothing does. The list is
  * read with the page, so the notices are not live regions. Past `limit` the rest is one line, "3 more":
@@ -212,36 +255,7 @@ export function AttentionList({
         const group = grouped ? dueGroup(item) : null;
         const heading = group && (index === 0 || dueGroup(shown[index - 1]!) !== group) ? text.groups[group] : null;
         const reminder = item.kind === "budget" ? undefined : item.reminder;
-        let icon = <CalendarClockIcon aria-hidden />;
-        let problem = false;
-        let detail: React.ReactNode;
-        if (item.kind === "bill") {
-          problem = item.overdue;
-          detail = (
-            <span>
-              {(item.overdue ? text.overdue : text.due).replace("{when}", when.format(item.days, "day"))} · {amount(item.amount, item.currency)}
-              {item.missed > 1 && ` · ${text.missed.replace("{count}", String(item.missed))}`}
-            </span>
-          );
-        } else if (item.kind === "card") {
-          icon = <CreditCardIcon aria-hidden />;
-          detail = (
-            <span>
-              {text.card.replace("{when}", when.format(item.days, "day"))} · {fill(text.owes, { amount: amount(item.amount) })}
-            </span>
-          );
-        } else if (item.kind === "date") {
-          icon = <CalendarHeartIcon aria-hidden />;
-          detail = <span>{text.date.replace("{when}", when.format(item.days, "day"))}</span>;
-        } else if (item.kind === "service") {
-          icon = <WrenchIcon aria-hidden />;
-          problem = item.overdue;
-          detail = <span>{item.dated ? (item.overdue ? text.serviceOverdue : text.serviceDue).replace("{when}", when.format(item.days, "day")) : text.serviceKm}</span>;
-        } else {
-          icon = <TriangleAlertIcon aria-hidden />;
-          problem = true;
-          detail = <span>{fill(text.over, { spent: amount(item.spent), budget: amount(item.budget) })}</span>;
-        }
+        const { icon, problem, detail } = attentionParts(item, text, when, amount);
         return (
           <li key={item.key} className="flex flex-col gap-2">
             {heading && <h2 className="px-1 pt-1 text-sm font-medium text-muted-foreground">{heading}</h2>}

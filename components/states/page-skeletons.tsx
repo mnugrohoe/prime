@@ -574,7 +574,7 @@ export function HeaderListSkeleton() {
   );
 }
 
-/** Notifications: the title and its line, the category tabs, then the notices. */
+/** Notifications: the title and its line, the category tabs, then a section heading over a card of rows. */
 export function NotificationsSkeleton() {
   return (
     <PageFrame>
@@ -583,17 +583,20 @@ export function NotificationsSkeleton() {
         <Skeleton className="h-4 w-72 max-w-full" />
       </div>
       <div className="flex flex-col gap-4">
-        <Skeleton className="h-9 w-72 max-w-full rounded-lg" />
+        <Skeleton className="h-16 w-72 max-w-full rounded-lg" />
         <div className="flex flex-col gap-2">
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="flex items-start gap-2.5 rounded-lg border px-3 py-2.5">
-              <Skeleton className="size-4 shrink-0 rounded" />
-              <div className="flex flex-1 flex-col gap-1.5">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-3 w-56 max-w-full" />
+          <Skeleton className="h-4 w-24" />
+          <div className="divide-y rounded-xl border">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className="flex min-h-14 items-center gap-3 px-3 py-2.5">
+                <Skeleton className="size-8 shrink-0 rounded-full" />
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-56 max-w-full" />
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </PageFrame>

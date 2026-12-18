@@ -477,7 +477,7 @@
       "budgets": "預算",
       "system": "系統"
     },
-    "limit": "每個類別顯示最新的 {count} 筆。"
+    "limit": "每個類別顯示最新的 {count} 筆。", "overBy": "超出 {amount}", "ofBudget": "{spent} / {budget}"
   },
   "settings": {
     "vendors": {

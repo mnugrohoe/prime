@@ -477,7 +477,7 @@
       "budgets": "予算",
       "system": "システム"
     },
-    "limit": "各カテゴリは最新の {count} 件を表示します。"
+    "limit": "各カテゴリは最新の {count} 件を表示します。", "overBy": "{amount} 超過", "ofBudget": "{budget} のうち {spent}"
   },
   "settings": {
     "vendors": {

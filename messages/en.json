@@ -477,7 +477,7 @@
       "budgets": "Budgets",
       "system": "System"
     },
-    "limit": "Each category shows its latest {count}."
+    "limit": "Each category shows its latest {count}.", "overBy": "{amount} over budget", "ofBudget": "{spent} of {budget}"
   },
   "settings": {
     "vendors": {
