@@ -9,6 +9,11 @@ export function parseTab(text: string | undefined): ReportTab {
   return reportTabs.includes(text as ReportTab) ? (text as ReportTab) : "cashflow";
 }
 
+/** The tabs a PDF holds: `all` is every tab in order (owner 2026-12-18), anything else the one tab. */
+export function pdfTabs(text: string | undefined): ReportTab[] {
+  return text === "all" ? [...reportTabs] : [parseTab(text)];
+}
+
 /** One row as the report reads it. */
 export interface ReportInput {
   day: string;

@@ -3,7 +3,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
 import { ReportDocument } from "./reports-document";
-import { reportTabs } from "./reports.rules";
+import { pdfTabs, reportTabs } from "./reports.rules";
 import type { Report } from "./reports.data";
 
 // The PDF (R4.6) is made with @react-pdf/renderer under React 19 (Q88): each tab renders to a real PDF in Node.
@@ -29,10 +29,23 @@ describe("report PDF", () => {
   for (const tab of reportTabs) {
     it(`renders the ${tab} tab`, async () => {
       const file = await renderToBuffer(
-        createElement(ReportDocument, { report, tab, t: en.reports, people: en.people, format: "id", locale: "en-GB", made: "2026-12-18" }) as Parameters<typeof renderToBuffer>[0],
+        createElement(ReportDocument, { report, tabs: [tab], t: en.reports, people: en.people, format: "id", locale: "en-GB", made: "2026-12-18" }) as Parameters<typeof renderToBuffer>[0],
       );
       expect(file.subarray(0, 5).toString()).toBe("%PDF-");
       expect(file.length).toBeGreaterThan(1000);
     });
   }
+
+  it("renders every tab in one PDF, one page each at least", async () => {
+    const one = await renderToBuffer(
+      createElement(ReportDocument, { report, tabs: ["cashflow"], t: en.reports, people: en.people, format: "id", locale: "en-GB", made: "2026-12-18" }) as Parameters<typeof renderToBuffer>[0],
+    );
+    const all = await renderToBuffer(
+      createElement(ReportDocument, { report, tabs: pdfTabs("all"), t: en.reports, people: en.people, format: "id", locale: "en-GB", made: "2026-12-18" }) as Parameters<typeof renderToBuffer>[0],
+    );
+    const pages = (file: Buffer) => file.toString("latin1").match(/\/Type\s*\/Page[^s]/g)?.length ?? 0;
+    expect(all.subarray(0, 5).toString()).toBe("%PDF-");
+    expect(pages(one)).toBe(1);
+    expect(pages(all)).toBeGreaterThanOrEqual(reportTabs.length);
+  });
 });

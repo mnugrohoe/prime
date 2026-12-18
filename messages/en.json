@@ -93,6 +93,9 @@
     "openDebts": "Open debts",
     "byAccount": "By account",
     "exportPdf": "Export PDF",
+    "pdfThisTab": "Only this tab ({tab})",
+    "pdfAllTabs": "All tabs",
+    "allTabs": "All tabs",
     "rateNote": "Amounts in other currencies use today's rate."
   },
   "vehicles": {

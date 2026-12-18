@@ -93,6 +93,9 @@
     "openDebts": "残っている借り",
     "byAccount": "口座別",
     "exportPdf": "PDFを書き出す",
+    "pdfThisTab": "このタブのみ（{tab}）",
+    "pdfAllTabs": "すべてのタブ",
+    "allTabs": "すべてのタブ",
     "rateNote": "他の通貨の金額は今日のレートを使います。"
   },
   "vehicles": {

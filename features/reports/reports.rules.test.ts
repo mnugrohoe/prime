@@ -8,6 +8,8 @@ import {
   monthsUpTo,
   netUpTo,
   parseTab,
+  pdfTabs,
+  reportTabs,
   reportFacts,
   wealthByAccount,
   type ReportInput,
@@ -105,4 +107,8 @@ describe("helpers", () => {
   it("lists the months up to one", () => expect(monthsUpTo("2027-02", 4)).toEqual(["2026-11", "2026-12", "2027-01", "2027-02"]));
   it("ends a month", () => expect([monthEnd("2026-02"), monthEnd("2028-02"), monthEnd("2026-12")]).toEqual(["2026-02-28", "2028-02-29", "2026-12-31"]));
   it("reads the tab", () => expect([parseTab("wealth"), parseTab("nope"), parseTab(undefined)]).toEqual(["wealth", "cashflow", "cashflow"]));
+  it("reads the PDF tabs: all is every tab in order, else the one tab", () => {
+    expect(pdfTabs("all")).toEqual([...reportTabs]);
+    expect([pdfTabs("events"), pdfTabs("nope"), pdfTabs(undefined)]).toEqual([["events"], ["cashflow"], ["cashflow"]]);
+  });
 });

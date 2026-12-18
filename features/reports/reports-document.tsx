@@ -4,7 +4,7 @@ import { formatMoney, type NumberFormat } from "@/lib/money";
 import type { Report } from "./reports.data";
 import type { ReportTab } from "./reports.rules";
 
-// The report as a PDF page (R4.6): what the selected tab shows, as tables. Built with @react-pdf/renderer's
+// The report as a PDF (R4.6): what the selected tab shows, or every tab from its own page, as tables. Built with @react-pdf/renderer's
 // own elements, not the DOM; reports.pdf.tsx renders it on the server.
 
 const styles = StyleSheet.create({
@@ -48,118 +48,122 @@ function Table({ head, rows }: { head: string[]; rows: { key: string; cells: str
   );
 }
 
-export function ReportDocument({ report, tab, t, people, format, locale, made }: { report: Report; tab: ReportTab; t: Messages["reports"]; people: Record<string, string>; format: NumberFormat; locale: string; made: string }) {
+export function ReportDocument({ report, tabs, t, people, format, locale, made }: { report: Report; /** One page section per tab, each starting on a new page. */ tabs: ReportTab[]; t: Messages["reports"]; people: Record<string, string>; format: NumberFormat; locale: string; made: string }) {
   const money = (n: number) => formatMoney(n, "IDR", format);
   const monthName = (key: string, style: "long" | "short" = "long") => new Intl.DateTimeFormat(locale, { month: style, year: "numeric", timeZone: "UTC" }).format(new Date(`${key}-01T00:00:00Z`));
   const pct = (a: number, b: number) => (b === 0 ? "" : ` (${a >= b ? "+" : ""}${Math.round(((a - b) / b) * 100)}%)`);
   const who = report.person ? people[report.person] : t.everyone;
-  return (
-    <Document title={`${t.title} ${t.tabs[tab]} ${report.month}`} author="Prime">
-      <Page size="A4" style={styles.page}>
-        <Text style={styles.title}>
-          {t.title}: {t.tabs[tab]}
-        </Text>
-        <Text style={styles.sub}>
-          {monthName(report.month)} · {t.person}: {who}
-        </Text>
+  const page = (tab: ReportTab) => (
+    <Page key={tab} size="A4" style={styles.page}>
+      <Text style={styles.title}>
+        {t.title}: {t.tabs[tab]}
+      </Text>
+      <Text style={styles.sub}>
+        {monthName(report.month)} · {t.person}: {who}
+      </Text>
 
-        {tab === "cashflow" && (
-          <>
-            <View style={styles.tiles}>
-              {(["income", "expense", "net"] as const).map((key) => (
-                <View key={key} style={styles.tile}>
-                  <Text style={styles.tileLabel}>{t[key]}</Text>
-                  <Text style={[styles.tileValue, ...(key === "net" && report.cashflow.totals.net < 0 ? [styles.red] : [])]}>{money(report.cashflow.totals[key])}</Text>
-                </View>
-              ))}
-            </View>
-            <Text style={styles.heading}>{t.byMonth}</Text>
-            <Table
-              head={[t.month, t.income, t.expense, t.net]}
-              rows={[...report.cashflow.series].reverse().map((p) => ({ key: p.month, cells: [monthName(p.month, "short"), money(p.income), money(p.expense), money(p.net)], negative: [false, false, false, p.net < 0] }))}
-            />
-          </>
-        )}
-
-        {tab === "categories" &&
-          (["expense", "income"] as const).map((side) => (
-            <View key={side}>
-              <Text style={styles.heading}>{t[side]}</Text>
-              {report.categories[side].length === 0 ? (
-                <Text>{t.empty}</Text>
-              ) : (
-                <Table
-                  head={side === "expense" ? [t.category, t.thisMonth, t.previous, t.budget] : [t.category, t.thisMonth, t.previous]}
-                  rows={report.categories[side].map((l) => ({
-                    key: l.categoryAppId,
-                    cells: [
-                      l.name,
-                      money(l.amount),
-                      money(l.previous) + pct(l.amount, l.previous),
-                      ...(side === "expense" ? [l.budget ? `${money(l.budget)} (${Math.round((l.amount / l.budget) * 100)}%)` : t.noBudget] : []),
-                    ],
-                    negative: [false, false, false, l.budget !== null && l.amount > l.budget],
-                  }))}
-                />
-              )}
-            </View>
-          ))}
-
-        {tab === "accounts" &&
-          (report.accounts.length === 0 ? (
-            <Text>{t.empty}</Text>
-          ) : (
-            <Table
-              head={[t.account, t.income, t.expense, t.net]}
-              rows={report.accounts.map((a) => ({ key: a.accountAppId, cells: [a.name, money(a.income), money(a.expense), money(a.net)], negative: [false, false, false, a.net < 0] }))}
-            />
-          ))}
-
-        {tab === "events" &&
-          (report.events.length === 0 ? (
-            <Text>{t.emptyEvents}</Text>
-          ) : (
-            <Table
-              head={[t.event, t.thisMonth, t.window, t.budget]}
-              rows={report.events.map((e) => ({ key: e.analyticsAccountAppId, cells: [e.name, money(e.month), money(e.window), e.budget ? money(e.budget) : "-"] }))}
-            />
-          ))}
-
-        {tab === "wealth" && (
-          <>
-            <View style={styles.tiles}>
-              <View style={styles.tile}>
-                <Text style={styles.tileLabel}>{t.wealthNow}</Text>
-                <Text style={styles.tileValue}>{money(report.wealth.value)}</Text>
+      {tab === "cashflow" && (
+        <>
+          <View style={styles.tiles}>
+            {(["income", "expense", "net"] as const).map((key) => (
+              <View key={key} style={styles.tile}>
+                <Text style={styles.tileLabel}>{t[key]}</Text>
+                <Text style={[styles.tileValue, ...(key === "net" && report.cashflow.totals.net < 0 ? [styles.red] : [])]}>{money(report.cashflow.totals[key])}</Text>
               </View>
-            </View>
-            <Text style={styles.note}>{t.wealthNote}</Text>
-            {report.person && <Text style={styles.note}>{t.wealthHousehold}</Text>}
-            <Text style={styles.heading}>{t.byAccount}</Text>
-            <Table
-              head={[t.account, t.tabs.wealth]}
-              rows={[
-                ...report.wealth.byAccount.map((a) => ({ key: a.accountAppId, cells: [a.name, money(a.value)], negative: [false, a.value < 0] })),
-                ...(report.wealth.debts !== 0 ? [{ key: "debts", cells: [t.openDebts, money(report.wealth.debts)], negative: [false, report.wealth.debts < 0] }] : []),
-              ]}
-            />
-            <Text style={styles.heading}>{t.byMonth}</Text>
-            <Table
-              head={[t.month, t.tabs.wealth, t.change]}
-              rows={[...report.wealth.series].reverse().map((p, i, all) => {
-                const before = all[i + 1]?.value;
-                return { key: p.month, cells: [monthName(p.month, "short"), money(p.value), before === undefined ? "-" : money(p.value - before)], negative: [false, false, before !== undefined && p.value < before] };
-              })}
-            />
-          </>
-        )}
+            ))}
+          </View>
+          <Text style={styles.heading}>{t.byMonth}</Text>
+          <Table
+            head={[t.month, t.income, t.expense, t.net]}
+            rows={[...report.cashflow.series].reverse().map((p) => ({ key: p.month, cells: [monthName(p.month, "short"), money(p.income), money(p.expense), money(p.net)], negative: [false, false, false, p.net < 0] }))}
+          />
+        </>
+      )}
 
-        {report.foreign && <Text style={styles.note}>{t.rateNote}</Text>}
-        <View style={styles.footer} fixed>
-          <Text>Prime · {made}</Text>
-          <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
-        </View>
-      </Page>
+      {tab === "categories" &&
+        (["expense", "income"] as const).map((side) => (
+          <View key={side}>
+            <Text style={styles.heading}>{t[side]}</Text>
+            {report.categories[side].length === 0 ? (
+              <Text>{t.empty}</Text>
+            ) : (
+              <Table
+                head={side === "expense" ? [t.category, t.thisMonth, t.previous, t.budget] : [t.category, t.thisMonth, t.previous]}
+                rows={report.categories[side].map((l) => ({
+                  key: l.categoryAppId,
+                  cells: [
+                    l.name,
+                    money(l.amount),
+                    money(l.previous) + pct(l.amount, l.previous),
+                    ...(side === "expense" ? [l.budget ? `${money(l.budget)} (${Math.round((l.amount / l.budget) * 100)}%)` : t.noBudget] : []),
+                  ],
+                  negative: [false, false, false, l.budget !== null && l.amount > l.budget],
+                }))}
+              />
+            )}
+          </View>
+        ))}
+
+      {tab === "accounts" &&
+        (report.accounts.length === 0 ? (
+          <Text>{t.empty}</Text>
+        ) : (
+          <Table
+            head={[t.account, t.income, t.expense, t.net]}
+            rows={report.accounts.map((a) => ({ key: a.accountAppId, cells: [a.name, money(a.income), money(a.expense), money(a.net)], negative: [false, false, false, a.net < 0] }))}
+          />
+        ))}
+
+      {tab === "events" &&
+        (report.events.length === 0 ? (
+          <Text>{t.emptyEvents}</Text>
+        ) : (
+          <Table
+            head={[t.event, t.thisMonth, t.window, t.budget]}
+            rows={report.events.map((e) => ({ key: e.analyticsAccountAppId, cells: [e.name, money(e.month), money(e.window), e.budget ? money(e.budget) : "-"] }))}
+          />
+        ))}
+
+      {tab === "wealth" && (
+        <>
+          <View style={styles.tiles}>
+            <View style={styles.tile}>
+              <Text style={styles.tileLabel}>{t.wealthNow}</Text>
+              <Text style={styles.tileValue}>{money(report.wealth.value)}</Text>
+            </View>
+          </View>
+          <Text style={styles.note}>{t.wealthNote}</Text>
+          {report.person && <Text style={styles.note}>{t.wealthHousehold}</Text>}
+          <Text style={styles.heading}>{t.byAccount}</Text>
+          <Table
+            head={[t.account, t.tabs.wealth]}
+            rows={[
+              ...report.wealth.byAccount.map((a) => ({ key: a.accountAppId, cells: [a.name, money(a.value)], negative: [false, a.value < 0] })),
+              ...(report.wealth.debts !== 0 ? [{ key: "debts", cells: [t.openDebts, money(report.wealth.debts)], negative: [false, report.wealth.debts < 0] }] : []),
+            ]}
+          />
+          <Text style={styles.heading}>{t.byMonth}</Text>
+          <Table
+            head={[t.month, t.tabs.wealth, t.change]}
+            rows={[...report.wealth.series].reverse().map((p, i, all) => {
+              const before = all[i + 1]?.value;
+              return { key: p.month, cells: [monthName(p.month, "short"), money(p.value), before === undefined ? "-" : money(p.value - before)], negative: [false, false, before !== undefined && p.value < before] };
+            })}
+          />
+        </>
+      )}
+
+      {report.foreign && <Text style={styles.note}>{t.rateNote}</Text>}
+      <View style={styles.footer} fixed>
+        <Text>Prime · {made}</Text>
+        <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
+      </View>
+    </Page>
+  );
+  const name = tabs.length === 1 ? t.tabs[tabs[0]!] : t.allTabs;
+  return (
+    <Document title={`${t.title} ${name} ${report.month}`} author="Prime">
+      {tabs.map(page)}
     </Document>
   );
 }

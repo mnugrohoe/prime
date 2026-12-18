@@ -93,6 +93,9 @@
     "openDebts": "Utang terbuka",
     "byAccount": "Per rekening",
     "exportPdf": "Ekspor PDF",
+    "pdfThisTab": "Tab ini saja ({tab})",
+    "pdfAllTabs": "Semua tab",
+    "allTabs": "Semua tab",
     "rateNote": "Jumlah dalam mata uang lain memakai kurs hari ini."
   },
   "vehicles": {

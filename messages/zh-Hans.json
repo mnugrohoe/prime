@@ -93,6 +93,9 @@
     "openDebts": "未结清的债务",
     "byAccount": "按账户",
     "exportPdf": "导出 PDF",
+    "pdfThisTab": "仅此标签页（{tab}）",
+    "pdfAllTabs": "所有标签页",
+    "allTabs": "所有标签页",
     "rateNote": "其他货币的金额按今天的汇率计算。"
   },
   "vehicles": {

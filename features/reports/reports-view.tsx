@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon, FileDownIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, FileDownIcon, FilesIcon, FileTextIcon } from "lucide-react";
 import { cn } from "cn";
 import { ChoiceSelect } from "@/components/choice-select";
 import { useDevice } from "@/components/device";
 import { TitleWithTip } from "@/components/info-tip";
 import { SenText } from "@/components/money";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FlowChart } from "@/features/accounts/client";
 import { persons, type Person } from "@/lib/domain";
@@ -69,6 +70,8 @@ export function ReportsView({
     const n = year * 12 + (m - 1) + by;
     return `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, "0")}`;
   };
+  // the PDF of one tab, or of every tab (`all`, owner 2026-12-18), for this month and person
+  const pdfHref = (which: ReportTab | "all") => `/api/reports/pdf?${new URLSearchParams({ month: report.month, tab: which, ...(report.person ? { person: report.person } : {}) })}`;
   const pick = (next: ReportTab) => {
     setTab(next);
     // the address follows the tab without a new render, so a reload or the PDF keeps it
@@ -78,9 +81,19 @@ export function ReportsView({
     <div className="flex flex-col gap-4">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <TitleWithTip title={t.title} tip={t.description} aboutLabel={text.common.aboutTip.replace("{title}", t.title)} className="font-heading text-xl font-semibold" />
-        <a href={`/api/reports/pdf?${new URLSearchParams({ month: report.month, tab, ...(report.person ? { person: report.person } : {}) })}`} className={buttonVariants({ variant: "outline" })}>
-          <FileDownIcon /> {t.exportPdf}
-        </a>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="outline" />}>
+            <FileDownIcon /> {t.exportPdf} <ChevronDownIcon />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem render={<a href={pdfHref(tab)} />}>
+              <FileTextIcon /> {t.pdfThisTab.replace("{tab}", t.tabs[tab])}
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<a href={pdfHref("all")} />}>
+              <FilesIcon /> {t.pdfAllTabs}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </header>
       <div className={cn("flex flex-wrap items-center gap-2", phone && "flex-col items-stretch")}>
         <div className="flex items-center gap-2">

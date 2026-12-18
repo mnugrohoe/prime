@@ -93,6 +93,9 @@
     "openDebts": "남은 빚",
     "byAccount": "계좌별",
     "exportPdf": "PDF 내보내기",
+    "pdfThisTab": "이 탭만 ({tab})",
+    "pdfAllTabs": "모든 탭",
+    "allTabs": "모든 탭",
     "rateNote": "다른 통화 금액은 오늘 환율을 씁니다."
   },
   "vehicles": {

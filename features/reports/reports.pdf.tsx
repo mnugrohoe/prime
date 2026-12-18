@@ -8,7 +8,7 @@ import { messagesFor } from "@/lib/i18n/dictionaries";
 import type { NumberFormat } from "@/lib/money";
 import { ReportDocument } from "./reports-document";
 import { loadReport, parsePerson } from "./reports.data";
-import { parseTab } from "./reports.rules";
+import { pdfTabs } from "./reports.rules";
 
 // The PDF of the selected report (R4.6, Q88): the tab, month and person the page shows, made on the server with
 // @react-pdf/renderer (React 19 is in its peer range; Next.js keeps it outside the server bundle by default).
@@ -17,19 +17,20 @@ import { parseTab } from "./reports.rules";
 
 const latin = new Set<string>(["en", "id"]);
 
-/** The PDF for `?month=…&person=…&tab=…`, as a download. */
+/** The PDF for `?month=…&person=…&tab=…` (`tab=all`: every tab, each from a new page), as a download. */
 export async function reportPdfResponse(user: CurrentUser, query: URLSearchParams): Promise<Response> {
   try {
     const today = toIsoDay(todayIn(user.timezone));
     const month = parseMonthKey(query.get("month") ?? undefined) ?? today.slice(0, 7);
     const person = parsePerson(query.get("person") ?? undefined);
-    const tab = parseTab(query.get("tab") ?? undefined);
+    const tabs = pdfTabs(query.get("tab") ?? undefined);
+    const name = tabs.length === 1 ? tabs[0] : "all";
     const labels = latin.has(user.locale) ? user.locale : "en";
     const [messages, own, report] = await Promise.all([messagesFor(labels), findUserSettings(user.id), loadReport(month, person, today)]);
     const file = await renderToBuffer(
       <ReportDocument
         report={report}
-        tab={tab}
+        tabs={tabs}
         t={messages.reports}
         people={messages.people}
         format={(own?.numberFormat ?? "id") as NumberFormat}
@@ -40,7 +41,7 @@ export async function reportPdfResponse(user: CurrentUser, query: URLSearchParam
     return new Response(new Uint8Array(file), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="prime-${tab}-${month}${person ? `-${person.toLowerCase()}` : ""}.pdf"`,
+        "Content-Disposition": `attachment; filename="prime-${name}-${month}${person ? `-${person.toLowerCase()}` : ""}.pdf"`,
         "Cache-Control": "no-store",
       },
     });
