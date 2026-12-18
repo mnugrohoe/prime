@@ -3,7 +3,7 @@
 import { createContext, use, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowDownIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ClipboardCheckIcon, CopyIcon, SparklesIcon } from "lucide-react";
-import { ActionBarPrimitive, AssistantRuntimeProvider, AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useAui, useAuiState, useExternalStoreRuntime, type ThreadMessageLike } from "@assistant-ui/react";
+import { ActionBarPrimitive, AssistantRuntimeProvider, AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useAui, useAuiState, useExternalStoreRuntime, type ThreadMessageLike, type ToolCallMessagePartComponent } from "@assistant-ui/react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -26,7 +26,8 @@ import { ModelSlot, QuickMenu, VoiceButton } from "./chat-controls";
 // Every line still goes through `sendMessage`, so the dictionary, the models, the rules of docs/07-AI-FALLBACK.md and the
 // delete confirmation are untouched; only the thread, the composer and the scrolling are the library's. A bot reply is one
 // assistant message whose `custom` data carries the `BotReply`, and the message component draws it with `ReplyView`, the
-// way a tool UI would. The day separators, the date jump, the way back to the latest and the timed progress labels of
+// way a tool UI would: each reply is a tool-call part (its name the reply's kind, its result the reply) that the Parts
+// fallback below draws as a card, the way assistant-ui draws any tool. The day separators, the date jump, the way back to the latest and the timed progress labels of
 // chat-panel.tsx are here too; the library adds the copy button and the jump to the bottom.
 
 type Answer = ActionResult<{ member?: ChatMessage; bot: ChatMessage }>;
@@ -80,7 +81,14 @@ function convert(message: ChatMessage): ThreadMessageLike {
   if (message.payload.author === "member") {
     return { id: message.id, role: "user", createdAt: new Date(message.at), content: [{ type: "text", text: message.payload.text }] };
   }
-  return { id: message.id, role: "assistant", createdAt: new Date(message.at), content: [{ type: "text", text: message.payload.reply.kind }], metadata: { custom: { reply: message.payload.reply, at: message.at } } };
+  const reply = message.payload.reply;
+  return {
+    id: message.id,
+    role: "assistant",
+    createdAt: new Date(message.at),
+    content: [{ type: "tool-call", toolCallId: message.id, toolName: reply.kind === "answer" ? reply.tool : reply.kind, args: {}, result: reply }],
+    metadata: { custom: { at: message.at } },
+  };
 }
 
 export function ChatThread(props: Props) {
@@ -323,33 +331,50 @@ function UserMessage() {
   );
 }
 
-/** A bot line: the reply the library carries in `custom`, drawn by the same view as the old panel. */
-function BotMessage() {
-  const { text, format, choices, lastId, busy, undone, changes, pick, undo, correct, ask } = useThread();
+/** Replies that carry data are drawn as a card; a plain sentence stays plain text. */
+const CARD = new Set<BotReply["kind"]>(["answer", "answers", "saved", "savedMany", "todoSaved", "ask", "confirmDelete", "revised", "undone", "corrected"]);
+
+/** The part of a bot message: the reply (the tool call's result) drawn by the same view as the old panel. */
+const ReplyCard: ToolCallMessagePartComponent = ({ result }) => {
+  const { text, format, choices, lastId, busy, undone, changes, pick, undo, correct } = useThread();
   const id = useAuiState((s) => s.message.id);
-  const custom = useAuiState((s) => s.message.metadata?.custom) as { reply?: BotReply; at?: string } | undefined;
-  const reply = custom?.reply;
+  const reply = result as BotReply | undefined;
   if (!reply) return null;
   const isUndone = (reply.kind === "saved" && undone.has(reply.appId)) || (reply.kind === "savedMany" && reply.items.every((item) => undone.has(item.appId)));
+  const view = (
+    <ReplyView
+      reply={reply}
+      t={text}
+      format={format}
+      live={id === lastId}
+      undone={isUndone}
+      busy={busy}
+      onPick={(appId) => pick(id, appId)}
+      onUndo={() => undo(id)}
+      choices={choices}
+      changes={reply.kind === "saved" ? changes.get(reply.appId) : undefined}
+      onCorrect={(field, appId) => correct(id, field, appId)}
+    />
+  );
+  return CARD.has(reply.kind) ? <div className="rounded-2xl border bg-card p-3 shadow-xs">{view}</div> : view;
+};
+
+function BotMessage() {
+  const { text, lastId, busy, ask } = useThread();
+  const id = useAuiState((s) => s.message.id);
+  const reply = useAuiState((s) => {
+    const part = s.message.content[0];
+    return part?.type === "tool-call" ? (part.result as BotReply | undefined) : undefined;
+  });
+  const at = useAuiState((s) => (s.message.metadata?.custom as { at?: string } | undefined)?.at);
+  if (!reply) return null;
   return (
     <>
-    {custom?.at && <DaySeparator id={id} at={custom.at} />}
+    {at && <DaySeparator id={id} at={at} />}
     <MessagePrimitive.Root className="group/message flex flex-col">
       <div className="flex min-w-0 flex-col gap-1">
         <div className="px-2 text-[0.9375rem] leading-relaxed wrap-break-word">
-          <ReplyView
-            reply={reply}
-            t={text}
-            format={format}
-            live={id === lastId}
-            undone={isUndone}
-            busy={busy}
-            onPick={(appId) => pick(id, appId)}
-            onUndo={() => undo(id)}
-            choices={choices}
-            changes={reply.kind === "saved" ? changes.get(reply.appId) : undefined}
-            onCorrect={(field, appId) => correct(id, field, appId)}
-          />
+          <MessagePrimitive.Parts components={{ tools: { Fallback: ReplyCard } }} />
         </div>
         {reply.kind === "unknown" && id === lastId && (
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={text.tryTitle}>
@@ -361,7 +386,7 @@ function BotMessage() {
           </div>
         )}
         <div className="flex items-center gap-1">
-          {custom?.at && <Time at={custom.at} />}
+          {at && <Time at={at} />}
           <ActionBarPrimitive.Root hideWhenRunning autohide="not-last" className="flex data-floating:absolute">
             <ActionBarPrimitive.Copy asChild>
               <Button type="button" variant="ghost" size="icon-xs" aria-label={text.copy}>
