@@ -34,3 +34,18 @@ describe("stripTradeWords", () => {
     expect(stripTradeWords("pembelian pulsa")).toBe("pembelian pulsa");
   });
 });
+
+describe("deleting from the chat (owner 2026-12-18)", () => {
+  it("reads a request to delete, a yes and a no", async () => {
+    const { isDelete, isNo, isYes } = await import("./assistant.words");
+    expect(isDelete("hapus kopi tadi")).toBe(true);
+    expect(isDelete("delete the last one")).toBe(true);
+    expect(isDelete("kopi 25rb cash")).toBe(false);
+    expect(isYes("ya")).toBe(true);
+    expect(isYes("Yes.")).toBe(true);
+    expect(isYes("ya tapi ganti kategori")).toBe(false);
+    expect(isNo("tidak")).toBe(true);
+    expect(isNo("batal")).toBe(true);
+    expect(isNo("tidak usah, kopi 20rb")).toBe(false);
+  });
+});

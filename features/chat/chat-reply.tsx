@@ -266,6 +266,22 @@ export function ReplyView({
           )}
         </div>
       );
+    case "confirmDelete":
+      return (
+        <div className="flex flex-col gap-2">
+          <p>{fill(t.confirmDelete, { item: reply.description || reply.category, amount: formatMoney(reply.amount, reply.currency as Currency, format), category: reply.category, account: reply.account })}</p>
+          {live && (
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={onUndo}>
+                {t.deleteEntry}
+              </Button>
+              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => onPick("keep")}>
+                {t.keepEntry}
+              </Button>
+            </div>
+          )}
+        </div>
+      );
     case "todoSaved":
       return <p>{fill(t.todoSaved, { assignee: reply.assignee, title: reply.title })}</p>;
     case "undone":

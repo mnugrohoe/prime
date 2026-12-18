@@ -31,6 +31,8 @@ export function replyEvent(reply: BotReply): ReplyEvent {
       return { kind: "ask", detail: reply.field, transactionAppId: null };
     case "undone":
       return { kind: "undone", detail: null, transactionAppId: reply.appId };
+    case "confirmDelete":
+      return { kind: "ask", detail: "delete", transactionAppId: reply.appId };
     case "corrected":
       return { kind: "corrected", detail: reply.field, transactionAppId: reply.appId };
     case "revised":

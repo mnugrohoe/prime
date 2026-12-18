@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { fail, ok, storageFailed, type ActionResult } from "@/lib/action-result";
-import { chooseOption, isCorrection, replyTo, revert, reviseSaved, undoneIds, type BotReply, type Named } from "@/features/assistant";
+import { chooseOption, isCorrection, isDelete, isNo, isYes, replyTo, revert, reviseSaved, undoneIds, type BotReply, type Named } from "@/features/assistant";
 import type { CurrentUser } from "@/features/auth";
 import { deleteTransaction } from "@/features/transactions";
 import { recordLog } from "@/lib/app-log";
@@ -50,13 +50,19 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
       .flatMap((m) => (m.payload.author === "member" && Date.now() - Date.parse(m.at) < CONTEXT_MS ? [m.payload.text] : []))
       .slice(-CONTEXT_LINES);
     const member = await appendMessage(user.id, { author: "member", text: parsed.data });
+    // a "delete it?" is open while it is the last line: a typed yes or no counts as much as a tap (Telegram has no button)
+    const asked = recent.at(-1);
+    if (asked?.payload.author === "bot" && asked.payload.reply.kind === "confirmDelete" && (isYes(parsed.data) || isNo(parsed.data))) {
+      const bot = isYes(parsed.data) ? await deleteConfirmed(user, asked.payload.reply) : await keepReply(user);
+      return ok({ member, bot });
+    }
     // a failing read or save becomes an error reply, never a message that went unanswered
     const { hooks, attempts, reservations } = await fallbackHooks(user.id, typeof model === "string" ? model.slice(0, 80) : undefined).catch(async (error) => {
       // the model is skipped, never the reply; the log says why (a stale database client or a missing table shows up here)
       await recordLog("chat.fallback", error instanceof Error ? `${error.name}: ${error.message}` : String(error), "warn");
       return { hooks: undefined, attempts: [], reservations: [] };
     });
-    const answer = !pending && isCorrection(parsed.data) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous);
+    const answer = !pending && (isCorrection(parsed.data) || (isDelete(parsed.data) && standing(recent).length > 0)) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous);
     const reply: BotReply = await answer.catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     const bot = await appendMessage(user.id, { author: "bot", reply });
     await recordEvent(user.id, bot.id, reply);
@@ -68,13 +74,31 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
   }
 }
 
-/** A tap on an option under an `ask`. */
+/** The entry is deleted after the member said yes, by the transactions feature's own delete (it checks the row and its logs). */
+async function deleteConfirmed(user: CurrentUser, ask: Extract<BotReply, { kind: "confirmDelete" }>): Promise<ChatMessage> {
+  const deleted = await deleteTransaction(ask.appId);
+  // a row already gone counts as deleted; any other failure says so
+  const reply: BotReply = deleted.ok || deleted.error.code === "NOT_FOUND" ? { kind: "undone", appId: ask.appId } : { kind: "error", code: deleted.error.code === "LINKED" ? "linked" : deleted.error.code };
+  const bot = await appendMessage(user.id, { author: "bot", reply });
+  await recordEvent(user.id, bot.id, reply);
+  return bot;
+}
+
+async function keepReply(user: CurrentUser): Promise<ChatMessage> {
+  const bot = await appendMessage(user.id, { author: "bot", reply: { kind: "error", code: "kept" } });
+  return bot;
+}
+
+/** A tap on an option under an `ask`, or Keep under a delete question. */
 export async function handlePick(user: CurrentUser, input: { messageId: string; appId: string }): Promise<Sent> {
   const parsed = choice.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", "Bad choice");
   try {
     const messages = await readMessages(user.id);
     const last = messages.at(-1);
+    if (last && last.id === parsed.data.messageId && last.payload.author === "bot" && last.payload.reply.kind === "confirmDelete" && parsed.data.appId === "keep") {
+      return ok({ bot: await keepReply(user) });
+    }
     if (!last || last.id !== parsed.data.messageId || last.payload.author !== "bot" || last.payload.reply.kind !== "ask") {
       return fail("CONFLICT", "That question was answered already");
     }
@@ -105,6 +129,11 @@ export async function handleUndo(user: CurrentUser, messageId: string): Promise<
       const bot = await appendMessage(user.id, { author: "bot", reply });
       await recordEvent(user.id, bot.id, reply);
       return ok({ bot });
+    }
+    if (savedReply?.kind === "confirmDelete") {
+      // Delete under the question: only while it is the newest reply, so a double tap deletes once
+      if (messages.at(-1)?.id !== messageId) return fail("CONFLICT", "Already answered");
+      return ok({ bot: await deleteConfirmed(user, savedReply) });
     }
     if (!savedReply || (savedReply.kind !== "saved" && savedReply.kind !== "savedMany")) return fail("NOT_FOUND", "Nothing to undo");
     const ids = savedReply.kind === "saved" ? [savedReply.appId] : savedReply.items.map((item) => item.appId);

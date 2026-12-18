@@ -16,7 +16,7 @@ export function openQuestion(messages: ChatMessage[], now = Date.now()): Ask | n
   for (const m of messages.slice(-10).reverse()) {
     if (m.payload.author !== "bot") continue;
     const { reply } = m.payload;
-    if (reply.kind === "saved" || reply.kind === "savedMany" || reply.kind === "undone" || reply.kind === "revised") return null;
+    if (reply.kind === "saved" || reply.kind === "savedMany" || reply.kind === "undone" || reply.kind === "revised" || reply.kind === "confirmDelete") return null;
     if (reply.kind === "error" && reply.code === "dropped") return null;
     if (reply.kind === "ask") return now - Date.parse(m.at) < OPEN_MS && (last || (reply.field !== "amount" && reply.field !== "date")) ? reply : null;
     last = false;

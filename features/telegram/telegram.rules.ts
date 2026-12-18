@@ -153,6 +153,11 @@ export function renderReply(reply: BotReply, t: ChatText, format: NumberFormat, 
     }
     case "todoSaved":
       return plain(fill(t.todoSaved, { assignee: reply.assignee, title: reply.title }));
+    case "confirmDelete":
+      return {
+        html: escapeHtml(fill(t.confirmDelete, { item: reply.description || reply.category, amount: formatMoney(reply.amount, reply.currency as Currency, format), category: reply.category, account: reply.account })),
+        buttons: [[{ text: t.deleteEntry, data: undoData(messageId) }]],
+      };
     case "undone":
       return plain(t.undone);
     case "corrected":

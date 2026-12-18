@@ -110,6 +110,8 @@ export type BotReply =
   // `done` and `rest`: the other items of a message that listed several; the question is about `draft`
   | { kind: "ask"; field: DraftField; draft: Draft; options: Named[]; done?: Draft[]; rest?: Draft[] }
   | { kind: "undone"; appId: string; appIds?: string[] }
+  // "hapus kopi": nothing is deleted until the member says yes or taps Delete (owner 2026-12-18, UX-A8)
+  | { kind: "confirmDelete"; appId: string; amount: number; currency: string; date: string; account: string; category: string; description: string }
   // a written answer in Markdown (tables, lists, code); the model door (C2) fills it, the screen draws it (features/chat/chat-markdown.tsx)
   | { kind: "text"; markdown: string }
   // the member fixed the category or the account of a saved transaction from its chips (the chat keeps this as feedback)

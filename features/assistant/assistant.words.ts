@@ -89,3 +89,12 @@ const CORRECTION = [
   /^\s*(?:(?:masukin|masukkan)\s+(?:aja\s+)?ke|(?:pindahin|pindahkan)\s+(?:ke\s+)?kategori)(?![\p{L}])(?=\D*$)/iu,
 ];
 export const isCorrection = (message: string) => CORRECTION.some((re) => re.test(message));
+
+/** Asking for a saved entry to be deleted ("hapus kopi", "delete the last one"): the bot asks to confirm, never deletes on this alone. */
+export const isDelete = (message: string) => /^\s*(?:hapus|hapusin|delete|remove|buang)(?![\p{L}])/iu.test(message);
+
+/** A typed yes to "delete it?", the same as tapping the button (Telegram has no button for it). */
+export const isYes = (message: string) => /^\s*(?:ya|iya|yes|yep|ok|oke|okay|hapus|delete|confirm|konfirmasi|lanjut|boleh|예|はい|是|对|對|好)\s*[.!]*\s*$/iu.test(message);
+
+/** A typed no to "delete it?". */
+export const isNo = (message: string) => /^\s*(?:tidak|nggak|gak|ga|no|nope|jangan|batal|cancel|keep|simpan|아니요|いいえ|否|不)\s*[.!]*\s*$/iu.test(message);
