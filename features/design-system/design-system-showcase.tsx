@@ -160,7 +160,7 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
             text={{
               dashboard: text.nav.dashboard,
               transactions: text.nav.transactions,
-              accounts: text.nav.accounts,
+              money: text.tabBar.money,
               chat: text.nav.chat,
               more: text.tabBar.more,
               label: text.t.demo.tabBarSample,

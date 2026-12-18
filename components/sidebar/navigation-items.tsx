@@ -58,6 +58,9 @@ export interface NavGroup {
 }
 
 // Tasks and Maintenance are both kept; Performance is dropped (Q26).
+// pages with a tab of their own on a phone: Home, Transactions, Chat, and Money's four (Notifications marks Home)
+const TAB_KEYS: NavItem["key"][] = ["dashboard", "notifications", "transactions", "chat", "accounts", "budget", "recurring", "debts"];
+
 const allNavigations: NavGroup[] = [
   {
     key: "overview",
@@ -162,6 +165,15 @@ const settingsNavigations: NavGroup[] = [
   { key: "app", items: settingsSections.filter((s) => s.group === "app").map(settingsItem) },
 ];
 
+/**
+ * The routes of every built page that has no tab of its own, plus Settings: the pages whose phone tab is Menu
+ * (audit 014 N6). Read from the nav groups, so a new page marks Menu without a second list to edit.
+ */
+export const MENU_ROUTES: string[] = [
+  "/settings",
+  ...allNavigations.flatMap((group) => group.items.filter((item) => item.built && !TAB_KEYS.includes(item.key)).flatMap((item) => [item.url, ...(item.also ?? [])])),
+];
+
 /** True on a Settings page, where the sidebar shows the Settings menu. */
 export function isSettingsRoute(route: string): boolean {
   return route === "/settings" || route.startsWith("/settings/");
@@ -179,11 +191,11 @@ export function visibleNavigations(role: Role, route: string): NavGroup[] {
 
 /**
  * The pages of the phone's Menu (owner request 2026-12-05): the app's groups without the pages that have a tab
- * of their own (owner 2026-12-17; Notifications stays, antislop audit 012 #1), then the Settings groups, so
+ * of their own (Money's four sit in its row of tabs) (owner 2026-12-17; Notifications stays, antislop audit 012 #1), then the Settings groups, so
  * daily pages read before settings. No back link.
  */
 export function moreNavigations(role: Role): NavGroup[] {
-  const app = allNavigations.map((group) => ({ ...group, items: group.items.filter((item) => !["dashboard", "transactions", "chat", "accounts"].includes(item.key)) }));
+  const app = allNavigations.map((group) => ({ ...group, items: group.items.filter((item) => item.key === "notifications" || !TAB_KEYS.includes(item.key)) }));
   return [...app, ...settingsNavigations.filter((group) => group.key !== "back")]
     .map((group) => ({
       ...group,

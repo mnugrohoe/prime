@@ -298,9 +298,9 @@
     "groups": {
       "setup": "基础数据",
       "overview": "概览",
-      "finance": "财务",
-      "assets": "资产",
-      "home": "日程",
+      "finance": "资金",
+      "assets": "物品",
+      "home": "计划",
       "reports": "报表",
       "experimental": "实验",
       "back": "返回",
@@ -350,6 +350,7 @@
     "tabs": {
       "label": "主菜单",
       "home": "首页",
+      "money": "资金",
       "more": "菜单"
     }
   },

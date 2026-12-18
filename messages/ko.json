@@ -298,9 +298,9 @@
     "groups": {
       "setup": "기본 목록",
       "overview": "개요",
-      "finance": "재정",
-      "assets": "자산",
-      "home": "일정",
+      "finance": "돈",
+      "assets": "물건",
+      "home": "계획",
       "reports": "보고서",
       "experimental": "실험",
       "back": "뒤로",
@@ -350,6 +350,7 @@
     "tabs": {
       "label": "기본",
       "home": "홈",
+      "money": "돈",
       "more": "메뉴"
     }
   },

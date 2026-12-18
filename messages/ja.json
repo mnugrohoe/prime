@@ -298,9 +298,9 @@
     "groups": {
       "setup": "マスタ",
       "overview": "概要",
-      "finance": "家計",
-      "assets": "資産",
-      "home": "予定",
+      "finance": "お金",
+      "assets": "モノ",
+      "home": "計画",
       "reports": "レポート",
       "experimental": "試験中",
       "back": "戻る",
@@ -350,6 +350,7 @@
     "tabs": {
       "label": "メイン",
       "home": "ホーム",
+      "money": "お金",
       "more": "メニュー"
     }
   },

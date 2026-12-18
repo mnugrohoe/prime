@@ -298,9 +298,9 @@
     "groups": {
       "setup": "Setup",
       "overview": "Overview",
-      "finance": "Finance",
-      "assets": "Assets",
-      "home": "Planner",
+      "finance": "Money",
+      "assets": "Things",
+      "home": "Plan",
       "reports": "Reports",
       "experimental": "Experimental",
       "back": "Back",
@@ -350,6 +350,7 @@
     "tabs": {
       "label": "Main",
       "home": "Home",
+      "money": "Money",
       "more": "Menu"
     }
   },

@@ -16,7 +16,8 @@ import type { Messages } from "@/lib/i18n/messages";
 // are tabs (DESIGN.md §9); Bills and Assets join when their pages ship. Owner 2026-12-08 (audit 011): a
 // larger icon over a small caption, and Profile shows your avatar.
 
-export type TabBarText = Pick<Messages["nav"]["items"], "dashboard" | "transactions" | "accounts" | "chat"> & {
+export type TabBarText = Pick<Messages["nav"]["items"], "dashboard" | "transactions" | "chat"> & {
+  money: string;
   more: string;
   label: string;
 };
@@ -26,7 +27,8 @@ const tabs = [
   { key: "transactions", url: "/transactions", icon: <ListIcon /> },
   // the Assistant sits in the middle, raised like a notch (owner 2026-12-16): the thumb reaches it first
   { key: "chat", url: "/chat", icon: <MessageCircleIcon /> },
-  { key: "accounts", url: "/accounts", icon: <WalletIcon /> },
+  // Money holds Accounts, Budget, Recurring and Debts as a row of tabs at the top of each (audit 014 D2, owner 2026-12-18)
+  { key: "money", url: "/accounts", icon: <WalletIcon /> },
   // Menu (was More, then Profile 2026-12-08, Menu 2026-12-17 with the owner's leave: it holds the pages and settings, not only the profile): your profile, the settings and every page; Settings counts as it
   { key: "more", url: "/more", icon: <CircleUserRoundIcon /> },
 ] as const;

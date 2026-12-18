@@ -298,9 +298,9 @@
     "groups": {
       "setup": "Pengaturan data",
       "overview": "Ringkasan",
-      "finance": "Keuangan",
-      "assets": "Aset",
-      "home": "Agenda",
+      "finance": "Uang",
+      "assets": "Barang",
+      "home": "Rencana",
       "reports": "Laporan",
       "experimental": "Eksperimen",
       "back": "Kembali",
@@ -350,6 +350,7 @@
     "tabs": {
       "label": "Utama",
       "home": "Beranda",
+      "money": "Uang",
       "more": "Menu"
     }
   },

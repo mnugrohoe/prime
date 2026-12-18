@@ -298,9 +298,9 @@
     "groups": {
       "setup": "基礎資料",
       "overview": "總覽",
-      "finance": "財務",
-      "assets": "資產",
-      "home": "日程",
+      "finance": "資金",
+      "assets": "物品",
+      "home": "計畫",
       "reports": "報表",
       "experimental": "實驗",
       "back": "返回",
@@ -350,6 +350,7 @@
     "tabs": {
       "label": "主選單",
       "home": "首頁",
+      "money": "資金",
       "more": "選單"
     }
   },

@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar, type SidebarUser } from "@/components/sidebar";
 import { StatesProvider } from "@/components/states";
-import { PhoneBack, TabBar } from "@/components/tabbar";
+import { MoneyNav, PhoneBack, TabBar } from "@/components/tabbar";
 import { TopBar, TopBarProvider } from "@/components/top-bar";
 import { OfflineBanner } from "@/components/offline-banner";
 import { DebugBar } from "@/components/debug-bar";
@@ -48,7 +48,7 @@ async function DeviceShell({
   const tabText = {
     dashboard: messages.nav.tabs.home,
     transactions: messages.nav.items.transactions,
-    accounts: messages.nav.items.accounts,
+    money: messages.nav.tabs.money,
     chat: messages.nav.items.chat,
     more: messages.nav.tabs.more,
     label: messages.nav.tabs.label,
@@ -88,6 +88,7 @@ async function DeviceShell({
               {phone && (
                 <Suspense fallback={null}>
                   <PhoneBack locale={locale} home={messages.nav.items.dashboard} more={messages.nav.tabs.more} />
+                  <MoneyNav locale={locale} label={messages.nav.tabs.money} names={messages.nav.items} />
                 </Suspense>
               )}
               <StatesProvider messages={messages.states} homeHref={homeHref}>
