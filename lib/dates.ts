@@ -86,3 +86,10 @@ export function monthRange(date: Date): { start: Date; end: Date } {
   const m = date.getUTCMonth() + 1;
   return { start: calendarDate(y, m, 1), end: calendarDate(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) };
 }
+
+/** `yyyy-MM` when the text is a real month between 2000 and 2100 (an address's `?month=`), else null. */
+export function parseMonthKey(text: string | undefined): string | null {
+  if (!text || !/^\d{4}-(0[1-9]|1[0-2])$/.test(text)) return null;
+  const year = Number(text.slice(0, 4));
+  return year >= 2000 && year <= 2100 ? text : null;
+}

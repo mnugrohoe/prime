@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendarDate, dayText, formatDate, momentText, isCalendarDate, monthRange, parseDay, toCalendarDate, toIsoDay, todayIn } from "./dates";
+import { calendarDate, dayText, formatDate, momentText, isCalendarDate, monthRange, parseDay, parseMonthKey, toCalendarDate, toIsoDay, todayIn } from "./dates";
 
 describe("calendar dates", () => {
   it("are 00:00 UTC of the day", () => expect(calendarDate(2026, 8, 12).toISOString()).toBe("2026-08-12T00:00:00.000Z"));
@@ -65,5 +65,12 @@ describe("dayText and momentText", () => {
   });
   it("adds the time in the given time zone", () => {
     expect(momentText("2026-12-17T07:05:00Z", "en-GB", "Asia/Jakarta")).toBe("17 Dec 2026, 14:05");
+  });
+});
+
+describe("parseMonthKey", () => {
+  it("takes a real month", () => expect(parseMonthKey("2026-12")).toBe("2026-12"));
+  it("refuses anything else", () => {
+    for (const bad of [undefined, "", "2026-13", "2026-1", "26-12", "1999-01", "2026-12-01"]) expect(parseMonthKey(bad)).toBeNull();
   });
 });

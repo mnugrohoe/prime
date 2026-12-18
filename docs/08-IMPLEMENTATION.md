@@ -32,7 +32,7 @@ The Developer page **Project progress** (`/progress`, `features/progress`) reads
 2. R2 reminders (Q103) are built, in the order of Q104: reminder rows (R2.4), inbox and Today block (R2.7), Web Push (R2.5), instant notice (R2.8), lunch job with the email copy (R2.6). Left: the R2 check (R2.11), which is the HANDOVER tests T9 to T12 on a phone.
 3. The shared to-do list (R2.9, R2.10, Q105) is built; its check is in R2.11.
 4. The chatbot (C1 to C7, section 6b), in the app and on Telegram, before R3 (Q112, owner 2026-12-15).
-5. Close the gaps in the R4 pages built early: the Reports → Wealth tab (R4.5). Debt netting is done (2026-12-18).
+5. Close the gaps in the R4 pages built early: done 2026-12-18 (debt netting and the Reports → Wealth tab, R4.5).
 6. User guide, one stage at a time, each checked by the owner before the next (section 12).
 
 ---
@@ -154,8 +154,8 @@ Added 2026-12-17 from the Drivvo reference (22 §8), no schema change: refuellin
 | R4.1 ✅ | Important dates screen, recipients, reminders | 10: 3.5 #1 |
 | R4.2 ✅ | Calendar month view with day details (in, out, net). Built 2026-12-18: `/calendar?month=yyyy-MM` (`features/calendar`): bills by due day (paid, overdue, to pay), important dates, the next service of each rule in use, and the picked day's list with its in, out and net, plus the month's | 10: 3.5 #2 |
 | R4.3 ✅ | Budgets: month view, budget lines, and the overlap rule (the later start wins, Q62, Q108) | 10: 3.5 #3 |
-| R4.4 | Reports: cash flow, categories against budget, accounts, analytics accounts, month comparison, person filter. Reference: the legacy "Dashboard Monthly" tab (month picker, four total tiles, cash flow line, a chart and table each for income, savings and expense, bars per account). Prime's chart rules apply ([`DESIGN.md`](../DESIGN.md) §3) | 10: 3.5 #4, #7 |
-| R4.5 🟡 | Wealth and its history. Done: wealth by day on Accounts and each account's balance by day ([2 DESIGN](02-DESIGN.md) §3.8); debt netting (Q65, 2026-12-18: `openDebtNet` live, `debtNetByDay` in the stored history). Open: the Reports → Wealth tab. Reference: the legacy "Account Summary" tab; its donut becomes a sorted bar list | 10: 3.5 #5 |
+| R4.4 ✅ | Reports: cash flow, categories against budget, accounts, analytics accounts, month comparison, person filter. Reference: the legacy "Dashboard Monthly" tab (month picker, four total tiles, cash flow line, a chart and table each for income, savings and expense, bars per account). Prime's chart rules apply ([`DESIGN.md`](../DESIGN.md) §3). Built 2026-12-18: `/reports?month=yyyy-MM&person=…&tab=…` (`features/reports`): tabs Cash flow (tiles, 12 months chart and table), Categories (top-level groups against the month's budget and the month before), Accounts, Events (analytics accounts: this month and 12 months against their budget) and Wealth; person filter on everything but wealth | 10: 3.5 #4, #7 |
+| R4.5 ✅ | Wealth and its history. Done: wealth by day on Accounts and each account's balance by day ([2 DESIGN](02-DESIGN.md) §3.8); debt netting (Q65, 2026-12-18: `openDebtNet` live, `debtNetByDay` in the stored history); the Reports → Wealth tab (2026-12-18): wealth at the month's end, each account's part as a sorted bar list with open debts as their own line (the legacy donut), and the 12 month ends with their change, all at today's rates (Q30). Reference: the legacy "Account Summary" tab | 10: 3.5 #5 |
 | R4.6 | PDF of the selected report, made on the server with a JavaScript library; check React 19 and Next.js 16 support first (Q88) | 10: 3.5 #6 |
 | R4.7 | Yearly rollover: before 1 January, create next year's spreadsheet with `pnpm sheets:setup`, add it in Settings → Spreadsheets and close the current year range. Write it as a runbook in [9 SETUP](09-SETUP.md) | |
 | R4.8 | Command palette (Ctrl+K and a top bar button): go to every page, run "add" actions, search transactions, assets and vendors (Q92, Q93) | |

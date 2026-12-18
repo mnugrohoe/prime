@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { billDayState, dateIn, dayNet, daysOf, monthItems, parseCalendarMonth, sortItems, type CalendarItem } from "./calendar.rules";
+import { billDayState, dateIn, dayNet, daysOf, monthItems, sortItems, type CalendarItem } from "./calendar.rules";
 
 const at = (day: string) => new Date(`${day}T00:00:00Z`);
-
-describe("parseCalendarMonth", () => {
-  it("takes a real month", () => expect(parseCalendarMonth("2026-12")).toBe("2026-12"));
-  it("refuses anything else", () => {
-    for (const bad of [undefined, "", "2026-13", "2026-1", "26-12", "1999-01", "2026-12-01"]) expect(parseCalendarMonth(bad)).toBeNull();
-  });
-});
 
 describe("dateIn", () => {
   it("places a one-off date only in its own month", () => {

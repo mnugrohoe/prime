@@ -7,4 +7,5 @@ export { accountInputSchema, type AccountInput } from "./account.schema";
 export { AccountDetailScreen, AccountsScreen, generateDetailMetadata, generateMetadata } from "./accounts-screen";
 export { addAdjustment } from "./reconcile.actions";
 export { historyChanged, rebuildHistory } from "./account-history.job";
+export { idrOnAccount, liveWealth } from "./account-history.rules";
 export { generateReconcileMetadata, ReconcileScreen } from "./reconcile-screen";

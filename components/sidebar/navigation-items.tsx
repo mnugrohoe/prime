@@ -110,7 +110,7 @@ const allNavigations: NavGroup[] = [
   },
   {
     key: "reports",
-    items: [{ key: "reports", url: "/reports", icon: <ChartColumnIcon />, built: false }],
+    items: [{ key: "reports", url: "/reports", icon: <ChartColumnIcon />, built: true }],
   },
   {
     // the lists the money pages are built from, apart from daily money (antislop audit 012 #7)

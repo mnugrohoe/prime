@@ -120,6 +120,35 @@ export async function summarizeTransactions(filter: TransactionFilter): Promise<
   });
 }
 
+/** One row as the Reports page reads it (R4.4): no description or links, so the cached month range stays small. */
+export interface ReportRow {
+  day: string;
+  accountAppId: string;
+  categoryAppId: string;
+  analyticsAccountAppId: string | null;
+  person: Transaction["person"];
+  amount: number;
+}
+
+/** Every row from `from` to `to` (both days included), for the Reports page. Cached. */
+export async function reportRows(from: Date, to: Date): Promise<ReportRow[]> {
+  "use cache: remote";
+  sheetsCacheEntry();
+  return loggedRead("transactions.report", async () => {
+    const model = await transactionModel();
+    const { dateWhere } = filterParts({ from, to });
+    const rows = (await model.findMany({ where: dateWhere ? { date: dateWhere } : {} })) as TransactionRead[];
+    return rows.map((row) => ({
+      day: row.date.toISOString().slice(0, 10),
+      accountAppId: row.account_app_id,
+      categoryAppId: row.category_app_id,
+      analyticsAccountAppId: row.analytics_account_app_id ?? null,
+      person: row.person,
+      amount: row.amount,
+    }));
+  });
+}
+
 /** One transaction by its app_id. `dateHint` reads only the year spreadsheet that holds that date. */
 export async function getTransaction(appId: string, dateHint?: Date): Promise<Transaction | null> {
   const row = await findTransactionRow(appId, dateHint);

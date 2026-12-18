@@ -22,13 +22,6 @@ export interface DayTotal {
   out: number;
 }
 
-/** `yyyy-MM` when the text is a real month, else null. */
-export function parseCalendarMonth(text: string | undefined): string | null {
-  if (!text || !/^\d{4}-(0[1-9]|1[0-2])$/.test(text)) return null;
-  const year = Number(text.slice(0, 4));
-  return year >= 2000 && year <= 2100 ? text : null;
-}
-
 const atDay = (day: string) => new Date(`${day}T00:00:00Z`);
 
 /** The same day `years` later, or the month's last day (29 February in a common year is the 28th). */

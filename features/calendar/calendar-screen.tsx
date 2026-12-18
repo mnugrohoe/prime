@@ -8,11 +8,11 @@ import { listMaintenanceLogs, listMaintenanceRules, standings } from "@/features
 import { billState, dueDaysIn, listRecurring } from "@/features/recurring";
 import { getLedger, summarizeTransactions } from "@/features/transactions";
 import { findUserSettings } from "@/features/users";
-import { toIsoDay, todayIn } from "@/lib/dates";
+import { parseMonthKey, toIsoDay, todayIn } from "@/lib/dates";
 import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { formatMoney, type NumberFormat } from "@/lib/money";
-import { daysOf, monthItems, parseCalendarMonth } from "./calendar.rules";
+import { daysOf, monthItems } from "./calendar.rules";
 import { CalendarView } from "./calendar-view";
 
 // Calendar (R4.2, 10: 3.5 #2; docs/02-DESIGN.md §3.15): one month at a time, `?month=yyyy-MM`, this month by
@@ -32,7 +32,7 @@ export async function CalendarScreen({ searchParams }: { searchParams: Promise<R
   const query = await searchParams;
   const today = todayIn(user.timezone);
   const todayKey = toIsoDay(today);
-  const month = parseCalendarMonth(typeof query.month === "string" ? query.month : undefined) ?? todayKey.slice(0, 7);
+  const month = parseMonthKey(typeof query.month === "string" ? query.month : undefined) ?? todayKey.slice(0, 7);
   const days = daysOf(month);
   const [messages, locale, own, bills, ledger, accounts, dates, rules, logs, assets, fills, flow] = await Promise.all([
     getMessages(),

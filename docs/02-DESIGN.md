@@ -570,6 +570,8 @@ Period [Dec 2026 v]  Person [All v]           [Export PDF]
 ```
 - Wealth uses the current rate, so its history moves when the rate moves (Q30).
 
+**Built (2026-12-18, R4.4, R4.5):** `/reports?month=yyyy-MM&person=…&tab=…`, this month, everyone and Cash flow by default; previous and next month as on Budget, the person as a select, the tab kept in the address. Cash flow: income, expense and net tiles, the 12 months as the in-and-out bar chart (`FlowChart`) and a table, newest first. Categories: expense then income by top-level group (a group holds its subcategories), each with the month before and its change in %, and for expense a bar against the month's budget (red when over) or "No budget". Accounts: each account's income, expense and net in the month. Events: each analytics account's cost (spending less money back) this month and over the 12 months, with its budget. Wealth: wealth at the month's end, a note that open debts are in and office funds out, each account's part as a sorted bar list with open debts as their own line, and the 12 month ends with their change. The person filter leaves wealth alone (it is the household's) and says so. Totals leave out opening balances, transfers and office funds and keep adjustments and loans (categories' "in reports" flag); other currencies at today's rate, noted under the page.
+
 ---
 
 ## 4. Open design points
