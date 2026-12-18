@@ -66,7 +66,7 @@ export interface ReplyTrace {
   steps?: Step[];
 }
 
-export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks, previous: string[] = [], trace: ReplyTrace = {}): Promise<BotReply> {
+export async function replyTo(user: CurrentUser, message: string, pending?: Pending, hooks?: FallbackHooks, previous: string[] = [], trace: ReplyTrace = {}, ai = false): Promise<BotReply> {
   const context = await readerContext(user);
   // a model that could not be reached is not asked a second time for the same message: it only makes the member wait
   let unreachable = false;
@@ -89,6 +89,11 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   const more = route?.kind === "tool" && route.tool !== "add_todo" && (wantsMore(message) || unnamedTopic(message, route));
   trace.confidence = confidenceOf(route, more);
   trace.steps = confidenceSteps(route, more);
+  // the member asked for the model instead of the dictionary: it answers in its own words, or reads the message as an entry to confirm
+  if (ai && !pending && hooks?.model) {
+    const viaModel = route?.kind === "transaction" ? await modelReply(user, message, context, "partial_route", route.reading, hooks, previous) : ((await modelAnswer(message, context, "partial_route", hooks, previous)) ?? (await modelReply(user, message, context, "no_route", undefined, hooks, previous)));
+    if (viaModel) return viaModel;
+  }
   // the bot is waiting on an answer: a typed one counts as much as a tap
   if (pending && isCorrection(message)) {
     // the entry is not saved yet: a correction changes the draft, and calling it off drops it

@@ -18,8 +18,8 @@ import { appendMessage, chatDaysOfMonth, readMessages, type ChatMessage } from "
 // a tap or an Undo is only honoured while it is the last message, so a double tap saves once.
 
 /** The chat's work is in chat.service.ts; each action checks the role, then calls it. */
-export async function sendMessage(input: string, model?: string): Promise<Sent> {
-  return handleMessage(await requireAccess("member"), input, model);
+export async function sendMessage(input: string, model?: string, ai?: boolean): Promise<Sent> {
+  return handleMessage(await requireAccess("member"), input, model, ai === true);
 }
 
 /** A tap on an option under an `ask`. */

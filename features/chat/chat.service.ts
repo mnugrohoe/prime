@@ -34,7 +34,8 @@ function standing(messages: ChatMessage[]) {
   });
 }
 
-export async function handleMessage(user: CurrentUser, input: string, model?: string): Promise<Sent> {
+/** `ai`: the member was not satisfied with the dictionary's answer, so the model is asked first (the bypass, owner 2026-12-18). */
+export async function handleMessage(user: CurrentUser, input: string, model?: string, ai = false): Promise<Sent> {
   const parsed = text.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", "Write a message of 1 to 500 characters");
   try {
@@ -63,7 +64,7 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
       return { hooks: undefined, attempts: [], reservations: [] };
     });
     const trace: ReplyTrace = {};
-    const answer = !pending && (isCorrection(parsed.data) || (isDelete(parsed.data) && standing(recent).length > 0)) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous, trace);
+    const answer = !pending && (isCorrection(parsed.data) || (isDelete(parsed.data) && standing(recent).length > 0)) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous, trace, ai);
     const reply: BotReply = await answer.catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     // the model that read the message (null when the dictionary settled it) and how sure the dictionary was
     const readBy = attempts.findLast((a) => (a.outcome === "valid" || a.result) && a.model)?.model ?? undefined;

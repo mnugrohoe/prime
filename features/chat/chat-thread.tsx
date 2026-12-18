@@ -8,7 +8,7 @@ import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { CONFIDENCE_MIN, PRIME_MODEL, savedChanges, undoneIds, type BotReply } from "@/features/assistant/client";
+import { CONFIDENCE_MIN, PRIME_MODEL, PRIME_MODEL_LABEL, savedChanges, undoneIds, type BotReply } from "@/features/assistant/client";
 import type { ActionResult } from "@/lib/action-result";
 import type { NumberFormat } from "@/lib/money";
 import { MODEL_COOKIE } from "./chat.model-cookie";
@@ -67,7 +67,11 @@ interface ThreadContext {
   pick: (messageId: string, appId: string) => void;
   undo: (messageId: string) => void;
   correct: (messageId: string, field: "account" | "category", appId: string) => void;
-  ask: (line: string) => void;
+  ask: (line: string, ai?: boolean) => void;
+  /** The member's line a bot message answers. */
+  lineBefore: (id: string) => string | null;
+  /** A model the "ask AI" button can use, or null when none is set up. */
+  aiModel: string | null;
 }
 const Thread = createContext<ThreadContext | null>(null);
 const useThread = () => {
@@ -122,6 +126,7 @@ export function ChatThread(props: Props) {
     setMessages((list) => [...list.filter((m) => m.id !== pending), ...(result.data.member ? [result.data.member] : []), result.data.bot]);
   }
 
+  const aiModel = model !== PRIME_MODEL ? model : (models.find((m) => m.featured)?.id ?? models[0]?.id ?? null);
   const yesterday = previousDay(today);
   const dayName = (day: string) => (day === today ? text.today : day === yesterday ? text.yesterday : dayLabel(day, intlLocale));
   const dayStarts = new Set(messages.filter((m, i) => i === 0 || dayKey(m.at, timeZone) !== dayKey(messages[i - 1]!.at, timeZone)).map((m) => m.id));
@@ -153,7 +158,7 @@ export function ChatThread(props: Props) {
     });
   }
 
-  async function submit(line: string) {
+  async function submit(line: string, ai = false) {
     const clean = line.trim();
     if (!clean) return;
     // a message always goes to the end of the conversation, so leave an older slice first
@@ -165,7 +170,7 @@ export function ChatThread(props: Props) {
     setMessages((list) => [...list, { id: pending, at: new Date().toISOString(), payload: { author: "member", text: clean } }]);
     setSending(true);
     try {
-      settle(await sendMessage(clean, model), pending);
+      settle(await sendMessage(clean, ai && model === PRIME_MODEL ? (aiModel ?? model) : model, ai), pending);
     } finally {
       setSending(false);
     }
@@ -199,7 +204,13 @@ export function ChatThread(props: Props) {
     pick: (messageId, appId) => start(async () => settle(await pickOption({ messageId, appId }))),
     undo: (messageId) => start(async () => settle(await undoSave(messageId))),
     correct: (messageId, field, appId) => start(async () => settle(await correctSave({ messageId, field, appId }))),
-    ask: (line) => void submit(line),
+    ask: (line, ai) => void submit(line, ai),
+    aiModel,
+    lineBefore: (id) => {
+      const at = messages.findIndex((m) => m.id === id);
+      const before = messages.slice(0, Math.max(at, 0)).findLast((m) => m.payload.author === "member");
+      return before?.payload.author === "member" ? before.payload.text : null;
+    },
   };
 
   function pickModel(id: string) {
@@ -389,7 +400,7 @@ const ReplyCard: ToolCallMessagePartComponent = ({ result }) => {
 };
 
 function BotMessage() {
-  const { text, lastId, busy, ask } = useThread();
+  const { text, lastId, busy, ask, aiModel, lineBefore } = useThread();
   const id = useAuiState((s) => s.message.id);
   const reply = useAuiState((s) => {
     const part = s.message.content[0];
@@ -401,13 +412,16 @@ function BotMessage() {
   const [copied, setCopied] = useState(false);
   if (!reply) return null;
   const meta = custom?.meta;
+  // not for a reply that saved or changed something: asking again would record it twice
+  const line = lineBefore(id);
+  const canAi = id === lastId && !meta?.model && aiModel !== null && line !== null && ["answer", "answers", "unknown", "smalltalk", "text", "error"].includes(reply.kind);
   const percent = meta?.confidence;
   const via = meta?.model
     ? percent !== undefined
-      ? text.via.model.replace("{model}", meta.model).replace("{percent}", String(percent))
+      ? text.via.model.replace("{model}", meta.model).replace("{prime}", PRIME_MODEL_LABEL).replace("{percent}", String(percent))
       : text.via.modelOnly.replace("{model}", meta.model)
     : percent !== undefined
-      ? text.via.dictionary.replace("{percent}", String(percent))
+      ? text.via.dictionary.replace("{prime}", PRIME_MODEL_LABEL).replace("{percent}", String(percent))
       : null;
   const copy = () => {
     const value = body.current?.innerText.trim();
@@ -463,6 +477,12 @@ function BotMessage() {
                 {meta?.model && <p className="mt-2 text-muted-foreground">{text.via.steps.model.replace("{model}", meta.model)}</p>}
               </div>
             </details>
+          )}
+          {canAi && (
+            <Button type="button" variant="outline" size="xs" className="rounded-full" disabled={busy} title={text.askAiHint} onClick={() => ask(line, true)}>
+              <SparklesIcon aria-hidden />
+              {text.askAi}
+            </Button>
           )}
           <Button type="button" variant="ghost" size="icon-xs" aria-label={copied ? text.copied : text.copy} title={copied ? text.copied : text.copy} onClick={copy}>
             {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
