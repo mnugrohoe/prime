@@ -2,7 +2,7 @@
 
 import { createContext, use, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowDownIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, CopyIcon, SparklesIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, CoffeeIcon, CopyIcon, PiggyBankIcon, ReceiptIcon, SparklesIcon, WalletIcon } from "lucide-react";
 import { AssistantRuntimeProvider, AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useAui, useAuiState, useExternalStoreRuntime, type ThreadMessageLike, type ToolCallMessagePartComponent } from "@assistant-ui/react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
@@ -215,6 +215,7 @@ export function ChatThread(props: Props) {
             <SparklesIcon className="size-4 text-primary" aria-hidden />
             <h1 className="text-base font-semibold">{text.title}</h1>
             <Badge variant="secondary">{text.beta}</Badge>
+            <ModelBadge models={models} model={model} />
             <div className="ml-auto flex items-center gap-1">
               <DayJump
                 today={today}
@@ -268,20 +269,48 @@ export function ChatThread(props: Props) {
   );
 }
 
+/** Which model the next message goes to ("Prime" is the dictionary alone). */
+function ModelBadge({ models, model }: { models: Props["models"]; model: string }) {
+  const label = model === PRIME_MODEL ? null : (models.find((m) => m.id === model)?.label ?? null);
+  return label ? <span className="hidden max-w-40 truncate rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary sm:inline">{label}</span> : null;
+}
+
+/** The first screen: a greeting and a few things to try, each a card with its own icon (Hick: four, not a wall). */
+const START = [
+  { line: "saldo", icon: WalletIcon, key: "balance" },
+  { line: "sisa budget", icon: PiggyBankIcon, key: "budget" },
+  { line: "tagihan", icon: ReceiptIcon, key: "bills" },
+  { line: "kopi 25rb cash", icon: CoffeeIcon, key: "add" },
+] as const;
+
 function Empty() {
   const { text, ask, busy } = useThread();
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <SparklesIcon className="size-6" aria-hidden />
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 py-8 text-center">
+      <span className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <SparklesIcon className="size-7" aria-hidden />
       </span>
-      <p className="max-w-md text-sm text-muted-foreground">{text.description}</p>
-      <p className="text-sm font-medium">{text.tryTitle}</p>
-      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={text.tryTitle}>
-        {EXAMPLES.map((example) => (
-          <Button key={example} type="button" variant="outline" size="sm" className="rounded-full" disabled={busy} onClick={() => ask(example)}>
-            {example}
-          </Button>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-semibold">{text.title}</h2>
+        <p className="max-w-md text-sm text-muted-foreground">{text.description}</p>
+      </div>
+      <div className="grid w-full max-w-lg grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label={text.tryTitle}>
+        {START.map(({ line, icon: Icon, key }) => (
+          <button
+            key={line}
+            type="button"
+            disabled={busy}
+            onClick={() => ask(line)}
+            className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-3 text-left text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Icon className="size-4" aria-hidden />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate font-medium">{text.start[key]}</span>
+              <span className="truncate text-xs text-muted-foreground">“{line}”</span>
+            </span>
+          </button>
         ))}
       </div>
     </div>
@@ -500,6 +529,7 @@ function Composer({ models, model, onModel }: { models: Props["models"]; model: 
           </ComposerPrimitive.Send>
         </div>
       </div>
+      <p className="mx-auto mt-1.5 hidden w-full max-w-3xl px-3 text-xs text-muted-foreground md:block">{text.hint}</p>
     </ComposerPrimitive.Root>
   );
 }
