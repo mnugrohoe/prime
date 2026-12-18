@@ -34,7 +34,7 @@ export function GuidePanel({ messages, locale }: { messages: Messages; locale: L
   return (
     <div className="flex flex-col gap-4">
       {topics.map(({ key, page, path }) => (
-        <section key={key} id={key} aria-labelledby={`guide-${key}`} className="flex scroll-mt-16 flex-col gap-3 rounded-xl border bg-card p-4">
+        <section key={key} id={key} aria-labelledby={`guide-${key}`} className="flex scroll-mt-16 flex-col gap-3 rounded-xl border bg-card shadow-card p-4">
           <h2 id={`guide-${key}`} className="text-sm font-medium">
             {t[key].title}
           </h2>

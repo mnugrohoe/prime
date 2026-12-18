@@ -89,7 +89,7 @@ export function matchEntries(entries: NavEntry[], query: string): NavEntry[] {
 
 function Results({ entries, onPick }: { entries: NavEntry[]; onPick?: () => void }) {
   return (
-    <ul className="flex flex-col divide-y rounded-xl border bg-card">
+    <ul className="flex flex-col divide-y rounded-xl border bg-card shadow-card">
       {entries.map((e) => (
         <li key={`${e.group}:${e.href}:${e.label}`}>
           <Link

@@ -1702,6 +1702,10 @@
         "title": "Colors",
         "note": "Semantic tokens from app/globals.css. Teal stays near one tenth of a screen; income and expense colors only on amounts."
       },
+      "surfaces": {
+        "title": "Surfaces and depth",
+        "note": "Each layer sits one step away from the one behind it: page, card, block in a card, thing inside. Light mode steps darker, dark mode steps lighter. Cards get a thin shadow in light mode only; menus and sheets float."
+      },
       "typography": {
         "title": "Typography",
         "note": "Instrument Sans for titles and big numbers, Inter for everything else, JetBrains Mono for chart labels only."
@@ -1836,6 +1840,8 @@
     "demo": {
       "specimens": {
         "semanticTokens": "Semantic tokens",
+        "surfaceSteps": "Surface steps, back to front",
+        "elevation": "Shadows",
         "chartSeries": "Chart series, in order",
         "typeScale": "Type scale",
         "radiusGaps": "Radius and gaps",

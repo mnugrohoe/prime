@@ -22,7 +22,7 @@ export function Tile({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={labelledBy} className={cn("flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card", className)}>
+    <section aria-labelledby={labelledBy} className={cn("flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-card", className)}>
       <div className="border-b px-4 py-3">{header}</div>
       {scroll ? (
         // focusable so the list can be scrolled with the keyboard

@@ -28,7 +28,7 @@ export function AccountsHeader({ data }: { data: DashboardData }) {
 export function AccountList({ data, framed = true, limit = 5, byUse = false }: { data: DashboardData; framed?: boolean; limit?: number; /** The most used first (the most entries), not the largest balance: on a phone (audit 014 R1, owner 2026-12-18). */ byUse?: boolean }) {
   const accounts = byUse ? [...data.active].sort((a, b) => b.rowCount - a.rowCount || (b.balanceIdr ?? 0) - (a.balanceIdr ?? 0)) : data.active;
   return (
-    <ul className={`flex flex-col divide-y ${framed ? "rounded-xl border bg-card" : ""}`}>
+    <ul className={`flex flex-col divide-y ${framed ? "rounded-xl border bg-card shadow-card" : ""}`}>
       {accounts.slice(0, limit).map((account) => (
         <AccountRow key={account.appId} account={account} data={data} />
       ))}
@@ -82,7 +82,7 @@ export function RecentHeader({ data }: { data: DashboardData }) {
 
 export function RecentList({ data, framed = true }: { data: DashboardData; framed?: boolean }) {
   return (
-    <ul className={`flex flex-col divide-y ${framed ? "rounded-xl border bg-card" : ""}`}>
+    <ul className={`flex flex-col divide-y ${framed ? "rounded-xl border bg-card shadow-card" : ""}`}>
       {data.latest.map((item) => (
         <RecentRow key={item.entry.appId} item={item} data={data} />
       ))}

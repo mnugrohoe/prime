@@ -87,7 +87,7 @@ export function AnalyticsAccountsPanel({
                 <button
                   type="button"
                   onClick={() => setEditing(account)}
-                  className="flex h-full w-full flex-col gap-1 rounded-xl border bg-card p-4 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-full w-full flex-col gap-1 rounded-xl border bg-card shadow-card p-4 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="flex items-center gap-2 text-sm font-medium">
                     <span className={account.active ? "" : "text-muted-foreground"}>{account.name}</span>

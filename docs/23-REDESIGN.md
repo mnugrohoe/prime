@@ -1,0 +1,65 @@
+# 23. REDESIGN: page-by-page rebuild after the full UI audit
+
+**Status:** plan, stage 1 in progress
+**Last updated:** 2026-12-18
+**Related:** [2 DESIGN](02-DESIGN.md) §1 (UX rules) · root [`DESIGN.md`](../DESIGN.md) (look) · [16 QA LOG](16-QA-LOG.md)
+
+---
+
+## 0. The ask
+Owner, 2026-12-18: inspect every page of the preview, on a phone and on a computer, missing none, and rebuild the pages to fit the laws of UX, antislop and plain copy; do not hold on to today's layouts; charts, forms, views and cards may change. Use **layering color**: the deeper a component sits, the more its background differs. Phone mode is checked through Settings → Profile → Layout (owner: "mode mobile pake settingan manifest bisa"). Cards may carry a shadow, kept thin (owner question, answered 2026-12-18).
+
+The audit covered 37 screens on a computer (1440 × 900) and the same 37 plus the add sheet on a phone (Layout pinned to Phone, 500 × 900), read-only, signed in as the Developer account on the preview. The raw notes stay in the task's working notes; this file keeps what is decided and what is next.
+
+## 1. Foundations (stage 1)
+### 1.1 Surfaces in layers
+Four surface steps, each one a clear step from the one it sits on, in both themes. A component takes the step after its parent; it never takes its parent's step.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `surface-0` | page, a little darker than today's paper | darkest | The page behind everything (`background`) |
+| `surface-1` | white | one step lighter | Cards, sheets, dialogs, menus (`card`, `popover`) |
+| `surface-2` | a soft gray step below white | one more step lighter | A block inside a card: a stat inside a tile, a group of rows, a chart well, a field's fill |
+| `surface-3` | one more gray step | one more step lighter | A thing inside that block: a chip, a selected segment's track, a field inside a well, row hover |
+
+In light mode the inner steps go darker than the card, in dark mode lighter; either way each step is about 3 to 4 points of lightness apart, so the layer reads without a border.
+
+### 1.2 Shadows
+- `shadow-card`: very soft, light mode only (two layers, 1 px and 2 px, at 4 to 6 % of the text color). Page cards only.
+- `shadow-float`: clear, for what floats over the page: menus, select lists, popovers, dialogs, sheets, toasts.
+- Inside a card: no shadow; the next surface step does the work.
+- At most two of (shadow, border, surface step) per layer. A card is surface-1 + a hairline + shadow-card in light mode, surface-1 + hairline in dark mode.
+- Still no large or glass shadows (DESIGN.md §0, antislop R-10).
+
+### 1.3 Shown first on /design/system
+A new "Surfaces and depth" section shows the four steps nested inside each other, a card with a stat block and chips, and a floating menu, in the theme that is on.
+
+## 2. What the audit found that shows wrong numbers (stage 2, fix before any new look)
+1. **Rows dated after today count now.** Future rows (19 to 31 Dec, the December salary on the 25th) sit above Today and count in balances, "paid" and Wealth; five accounts show a negative balance. Balances, Wealth and "paid" should be as of today; future rows show as Scheduled.
+2. **Reconcile.** Book balance (-Rp 572.428,69 on Mandiri) matches neither the listed rows nor the account; there is no difference line, no cleared tick and no Finish.
+3. **Reports.** "Adjustment In" counts as Income (Rp 3,98 jt); "Last 12 months" shows 8 on a phone; Wealth shows negative cash balances (follows from 1).
+4. **Notifications.** The Budgets tab says 5, its section 4; overdue to-dos (8 and 15 Dec), the car insurance due 20 Dec and a to-do due today are missing; bills and card payments never show though the subtitle promises them; a service 25 days out sits under This week.
+5. **Service due.** "in 24 days · 5720 km past" beside an Overdue badge: due is whichever comes first, so it reads "Overdue by 5.720 km"; km has no thousands mark; Watching is not sorted by due.
+6. **Calendar.** "Nothing on this day" on a day with Rp 563.500 spent.
+7. **Assets.** Expired warranties shown as valid.
+8. **Debts.** The card debt is missing; no installment or next due.
+9. **Budget.** Expired lines still listed; "over" said three times.
+10. **Short amounts in Indonesian.** "Rp 35 M" reads as miliar; the id locale writes jt, rb, M(iliar) per DESIGN.md §3, so check where the English suffix leaks into an Indonesian page.
+
+## 3. Page rebuilds (stages 3 to 6)
+Each page is rebuilt on the same blocks for the phone and the computer (UX-R7), checked on both, then committed alone.
+
+| Stage | Pages | The main change |
+|---|---|---|
+| 3 Shell | Menu, sidebar, tab bar, install sheet | Menu in the four task groups of UX-N4 with Developer pages (Progress, Design system, Draft, Chat review) behind the Developer role; no install sheet on the first open; /more on a computer goes to Settings |
+| 4 Money | Home, Accounts, Account, Reconcile, Transactions, Budget, Recurring, Debts | Home: Now (tiles), Needs attention, Do, Look. Accounts: Wealth as accounts + assets − debts on top, compact card rows. Reconcile: Bank says / Prime says / difference, tick rows, Finish. Add sheet: the amount as the hero |
+| 5 Things and plan | Assets, Asset, Fuel, Maintenance, Service due, Vendors, To-do, Important dates, Calendar | One urgency language (overdue, today, this week, later) across all five plan pages; vendor phone taps to call; vehicle opens on the household's car, not a test vehicle |
+| 6 Reports, alerts, chat, settings | Reports, Notifications, Chat, Categories, Analytics accounts, Settings pages, Guide, About | Reports rotated labels gone, Wealth trend on a phone; Notifications covers every source with one count; chat answers in the member's language, no model chip on every bubble; Settings: the selected accent and base show, one place for dark mode, sync status at the top of Data; About: what's new first, old versions and feature list behind links |
+
+## 4. Points that change an earlier owner decision (asked first, docs/02-DESIGN.md §1.6)
+- **Sen on IDR.** DESIGN.md §3 keeps two decimals (owner 2026-12-08, 2026-12-18). The audit found sen on cash and on Wealth hard to read on a phone. Asked: keep, or whole rupiah for IDR outside an account's own page.
+- **KPI tiles with a sparkline** (the Figma draft) were left out on 2026-12-05 (antislop R-14). Asked: add a 30-day line to Home's stat tiles, from real data only.
+
+## 5. Owner items seen in the Developer log (not code)
+- The AI Gateway fallback answers 403 and asks for a card in Vercel; Gemini times out at times. Billing is the owner's step.
+- The midnight job last ran 15 Dec and the lunch job never ran on the preview: crons run on production only.

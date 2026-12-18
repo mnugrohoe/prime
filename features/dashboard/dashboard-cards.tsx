@@ -110,7 +110,7 @@ export function StatTile({
       <span className={cn("mt-auto text-xs", problem ? "text-destructive" : "text-muted-foreground")}>{detail}</span>
     </>
   );
-  const frame = cn("flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-4", problem && "border-destructive/40", className);
+  const frame = cn("flex min-w-0 flex-col gap-1 rounded-xl border bg-card shadow-card p-4", problem && "border-destructive/40", className);
   if (!href) return <div className={frame}>{body}</div>;
   return (
     <Link href={href} className={cn(frame, "outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring")}>

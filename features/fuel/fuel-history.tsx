@@ -67,7 +67,7 @@ export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props
   return (
     <div className="flex flex-col gap-4">
       {stats.routine && <Routine routine={stats.routine} next={stats.next} money={money} number={number} text={text} />}
-      <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+      <ul className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-card">
         {logs.slice(0, shown).map((log, index) => {
           const month = log.date.toISOString().slice(0, 7);
           const summary = logs[index - 1]?.date.toISOString().slice(0, 7) === month ? null : months.get(month)!;
@@ -190,7 +190,7 @@ function Routine({ routine, next, money, number, text }: { routine: NonNullable<
     [t.next, next && `${writeDay(next.date)} · ${number(next.km)} km`],
   ];
   return (
-    <section className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-sm">
+    <section className="flex flex-col gap-2 rounded-xl border bg-card shadow-card p-3 text-sm">
       <h3 className="font-medium">{t.routine}</h3>
       <dl className="flex flex-col gap-2">
         {rows.map(

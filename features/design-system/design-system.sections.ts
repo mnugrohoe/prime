@@ -2,7 +2,7 @@
 // Drives both the side navigation and the section anchors (#colors, #buttons…).
 
 export const designGroups = [
-  { key: "foundations", sections: ["colors", "typography", "radius", "icons"] },
+  { key: "foundations", sections: ["colors", "surfaces", "typography", "radius", "icons"] },
   { key: "actions", sections: ["buttons", "toggles", "menus"] },
   { key: "forms", sections: ["inputs", "selects", "amount", "choices"] },
   { key: "display", sections: ["badges", "cards", "accountCards", "table", "money", "people", "states"] },

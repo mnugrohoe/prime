@@ -462,7 +462,7 @@ function BotMessage() {
                 {via}
                 <ChevronDownIcon className="size-3 transition-transform group-open/steps:rotate-180" aria-hidden />
               </summary>
-              <div className="absolute bottom-full left-0 z-10 mb-1 w-64 rounded-xl border bg-popover p-3 text-xs text-popover-foreground shadow-md">
+              <div className="absolute bottom-full left-0 z-10 mb-1 w-64 rounded-xl border bg-popover p-3 text-xs text-popover-foreground shadow-float">
                 <p className="mb-2 font-medium">{text.via.steps.title}</p>
                 <ul className="flex flex-col gap-1">
                   {(meta?.steps ?? []).map((step) => (
@@ -497,7 +497,7 @@ function BotMessage() {
                 {text.via.tools.replace("{count}", String(meta.tools.length))}
                 <ChevronDownIcon className="size-3 transition-transform group-open/tools:rotate-180" aria-hidden />
               </summary>
-              <div className="absolute bottom-full left-0 z-10 mb-1 w-72 max-w-[85vw] rounded-xl border bg-popover p-3 text-xs text-popover-foreground shadow-md">
+              <div className="absolute bottom-full left-0 z-10 mb-1 w-72 max-w-[85vw] rounded-xl border bg-popover p-3 text-xs text-popover-foreground shadow-float">
                 <p className="mb-2 font-medium">{text.via.toolsTitle}</p>
                 <ul className="flex flex-col gap-2 font-mono">
                   {meta.tools.map((call, i) => {

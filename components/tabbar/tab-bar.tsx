@@ -117,7 +117,7 @@ function Tabs({
                   aria-current={active ? "page" : undefined}
                   className="group/tab -mt-4 flex min-w-0 flex-col items-center gap-0.5 text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:font-medium aria-[current=page]:text-sidebar-active-foreground"
                 >
-                  <span className="flex size-14 items-center justify-center rounded-full border-4 border-sidebar bg-primary text-primary-foreground shadow-md transition-transform group-active/tab:scale-95 group-aria-[current=page]/tab:ring-2 group-aria-[current=page]/tab:ring-sidebar-active-foreground [&_svg]:size-7">
+                  <span className="flex size-14 items-center justify-center rounded-full border-4 border-sidebar bg-primary text-primary-foreground shadow-float transition-transform group-active/tab:scale-95 group-aria-[current=page]/tab:ring-2 group-aria-[current=page]/tab:ring-sidebar-active-foreground [&_svg]:size-7">
                     {tab.icon}
                   </span>
                   <span className="max-w-full truncate px-0.5">{text.chat}</span>

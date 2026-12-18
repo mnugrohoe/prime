@@ -54,7 +54,7 @@ export async function MoreScreen() {
           <h2 id={`more-${group.key}`} className="px-1 text-xs font-medium text-muted-foreground uppercase">
             {nav.groups[group.key]}
           </h2>
-          <ul className="flex flex-col divide-y rounded-xl border bg-card">
+          <ul className="flex flex-col divide-y rounded-xl border bg-card shadow-card">
             {group.items.map((item) => (
               <li key={item.key}>
                 <Link

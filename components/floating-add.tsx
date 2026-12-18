@@ -30,7 +30,7 @@ export function FloatingAdd({ label, onClick, show }: { label: string; onClick: 
     <Button
       aria-label={label}
       onClick={onClick}
-      className="fixed right-4 bottom-[calc(var(--bottom-bar,0px)+1rem)] z-30 size-14 rounded-full shadow-lg [&_svg:not([class*='size-'])]:size-6"
+      className="fixed right-4 bottom-[calc(var(--bottom-bar,0px)+1rem)] z-30 size-14 rounded-full shadow-float [&_svg:not([class*='size-'])]:size-6"
     >
       <PlusIcon />
     </Button>

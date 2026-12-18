@@ -139,7 +139,7 @@ export function TransactionListPhone({
         <Button
           aria-label={t.add}
           onClick={list.newEntry}
-          className="fixed right-4 bottom-[calc(var(--bottom-bar,0px)+1rem)] z-30 size-14 rounded-full shadow-lg [&_svg:not([class*='size-'])]:size-6"
+          className="fixed right-4 bottom-[calc(var(--bottom-bar,0px)+1rem)] z-30 size-14 rounded-full shadow-float [&_svg:not([class*='size-'])]:size-6"
         >
           <PlusIcon />
         </Button>

@@ -18,7 +18,7 @@ import type { Messages } from "@/lib/i18n/messages";
 import { AreaChartSpecimen, BudgetMeter, CategoryChartSpecimen, IncomeExpenseChart, KpiTiles } from "./design-system-charts";
 import { designGroups, type DesignSection } from "./design-system.sections";
 import { sampleAction, Section, Specimen } from "./design-system-specimen";
-import { icons, badgeVariants, Colors, Typography, RadiusSpacing, Buttons, Toggles, Menus } from "./specimens-basics";
+import { icons, badgeVariants, Colors, Surfaces, Typography, RadiusSpacing, Buttons, Toggles, Menus } from "./specimens-basics";
 import { Inputs, Selects, Amounts, Choices } from "./specimens-forms";
 import { Cards, TransactionsTable, MoneySpecimens, People, States, TabsSpecimen, CollapsibleSpecimen, Overlays } from "./specimens-data";
 
@@ -68,6 +68,8 @@ function SectionBody({ id, text }: { id: DesignSection; text: ShowcaseText }) {
   switch (id) {
     case "colors":
       return <Colors text={text} />;
+    case "surfaces":
+      return <Surfaces text={text} />;
     case "typography":
       return <Typography text={text} />;
     case "radius":

@@ -73,7 +73,7 @@ export function AssetsPanel({ heading, assets, format, locale, text }: { heading
             const Icon = icons[asset.type];
             const value = asset.status === "SOLD" ? asset.soldPriceIdr : (asset.currentValueIdr ?? asset.purchasePriceIdr);
             return (
-              <li key={asset.appId} className="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card">
+              <li key={asset.appId} className="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-card">
                 <button type="button" onClick={() => setEditing(asset)} className="flex min-w-0 flex-1 flex-col text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                   <span aria-hidden className="flex aspect-4/3 w-full items-center justify-center bg-muted">
                     <Icon className="size-10 text-muted-foreground" />

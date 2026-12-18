@@ -50,7 +50,7 @@ export function QuickChat({ locale, text, bare = false }: { locale: Locale; text
   };
 
   return (
-    <section aria-label={text.title} className={bare ? "flex flex-col gap-2 px-1" : "flex flex-col gap-2 rounded-xl border bg-card p-3"}>
+    <section aria-label={text.title} className={bare ? "flex flex-col gap-2 px-1" : "flex flex-col gap-2 rounded-xl border bg-card shadow-card p-3"}>
       <form
         className="flex items-center gap-2"
         onSubmit={(event) => {

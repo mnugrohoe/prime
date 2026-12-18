@@ -49,7 +49,7 @@ export function NotificationList({
 }) {
   if (items.length === 0) {
     return (
-      <div role="status" className="flex flex-col items-center gap-2 rounded-xl border bg-card px-4 py-8 text-center">
+      <div role="status" className="flex flex-col items-center gap-2 rounded-xl border bg-card shadow-card px-4 py-8 text-center">
         <CircleCheckIcon aria-hidden className="size-6 text-muted-foreground" />
         <p className="font-medium">{text.clear}</p>
         <p className="text-sm text-muted-foreground">{text.clearText}</p>
@@ -69,7 +69,7 @@ export function NotificationList({
             {text.groups[group]}
             <span className="rounded-full bg-muted px-1.5 text-xs leading-5 tabular-nums">{rows.length}</span>
           </h2>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-card">
             {rows.map((item) => {
               const { icon, problem, detail } = attentionParts(item, text, when, amount);
               const reminder = item.kind === "budget" ? undefined : item.reminder;

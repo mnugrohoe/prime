@@ -113,7 +113,7 @@ function Swatch({ label, checked, onPick, style }: { label: string; checked: boo
       aria-checked={checked}
       onClick={onPick}
       className={cn(
-        "flex min-h-16 flex-col items-center gap-1.5 rounded-xl border bg-card p-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex min-h-16 flex-col items-center gap-1.5 rounded-xl border bg-card shadow-card p-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
         checked && "border-primary ring-1 ring-primary",
       )}
     >

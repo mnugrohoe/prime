@@ -171,7 +171,7 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
                       <button
                         type="button"
                         onClick={() => setOpen(debt)}
-                        className="flex h-full min-h-11 w-full flex-col gap-2 rounded-xl border bg-card p-4 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex h-full min-h-11 w-full flex-col gap-2 rounded-xl border bg-card shadow-card p-4 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                           <span className="flex min-w-0 flex-col gap-0.5">

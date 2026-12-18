@@ -194,7 +194,7 @@ export function BudgetBoard({
               {rows.map((row) => {
                 const over = row.spent > row.budget;
                 return (
-                  <li key={row.categoryAppId} className="relative flex flex-col gap-1 rounded-xl border bg-card p-4">
+                  <li key={row.categoryAppId} className="relative flex flex-col gap-1 rounded-xl border bg-card shadow-card p-4">
                     <span className="flex items-center justify-between gap-2 text-sm font-medium">
                       <span className="flex min-w-0 items-center gap-2">
                         <span aria-hidden className="shrink-0 [&_svg]:size-[1.1em]">

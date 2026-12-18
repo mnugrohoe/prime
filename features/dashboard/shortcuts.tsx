@@ -56,7 +56,7 @@ export function Shortcuts({ locale, text, children }: { locale: Locale; text: Sh
   const href = (url: string) => localizePath(locale, url);
   const [all, setAll] = useState(false);
   return (
-    <section aria-labelledby="dash-shortcuts" className="flex flex-col gap-2 rounded-xl border bg-card px-2 pt-2 pb-3">
+    <section aria-labelledby="dash-shortcuts" className="flex flex-col gap-2 rounded-xl border bg-card shadow-card px-2 pt-2 pb-3">
       <div className="flex items-center justify-between gap-2 pl-2">
         <h2 id="dash-shortcuts" className="font-heading text-base font-semibold">
           {text.title}

@@ -51,7 +51,7 @@ The owner's screen draft is the visual reference for page layouts: [Figma Make](
 |---|---|---|
 | Its own palette (teal `#1b9e98` plus blue, indigo, purple, pink, orange, amber, red) and a color per module | The Teal Ocean tokens; modules are not color-coded | DS9, the 60/30/10 rule, antislop R-29 |
 | Emoji as icons (💸 📦 🔧) | Lucide icons | DS32, §6 |
-| Glass panels, large shadows, fade-up and slide animations | Flat cards, the library's own transitions | MOTION 1, antislop R-10 and R-19 |
+| Glass panels, large shadows, fade-up and slide animations | Flat cards with one thin shadow in light mode (owner 2026-12-18, see §3 Surfaces), the library's own transitions | MOTION 1, antislop R-10 and R-19 |
 | A global "Quick Add" button and dialog | Adding happens inside the related screen | Q I2 |
 | Uppercase labels with wide letter spacing on fields and table headers | Sentence case; only the navigation group names are uppercase (the sidebar, and More, the phone's sidebar), at normal spacing | §9, antislop R-06 |
 | Six colored KPI cards with sparklines and trend arrows | One large net number and quiet stat cards; a trend only from real data | DS8, antislop R-14 and R-17 |
@@ -98,8 +98,8 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 1 (DS7)
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `background` | paper `0.985 0.004 196` | `0.165 0.015 210` | The page behind everything |
-| `card` | white | `0.205 0.018 210` | Cards, table containers and list rows on the page |
+| `background` | = `surface-0`, paper `0.972` (was `0.985` before 2026-12-18) | = `surface-0`, `0.165` | The page behind everything |
+| `card` | = `surface-1`, white | = `surface-1`, `0.205` | Cards, table containers and list rows on the page |
 | `popover` | = card | = card | Menus, select lists, tooltips and other floating layers |
 | `primary` | `#0b6b6e` | `#2ed4c7` (text `#062c30`) | The one main action on a screen, and the active navigation item's left stripe (through `sidebar-primary`). Nothing else. Hover is `primary/90`; lighter would drop white text below 4.5:1 |
 | `secondary` | light teal tint | dark teal tint | Other buttons next to the main action |
@@ -116,6 +116,19 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 1 (DS7)
 | `chart-1` to `chart-5` | teal, amber, blue, green, rose at lightness 0.58 (teal 0.60) | the same hues at 0.69 | Chart series only, in that order. Built from `--chart-hue` (the brand's 198.3) and `--chart-step` (72°, 360° / 5) |
 
 Every text pair meets WCAG AA (4.5:1) and the ring and chart colors meet 3:1 against their surface, in both themes (checked 2026-12-04). A focused control shows the full-strength `ring` color: fields and buttons turn their border `ring` with a 3 px `ring/50` halo, a checkbox (no border) gets a 2 px full `ring` (2026-12-18).
+
+**Surfaces and depth** (owner 2026-12-18: "layering color", "card pake drop shadow ga si?"; [23 REDESIGN](docs/23-REDESIGN.md) §1). Each layer sits one step from the one behind it, so a block inside a card reads as inside without a line around it. Light mode steps darker toward the front, dark mode steps lighter.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `surface-0` | `0.972` | `0.165` | The page (`background`) |
+| `surface-1` | white | `0.205` | A card, a sheet, a dialog, a menu (`card`, `popover`) |
+| `surface-2` | `0.960` | `0.250` | A block inside a card: a table header, a summary strip, an empty state, a selected segment (`muted`) |
+| `surface-3` | `0.928` | `0.295` | A thing inside that block: a chip, a code label, a track |
+
+- **Shadows.** `shadow-card` is one very soft shadow on a card in light mode and none in dark mode, where the step in lightness does the work. `shadow-float` is for what floats above the page: menus, pick lists, popovers, the chart tooltip, dialogs, sheets and toasts. Nothing inside a card has a shadow. No `shadow-md`, `-lg`, `-xl` or `-2xl` in components.
+- **At most two cues a layer.** A layer uses two of shadow, border and surface step, never all three plus a ring. A card keeps its thin ring and gets `shadow-card`; a block inside it gets only `surface-2`.
+- Shown on Design system → Surfaces and depth.
 
 **Money.** (DS11, DS12)
 - Income: `+Rp 500.000` in `text-income`.
@@ -282,7 +295,7 @@ Three fonts, each with one job and a reason. Nothing else is loaded. (DS18)
   - The search, filter and group-by row (the Transactions filter chips) sits left of the switch on the pages that have it.
   - Not taken: Pivot, Gantt, Cohort, Map, Activity and Grid. Reports (R4) may add a pivot later.
 - **Popover:** `components/ui/popover.tsx`, for a small tool tied to one field (the amount calculator). Anchored to its trigger, closes with Escape or a click outside. A form or anything longer goes in a sheet.
-- **Menus and pick lists** (Impeccable audit 2026-12-17, fixed 2026-12-18): dropdown menus, select lists and the combobox are solid `popover` (= card) with a thin ring and a `shadow-md`, in the page's own theme. No dark glass, no blur, no `dark` class forced on them: the glass made light-mode menus dark and let the page show through (text at 2.69:1). A destructive item (Delete) keeps its red text in every menu.
+- **Menus and pick lists** (Impeccable audit 2026-12-17, fixed 2026-12-18): dropdown menus, select lists and the combobox are solid `popover` (= card) with a thin ring and `shadow-float` (was `shadow-md` until 2026-12-18), in the page's own theme. No dark glass, no blur, no `dark` class forced on them: the glass made light-mode menus dark and let the page show through (text at 2.69:1). A destructive item (Delete) keeps its red text in every menu.
 - **Close buttons** (2026-12-18): the × of a sheet and of a toast is named by `common.close` in the reader's language (`components/ui/close-label.tsx`, handed down once by the root layout), never an English "Close" in the code. A sheet's × is 44 px under a finger (`pointer-coarse:`), like the dialog's.
 - **Amount field:** `components/amount-input.tsx` takes a typed sum (`12.500+7.500`); while typing, a quiet `= 20.000` (muted, no currency) shows under it, and a half-typed sum is never an error: "not a number" shows only after leaving the field. A calculator icon inside the field, at the right, opens a keypad in a popover (C, delete, ÷ ×, − +, digits, `000`, the decimal sign of the number format, and a tall Enter key ⏎ that puts the total in the field and returns focus to it; keys 44 px). Brackets can still be typed. On a desktop the keypad also takes the keyboard. Every amount field uses it; there is no other calculator. Like a desk calculator (owner 2026-12-09): the digits are grouped as they are typed (`12.500`, `lib/money.ts` `groupTyped`), in the keypad and at the end of the field; either mark typed on the keypad is the decimal key. The keypad works on its own sum: the field and the amount change only on ⏎ (the key, or Enter on the keyboard, even with a key focused; Space presses a focused key), and closing the keypad any other way leaves the field as it was (owner 2026-12-09: "calc only change input state when enter press").
 - **Quick picks under a field** (owner 2026-12-05, 2026-12-09): small outline badges, "Suggested" and "Most used" under Category, "Most used" under Account (the three active accounts with the most entries).

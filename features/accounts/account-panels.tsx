@@ -28,7 +28,7 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={`flex min-w-0 flex-col rounded-xl border bg-card ${className ?? ""}`}>
+    <section aria-labelledby={id} className={`flex min-w-0 flex-col rounded-xl border bg-card shadow-card ${className ?? ""}`}>
       <div className="border-b px-4 py-2">
         {/* a tile title, as on Home (DESIGN.md §4); its explanation in a tip (Clean screens, §5) */}
         <TitleWithTip as="h2" id={id} title={title} tip={hint} aboutLabel={aboutTip.replace("{title}", title)} className="font-heading text-base font-semibold" />

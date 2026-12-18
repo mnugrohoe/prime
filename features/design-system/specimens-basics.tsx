@@ -86,6 +86,50 @@ export function Colors({ text }: { text: ShowcaseText }) {
   );
 }
 
+/**
+ * Surfaces in layers (owner 2026-12-18, docs/23-REDESIGN.md §1): each nested block takes the next step,
+ * and only a page card and what floats carry a shadow.
+ */
+export function Surfaces({ text }: { text: ShowcaseText }) {
+  const d = text.t.demo;
+  return (
+    <>
+      <Specimen name={d.specimens.surfaceSteps} file="app/globals.css" className="block p-0">
+        <div className="flex flex-col gap-3 bg-surface-0 p-4">
+          <code className="text-xs text-muted-foreground">surface-0 · background</code>
+          <div className="flex flex-col gap-3 rounded-xl border bg-surface-1 p-4 shadow-card">
+            <code className="text-xs text-muted-foreground">surface-1 · card · shadow-card</code>
+            <div className="flex flex-col gap-2 rounded-lg bg-surface-2 p-3">
+              <code className="text-xs text-muted-foreground">surface-2 · muted</code>
+              <span className="font-heading text-xl font-semibold tabular-nums">Rp 5.180.000</span>
+              <div className="flex flex-wrap gap-2">
+                {["surface-3", "Rp 12 rb", "Rp 3,8 jt"].map((label) => (
+                  <span key={label} className="rounded-md bg-surface-3 px-2 py-1 text-xs">
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Specimen>
+      <Specimen name={d.specimens.elevation} file="app/globals.css" className="grid grid-cols-1 gap-4 bg-surface-0 p-4 sm:grid-cols-3">
+        <div className="flex h-20 items-end rounded-xl border bg-card p-3 shadow-card">
+          <code className="text-xs text-muted-foreground">shadow-card</code>
+        </div>
+        <div className="flex h-20 items-end rounded-xl bg-popover p-3 shadow-float ring-1 ring-foreground/5">
+          <code className="text-xs text-muted-foreground">shadow-float</code>
+        </div>
+        <div className="flex h-20 items-end rounded-xl border bg-card p-2 shadow-card">
+          <div className="flex w-full items-end rounded-lg bg-surface-2 p-2">
+            <code className="text-xs text-muted-foreground">surface-2 · no shadow</code>
+          </div>
+        </div>
+      </Specimen>
+    </>
+  );
+}
+
 export function Typography({ text }: { text: ShowcaseText }) {
   const d = text.t.demo;
   const rows = [
