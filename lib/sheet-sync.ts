@@ -28,6 +28,29 @@ export function syncSpecs(): ModelSpec[] {
   return [...new Map(modelRegistry.map((s) => [s.name, s])).values()];
 }
 
+/** Models built ahead for a group of tabs, so their rows could go out in one request (`prefetchSheets`). */
+const ahead = new Map<string, ReturnType<typeof buildFromSpec>>();
+
+/**
+ * Reads the rows of many tabs in one request per spreadsheet (gsheet-orm `readMany`); the next `pullTab` of each takes its
+ * rows from there instead of asking Google again (owner 2026-12-18: the sync was the main spender of the read quota). A group
+ * stays small so the rows are still fresh when their tab is reached; a failed prefetch is not an error, each tab then reads for itself.
+ */
+export async function prefetchSheets(specs: ModelSpec[]): Promise<void> {
+  try {
+    const client = await currentSheetsClient();
+    const models = specs.map((spec) => {
+      const model = buildFromSpec(client, spec, false);
+      ahead.set(spec.name, model);
+      return model;
+    });
+    await client.readMany(models, { maxAgeMs: 120_000 });
+  } catch (error) {
+    ahead.clear();
+    await recordLog("sheets.sync", `prefetch: ${reason(error)}`.slice(0, 1500)).catch(() => undefined);
+  }
+}
+
 const specOf = (tab: string) => syncSpecs().find((s) => s.name === tab);
 
 const reason = (error: unknown) => (error instanceof Error ? `${error.name}: ${error.message}` : String(error));
@@ -262,7 +285,9 @@ export async function pullTab(spec: ModelSpec): Promise<TabPull> {
   const table = dataTable(spec.name);
   const client = await currentSheetsClient();
   // fresh, and a row typed by hand gets its app_id here (healIds)
-  const sheetRows = (await buildFromSpec(client, spec, false).findMany({ fresh: true })) as Rec[];
+  const model = ahead.get(spec.name) ?? buildFromSpec(client, spec, false);
+  ahead.delete(spec.name);
+  const sheetRows = (await model.findMany({ fresh: true })) as Rec[];
   const dbRows = await allDbRows(table);
   const queued = await prisma().sync_outbox.findMany({ where: { tab: spec.name }, select: { app_id: true } });
   const renames = await prisma().sync_outbox.findMany({ where: { op: "rename" }, select: { tab: true } });

@@ -32,7 +32,7 @@
   "dependencies": {
     "@assistant-ui/react": "^0.15.40",
     "@base-ui/react": "^1.9.0",
-    "@mnugrohoe/gsheet-orm": "github:mnugrohoe/gsheet-orm#22904edf71756e1413aeebb68b8181e6e66b5d10",
+    "@mnugrohoe/gsheet-orm": "github:mnugrohoe/gsheet-orm#66949fc3269f71abdc3b674dee934206bac4c560",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",

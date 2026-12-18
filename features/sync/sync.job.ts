@@ -1,6 +1,6 @@
 import "server-only";
 import { becomeSupabaseFirst, dataMaster, type DataMaster } from "@/lib/data-store";
-import { drainOutbox, importTab, outboxState, pullTab, syncSpecs, type TabPull } from "@/lib/sheet-sync";
+import { drainOutbox, importTab, outboxState, prefetchSheets, pullTab, syncSpecs, type TabPull } from "@/lib/sheet-sync";
 import { prisma } from "@/lib/prisma";
 import { countErrorsSince } from "@/lib/app-log";
 import { retryAllWrites, writeQueueState } from "@/lib/write-queue";
@@ -18,6 +18,9 @@ import "@/features/important-dates";
 import "@/features/maintenance";
 import "@/features/transactions";
 import "@/features/vendors";
+
+/** Tabs whose rows are fetched in one request (gsheet-orm readMany); small, so the rows are still fresh at each tab's turn. */
+const PREFETCH_TABS = 8;
 
 // The full sync (owner, 2026-12-06: Supabase first, the spreadsheets kept in step; docs/03-ARCHITECTURE.md
 // §5). Run by the midnight job and by Settings → Spreadsheets → Sync now.
@@ -77,11 +80,17 @@ export async function runSync(): Promise<SyncRun> {
     failed.push(...out.failed.map((f) => ({ tab: f.tab, reason: f.reason })));
   };
   await push();
-  for (const spec of syncSpecs()) {
-    try {
-      tabs.push(await pullTab(spec));
-    } catch (error) {
-      failed.push({ tab: spec.name, reason: reason(error) });
+  // eight tabs at a time: their rows come in one request, and are still fresh when each one's turn comes
+  const specs = syncSpecs();
+  for (let i = 0; i < specs.length; i += PREFETCH_TABS) {
+    const group = specs.slice(i, i + PREFETCH_TABS);
+    await prefetchSheets(group);
+    for (const spec of group) {
+      try {
+        tabs.push(await pullTab(spec));
+      } catch (error) {
+        failed.push({ tab: spec.name, reason: reason(error) });
+      }
     }
   }
   await push();

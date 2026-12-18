@@ -192,8 +192,8 @@ importers:
         specifier: ^1.9.0
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@mnugrohoe/gsheet-orm':
-        specifier: github:mnugrohoe/gsheet-orm#22904edf71756e1413aeebb68b8181e6e66b5d10
-        version: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/22904edf71756e1413aeebb68b8181e6e66b5d10(supports-color@7.2.0)
+        specifier: github:mnugrohoe/gsheet-orm#66949fc3269f71abdc3b674dee934206bac4c560
+        version: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/66949fc3269f71abdc3b674dee934206bac4c560(supports-color@7.2.0)
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(supports-color@7.2.0)(zod@4.6.7)
@@ -916,9 +916,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/22904edf71756e1413aeebb68b8181e6e66b5d10':
-    resolution: {gitHosted: true, integrity: sha512-1tgUND3HZbfhfhEh5cZp0LxJWm4hElYwYyew4GJmnRigABj4p6XVY5MuzvQCemRUbCQwFxBF6keuvxow67Ll6g==, tarball: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/22904edf71756e1413aeebb68b8181e6e66b5d10}
-    version: 0.13.0
+  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/66949fc3269f71abdc3b674dee934206bac4c560':
+    resolution: {gitHosted: true, integrity: sha512-tyvgCjciM9ZQ9r2M6W6mlzydYJ3KnZt7NVxcuDhlI+yKc7Oq21BbJEjMSiMx0a8ZoqU6NkOtihkmyWrWde3C1A==, tarball: https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/66949fc3269f71abdc3b674dee934206bac4c560}
+    version: 0.14.1
     engines: {node: '>=18'}
 
   '@modelcontextprotocol/core@2.4.0':
@@ -6859,7 +6859,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/22904edf71756e1413aeebb68b8181e6e66b5d10(supports-color@7.2.0)':
+  '@mnugrohoe/gsheet-orm@https://codeload.github.com/mnugrohoe/gsheet-orm/tar.gz/66949fc3269f71abdc3b674dee934206bac4c560(supports-color@7.2.0)':
     dependencies:
       '@googleapis/sheets': 18.1.3(supports-color@7.2.0)
     transitivePeerDependencies:
