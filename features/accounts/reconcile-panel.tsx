@@ -10,12 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { InfoTip } from "@/components/info-tip";
 import { toast } from "@/components/ui/toast";
-import { formatDate, parseDay } from "@/lib/dates";
+import { parseDay } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { addAdjustment } from "./reconcile.actions";
 import { adjustmentFor } from "./reconcile.rules";
 import { useReconcile } from "./reconcile-state";
+import { useDayText } from "@/components/day-text";
 
 // The part of Reconcile (R1.8) that changes on the page: the period, the statement balance with its one
 // button, and the book balance. It reads the page's state (reconcile-state.tsx) and keeps no copy.
@@ -45,6 +46,7 @@ export function ReconcileBar({
   common: Messages["common"];
   errors: Messages["errors"];
 }) {
+  const writeDay = useDayText();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { accountAppId, currency, range, setRange, sums, loadingSums, sumsFailed, real, setReal } = useReconcile();
@@ -53,7 +55,7 @@ export function ReconcileBar({
   // no button while the sums belong to another range: the difference would be against the wrong day
   const adjustment = real === null || loadingSums ? null : adjustmentFor(sums.after, real);
   const money = (amount: number) => formatMoney(amount, currency, format);
-  const toLabel = formatDate(parseDay(range.to)!);
+  const toLabel = writeDay(parseDay(range.to)!);
 
   function save() {
     if (real === null || !adjustment) return;
@@ -82,7 +84,7 @@ export function ReconcileBar({
   const breakdown = (
     <dl className="flex flex-col gap-1.5 text-sm">
       {[
-        { label: t.before.replace("{date}", formatDate(parseDay(range.from)!)), value: money(sums.before) },
+        { label: t.before.replace("{date}", writeDay(parseDay(range.from)!)), value: money(sums.before) },
         { label: t.moneyIn, value: money(sums.moneyIn) },
         { label: t.moneyOut, value: money(sums.moneyOut) },
         { label: t.after.replace("{date}", toLabel), value: money(sums.after) },

@@ -52,7 +52,7 @@ export interface MemberView {
   receiveEmail: boolean;
   locked: boolean;
   failedAttempts: number;
-  /** dd/MM/yyyy HH:mm, or null for never. */
+  /** "17 Dec 2026, 14:05" in the reader's language, or null for never. */
   lastLogin: string | null;
   unlockRequested: boolean;
   /** The devices signed in to this login. */

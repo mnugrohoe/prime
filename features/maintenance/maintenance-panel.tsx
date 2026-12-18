@@ -8,13 +8,13 @@ import { EmptyState } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
-import { formatDate } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { dueText } from "./maintenance.due-text";
 import { odometers, type RuleStanding } from "./maintenance.overview";
 import type { MaintenanceLog, MaintenanceRule } from "./maintenance.queries";
 import { RuleForm, LogForm } from "./maintenance-forms";
+import { useDayLocale, useDayText } from "@/components/day-text";
 
 export interface MaintenanceText {
   t: Messages["maintenance"];
@@ -70,6 +70,8 @@ export function MaintenancePanel({
   locale: string;
   text: MaintenanceText;
 }) {
+  const writeDay = useDayText();
+  const dayLocale = useDayLocale();
   const { t, common } = text;
   const [editing, setEditing] = useState<Editing | null>(() => {
     const log = logs.find((l) => l.appId === open.log);
@@ -102,7 +104,7 @@ export function MaintenancePanel({
                 <button type="button" onClick={() => setEditing({ kind: "rule", rule: standing.rule })} className={row}>
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="truncate text-sm">{`${assetName.get(standing.rule.assetAppId) ?? "?"} · ${standing.rule.name}`}</span>
-                    <span className="text-xs text-muted-foreground tabular-nums">{dueText(standing, t)}</span>
+                    <span className="text-xs text-muted-foreground tabular-nums">{dueText(standing, t, dayLocale)}</span>
                   </span>
                   {!standing.rule.active ? (
                     <Badge variant="secondary">{common.inactive}</Badge>
@@ -137,7 +139,7 @@ export function MaintenancePanel({
                       {[assetName.get(log.assetAppId) ?? "?", log.ruleAppId ? ruleName.get(log.ruleAppId) : log.notes].filter(Boolean).join(" · ")}
                     </span>
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      {[formatDate(log.date), log.odometerKm !== null && `${log.odometerKm} km`].filter(Boolean).join(" · ")}
+                      {[writeDay(log.date), log.odometerKm !== null && `${log.odometerKm} km`].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                   {log.costIdr !== null && (

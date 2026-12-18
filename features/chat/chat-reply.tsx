@@ -8,17 +8,16 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Markdown } from "./chat-markdown";
 import { ChatTable, type CellAlign } from "./chat-table";
-import { formatDate } from "@/lib/dates";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
+import { useDayText } from "@/components/day-text";
 
 // A bot reply, written on screen in the member's language from its stored data (the database keeps the
 // facts, never the sentence). The tool summaries are short by design (features/assistant/assistant.rules.ts).
 
 export type ChatText = Messages["chat"];
 
-const day = (iso: string) => formatDate(new Date(`${iso}T00:00:00Z`));
 const fill = (template: string, values: Record<string, string | number>) =>
   Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), template);
 
@@ -78,6 +77,7 @@ export function Listing({ head, align, rows, more, t }: { head: string[]; align:
 }
 
 function Answer({ reply, t, format }: { reply: Extract<BotReply, { kind: "answer" }>; t: ChatText; format: NumberFormat }) {
+  const day = useDayText();
   const idr = (n: number) => formatMoney(n, "IDR", format);
   const money = (text: string) => <SenText format={format}>{text}</SenText>;
   const cols = t.answer.cols;
@@ -206,6 +206,7 @@ export function ReplyView({
   changes?: { account?: string; category?: string };
   onCorrect: (field: "account" | "category", appId: string) => void;
 }) {
+  const day = useDayText();
   switch (reply.kind) {
     case "answer":
       return <Answer reply={reply} t={t} format={format} />;

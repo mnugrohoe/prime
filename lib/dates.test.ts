@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendarDate, formatDate, isCalendarDate, monthRange, parseDay, toCalendarDate, toIsoDay, todayIn } from "./dates";
+import { calendarDate, dayText, formatDate, momentText, isCalendarDate, monthRange, parseDay, toCalendarDate, toIsoDay, todayIn } from "./dates";
 
 describe("calendar dates", () => {
   it("are 00:00 UTC of the day", () => expect(calendarDate(2026, 8, 12).toISOString()).toBe("2026-08-12T00:00:00.000Z"));
@@ -54,5 +54,16 @@ describe("monthRange", () => {
   it("crosses the year in December", () => {
     const { start, end } = monthRange(calendarDate(2026, 12, 31));
     expect([toIsoDay(start), toIsoDay(end)]).toEqual(["2026-12-01", "2027-01-01"]);
+  });
+});
+
+describe("dayText and momentText", () => {
+  it("writes a day in words in the reader's language", () => {
+    expect(dayText(calendarDate(2026, 12, 25), "en-GB")).toBe("25 Dec 2026");
+    expect(dayText("2026-12-25", "id-ID")).toBe("25 Des 2026");
+    expect(dayText("2026-12-25T10:00:00Z", "en-GB")).toBe("25 Dec 2026");
+  });
+  it("adds the time in the given time zone", () => {
+    expect(momentText("2026-12-17T07:05:00Z", "en-GB", "Asia/Jakarta")).toBe("17 Dec 2026, 14:05");
   });
 });

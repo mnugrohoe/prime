@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { type Lookups } from "@/features/transactions/client";
-import { day, type Action, type DebtItem, type DebtsText } from "./debts-parts";
+import { type Action, type DebtItem, type DebtsText } from "./debts-parts";
+import { useDayText } from "@/components/day-text";
 
 export function DebtDetail({
   debt,
@@ -24,6 +25,7 @@ export function DebtDetail({
   onStart: (entryAppId: string) => void;
   onEdit: () => void;
 }) {
+  const day = useDayText();
   const { t } = text;
   const accountName = (id: string | null) => lookups.accounts.find((a) => a.appId === id)?.name ?? t.noAccount;
   // a repayment moves money the other way from the debt: out for borrowed, in for lent

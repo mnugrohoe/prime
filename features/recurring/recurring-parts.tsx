@@ -1,7 +1,6 @@
 "use client";
 
 import { type ViewText } from "@/components/view-switch";
-import { formatDate } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { type TransactionsText } from "@/features/transactions/client";
 import { type BillRow } from "./recurring.board";
@@ -32,7 +31,6 @@ export interface BillItem extends BillRow {
   active: boolean;
 }
 
-export const day = (iso: string) => formatDate(new Date(`${iso}T00:00:00Z`));
 
 /** Weekday 1 (Monday) to 7 in the reader's language. */
 export const weekdayName = (n: number, locale: string) =>

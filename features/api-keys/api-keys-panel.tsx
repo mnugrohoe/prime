@@ -50,7 +50,7 @@ export interface ApiKeyView {
   created: string;
   /** Null: never used. */
   lastUsed: string | null;
-  /** dd/MM/yyyy HH:mm; null: never expires. */
+  /** "17 Dec 2026, 14:05" in the reader's language; null: never expires. */
   expires: string | null;
   /** The viewer made it. An Admin or Developer also sees everyone else's. */
   mine: boolean;

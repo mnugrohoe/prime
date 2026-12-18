@@ -8,7 +8,7 @@ import { getDevice } from "@/lib/device";
 import { buttonVariants } from "@/components/ui/button";
 import { readAppSettings } from "@/lib/app-settings";
 import { serverEnv } from "@/lib/env";
-import { intlLocales, localizePath } from "@/lib/i18n/config";
+import { intlLocales, localizePath, type Locale } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import type { Messages } from "@/lib/i18n/messages";
 import {
@@ -48,6 +48,7 @@ import { canAccess } from "@/lib/roles";
 import { ApiKeysPanel, canRevoke, grantableRoles, keyState, listKeys, seesAllKeys } from "@/features/api-keys";
 import { AboutPanel } from "@/features/about";
 import { GuidePanel } from "@/features/guide";
+import { momentText } from "@/lib/dates";
 
 // Settings (F9, docs/02-DESIGN.md §3.4): one page per section, listed in the sidebar while in
 // Settings. Your account for everyone; household data for members, its management for Admins;
@@ -76,19 +77,9 @@ export async function SettingsHome(): Promise<never> {
   redirect(localizePath(await getLocale(), settingsPath(SETTINGS_HOME)));
 }
 
-/** dd/MM/yyyy HH:mm in the user's time zone (Q47). */
-function formatDateTime(iso: string, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).formatToParts(new Date(iso));
-  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  return `${part("day")}/${part("month")}/${part("year")} ${part("hour")}:${part("minute")}`;
+/** A moment in words with its time, in the user's time zone and language: "17 Dec 2026, 14:05". */
+function formatDateTime(iso: string, timeZone: string, locale: string): string {
+  return momentText(iso, locale, timeZone);
 }
 
 /** The service account address to share spreadsheets with; empty when the environment lacks it. */
@@ -120,7 +111,7 @@ export async function SettingsScreen({ params }: { params: SectionParams }) {
       <header>
         <TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />
       </header>
-      <SectionBody section={section} user={user} messages={messages} />
+      <SectionBody section={section} user={user} messages={messages} locale={locale} />
     </div>
   );
 }
@@ -130,10 +121,12 @@ async function SectionBody({
   section,
   user,
   messages,
+  locale,
 }: {
   section: SettingsSection;
   user: CurrentUser;
   messages: Messages;
+  locale: Locale;
 }) {
   const t = messages.settings;
   const errors = messages.errors;
@@ -226,7 +219,7 @@ async function SectionBody({
             receiveEmail: m.receiveEmail,
             locked: m.locked,
             failedAttempts: m.failedAttempts,
-            lastLogin: m.lastLoginAt ? formatDateTime(m.lastLoginAt, user.timezone) : null,
+            lastLogin: m.lastLoginAt ? formatDateTime(m.lastLoginAt, user.timezone, intlLocales[locale]) : null,
             unlockRequested: m.unlockRequested,
             sessions: views.get(m.id) ?? [],
           }))}
@@ -239,7 +232,7 @@ async function SectionBody({
       const keys = await listKeys(seesAllKeys(user.role) ? undefined : user.id);
       const grantable = grantableRoles(user.role);
       const now = new Date();
-      const day = (date: Date) => formatDateTime(date.toISOString(), user.timezone).slice(0, 10);
+      const day = (date: Date) => new Intl.DateTimeFormat(intlLocales[locale], { day: "numeric", month: "short", year: "numeric", timeZone: user.timezone }).format(date);
       return (
         <div className="flex flex-col gap-6">
         <ApiKeysPanel
@@ -254,14 +247,14 @@ async function SectionBody({
             state: keyState(key, now),
             createdBy: key.createdByName,
             created: day(key.createdAt),
-            lastUsed: key.lastUsedAt ? formatDateTime(key.lastUsedAt.toISOString(), user.timezone) : null,
-            expires: key.expiresAt ? formatDateTime(key.expiresAt.toISOString(), user.timezone) : null,
+            lastUsed: key.lastUsedAt ? formatDateTime(key.lastUsedAt.toISOString(), user.timezone, intlLocales[locale]) : null,
+            expires: key.expiresAt ? formatDateTime(key.expiresAt.toISOString(), user.timezone, intlLocales[locale]) : null,
             mine: key.createdBy === user.id,
             revocable: canRevoke(user, key),
           }))}
           text={{ t: messages.apiKeys, common: messages.common, roles: messages.roles, errors }}
         />
-        <ConnectedApps formatTime={(iso) => formatDateTime(iso, user.timezone)} userId={user.id} all={canAccess(user.role, "developer")} />
+        <ConnectedApps formatTime={(iso) => formatDateTime(iso, user.timezone, intlLocales[locale])} userId={user.id} all={canAccess(user.role, "developer")} />
         </div>
       );
     }
@@ -281,7 +274,7 @@ async function SectionBody({
             debugMode={own?.debugMode ?? false}
             logs={logs.map((log) => ({
               id: log.id,
-              time: formatDateTime(log.createdAt, user.timezone),
+              time: formatDateTime(log.createdAt, user.timezone, intlLocales[locale]),
               context: log.context,
               message: log.message,
               level: log.level,
@@ -294,7 +287,7 @@ async function SectionBody({
             queues={queues}
             t={t.developer.queues}
             aboutTip={messages.common.aboutTip}
-            time={(at) => formatDateTime(at.toISOString(), user.timezone)}
+            time={(at) => formatDateTime(at.toISOString(), user.timezone, intlLocales[locale])}
           />
           <section aria-labelledby="job-runs" className="flex flex-col gap-2">
             <h2 id="job-runs" className="text-sm font-medium">
@@ -309,7 +302,7 @@ async function SectionBody({
                     {run ? (
                       <span className={run.status === "FAILED" ? "text-destructive" : "text-muted-foreground"}>
                         {t.data.status[run.status]} · {t.data.ranAt}{" "}
-                        <span className="tabular-nums">{formatDateTime(run.startedAt, user.timezone)}</span>
+                        <span className="tabular-nums">{formatDateTime(run.startedAt, user.timezone, intlLocales[locale])}</span>
                       </span>
                     ) : (
                       <span className="text-muted-foreground">{t.data.never}</span>
@@ -328,7 +321,7 @@ async function SectionBody({
               </>
             ) },
             { key: "history", label: t.developer.tabs.history, content: (
-              <ChangeHistory changes={changes} t={t.developer.history} aboutTip={messages.common.aboutTip} time={(at) => formatDateTime(at.toISOString(), user.timezone)} />
+              <ChangeHistory changes={changes} t={t.developer.history} aboutTip={messages.common.aboutTip} time={(at) => formatDateTime(at.toISOString(), user.timezone, intlLocales[locale])} />
             ) },
           ]}
         />

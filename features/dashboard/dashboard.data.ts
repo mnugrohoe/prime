@@ -110,7 +110,7 @@ export async function loadDashboard() {
     debts: debts.map((d) => ({ type: d.type === "LENT" ? "LENT" : "BORROWED", ...debtProgress(d, ledger.debts[d.appId] ?? []) })),
     todos,
     fuelThisMonth: fills.filter((l) => toIsoDay(l.date).startsWith(monthKey)).reduce((sum, l) => sum + l.totalCost, 0),
-    service: urgent ? { name: `${assetName.get(urgent.rule.assetAppId)} · ${urgent.rule.name}`, when: dueText(urgent, messages.maintenance), overdue: urgent.due.state === "overdue" } : null,
+    service: urgent ? { name: `${assetName.get(urgent.rule.assetAppId)} · ${urgent.rule.name}`, when: dueText(urgent, messages.maintenance, intlLocales[locale]), overdue: urgent.due.state === "overdue" } : null,
     dates: importantDates.filter((d) => d.active).map((d) => {
       const next = nextOccurrence(d, today);
       return { title: d.title, next: next ? toIsoDay(next) : null };

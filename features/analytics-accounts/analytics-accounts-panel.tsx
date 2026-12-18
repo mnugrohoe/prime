@@ -14,7 +14,7 @@ import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@
 import { Switch } from "@/components/ui/switch";
 import { AmountInput } from "@/components/amount-input";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
-import { formatDate, toIsoDay } from "@/lib/dates";
+import { toIsoDay } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { saveAnalyticsAccount, setAnalyticsAccountActive } from "./analytics-account.actions";
@@ -22,6 +22,7 @@ import type { AnalyticsAccount } from "./analytics-account.rules";
 import { EmptyState } from "@/components/states";
 import { useViewMode, ViewSwitch, type ViewText } from "@/components/view-switch";
 import { useSaveAction } from "@/hooks/use-save-action";
+import { useDayText } from "@/components/day-text";
 
 // Analytics accounts: events and projects that transactions are tagged with, as a list or cards.
 
@@ -49,6 +50,7 @@ export function AnalyticsAccountsPanel({
   locale: string;
   text: AnalyticsText;
 }) {
+  const writeDay = useDayText();
   const { t, common } = text;
   const [editing, setEditing] = useState<AnalyticsAccount | "new" | null>(null);
   const [showInactive, setShowInactive] = useState(false);
@@ -107,8 +109,8 @@ export function AnalyticsAccountsPanel({
                   {account.startDate && (
                     <span className="text-xs text-muted-foreground tabular-nums">
                       {account.endDate
-                        ? t.period.replace("{start}", formatDate(account.startDate)).replace("{end}", formatDate(account.endDate))
-                        : t.openEnded.replace("{start}", formatDate(account.startDate))}
+                        ? t.period.replace("{start}", writeDay(account.startDate)).replace("{end}", writeDay(account.endDate))
+                        : t.openEnded.replace("{start}", writeDay(account.startDate))}
                     </span>
                   )}
                 </button>
@@ -136,8 +138,8 @@ export function AnalyticsAccountsPanel({
                     {account.startDate && (
                       <span className="text-xs text-muted-foreground tabular-nums">
                         {account.endDate
-                          ? t.period.replace("{start}", formatDate(account.startDate)).replace("{end}", formatDate(account.endDate))
-                          : t.openEnded.replace("{start}", formatDate(account.startDate))}
+                          ? t.period.replace("{start}", writeDay(account.startDate)).replace("{end}", writeDay(account.endDate))
+                          : t.openEnded.replace("{start}", writeDay(account.startDate))}
                       </span>
                     )}
                   </span>

@@ -25,12 +25,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { formatDate, parseDay, toIsoDay } from "@/lib/dates";
+import { toIsoDay } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { deleteImportantDate, saveImportantDate } from "./important-date.actions";
 import type { ImportantDate } from "./important-date.queries";
 import { dateKinds, repeats, type DateKind, type Repeat } from "./important-date.rules";
 import { useSaveAction } from "@/hooks/use-save-action";
+import { useDayText } from "@/components/day-text";
 
 export interface ImportantDatesText {
   t: Messages["importantDates"];
@@ -51,7 +52,7 @@ interface Shared {
 export function ImportantDatesPanel({ heading, dates, ...shared }: Shared & { heading: React.ReactNode; dates: Row[] }) {
   const { t } = shared.text;
   const [editing, setEditing] = useState<Row | "new" | null>(null);
-  const day = (iso: string) => formatDate(parseDay(iso)!);
+  const day = useDayText();
   return (
     <>
       {/* one header: the title, then Add (2026-12-17, same as Recurring, Debts and Categories) */}

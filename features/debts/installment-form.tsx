@@ -12,15 +12,17 @@ import { Input } from "@/components/ui/input";
 import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import type { ActionResult } from "@/lib/action-result";
-import { formatDate, parseDay } from "@/lib/dates";
+import { parseDay } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { isGroup, treeOrder } from "@/features/categories/client";
 import type { Lookups } from "@/features/transactions/client";
 import { installmentPlan } from "./debt.rules";
 import type { DebtsText } from "./debts-board";
 import { saveInstallment } from "./installment.actions";
+import { useDayText } from "@/components/day-text";
 
 export function InstallmentForm({ lookups, text, onDone }: { lookups: Lookups; text: DebtsText; onDone: () => void }) {
+  const writeDay = useDayText();
   const { t, common, errors } = text;
   const cards = lookups.accounts.filter((a) => a.active && a.type === "CREDIT_CARD");
   const categories = treeOrder(lookups.categories.filter((c) => c.type === "EXPENSE" && c.active && !isGroup(c, lookups.categories)));
@@ -158,7 +160,7 @@ export function InstallmentForm({ lookups, text, onDone }: { lookups: Lookups; t
         </Field>
         {plan && (
           <p className="text-sm text-muted-foreground tabular-nums">
-            <SenText format={lookups.format}>{t.installment.summary.replace("{total}", formatMoney(plan.total, currency, lookups.format)).replace("{date}", formatDate(plan.endDate))}</SenText>
+            <SenText format={lookups.format}>{t.installment.summary.replace("{total}", formatMoney(plan.total, currency, lookups.format)).replace("{date}", writeDay(plan.endDate))}</SenText>
           </p>
         )}
       </div>

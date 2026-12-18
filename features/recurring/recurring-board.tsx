@@ -16,9 +16,10 @@ import { EntrySheet, prefilledEntry, type FormTarget, type Lookups } from "@/fea
 import { billSections } from "./recurring.board";
 import { AutoPayBadge, BillCalendar, BillCards, BillTable } from "./recurring-views";
 import { useDevice } from "@/components/device";
-import { day, scheduleText, type BillItem, type RecurringText } from "./recurring-parts";
+import { scheduleText, type BillItem, type RecurringText } from "./recurring-parts";
 import { BillDetail } from "./bill-detail";
 import { RecurringForm } from "./recurring-form";
+import { useDayText } from "@/components/day-text";
 export { type RecurringText } from "./recurring-parts";
 export { type BillItem } from "./recurring-parts";
 export { scheduleText } from "./recurring-parts";
@@ -42,6 +43,7 @@ export function RecurringBoard({
   lookups: Lookups;
   text: RecurringText;
 }) {
+  const day = useDayText();
   const { t } = text;
   const [open, setOpen] = useState<BillItem | null>(null);
   const [editing, setEditing] = useState<BillItem | "new" | null>(null);

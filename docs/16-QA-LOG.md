@@ -265,7 +265,7 @@ This is where the references in the other docs point. `(Q30)`, `(Q P5 c)` or `(Q
 | Q44 | Who computes derived values | (b) The app. Sheet formulas are visual aids and are never written | ✅ |
 | Q45 | Short id rule | (c) A sheet formula of date plus row number | ✅ (display only, Q58, Q70) |
 | Q46 | Transaction types | Six: `EXPENSE`, `INCOME`, `TRANSFER_IN`, `TRANSFER_OUT`, `OFFICE_INCOME`, `OFFICE_EXPENSE` | ✅ |
-| Q47 | Currency and date values | ISO codes in data, `Rp` on screen. Dates `dd/MM/yyyy` | ✅ |
+| Q47 | Currency and date values | ISO codes in data, `Rp` on screen. Dates in text in words in the reader's language (`25 Des 2026`), date fields `dd/MM/yyyy` (owner 2026-12-18; was `dd/MM/yyyy` everywhere) | ✅ |
 | Q48 | Adjustments in reports | Included. Opening balance and transfers excluded | ✅ |
 | Q49 | Budget storage | Rows with `start_date` and `end_date` | ✅ |
 | Q50 | Debt types | Hutang and Piutang, settled by `Loan Expense` and `Loan Income` | ✅ |

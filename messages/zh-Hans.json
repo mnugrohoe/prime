@@ -498,7 +498,7 @@
       "language": "语言",
       "languageHint": "尚未翻译的文字以英文显示。",
       "numberFormat": "数字格式",
-      "numberFormatHint": "所有页面中金额和数字的写法（千位分隔符和小数点）。日期一律显示为 dd/MM/yyyy。",
+      "numberFormatHint": "所有页面中金额和数字的写法（千位分隔符和小数点）。文字中的日期以你的语言书写（2026年12月25日），日期输入框使用 dd/MM/yyyy。",
       "numberFormatCaptions": {
         "id": "千位用点，小数用逗号",
         "en": "千位用逗号，小数用点"

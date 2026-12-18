@@ -16,12 +16,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useSaveAction } from "@/hooks/use-save-action";
-import { formatDate } from "@/lib/dates";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import type { FuelText } from "./fuel-panel";
 import { deleteFuelLog } from "./fuel.actions";
 import type { FuelLog, FuelType } from "./fuel.queries";
 import { economy, fillStats, isMilestone, monthSummaries, stationVisits, unusualTanks, type FillStats, type MonthSummary } from "./fuel.rules";
+import { useDayText } from "@/components/day-text";
 
 // One vehicle's fill-ups as a timeline, newest first, each month headed by what it came to. A row opens to
 // its details (owner 2026-12-17, after the refuelling app the household used).
@@ -39,6 +39,7 @@ interface Props {
 }
 
 export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props) {
+  const writeDay = useDayText();
   const { t, common } = text;
   const [open, setOpen] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
@@ -121,7 +122,7 @@ export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props
                       </span>
                       <span className="flex justify-between gap-3 text-xs text-muted-foreground tabular-nums">
                         <span className={unusual.has(log.appId) ? "min-w-0" : "truncate"}>{[`${number(log.odometerKm)} km`, economyOf !== undefined && perLiterText(economyOf), unusual.has(log.appId) && t.unusual, `${log.liters} l`].filter(Boolean).join(" · ")}</span>
-                        <span className="shrink-0">{formatDate(log.date)}</span>
+                        <span className="shrink-0">{writeDay(log.date)}</span>
                       </span>
                     </span>
                     <ChevronDownIcon aria-hidden className={`size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} />
@@ -179,13 +180,14 @@ export function FuelHistory({ logs, types, format, locale, text, onEdit }: Props
 
 /** How often this vehicle fills up and what that comes to, above its list. */
 function Routine({ routine, next, money, number, text }: { routine: NonNullable<FillStats["routine"]>; next: FillStats["next"]; money: (value: number) => React.ReactNode; number: (value: number) => string; text: FuelText }) {
+  const writeDay = useDayText();
   const { t } = text;
   const rows: [string, React.ReactNode][] = [
     [t.everyKm, `${number(routine.kmPerFill)} km`],
     [t.everyDays, routine.daysPerFill > 0 ? number(routine.daysPerFill) : null],
     [t.costPerKm, money(routine.costPerKm)],
     [t.monthly, routine.monthlyCost === null ? null : money(routine.monthlyCost)],
-    [t.next, next && `${formatDate(next.date)} · ${number(next.km)} km`],
+    [t.next, next && `${writeDay(next.date)} · ${number(next.km)} km`],
   ];
   return (
     <section className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-sm">

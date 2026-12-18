@@ -2,10 +2,10 @@
 
 import { createContext, use, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { formatDate } from "@/lib/dates";
 import type { EntryMode } from "@/features/categories/client";
 import { EntrySheet, prefilledEntry, type FormTarget, type Lookups, type TransactionsText } from "@/features/transactions/client";
 import type { AttentionItem } from "./dashboard-cards";
+import { useDayText } from "@/components/day-text";
 
 // Home's entry form (owner 2026-12-09: "not instant open"): Add expense, Add income, Transfer and a bill's
 // Pay open the transaction form on Home itself, instead of going to Transactions or Recurring first. The
@@ -24,6 +24,7 @@ type Bill = Extract<AttentionItem, { kind: "bill" }>;
 const HomeEntry = createContext<{ add: (mode: EntryMode) => void; pay: (bill: Bill) => void } | null>(null);
 
 export function HomeEntryProvider({ entry, children }: { entry: HomeEntryData; children: React.ReactNode }) {
+  const writeDay = useDayText();
   const [target, setTarget] = useState<FormTarget | null>(null);
   const { lookups } = entry;
 
@@ -34,7 +35,7 @@ export function HomeEntryProvider({ entry, children }: { entry: HomeEntryData; c
       keepDate: true,
       keepLinks: true,
       title: entry.payTitle,
-      note: entry.payNote.replace("{name}", bill.name).replace("{date}", formatDate(new Date(`${bill.pay.due}T00:00:00Z`))),
+      note: entry.payNote.replace("{name}", bill.name).replace("{date}", writeDay(new Date(`${bill.pay.due}T00:00:00Z`))),
       // paid today, whichever period it pays (owner 2026-12-08, audit 011), as on Recurring
       entry: prefilledEntry({
         date: lookups.today,

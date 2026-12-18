@@ -47,13 +47,13 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Money } from "@/components/money";
-import { formatDate } from "@/lib/dates";
 import { getColorByString } from "@/lib/utils/color";
 import type { ListFilter, ListRow, Lookups } from "./transaction.view";
 import { useVirtualRows } from "./use-virtual-rows";
 import { DeleteConfirm, listBlocked, ListStatus, LoadMore, TransactionFilters, type TransactionsText } from "./transaction-list-parts";
 import { ListEmpty } from "./transaction-list-empty";
 import { groupByValues, useTransactionList, type DeletePick, type GroupBy, type GroupHeader } from "./use-transaction-list";
+import { useDayText } from "@/components/day-text";
 
 // the form loads when the list is on screen, not with the first page (docs/17-PERFORMANCE.md #4)
 const TransactionSheet = dynamic(() => import("./transaction-form").then((m) => m.TransactionSheet), { ssr: false });
@@ -100,6 +100,7 @@ export function TransactionListDesktop({
    */
   aside?: ReactNode;
 }) {
+  const writeDay = useDayText();
   const { t, people } = text;
   const list = useTransactionList({ lookups, initialFilter, lockedAccountAppId, text });
   const { selected, selectedRows, allSelected, groupBy } = list;
@@ -156,7 +157,7 @@ export function TransactionListDesktop({
     column.display({
       id: "date",
       header: t.columns.date,
-      cell: ({ row }) => (row.depth === 0 ? <span className="tabular-nums">{formatDate(row.original.date)}</span> : null),
+      cell: ({ row }) => (row.depth === 0 ? <span className="tabular-nums">{writeDay(row.original.date)}</span> : null),
     }),
     column.display({
       id: "person",

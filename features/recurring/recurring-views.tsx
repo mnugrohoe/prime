@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { PencilIcon, ZapIcon } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MonthCalendar, type CalendarEvent } from "@/components/month-calendar";
-import { formatDate } from "@/lib/dates";
 import type { Lookups } from "@/features/transactions/client";
 import { dueDaysIn } from "./recurring.board";
 import type { BillItem, RecurringText } from "./recurring-board";
+import { useDayText } from "@/components/day-text";
 
 // The Recurring page's Cards and Calendar modes (DESIGN.md §9 "View modes"). Cards: a column per
 // section, kanban-style, scrolling sideways when they do not fit. Calendar: each bill on its due days,
@@ -18,7 +18,6 @@ import type { BillItem, RecurringText } from "./recurring-board";
 
 type Money = (bill: Pick<BillItem, "accountAppId" | "isVariable">, amount: number) => string;
 
-const day = (iso: string) => formatDate(new Date(`${iso}T00:00:00Z`));
 
 export function BillCards({
   groups,
@@ -36,6 +35,7 @@ export function BillCards({
   /** The Pay action for a bill that can be paid now, else null. */
   onPay: (bill: BillItem) => (() => void) | null;
 }) {
+  const day = useDayText();
   const { t } = text;
   return (
     <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
@@ -152,6 +152,7 @@ export function BillTable({
   onPay: (bill: BillItem) => (() => void) | null;
   onEdit: (bill: BillItem) => void;
 }) {
+  const day = useDayText();
   const { t } = text;
   const muted = section === "paid" || section === "ended";
   return (

@@ -1,6 +1,7 @@
 import "server-only";
 import { after } from "next/server";
 import { messagesFor } from "@/lib/i18n/dictionaries";
+import { defaultLocale, hasLocale, intlLocales } from "@/lib/i18n/config";
 import { recordLog } from "@/lib/app-log";
 import { runAsApi } from "@/lib/api-context";
 import { canAccess } from "@/lib/roles";
@@ -88,7 +89,7 @@ async function handleText(message: Message, door: ChatDoor) {
     await sendText(chatId, escapeHtml(t.failed));
     return;
   }
-  const rendered = renderReply(sent.data.bot.payload.reply, t, (settings?.numberFormat ?? "id") as NumberFormat, sent.data.bot.id);
+  const rendered = renderReply(sent.data.bot.payload.reply, t, (settings?.numberFormat ?? "id") as NumberFormat, sent.data.bot.id, intlLocales[hasLocale(user.locale) ? user.locale : defaultLocale]);
   await sendText(chatId, rendered.html, rendered.buttons);
 }
 
@@ -120,7 +121,7 @@ async function handleTap(tap: Tap, door: ChatDoor) {
     await sendText(chat.id, escapeHtml(sent.error.code === "CONFLICT" ? t.stale : t.failed));
     return;
   }
-  const rendered = renderReply(sent.data.bot.payload.author === "bot" ? sent.data.bot.payload.reply : { kind: "unknown" }, t, (settings?.numberFormat ?? "id") as NumberFormat, sent.data.bot.id);
+  const rendered = renderReply(sent.data.bot.payload.author === "bot" ? sent.data.bot.payload.reply : { kind: "unknown" }, t, (settings?.numberFormat ?? "id") as NumberFormat, sent.data.bot.id, intlLocales[hasLocale(user.locale) ? user.locale : defaultLocale]);
   await sendText(chat.id, rendered.html, rendered.buttons);
 }
 

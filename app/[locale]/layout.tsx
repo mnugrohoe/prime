@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import "../globals.css";
 import { cn } from "@/lib/utils";
-import { locales } from "@/lib/i18n/config";
+import { intlLocales, locales } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toast";
 import { CloseLabelProvider } from "@/components/ui/close-label";
+import { DayLocaleProvider } from "@/components/day-text";
 import { QueryProvider } from "@/components/query-provider";
 import { ThemeProvider } from "next-themes";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -57,9 +58,10 @@ export default async function RootLayout({
   children,
 }: LayoutProps<"/[locale]">) {
   const { common } = await getMessages();
+  const locale = await getLocale();
   return (
     <html
-      lang={await getLocale()}
+      lang={locale}
       className={cn(
         "h-full",
         "antialiased",
@@ -81,11 +83,13 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full flex flex-col font-sans">
         <CloseLabelProvider label={common.close}>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <QueryProvider>
-              <TooltipProvider>{children}</TooltipProvider>
-            </QueryProvider>
-          </ThemeProvider>
+          <DayLocaleProvider locale={intlLocales[locale]}>
+            <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+              <QueryProvider>
+                <TooltipProvider>{children}</TooltipProvider>
+              </QueryProvider>
+            </ThemeProvider>
+          </DayLocaleProvider>
           <Toaster />
         </CloseLabelProvider>
         {/* real-user LCP, INP and CLS at p75 from the family's phones (docs/17-PERFORMANCE.md #5) */}

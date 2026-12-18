@@ -13,7 +13,7 @@ import { clearServerLogs, saveDebugMode } from "./settings.actions";
 
 export interface LogRow {
   id: number;
-  /** dd/MM/yyyy HH:mm in the user's time zone. */
+  /** "17 Dec 2026, 14:05" in the user's time zone and language. */
   time: string;
   context: string;
   message: string;

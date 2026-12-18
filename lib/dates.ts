@@ -29,11 +29,34 @@ export function todayIn(timeZone: string, now: Date = new Date()): Date {
   return calendarDate(part("year"), part("month"), part("day"));
 }
 
-/** `dd/MM/yyyy` (Q47). */
+/** `dd/MM/yyyy` (Q47): what a date field takes and shows. To show a date in text use dayText. */
 export function formatDate(date: Date): string {
   const dd = String(date.getUTCDate()).padStart(2, "0");
   const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
   return `${dd}/${mm}/${date.getUTCFullYear()}`;
+}
+
+/**
+ * A day in words in the reader's language, for text (owner 2026-12-18, audit re-check: three date styles
+ * on one screen): "25 Dec 2026", "25 Des 2026", "2026年12月25日". `locale` is an Intl locale
+ * (intlLocales); a value is a calendar date or `yyyy-MM-dd`. Date fields keep dd/MM/yyyy (formatDate).
+ */
+export function dayText(value: Date | string, locale: string): string {
+  const date = typeof value === "string" ? new Date(`${value.slice(0, 10)}T00:00:00Z`) : value;
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+}
+
+/** A moment in words with its time, in the given time zone: "17 Dec 2026, 14:05". */
+export function momentText(value: Date | string, locale: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone,
+  }).format(typeof value === "string" ? new Date(value) : value);
 }
 
 /** `yyyy-MM-dd`, the value of an `<input type="date">`. */

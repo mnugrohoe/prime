@@ -8,7 +8,7 @@ import { listFuelLogs } from "@/features/fuel";
 import { listAssets } from "@/features/assets";
 import { requireSession } from "@/features/auth";
 import { todayIn } from "@/lib/dates";
-import { localizePath } from "@/lib/i18n/config";
+import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { SectionTabs } from "./section-tabs";
 import { dueText } from "./maintenance.due-text";
@@ -53,7 +53,7 @@ export async function TasksScreen() {
                 <li key={s.rule.appId} className="flex min-h-12 flex-wrap items-center justify-between gap-2 px-3 py-2">
                   <span className="flex min-w-0 flex-col gap-1">
                     <span className="truncate text-sm">{`${names.get(s.rule.assetAppId)} · ${s.rule.name}`}</span>
-                    <span className={`text-xs tabular-nums ${group.key === "overdue" ? "text-destructive" : "text-muted-foreground"}`}>{dueText(s, t)}</span>
+                    <span className={`text-xs tabular-nums ${group.key === "overdue" ? "text-destructive" : "text-muted-foreground"}`}>{dueText(s, t, intlLocales[locale])}</span>
                   </span>
                   <Link href={`${localizePath(locale, "/maintenance")}?asset=${s.rule.assetAppId}&rule=${s.rule.appId}`} className={buttonVariants({ variant: "outline", className: "min-h-12 md:min-h-8" })}>
                     {t.addLog}

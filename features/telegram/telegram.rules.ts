@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { BotReply } from "@/features/assistant/client";
 import { cutAnswer } from "@/features/assistant/assistant.rules";
-import { formatDate } from "@/lib/dates";
+import { dayText } from "@/lib/dates";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
@@ -57,7 +57,6 @@ export function parseCommand(text: string): { command: "start" | "help" | "stop"
 export const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 const fill = (template: string, values: Record<string, string | number>) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), template);
-const day = (iso: string) => formatDate(new Date(`${iso}T00:00:00Z`));
 
 /** Rows as aligned monospaced text; the first column left, the others right. */
 export function monoTable(head: string[], rows: string[][]): string {
@@ -91,7 +90,8 @@ interface AnswerData {
   todos?: { title: string; assignee: string; dueDate: string | null; overdue: boolean }[];
 }
 
-function answerHtml(tool: string, raw: Record<string, unknown>, t: ChatText, format: NumberFormat): string {
+function answerHtml(tool: string, raw: Record<string, unknown>, t: ChatText, format: NumberFormat, locale: string): string {
+  const day = (iso: string) => dayText(iso, locale);
   // a stored answer keeps up to KEPT rows for the in-app chat; a Telegram message shows TOP and counts the rest
   const d = cutAnswer(raw) as AnswerData;
   const idr = (n: number) => formatMoney(n, "IDR", format);
@@ -133,13 +133,15 @@ function answerHtml(tool: string, raw: Record<string, unknown>, t: ChatText, for
 }
 
 /** One bot reply as Telegram text and buttons. `messageId` is the stored bot message the buttons belong to. */
-export function renderReply(reply: BotReply, t: ChatText, format: NumberFormat, messageId: string): Rendered {
+/** `locale` is the reader's Intl locale (intlLocales), for dates in words. */
+export function renderReply(reply: BotReply, t: ChatText, format: NumberFormat, messageId: string, locale = "en-GB"): Rendered {
+  const day = (iso: string) => dayText(iso, locale);
   const plain = (text: string): Rendered => ({ html: escapeHtml(text), buttons: [] });
   switch (reply.kind) {
     case "answer":
-      return { html: answerHtml(reply.tool, reply.data, t, format), buttons: [] };
+      return { html: answerHtml(reply.tool, reply.data, t, format, locale), buttons: [] };
     case "answers":
-      return { html: reply.items.map((item) => answerHtml(item.tool, item.data, t, format)).join("\n\n"), buttons: [] };
+      return { html: reply.items.map((item) => answerHtml(item.tool, item.data, t, format, locale)).join("\n\n"), buttons: [] };
     case "saved":
       return {
         html: escapeHtml(fill(t.saved, { amount: formatMoney(reply.amount, reply.currency as Currency, format), category: reply.category, account: reply.account, date: day(reply.date) })),

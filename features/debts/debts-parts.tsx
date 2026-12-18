@@ -1,7 +1,6 @@
 "use client";
 
 import { type ViewText } from "@/components/view-switch";
-import { formatDate } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { type TransactionsText } from "@/features/transactions/client";
 import { type DebtProgress, type DebtType } from "./debt.rules";
@@ -31,4 +30,3 @@ export interface DebtItem extends DebtProgress {
 
 export type Action = "repay" | "more" | "start";
 
-export const day = (iso: string) => formatDate(new Date(`${iso}T00:00:00Z`));

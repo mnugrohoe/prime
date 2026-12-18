@@ -18,7 +18,7 @@ import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/she
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import type { ActionResult } from "@/lib/action-result";
-import { formatDate, toIsoDay } from "@/lib/dates";
+import { toIsoDay } from "@/lib/dates";
 import { defaultLocale, hasLocale, localizePath } from "@/lib/i18n/config";
 import { persons, type Person } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
@@ -26,6 +26,7 @@ import { formatMoney, type NumberFormat } from "@/lib/money";
 import { purchaseChoices, saveAsset, type PurchaseChoice } from "./asset.actions";
 import type { Asset } from "./asset.queries";
 import { assetStatuses, assetTypes, type AssetStatus, type AssetType } from "./asset.rules";
+import { useDayText } from "@/components/day-text";
 
 export interface AssetText {
   t: Messages["assets"];
@@ -38,6 +39,7 @@ const icons: Record<AssetType, typeof PackageIcon> = { PROPERTY: HouseIcon, VEHI
 
 /** The page's title comes in as heading, so Add sits beside it as on Recurring, Debts and Categories. */
 export function AssetsPanel({ heading, assets, format, locale, text }: { heading: React.ReactNode; assets: Asset[]; format: NumberFormat; locale: string; text: AssetText }) {
+  const writeDay = useDayText();
   const { t } = text;
   const [editing, setEditing] = useState<Asset | "new" | null>(null);
   const [showGone, setShowGone] = useState(false);
@@ -82,7 +84,7 @@ export function AssetsPanel({ heading, assets, format, locale, text }: { heading
                     <span className="truncate text-xs text-muted-foreground">
                       {[t.types[asset.type], asset.plateNumber, asset.owner && text.people[asset.owner]].filter(Boolean).join(" · ")}
                     </span>
-                    {asset.warrantyEnd && <span className="truncate text-xs text-muted-foreground">{t.warrantyUntil.replace("{date}", formatDate(asset.warrantyEnd))}</span>}
+                    {asset.warrantyEnd && <span className="truncate text-xs text-muted-foreground">{t.warrantyUntil.replace("{date}", writeDay(asset.warrantyEnd))}</span>}
                     {value !== null && (
                       <span className="mt-auto pt-1 text-sm tabular-nums">
                         <SenText format={format}>{formatMoney(value, "IDR", format)}</SenText>
@@ -117,6 +119,7 @@ export function AssetsPanel({ heading, assets, format, locale, text }: { heading
 const iso = (date: Date | null | undefined) => (date ? toIsoDay(date) : "");
 
 function AssetForm({ asset, format, locale, text, onDone }: { asset: Asset | null; format: NumberFormat; locale: string; text: AssetText; onDone: () => void }) {
+  const writeDay = useDayText();
   const { t, common, errors } = text;
   const [values, setValues] = useState(() => ({
     name: asset?.name ?? "",
@@ -256,7 +259,7 @@ function AssetForm({ asset, format, locale, text, onDone }: { asset: Asset | nul
               search={common.listSearch}
               choices={[
                 { value: "", label: common.none },
-                ...choices.map((c) => ({ value: c.appId, label: c.description || formatDate(c.date), detail: `${formatDate(c.date)} · ${formatMoney(c.amount, "IDR", format)}` })),
+                ...choices.map((c) => ({ value: c.appId, label: c.description || writeDay(c.date), detail: `${writeDay(c.date)} · ${formatMoney(c.amount, "IDR", format)}` })),
               ]}
               {...describedBy("asset-transaction", errorOf("transactionAppId"), t.transactionHint)}
             />

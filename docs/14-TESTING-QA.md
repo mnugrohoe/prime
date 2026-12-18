@@ -26,7 +26,7 @@ Three layers, as the Next.js testing guide recommends (`node_modules/next/dist/d
 | File | Covers |
 |---|---|
 | `lib/money.test.ts` | Sign by type, IDR conversion, rounding, money format, the amount calculator (and that it refuses anything but arithmetic), the short number shared by cards and charts (`formatNumberShort`) |
-| `lib/dates.test.ts` | Calendar dates at 00:00 UTC, today in the user's time zone, `dd/MM/yyyy` parsing (no 31/02), month ranges |
+| `lib/dates.test.ts` | Calendar dates at 00:00 UTC, today in the user's time zone, `dd/MM/yyyy` parsing (no 31/02), month ranges, dates in words per language (`dayText`, `momentText`) |
 | `features/auth/auth.rules.test.ts` | Public paths, the safe `next` redirect (no other site, no `//`, no login loop), session versions and locks |
 | `features/categories/category.rules.test.ts` | Fixed categories, default report and wealth flags, entry modes, keyword suggestion (longest wins), most used |
 | `features/transactions/transaction.rules.test.ts` | Rows to write, transfer legs (one to many, fees, own text), transfer balance in cents and currencies, group shapes, split lines, list filters, balances by type |

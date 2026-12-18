@@ -15,12 +15,12 @@ import { DateField } from "@/components/date-field";
 import { describedBy, Field, fieldErrorsOf } from "@/components/form-field";
 import { TitleWithTip } from "@/components/info-tip";
 import { EmptyState } from "@/components/states";
-import { formatDate } from "@/lib/dates";
 import { persons, type Person } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { deleteTodo, saveTodo, toggleTodo } from "./todo.actions";
 import { defaultAssignee, filterTodos, isOverdue, sortTodos, todoFilters, type Todo, type TodoFilter } from "./todo.rules";
 import { useSaveAction } from "@/hooks/use-save-action";
+import { useDayText } from "@/components/day-text";
 
 // To-do (docs/02-DESIGN.md §3.12b): filters, a quick-add line, then the list: a circle ticks a to-do off, the
 // row opens it. One layout for both devices; the quick-add stacks on a phone.
@@ -32,9 +32,9 @@ export interface TodosText {
   errors: Messages["errors"];
 }
 
-const day = (iso: string) => formatDate(new Date(`${iso}T00:00:00Z`));
 
 export function TodosBoard({ todos, person, today, text }: { todos: Todo[]; person: Person | null; today: string; text: TodosText }) {
+  const day = useDayText();
   const { t, people } = text;
   const [filter, setFilter] = useState<TodoFilter>("open");
   const [editing, setEditing] = useState<Todo | null>(null);

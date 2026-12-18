@@ -2,8 +2,8 @@
 
 import { cn } from "cn";
 import { ChartTable } from "@/components/chart-parts";
-import { formatDate } from "@/lib/dates";
 import type { DebtItem, DebtsText } from "./debts-board";
+import { useDayText } from "@/components/day-text";
 
 // The Debts page's Cards and Graph modes (DESIGN.md §9 "View modes"). Cards: Borrowed, Lent and Settled
 // as columns. Graph: the open debts as a sorted bar list, each bar what was paid back (chart-1) and what
@@ -11,7 +11,6 @@ import type { DebtItem, DebtsText } from "./debts-board";
 
 type Money = (debt: DebtItem, amount: number) => string;
 
-const day = (iso: string) => formatDate(new Date(`${iso}T00:00:00Z`));
 
 export function DebtCards({
   groups,
@@ -24,6 +23,7 @@ export function DebtCards({
   money: Money;
   onOpen: (debt: DebtItem) => void;
 }) {
+  const day = useDayText();
   const { t } = text;
   return (
     <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">

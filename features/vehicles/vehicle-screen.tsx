@@ -10,8 +10,8 @@ import { requireSession } from "@/features/auth";
 import { economy, listFuelLogs, listFuelTypes } from "@/features/fuel";
 import { dueText, listMaintenanceLogs, listMaintenanceRules, standings } from "@/features/maintenance";
 import { findUserSettings } from "@/features/users";
-import { formatDate, todayIn } from "@/lib/dates";
-import { localizePath } from "@/lib/i18n/config";
+import { dayText, todayIn } from "@/lib/dates";
+import { intlLocales, localizePath } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
 import { formatMoney } from "@/lib/money";
 import { costInMonth, costPerKm, type Spend } from "./vehicle.rules";
@@ -66,7 +66,7 @@ export async function VehicleScreen({ params }: { params: Promise<{ id: string }
     { label: t.monthCost, value: money(costInMonth(spends, today)) },
     { label: t.perKm, value: perKm === null ? t.notYet : money(perKm) },
     { label: t.economy, value: latestEconomy === undefined ? t.notYet : messages.fuel.perLiter.replace("{n}", String(latestEconomy)) },
-    { label: t.next, value: next ? `${next.rule.name}: ${dueText(next, messages.maintenance)}` : t.nothing },
+    { label: t.next, value: next ? `${next.rule.name}: ${dueText(next, messages.maintenance, intlLocales[locale])}` : t.nothing },
   ];
   const action = buttonVariants({ variant: "outline", className: "min-h-12 md:min-h-8" });
   return (
@@ -106,7 +106,7 @@ export async function VehicleScreen({ params }: { params: Promise<{ id: string }
                 <Link href={localizePath(locale, entry.href)} className="flex min-h-12 items-center gap-3 px-3 py-2 outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="truncate text-sm">{[entry.kind, entry.detail.trim()].filter(Boolean).join(" · ")}</span>
-                    <span className="text-xs text-muted-foreground tabular-nums">{formatDate(entry.date)}</span>
+                    <span className="text-xs text-muted-foreground tabular-nums">{dayText(entry.date, intlLocales[locale])}</span>
                   </span>
                   {entry.cost !== null && <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{money(entry.cost)}</span>}
                 </Link>

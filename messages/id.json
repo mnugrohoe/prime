@@ -498,7 +498,7 @@
       "language": "Bahasa",
       "languageHint": "Teks yang belum diterjemahkan tampil dalam bahasa Inggris.",
       "numberFormat": "Format angka",
-      "numberFormatHint": "Cara Prime menulis uang dan angka lain di semua halaman: tanda pemisah ribuan dan tanda desimal. Tanggal selalu ditampilkan sebagai dd/MM/yyyy.",
+      "numberFormatHint": "Cara Prime menulis uang dan angka lain di semua halaman: tanda pemisah ribuan dan tanda desimal. Tanggal di teks ditulis dengan nama bulan dalam bahasamu (25 Des 2026); kolom tanggal memakai dd/MM/yyyy.",
       "numberFormatCaptions": {
         "id": "Titik untuk ribuan, koma untuk desimal",
         "en": "Koma untuk ribuan, titik untuk desimal"

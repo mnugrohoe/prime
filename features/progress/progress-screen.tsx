@@ -1,10 +1,11 @@
 import { TitleWithTip } from "@/components/info-tip";
 import type { Metadata } from "next";
 import { CheckIcon, ChevronDownIcon, CircleDashedIcon, CircleIcon } from "lucide-react";
-import { getMessages } from "@/lib/i18n/dictionaries";
+import { getLocale, getMessages } from "@/lib/i18n/dictionaries";
+import { intlLocales } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages";
 import { requireDeveloper } from "@/features/auth";
-import { formatDate, parseDay } from "@/lib/dates";
+import { dayText, parseDay } from "@/lib/dates";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -194,14 +195,14 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 }
 
 export async function ProgressScreen() {
-  const [messages, plan] = await Promise.all([getMessages(), loadPlan(), requireDeveloper()]);
+  const [messages, locale, plan] = await Promise.all([getMessages(), getLocale(), loadPlan(), requireDeveloper()]);
   const t = messages.progress;
   const updated = plan?.updated ? parseDay(plan.updated) : null;
 
   const header = (
     <header className="flex flex-col gap-1">
       <TitleWithTip title={t.title} tip={t.description} aboutLabel={messages.common.aboutTip.replace("{title}", t.title)} className="font-heading text-xl font-semibold" />
-      {updated && <p className="text-xs text-muted-foreground">{t.updated.replace("{date}", formatDate(updated))}</p>}
+      {updated && <p className="text-xs text-muted-foreground">{t.updated.replace("{date}", dayText(updated, intlLocales[locale]))}</p>}
     </header>
   );
 

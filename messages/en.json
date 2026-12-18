@@ -498,7 +498,7 @@
       "language": "Language",
       "languageHint": "Text that is not translated yet shows in English.",
       "numberFormat": "Number format",
-      "numberFormatHint": "How Prime writes money and other numbers on every page: the mark between thousands and the mark before decimals. Dates always show as dd/MM/yyyy.",
+      "numberFormatHint": "How Prime writes money and other numbers on every page: the mark between thousands and the mark before decimals. Dates in text are written in words in your language (25 Dec 2026); date fields take dd/MM/yyyy.",
       "numberFormatCaptions": {
         "id": "Dots for thousands, comma for decimals",
         "en": "Commas for thousands, dot for decimals"

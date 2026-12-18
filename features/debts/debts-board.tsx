@@ -17,9 +17,10 @@ import { saveDebt } from "./debt.actions";
 import { DebtCards, DebtGraph } from "./debts-views";
 import { debtCategoryName, debtTypes } from "./debt.rules";
 import { InstallmentForm } from "./installment-form";
-import { day, type Action, type DebtItem, type DebtsText } from "./debts-parts";
+import { type Action, type DebtItem, type DebtsText } from "./debts-parts";
 import { DebtDetail } from "./debt-detail";
 import { DebtForm } from "./debt-form";
+import { useDayText } from "@/components/day-text";
 export { type DebtsText } from "./debts-parts";
 export { type DebtItem } from "./debts-parts";
 
@@ -37,6 +38,7 @@ function repaymentGuess(debt: DebtItem): number {
 }
 
 export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookups: Lookups; text: DebtsText }) {
+  const day = useDayText();
   const { t } = text;
   const [open, setOpen] = useState<DebtItem | null>(null);
   const [editing, setEditing] = useState<DebtItem | "new" | null>(null);

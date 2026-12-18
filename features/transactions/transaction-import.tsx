@@ -11,12 +11,13 @@ import { Sheet, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import type { ActionResult } from "@/lib/action-result";
-import { formatDate, parseDay } from "@/lib/dates";
+import { parseDay } from "@/lib/dates";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { commitImport, previewImport, type ImportPreview, type ImportRefusal } from "./transaction-import.actions";
 import { IMPORT_MAX_BYTES, type ImportRow } from "./transaction-import.rules";
 import type { Lookups } from "./transaction.view";
 import type { TransactionsText } from "./transaction-list-parts";
+import { useDayText } from "@/components/day-text";
 
 // Import from the xlsx template (owner, 2026-12-07): download the template, drop the filled file (or
 // pick it), see every row with its problems and possible duplicates, then import. The file is sent again
@@ -246,13 +247,14 @@ function PreviewRow({
   format: NumberFormat;
   people: TransactionsText["people"];
 }) {
+  const writeDay = useDayText();
   const m = text.t.import;
   const day = row.date ? parseDay(row.date) : null;
   const bad = row.problems.length > 0;
   return (
     <TableRow className={cn(bad && "bg-destructive/5")}>
       <TableCell className="tabular-nums text-muted-foreground">{row.line}</TableCell>
-      <TableCell className="whitespace-nowrap tabular-nums">{day ? formatDate(day) : "—"}</TableCell>
+      <TableCell className="whitespace-nowrap tabular-nums">{day ? writeDay(day) : "—"}</TableCell>
       <TableCell>{row.person ? people[row.person] : "—"}</TableCell>
       <TableCell>{row.shown.account || "—"}</TableCell>
       <TableCell>{row.kind === "transfer" ? `→ ${row.shown.toAccount}` : row.shown.category || "—"}</TableCell>

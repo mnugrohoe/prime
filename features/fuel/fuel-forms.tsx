@@ -11,13 +11,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { formatDate, toIsoDay } from "@/lib/dates";
+import { toIsoDay } from "@/lib/dates";
 import { type NumberFormat } from "@/lib/money";
 import { deleteFuelLog, saveFuelLog, saveFuelType } from "./fuel.actions";
 import type { FuelLog, FuelType } from "./fuel.queries";
 import { litersFor, totalFor, odometerConflict } from "./fuel.rules";
 import { useSaveAction } from "@/hooks/use-save-action";
 import type { FuelText, Choice, Shared } from "./fuel-panel";
+import { useDayText } from "@/components/day-text";
 
 // Fuel's forms: a fuel type, and a fill-up with its expense (split from fuel-panel.tsx).
 
@@ -119,6 +120,7 @@ function useStation(fill: (name: string) => void) {
 const choicesOf = (rows: Choice[], keep: string) => rows.filter((r) => r.active || r.appId === keep).map((r) => ({ value: r.appId, label: r.name }));
 
 export function FillForm({ log, assetAppId, types, vehicles, accounts, logs, today, timeZone, format, locale, text, onDone, onSaved }: Shared & { log: FuelLog | null; assetAppId?: string; onDone: () => void; onSaved: (assetAppId: string) => void }) {
+  const writeDay = useDayText();
   const { t, common } = text;
   /** A new entry starts from the vehicle's last one: its fuel at today's price, account and station. */
   function startFrom(vehicleId: string) {
@@ -162,7 +164,7 @@ export function FillForm({ log, assetAppId, types, vehicles, accounts, logs, tod
   function odometerError() {
     const error = save.errorOf("odometerKm");
     const clash = error && values.odometerKm !== null ? odometerConflict(readings, new Date(`${values.date}T00:00:00Z`), values.odometerKm) : null;
-    return clash ? `${error} (${formatDate(clash.reading.date)}: ${clash.reading.km} km)` : error;
+    return clash ? `${error} (${writeDay(clash.reading.date)}: ${clash.reading.km} km)` : error;
   }
   const litersText = (total: number | null, price: number | null, keep: string) => (total && price ? String(litersFor(total, price)) : keep);
 

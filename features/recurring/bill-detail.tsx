@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { type NumberFormat } from "@/lib/money";
-import { day, scheduleText, type BillItem, type RecurringText } from "./recurring-parts";
+import { scheduleText, type BillItem, type RecurringText } from "./recurring-parts";
+import { useDayText } from "@/components/day-text";
 
 export function BillDetail({
   bill,
@@ -30,6 +31,7 @@ export function BillDetail({
   onPay: (() => void) | null;
   onEdit: () => void;
 }) {
+  const day = useDayText();
   const { t } = text;
   return (
     <div className="flex min-h-full flex-col">
