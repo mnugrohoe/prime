@@ -45,6 +45,8 @@ interface Props {
   models: { id: string; label: string; featured?: boolean }[];
   model: string;
   telegram: { linked: boolean } | null;
+  /** Another member's chat, for a Developer: no composer, no taps (chat.room.ts). */
+  readOnly?: { who: string };
   className?: string;
 }
 
@@ -96,7 +98,7 @@ function convert(message: ChatMessage): ThreadMessageLike {
 }
 
 export function ChatThread(props: Props) {
-  const { initial, text, format, timeZone, intlLocale, today, reviewHref, canExport, choices, models, model: initialModel, telegram, className } = props;
+  const { initial, text, format, timeZone, intlLocale, today, reviewHref, canExport, choices, models, model: initialModel, telegram, readOnly, className } = props;
   const [model, setModel] = useState(initialModel);
   const [messages, setMessages] = useState(initial);
   const [busy, start] = useTransition();
@@ -198,14 +200,14 @@ export function ChatThread(props: Props) {
     today,
     detached,
     lastId: messages.at(-1)?.id,
-    busy: busy || sending,
+    busy: busy || sending || readOnly !== undefined,
     undone: undoneIds(replies),
     changes: savedChanges(replies),
     pick: (messageId, appId) => start(async () => settle(await pickOption({ messageId, appId }))),
     undo: (messageId) => start(async () => settle(await undoSave(messageId))),
     correct: (messageId, field, appId) => start(async () => settle(await correctSave({ messageId, field, appId }))),
     ask: (line, ai) => void submit(line, ai),
-    aiModel,
+    aiModel: readOnly ? null : aiModel,
     lineBefore: (id) => {
       const at = messages.findIndex((m) => m.id === id);
       const before = messages.slice(0, Math.max(at, 0)).findLast((m) => m.payload.author === "member");
@@ -226,7 +228,7 @@ export function ChatThread(props: Props) {
             <SparklesIcon className="size-4 text-primary" aria-hidden />
             <h1 className="text-base font-semibold">{text.title}</h1>
             <Badge variant="secondary">{text.beta}</Badge>
-            <ModelBadge models={models} model={model} />
+            {!readOnly && <ModelBadge models={models} model={model} />}
             <div className="ml-auto flex items-center gap-1">
               <DayJump
                 today={today}
@@ -251,7 +253,7 @@ export function ChatThread(props: Props) {
           <ThreadPrimitive.Viewport autoScroll role="log" aria-live="polite" aria-label={text.title} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6">
               <AuiIf condition={(s) => s.thread.isEmpty}>
-                <Empty />
+                {readOnly ? <p className="py-8 text-center text-sm text-muted-foreground">{text.readOnlyEmpty}</p> : <Empty />}
               </AuiIf>
               <ThreadPrimitive.Messages>{({ message }) => (message.role === "user" ? <UserMessage /> : <BotMessage />)}</ThreadPrimitive.Messages>
               <AuiIf condition={(s) => s.thread.isRunning}>
@@ -273,7 +275,11 @@ export function ChatThread(props: Props) {
               </Button>
             </div>
           )}
-          <Composer models={models} model={model} onModel={pickModel} />
+          {readOnly ? (
+            <p className="shrink-0 border-t bg-muted/50 px-4 py-3 text-center text-sm text-muted-foreground">{text.readOnly.replace("{name}", readOnly.who)}</p>
+          ) : (
+            <Composer models={models} model={model} onModel={pickModel} />
+          )}
         </ThreadPrimitive.Root>
       </Thread>
     </AssistantRuntimeProvider>

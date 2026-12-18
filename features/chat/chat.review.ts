@@ -2,6 +2,8 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { canRead } from "@/features/assistant";
 import { requireAccess } from "@/features/auth";
+import { getLocale } from "@/lib/i18n/dictionaries";
+import { localizePath } from "@/lib/i18n/config";
 import { listCategories } from "@/features/categories";
 import { findTransactionRows } from "@/features/transactions";
 import { listRooms, type ChatRoom } from "./chat.rooms";
@@ -15,7 +17,7 @@ import { fallbackLines, misses, review, type FallbackLine, type Review } from ".
 const DAYS = 30;
 
 export interface ReviewData {
-  rooms: ChatRoom[];
+  rooms: (ChatRoom & { href: string })[];
   numbers: Review;
   misses: { phrase: string; count: number }[];
   fallbacks: FallbackLine[];
@@ -28,13 +30,14 @@ export async function loadReview(): Promise<ReviewData> {
   const rows = await prisma().chat_events.findMany({ where: { user_id: user.id, created_at: { gte: since } }, orderBy: { created_at: "asc" } });
   const events = rows.map((r) => ({ kind: r.kind, detail: r.detail, transactionAppId: r.transaction_app_id, at: r.created_at }));
   const saved = [...new Set(events.filter((e) => e.kind === "saved" && e.transactionAppId).map((e) => e.transactionAppId!))];
-  const [rooms, current, messages, categories, fallbackRows] = await Promise.all([
+  const [rooms, current, messages, categories, fallbackRows, locale] = await Promise.all([
     listRooms(),
     findTransactionRows(saved),
     readMessages(user.id, 300),
     listCategories(),
     // a call still under way is not a fallback to review yet
     prisma().assistant_fallbacks.findMany({ where: { user_id: user.id, reason: { not: "reserved" }, created_at: { gte: since } } }),
+    getLocale(),
   ]);
   const lines = messages.map((m) =>
     m.payload.author === "member" ? { author: "member" as const, text: m.payload.text } : { author: "bot" as const, unknown: m.payload.reply.kind === "unknown" },
@@ -43,7 +46,7 @@ export async function loadReview(): Promise<ReviewData> {
   const missed = misses(lines);
   const readable = await canRead(user, missed.map((m) => m.phrase)).catch(() => missed.map(() => false));
   return {
-    rooms,
+    rooms: rooms.map((r) => ({ ...r, href: localizePath(locale, `/chat/room/${r.userId}`) })),
     numbers: review(events, current.map((t) => ({ appId: t.id, updatedAt: t.updated_at }))),
     misses: missed.filter((_, i) => !readable[i]),
     fallbacks: fallbackLines(fallbackRows.map((r) => ({ reason: r.reason, outcome: r.outcome, verdict: r.verdict, tokensIn: r.tokens_in, tokensOut: r.tokens_out }))),

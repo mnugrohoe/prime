@@ -3,7 +3,8 @@
 import { PageTabs } from "@/components/page-tabs";
 import { useState, useTransition } from "react";
 import { ChevronDownIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { ChatExport } from "./chat-export";
@@ -150,7 +151,12 @@ export function ChatReview({ data, text }: { data: ReviewData; text: ChatText })
                 <span className="block truncate">{room.name}</span>
                 <span className="block text-xs text-muted-foreground">{t.rooms.line.replace("{count}", String(room.messages)).replace("{date}", room.lastAt.slice(0, 10))}</span>
               </span>
-              <ChatExport text={text} member={room.userId} label={t.rooms.export} />
+              <span className="flex shrink-0 items-center gap-2">
+                <Link href={room.href} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  {t.rooms.open}
+                </Link>
+                <ChatExport text={text} member={room.userId} label={t.rooms.export} />
+              </span>
             </li>
           ))}
         </ul>
