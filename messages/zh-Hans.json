@@ -310,6 +310,7 @@
       "app": "应用"
     },
     "items": {
+      "theme": "主题",
       "fuel": "加油",
       "vendors": "服务商",
       "dashboard": "首页",
@@ -483,6 +484,7 @@
     "limit": "每个类别显示最新的 {count} 条。", "overBy": "超出 {amount}", "ofBudget": "{spent} / {budget}"
   },
   "settings": {
+    "theme": {"title": "主题", "description": "此设备上应用的颜色。", "mode": "模式", "light": "浅色", "dark": "深色", "auto": "自动", "accent": "强调色", "base": "背景和文字", "reset": "恢复默认", "accents": {"teal": "青绿", "cyan": "青色", "sky": "天蓝", "blue": "蓝色", "indigo": "靛蓝", "violet": "紫罗兰", "purple": "紫色", "amber": "琥珀"}, "bases": {"tinted": "随强调色", "slate": "石板灰", "gray": "灰色", "zinc": "锌灰", "neutral": "中性灰", "stone": "石灰"}},
     "vendors": {
       "title": "服务商",
       "description": "为您做保养维护的修理厂和服务商。"

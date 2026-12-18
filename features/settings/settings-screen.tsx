@@ -39,6 +39,7 @@ import { jobs, latestJobRuns } from "./job-run.model";
 import { ProfileForm } from "./profile-form";
 import { InstallGuideButton } from "./install-guide";
 import { DeviceChoice } from "./device-choice";
+import { ThemePicker } from "./theme-picker";
 import { getDevicePreference } from "@/lib/device";
 import { SecurityForm, SignOutOthers } from "./security-form";
 import { SheetsForm } from "./sheets-form";
@@ -132,6 +133,8 @@ async function SectionBody({
   const errors = messages.errors;
 
   switch (section) {
+    case "theme":
+      return <ThemePicker t={t.theme} />;
     case "profile":
     case "alerts": {
       const own = await findUserSettings(user.id);

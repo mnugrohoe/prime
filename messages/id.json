@@ -310,6 +310,7 @@
       "app": "Aplikasi"
     },
     "items": {
+      "theme": "Tema",
       "fuel": "BBM",
       "vendors": "Vendor",
       "dashboard": "Beranda",
@@ -483,6 +484,7 @@
     "limit": "Setiap kategori menampilkan {count} terbaru.", "overBy": "Lewat {amount}", "ofBudget": "{spent} dari {budget}"
   },
   "settings": {
+    "theme": {"title": "Tema", "description": "Warna aplikasi di perangkat ini.", "mode": "Mode", "light": "Terang", "dark": "Gelap", "auto": "Otomatis", "accent": "Warna aksen", "base": "Latar dan teks", "reset": "Kembali ke bawaan", "accents": {"teal": "Teal", "cyan": "Sian", "sky": "Biru langit", "blue": "Biru", "indigo": "Nila", "violet": "Ungu muda", "purple": "Ungu", "amber": "Kuning tua"}, "bases": {"tinted": "Berwarna aksen", "slate": "Slate", "gray": "Abu-abu", "zinc": "Zinc", "neutral": "Netral", "stone": "Batu"}},
     "vendors": {
       "title": "Vendor",
       "description": "Bengkel dan penyedia jasa tempat perawatan dikerjakan."

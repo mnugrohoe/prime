@@ -133,6 +133,7 @@ const allNavigations: NavGroup[] = [
 
 const settingsIcons: Record<SettingsSection, React.ReactNode> = {
   profile: <UserRoundIcon />,
+  theme: <PaletteIcon />,
   alerts: <BellIcon />,
   security: <KeyRoundIcon />,
   developer: <BugIcon />,

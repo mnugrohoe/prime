@@ -66,35 +66,66 @@
   --bottom-bar: calc(5.5rem + env(safe-area-inset-bottom));
 }
 
+/* Theme (owner 2026-12-18, docs/02-DESIGN.md UX-T1): two choices set on <html> by the inline script in the root
+   layout and Settings → Theme, both kept on the device. data-accent picks the hue the brand tokens (primary, ring,
+   the active nav item, the chart series, the tints) take; data-base picks the hue and the chroma of the surfaces
+   and text (Tailwind's slate, gray, zinc, neutral, stone; none keeps them tinted with the accent). Every token is
+   written once from these, so a new accent or base is one block below. No accent is red or green: destructive,
+   expense and income keep those two meanings to themselves. The values with no attribute are the Teal Ocean
+   palette as it was. */
 :root {
-  --background: oklch(0.985 0.004 196);
-  --foreground: oklch(0.220 0.020 210);
+  --h: 198.3;
+  --sh: var(--h);
+  --sc: 1;
+  --p-l: 0.480;
+  --p-c: 0.079;
+  --pd-l: 0.787;
+  --pd-c: 0.129;
+}
+
+:root[data-accent="cyan"] { --h: 215; --p-l: 0.50; --p-c: 0.09; --pd-l: 0.79; --pd-c: 0.11; }
+:root[data-accent="sky"] { --h: 237; --p-l: 0.50; --p-c: 0.12; --pd-l: 0.78; --pd-c: 0.12; }
+:root[data-accent="blue"] { --h: 262; --p-l: 0.50; --p-c: 0.16; --pd-l: 0.74; --pd-c: 0.13; }
+:root[data-accent="indigo"] { --h: 277; --p-l: 0.48; --p-c: 0.17; --pd-l: 0.72; --pd-c: 0.14; }
+:root[data-accent="violet"] { --h: 293; --p-l: 0.48; --p-c: 0.18; --pd-l: 0.72; --pd-c: 0.15; }
+:root[data-accent="purple"] { --h: 303; --p-l: 0.48; --p-c: 0.18; --pd-l: 0.73; --pd-c: 0.15; }
+:root[data-accent="amber"] { --h: 70; --p-l: 0.50; --p-c: 0.12; --pd-l: 0.82; --pd-c: 0.15; }
+
+:root[data-base="slate"] { --sh: 255; --sc: 1.6; }
+:root[data-base="gray"] { --sh: 260; --sc: 0.9; }
+:root[data-base="zinc"] { --sh: 286; --sc: 0.5; }
+:root[data-base="neutral"] { --sh: 0; --sc: 0; }
+:root[data-base="stone"] { --sh: 60; --sc: 0.6; }
+
+:root {
+  --background: oklch(0.985 calc(0.004 * var(--sc)) calc(var(--sh) - 2.3));
+  --foreground: oklch(0.220 calc(0.020 * var(--sc)) calc(var(--sh) + 11.7));
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.220 0.020 210);
+  --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.220 0.020 210);
-  --primary: oklch(0.480 0.079 198.3);
-  --primary-foreground: oklch(0.985 0.004 196);
-  --secondary: oklch(0.955 0.012 194);
-  --secondary-foreground: oklch(0.270 0.045 205);
-  --muted: oklch(0.960 0.006 200);
-  --muted-foreground: oklch(0.500 0.020 210);
-  --accent: oklch(0.945 0.020 192);
-  --accent-foreground: oklch(0.270 0.045 205);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(var(--p-l) var(--p-c) var(--h));
+  --primary-foreground: oklch(0.985 0.004 calc(var(--h) - 2.3));
+  --secondary: oklch(0.955 0.012 calc(var(--h) - 4.3));
+  --secondary-foreground: oklch(0.270 0.045 calc(var(--h) + 6.7));
+  --muted: oklch(0.960 calc(0.006 * var(--sc)) calc(var(--sh) + 1.7));
+  --muted-foreground: oklch(0.500 calc(0.020 * var(--sc)) calc(var(--sh) + 11.7));
+  --accent: oklch(0.945 0.020 calc(var(--h) - 6.3));
+  --accent-foreground: oklch(0.270 0.045 calc(var(--h) + 6.7));
   --destructive: oklch(0.530 0.190 30);
   --income: oklch(0.510 0.120 155);
   --expense: oklch(0.540 0.190 355);
-  --highlight: oklch(0.960 0.035 187.7);
-  --border: oklch(0.915 0.008 205);
-  --input: oklch(0.915 0.008 205);
+  --highlight: oklch(0.960 0.035 calc(var(--h) - 10.6));
+  --border: oklch(0.915 calc(0.008 * var(--sc)) calc(var(--sh) + 6.7));
+  --input: var(--border);
   /* the edge of a field and an off switch: 3:1 on the page and on a card (Impeccable audit 2026-12-17 #5, #11) */
-  --field: oklch(0.64 0.012 205);
-  --ring: oklch(0.600 0.100 198);
+  --field: oklch(0.64 calc(0.012 * var(--sc)) calc(var(--sh) + 6.7));
+  --ring: oklch(0.600 0.100 var(--h));
   /* Chart series: the brand hue turned by 360°/5 for each further color, at one lightness and chroma
      so the set stays in the theme (owner, 2026-12-07; DESIGN.md §3 Charts). Teal sits 0.02 lighter in
      light mode, where it runs out of chroma at 0.58. The order keeps neighbors apart for color-blind
      readers: teal, amber (+3 steps), blue (+1), green (+4), rose (+2). */
-  --chart-hue: 198.3;
+  --chart-hue: var(--h);
   --chart-step: 72;
   --chart-1: oklch(0.600 0.110 var(--chart-hue));
   --chart-2: oklch(0.580 0.130 calc(var(--chart-hue) + 3 * var(--chart-step)));
@@ -102,57 +133,57 @@
   --chart-4: oklch(0.580 0.130 calc(var(--chart-hue) + 4 * var(--chart-step)));
   --chart-5: oklch(0.580 0.130 calc(var(--chart-hue) + 2 * var(--chart-step)));
   --radius: 0.45rem;
-  --sidebar: oklch(0.970 0.008 198);
-  --sidebar-foreground: oklch(0.220 0.020 210);
-  --sidebar-primary: oklch(0.480 0.079 198.3);
-  --sidebar-primary-foreground: oklch(0.985 0.004 196);
-  --sidebar-accent: oklch(0.945 0.020 192);
-  --sidebar-accent-foreground: oklch(0.270 0.045 205);
-  --sidebar-border: oklch(0.915 0.008 205);
-  --sidebar-ring: oklch(0.600 0.100 198);
-  /* active nav item: tinted fill, teal text 5.97:1, left stripe in sidebar-primary (owner choice, DESIGN.md §9) */
-  --sidebar-active: oklch(0.935 0.040 190);
-  --sidebar-active-foreground: oklch(0.450 0.080 198);
+  --sidebar: oklch(0.970 calc(0.008 * var(--sc)) var(--sh));
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  /* active nav item: tinted fill, accent text 5.97:1, left stripe in sidebar-primary (owner choice, DESIGN.md §9) */
+  --sidebar-active: oklch(0.935 0.040 calc(var(--h) - 8.3));
+  --sidebar-active-foreground: oklch(0.450 0.080 var(--h));
 }
 
 .dark {
-  --background: oklch(0.165 0.015 210);
-  --foreground: oklch(0.965 0.010 195);
-  --card: oklch(0.205 0.018 210);
-  --card-foreground: oklch(0.965 0.010 195);
-  --popover: oklch(0.205 0.018 210);
-  --popover-foreground: oklch(0.965 0.010 195);
-  --primary: oklch(0.787 0.129 186.7);
-  --primary-foreground: oklch(0.270 0.041 205.3);
-  --secondary: oklch(0.275 0.030 205);
-  --secondary-foreground: oklch(0.965 0.010 195);
-  --muted: oklch(0.250 0.018 210);
-  --muted-foreground: oklch(0.720 0.020 205);
-  --accent: oklch(0.290 0.035 200);
-  --accent-foreground: oklch(0.965 0.010 195);
+  --background: oklch(0.165 calc(0.015 * var(--sc)) calc(var(--sh) + 11.7));
+  --foreground: oklch(0.965 calc(0.010 * var(--sc)) calc(var(--sh) - 3.3));
+  --card: oklch(0.205 calc(0.018 * var(--sc)) calc(var(--sh) + 11.7));
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(var(--pd-l) var(--pd-c) var(--h));
+  --primary-foreground: oklch(0.270 0.041 calc(var(--h) + 7));
+  --secondary: oklch(0.275 0.030 calc(var(--h) + 6.7));
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.250 calc(0.018 * var(--sc)) calc(var(--sh) + 11.7));
+  --muted-foreground: oklch(0.720 calc(0.020 * var(--sc)) calc(var(--sh) + 6.7));
+  --accent: oklch(0.290 0.035 calc(var(--h) + 1.7));
+  --accent-foreground: var(--foreground);
   --destructive: oklch(0.710 0.170 30);
   --income: oklch(0.780 0.140 155);
   --expense: oklch(0.740 0.150 355);
-  --highlight: oklch(0.330 0.060 195);
+  --highlight: oklch(0.330 0.060 calc(var(--h) - 3.3));
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 10%);
   --field: oklch(1 0 0 / 35%);
-  --ring: oklch(0.651 0.109 198.8);
+  --ring: oklch(0.651 0.109 var(--h));
   --chart-1: oklch(0.690 0.120 var(--chart-hue));
   --chart-2: oklch(0.690 0.130 calc(var(--chart-hue) + 3 * var(--chart-step)));
   --chart-3: oklch(0.690 0.130 calc(var(--chart-hue) + 1 * var(--chart-step)));
   --chart-4: oklch(0.690 0.130 calc(var(--chart-hue) + 4 * var(--chart-step)));
   --chart-5: oklch(0.690 0.130 calc(var(--chart-hue) + 2 * var(--chart-step)));
-  --sidebar: oklch(0.190 0.017 210);
-  --sidebar-foreground: oklch(0.965 0.010 195);
-  --sidebar-primary: oklch(0.787 0.129 186.7);
-  --sidebar-primary-foreground: oklch(0.270 0.041 205.3);
-  --sidebar-accent: oklch(0.290 0.035 200);
-  --sidebar-accent-foreground: oklch(0.965 0.010 195);
+  --sidebar: oklch(0.190 calc(0.017 * var(--sc)) calc(var(--sh) + 11.7));
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.651 0.109 198.8);
-  --sidebar-active: oklch(0.300 0.060 192);
-  --sidebar-active-foreground: oklch(0.787 0.129 186.7); /* 7.11:1 */
+  --sidebar-ring: var(--ring);
+  --sidebar-active: oklch(0.300 0.060 calc(var(--h) - 6.3));
+  --sidebar-active-foreground: oklch(var(--pd-l) var(--pd-c) var(--h)); /* 7.11:1 on the default teal */
 }
 
 @layer base {

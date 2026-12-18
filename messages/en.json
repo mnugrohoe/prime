@@ -310,6 +310,7 @@
       "app": "App"
     },
     "items": {
+      "theme": "Theme",
       "fuel": "Fuel",
       "vendors": "Vendors",
       "dashboard": "Home",
@@ -483,6 +484,7 @@
     "limit": "Each category shows its latest {count}.", "overBy": "{amount} over budget", "ofBudget": "{spent} of {budget}"
   },
   "settings": {
+    "theme": {"title": "Theme", "description": "The colours of the app on this device.", "mode": "Mode", "light": "Light", "dark": "Dark", "auto": "Auto", "accent": "Accent colour", "base": "Background and text", "reset": "Back to the default", "accents": {"teal": "Teal", "cyan": "Cyan", "sky": "Sky", "blue": "Blue", "indigo": "Indigo", "violet": "Violet", "purple": "Purple", "amber": "Amber"}, "bases": {"tinted": "Tinted", "slate": "Slate", "gray": "Gray", "zinc": "Zinc", "neutral": "Neutral", "stone": "Stone"}},
     "vendors": {
       "title": "Vendors",
       "description": "Workshops and service providers you have maintenance done at."

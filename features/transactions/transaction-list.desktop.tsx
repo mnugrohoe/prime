@@ -529,6 +529,8 @@ export function TransactionListDesktop({
                     key={entry.key}
                     ref={measure}
                     data-index={item.index}
+                    // a picked row stands out (UX-R11)
+                    data-state={selected.has(row.id) ? "selected" : undefined}
                     onClick={() => openRow(row)}
                     // being saved: dimmed, and nothing in it can be clicked or focused until the server answers
                     aria-busy={busy || undefined}

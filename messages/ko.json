@@ -310,6 +310,7 @@
       "app": "앱"
     },
     "items": {
+      "theme": "테마",
       "fuel": "주유",
       "vendors": "거래처",
       "dashboard": "홈",
@@ -483,6 +484,7 @@
     "limit": "각 분류는 최근 {count}건을 표시합니다.", "overBy": "{amount} 초과", "ofBudget": "{budget} 중 {spent}"
   },
   "settings": {
+    "theme": {"title": "테마", "description": "이 기기에서 앱의 색상입니다.", "mode": "모드", "light": "라이트", "dark": "다크", "auto": "자동", "accent": "강조 색상", "base": "배경과 글자", "reset": "기본값으로", "accents": {"teal": "틸", "cyan": "시안", "sky": "하늘색", "blue": "파랑", "indigo": "인디고", "violet": "바이올렛", "purple": "보라", "amber": "호박색"}, "bases": {"tinted": "강조색 틴트", "slate": "슬레이트", "gray": "회색", "zinc": "징크", "neutral": "중립", "stone": "스톤"}},
     "vendors": {
       "title": "거래처",
       "description": "정비를 맡기는 정비소와 서비스 업체입니다."

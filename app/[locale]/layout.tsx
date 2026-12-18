@@ -10,6 +10,7 @@ import { CloseLabelProvider } from "@/components/ui/close-label";
 import { DayLocaleProvider } from "@/components/day-text";
 import { QueryProvider } from "@/components/query-provider";
 import { ThemeProvider } from "next-themes";
+import { themeScript } from "@/lib/theme";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const instrumentSansHeading = Instrument_Sans({
@@ -72,6 +73,8 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* the saved theme before the first paint (lib/theme.ts), so it never flashes the default */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Chrome offers the install prompt once, often before React runs: keep it for the install
             guide (features/settings/install-guide.tsx), which reads window.__primeInstall. */}
         <script

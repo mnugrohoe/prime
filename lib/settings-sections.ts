@@ -8,6 +8,7 @@ import type { Access } from "./roles";
 
 export const settingsSections = [
   { key: "profile", group: "account", access: "member" },
+  { key: "theme", group: "account", access: "member" },
   { key: "alerts", group: "account", access: "member" },
   { key: "security", group: "account", access: "member" },
   { key: "apiKeys", group: "account", access: "member" },

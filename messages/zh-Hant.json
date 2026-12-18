@@ -310,6 +310,7 @@
       "app": "應用程式"
     },
     "items": {
+      "theme": "主題",
       "fuel": "加油",
       "vendors": "服務商",
       "dashboard": "首頁",
@@ -483,6 +484,7 @@
     "limit": "每個類別顯示最新的 {count} 筆。", "overBy": "超出 {amount}", "ofBudget": "{spent} / {budget}"
   },
   "settings": {
+    "theme": {"title": "主題", "description": "此裝置上應用程式的顏色。", "mode": "模式", "light": "淺色", "dark": "深色", "auto": "自動", "accent": "強調色", "base": "背景和文字", "reset": "恢復預設", "accents": {"teal": "青綠", "cyan": "青色", "sky": "天藍", "blue": "藍色", "indigo": "靛藍", "violet": "紫羅蘭", "purple": "紫色", "amber": "琥珀"}, "bases": {"tinted": "隨強調色", "slate": "石板灰", "gray": "灰色", "zinc": "鋅灰", "neutral": "中性灰", "stone": "石灰"}},
     "vendors": {
       "title": "服務商",
       "description": "為您做保養維護的修車廠和服務商。"

@@ -310,6 +310,7 @@
       "app": "アプリ"
     },
     "items": {
+      "theme": "テーマ",
       "fuel": "給油",
       "vendors": "業者",
       "dashboard": "ホーム",
@@ -483,6 +484,7 @@
     "limit": "各カテゴリは最新の {count} 件を表示します。", "overBy": "{amount} 超過", "ofBudget": "{budget} のうち {spent}"
   },
   "settings": {
+    "theme": {"title": "テーマ", "description": "この端末でのアプリの色です。", "mode": "モード", "light": "ライト", "dark": "ダーク", "auto": "自動", "accent": "アクセントカラー", "base": "背景と文字", "reset": "初期設定に戻す", "accents": {"teal": "ティール", "cyan": "シアン", "sky": "スカイ", "blue": "ブルー", "indigo": "インディゴ", "violet": "バイオレット", "purple": "パープル", "amber": "アンバー"}, "bases": {"tinted": "アクセント色調", "slate": "スレート", "gray": "グレー", "zinc": "ジンク", "neutral": "ニュートラル", "stone": "ストーン"}},
     "vendors": {
       "title": "業者",
       "description": "メンテナンスを依頼する整備工場やサービス業者です。"
