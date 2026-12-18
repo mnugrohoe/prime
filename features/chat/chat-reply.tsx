@@ -7,6 +7,22 @@ import { ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Markdown } from "./chat-markdown";
+
+/** A written answer longer than this opens folded (progressive disclosure): the top of it shows, the rest is one tap away. */
+const FOLD_AT = 700;
+
+function Folded({ long, text, less, children }: { long: boolean; text: string; less: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  if (!long) return <>{children}</>;
+  return (
+    <div>
+      <div className={open ? undefined : "relative max-h-56 overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"}>{children}</div>
+      <Button type="button" variant="link" size="xs" className="mt-1 h-auto px-0" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? less : text}
+      </Button>
+    </div>
+  );
+}
 import { ChatTable, type CellAlign } from "./chat-table";
 import type { Currency } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
@@ -332,7 +348,7 @@ export function ReplyView({
         </div>
       );
     case "text":
-      return <Markdown source={repairMarkdown(reply.markdown)} labels={{ copy: t.copy, copied: t.copied }} />;
+      return <Folded text={t.answer.readAll} less={t.answer.showFewer} long={reply.markdown.length > FOLD_AT}><Markdown source={repairMarkdown(reply.markdown)} labels={{ copy: t.copy, copied: t.copied }} /></Folded>;
     case "smalltalk":
       return <p>{t.smalltalk[reply.topic]}</p>;
     case "unknown":
