@@ -8,7 +8,7 @@ export const manifest = defineManifest({
   status: "beta",
   since: "0.1.27",
   depends: ["accounts", "analytics-accounts", "auth", "budgets", "categories", "dashboard", "debts", "exchange-rates", "transactions", "users"],
-  routes: ["/reports"],
+  routes: ["/reports", "/api/reports/pdf"],
   data: [],
   services: ["sheets"],
   docs: ["docs/02-DESIGN.md §3.17"],

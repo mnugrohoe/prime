@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, FileDownIcon } from "lucide-react";
 import { cn } from "cn";
 import { ChoiceSelect } from "@/components/choice-select";
 import { TitleWithTip } from "@/components/info-tip";
@@ -76,6 +76,9 @@ export function ReportsView({
     <div className="flex flex-col gap-4">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <TitleWithTip title={t.title} tip={t.description} aboutLabel={text.common.aboutTip.replace("{title}", t.title)} className="font-heading text-xl font-semibold" />
+        <a href={`/api/reports/pdf?${new URLSearchParams({ month: report.month, tab, ...(report.person ? { person: report.person } : {}) })}`} className={buttonVariants({ variant: "outline" })}>
+          <FileDownIcon /> {t.exportPdf}
+        </a>
       </header>
       <div className="flex flex-wrap items-center gap-2">
         <Link href={href({ month: shift(-1) })} aria-label={text.common.views.prevMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>
