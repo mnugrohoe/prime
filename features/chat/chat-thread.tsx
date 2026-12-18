@@ -6,7 +6,6 @@ import { ArrowDownIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ClipboardCheck
 import { ActionBarPrimitive, AssistantRuntimeProvider, AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useAui, useAuiState, useExternalStoreRuntime, type ThreadMessageLike } from "@assistant-ui/react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
-import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { PRIME_MODEL, savedChanges, undoneIds, type BotReply } from "@/features/assistant/client";
@@ -315,11 +314,9 @@ function UserMessage() {
     <>
     {at && <DaySeparator id={id} at={at} />}
     <MessagePrimitive.Root className="flex flex-col items-end">
-      <Bubble variant="muted" align="end" className="max-w-[85%]">
-        <BubbleContent className="rounded-2xl px-4 py-2.5 text-[0.9375rem] whitespace-pre-wrap">
-          <MessagePrimitive.Parts />
-        </BubbleContent>
-      </Bubble>
+      <div className="max-w-[85%] rounded-3xl bg-muted px-5 py-2.5 text-[0.9375rem] wrap-break-word whitespace-pre-wrap text-foreground">
+        <MessagePrimitive.Parts />
+      </div>
       {at && <Time at={at} />}
     </MessagePrimitive.Root>
     </>
@@ -337,12 +334,9 @@ function BotMessage() {
   return (
     <>
     {custom?.at && <DaySeparator id={id} at={custom.at} />}
-    <MessagePrimitive.Root className="flex items-start gap-3">
-      <span className="mt-0.5 flex size-7 min-w-7 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <SparklesIcon className="size-4" aria-hidden />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="text-[0.9375rem]">
+    <MessagePrimitive.Root className="group/message flex flex-col">
+      <div className="flex min-w-0 flex-col gap-1">
+        <div className="px-2 text-[0.9375rem] leading-relaxed wrap-break-word">
           <ReplyView
             reply={reply}
             t={text}
@@ -368,7 +362,7 @@ function BotMessage() {
         )}
         <div className="flex items-center gap-1">
           {custom?.at && <Time at={custom.at} />}
-          <ActionBarPrimitive.Root hideWhenRunning className="flex">
+          <ActionBarPrimitive.Root hideWhenRunning autohide="not-last" className="flex data-floating:absolute">
             <ActionBarPrimitive.Copy asChild>
               <Button type="button" variant="ghost" size="icon-xs" aria-label={text.copy}>
                 <AuiIf condition={(s) => s.message.isCopied}>
