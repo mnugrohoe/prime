@@ -72,7 +72,8 @@ Each page is rebuilt on the same blocks for the phone and the computer (UX-R7), 
 - **Reconcile:** the book-balance rule was checked and is right: the audit's mismatch was the rows dated after today, which the account's balance counted before stage 2.1. "Book balance" reads "Balance in Prime"; before a statement balance is typed, a line says what to type to see the difference. A tick per row needs a new column in the transactions sheet, so it waits for the owner (§4).
 - **Home:** Wealth's change this month shows a percent only when the month started above zero (`trendRatio`): "-395,9%" on a negative Wealth said nothing. The accounts card's bars are each account's share of the money in accounts (`moneyShare`), and an account at or below zero has no bar, where every row read 0% of a negative Wealth. The tiles already follow the proposal in §4 (Wealth has its 30-day line, Budget its pace meter). The month's net keeps its tinted panel: it is the page's one bold element (DESIGN.md UX-R9), not a layering slip.
 - **Transactions:** grouped by day, a day after today starts folded, so the list opens on Today with the scheduled days above it as one header each, their count and total showing; a tap opens one (`groupHeaders`).
-- Still to build in stage 4: the add sheet.
+- **Add sheet:** the amount is the hero field: large, with the currency sign before it (`AmountInput hero`), first in the form as before. It does not take the focus by itself: on a phone that would open the keypad over the sheet.
+- Stage 4 is built; next is a look at the preview on a phone and a computer, then stage 5.
 
 ## 4. Points that change an earlier owner decision (asked first, docs/02-DESIGN.md §1.6)
 - **A tick per reconciled row.** Marking each entry as seen on the statement needs a cleared column in the transactions sheet. Not built; to ask the owner.

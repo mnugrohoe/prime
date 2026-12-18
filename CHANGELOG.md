@@ -21,6 +21,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Budget says a category is over once, by the amount over, and keeps budget lines that ended behind one line.
 - Accounts shows what Wealth is made of under its number: the money in accounts, what others owe you and what you owe. On a phone the number comes first, the accounts open as a list, and accounts at Rp 0 wait behind one line.
 - Transactions opens on today: days dated after today wait folded at the top, each with its count and total, and open with a tap.
+- When adding a transaction, the amount is now a large field with Rp in front of it.
 - Reconcile calls the book balance "Balance in Prime" and says what to type to see the difference.
 - Debts lists what each credit card owes and when to pay it, says how much of each debt is paid back, shows an installment's monthly charge and keeps settled debts behind one line.
 - On a phone, the "Add to Home Screen" guide shows on the third day you open Prime instead of on the very first open.

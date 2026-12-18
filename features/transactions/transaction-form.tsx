@@ -519,6 +519,7 @@ function TransactionForm({
             <Field id="tx-amount" label={t.amount} error={errorFor("amount")}>
               <AmountInput
                 id="tx-amount"
+                hero
                 value={amount}
                 onValueChange={setAmount}
                 currency={currency}

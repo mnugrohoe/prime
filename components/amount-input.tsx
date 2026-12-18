@@ -31,6 +31,11 @@ const TYPED = /^[0-9+\-*/():.,x]$/;
 
 export type CalculatorText = Messages["common"]["calculator"];
 
+/** The currency's short sign ("Rp", "$"), shown before a hero amount. */
+function currencySign(currency: Currency): string {
+  return new Intl.NumberFormat("en", { style: "currency", currency, currencyDisplay: "narrowSymbol" }).formatToParts(0).find((part) => part.type === "currency")?.value ?? currency;
+}
+
 /** Grouped digits for the field itself, without the currency sign. */
 function plain(value: number, format: NumberFormat, currency: Currency): string {
   return formatMoney(value, currency, format).replace(/^-?(Rp\s|\$)/, value < 0 ? "-" : "");
@@ -49,6 +54,7 @@ export function AmountInput({
   calculator,
   className,
   placeholder,
+  hero = false,
   ...aria
 }: {
   id: string;
@@ -66,6 +72,11 @@ export function AmountInput({
   calculator: CalculatorText;
   className?: string;
   placeholder?: string;
+  /**
+   * The form's one main number (the add sheet's amount, redesign stage 4): large, with the currency sign
+   * before it, since it is the one field always typed.
+   */
+  hero?: boolean;
   "aria-label"?: string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
@@ -144,6 +155,13 @@ export function AmountInput({
     />
   );
 
+  const heroClass = hero ? "h-14 pl-12 font-heading text-2xl font-semibold md:text-2xl" : "";
+  const sign = hero ? (
+    <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base font-medium text-muted-foreground">
+      {currencySign(currency)}
+    </span>
+  ) : null;
+
   if (phone)
     return (
       <div className="flex flex-col gap-1">
@@ -166,10 +184,11 @@ export function AmountInput({
                 openKeypad(true);
               }
             }}
-            className={cn("cursor-pointer pr-10 tabular-nums", className)}
+            className={cn("cursor-pointer pr-10 tabular-nums", heroClass, className)}
             aria-invalid={aria["aria-invalid"] || showsError || undefined}
             aria-describedby={aria["aria-describedby"]}
           />
+          {sign}
           <CalculatorIcon aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
         </div>
         <Dialog
@@ -216,10 +235,11 @@ export function AmountInput({
               commit();
             }
           }}
-          className={`pr-10 tabular-nums ${className ?? ""}`}
+          className={cn("pr-10 tabular-nums", heroClass, className)}
           aria-invalid={aria["aria-invalid"] || showsError || undefined}
           aria-describedby={[aria["aria-describedby"], showsSum || showsError ? hintId : undefined].filter(Boolean).join(" ") || undefined}
         />
+        {sign}
         <Popover
           open={open}
           onOpenChange={openKeypad}
