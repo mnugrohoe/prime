@@ -40,7 +40,8 @@ export function OverviewTile({ data, className }: { data: DashboardData; classNa
     <Tile labelledBy="dash-overview" header={<SectionHeader id="dash-overview" title={t.title} />} className={className} bodyClassName="p-0">
       <ul className="flex flex-col divide-y">
         <Line href={at("/debts")} icon={<HandCoinsIcon />} label={t.debts} detail={o.debts.open ? <SenText format={data.format}>{fill(t.debtsLine, { owe: idr(o.debts.owe), owed: idr(o.debts.owed) })}</SenText> : t.debtsNone} />
-        <Line href={at("/todo")} icon={<ClipboardListIcon />} label={t.todos} problem={o.todos.overdue > 0} detail={o.todos.open ? fill(t.todosLine, { open: o.todos.open, overdue: o.todos.overdue }) : t.todosNone} />
+        {/* the open to-dos have their own card for everyone but Developers, so the line would say it twice (audit #7) */}
+        {!data.todos && <Line href={at("/todo")} icon={<ClipboardListIcon />} label={t.todos} problem={o.todos.overdue > 0} detail={o.todos.open ? fill(t.todosLine, { open: o.todos.open, overdue: o.todos.overdue }) : t.todosNone} />}
         <Line
           href={at(o.vehicles.service ? "/tasks" : "/fuel")}
           icon={<CarIcon />}

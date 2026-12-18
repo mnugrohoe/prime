@@ -9,7 +9,8 @@ import { QuickChat } from "./quick-chat";
 import { ActivityTile, OverviewTile, TodosTile } from "./dashboard-overview";
 
 // Home on a computer (DESIGN.md §5): one 12-column grid of cards, after the owner's draft (owner
-// 2026-12-07), no shortcuts (the sidebar has the pages). A line to the assistant sits under the greeting. Then row by row (owner 2026-12-17, audit 2026-12-16:
+// 2026-12-07), no shortcuts (the sidebar has the pages). A server notice is one line under the greeting; the
+// line to the assistant sits under the stat tiles (owner 2026-12-18). Then row by row (owner 2026-12-17, audit 2026-12-16:
 // the key numbers first, top left, where the eye starts): four stat tiles (3 each); the month's net with its
 // running line (4) beside the cash flow, as many months as the card is wide (8); what needs attention (4)
 // beside spending by category (8); the accounts (4) beside the latest entries (8). A list card keeps its
@@ -21,9 +22,11 @@ export function DashboardDesktop({ data }: { data: DashboardData }) {
     <div data-ux="desktop" className="flex flex-col gap-6 px-6 pt-4 pb-8">
       <Greeting data={data} />
       <SyncNotice data={data} />
-      <QuickChat locale={data.locale} text={{ title: data.messages.chat.title, placeholder: data.messages.chat.placeholder, send: data.messages.chat.send, failed: data.messages.errors.STORAGE, ask: data.messages.chat.quickAsk }} />
       <div className="grid grid-cols-12 gap-4">
         <StatTiles data={data} className="col-span-12 sm:col-span-6 lg:col-span-3" />
+        <div className="col-span-12">
+          <QuickChat locale={data.locale} text={{ title: data.messages.chat.title, placeholder: data.messages.chat.placeholder, send: data.messages.chat.send, failed: data.messages.errors.STORAGE, ask: data.messages.chat.quickAsk }} />
+        </div>
 
         <NetPanel data={data} className="col-span-12 lg:col-span-4" />
         <Tile labelledBy="dash-flow" header={<CashFlowHeader data={data} />} className="col-span-12 lg:col-span-8">

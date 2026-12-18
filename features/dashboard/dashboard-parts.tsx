@@ -5,6 +5,7 @@ import { ChevronRightIcon, RefreshCwIcon, TriangleAlertIcon } from "lucide-react
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { localizePath, type Locale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
 import type { SyncNotice as SyncNoticeData } from "@/features/sync";
 import type { DashboardData } from "./dashboard.data";
 import { Shortcuts as ShortcutsCard } from "./shortcuts";
@@ -41,10 +42,31 @@ export function NotificationBell({ data }: { data: DashboardData }) {
   );
 }
 
-/** Admins only: the sync with the spreadsheets needs a look (features/sync/sync.rules.ts), with the way to Settings. */
+/**
+ * Admins only: the sync with the spreadsheets or the server needs a look (features/sync/sync.rules.ts). On Home it
+ * is one line that opens Notifications, where the whole notice and its button are (owner 2026-12-18: the numbers
+ * come first, a three-line alert pushed them below the first screen).
+ */
 export function SyncNotice({ data }: { data: DashboardData }) {
-  if (!data.syncNotice) return null;
-  return <SyncNoticeView notice={data.syncNotice} t={data.messages.dashboard.sync} locale={data.locale} canOpenLog={data.canOpenLog} />;
+  const notice = data.syncNotice;
+  if (!notice) return null;
+  const t = data.messages.dashboard.sync;
+  const problem = notice.kind !== "notImported";
+  const title = notice.kind === "errors" ? t.titleErrors : notice.kind === "writes" ? t.titleWrites : problem ? t.titleProblem : t.titleImport;
+  return (
+    <Link
+      href={localizePath(data.locale, "/notifications")}
+      role={problem ? "alert" : "status"}
+      className={cn(
+        "flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        problem ? "border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10" : "bg-card hover:bg-accent",
+      )}
+    >
+      {problem ? <TriangleAlertIcon aria-hidden className="size-4 shrink-0" /> : <RefreshCwIcon aria-hidden className="size-4 shrink-0" />}
+      <span className="min-w-0 flex-1 truncate">{title}</span>
+      <ChevronRightIcon aria-hidden className="size-4 shrink-0" />
+    </Link>
+  );
 }
 
 /**
