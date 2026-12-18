@@ -3,7 +3,8 @@
 import { SenText } from "@/components/money";
 import { TitleWithTip } from "@/components/info-tip";
 import { useState } from "react";
-import { CreditCardIcon, HandCoinsIcon, PlusIcon } from "lucide-react";
+import { ChevronRightIcon, CreditCardIcon, HandCoinsIcon, PlusIcon } from "lucide-react";
+import Link from "next/link";
 import { cn } from "cn";
 import { FloatingAdd, useAddWatch } from "@/components/floating-add";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import { formatMoney } from "@/lib/money";
 import { EntrySheet, prefilledEntry, type FormTarget, type Lookups } from "@/features/transactions/client";
 import { saveDebt } from "./debt.actions";
 import { DebtCards, DebtGraph } from "./debts-views";
-import { debtCategoryName, debtTypes } from "./debt.rules";
+import { debtCategoryName, debtTypes, type CardDebt } from "./debt.rules";
 import { InstallmentForm } from "./installment-form";
 import { type Action, type DebtItem, type DebtsText } from "./debts-parts";
 import { DebtDetail } from "./debt-detail";
@@ -38,7 +39,21 @@ function repaymentGuess(debt: DebtItem): number {
   return back ? Math.min(back.amount, debt.remaining) : debt.remaining;
 }
 
-export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookups: Lookups; text: DebtsText }) {
+export function DebtsBoard({
+  debts,
+  cards,
+  cardsPath,
+  lookups,
+  text,
+}: {
+  debts: DebtItem[];
+  /** Credit cards that owe money: listed here too, since Home calls it Card debt (redesign stage 4). */
+  cards: CardDebt[];
+  /** The Accounts page's address with the locale; a card opens its account there. */
+  cardsPath: string;
+  lookups: Lookups;
+  text: DebtsText;
+}) {
   const day = useDayText();
   const { t } = text;
   const [open, setOpen] = useState<DebtItem | null>(null);
@@ -52,6 +67,7 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
   const fallbackAccount =
     lookups.accounts.find((a) => a.active && a.person === lookups.defaultPerson)?.appId ?? lookups.accounts.find((a) => a.active)?.appId ?? "";
 
+  const percentText = (share: number) => new Intl.NumberFormat(lookups.locale, { style: "percent", maximumFractionDigits: 0 }).format(share);
   const open_ = debts.filter((d) => !d.settled);
   const owe = open_.filter((d) => d.type === "BORROWED").reduce((sum, d) => sum + d.remaining, 0);
   const owed = open_.filter((d) => d.type === "LENT").reduce((sum, d) => sum + d.remaining, 0);
@@ -145,62 +161,120 @@ export function DebtsBoard({ debts, lookups, text }: { debts: DebtItem[]; lookup
         />
       ) : (
         <>
-          {/* phone: one row per total, label and amount side by side, so a large sum never splits (audit 009 #3) */}
-          <dl className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-            <div className="flex items-baseline justify-between gap-4 rounded-xl border p-4 sm:flex-col sm:justify-start sm:gap-1">
-              <dt className="text-sm text-muted-foreground">{t.youOwe}</dt>
-              <dd className="font-heading text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl"><SenText format={lookups.format}>{formatMoney(owe, "IDR", lookups.format)}</SenText></dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4 rounded-xl border p-4 sm:flex-col sm:justify-start sm:gap-1">
-              <dt className="text-sm text-muted-foreground">{t.owedToYou}</dt>
-              <dd className="font-heading text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl"><SenText format={lookups.format}>{formatMoney(owed, "IDR", lookups.format)}</SenText></dd>
-            </div>
+          {/* phone: one row per total, label and amount side by side, so a large sum never splits (audit 009 #3);
+              a side at zero is left out while the other has money (redesign stage 4: a zero took a whole tile) */}
+          <dl className={cn("grid gap-3 sm:gap-4", owe > 0 && owed > 0 && "sm:grid-cols-2")}>
+            {(owe > 0 || owed === 0) && (
+              <div className="flex items-baseline justify-between gap-4 rounded-xl border bg-card p-4 shadow-card sm:flex-col sm:justify-start sm:gap-1">
+                <dt className="text-sm text-muted-foreground">{t.youOwe}</dt>
+                <dd className="font-heading text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl"><SenText format={lookups.format}>{formatMoney(owe, "IDR", lookups.format)}</SenText></dd>
+              </div>
+            )}
+            {(owed > 0 || owe === 0) && (
+              <div className="flex items-baseline justify-between gap-4 rounded-xl border bg-card p-4 shadow-card sm:flex-col sm:justify-start sm:gap-1">
+                <dt className="text-sm text-muted-foreground">{t.owedToYou}</dt>
+                <dd className="font-heading text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl"><SenText format={lookups.format}>{formatMoney(owed, "IDR", lookups.format)}</SenText></dd>
+              </div>
+            )}
           </dl>
           {view === "cards" && <DebtCards groups={groups} text={text} money={money} onOpen={setOpen} />}
           {view === "graph" && <DebtGraph debts={open_} text={text} money={money} onOpen={setOpen} />}
-          {view === "list" && groups.map(({ key, label, rows }) =>
-            rows.length === 0 ? null : (
-              <section key={key} aria-labelledby={`debts-${key}`} className="flex flex-col gap-2">
-                <h2 id={`debts-${key}`} className="text-sm font-medium">
-                  {label}
-                </h2>
-                {/* a card per debt in a grid, not full-width rows (owner 2026-12-08, audit 011) */}
+          {view === "list" &&
+            groups.map(({ key, label, rows }) => {
+              if (rows.length === 0) return null;
+              const list = (
+                // a card per debt in a grid, not full-width rows (owner 2026-12-08, audit 011)
                 <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {rows.map((debt) => (
-                    <li key={debt.appId}>
-                      <button
-                        type="button"
-                        onClick={() => setOpen(debt)}
-                        className="flex h-full min-h-11 w-full flex-col gap-2 rounded-xl border bg-card shadow-card p-4 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                          <span className="flex min-w-0 flex-col gap-0.5">
-                            <span className={cn("truncate text-sm font-medium", debt.settled && "text-muted-foreground")}>{debt.name}</span>
-                            <span className="truncate text-xs text-muted-foreground">
-                              {[key === "settled" ? t.types[debt.type] : null, t.since.replace("{date}", day(debt.date)), debt.description]
-                                .filter(Boolean)
-                                .join(" · ")}
+                  {rows.map((debt) => {
+                    const share = debt.principal > 0 ? Math.min(1, debt.repaid / debt.principal) : 0;
+                    return (
+                      <li key={debt.appId}>
+                        <button
+                          type="button"
+                          onClick={() => setOpen(debt)}
+                          className="flex h-full min-h-11 w-full flex-col gap-2 rounded-xl border bg-card p-4 text-left shadow-card outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                            <span className="flex min-w-0 flex-col gap-0.5">
+                              <span className={cn("truncate text-sm font-medium", debt.settled && "text-muted-foreground")}>{debt.name}</span>
+                              <span className="truncate text-xs text-muted-foreground">
+                                {[key === "settled" ? t.types[debt.type] : null, t.since.replace("{date}", day(debt.date)), debt.description]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </span>
+                            </span>
+                            <span className="text-sm tabular-nums">
+                              <SenText format={lookups.format}>
+                                {debt.settled
+                                  ? money(debt, debt.principal)
+                                  : t.remainingOf.replace("{remaining}", money(debt, debt.remaining)).replace("{principal}", money(debt, debt.principal))}
+                              </SenText>
                             </span>
                           </span>
-                          <span className="text-sm tabular-nums">
-                            <SenText format={lookups.format}>
-                              {debt.settled
-                                ? money(debt, debt.principal)
-                                : t.remainingOf.replace("{remaining}", money(debt, debt.remaining)).replace("{principal}", money(debt, debt.principal))}
-                            </SenText>
-                          </span>
-                        </span>
-                        {!debt.settled && (
-                          <span aria-hidden className="h-1.5 rounded-full bg-muted">
-                            <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(1, debt.repaid / debt.principal) * 100}%` }} />
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  ))}
+                          {!debt.settled && (
+                            <>
+                              <span aria-hidden className="h-1.5 rounded-full bg-muted">
+                                <span className="block h-full rounded-full bg-primary" style={{ width: `${share * 100}%` }} />
+                              </span>
+                              {/* the bar says how far; the line says it in words, with the monthly charge of an installment */}
+                              <span className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground tabular-nums">
+                                <span>{t.repaidShare.replace("{percent}", percentText(share))}</span>
+                                {debt.bill && (
+                                  <span>
+                                    <SenText format={lookups.format}>{t.perMonth.replace("{amount}", money(debt, debt.bill.amount))}</SenText>
+                                  </span>
+                                )}
+                              </span>
+                            </>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
-              </section>
-            ),
+              );
+              return key === "settled" ? (
+                // settled debts wait behind a disclosure, quiet (redesign stage 4)
+                <details key={key} className="group flex flex-col gap-2">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-1 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                    <ChevronRightIcon aria-hidden className="size-4 transition-transform group-open:rotate-90" />
+                    {t.settledCount.replace("{count}", String(rows.length))}
+                  </summary>
+                  <div className="mt-2">{list}</div>
+                </details>
+              ) : (
+                <section key={key} aria-labelledby={`debts-${key}`} className="flex flex-col gap-2">
+                  <h2 id={`debts-${key}`} className="text-sm font-medium">
+                    {label}
+                  </h2>
+                  {list}
+                </section>
+              );
+            })}
+          {view === "list" && cards.length > 0 && (
+            <section aria-labelledby="debts-cards" className="flex flex-col gap-2">
+              <TitleWithTip as="h2" id="debts-cards" title={t.cardsTitle} tip={t.cardsHint} aboutLabel={text.common.aboutTip.replace("{title}", t.cardsTitle)} className="text-sm font-medium" />
+              <ul className="flex flex-col divide-y rounded-xl border bg-card shadow-card">
+                {cards.map((card) => (
+                  <li key={card.appId}>
+                    <Link
+                      href={`${cardsPath}/${card.appId}`}
+                      className="flex min-h-12 items-center gap-3 px-4 py-2.5 text-sm outline-none first:rounded-t-xl last:rounded-b-xl hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    >
+                      <CreditCardIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="truncate font-medium">{card.name}</span>
+                        <span className="truncate text-xs text-muted-foreground">{card.due ? t.cardDue.replace("{date}", day(card.due)) : t.cardNoDay}</span>
+                      </span>
+                      <span className="tabular-nums whitespace-nowrap">
+                        <SenText format={lookups.format}>{formatMoney(card.owed, card.currency, lookups.format)}</SenText>
+                      </span>
+                      <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </>
       )}

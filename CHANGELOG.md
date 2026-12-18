@@ -18,10 +18,13 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Wealth now counts open debts: money still owed is taken off and money lent out is added, so borrowing no longer makes the household look richer. Its history on Home and Accounts follows after the next rebuild.
 - "Ask AI instead" no longer shows the same answer again when the AI model could not be reached. It says the model did not answer, that today's AI limit is reached, that no model is on, or that the model's reading could not be used.
 - The menu is grouped by task: Reports sits with the money pages, and on a phone Categories and Analytics accounts join it, with no heading of a single page. On a computer, Menu opens Settings, since the sidebar lists every page.
+- Budget says a category is over once, by the amount over, and keeps budget lines that ended behind one line.
+- Debts lists what each credit card owes and when to pay it, says how much of each debt is paid back, shows an installment's monthly charge and keeps settled debts behind one line.
 - On a phone, the "Add to Home Screen" guide shows on the third day you open Prime instead of on the very first open.
 - For now, a Developer sees the numbers in another member's chat room (they are no longer hidden), to find where and when an error happened.
 
 ### Fixed
+- Recurring no longer shows a bill as paid this month when its payment is dated after today; it waits under "Entered for a later day" instead.
 - Service due says only what is past once something is ("5.720 km past"), writes km with a thousands mark and lists the nearest first.
 - The Calendar no longer says "Nothing on this day" above a day's spending.
 - An asset's warranty says it ended once its last day has passed.

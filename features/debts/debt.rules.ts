@@ -1,6 +1,8 @@
 // Debts: money borrowed or lent (docs/04-DATABASE.md §3). Pure, shared by the model, the schema and the
 // Debts page.
 
+import type { Currency } from "@/lib/domain";
+
 export const debtTypes = ["BORROWED", "LENT"] as const;
 export type DebtType = (typeof debtTypes)[number];
 
@@ -185,4 +187,29 @@ export function debtNetByDay(
     }
   }
   return byDay;
+}
+
+/** A credit card that owes money, as Debts lists it beside the loans (redesign stage 4). */
+export interface CardDebt {
+  appId: string;
+  name: string;
+  currency: Currency;
+  /** What it owes, in its own currency, above zero. */
+  owed: number;
+  /** The next payment day (yyyy-MM-dd), or null when the card has no due day. */
+  due: string | null;
+}
+
+/**
+ * The cards that owe money, soonest payment first, those with no due day last (audit: Home shows Card debt, but
+ * Debts did not list it, so it was looked for there in vain). A card is a debt for as long as its balance is below 0.
+ */
+export function cardDebts(
+  accounts: readonly { appId: string; name: string; type: string; active: boolean; currency: Currency; dueDay: number | null; balance: number }[],
+  nextDue: (dueDay: number) => string,
+): CardDebt[] {
+  return accounts
+    .filter((a) => a.active && a.type === "CREDIT_CARD" && a.balance < 0)
+    .map((a) => ({ appId: a.appId, name: a.name, currency: a.currency, owed: -a.balance, due: a.dueDay === null ? null : nextDue(a.dueDay) }))
+    .sort((a, b) => (a.due === null ? 1 : 0) - (b.due === null ? 1 : 0) || (a.due ?? "").localeCompare(b.due ?? "") || a.name.localeCompare(b.name));
 }

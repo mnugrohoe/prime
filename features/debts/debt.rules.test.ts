@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, cardInstallments, debtCategoryName, debtNetByDay, debtProgress, installmentEntries, installmentPlan, openDebtNet } from "./debt.rules";
+import { addMonths, cardDebts, cardInstallments, debtCategoryName, debtNetByDay, debtProgress, installmentEntries, installmentPlan, openDebtNet } from "./debt.rules";
 
 const row = (appId: string, amount: number, income: boolean) => ({ appId, day: "2026-12-01", amount, income });
 
@@ -123,5 +123,35 @@ describe("wealth netting (Q65)", () => {
     const over = { b: [{ appId: "t1", day: "2026-11-05", amount: 12_000_000, income: false }, { appId: "t3", day: "2027-01-01", amount: 1, income: true }] };
     const byDay = debtNetByDay([{ ...borrowed, initialTransactionAppId: null }], over, idr, "2026-12-18");
     expect(Object.fromEntries(byDay)).toEqual({ "2026-11-01": -10_000_000, "2026-11-05": 10_000_000 });
+  });
+});
+
+describe("cardDebts", () => {
+  const card = (over: Partial<{ appId: string; name: string; type: string; active: boolean; dueDay: number | null; balance: number }>) => ({
+    appId: "c",
+    name: "Card",
+    type: "CREDIT_CARD",
+    active: true,
+    currency: "IDR" as const,
+    dueDay: 5,
+    balance: -100,
+    ...over,
+  });
+
+  it("lists the cards that owe, soonest payment first and those with no due day last", () => {
+    const rows = cardDebts(
+      [
+        card({ appId: "late", name: "B", dueDay: 25 }),
+        card({ appId: "none", name: "A", dueDay: null }),
+        card({ appId: "soon", name: "C", dueDay: 2, balance: -4_200_000 }),
+        card({ appId: "paid", balance: 50 }),
+        card({ appId: "closed", active: false }),
+        card({ appId: "bank", type: "BANK" }),
+      ],
+      (day) => `2027-01-${String(day).padStart(2, "0")}`,
+    );
+    expect(rows.map((r) => r.appId)).toEqual(["soon", "late", "none"]);
+    expect(rows[0]).toMatchObject({ owed: 4_200_000, due: "2027-01-02" });
+    expect(rows[2].due).toBeNull();
   });
 });

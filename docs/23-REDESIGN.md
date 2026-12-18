@@ -64,6 +64,12 @@ Each page is rebuilt on the same blocks for the phone and the computer (UX-R7), 
 - The install guide opens on the third day the app is opened on a phone (`features/settings/install.rules.ts`), not on arrival; the notifications prompt waits only while the guide is open.
 - Kept as decided: the raised centre tab is the Assistant (owner C1).
 
+## 3.2 Stage 4, built so far (2026-12-18)
+- **Budget:** over is said once, by the red amount under the bar (no Over badge, no red percent); budget lines that ended before this month wait behind "{count} lines that ended" (`splitLines`); the lines section lost its second Add, the header's adds a line.
+- **Recurring:** a bill whose period is paid by an entry dated after today sits in its own section, "Entered for a later day", with "entered for 25 Dec" and no Pay, instead of "Paid this month" (`billBoard`, section `scheduled`).
+- **Debts:** the credit cards that owe money are listed under Credit cards, soonest payment first, each opening its account (`cardDebts`); You owe and Owed to you leave out a side at zero; each open debt says how much is paid back in words and, for an installment, its charge a month; settled debts wait behind "{count} settled".
+- Still to build in stage 4: Accounts (Wealth first with its three parts, compact list on a phone, empty accounts folded), Reconcile, Home, the add sheet.
+
 ## 4. Points that change an earlier owner decision (asked first, docs/02-DESIGN.md §1.6)
 - **Sen on IDR.** DESIGN.md §3 keeps two decimals (owner 2026-12-08, 2026-12-18). The audit found sen on cash and on Wealth hard to read on a phone. Asked; **answered 2026-12-18: sen stay** ("sen tetap ada di rupiah").
 - **KPI tiles with a sparkline** (the Figma draft) were left out on 2026-12-05 (antislop R-14). Asked how a number tile should look (owner: "Tile angka bagusnya gmn"); proposed 2026-12-18, used in stage 4 unless the owner says otherwise: each tile is a small label, one large figure and one comparison line against last month (red only when it is worse); a 30-day line only on Wealth and on This month's spending (running total, with last month as a thin line), from real rows only and left out when there are too few; the other tiles carry no line.

@@ -57,7 +57,7 @@ export function BillCards({
                     </span>
                     <span className="font-heading text-base font-semibold tabular-nums">{money(bill, bill.amount)}</span>
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      {bill.day ? (section === "paid" ? t.paidOn : t.due).replace("{date}", day(bill.day)) : null}
+                      {bill.day ? (section === "paid" ? t.paidOn : section === "scheduled" ? t.scheduledOn : t.due).replace("{date}", day(bill.day)) : null}
                       {bill.day && " · "}
                       {accountName(bill.accountAppId)}
                     </span>
@@ -154,7 +154,7 @@ export function BillTable({
 }) {
   const day = useDayText();
   const { t } = text;
-  const muted = section === "paid" || section === "ended";
+  const muted = section === "paid" || section === "scheduled" || section === "ended";
   return (
     <section aria-labelledby={`bills-${section}`} className="flex flex-col gap-2">
       <h2 id={`bills-${section}`} className={cn("text-sm font-medium", section === "overdue" && "text-destructive")}>
@@ -188,7 +188,7 @@ export function BillTable({
                     </span>
                   </TableCell>
                   <TableCell className={cn("tabular-nums", section === "overdue" ? "text-destructive" : "text-muted-foreground")}>
-                    {bill.day ? (section === "paid" ? t.paidOn : t.due).replace("{date}", day(bill.day)) : "—"}
+                    {bill.day ? (section === "paid" ? t.paidOn : section === "scheduled" ? t.scheduledOn : t.due).replace("{date}", day(bill.day)) : "—"}
                     {section === "paid" && bill.nextDue && <span className="block text-xs">{t.next.replace("{date}", day(bill.nextDue))}</span>}
                   </TableCell>
                   <TableCell className="hidden whitespace-normal text-muted-foreground lg:table-cell">{schedule(bill)}</TableCell>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetBar, budgetMonth, overColor, parseMonth, shiftMonthKey } from "./budget.rules";
+import { budgetBar, budgetMonth, overColor, parseMonth, shiftMonthKey, splitLines } from "./budget.rules";
 
 describe("budgetMonth", () => {
   it("adds a group's subcategories to its spending and puts the most used first", () => {
@@ -64,5 +64,20 @@ describe("overColor", () => {
     expect(overColor(0)).toBe("var(--destructive)");
     expect(overColor(0.5)).toBe("color-mix(in oklch, var(--destructive), black 28%)");
     expect(overColor(1)).toBe("color-mix(in oklch, var(--destructive), black 55%)");
+  });
+});
+
+describe("splitLines", () => {
+  it("keeps lines that still run this month or later apart from those that ended, newest end first", () => {
+    const lines = [
+      { id: "open", start: "2025-01-01", end: null },
+      { id: "thisMonth", start: "2026-01-01", end: "2026-12-31" },
+      { id: "later", start: "2027-01-01", end: "2027-06-30" },
+      { id: "jul", start: "2025-07-01", end: "2025-07-31" },
+      { id: "sep", start: "2025-09-01", end: "2025-09-30" },
+    ];
+    const { current, ended } = splitLines(lines, "2026-12");
+    expect(current.map((l) => l.id)).toEqual(["open", "thisMonth", "later"]);
+    expect(ended.map((l) => l.id)).toEqual(["sep", "jul"]);
   });
 });

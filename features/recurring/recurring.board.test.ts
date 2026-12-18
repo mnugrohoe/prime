@@ -36,6 +36,11 @@ describe("billBoard", () => {
     expect(row).toMatchObject({ section: "paid", day: "2026-12-02", nextDue: "2027-01-20" });
   });
 
+  it("keeps a bill paid by an entry dated after today apart: entered ahead, not paid yet, and not due again", () => {
+    const [row] = billBoard([bill({ schedule: "20" })], { b: [{ day: "2026-11-20", amount: 450_000 }, { day: "2026-12-20", amount: 450_000 }] }, today);
+    expect(row).toMatchObject({ section: "scheduled", day: "2026-12-20" });
+  });
+
   it("sorts what is coming by its due date: this week, later this month, later", () => {
     const paidNov = { b: [{ day: "2026-11-10", amount: 1 }] };
     expect(billBoard([bill({ schedule: "10" })], paidNov, today)[0]).toMatchObject({ section: "week", day: "2026-12-10", payDay: "2026-12-08" });

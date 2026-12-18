@@ -5,7 +5,9 @@ import type { Recurring } from "./recurring.queries";
 // The Recurring page's list (docs/02-DESIGN.md §3.10): every bill in the section it belongs to today,
 // with what it shows. Pure; dates go out as ISO days so the list can cross to the client.
 
-export const billSections = ["overdue", "week", "month", "later", "paid", "ended"] as const;
+// "scheduled": this period is paid by an entry dated after today, entered ahead; it is not paid yet, and not due
+// again either (redesign stage 4, audit: bills read "paid 25 Dec" on 18 Dec)
+export const billSections = ["overdue", "week", "month", "later", "scheduled", "paid", "ended"] as const;
 export type BillSection = (typeof billSections)[number];
 
 export interface BillHistoryItem {
@@ -63,6 +65,7 @@ export function billBoard(bills: Recurring[], payments: Record<string, { day: st
     if (state.overdue.length > 0) return { ...base, section: "overdue" as const, day: toIsoDay(state.overdue[0]!.due), missed: state.overdue.length };
     // "Paid this month" is a payment made this calendar month; a yearly bill paid in March waits under later
     const lastPaid = state.current?.status === "PAID" ? state.current.payments.at(-1)!.date : null;
+    if (lastPaid && lastPaid > today) return { ...base, section: "scheduled" as const, day: toIsoDay(lastPaid) };
     if (lastPaid && lastPaid >= monthStart) return { ...base, section: "paid" as const, day: toIsoDay(lastPaid) };
     if (!state.next) return { ...base, section: lastPaid ? ("later" as const) : ("paid" as const), day: null };
     const due = state.next.due;

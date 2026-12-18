@@ -78,7 +78,7 @@ export function RecurringBoard({
     });
   }
 
-  const payable = (bill: BillItem) => bill.payDay !== null && bill.section !== "paid" && bill.section !== "ended";
+  const payable = (bill: BillItem) => bill.payDay !== null && bill.section !== "paid" && bill.section !== "scheduled" && bill.section !== "ended";
 
   // Home's Pay (?pay=<bill>) opens that bill's payment once; the parameter then goes, so Back does not repeat it
   const [linked, setLinked] = useState<string | null>(null);
@@ -134,7 +134,7 @@ export function RecurringBoard({
                   </span>
                   <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground tabular-nums">
                     {bill.day &&
-                      (section === "paid" ? t.paidOn : t.due).replace("{date}", day(bill.day))}
+                      (section === "paid" ? t.paidOn : section === "scheduled" ? t.scheduledOn : t.due).replace("{date}", day(bill.day))}
                     {section === "paid" && bill.nextDue && <span>· {t.next.replace("{date}", day(bill.nextDue))}</span>}
                     {section === "ended" && scheduleText(bill, t, lookups.locale)}
                     {bill.missed > 1 && <Badge variant="destructive">{t.missed.replace("{count}", String(bill.missed))}</Badge>}
@@ -142,7 +142,7 @@ export function RecurringBoard({
                   </span>
                 </span>
                 {/* the amount stays beside the name; the dates wrap under it (audit 009 #8) */}
-                <span className={cn("shrink-0 text-sm whitespace-nowrap tabular-nums", section === "paid" || section === "ended" ? "text-muted-foreground" : "")}>
+                <span className={cn("shrink-0 text-sm whitespace-nowrap tabular-nums", section === "paid" || section === "scheduled" || section === "ended" ? "text-muted-foreground" : "")}>
                   <SenText format={lookups.format}>{money(bill, bill.amount)}</SenText>
                 </span>
               </button>

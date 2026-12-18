@@ -67,3 +67,16 @@ export function overColor(depth: number): string {
   const dark = Math.round(Math.min(1, Math.max(0, depth)) * 55);
   return dark === 0 ? "var(--destructive)" : `color-mix(in oklch, var(--destructive), black ${dark}%)`;
 }
+
+/**
+ * Budget lines in the two lists of the Budget page (redesign stage 4, audit: lines that ended in 2025 sat among
+ * today's): those that still set a budget in the running month or later, and those whose end month is before it,
+ * newest end first. `monthKey` is yyyy-MM; a line's start and end are yyyy-MM-dd.
+ */
+export function splitLines<L extends { start: string; end: string | null }>(lines: readonly L[], monthKey: string): { current: L[]; ended: L[] } {
+  const current: L[] = [];
+  const ended: L[] = [];
+  for (const line of lines) (line.end !== null && line.end.slice(0, 7) < monthKey ? ended : current).push(line);
+  ended.sort((a, b) => (b.end ?? "").localeCompare(a.end ?? ""));
+  return { current, ended };
+}

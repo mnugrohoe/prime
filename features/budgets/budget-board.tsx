@@ -6,7 +6,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TargetIcon } from "lucide-react";
 import { cn } from "cn";
-import { Badge } from "@/components/ui/badge";
 import { FloatingAdd, useAddWatch } from "@/components/floating-add";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormSheetContent } from "@/components/device";
@@ -17,7 +16,7 @@ import { IconByName } from "@/features/categories/client";
 import { FlowChart } from "@/features/accounts/client";
 import type { Messages } from "@/lib/i18n/messages";
 import { formatMoney, type NumberFormat } from "@/lib/money";
-import { shiftMonthKey } from "./budget.rules";
+import { shiftMonthKey, splitLines } from "./budget.rules";
 import { BudgetMeter } from "./budget-meter";
 import { lastDay, type BudgetText, type CategoryChoice, type Line } from "./budget-parts";
 import { BudgetForm } from "./budget-form";
@@ -97,6 +96,31 @@ export function BudgetBoard({
       onClick={() => setOpened(row)}
       className="absolute inset-0 cursor-pointer rounded-lg outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     />
+  );
+
+  const split = splitLines(lines, todayKey);
+  const lineList = (list: Line[]) => (
+    <ul className="flex flex-col divide-y rounded-xl border bg-card shadow-card">
+      {list.map((line) => (
+        <li key={line.appId}>
+          <button
+            type="button"
+            onClick={() => setEditing(line)}
+            className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring first:rounded-t-xl last:rounded-b-xl"
+          >
+            <span className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium">{line.name}</span>
+              <span className="text-xs text-muted-foreground">
+                {line.end
+                  ? t.runs.replace("{start}", monthName(line.start.slice(0, 7), locale, "short")).replace("{end}", monthName(line.end.slice(0, 7), locale, "short"))
+                  : t.openEnded.replace("{start}", monthName(line.start.slice(0, 7), locale, "short"))}
+              </span>
+            </span>
+            <span className="text-sm tabular-nums"><SenText format={format}>{money(line.amountIdr)}</SenText></span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 
   return (
@@ -202,9 +226,9 @@ export function BudgetBoard({
                         </span>
                         <span className="truncate">{row.name}</span>
                       </span>
-                      {over && <Badge variant="destructive">{t.over}</Badge>}
                     </span>
-                    <span className={cn("font-heading text-2xl font-semibold tabular-nums", over && "text-destructive")}>
+                    {/* over is said once, by the red amount under the bar (redesign stage 4: badge, red % and red text said it three times) */}
+                    <span className="font-heading text-2xl font-semibold tabular-nums">
                       {Math.round((row.spent / row.budget) * 100)}%
                     </span>
                     <BudgetMeter className="my-1.5" spent={row.spent} budget={row.budget} pace={pace} label={row.name} valueText={usedText(t, row)} />
@@ -234,9 +258,8 @@ export function BudgetBoard({
                     </span>
                     <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
                       <span className="truncate">{row.name}</span>
-                      {over && <Badge variant="destructive">{t.over}</Badge>}
                     </span>
-                    <span className={cn("text-right text-sm tabular-nums", over ? "text-destructive" : "text-muted-foreground")}>{percent}%</span>
+                    <span className="text-right text-sm text-muted-foreground tabular-nums">{percent}%</span>
                     <div className="col-span-2">
                       <BudgetMeter className="my-1.5" spent={row.spent} budget={row.budget} pace={pace} label={row.name} valueText={usedText(t, row)} />
                     </div>
@@ -256,37 +279,23 @@ export function BudgetBoard({
       )}
 
       <section aria-labelledby="budget-lines" className="flex flex-col gap-2">
-        {/* Add sits on top of the lines it adds to (owner 2026-12-08, audit 011) */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <TitleWithTip as="h2" id="budget-lines" title={t.lines} tip={t.linesHint} aboutLabel={text.common.aboutTip.replace("{title}", t.lines)} className="font-heading text-base font-semibold" />
-          <Button variant="outline" onClick={() => setEditing("new")}>
-            <PlusIcon /> {t.add}
-          </Button>
-        </div>
+        {/* the page's Add in the header adds a line; lines that ended wait behind a disclosure (redesign stage 4) */}
+        <TitleWithTip as="h2" id="budget-lines" title={t.lines} tip={t.linesHint} aboutLabel={text.common.aboutTip.replace("{title}", t.lines)} className="font-heading text-base font-semibold" />
         {lines.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t.noLines}</p>
         ) : (
-          <ul className="flex flex-col divide-y rounded-xl border">
-            {lines.map((line) => (
-              <li key={line.appId}>
-                <button
-                  type="button"
-                  onClick={() => setEditing(line)}
-                  className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring first:rounded-t-xl last:rounded-b-xl"
-                >
-                  <span className="flex flex-col gap-0.5">
-                    <span className="text-sm font-medium">{line.name}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {line.end
-                        ? t.runs.replace("{start}", monthName(line.start.slice(0, 7), locale, "short")).replace("{end}", monthName(line.end.slice(0, 7), locale, "short"))
-                        : t.openEnded.replace("{start}", monthName(line.start.slice(0, 7), locale, "short"))}
-                    </span>
-                  </span>
-                  <span className="text-sm tabular-nums"><SenText format={format}>{money(line.amountIdr)}</SenText></span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            {split.current.length > 0 && lineList(split.current)}
+            {split.ended.length > 0 && (
+              <details className="group flex flex-col gap-2">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-1 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                  <ChevronRightIcon aria-hidden className="size-4 transition-transform group-open:rotate-90" />
+                  {t.endedLines.replace("{count}", String(split.ended.length))}
+                </summary>
+                <div className="mt-2 opacity-80">{lineList(split.ended)}</div>
+              </details>
+            )}
+          </>
         )}
       </section>
 
