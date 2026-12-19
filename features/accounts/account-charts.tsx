@@ -233,8 +233,12 @@ export function FlowChart({
     out: { label: names.out, color: "var(--chart-2)" },
   } satisfies ChartConfig;
   const all = points.map((p) => ({ ...p, label: month.format(utc(p.month)) }));
+  // too narrow for a column of upright values per bar (a phone): every month, a short month name, a value axis
+  // in place of the values, the exact amounts in the tooltip and the table (docs/23-REDESIGN.md stage 6)
+  const dense = width > 0 && width / all.length < MONTH_SLOT;
   const fits = width === 0 ? 6 : Math.max(3, Math.floor(width / MONTH_SLOT));
-  const data = all.slice(-fits);
+  const shortMonth = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
+  const data = dense ? all.map((p) => ({ ...p, label: shortMonth.format(utc(p.month)) })) : all.slice(-fits);
   if (points.every((p) => p.in === 0 && p.out === 0)) {
     return <p className="py-10 text-center text-sm text-muted-foreground">{text.flowsEmpty}</p>;
   }
@@ -242,17 +246,21 @@ export function FlowChart({
   const drawn = (
     <ChartContainer config={config} className="aspect-auto h-72 w-full">
       {/* no y axis: every bar carries its value, so a scale would only repeat them */}
-      <BarChart data={data} barGap={2} margin={{ top: 64, left: 4, right: 4 }}>
+      <BarChart data={data} barGap={dense ? 1 : 2} margin={{ top: dense ? 8 : 64, left: 4, right: 4 }}>
         <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--border)" }} tick={axisTick} interval={0} />
-        <YAxis hide domain={[0, "dataMax"]} />
+        {dense ? (
+          <YAxis width={44} tickLine={false} axisLine={false} tick={axisTick} domain={[0, "dataMax"]} tickCount={4} tickFormatter={(v: number) => compactNumber(v, locale, format)} />
+        ) : (
+          <YAxis hide domain={[0, "dataMax"]} />
+        )}
         <ChartTooltip
           cursor={{ fill: "var(--muted)", opacity: 0.6 }}
           content={<ChartTooltipContent formatter={(value, name) => `${config[name as keyof typeof config].label} ${money(Number(value))}`} />}
         />
         <ChartLegend content={<ChartLegendContent />} />
         {(["in", "out"] as const).map((key) => (
-          <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={[4, 4, 0, 0]} barSize={BAR} isAnimationActive={false}>
-            <LabelList dataKey={key} content={(props) => <UprightValue {...(props as UprightProps)} locale={locale} format={format} />} />
+          <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={[4, 4, 0, 0]} barSize={dense ? undefined : BAR} isAnimationActive={false}>
+            {!dense && <LabelList dataKey={key} content={(props) => <UprightValue {...(props as UprightProps)} locale={locale} format={format} />} />}
           </Bar>
         ))}
       </BarChart>
