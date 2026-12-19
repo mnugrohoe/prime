@@ -10,6 +10,8 @@ test.skip(process.env.E2E_WRITE !== "1", "saves: run with E2E_WRITE=1 against th
 test("a vehicle, its fill-up, expense, detail page and dates", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one layout is enough for saving");
   test.setTimeout(1_500_000);
+  // a step that no longer matches the page fails in a minute, not at the end of the 25-minute test
+  page.setDefaultTimeout(60_000);
   const errors = watchErrors(page);
   const tag = `e2e-w-${Date.now()}`;
   // the app capitalises the first letter of a description
@@ -55,6 +57,8 @@ test("a vehicle, its fill-up, expense, detail page and dates", async ({ page }, 
     await page.locator("#ft-name").fill(tag);
     await page.locator("#ft-price").fill("10000");
     await save();
+    // the fill-up button lives on the Fills tab (since 2026-12-17)
+    await page.getByRole("tab", { name: en.fuel.fills }).click();
     await page.getByRole("button", { name: en.fuel.add, exact: true }).click();
     await pick("fuel-vehicle", tag);
     await pick("fuel-type", tag);
