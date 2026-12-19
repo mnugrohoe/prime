@@ -18,7 +18,7 @@ import { EmptyState } from "@/components/states";
 import { persons, type Person } from "@/lib/domain";
 import type { Messages } from "@/lib/i18n/messages";
 import { deleteTodo, saveTodo, toggleTodo } from "./todo.actions";
-import { defaultAssignee, filterTodos, isOverdue, sortTodos, todoFilters, type Todo, type TodoFilter } from "./todo.rules";
+import { defaultAssignee, filterTodos, groupTodos, isOverdue, sortTodos, todoFilters, type Todo, type TodoFilter } from "./todo.rules";
 import { useSaveAction } from "@/hooks/use-save-action";
 import { useDayText } from "@/components/day-text";
 
@@ -121,8 +121,13 @@ export function TodosBoard({ todos, person, today, text }: { todos: Todo[]; pers
       {list.length === 0 ? (
         <EmptyState icon={<ClipboardListIcon />} caption={t.empty[filter]} />
       ) : (
-        <ul className="flex flex-col divide-y rounded-xl border">
-          {list.map((todo) => {
+        groupTodos(list, today).map((group) => (
+        <section key={group.key} className="flex flex-col gap-2">
+          <h2 className={cn("text-xs font-medium uppercase tracking-wide", group.key === "overdue" ? "text-destructive" : "text-muted-foreground")}>
+            {t.groups[group.key]} · {group.todos.length}
+          </h2>
+        <ul className="flex flex-col divide-y rounded-xl border bg-card shadow-card">
+          {group.todos.map((todo) => {
             const done = todo.status === "DONE";
             const overdue = isOverdue(todo, today);
             return (
@@ -161,6 +166,8 @@ export function TodosBoard({ todos, person, today, text }: { todos: Todo[]; pers
             );
           })}
         </ul>
+        </section>
+        ))
       )}
 
       <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>

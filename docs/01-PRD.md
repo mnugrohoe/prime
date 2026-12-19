@@ -394,3 +394,4 @@ Last answers merged (Q72 to Q76):
 - 2026-12-18: redesign stage 4, Home ([23 REDESIGN](23-REDESIGN.md) §3.2): Wealth's change this month drops its percent when the month started at or below zero; the accounts card's bars are shares of the money in accounts, with no bar on an account at or below zero.
 - 2026-12-18: redesign stage 4, Transactions ([23 REDESIGN](23-REDESIGN.md) §3.2): grouped by day, the days after today start folded, so the list opens on Today.
 - 2026-12-18: redesign stage 4, add sheet ([23 REDESIGN](23-REDESIGN.md) §3.2): the amount is the hero field, large with its currency sign.
+- 2026-12-19: redesign stage 5 begun, To-do ([23 REDESIGN](23-REDESIGN.md) §3.3): one urgency rule for the plan pages (`lib/urgency.ts`: overdue, today, this week, later); the to-do list is cut into those sections.

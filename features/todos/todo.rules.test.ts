@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultAssignee, filterTodos, isMine, isOverdue, pushRecipients, sortTodos, type Todo } from "./todo.rules";
+import { defaultAssignee, filterTodos, groupTodos, isMine, isOverdue, pushRecipients, sortTodos, type Todo } from "./todo.rules";
 
 const todo = (over: Partial<Todo>): Todo => ({ appId: "a", title: "T", notes: null, assignee: "Suami", dueDate: null, status: "OPEN", completedAt: null, ...over });
 
@@ -52,5 +52,25 @@ describe("todo rules", () => {
   it("starts the quick-add on my person, Bersama without one", () => {
     expect(defaultAssignee("Istri")).toBe("Istri");
     expect(defaultAssignee(null)).toBe("Bersama");
+  });
+
+  it("cuts the list into urgency sections and leaves empty ones out", () => {
+    const list = sortTodos([
+      todo({ appId: "late", dueDate: "2026-12-10" }),
+      todo({ appId: "now", dueDate: "2026-12-19" }),
+      todo({ appId: "soon", dueDate: "2026-12-22" }),
+      todo({ appId: "far", dueDate: "2027-02-01" }),
+      todo({ appId: "open", dueDate: null }),
+      todo({ appId: "ok", status: "DONE", dueDate: "2026-12-01", completedAt: "2026-12-02T00:00:00Z" }),
+    ]);
+    expect(groupTodos(list, "2026-12-19").map((g) => [g.key, g.todos.map((t) => t.appId)])).toEqual([
+      ["overdue", ["late"]],
+      ["today", ["now"]],
+      ["week", ["soon"]],
+      ["later", ["far"]],
+      ["none", ["open"]],
+      ["done", ["ok"]],
+    ]);
+    expect(groupTodos(list.filter((t) => t.status === "OPEN"), "2026-12-19").some((g) => g.key === "done")).toBe(false);
   });
 });

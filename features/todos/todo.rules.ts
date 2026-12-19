@@ -1,4 +1,5 @@
 import { persons, type Person } from "@/lib/domain";
+import { urgencyOf, type Urgency } from "@/lib/urgency";
 
 // The shared to-do list (R2.9, Q81, Q82): who a to-do is for, how the list is filtered and ordered, and who
 // hears about a change. Pure.
@@ -52,4 +53,13 @@ export function pushRecipients(assignee: Person, members: { id: string; person: 
 /** The assignee a quick-add starts on: my person, Bersama for a login without one. */
 export function defaultAssignee(person: Person | null): Person {
   return person && persons.includes(person) ? person : "Bersama";
+}
+
+export type TodoGroupKey = Urgency | "none" | "done";
+
+/** The sorted list cut into sections in the plan pages' one urgency language; empty sections are left out. */
+export function groupTodos(sorted: Todo[], today: string): { key: TodoGroupKey; todos: Todo[] }[] {
+  const keyOf = (t: Todo): TodoGroupKey => (t.status === "DONE" ? "done" : (urgencyOf(t.dueDate, today) ?? "none"));
+  const order: TodoGroupKey[] = ["overdue", "today", "week", "later", "none", "done"];
+  return order.map((key) => ({ key, todos: sorted.filter((t) => keyOf(t) === key) })).filter((g) => g.todos.length > 0);
 }

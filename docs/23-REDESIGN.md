@@ -75,6 +75,10 @@ Each page is rebuilt on the same blocks for the phone and the computer (UX-R7), 
 - **Add sheet:** the amount is the hero field: large, with the currency sign before it (`AmountInput hero`), first in the form as before. It does not take the focus by itself: on a phone that would open the keypad over the sheet.
 - Stage 4 is built; next is a look at the preview on a phone and a computer, then stage 5.
 
+## 3.3 Stage 5, begun (2026-12-19)
+- **One urgency language:** `lib/urgency.ts` (`urgencyOf(day, today)`: overdue, today, this week up to 7 days, later) is the shared rule for the plan pages.
+- **To-do:** the list is cut into Overdue, Today, This week, Later, No date and Done (`groupTodos`); each section is a card with its count. Still to do on stage 5: Assets, Asset, Fuel, Maintenance, Service due, Vendors (phone number taps to call), Important dates and Calendar on the same rule, and the vehicle page opening on the household's car (from data, not a fixed id).
+
 ## 4. Points that change an earlier owner decision (asked first, docs/02-DESIGN.md §1.6)
 - **A tick per reconciled row.** Marking each entry as seen on the statement needs a cleared column in the transactions sheet. Not built; to ask the owner.
 - **Sen on IDR.** DESIGN.md §3 keeps two decimals (owner 2026-12-08, 2026-12-18). The audit found sen on cash and on Wealth hard to read on a phone. Asked; **answered 2026-12-18: sen stay** ("sen tetap ada di rupiah").
