@@ -77,7 +77,7 @@ Each page is rebuilt on the same blocks for the phone and the computer (UX-R7), 
 
 ## 3.3 Stage 5, begun (2026-12-19)
 - **One urgency language:** `lib/urgency.ts` (`urgencyOf(day, today)`: overdue, today, this week up to 7 days, later) is the shared rule for the plan pages.
-- **To-do:** the list is cut into Overdue, Today, This week, Later, No date and Done (`groupTodos`); each section is a card with its count. Still to do on stage 5: Assets, Asset, Fuel, Maintenance, Service due, Vendors (phone number taps to call), Important dates and Calendar on the same rule, and the vehicle page opening on the household's car (from data, not a fixed id).
+- **To-do:** the list is cut into Overdue, Today, This week, Later, No date and Done (`groupTodos`); each section is a card with its count. Left on stage 5: Calendar and Assets on the same rule (the Calendar is a month grid, so it needs a design decision first), a look at all of it in a browser. Service due already has Overdue, Soon and Watching sorted soonest first, and Fuel opens on the vehicle of the latest fill-up (data, no fixed id), so neither needed a change.
 - **Important dates:** sections Today, This week, Later, Passed and Switched off (`groupDates`), each a card with its count.
 - **Vendors:** a vendor with a phone number has a Call button (`tel:` link, 44 px) beside its row.
 
