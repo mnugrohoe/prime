@@ -81,6 +81,10 @@ Each page is rebuilt on the same blocks for the phone and the computer (UX-R7), 
 - **Important dates:** sections Today, This week, Later, Passed and Switched off (`groupDates`), each a card with its count.
 - **Vendors:** a vendor with a phone number has a Call button (`tel:` link, 44 px) beside its row.
 
+## 3.4 Stage 6, begun (2026-12-19)
+- **Notifications:** audit item 4. A to-do had no category and fell into Budgets, so the Budgets tab counted 5 and its section 4; there is a To-dos category now (`categoryOf`). `dueGroup` put everything after today under This week, even a service 25 days out; more than 7 days (`WEEK_DAYS`) is Later now, on Home's Needs attention too.
+- **Not yet looked into:** overdue to-dos of 8 and 15 Dec, the car insurance due 20 Dec and a to-do due today were missing from the audit's page, and bills and card payments never showed; the page reads `loadAttention`, whose horizon and sources were not changed. Left: Reports, Chat, Categories, Analytics accounts, the Settings pages, Guide and About.
+
 ## 4. Points that change an earlier owner decision (asked first, docs/02-DESIGN.md §1.6)
 - **A tick per reconciled row.** Marking each entry as seen on the statement needs a cleared column in the transactions sheet. Not built; to ask the owner.
 - **Sen on IDR.** DESIGN.md §3 keeps two decimals (owner 2026-12-08, 2026-12-18). The audit found sen on cash and on Wealth hard to read on a phone. Asked; **answered 2026-12-18: sen stay** ("sen tetap ada di rupiah").

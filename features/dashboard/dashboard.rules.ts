@@ -1,4 +1,5 @@
 import { calendarDate, toIsoDay } from "@/lib/dates";
+import { WEEK_DAYS } from "@/lib/urgency";
 import type { ServiceDue } from "@/features/maintenance/maintenance.dues";
 import { roundMoney } from "@/lib/money";
 import type { Ledger } from "@/features/transactions";
@@ -273,9 +274,9 @@ export function withReminders<T extends Attention>(
 }
 
 /** Where an item sits in the inbox (10: 3.3 #10); budgets have no date, so their own group. */
-export function dueGroup(item: { kind: string; days?: number; overdue?: boolean }): "overdue" | "today" | "week" | "budgets" {
+export function dueGroup(item: { kind: string; days?: number; overdue?: boolean }): "overdue" | "today" | "week" | "later" | "budgets" {
   if (item.kind === "budget" || item.days === undefined) return "budgets";
-  return item.overdue ? "overdue" : item.days <= 0 ? "today" : "week";
+  return item.overdue ? "overdue" : item.days <= 0 ? "today" : item.days <= WEEK_DAYS ? "week" : "later";
 }
 
 /** What needs a look, worst first: overdue bills, then bills and card payments by due day, then budgets gone over. */

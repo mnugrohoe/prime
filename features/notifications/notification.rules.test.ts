@@ -14,11 +14,27 @@ describe("notification categories", () => {
     expect(inCategory(items, "system")).toEqual([]);
   });
   it("counts them, the Admin's notice as System", () => {
-    expect(categoryCounts([bill, card], true)).toEqual({ all: 3, bills: 1, cards: 1, services: 0, dates: 0, budgets: 0, system: 1 });
+    expect(categoryCounts([bill, card], true)).toEqual({ all: 3, bills: 1, cards: 1, services: 0, dates: 0, todos: 0, budgets: 0, system: 1 });
   });
   it("shows All and the categories that hold something", () => {
     expect(visibleCategories(categoryCounts([bill], false))).toEqual(["all", "bills"]);
     expect(visibleCategories(categoryCounts([], true))).toEqual(["all", "system"]);
+  });
+});
+
+describe("notification categories, to-dos and far dates", () => {
+  const todo: AttentionItem = { kind: "todo", key: "t", name: "Pay tax", days: -11, overdue: true };
+  it("counts a to-do as a to-do, not as a budget", () => {
+    expect(categoryCounts([todo, budget], false)).toMatchObject({ todos: 1, budgets: 1, all: 2 });
+    expect(inCategory([todo, budget], "budgets").map((i) => i.key)).toEqual(["f"]);
+    expect(visibleCategories(categoryCounts([todo], false))).toEqual(["all", "todos"]);
+  });
+  it("puts a thing more than a week away under Later, not This week", () => {
+    const service: AttentionItem = { ...card, kind: "card", key: "far", days: 25 };
+    expect(notificationGroups([service, card]).map((s) => [s.group, s.items.map((i) => i.key)])).toEqual([
+      ["week", ["c"]],
+      ["later", ["far"]],
+    ]);
   });
 });
 

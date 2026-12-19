@@ -396,4 +396,5 @@ Last answers merged (Q72 to Q76):
 - 2026-12-18: redesign stage 4, add sheet ([23 REDESIGN](23-REDESIGN.md) §3.2): the amount is the hero field, large with its currency sign.
 - 2026-12-19: redesign stage 5 begun, To-do ([23 REDESIGN](23-REDESIGN.md) §3.3): one urgency rule for the plan pages (`lib/urgency.ts`: overdue, today, this week, later); the to-do list is cut into those sections.
 - 2026-12-19: redesign stage 5, Vendors ([23 REDESIGN](23-REDESIGN.md) §3.3): a phone number is a tap-to-call link (`telHref`).
+- 2026-12-19: redesign stage 6 begun, Notifications ([23 REDESIGN](23-REDESIGN.md) §3.4): a To-dos category (a to-do was counted under Budgets, so the tab said 5 and its section 4) and a Later section (a service 25 days away sat under This week).
 - 2026-12-19: redesign stage 5, Important dates ([23 REDESIGN](23-REDESIGN.md) §3.3): the list is cut into urgency sections on `lib/urgency.ts` (`groupDates`).

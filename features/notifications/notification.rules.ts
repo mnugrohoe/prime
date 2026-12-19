@@ -5,14 +5,14 @@ import { dueGroup } from "@/features/dashboard/dashboard.rules";
 // most NOTIFICATION_LIMIT; the nav says how many each holds. System is the Admin's notice about saves and
 // the spreadsheets, shown only to Admins.
 
-export const notificationCategories = ["all", "bills", "cards", "services", "dates", "budgets", "system"] as const;
+export const notificationCategories = ["all", "bills", "cards", "services", "dates", "todos", "budgets", "system"] as const;
 export type NotificationCategory = (typeof notificationCategories)[number];
 
 /** Items a category lists; the rest is one line, "3 more". */
 export const NOTIFICATION_LIMIT = 20;
 
 export function categoryOf(item: AttentionItem): Exclude<NotificationCategory, "all" | "system"> {
-  return item.kind === "bill" ? "bills" : item.kind === "card" ? "cards" : item.kind === "service" ? "services" : item.kind === "date" ? "dates" : "budgets";
+  return item.kind === "bill" ? "bills" : item.kind === "card" ? "cards" : item.kind === "service" ? "services" : item.kind === "date" ? "dates" : item.kind === "todo" ? "todos" : "budgets";
 }
 
 /** The items of one category, in the order given (worst first), and how many each category holds. */
@@ -23,7 +23,7 @@ export function inCategory(items: AttentionItem[], category: NotificationCategor
 }
 
 export function categoryCounts(items: AttentionItem[], system: boolean): Record<NotificationCategory, number> {
-  const counts: Record<NotificationCategory, number> = { all: items.length + (system ? 1 : 0), bills: 0, cards: 0, services: 0, dates: 0, budgets: 0, system: system ? 1 : 0 };
+  const counts: Record<NotificationCategory, number> = { all: items.length + (system ? 1 : 0), bills: 0, cards: 0, services: 0, dates: 0, todos: 0, budgets: 0, system: system ? 1 : 0 };
   for (const item of items) counts[categoryOf(item)]++;
   return counts;
 }
@@ -34,7 +34,7 @@ export function visibleCategories(counts: Record<NotificationCategory, number>):
 }
 
 export type NotificationGroup = ReturnType<typeof dueGroup>;
-const groupOrder: NotificationGroup[] = ["overdue", "today", "week", "budgets"];
+const groupOrder: NotificationGroup[] = ["overdue", "today", "week", "later", "budgets"];
 
 /** How far a budget is spent, 1 at its budget (Infinity with no budget and some spending). */
 export function overShare(spent: number, budget: number): number {

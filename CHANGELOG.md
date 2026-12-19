@@ -31,6 +31,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - For now, a Developer sees the numbers in another member's chat room (they are no longer hidden), to find where and when an error happened.
 
 ### Fixed
+- Notifications: a to-do is counted under To-dos, no longer under Budgets (the Budgets tab and its section now agree), and anything more than a week away sits under Later, not This week.
 - Assistant on a phone: the page no longer scrolls a little under the composer.
 - Home no longer shows a percent beside Wealth's change when the month started below zero, and the accounts card no longer shows 0% bars on every account when Wealth is negative.
 - Recurring no longer shows a bill as paid this month when its payment is dated after today; it waits under "Entered for a later day" instead.

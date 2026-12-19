@@ -524,7 +524,7 @@
       "pay": "Pay",
       "done": "Done",
       "unread": "Unread",
-      "groups": { "budgets": "Budgets", "overdue": "Overdue", "today": "Today", "week": "This week" }
+      "groups": { "budgets": "Budgets", "overdue": "Overdue", "today": "Today", "week": "This week", "later": "Later" }
     },
     "running": "Running net, day by day",
     "runningDay": "Day",
@@ -541,6 +541,7 @@
     "description": "What needs a look: bills due, card payments and budgets gone over.",
     "nav": "Notification categories",
     "categories": {
+      "todos": "To-dos",
       "dates": "Dates",
       "services": "Services",
       "all": "All",

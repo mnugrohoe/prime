@@ -524,7 +524,7 @@
       "pay": "납부",
       "done": "완료",
       "unread": "읽지 않음",
-      "groups": { "budgets": "예산", "overdue": "기한 지남", "today": "오늘", "week": "이번 주" }
+      "groups": { "budgets": "예산", "overdue": "기한 지남", "today": "오늘", "week": "이번 주", "later": "나중에" }
     },
     "running": "일별 누적 순액",
     "runningDay": "날짜",
@@ -541,6 +541,7 @@
     "description": "확인이 필요한 항목: 만기 청구서, 카드 결제, 초과한 예산.",
     "nav": "알림 분류",
     "categories": {
+      "todos": "할 일",
       "dates": "날짜",
       "services": "정비",
       "all": "전체",

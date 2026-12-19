@@ -524,7 +524,7 @@
       "pay": "支払う",
       "done": "完了",
       "unread": "未読",
-      "groups": { "budgets": "予算", "overdue": "期限切れ", "today": "今日", "week": "今週" }
+      "groups": { "budgets": "予算", "overdue": "期限切れ", "today": "今日", "week": "今週", "later": "あとで" }
     },
     "running": "日ごとの累計収支",
     "runningDay": "日付",
@@ -541,6 +541,7 @@
     "description": "確認が必要なもの：期日の請求、カードの支払い、超過した予算。",
     "nav": "通知のカテゴリ",
     "categories": {
+      "todos": "ToDo",
       "dates": "日付",
       "services": "整備",
       "all": "すべて",

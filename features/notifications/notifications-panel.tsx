@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BellIcon, CalendarDaysIcon, CreditCardIcon, ReceiptTextIcon, ServerIcon, TargetIcon, WrenchIcon } from "lucide-react";
+import { BellIcon, CalendarDaysIcon, ClipboardListIcon, CreditCardIcon, ReceiptTextIcon, ServerIcon, TargetIcon, WrenchIcon } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Messages } from "@/lib/i18n/messages";
 import type { NumberFormat } from "@/lib/money";
@@ -14,7 +14,7 @@ import { categoryCounts, inCategory, NOTIFICATION_LIMIT, visibleCategories, type
 // DESIGN.md §9), each with its count and its latest NOTIFICATION_LIMIT items in sections (NotificationList);
 // the server's problem, for Admins, is the one red notice, above the list; a bill's Pay opens the entry form here.
 
-const icons: Record<NotificationCategory, typeof BellIcon> = { all: BellIcon, bills: ReceiptTextIcon, cards: CreditCardIcon, services: WrenchIcon, dates: CalendarDaysIcon, budgets: TargetIcon, system: ServerIcon };
+const icons: Record<NotificationCategory, typeof BellIcon> = { all: BellIcon, bills: ReceiptTextIcon, cards: CreditCardIcon, services: WrenchIcon, dates: CalendarDaysIcon, todos: ClipboardListIcon, budgets: TargetIcon, system: ServerIcon };
 
 export function NotificationsPanel({
   items,

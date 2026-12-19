@@ -524,7 +524,7 @@
       "pay": "支付",
       "done": "完成",
       "unread": "未讀",
-      "groups": { "budgets": "預算", "overdue": "已逾期", "today": "今天", "week": "本週" }
+      "groups": { "budgets": "預算", "overdue": "已逾期", "today": "今天", "week": "本週", "later": "稍後" }
     },
     "running": "逐日累計淨額",
     "runningDay": "日期",
@@ -541,6 +541,7 @@
     "description": "需要查看的內容：到期帳單、信用卡還款和超支的預算。",
     "nav": "通知類別",
     "categories": {
+      "todos": "待辦",
       "dates": "日期",
       "services": "保養",
       "all": "全部",

@@ -524,7 +524,7 @@
       "pay": "Bayar",
       "done": "Selesai",
       "unread": "Belum dibaca",
-      "groups": { "budgets": "Anggaran", "overdue": "Terlambat", "today": "Hari ini", "week": "Minggu ini" }
+      "groups": { "budgets": "Anggaran", "overdue": "Terlambat", "today": "Hari ini", "week": "Minggu ini", "later": "Nanti" }
     },
     "running": "Selisih berjalan, per hari",
     "runningDay": "Tanggal",
@@ -541,6 +541,7 @@
     "description": "Yang perlu diperhatikan: tagihan jatuh tempo, pembayaran kartu, dan anggaran yang terlampaui.",
     "nav": "Kategori notifikasi",
     "categories": {
+      "todos": "To-do",
       "dates": "Tanggal",
       "services": "Servis",
       "all": "Semua",
