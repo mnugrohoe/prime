@@ -16,7 +16,8 @@ test("a vehicle, its fill-up, expense, detail page and dates", async ({ page }, 
   const mine = new RegExp(tag, "i");
   const dialog = () => page.getByRole("dialog").last();
   const save = async () => {
-    await dialog().getByRole("button", { name: en.common.save, exact: true }).click();
+    // each form names its button for what it saves ("Save entry", "Save asset", "Save date"…)
+    await dialog().getByRole("button", { name: /^Save\b/ }).first().click({ timeout: 60_000 });
     await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 180_000 });
   };
   const pick = async (id: string, name?: string | RegExp) => {
