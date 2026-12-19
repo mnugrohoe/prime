@@ -367,7 +367,7 @@ function UserMessage() {
   return (
     <>
     {at && <DaySeparator id={id} at={at} />}
-    <MessagePrimitive.Root className="flex flex-col items-end">
+    <MessagePrimitive.Root data-chat-message="user" className="flex flex-col items-end">
       <div className="max-w-[85%] rounded-3xl bg-muted px-5 py-2.5 text-[0.9375rem] wrap-break-word whitespace-pre-wrap text-foreground">
         <MessagePrimitive.Parts />
       </div>
@@ -440,7 +440,7 @@ function BotMessage() {
   return (
     <>
     {at && <DaySeparator id={id} at={at} />}
-    <MessagePrimitive.Root className="group/message flex flex-col">
+    <MessagePrimitive.Root data-chat-message="bot" className="group/message flex flex-col">
       <div className="flex min-w-0 flex-col gap-1">
         <div ref={body} className="px-2 text-[0.9375rem] leading-relaxed wrap-break-word">
           <MessagePrimitive.Parts components={{ tools: { Fallback: ReplyCard } }} />

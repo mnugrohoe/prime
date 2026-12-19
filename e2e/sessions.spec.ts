@@ -23,6 +23,7 @@ test.beforeAll(async ({}, info) => {
   // a cloud session has the variables set and no file
   if (existsSync(".env.local")) process.loadEnvFile(".env.local");
   db = new pg.Client({ connectionString: process.env.DATABASE_URL ?? process.env.SUPABASE_DB_URL });
+  db.on("error", () => undefined); // an idle drop is handled in afterAll
   await db.connect();
   const hash = await bcrypt.hash(password, 10);
   for (const [key, role] of [["member", "MEMBER"], ["admin", "ADMIN"]] as const) {
@@ -38,9 +39,13 @@ test.beforeAll(async ({}, info) => {
 
 test.afterAll(async () => {
   if (!write || !db) return;
+  // the first connection sits idle for the whole test and the pooler drops it: clean up on a fresh one
+  await db.end().catch(() => undefined);
+  const fresh = new pg.Client({ connectionString: process.env.DATABASE_URL ?? process.env.SUPABASE_DB_URL });
+  await fresh.connect();
   // the sessions go with them
-  await db.query("delete from public.users where id = any($1::uuid[])", [[people.member.id, people.admin.id].filter(Boolean)]);
-  await db.end();
+  await fresh.query("delete from public.users where id = any($1::uuid[])", [[people.member.id, people.admin.id].filter(Boolean)]);
+  await fresh.end();
 });
 
 /** A browser of its own, signed in through the login form. */

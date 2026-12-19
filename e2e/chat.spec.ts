@@ -79,10 +79,14 @@ test("Chat: a saved reply can be corrected from its chips, then undone", async (
   await page.goto("/chat");
   // its own entry: never the chips of an older one, which would change a real transaction
   const composer = page.getByRole("textbox", { name: t.placeholder });
+  // the history already holds old replies: wait for this message's own reply, never click an old one
+  const bots = page.locator('[data-chat-message="bot"]');
+  const botsBefore = await bots.count();
   await composer.fill("e2e kopi 85rb");
   await page.keyboard.press("Enter");
-  await expect(page.getByText(t.ask.account).last()).toBeVisible();
-  const newest = page.locator('[data-slot="message-content"]').last();
+  await expect(bots).toHaveCount(botsBefore + 1);
+  await expect(bots.last()).toContainText(t.ask.account);
+  const newest = bots.last();
   await newest.getByRole("button").first().click();
   await expect(newest).toContainText(/Saved /);
   const chip = page.getByRole("button", { name: new RegExp(`^${en.chat.answer.cols.category}:`) }).last();
@@ -91,7 +95,7 @@ test("Chat: a saved reply can be corrected from its chips, then undone", async (
   await page.getByRole("menuitem").nth(1).click();
   await expect(page.getByText(/^Changed to /).last()).toBeVisible();
   await page.getByRole("button", { name: t.undo }).last().click();
-  await expect(page.locator('[data-slot="message-content"]').last()).toContainText(t.undone);
+  await expect(bots.last()).toContainText(t.undone);
   expect(errors).toEqual([]);
 });
 
@@ -112,19 +116,23 @@ test("Chat: an account typed as the answer to 'Which account?' saves, then Undo"
   const errors = watchErrors(page);
   await page.goto("/chat");
   const composer = page.getByRole("textbox", { name: t.placeholder });
+  // the history already holds old replies: wait for this message's own reply, never click an old one
+  const bots = page.locator('[data-chat-message="bot"]');
+  const botsBefore = await bots.count();
   await composer.fill("e2e kopi 85rb");
   await page.keyboard.press("Enter");
-  await expect(page.getByText(t.ask.account).last()).toBeVisible();
+  await expect(bots).toHaveCount(botsBefore + 1);
+  await expect(bots.last()).toContainText(t.ask.account);
   // the options listed under the question: type the first one's name instead of tapping it
-  const name = (await page.locator('[data-slot="message-content"]').last().getByRole("button").first().innerText()).trim();
-  const newest = page.locator('[data-slot="message-content"]').last();
+  const name = (await bots.last().getByRole("button").first().innerText()).trim();
+  const newest = bots.last();
   await composer.fill(name);
   // the question can show a moment before the box is ready, and an Enter pressed then is ignored
   await expect(page.getByRole("button", { name: t.send })).toBeEnabled();
   await page.keyboard.press("Enter");
   await expect(newest).toContainText(/Saved /);
   await page.getByRole("button", { name: t.undo }).last().click();
-  await expect(page.locator('[data-slot="message-content"]').last()).toContainText(t.undone);
+  await expect(bots.last()).toContainText(t.undone);
   expect(errors).toEqual([]);
 });
 
@@ -135,12 +143,16 @@ test("Chat: a list of items asks once for the account, saves them together, and 
   const errors = watchErrors(page);
   await page.goto("/chat");
   const composer = page.getByRole("textbox", { name: t.placeholder });
+  // the history already holds old replies: wait for this message's own reply, never click an old one
+  const bots = page.locator('[data-chat-message="bot"]');
+  const botsBefore = await bots.count();
   await composer.fill("kopi 10rb, bensin 20rb");
   await page.keyboard.press("Enter");
-  await expect(page.getByText(t.ask.account).last()).toBeVisible();
+  await expect(bots).toHaveCount(botsBefore + 1);
+  await expect(bots.last()).toContainText(t.ask.account);
   const saved = page.getByText(/^Saved 2 entries/);
   const before = await saved.count();
-  await page.locator('[data-slot="message-content"]').last().getByRole("button").first().click();
+  await bots.last().getByRole("button").first().click();
   await expect(saved).toHaveCount(before + 1);
   const undone = page.getByText(t.undone);
   const undoneBefore = await undone.count();
