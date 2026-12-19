@@ -6,7 +6,6 @@ import {
   eventReport,
   monthEnd,
   monthsUpTo,
-  netUpTo,
   parseTab,
   pdfTabs,
   reportTabs,
@@ -100,7 +99,6 @@ describe("wealth", () => {
     expect(wealthByAccount(flows, rules.toIdr, "2026-12")).toEqual([{ accountAppId: "usd", value: 32_000 }]);
     expect(wealthByAccount(flows, rules.toIdr, "2026-11")).toEqual([{ accountAppId: "usd", value: 16_000 }, { accountAppId: "idr", value: 1000 }]);
   });
-  it("sums the debt netting up to a day", () => expect(netUpTo(new Map([["2026-11-01", -100], ["2026-12-31", 40], ["2027-01-01", 7]]), "2026-12-31")).toBe(-60));
 });
 
 describe("helpers", () => {

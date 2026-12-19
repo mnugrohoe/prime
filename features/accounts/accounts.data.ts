@@ -1,11 +1,10 @@
 import { notFound } from "next/navigation";
-import { listDebts, openDebtNet, openDebtSides } from "@/features/debts";
 import { getRates } from "@/features/exchange-rates";
 import { getLedger } from "@/features/transactions";
 import { loadAccountsContext } from "./accounts-parts";
 import { getAccountWithBalance, listAccountsWithBalances } from "./account.queries";
 import { readAccountDays, readWealthDays } from "./account-history.queries";
-import { accountSeries, idrOnAccount, liveWealth, monthFlows, shares, wealthSeries } from "./account-history.rules";
+import { accountSeries, liveWealth, monthFlows, shares, wealthSeries } from "./account-history.rules";
 
 // The accounts pages' data (R1.4), read once for the phone and the desktop layout (DESIGN.md §5),
 // with the charts' series: the stored days from the midnight job and today from the live ledger.
@@ -18,21 +17,17 @@ const FLOW_MONTHS = 12;
 export async function loadAccounts() {
   // the session first: it makes the render request-time before any Sheets read (Cache Components)
   const context = await loadAccountsContext();
-  const [accounts, ledger, rates, wealthDays, debts] = await Promise.all([listAccountsWithBalances(), getLedger(), getRates(), readWealthDays(), listDebts()]);
+  const [accounts, ledger, rates, wealthDays] = await Promise.all([listAccountsWithBalances(), getLedger(), getRates(), readWealthDays()]);
   const active = accounts.filter((a) => a.active);
-  // open debts are netted into wealth (Q65): borrowed money is not ours, lent money still is
-  const idr = idrOnAccount(accounts, rates);
-  const debtNet = openDebtNet(debts, ledger.debts, idr);
-  const wealthNow = liveWealth(ledger.flows, accounts, rates, context.today.slice(0, 7), debtNet);
-  // its parts, so a negative number explains itself (redesign stage 4): the money in accounts, then the debts
-  const sides = openDebtSides(debts, ledger.debts, idr);
+  // Wealth is the sum of the transactions in categories that count, so an office category stays out (owner 2026-12-19); debts are not netted
+  const wealthNow = liveWealth(ledger.flows, accounts, rates, context.today.slice(0, 7));
   return {
     ...context,
     accounts,
     active,
     inactive: accounts.filter((a) => !a.active),
     total: active.reduce((sum, a) => sum + (a.balanceIdr ?? 0), 0),
-    wealth: { now: wealthNow, parts: { accounts: Math.round((wealthNow - debtNet) * 100) / 100, ...sides }, series: wealthDays && wealthSeries(wealthDays, context.today, wealthNow) },
+    wealth: { now: wealthNow, series: wealthDays && wealthSeries(wealthDays, context.today, wealthNow) },
     shares: shares(active, SHARE_LIMIT),
   };
 }

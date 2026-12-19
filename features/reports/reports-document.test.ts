@@ -21,7 +21,7 @@ const report: Report = {
   },
   accounts: [{ accountAppId: "a1", name: "BCA", income: 10_000_001, expense: 4_000_000, net: 6_000_001 }],
   events: [{ analyticsAccountAppId: "e1", name: "Bali trip", month: 1_500_000, window: 3_000_000, budget: 5_000_000 }],
-  wealth: { value: 180_000_000, series: [{ month: "2026-11", value: 175_000_000 }, { month: "2026-12", value: 180_000_000 }], debts: -10_000_000, byAccount: [{ accountAppId: "a1", name: "BCA", value: 190_000_000 }] },
+  wealth: { value: 180_000_000, series: [{ month: "2026-11", value: 175_000_000 }, { month: "2026-12", value: 180_000_000 }], byAccount: [{ accountAppId: "a1", name: "BCA", value: 190_000_000 }] },
   foreign: true,
 };
 

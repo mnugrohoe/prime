@@ -1168,7 +1168,7 @@
     },
     "charts": {
       "wealth": "資産",
-      "wealthHint": "今日のレートで、今日まで。受け取るお金は足し、返すお金は引きます。",
+      "wealthHint": "今日のレートで、今日まで。借金は含めず、会社のカテゴリも除きます。",
       "inAccounts": "口座のお金",
       "owedToYou": "受け取るお金",
       "youOwe": "返すお金",
@@ -1210,7 +1210,7 @@
       "belowZero": "マイナスの口座(主にカード):{amount}",
       "months": "月ごと",
       "lastMonth": "先月",
-      "wealthVsTotal": "有効な口座の合計 {total}。資産には無効な口座も含み、未返済の借入を差し引き、貸したお金を加え、会社の資金は除きます。",
+      "wealthVsTotal": "有効な口座の合計 {total}。資産には無効な口座も含み、会社の資金は除きます。借入は含めません。",
       "rangeName": "{short}、{long}",
       "custom": "期間指定",
       "customEmpty": "この期間は日数が少なく、線を描けません。",

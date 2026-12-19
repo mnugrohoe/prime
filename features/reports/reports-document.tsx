@@ -139,7 +139,6 @@ export function ReportDocument({ report, tabs, t, people, format, locale, made }
             head={[t.account, t.tabs.wealth]}
             rows={[
               ...report.wealth.byAccount.map((a) => ({ key: a.accountAppId, cells: [a.name, money(a.value)], negative: [false, a.value < 0] })),
-              ...(report.wealth.debts !== 0 ? [{ key: "debts", cells: [t.openDebts, money(report.wealth.debts)], negative: [false, report.wealth.debts < 0] }] : []),
             ]}
           />
           <Text style={styles.heading}>{t.byMonth}</Text>

@@ -1176,7 +1176,7 @@
     },
     "charts": {
       "wealth": "Kekayaan",
-      "wealthHint": "Dengan kurs hari ini, sampai hari ini. Piutang ditambahkan, utang dikurangkan.",
+      "wealthHint": "Dengan kurs hari ini, sampai hari ini. Utang tidak dihitung, dan kategori kantor tidak termasuk.",
       "inAccounts": "Di rekening",
       "owedToYou": "Piutang",
       "youOwe": "Utang",
@@ -1218,7 +1218,7 @@
       "belowZero": "Rekening di bawah nol, kebanyakan kartu kredit: {amount}",
       "months": "Per bulan",
       "lastMonth": "Bulan lalu",
-      "wealthVsTotal": "Total rekening aktif {total}. Kekayaan juga menghitung rekening nonaktif, dikurangi utang yang belum lunas, ditambah piutang, dan tidak menghitung dana kantor.",
+      "wealthVsTotal": "Total rekening aktif {total}. Kekayaan juga menghitung rekening nonaktif, tidak menghitung dana kantor, dan utang tidak dihitung.",
       "rangeName": "{short}, {long}",
       "custom": "Pilih sendiri",
       "customEmpty": "Rentang ini terlalu sedikit harinya untuk digambar.",

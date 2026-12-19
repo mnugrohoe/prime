@@ -47,19 +47,12 @@ function LoadFailed({ text }: { text: string }) {
 }
 
 /**
- * Wealth now, large, with its parts under it (the money in accounts, what others owe the household, what
- * it owes), so a negative number explains itself, then how it got there. A phone puts the number and its
- * parts first and the chart under the accounts (`part`).
+ * Wealth now, large (the sum of the transactions in categories that count; office categories and debts stay out), then how it got there. A phone puts the number
+ * first and the chart under the accounts (`part`).
  */
 export function WealthPanel({ data, className, part = "all" }: { data: AccountsData; className?: string; part?: "all" | "now" | "history" }) {
   const { messages, format, locale } = data;
   const t = messages.accounts.charts;
-  const { parts } = data.wealth;
-  const lines = [
-    { key: "accounts", label: t.inAccounts, amount: parts.accounts, show: true },
-    { key: "lent", label: t.owedToYou, amount: parts.lent, show: parts.lent !== 0 },
-    { key: "borrowed", label: t.youOwe, amount: -parts.borrowed, show: parts.borrowed !== 0 },
-  ].filter((line) => line.show);
   const chart = data.wealth.series ? (
     <HistoryChart series={data.wealth.series} currency="IDR" format={format} locale={intlLocales[locale]} label={t.wealth} text={t} dateText={messages.common.dateRange} cancelText={messages.common.cancel} />
   ) : (
@@ -76,19 +69,6 @@ export function WealthPanel({ data, className, part = "all" }: { data: AccountsD
       <div className="flex flex-col gap-2">
         {/* a big number: 28 px, 32 px on a wide screen, as Home's net (DESIGN.md §4) */}
         <Money amount={data.wealth.now} currency="IDR" format={format} className="font-heading text-[28px] leading-tight font-semibold lg:text-[32px]" />
-        {/* the parts only when there is more than one: a single line would repeat the number */}
-        {lines.length > 1 && (
-          <dl className="flex flex-col gap-1 rounded-lg bg-muted px-3 py-2 text-sm">
-            {lines.map((line) => (
-              <div key={line.key} className="flex items-baseline justify-between gap-3">
-                <dt className="text-muted-foreground">{line.label}</dt>
-                <dd className="tabular-nums">
-                  <SenText format={format}>{formatMoney(line.amount, "IDR", format)}</SenText>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
       </div>
       {part === "all" && chart}
     </Panel>

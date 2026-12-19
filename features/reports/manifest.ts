@@ -7,7 +7,7 @@ export const manifest = defineManifest({
   category: "finance",
   status: "beta",
   since: "0.1.27",
-  depends: ["accounts", "analytics-accounts", "auth", "budgets", "categories", "dashboard", "debts", "exchange-rates", "transactions", "users"],
+  depends: ["accounts", "analytics-accounts", "auth", "budgets", "categories", "dashboard", "exchange-rates", "transactions", "users"],
   routes: ["/reports", "/api/reports/pdf"],
   data: [],
   services: ["sheets"],

@@ -160,13 +160,6 @@ export function eventReport(facts: Fact[], month: string): { analyticsAccountApp
     .sort((a, b) => b.window - a.window || a.analyticsAccountAppId.localeCompare(b.analyticsAccountAppId));
 }
 
-/** The part of a debt-net-by-day map up to and including `day`. */
-export function netUpTo(byDay: Map<string, number>, day: string): number {
-  let sum = 0;
-  for (const [d, v] of byDay) if (d <= day) sum += v;
-  return sum;
-}
-
 /** The last day of a month. */
 export function monthEnd(month: string): string {
   const [year, m] = month.split("-").map(Number) as [number, number];

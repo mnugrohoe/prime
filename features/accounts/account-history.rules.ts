@@ -45,9 +45,7 @@ export function daysBetween(from: string, to: string): number {
  * the first row to `today` (docs/01-PRD.md Q65): the rows of categories that count towards wealth, in
  * every account, active or not, at today's rates. Signs as in the balance: an unknown category is an
  * expense and counts towards wealth. An account whose currency has no rate stays out of wealth, as it
- * does in the page total. `debtNet` holds what open debts add to wealth on each day they moved, in IDR
- * (features/debts debtNetByDay, Q65): borrowed money is taken off, lent money added. Rows dated after
- * `today` are left out.
+ * does in the page total. Debts are not netted (owner 2026-12-19). Rows dated after `today` are left out.
  */
 export function dailyHistory(
   rows: HistoryRow[],
@@ -56,7 +54,6 @@ export function dailyHistory(
   accounts: { appId: string; currency: Currency }[],
   rates: Record<string, number>,
   today: string,
-  debtNet: Map<string, number> = new Map(),
 ): { accountDays: AccountDay[]; wealthDays: WealthDay[] } {
   const currency = new Map(accounts.map((a) => [a.appId, a.currency]));
   // day → account → change of the balance and of wealth that day
@@ -73,7 +70,7 @@ export function dailyHistory(
     change.net += signed;
     if (inWealth(row.category_app_id) ?? true) change.wealth += signed;
   }
-  const days = [...new Set([...byDay.keys(), ...[...debtNet.keys()].filter((d) => d <= today)])].sort();
+  const days = [...byDay.keys()].sort();
   if (days.length === 0) return { accountDays: [], wealthDays: [] };
 
   const balances = new Map<string, { balance: number; wealth: number }>();
@@ -97,7 +94,6 @@ export function dailyHistory(
         wealth: roundMoney(running.wealth),
       });
     }
-    wealthIdr += debtNet.get(day) ?? 0;
     wealthDays.push({ day, value_idr: roundMoney(wealthIdr) });
   }
   return { accountDays, wealthDays };
@@ -144,14 +140,12 @@ export function wealthSeries(stored: WealthDay[], today: string, live: number): 
 
 /**
  * Wealth now, from the ledger's flows of every month up to `upTo`: the live end of the wealth chart.
- * `debtNet` is what open debts add (features/debts openDebtNet, Q65), already in IDR.
  */
 export function liveWealth(
   flows: Record<string, Record<string, MonthFlow>>,
   accounts: { appId: string; currency: Currency }[],
   rates: Record<string, number>,
   upTo: string,
-  debtNet = 0,
 ): number {
   const currency = new Map(accounts.map((a) => [a.appId, a.currency]));
   let total = 0;
@@ -163,7 +157,7 @@ export function liveWealth(
       if (rate !== undefined) total += toIdr(flow.wealth, curr, rate);
     }
   }
-  return roundMoney(total + debtNet);
+  return roundMoney(total);
 }
 
 export const ranges = ["1m", "3m", "6m", "1y", "all"] as const;
@@ -245,7 +239,7 @@ export function shares(
 }
 
 /**
- * An amount on an account in IDR at today's rates, for the debt netting (Q65): an unknown account counts as
+ * An amount on an account in IDR at today's rates, for the reports (Q65): an unknown account counts as
  * IDR, as in the history; a currency without a rate gives null and stays out, as its account does.
  */
 export function idrOnAccount(accounts: { appId: string; currency: Currency }[], rates: Record<string, number>) {

@@ -1168,7 +1168,7 @@
     },
     "charts": {
       "wealth": "财富",
-      "wealthHint": "按今日汇率，截至今天。别人欠你的计入，你欠的扣除。",
+      "wealthHint": "按今天的汇率，算到今天。不计债务，公司类别也不计入。",
       "inAccounts": "账户里的钱",
       "owedToYou": "别人欠你的",
       "youOwe": "你欠的",
@@ -1210,7 +1210,7 @@
       "belowZero": "低于零的账户（多为信用卡）：{amount}",
       "months": "按月",
       "lastMonth": "上月",
-      "wealthVsTotal": "活跃账户合计 {total}。财富也计入停用账户，减去未还的借款，加上借出的钱，不含公司资金。",
+      "wealthVsTotal": "活跃账户合计 {total}。财富也计入停用账户，不含公司资金，不计债务。",
       "rangeName": "{short}（{long}）",
       "custom": "自定义",
       "customEmpty": "此范围内的天数太少，无法画线。",

@@ -35,7 +35,7 @@ export async function readReportQuery(searchParams: Query, timezone: string) {
 export async function ReportsScreen({ searchParams }: { searchParams: Query }) {
   const user = await requireSession();
   const { today, month, person, tab } = await readReportQuery(searchParams, user.timezone);
-  const [messages, locale, own, report] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id), loadReport(month, person, today)]);
+  const [messages, locale, own, report] = await Promise.all([getMessages(), getLocale(), findUserSettings(user.id), loadReport(month, person)]);
   return (
     <div className="flex flex-col gap-6 p-4 md:px-6 md:pt-4 md:pb-8">
       <ReportsView

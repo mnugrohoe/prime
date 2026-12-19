@@ -4,7 +4,6 @@ import { listAnalyticsAccounts } from "@/features/analytics-accounts";
 import { listBudgets } from "@/features/budgets";
 import { listCategories } from "@/features/categories";
 import { budgetsFor } from "@/features/dashboard";
-import { debtNetByDay, listDebts } from "@/features/debts";
 import { getRates } from "@/features/exchange-rates";
 import { getLedger, reportRows } from "@/features/transactions";
 import { persons, type Person } from "@/lib/domain";
@@ -15,7 +14,6 @@ import {
   eventReport,
   monthEnd,
   monthsUpTo,
-  netUpTo,
   reportFacts,
   wealthByAccount,
 } from "./reports.rules";
@@ -30,10 +28,10 @@ export function parsePerson(text: string | undefined): Person | null {
   return persons.includes(text as Person) ? (text as Person) : null;
 }
 
-export async function loadReport(month: string, person: Person | null, today: string) {
+export async function loadReport(month: string, person: Person | null) {
   const months = monthsUpTo(month, WINDOW);
   const previous = months.at(-2)!;
-  const [rows, categories, accounts, rates, budgets, events, ledger, debts] = await Promise.all([
+  const [rows, categories, accounts, rates, budgets, events, ledger] = await Promise.all([
     reportRows(new Date(`${months[0]}-01T00:00:00Z`), new Date(`${monthEnd(month)}T00:00:00Z`)),
     listCategories(),
     listAccounts(),
@@ -41,7 +39,6 @@ export async function loadReport(month: string, person: Person | null, today: st
     listBudgets(),
     listAnalyticsAccounts(),
     getLedger(),
-    listDebts(),
   ]);
   const category = new Map(categories.map((c) => [c.appId, c]));
   const accountName = new Map(accounts.map((a) => [a.appId, a.name]));
@@ -60,9 +57,8 @@ export async function loadReport(month: string, person: Person | null, today: st
   const sides = categoryReport(facts, month, previous, parentOf, budgetsFor(budgets, new Date(`${month}-01T00:00:00Z`)));
   const series = cashFlow(facts, months);
 
-  // wealth at each month's end: the rows that count towards it up to then, and the debts open on that day (Q65)
-  const debtByDay = debtNetByDay(debts, ledger.debts, toIdr, today);
-  const wealthAt = (m: string) => liveWealth(ledger.flows, accounts, rates, m, netUpTo(debtByDay, monthEnd(m) < today ? monthEnd(m) : today));
+  // wealth at each month's end: the rows that count towards it up to then
+  const wealthAt = (m: string) => liveWealth(ledger.flows, accounts, rates, m);
   const wealthSeries = months.map((m) => ({ month: m, value: wealthAt(m) }));
   const eventName = new Map(events.map((e) => [e.appId, e]));
 
@@ -78,7 +74,6 @@ export async function loadReport(month: string, person: Person | null, today: st
     wealth: {
       value: wealthSeries.at(-1)!.value,
       series: wealthSeries,
-      debts: Math.round(netUpTo(debtByDay, monthEnd(month) < today ? monthEnd(month) : today)),
       byAccount: wealthByAccount(ledger.flows, toIdr, month).map((line) => ({ ...line, name: accountName.get(line.accountAppId) ?? "?" })),
     },
     /** Some account is not in rupiah, so today's rate is used. */

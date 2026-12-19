@@ -1181,7 +1181,7 @@
     },
     "charts": {
       "wealth": "Wealth",
-      "wealthHint": "At today's rates, up to today. Money owed to you is added and money you owe is taken off.",
+      "wealthHint": "At today's rates, up to today. Debts are not counted, and office categories are left out.",
       "inAccounts": "In accounts",
       "owedToYou": "Owed to you",
       "youOwe": "You owe",
@@ -1223,7 +1223,7 @@
       "belowZero": "Accounts below zero, mostly cards: {amount}",
       "months": "Month by month",
       "lastMonth": "Last month",
-      "wealthVsTotal": "Active accounts total {total}. Wealth also counts inactive accounts, takes off money still owed, adds money lent out, and leaves office funds out.",
+      "wealthVsTotal": "Active accounts total {total}. Wealth also counts inactive accounts and leaves office funds out. Debts are not counted.",
       "rangeName": "{short}, {long}",
       "custom": "Custom",
       "customEmpty": "This range has too few days to draw a line.",

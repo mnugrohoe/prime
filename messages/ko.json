@@ -1168,7 +1168,7 @@
     },
     "charts": {
       "wealth": "자산",
-      "wealthHint": "오늘 환율 기준, 오늘까지. 받을 돈은 더하고 갚을 돈은 뺍니다.",
+      "wealthHint": "오늘 환율로 오늘까지. 빚은 포함하지 않고, 회사 카테고리는 뺍니다.",
       "inAccounts": "계좌에 있는 돈",
       "owedToYou": "받을 돈",
       "youOwe": "갚을 돈",
@@ -1210,7 +1210,7 @@
       "belowZero": "0 미만인 계좌(주로 카드): {amount}",
       "months": "월별",
       "lastMonth": "지난달",
-      "wealthVsTotal": "활성 계좌 합계 {total}. 자산에는 비활성 계좌도 포함되고, 갚지 않은 빚은 빼고 빌려준 돈은 더하며, 회사 자금은 제외됩니다.",
+      "wealthVsTotal": "활성 계좌 합계 {total}. 자산에는 비활성 계좌도 포함되고, 회사 자금은 제외됩니다. 빚은 포함하지 않습니다.",
       "rangeName": "{short}, {long}",
       "custom": "직접 선택",
       "customEmpty": "이 기간은 날짜가 너무 적어 선을 그릴 수 없습니다.",

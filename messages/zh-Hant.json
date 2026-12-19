@@ -1168,7 +1168,7 @@
     },
     "charts": {
       "wealth": "財富",
-      "wealthHint": "按今日匯率，截至今天。別人欠你的計入，你欠的扣除。",
+      "wealthHint": "按今天的匯率，算到今天。不計債務，公司類別也不計入。",
       "inAccounts": "帳戶裡的錢",
       "owedToYou": "別人欠你的",
       "youOwe": "你欠的",
@@ -1210,7 +1210,7 @@
       "belowZero": "低於零的帳戶（多為信用卡）：{amount}",
       "months": "按月",
       "lastMonth": "上月",
-      "wealthVsTotal": "使用中帳戶合計 {total}。財富也計入停用帳戶，減去未還的借款，加上借出的錢，不含公司資金。",
+      "wealthVsTotal": "使用中帳戶合計 {total}。財富也計入停用帳戶，不含公司資金，不計債務。",
       "rangeName": "{short}（{long}）",
       "custom": "自訂",
       "customEmpty": "此範圍內的天數太少，無法畫線。",

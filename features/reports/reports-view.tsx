@@ -254,7 +254,6 @@ export function ReportsView({
             <BarList
               lines={[
                 ...report.wealth.byAccount.map((a) => ({ key: a.accountAppId, name: a.name, value: a.value })),
-                ...(report.wealth.debts !== 0 ? [{ key: "debts", name: t.openDebts, value: report.wealth.debts }] : []),
               ]}
               amount={(value) => <Amount format={format} value={value} />}
             />

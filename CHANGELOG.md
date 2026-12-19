@@ -4,6 +4,14 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
+## 0.1.28 · 2026-12-19
+
+### Added
+- Assistant: an entry is tied to the same bill, debt or label as your earlier entries with the same words, when two or more of them agree and the price is about the same. The reply says so, and "unlink" takes it off. A label written by its whole name is tied too.
+
+### Changed
+- Wealth is the sum of your transactions again: open debts are no longer taken off or added, so a home loan no longer pulls it down. Office categories stay out as before. Accounts no longer lists "Owed to you" and "You owe" under the number, and Reports no longer has an Open debts line. Its stored history follows after the next rebuild.
+
 ## 0.1.27 · 2026-12-19
 
 ### Added
@@ -11,7 +19,6 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Reports: cash flow, spending by category against the budget and the month before, accounts, events and wealth, for one month and the year before it, for everyone or one member.
 - Export PDF on Reports downloads the tab you are looking at, or every tab in one file.
 - Assistant: "pay Parkee" records the recurring bill of that name, with its amount, account and category, and links the entry to it. A bill that varies or is already paid asks the amount first. "Bayar cicilan BTN 3jt" links a debt, and "#renovasi" puts a label on an entry. "Link ke Parkee" and "unlink" change the last entry.
-- Assistant: an entry is tied to the same bill, debt or label as your earlier entries with the same words, when two or more of them agree and the price is about the same. The reply says so, and "unlink" takes it off. A label written by its whole name is tied too.
 - The Ctrl K search on a computer is now a command palette: Add expense, Add income and Add transfer open the entry form, and it finds transactions, assets and vendors as well as pages.
 
 ### Changed

@@ -26,7 +26,7 @@ export async function reportPdfResponse(user: CurrentUser, query: URLSearchParam
     const tabs = pdfTabs(query.get("tab") ?? undefined);
     const name = tabs.length === 1 ? tabs[0] : "all";
     const labels = latin.has(user.locale) ? user.locale : "en";
-    const [messages, own, report] = await Promise.all([messagesFor(labels), findUserSettings(user.id), loadReport(month, person, today)]);
+    const [messages, own, report] = await Promise.all([messagesFor(labels), findUserSettings(user.id), loadReport(month, person)]);
     const file = await renderToBuffer(
       <ReportDocument
         report={report}
