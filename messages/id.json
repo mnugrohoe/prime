@@ -275,6 +275,7 @@
     }
   },
   "vendors": {
+    "call": "Telepon {name}",
     "add": "Tambah vendor",
     "edit": "Ubah vendor",
     "empty": "Belum ada vendor. Tambahkan bengkel atau jasa langganan.",

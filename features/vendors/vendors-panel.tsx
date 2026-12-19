@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
+import { PhoneIcon } from "lucide-react";
+import { telHref } from "./vendor.rules";
 import type { Messages } from "@/lib/i18n/messages";
 import { saveVendor, setVendorActive } from "./vendor.actions";
 import type { Vendor } from "./vendor.queries";
@@ -47,11 +49,11 @@ export function VendorsPanel({ vendors, text }: { vendors: Vendor[]; text: Vendo
       ) : (
         <ul className="flex flex-col divide-y rounded-xl border">
           {shown.map((vendor) => (
-            <li key={vendor.appId}>
+            <li key={vendor.appId} className="flex items-center">
               <button
                 type="button"
                 onClick={() => setEditing(vendor)}
-                className="flex min-h-12 w-full flex-col gap-1 px-3 py-2 text-left outline-none first:rounded-t-xl last:rounded-b-xl hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-12 min-w-0 flex-1 flex-col gap-1 px-3 py-2 text-left outline-none first:rounded-t-xl last:rounded-b-xl hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex items-center gap-2 text-sm">
                   <span className={vendor.active ? "" : "text-muted-foreground"}>{vendor.name}</span>
@@ -59,6 +61,11 @@ export function VendorsPanel({ vendors, text }: { vendors: Vendor[]; text: Vendo
                 </span>
                 {(vendor.type || vendor.phone) && <span className="text-xs text-muted-foreground">{[vendor.type, vendor.phone].filter(Boolean).join(" · ")}</span>}
               </button>
+              {telHref(vendor.phone) && (
+                <a href={telHref(vendor.phone)!} aria-label={t.call.replace("{name}", vendor.name)} className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+                  <PhoneIcon className="size-4" />
+                </a>
+              )}
             </li>
           ))}
         </ul>

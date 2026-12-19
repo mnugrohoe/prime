@@ -275,6 +275,7 @@
     }
   },
   "vendors": {
+    "call": "Call {name}",
     "add": "Add vendor",
     "edit": "Edit vendor",
     "empty": "No vendors yet. Add the workshop or service you use.",
