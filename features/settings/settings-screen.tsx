@@ -180,10 +180,11 @@ async function SectionBody({
               <AlertDescription className="text-foreground">{t.sheets.notSet}</AlertDescription>
             </Alert>
           )}
-          <SheetsForm values={sheets} serviceAccount={serviceAccountEmail()} t={t} errors={errors} />
+          {/* the sync status first: it is what the page is checked for (docs/23-REDESIGN.md stage 6) */}
           {(sheets.spreadsheetId || sheets.shards.length > 0) && (
             <SyncPanel status={sync} locale={intlLocales[await getLocale()]} t={t.sync} errors={errors} aboutTip={messages.common.aboutTip} />
           )}
+          <SheetsForm values={sheets} serviceAccount={serviceAccountEmail()} t={t} errors={errors} />
           <div className="flex flex-col gap-2 border-t pt-4">
             <a href="/api/export/data" download className={buttonVariants({ variant: "outline", className: "self-start" })}>
               <DownloadIcon /> {t.data.download}

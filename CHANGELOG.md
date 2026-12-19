@@ -13,6 +13,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - The Ctrl K search on a computer is now a command palette: Add expense, Add income and Add transfer open the entry form, and it finds transactions, assets and vendors as well as pages.
 
 ### Changed
+- Settings → Data: the sync status comes first, above the spreadsheet fields.
 - Reports: on a phone the month chart shows all twelve months, with a value scale instead of the sideways amounts.
 - About: What's new comes first, then the beta note; the list of features waits behind one tap.
 - Vendors: the phone number is a Call button that starts the call.
