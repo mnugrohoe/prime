@@ -33,7 +33,7 @@ export async function ChatScreen() {
       models={data.models}
       model={data.model}
       telegram={data.telegram}
-      className={phone ? "-mb-2 h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]" : "h-[calc(100dvh-var(--top-bar))]"}
+      className={phone ? "-mb-6 h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]" : "h-[calc(100dvh-var(--top-bar))]"}
     />
   );
 }
@@ -63,7 +63,7 @@ export async function ChatRoomScreen({ member }: { member: string }) {
       model={data.model}
       telegram={null}
       readOnly={{ who: data.who }}
-      className={phone ? "-mb-2 h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]" : "h-[calc(100dvh-var(--top-bar))]"}
+      className={phone ? "-mb-6 h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]" : "h-[calc(100dvh-var(--top-bar))]"}
     />
   );
 }

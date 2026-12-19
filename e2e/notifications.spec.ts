@@ -12,7 +12,7 @@ test("Notifications: Home's See all opens it, and each category tab shows its li
   await page.locator('a[href$="/notifications"]').filter({ hasText: en.dashboard.seeAll }).click();
   await expect(page.getByRole("heading", { level: 1, name: t.title })).toBeVisible();
   const nav = page.getByRole("tablist", { name: t.nav });
-  await expect(nav.getByRole("tab", { name: new RegExp(`^${t.categories.all}`) })).toHaveAttribute("aria-selected", "true");
+  await expect(nav.getByRole("tab", { name: new RegExp(`^(\\d+\\s)?${t.categories.all}`) })).toHaveAttribute("aria-selected", "true");
   for (const tab of await nav.getByRole("tab").all()) {
     await tab.click();
     await expect(tab).toHaveAttribute("aria-selected", "true");

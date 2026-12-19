@@ -5,5 +5,5 @@ import type { ChatData } from "./chat.data";
 // back link above it); the chat takes the rest and only its log scrolls (DESIGN.md §5). The shell pads pages by 4.5rem,
 // 8px more than the bar, which -mb-2 takes back: the composer has its own space below.
 export function ChatPhone({ data }: { data: ChatData }) {
-  return <ChatPanel initial={data.messages} text={data.text} format={data.format} timeZone={data.timeZone} intlLocale={data.intlLocale} today={data.today} reviewHref={data.reviewHref} canExport={data.canExport} choices={data.choices} models={data.models} model={data.model} telegram={data.telegram} className="-mb-2 h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]" />;
+  return <ChatPanel initial={data.messages} text={data.text} format={data.format} timeZone={data.timeZone} intlLocale={data.intlLocale} today={data.today} reviewHref={data.reviewHref} canExport={data.canExport} choices={data.choices} models={data.models} model={data.model} telegram={data.telegram} className="-mb-6 h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]" />;
 }
