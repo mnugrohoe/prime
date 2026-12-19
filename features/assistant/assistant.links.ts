@@ -105,6 +105,12 @@ export function readPayment(message: string, amount: number | null, links: LinkC
   return null;
 }
 
+/** A label whose whole name is in the text, with no mark ("jajan adek es krim 10rb"). The longest wins; two that fit are none. */
+export function nameInText(message: string, labels: Named[]): Named | null {
+  const found = named(message, labels);
+  return found?.full ? found.item : null;
+}
+
 /** "#jajan adek" or "label renovasi": the label, and the message without it so its words are not read as a purchase. */
 export function readLabel(message: string, labels: Named[]): { label: Named; rest: string } | null {
   const ways = labels.flatMap((label) => {

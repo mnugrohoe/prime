@@ -12,10 +12,10 @@ import { KEPT, TOP } from "./assistant.rules";
 import { answerAsk, draftFrom, nextGap, shareAnswer, withChoice, type BotReply, type Draft, type Pending } from "./assistant.draft";
 import { readChange } from "./assistant.correct";
 import { isCancel, isCorrection } from "./assistant.words";
-import { recall } from "./assistant.history";
+import { recall, recallLinks } from "./assistant.history";
 import { classify, train } from "./assistant.classify";
 import { splitItems } from "./assistant.items";
-import { readLabel, readPayment, splitPay, type EntryLinks, type LinkContext } from "./assistant.links";
+import { nameInText, readLabel, readPayment, splitPay, type EntryLinks, type LinkContext } from "./assistant.links";
 import { readTransfer } from "./assistant.transfer";
 import { answerWithModel } from "./assistant.answer";
 import { CONFIDENCE_MIN, confidenceSteps, sumOf, type Step } from "./assistant.confidence";
@@ -84,6 +84,18 @@ export async function linkContext(context: ReaderContext): Promise<LinkContext> 
 
 const linkIds = (links?: EntryLinks) => ({ recurringAppId: links?.bill?.appId ?? null, debtAppId: links?.debt?.appId ?? null, analyticsAccountAppId: links?.label?.appId ?? null });
 
+/** The bill, debt or label the earlier entries with the same words were tied to (assistant.history.ts, recallLinks), by name. */
+async function rememberedLinks(draft: Draft, known: LinkContext): Promise<EntryLinks | null> {
+  if (!draft.description) return null;
+  const rows = await allTransactionRows();
+  const past = recallLinks(draft.description, draft.amount, rows.map((r) => ({ description: r.description, categoryAppId: r.category_app_id, accountAppId: r.account_app_id, date: r.date, amount: r.amount, recurringAppId: r.recurring_app_id, debtAppId: r.debt_app_id, analyticsAccountAppId: r.analytics_account_app_id })));
+  const bill = known.bills.find((b) => b.appId === past.recurringAppId);
+  const debt = known.debts.find((d) => d.appId === past.debtAppId) ?? (bill?.debt ? known.debts.find((d) => d.appId === bill.debt!.appId) : undefined);
+  const label = known.labels.find((l) => l.appId === past.analyticsAccountAppId);
+  const links: EntryLinks = { ...(bill ? { bill: { appId: bill.appId, name: bill.name } } : {}), ...(debt ? { debt: { appId: debt.appId, name: debt.name } } : {}), ...(label ? { label } : {}) };
+  return Object.keys(links).length > 0 ? links : null;
+}
+
 /** The past entry with the same words: its category, and its account to offer first. */
 async function recalled(description: string, context: ReaderContext, amount: number | null = null): Promise<{ category: Named | null; account: Named | null; guessed: { category: Named; probability: number; others: Named[] } | null }> {
   const rows = await allTransactionRows();
@@ -127,7 +139,8 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
   const links = await linkContext(context);
   const marked = readLabel(message, links.labels);
   const text = splitPay(marked?.rest || message, links.bills.map((b) => b.name));
-  const label = marked ? { label: marked.label } : undefined;
+  const written = marked ? null : nameInText(text, links.labels);
+  const label = marked ? { label: marked.label } : written ? { label: written } : undefined;
   if (!ai && !isCorrection(text)) {
     const payment = payDraft(text, context, links);
     if (payment) {
@@ -136,7 +149,7 @@ export async function replyTo(user: CurrentUser, message: string, pending?: Pend
       return continueDraft(user, { ...payment, links: { ...payment.links, ...label } }, context);
     }
   }
-  const reply = await answerTo(user, text, context, pending, hooks, previous, trace, ai, label);
+  const reply = await answerTo(user, text, context, pending, hooks, previous, trace, ai, label, links);
   // a question asked on the way to the save keeps the label, whoever read the message
   return label && reply.kind === "ask" ? { ...reply, draft: { ...reply.draft, links: { ...reply.draft.links, ...label } } } : reply;
 }
@@ -168,7 +181,7 @@ function payDraft(message: string, context: ReaderContext, links: LinkContext): 
   };
 }
 
-async function answerTo(user: CurrentUser, message: string, context: ReaderContext, pending: Pending | undefined, hooks: FallbackHooks | undefined, previous: string[], trace: ReplyTrace, ai: boolean, label: EntryLinks | undefined): Promise<BotReply> {
+async function answerTo(user: CurrentUser, message: string, context: ReaderContext, pending: Pending | undefined, hooks: FallbackHooks | undefined, previous: string[], trace: ReplyTrace, ai: boolean, label: EntryLinks | undefined, known: LinkContext): Promise<BotReply> {
   // a model that could not be reached is not asked a second time for the same message: it only makes the member wait
   let unreachable = false;
   const outcomes: string[] = [];
@@ -269,6 +282,8 @@ async function answerTo(user: CurrentUser, message: string, context: ReaderConte
   const items = splitItems(message, context)?.map((item) => (label ? { ...item, links: label } : item));
   if (items) return continueBatch(user, [], items[0]!, items.slice(1), context);
   const draft: Draft = { ...draftFrom(route.reading), ...(label ? { links: label } : {}) };
+  const auto = await rememberedLinks(draft, known);
+  if (auto) draft.links = { ...auto, ...draft.links };
   const past = route.reading.category.kind === "none" || route.reading.account.kind !== "one" ? await recalled(draft.description, context, draft.amount) : null;
   if (route.reading.category.kind === "none") draft.category = past?.category ?? null;
   const guessed = route.reading.category.kind === "none" && !draft.category ? (past?.guessed ?? null) : null;

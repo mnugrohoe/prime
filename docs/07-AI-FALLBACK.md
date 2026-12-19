@@ -20,10 +20,11 @@ Code reads first, a model only when code is not sure, and a model only READS or 
 An entry belongs to at most one bill, one debt and one analytics label; each of those has many entries. Read before the dictionary, from the household's own names:
 - **Bill:** a paying word and the bill's name ("pay Parkee", "payParkee"). Its category and account fill the entry, and the debt it pays is linked too. The amount is taken without asking only when the name is written in full, the bill is fixed and it is still due; otherwise it is asked with the bill's amount offered. A question or a reminder ("udah bayar parkee belum?") is never a payment.
 - **Debt:** a word for it and its name ("bayar cicilan BTN 3jt"), under the repayment category.
-- **Label:** its mark and name ("semen 200rb #renovasi"). Without the mark the words stay words.
-- **A saved entry:** "link ke parkee", "link kopi ke #renovasi", "unlink".
+- **Label:** its mark and name ("semen 200rb #renovasi"), or its whole name written in the message ("jajan adek es krim 10rb"). A single word of the name is only a word.
+- **Automatic, from past entries** (owner 2026-12-19, `recallLinks` in `assistant.history.ts`): when two or more earlier entries with the same words were all tied to the same bill, debt or label, a new one is tied to it too, and the reply says so. A bill or a debt also has to cost between half and twice what they did, because a bill's payment marks its period paid and a small purchase at the same shop must not become one. Measured in time order: a bill was linked right 77 of 78 times on production and 46 of 47 on development (one wrong link each), a debt 5 of 5 on both. Labels hardly ever repeat the same words (1 case on production), so they depend on the name being written.
+- **A saved entry:** "link ke parkee", "link kopi ke #renovasi", "unlink". An automatic link that is wrong is taken off with "unlink".
 
-Not done: a fuel fill-up or a service (those start from their own form and write the entry themselves), and an entry with two labels (see Still open).
+Not done: a fuel fill-up or a service (those start from their own form and write the entry themselves). An entry holds one label (owner 2026-12-19: no several labels).
 
 ### The classifier (`assistant.classify.ts`)
 Measured 2026-12-19, read-only, in time order: trained on earlier entries, tested on later ones (production 504 entries, development 351).
@@ -102,5 +103,4 @@ Start a review from the last row, not from the beginning: `node scripts/chat-rea
 - A transfer between two currencies still needs the form.
 - No general Indonesian word list: a typo is guessed only against the household's own words (`assistant.spell.ts`).
 - A correction cannot change a transfer, and amounts written as words are not masked in another member's export.
-- One label per entry. Several labels (many to many) need a join table in the database and the spreadsheet.
 - The account is still read by the dictionary and the last entry with the same words, not by a classifier; the same measurement would tell if one helps.

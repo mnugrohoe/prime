@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { savedChanges, type BotReply } from "./assistant.draft";
-import { isLinking, isUnlink, linkNames, readLabel, readLinkTarget, readPayment, splitPay, type LinkBill, type LinkContext } from "./assistant.links";
+import { isLinking, isUnlink, linkNames, nameInText, readLabel, readLinkTarget, readPayment, splitPay, type LinkBill, type LinkContext } from "./assistant.links";
 
 const named = (name: string) => ({ appId: name.toLowerCase().replace(/\W+/g, "-"), name });
 const bill = (name: string, amount: number, over: Partial<LinkBill> = {}): LinkBill => ({ ...named(name), amount, variable: false, settled: false, category: named("Bills"), account: named("CIMB"), debt: null, ...over });
@@ -66,6 +66,14 @@ describe("labels", () => {
   it("ignores the words without the mark, and a mark it does not know", () => {
     expect(readLabel("jajan adek 10rb", links.labels)).toBeNull();
     expect(readLabel("kopi 10rb #liburan", links.labels)).toBeNull();
+  });
+});
+
+describe("a label written by its name", () => {
+  it("is found without the mark, only by its whole name", () => {
+    expect(nameInText("es krim 10rb jajan adek", links.labels)).toEqual(links.labels[0]);
+    expect(nameInText("jajan 10rb", links.labels)).toBeNull();
+    expect(nameInText("renovasi 10rb", links.labels)).toBeNull();
   });
 });
 
