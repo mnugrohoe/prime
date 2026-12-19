@@ -8,6 +8,11 @@ describe("recall", () => {
   it("gives the category and the usual account of the same words, in any order", () => {
     expect(recall("beli galon aqua", rows)).toEqual({ categoryAppId: "home", accountAppId: "cash" });
   });
+  it("takes the category only from two or more agreeing entries; one is a hint for the account alone", () => {
+    const one = [row("pijat", "health", "cash", 1)];
+    expect(recall("pijat", one)).toEqual({ categoryAppId: null, accountAppId: "cash" });
+    expect(recall("pijat", [...one, row("pijat", "health", "bca", 2)]).categoryAppId).toBe("health");
+  });
   it("gives no category when the past entries disagree, and nothing for new words", () => {
     expect(recall("kopi", rows).categoryAppId).toBeNull();
     expect(recall("sate", rows)).toEqual({ categoryAppId: null, accountAppId: null });

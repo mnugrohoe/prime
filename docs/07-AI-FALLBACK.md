@@ -23,7 +23,7 @@ An entry belongs to at most one bill, one debt and one analytics label; each of 
 - **Label:** its mark and name ("semen 200rb #renovasi"). Without the mark the words stay words.
 - **A saved entry:** "link ke parkee", "link kopi ke #renovasi", "unlink".
 
-Not done: a fuel fill-up or a service (those start from their own form and write the entry themselves), and an entry with two labels, which needs a new table in the database and the spreadsheet.
+Not done: a fuel fill-up or a service (those start from their own form and write the entry themselves), and an entry with two labels (see Still open).
 
 ### The classifier (`assistant.classify.ts`)
 Measured 2026-12-19, read-only, in time order: trained on earlier entries, tested on later ones (production 504 entries, development 351).
@@ -36,7 +36,7 @@ Measured 2026-12-19, read-only, in time order: trained on earlier entries, teste
 
 - The dictionary, when it names one category, is right 91.5% (production) and 98.4% (development); the keywords were partly made from these same entries, so those two are flattering.
 - Where the dictionary names none or several (188 of 504 on production) the classifier is right 45.7%, and the right one is in its first five 71.8% of the time. No threshold there reached 95%, so **a guess is always asked, never saved by itself**.
-- The past entry with the same words was right 15 of 21 times on production and 47 of 49 on development, and it saves without asking.
+- The past entry with the same words (`assistant.history.ts`), by how many past entries agree, production then development: one entry right 90.1% and 97.9%, two 95.7% and 98.0%, three 97.0% and 100%, four or more 97.8% and 98.6%. So the category is taken without asking only from **two or more** agreeing entries (97.3% and 98.6%, 78% of the cases that have a past entry on production); with one, the classifier's guess and the next best are asked, one tap (owner 2026-12-19).
 
 The member can also press **Ask AI instead** on the last answer to skip the dictionary once. Each reply keeps its meta (score, steps, model that read it, read tools that ran, pattern) for the dropdowns under it.
 
@@ -102,3 +102,5 @@ Start a review from the last row, not from the beginning: `node scripts/chat-rea
 - A transfer between two currencies still needs the form.
 - No general Indonesian word list: a typo is guessed only against the household's own words (`assistant.spell.ts`).
 - A correction cannot change a transfer, and amounts written as words are not masked in another member's export.
+- One label per entry. Several labels (many to many) need a join table in the database and the spreadsheet.
+- The account is still read by the dictionary and the last entry with the same words, not by a classifier; the same measurement would tell if one helps.

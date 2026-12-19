@@ -4,7 +4,7 @@ Every version that reached `master` (production), newest first. A finished relea
 
 Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed` with one line per change.
 
-## 0.1.27 · 2026-12-18
+## 0.1.27 · 2026-12-19
 
 ### Added
 - Calendar: one month of bills, important dates and services due. Pick a day to see what is on it and that day's money in, out and net.
@@ -16,6 +16,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 ### Changed
 - Assistant: under a reply, one quiet line opens a sheet with what was read and how sure it was, instead of a label and two dropdowns.
 - Assistant: the category guess also looks at the amount, and its percentage now matches how often it is right.
+- Assistant: an entry is saved without asking for its category only when two or more of your earlier entries with the same words agree; with one, it asks and offers that category first.
 - Settings → Data: the sync status comes first, above the spreadsheet fields.
 - Reports: on a phone the month chart shows all twelve months, with a value scale instead of the sideways amounts.
 - About: What's new comes first, then the beta note; the list of features waits behind one tap.
