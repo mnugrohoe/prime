@@ -401,3 +401,5 @@ Last answers merged (Q72 to Q76):
 - 2026-12-19: redesign stage 6, Reports ([23 REDESIGN](23-REDESIGN.md) §3.4): the month bar chart on a narrow screen shows every month with short month names and a value axis, no rotated amounts.
 - 2026-12-19: redesign stage 6, Settings ([23 REDESIGN](23-REDESIGN.md) §3.4): Data shows the sync status first. Theme already showed the chosen accent and base and held the one dark-mode choice.
 - 2026-12-19: redesign stage 5, Important dates ([23 REDESIGN](23-REDESIGN.md) §3.3): the list is cut into urgency sections on `lib/urgency.ts` (`groupDates`).
+- 2026-12-19: redesign stage 6, Chat ([23 REDESIGN](23-REDESIGN.md) §3.4): one line under a reply opens a bottom sheet with the steps and the tools, after the Claude app.
+- 2026-12-19: the chat links an entry to a recurring bill, a debt and an analytics label ([7 AI FALLBACK](07-AI-FALLBACK.md), "Links"), and the category classifier is a calibrated logistic regression.

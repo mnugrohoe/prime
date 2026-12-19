@@ -10,7 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Message, MessageAvatar, MessageContent } from "@/components/ui/message";
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport, useMessageScroller } from "@/components/ui/message-scroller";
 import { toast } from "@/components/ui/toast";
-import { savedChanges, undoneIds, type BotReply } from "@/features/assistant/client";
+import { savedChanges, undoneIds, type BotReply, type SavedChange } from "@/features/assistant/client";
 import type { ActionResult } from "@/lib/action-result";
 import type { NumberFormat } from "@/lib/money";
 import { PRIME_MODEL } from "@/features/assistant/client";
@@ -372,6 +372,6 @@ function Progress({ text, model }: { text: ChatText; model: string | null }) {
   );
 }
 
-function BotLine(props: { reply: BotReply; text: ChatText; format: NumberFormat; live: boolean; undone: boolean; busy: boolean; onPick: (appId: string) => void; onUndo: () => void; choices: Choices; changes?: { account?: string; category?: string }; onCorrect: (field: "account" | "category", appId: string) => void }) {
+function BotLine(props: { reply: BotReply; text: ChatText; format: NumberFormat; live: boolean; undone: boolean; busy: boolean; onPick: (appId: string) => void; onUndo: () => void; choices: Choices; changes?: SavedChange; onCorrect: (field: "account" | "category", appId: string) => void }) {
   return <ReplyView reply={props.reply} t={props.text} format={props.format} live={props.live} undone={props.undone} busy={props.busy} onPick={props.onPick} onUndo={props.onUndo} choices={props.choices} changes={props.changes} onCorrect={props.onCorrect} />;
 }

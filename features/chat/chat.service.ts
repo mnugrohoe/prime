@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { fail, ok, storageFailed, type ActionResult } from "@/lib/action-result";
-import { chooseOption, isCorrection, isDelete, isNo, isYes, replyTo, revert, reviseSaved, undoneIds, type BotReply, type Named, type ReplyTrace } from "@/features/assistant";
+import { chooseOption, isCorrection, isDelete, isLinking, isNo, isYes, linkSaved, replyTo, revert, reviseSaved, undoneIds, type BotReply, type Named, type ReplyTrace } from "@/features/assistant";
 import type { CurrentUser } from "@/features/auth";
 import { deleteTransaction } from "@/features/transactions";
 import { recordLog } from "@/lib/app-log";
@@ -64,7 +64,8 @@ export async function handleMessage(user: CurrentUser, input: string, model?: st
       return { hooks: undefined, attempts: [], reservations: [] };
     });
     const trace: ReplyTrace = {};
-    const answer = !pending && (isCorrection(parsed.data) || (isDelete(parsed.data) && standing(recent).length > 0)) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous, trace, ai);
+    // "lepas link" also starts like a delete, so links are read before corrections
+    const answer = isLinking(parsed.data) ? linkSaved(user, parsed.data, standing(recent)) : !pending && (isCorrection(parsed.data) || (isDelete(parsed.data) && standing(recent).length > 0)) ? reviseSaved(user, parsed.data, standing(recent)) : replyTo(user, parsed.data, pending, hooks, previous, trace, ai);
     const reply: BotReply = await answer.catch(() => ({ kind: "error", code: "failed" }) as BotReply);
     // the model that read the message (null when the dictionary settled it) and how sure the dictionary was
     const readBy = attempts.findLast((a) => (a.outcome === "valid" || a.result) && a.model)?.model ?? undefined;

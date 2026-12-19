@@ -10,8 +10,8 @@ const history = [
 
 describe("classifier", () => {
   it("splits a line into words and pieces of words", () => {
-    expect(features("Kopi")).toContain("w:kopi");
-    expect(features("Kopi")).toContain("c:^ko");
+    const found = [...features("Kopi susu", 25_000).keys()];
+    expect(found).toEqual(expect.arrayContaining(["w:kopi", "c:^ko", "b:kopi_susu", "$15"]));
   });
   it("says nothing with too little history", () => {
     expect(classify(train(history.slice(0, 5)), "kopi")).toBeNull();
@@ -24,7 +24,25 @@ describe("classifier", () => {
   it("still guesses through a typo", () => {
     expect(classify(train(history), "bensn")?.categoryAppId).toBe("transport");
   });
+  it("uses the amount when the words fit two categories", () => {
+    const lines = Array.from({ length: 12 }, (_, i) => [
+      { description: "Shopee", categoryAppId: "snack", amount: 20_000 + i * 500 },
+      { description: "Shopee", categoryAppId: "furniture", amount: 2_000_000 + i * 50_000 },
+    ]).flat();
+    const model = train(lines);
+    expect(classify(model, "shopee", 22_000)?.categoryAppId).toBe("snack");
+    expect(classify(model, "shopee", 2_100_000)?.categoryAppId).toBe("furniture");
+  });
+  it("is not sure of a word two categories share evenly", () => {
+    const model = train([...rows("a", Array(12).fill("Tokopedia")), ...rows("b", Array(12).fill("Tokopedia"))]);
+    expect(classify(model, "tokopedia")!.probability).toBeLessThan(0.7);
+  });
+  it("gives the same guess every time, and the next best after it", () => {
+    const [first, second] = [classify(train(history), "kopi"), classify(train(history), "kopi")];
+    expect(first).toEqual(second);
+    expect(first!.others).toHaveLength(2);
+  });
   it("says nothing for words it has never seen", () => {
-    expect(classify(train(history), "zzqx")).toBeNull();
+    expect(classify(train(history), "zzqx", 25_000)).toBeNull();
   });
 });

@@ -60,7 +60,7 @@ test("Chat: times, a day separator that opens the date jump, and examples after 
   // the separator opens the calendar; today carries chat, so it can be picked
   await separator.click();
   await expect(page.getByText(t.jumpHint).first()).toBeVisible();
-  await page.getByRole("gridcell").filter({ has: page.locator("button:not([disabled])") }).last().getByRole("button").click();
+  await page.getByRole("gridcell").getByRole("button", { name: /^Today/ }).click();
   await expect(page.getByText(t.jumpHint)).toBeHidden();
   // tapping an example sends it
   if (offered) {

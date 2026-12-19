@@ -1,3 +1,4 @@
+import type { EntryLinks } from "./assistant.links";
 import type { Named, Reading, Route } from "./assistant.reader";
 import type { AssistantToolName } from "./assistant.tools";
 
@@ -16,6 +17,10 @@ export interface Draft {
   transfer?: { to: Named | null };
   /** The small number typed for the amount; the question offers it in thousands first. */
   small?: number;
+  /** The amount to offer when it is asked: what the bill costs. */
+  offer?: number;
+  /** The bill, debt and label the entry belongs to. */
+  links?: EntryLinks;
 }
 
 export type DraftField = "amount" | "date" | "account" | "category" | "toAccount";
@@ -103,7 +108,7 @@ export type BotReply =
   | { kind: "answer"; tool: AssistantToolName; data: Record<string, unknown> }
   // several questions in one message ("saldo dan tagihan"), each answered by its tool, in the order asked
   | { kind: "answers"; items: { tool: AssistantToolName; data: Record<string, unknown> }[] }
-  | { kind: "saved"; appId: string; amount: number; currency: string; date: string; account: string; category: string; description: string }
+  | { kind: "saved"; appId: string; amount: number; currency: string; date: string; account: string; category: string; description: string; links?: EntryLinks }
   // several items saved at once; one Undo takes them all back
   | { kind: "savedMany"; items: { appId: string; amount: number; currency: string; date: string; account: string; category: string; description: string }[] }
   | { kind: "todoSaved"; appId: string; title: string; assignee: string; dueDate: string | null }
@@ -116,6 +121,8 @@ export type BotReply =
   | { kind: "text"; markdown: string }
   // the member fixed the category or the account of a saved transaction from its chips (the chat keeps this as feedback)
   | { kind: "corrected"; appId: string; field: "account" | "category"; name: string }
+  // a saved entry tied to a bill, a debt or a label; no names when its links were taken off
+  | { kind: "linked"; appId: string; names: string }
   | { kind: "smalltalk"; topic: "hello" | "thanks" | "help" }
   // a saved entry changed from the chat: the row before and after
   | { kind: "revised"; appId: string; before: EntryState; after: EntryState }
@@ -139,11 +146,19 @@ export function undoneIds(replies: BotReply[]): Set<string> {
   return new Set(replies.flatMap((r) => (r.kind === "undone" ? [r.appId, ...(r.appIds ?? [])] : [])));
 }
 
+/** What is true now of a saved entry, where it differs from its reply. `links`: the names it is linked to, empty for none. */
+export interface SavedChange {
+  account?: string;
+  category?: string;
+  links?: string;
+}
+
 /** What the member changed on saved transactions from their chips: the newest name per field, so a saved reply shows what is true now. */
-export function savedChanges(replies: BotReply[]): Map<string, { account?: string; category?: string }> {
-  const changes = new Map<string, { account?: string; category?: string }>();
+export function savedChanges(replies: BotReply[]): Map<string, SavedChange> {
+  const changes = new Map<string, SavedChange>();
   for (const reply of replies) {
     if (reply.kind === "revised") changes.set(reply.appId, { ...changes.get(reply.appId), account: reply.after.account, category: reply.after.category });
+    if (reply.kind === "linked") changes.set(reply.appId, { ...changes.get(reply.appId), links: reply.names });
     if (reply.kind === "corrected") changes.set(reply.appId, { ...changes.get(reply.appId), [reply.field]: reply.name });
   }
   return changes;

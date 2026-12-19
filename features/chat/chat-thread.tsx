@@ -2,13 +2,13 @@
 
 import { createContext, use, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowDownIcon, TerminalIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, CoffeeIcon, CopyIcon, PiggyBankIcon, ReceiptIcon, SparklesIcon, WalletIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ClipboardCheckIcon, CoffeeIcon, CopyIcon, PiggyBankIcon, ReceiptIcon, SparklesIcon, WalletIcon } from "lucide-react";
 import { AssistantRuntimeProvider, AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useAui, useAuiState, useExternalStoreRuntime, type ThreadMessageLike, type ToolCallMessagePartComponent } from "@assistant-ui/react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { CONFIDENCE_MIN, PRIME_MODEL, PRIME_MODEL_LABEL, savedChanges, undoneIds, type BotReply } from "@/features/assistant/client";
+import { PRIME_MODEL, PRIME_MODEL_LABEL, savedChanges, undoneIds, type BotReply, type SavedChange } from "@/features/assistant/client";
 import type { ActionResult } from "@/lib/action-result";
 import type { NumberFormat } from "@/lib/money";
 import { MODEL_COOKIE } from "./chat.model-cookie";
@@ -20,6 +20,7 @@ import { DayJump } from "./chat-calendar";
 import type { BotMeta, ChatMessage } from "./chat.store";
 import { ReplyView, type ChatText, type Choices } from "./chat-reply";
 import { EXAMPLES } from "./chat-panel-parts";
+import { StepsButton, StepsSheet, type StepsData } from "./chat-steps";
 import { ModelSlot, QuickMenu, VoiceButton } from "./chat-controls";
 
 // The chat on assistant-ui's primitives (installed 2026-12-18, docs/13-INTEGRATIONS.md §9b): the same bot as chat-panel.tsx.
@@ -65,7 +66,7 @@ interface ThreadContext {
   lastId: string | undefined;
   busy: boolean;
   undone: Set<string>;
-  changes: Map<string, { account?: string; category?: string }>;
+  changes: Map<string, SavedChange>;
   pick: (messageId: string, appId: string) => void;
   undo: (messageId: string) => void;
   correct: (messageId: string, field: "account" | "category", appId: string) => void;
@@ -74,6 +75,8 @@ interface ThreadContext {
   lineBefore: (id: string) => string | null;
   /** A model the "ask AI" button can use, or null when none is set up. */
   aiModel: string | null;
+  /** Opens the one steps sheet (what a reply read and how sure it was). */
+  showSteps: (data: StepsData) => void;
 }
 const Thread = createContext<ThreadContext | null>(null);
 const useThread = () => {
@@ -99,6 +102,7 @@ function convert(message: ChatMessage): ThreadMessageLike {
 
 export function ChatThread(props: Props) {
   const { initial, text, format, timeZone, intlLocale, today, reviewHref, canExport, choices, models, model: initialModel, telegram, readOnly, className } = props;
+  const [steps, setSteps] = useState<StepsData | null>(null);
   const [model, setModel] = useState(initialModel);
   const [messages, setMessages] = useState(initial);
   const [busy, start] = useTransition();
@@ -208,6 +212,7 @@ export function ChatThread(props: Props) {
     correct: (messageId, field, appId) => start(async () => settle(await correctSave({ messageId, field, appId }))),
     ask: (line, ai) => void submit(line, ai),
     aiModel: readOnly ? null : aiModel,
+    showSteps: setSteps,
     lineBefore: (id) => {
       const at = messages.findIndex((m) => m.id === id);
       const before = messages.slice(0, Math.max(at, 0)).findLast((m) => m.payload.author === "member");
@@ -281,6 +286,7 @@ export function ChatThread(props: Props) {
             <Composer models={models} model={model} onModel={pickModel} />
           )}
         </ThreadPrimitive.Root>
+        <StepsSheet data={steps} text={text} onClose={() => setSteps(null)} />
       </Thread>
     </AssistantRuntimeProvider>
   );
@@ -406,7 +412,7 @@ const ReplyCard: ToolCallMessagePartComponent = ({ result }) => {
 };
 
 function BotMessage() {
-  const { text, lastId, busy, ask, aiModel, lineBefore } = useThread();
+  const { text, lastId, busy, ask, aiModel, lineBefore, showSteps } = useThread();
   const id = useAuiState((s) => s.message.id);
   const reply = useAuiState((s) => {
     const part = s.message.content[0];
@@ -456,70 +462,7 @@ function BotMessage() {
         )}
         <div className="flex items-center gap-1">
           {at && <Time at={at} />}
-          {via && (
-            <details className="group/steps relative">
-              <summary className={cn("flex cursor-pointer list-none items-center gap-1 rounded-full px-2 py-0.5 text-xs outline-none select-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden", meta?.model ? "bg-primary/10 text-primary" : percent !== undefined && percent < CONFIDENCE_MIN ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-muted text-muted-foreground")}>
-                {via}
-                <ChevronDownIcon className="size-3 transition-transform group-open/steps:rotate-180" aria-hidden />
-              </summary>
-              <div className="absolute bottom-full left-0 z-10 mb-1 w-64 rounded-xl border bg-popover p-3 text-xs text-popover-foreground shadow-float">
-                <p className="mb-2 font-medium">{text.via.steps.title}</p>
-                <ul className="flex flex-col gap-1">
-                  {(meta?.steps ?? []).map((step) => (
-                    <li key={step.k} className="flex items-center justify-between gap-3">
-                      <span className="text-muted-foreground">{text.via.steps[step.k]}</span>
-                      <span className={cn("tabular-nums", step.points < step.max && "text-amber-700 dark:text-amber-300")}>
-                        {step.max === 0 ? step.points : `${step.points}/${step.max}`}
-                      </span>
-                    </li>
-                  ))}
-                  {percent !== undefined && (
-                    <li className="mt-1 flex items-center justify-between gap-3 border-t pt-1 font-medium">
-                      <span>{text.via.steps.total}</span>
-                      <span className="tabular-nums">{percent}%</span>
-                    </li>
-                  )}
-                </ul>
-                {meta?.shape && (
-                  <p className="mt-2 flex items-center justify-between gap-3 text-muted-foreground">
-                    <span>{text.via.steps.shapeLine}</span>
-                    <span className="font-mono text-popover-foreground">{meta.shape}</span>
-                  </p>
-                )}
-                {meta?.model && <p className="mt-2 text-muted-foreground">{text.via.steps.model.replace("{model}", meta.model)}</p>}
-              </div>
-            </details>
-          )}
-          {meta?.tools && meta.tools.length > 0 && (
-            <details className="group/tools relative">
-              <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-                <TerminalIcon className="size-3" aria-hidden />
-                {text.via.tools.replace("{count}", String(meta.tools.length))}
-                <ChevronDownIcon className="size-3 transition-transform group-open/tools:rotate-180" aria-hidden />
-              </summary>
-              <div className="absolute bottom-full left-0 z-10 mb-1 w-72 max-w-[85vw] rounded-xl border bg-popover p-3 text-xs text-popover-foreground shadow-float">
-                <p className="mb-2 font-medium">{text.via.toolsTitle}</p>
-                <ul className="flex flex-col gap-2 font-mono">
-                  {meta.tools.map((call, i) => {
-                    const args = Object.entries(call.input ?? {}).filter(([, v]) => v !== undefined && v !== null && v !== "");
-                    return (
-                      <li key={`${call.tool}-${i}`} className="rounded-lg bg-muted px-2 py-1.5">
-                        <span className="text-primary">{call.tool}</span>
-                        <span className="text-muted-foreground">(</span>
-                        {args.length === 0 ? <span className="text-muted-foreground">{text.via.noInput}</span> : args.map(([k, v], j) => (
-                          <span key={k}>
-                            {j > 0 && <span className="text-muted-foreground">, </span>}
-                            {k}: <span className="break-all">{typeof v === "string" ? `"${v}"` : JSON.stringify(v)}</span>
-                          </span>
-                        ))}
-                        <span className="text-muted-foreground">)</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </details>
-          )}
+          <StepsButton data={{ meta, via }} text={text} onOpen={showSteps} />
           {canAi && (
             <Button type="button" variant="link" size="xs" className="h-auto px-1" disabled={busy} title={text.askAiHint} onClick={() => ask(line, true)}>
               <SparklesIcon aria-hidden />

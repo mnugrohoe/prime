@@ -2,7 +2,7 @@
 
 import { SenText } from "@/components/money";
 import { useState } from "react";
-import { repairMarkdown, TOP, type BotReply } from "@/features/assistant/client";
+import { linkNames, repairMarkdown, TOP, type BotReply, type SavedChange } from "@/features/assistant/client";
 import { ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -219,7 +219,7 @@ export function ReplyView({
   /** The accounts and categories the chips under a saved reply offer. */
   choices: Choices;
   /** What the member changed on this saved transaction since. */
-  changes?: { account?: string; category?: string };
+  changes?: SavedChange;
   onCorrect: (field: "account" | "category", appId: string) => void;
 }) {
   const day = useDayText();
@@ -249,6 +249,7 @@ export function ReplyView({
             })}
             </SenText>
           </p>
+          {(changes?.links ?? linkNames(reply.links)) && <p className="text-muted-foreground">{fill(t.linked, { names: changes?.links ?? linkNames(reply.links) })}</p>}
           {!undone && (
             <div className="flex flex-wrap gap-2">
               <Chip label={t.answer.cols.category} value={changes?.category ?? reply.category} options={choices.categories} disabled={busy} onChoose={(appId) => onCorrect("category", appId)} />
@@ -282,6 +283,8 @@ export function ReplyView({
           )}
         </div>
       );
+    case "linked":
+      return <p>{reply.names ? fill(t.linked, { names: reply.names }) : t.unlinked}</p>;
     case "confirmDelete":
       return (
         <div className="flex flex-col gap-2">
@@ -334,7 +337,7 @@ export function ReplyView({
     case "ask":
       return (
         <div className="flex flex-col gap-2">
-          {(reply.done || reply.rest) && reply.draft.description && <p className="text-muted-foreground">{fill(t.askItem, { item: reply.draft.description })}</p>}
+          {(reply.done || reply.rest || reply.draft.links?.bill) && reply.draft.description && <p className="text-muted-foreground">{fill(t.askItem, { item: reply.draft.description })}</p>}
           <p>{t.ask[reply.field]}</p>
           {live && reply.options.length > 0 && (
             <div className="flex flex-wrap gap-2">

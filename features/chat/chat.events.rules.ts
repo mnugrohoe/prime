@@ -35,6 +35,8 @@ export function replyEvent(reply: BotReply): ReplyEvent {
       return { kind: "ask", detail: "delete", transactionAppId: reply.appId };
     case "corrected":
       return { kind: "corrected", detail: reply.field, transactionAppId: reply.appId };
+    case "linked":
+      return { kind: "corrected", detail: "link", transactionAppId: reply.appId };
     case "revised":
       return { kind: "corrected", detail: "revised", transactionAppId: reply.appId };
     case "smalltalk":

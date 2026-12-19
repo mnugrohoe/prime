@@ -6,8 +6,9 @@ import { getTransaction, updateTransaction } from "@/features/transactions";
 import { toIsoDay } from "@/lib/dates";
 import { isTransfer } from "@/lib/domain";
 import type { BotReply, EntryState } from "./assistant.draft";
-import { planCorrection, type Change, type SavedRef } from "./assistant.correct";
-import { readerContext } from "./assistant.reply";
+import { planCorrection, targetOf, type Change, type SavedRef } from "./assistant.correct";
+import { isUnlink, linkNames, readLinkTarget } from "./assistant.links";
+import { linkContext, readerContext } from "./assistant.reply";
 import { isCancel, isDelete } from "./assistant.words";
 
 // Changing a saved entry from the chat (owner 2026-12-16): the row is read again, changed through the
@@ -30,6 +31,40 @@ export async function reviseSaved(user: CurrentUser, message: string, saved: (Sa
   if (!target) return { kind: "error", code: "no_target" };
   if (target === "which") return { kind: "error", code: "which_entry" };
   return change ? applyChange(target.appId, change) : { kind: "error", code: "no_change" };
+}
+
+/** "link ke parkee", "lepas link": ties a saved entry to a bill, a debt or a label, or takes its links off. */
+export async function linkSaved(user: CurrentUser, message: string, saved: (SavedRef & { group: string })[]): Promise<BotReply> {
+  const off = isUnlink(message);
+  const known = await linkContext(await readerContext(user));
+  const wanted = off ? null : readLinkTarget(message, known);
+  if (!off && !wanted) return { kind: "error", code: "link_unknown" };
+  // only the words before "ke" name an entry; an entry that is named and not found is never swapped for the latest
+  const item = wanted?.item ?? "";
+  const target = item ? (saved.findLast((s) => s.description.toLowerCase().split(/\s+/).some((w) => item.toLowerCase().split(/\s+/).includes(w))) ?? null) : targetOf("", saved);
+  if (!target) return { kind: "error", code: "no_target" };
+  if (target === "which") return { kind: "error", code: "which_entry" };
+  const found = await stateOf(target.appId);
+  if (!found) return { kind: "error", code: "no_target" };
+  if (found.transfer) return { kind: "error", code: "transfer" };
+  const { row } = found;
+  const links = wanted?.links;
+  const after = {
+    recurringAppId: off ? null : (links?.bill?.appId ?? row.recurringAppId),
+    debtAppId: off ? null : (links?.debt?.appId ?? row.debtAppId),
+    analyticsAccountAppId: off ? null : (links?.label?.appId ?? row.analyticsAccountAppId),
+  };
+  const result = await updateTransaction(target.appId, {
+    date: toIsoDay(row.date),
+    person: row.person,
+    categoryAppId: row.categoryAppId,
+    accountAppId: row.accountAppId,
+    amount: row.amount,
+    description: row.description ?? "",
+    ...after,
+  });
+  if (!result.ok) return { kind: "error", code: result.error.code };
+  return { kind: "linked", appId: target.appId, names: linkNames({ bill: known.bills.find((b) => b.appId === after.recurringAppId), debt: known.debts.find((d) => d.appId === after.debtAppId), label: known.labels.find((l) => l.appId === after.analyticsAccountAppId) }) };
 }
 
 async function stateOf(appId: string) {

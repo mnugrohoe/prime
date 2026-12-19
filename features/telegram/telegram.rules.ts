@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { BotReply } from "@/features/assistant/client";
+import { linkNames, type BotReply } from "@/features/assistant/client";
 import { cutAnswer } from "@/features/assistant/assistant.rules";
 import { dayText } from "@/lib/dates";
 import type { Currency } from "@/lib/domain";
@@ -144,7 +144,7 @@ export function renderReply(reply: BotReply, t: ChatText, format: NumberFormat, 
       return { html: reply.items.map((item) => answerHtml(item.tool, item.data, t, format, locale)).join("\n\n"), buttons: [] };
     case "saved":
       return {
-        html: escapeHtml(fill(t.saved, { amount: formatMoney(reply.amount, reply.currency as Currency, format), category: reply.category, account: reply.account, date: day(reply.date) })),
+        html: escapeHtml(fill(t.saved, { amount: formatMoney(reply.amount, reply.currency as Currency, format), category: reply.category, account: reply.account, date: day(reply.date) }) + (linkNames(reply.links) ? ` ${fill(t.linked, { names: linkNames(reply.links) })}` : "")),
         buttons: [[{ text: t.undo, data: undoData(messageId) }]],
       };
     case "savedMany": {
@@ -160,13 +160,15 @@ export function renderReply(reply: BotReply, t: ChatText, format: NumberFormat, 
       };
     case "undone":
       return plain(t.undone);
+    case "linked":
+      return plain(reply.names ? fill(t.linked, { names: reply.names }) : t.unlinked);
     case "corrected":
       return plain(fill(t.corrected, { name: reply.name }));
     case "text":
       // Markdown has no Telegram form; the plain text is sent as it is
       return plain(reply.markdown);
     case "ask": {
-      const about = (reply.done || reply.rest) && reply.draft.description ? `${escapeHtml(fill(t.askItem, { item: reply.draft.description }))}\n` : "";
+      const about = (reply.done || reply.rest || reply.draft.links?.bill) && reply.draft.description ? `${escapeHtml(fill(t.askItem, { item: reply.draft.description }))}\n` : "";
       const buttons = reply.options.slice(0, 8).map((option, i) => [{ text: option.name, data: pickData(messageId, i) }]);
       return { html: `${about}${escapeHtml(t.ask[reply.field])}`, buttons };
     }

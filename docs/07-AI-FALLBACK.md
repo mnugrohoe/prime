@@ -10,9 +10,33 @@ Code reads first, a model only when code is not sure, and a model only READS or 
 ## How a message is read (`features/assistant`)
 1. **Dictionary** (`assistant.reader.ts`): routes the message to a tool, an entry, small talk, a transfer or nothing, and reads amount, category, account and date.
 2. **Typing pattern** (`assistant.shape.ts`): each word becomes a class (`CAT AMT ACC`, `ASK ACC`, `WHY W`), no word and no figure kept. A mix of kinds (a question word beside an amount, a lookup and a buying word together, one message read as two routes) takes points off the score.
-3. **Past entries and the classifier** (`assistant.classify.ts`): the household's own earlier entries with the same words, then a naive Bayes guess of the category (typo tolerant, needs 20 entries and 2 per category).
+3. **Past entries and the classifier** (`assistant.classify.ts`): the household's own earlier entries with the same words, then a logistic regression's guess of the category from the words and the amount (typo tolerant, needs 20 entries and 2 per category). See "The classifier" below.
 4. **Confidence** (`assistant.confidence.ts`): the score in points per step (amount, category, account, date, known words, pattern), shown as "Prime-1.3 n%" with a dropdown of the steps. Under 80% (`CONFIDENCE_MIN`) the model is asked too, except when the amount is the only gap: a model cannot supply an amount nobody typed.
 5. **Model** (below), then the reply: a save with Undo, or the one missing field asked.
+
+**The order.** A message goes to the first rule that fits (a payment of a named bill or debt, a to-do, small talk, an entry, a question); the rules are not scored against each other. Inside an entry, accounts and categories are scored and the best wins; a tie is asked. The percentage is added up afterwards and picks nothing.
+
+### Links (`assistant.links.ts`, owner 2026-12-19)
+An entry belongs to at most one bill, one debt and one analytics label; each of those has many entries. Read before the dictionary, from the household's own names:
+- **Bill:** a paying word and the bill's name ("pay Parkee", "payParkee"). Its category and account fill the entry, and the debt it pays is linked too. The amount is taken without asking only when the name is written in full, the bill is fixed and it is still due; otherwise it is asked with the bill's amount offered. A question or a reminder ("udah bayar parkee belum?") is never a payment.
+- **Debt:** a word for it and its name ("bayar cicilan BTN 3jt"), under the repayment category.
+- **Label:** its mark and name ("semen 200rb #renovasi"). Without the mark the words stay words.
+- **A saved entry:** "link ke parkee", "link kopi ke #renovasi", "unlink".
+
+Not done: a fuel fill-up or a service (those start from their own form and write the entry themselves), and an entry with two labels, which needs a new table in the database and the spreadsheet.
+
+### The classifier (`assistant.classify.ts`)
+Measured 2026-12-19, read-only, in time order: trained on earlier entries, tested on later ones (production 504 entries, development 351).
+
+| | Right, production | Claimed | Off by (ECE) | Right, development |
+|---|---|---|---|---|
+| Naive Bayes (before) | 64.1% | 83.8% | 20.3% | 82.9% |
+| Words only | 67.9% | 71.2% | 5.4% | 87.5% |
+| Words and amount (now) | 70.0% | 71.7% | 3.9% | 87.5% |
+
+- The dictionary, when it names one category, is right 91.5% (production) and 98.4% (development); the keywords were partly made from these same entries, so those two are flattering.
+- Where the dictionary names none or several (188 of 504 on production) the classifier is right 45.7%, and the right one is in its first five 71.8% of the time. No threshold there reached 95%, so **a guess is always asked, never saved by itself**.
+- The past entry with the same words was right 15 of 21 times on production and 47 of 49 on development, and it saves without asking.
 
 The member can also press **Ask AI instead** on the last answer to skip the dictionary once. Each reply keeps its meta (score, steps, model that read it, read tools that ran, pattern) for the dropdowns under it.
 
@@ -62,6 +86,8 @@ Start a review from the last row, not from the beginning: `node scripts/chat-rea
 | 2026-12-16 | production | 2026-12-16T05:25:50.550Z | 21 (one Member) | All 5 model calls failed; transfers, spending per account, adding two accounts and listing a category not understood | Improvements below |
 | 2026-12-16 (after 0.1.19) | production | 2026-12-16T10:58:53.961Z | 10 new | `gemini-flash-lite-latest` 503, `gemini-flash-latest` timeout, gateway 403. "sisa dana fashion" got "no data": the model was not told the category names | Fixed in 0.1.20 |
 | 2026-12-18 | development and production | 2026-12-18T06:13:01.747Z | 149 and 10 member lines | 33 and 9 distinct typing patterns. The model calls still failed (gateway 403, Gemini 503 and timeouts); production hit the daily cap three times | Pattern, classifier, tools and answer rules in 1.3; the gateway credit is the owner's |
+
+| 2026-12-19 | development and production | 2026-12-19T08:16:12.213Z and 2026-12-19T02:43:16.361Z | 47 and 10 messages | All 7 production model calls that ran failed (gateway 403, Gemini 503 and timeouts), 1 more was capped; on development 4 of 7 worked | Links and the new classifier; the gateway card is still the owner's |
 
 ### Improvements made from these reviews
 - A failed model call keeps its status and message (`app_logs`, context `chat.model`); three failures in five minutes pause the model.

@@ -10,9 +10,12 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - Calendar: one month of bills, important dates and services due. Pick a day to see what is on it and that day's money in, out and net.
 - Reports: cash flow, spending by category against the budget and the month before, accounts, events and wealth, for one month and the year before it, for everyone or one member.
 - Export PDF on Reports downloads the tab you are looking at, or every tab in one file.
+- Assistant: "pay Parkee" records the recurring bill of that name, with its amount, account and category, and links the entry to it. A bill that varies or is already paid asks the amount first. "Bayar cicilan BTN 3jt" links a debt, and "#renovasi" puts a label on an entry. "Link ke Parkee" and "unlink" change the last entry.
 - The Ctrl K search on a computer is now a command palette: Add expense, Add income and Add transfer open the entry form, and it finds transactions, assets and vendors as well as pages.
 
 ### Changed
+- Assistant: under a reply, one quiet line opens a sheet with what was read and how sure it was, instead of a label and two dropdowns.
+- Assistant: the category guess also looks at the amount, and its percentage now matches how often it is right.
 - Settings → Data: the sync status comes first, above the spreadsheet fields.
 - Reports: on a phone the month chart shows all twelve months, with a value scale instead of the sideways amounts.
 - About: What's new comes first, then the beta note; the list of features waits behind one tap.
