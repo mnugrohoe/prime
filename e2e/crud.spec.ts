@@ -70,7 +70,7 @@ test("Reconcile: add, edit and delete an entry, each saved", async ({ page, base
   await page.getByRole("option").nth(1).click();
   const bill = (await form.locator("#tx-recurring").innerText()).trim();
   expect(bill, "the development data has a recurring bill").not.toBe(en.common.none);
-  await form.getByRole("button", { name: en.common.save, exact: true }).click();
+  await form.getByRole("button", { name: en.common.saveAs.entry, exact: true }).click();
   await expect(form).toBeHidden();
   await expect(page.getByText(t.saved).first()).toBeVisible();
   await expect(page.getByText(t.notSaved)).toHaveCount(0);
@@ -89,7 +89,7 @@ test("Reconcile: add, edit and delete an entry, each saved", async ({ page, base
     if (route.request().method() === "POST") await new Promise((done) => setTimeout(done, 3_000));
     await route.continue();
   });
-  await edit.getByRole("button", { name: en.common.save, exact: true }).click();
+  await edit.getByRole("button", { name: en.common.saveAs.entry, exact: true }).click();
   await expect(edit).toBeHidden();
   const saving = page.locator("tr[inert]:visible").filter({ hasText: marker });
   await expect(saving).toHaveAttribute("aria-busy", "true");
