@@ -20,6 +20,7 @@
     "active": "啟用",
     "off": "已關閉",
     "passed": "已過",
+    "groups": {"today": "今天", "week": "本週", "later": "稍後", "passed": "已過", "off": "已關閉"},
     "deleteTitle": "刪除這個日期？",
     "deleteText": "相關提醒會停止。",
     "kinds": {

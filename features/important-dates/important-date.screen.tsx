@@ -33,6 +33,7 @@ export async function ImportantDatesScreen() {
       <ImportantDatesPanel
         heading={<TitleWithTip title={title} tip={description} aboutLabel={messages.common.aboutTip.replace("{title}", title)} className="font-heading text-xl font-semibold" />}
         dates={rows}
+        today={toIsoDay(today)}
         // ids and names only: the rest of a member never reaches the browser
         members={members.map((m) => ({ id: m.id, name: m.displayName }))}
         me={user.id}

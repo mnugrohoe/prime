@@ -20,6 +20,7 @@
     "active": "Aktif",
     "off": "Nonaktif",
     "passed": "Sudah lewat",
+    "groups": {"today": "Hari ini", "week": "Minggu ini", "later": "Nanti", "passed": "Sudah lewat", "off": "Dimatikan"},
     "deleteTitle": "Hapus tanggal ini?",
     "deleteText": "Pengingatnya berhenti.",
     "kinds": {

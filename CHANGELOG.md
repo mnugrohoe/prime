@@ -13,6 +13,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - The Ctrl K search on a computer is now a command palette: Add expense, Add income and Add transfer open the entry form, and it finds transactions, assets and vendors as well as pages.
 
 ### Changed
+- Important dates: cut into Today, This week, Later, Passed and Switched off, counted from your own today.
 - To-do: the list is cut into Overdue, Today, This week, Later, No date and Done, counted from your own today.
 - A transaction dated after today no longer counts in an account's balance or in Wealth until its day comes. The account shows it as "dated after today" and Transactions marks its day Scheduled.
 - Cards, the blocks inside them and the page behind them now each sit one shade apart, and cards have a thin shadow in light mode, so what is inside what is easier to see. Menus, sheets and dialogs float with a soft shadow.

@@ -20,6 +20,7 @@
     "active": "사용",
     "off": "꺼짐",
     "passed": "지남",
+    "groups": {"today": "오늘", "week": "이번 주", "later": "나중에", "passed": "지남", "off": "꺼짐"},
     "deleteTitle": "이 날짜를 삭제할까요?",
     "deleteText": "알림이 중지됩니다.",
     "kinds": {

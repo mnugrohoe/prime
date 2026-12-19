@@ -20,6 +20,7 @@
     "active": "有効",
     "off": "オフ",
     "passed": "終了",
+    "groups": {"today": "今日", "week": "今週", "later": "あとで", "passed": "終了", "off": "オフ"},
     "deleteTitle": "この日付を削除しますか？",
     "deleteText": "通知も止まります。",
     "kinds": {

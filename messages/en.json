@@ -20,6 +20,7 @@
     "active": "Active",
     "off": "Off",
     "passed": "Passed",
+    "groups": {"today": "Today", "week": "This week", "later": "Later", "passed": "Passed", "off": "Switched off"},
     "deleteTitle": "Delete this date?",
     "deleteText": "Its reminders stop.",
     "kinds": {

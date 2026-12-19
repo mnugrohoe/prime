@@ -20,6 +20,7 @@
     "active": "启用",
     "off": "已关闭",
     "passed": "已过",
+    "groups": {"today": "今天", "week": "本周", "later": "稍后", "passed": "已过", "off": "已关闭"},
     "deleteTitle": "删除这个日期？",
     "deleteText": "相关提醒会停止。",
     "kinds": {

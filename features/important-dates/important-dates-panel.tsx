@@ -29,7 +29,7 @@ import { toIsoDay } from "@/lib/dates";
 import type { Messages } from "@/lib/i18n/messages";
 import { deleteImportantDate, saveImportantDate } from "./important-date.actions";
 import type { ImportantDate } from "./important-date.queries";
-import { dateKinds, repeats, type DateKind, type Repeat } from "./important-date.rules";
+import { dateKinds, groupDates, repeats, type DateKind, type Repeat } from "./important-date.rules";
 import { useSaveAction } from "@/hooks/use-save-action";
 import { useDayText } from "@/components/day-text";
 
@@ -49,7 +49,7 @@ interface Shared {
 }
 
 /** The page's title comes in as heading, so Add sits beside it as on Recurring, Debts and Categories. */
-export function ImportantDatesPanel({ heading, dates, ...shared }: Shared & { heading: React.ReactNode; dates: Row[] }) {
+export function ImportantDatesPanel({ heading, dates, today, ...shared }: Shared & { heading: React.ReactNode; dates: Row[]; today: string }) {
   const { t } = shared.text;
   const [editing, setEditing] = useState<Row | "new" | null>(null);
   const day = useDayText();
@@ -66,8 +66,13 @@ export function ImportantDatesPanel({ heading, dates, ...shared }: Shared & { he
       {dates.length === 0 ? (
         <EmptyState icon={<CalendarDaysIcon />} caption={t.empty} />
       ) : (
-        <ul className="flex flex-col divide-y overflow-hidden rounded-xl border">
-          {dates.map((date) => (
+        groupDates(dates, today).map((group) => (
+        <section key={group.key} className="flex flex-col gap-2">
+          <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {t.groups[group.key]} · {group.rows.length}
+          </h2>
+        <ul className="flex flex-col divide-y overflow-hidden rounded-xl border bg-card shadow-card">
+          {group.rows.map((date) => (
             <li key={date.appId}>
               <button type="button" onClick={() => setEditing(date)} className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -84,6 +89,8 @@ export function ImportantDatesPanel({ heading, dates, ...shared }: Shared & { he
             </li>
           ))}
         </ul>
+        </section>
+        ))
       )}
       <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <FormSheetContent className="sm:max-w-md">
