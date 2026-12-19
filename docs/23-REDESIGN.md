@@ -83,7 +83,7 @@ Each page is rebuilt on the same blocks for the phone and the computer (UX-R7), 
 
 ## 3.4 Stage 6, begun (2026-12-19)
 - **Notifications:** audit item 4. A to-do had no category and fell into Budgets, so the Budgets tab counted 5 and its section 4; there is a To-dos category now (`categoryOf`). `dueGroup` put everything after today under This week, even a service 25 days out; more than 7 days (`WEEK_DAYS`) is Later now, on Home's Needs attention too.
-- **Not yet looked into:** overdue to-dos of 8 and 15 Dec, the car insurance due 20 Dec and a to-do due today were missing from the audit's page, and bills and card payments never showed; the page reads `loadAttention`, whose horizon and sources were not changed. Left: Reports, Chat, Categories, Analytics accounts, the Settings pages, Guide and About.
+- **The audit's missing items, explained (read from the code, not checked in a browser):** the audit ran as the Developer account, which has no person. `todoDues` keeps a member's own and Bersama's to-dos (owner 2026-12-18, audit 014 R1), so another person's overdue to-dos are left out by design; `dateDues` keeps only the dates a member was chosen for, which would hide the car insurance date; bills and card payments show only within the 7-day horizon (`SOON_DAYS`). Check once as a member with a person to be sure. Left on stage 6: Reports (rotated labels, Wealth trend on a phone), Chat, Categories, Analytics accounts, the Settings pages, Guide and About.
 
 ## 4. Points that change an earlier owner decision (asked first, docs/02-DESIGN.md §1.6)
 - **A tick per reconciled row.** Marking each entry as seen on the statement needs a cleared column in the transactions sheet. Not built; to ask the owner.
