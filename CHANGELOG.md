@@ -13,6 +13,7 @@ Format: `## <version> · <date>`, then `### Added`, `### Changed` or `### Fixed`
 - The Ctrl K search on a computer is now a command palette: Add expense, Add income and Add transfer open the entry form, and it finds transactions, assets and vendors as well as pages.
 
 ### Changed
+- About: What's new comes first, then the beta note; the list of features waits behind one tap.
 - Vendors: the phone number is a Call button that starts the call.
 - Important dates: cut into Today, This week, Later, Passed and Switched off, counted from your own today.
 - To-do: the list is cut into Overdue, Today, This week, Later, No date and Done, counted from your own today.

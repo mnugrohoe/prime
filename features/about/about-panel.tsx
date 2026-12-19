@@ -44,13 +44,6 @@ export async function AboutPanel({ t, appName, locale, aboutTip }: { t: AboutTex
         {commit && <p className="font-mono text-xs text-muted-foreground">{t.build.replace("{commit}", commit)}</p>}
       </section>
 
-      <section aria-labelledby="about-beta" className="flex flex-col gap-1 rounded-xl border p-4">
-        <h2 id="about-beta" className="text-sm font-medium">
-          {t.betaTitle}
-        </h2>
-        <p className="text-xs text-muted-foreground">{t.betaNote}</p>
-      </section>
-
       <section aria-labelledby="about-changes" className="flex flex-col gap-3">
         <h2 id="about-changes" className="font-heading text-base font-semibold">
           {t.whatsNew}
@@ -81,8 +74,22 @@ export async function AboutPanel({ t, appName, locale, aboutTip }: { t: AboutTex
         )}
       </section>
 
+      <section aria-labelledby="about-beta" className="flex flex-col gap-1 rounded-xl border p-4">
+        <h2 id="about-beta" className="text-sm font-medium">
+          {t.betaTitle}
+        </h2>
+        <p className="text-xs text-muted-foreground">{t.betaNote}</p>
+      </section>
+
       <section aria-labelledby="about-features" className="flex flex-col gap-3 border-t pt-6">
-        <TitleWithTip as="h2" id="about-features" title={t.features} tip={t.featuresHint} aboutLabel={aboutTip.replace("{title}", t.features)} className="font-heading text-base font-semibold" />
+        <details className="group">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
+            <span className="font-heading text-base font-semibold">{t.features}</span>
+            <span className="text-xs text-muted-foreground tabular-nums">{featureManifests.length}</span>
+          </summary>
+          <div className="flex flex-col gap-3 pt-2">
+            <TitleWithTip as="h2" id="about-features" title={t.features} tip={t.featuresHint} aboutLabel={aboutTip.replace("{title}", t.features)} className="font-heading text-base font-semibold" />
         {categories.map((category) => {
           const items = featureManifests.filter((m) => m.category === category);
           if (items.length === 0) return null;
@@ -107,6 +114,8 @@ export async function AboutPanel({ t, appName, locale, aboutTip }: { t: AboutTex
             </Fragment>
           );
         })}
+          </div>
+        </details>
       </section>
     </div>
   );
